@@ -12,10 +12,10 @@ import { type IColorMapping } from "@gooddata/sdk-ui-vis-commons";
 
 import { recordedDataFacade } from "../../../testUtils/recordings.fixture.js";
 import { ColorFactory } from "../_chartOptions/colorFactory.js";
-import { getMVS } from "../_util/helper.js";
+import { getMVS } from "../_util/chartOptions.test.helpers.js";
 import { TwoColorPalette } from "../tests/color.test.helpers.js";
 
-import { getColorsFromStrategy } from "./helper.js";
+import { getColorsFromStrategy } from "./colorStrategy.test.helpers.js";
 import { MeasureColorStrategy } from "./measure.js";
 
 describe("MeasureColorStrategy", () => {

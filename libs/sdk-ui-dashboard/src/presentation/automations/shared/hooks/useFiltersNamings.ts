@@ -13,14 +13,16 @@ import {
     areObjRefsEqual,
     dashboardAttributeFilterItemLocalIdentifier,
     dashboardAttributeFilterItemTitle,
+    dashboardFilterLocalIdentifier,
+    dashboardFilterObjRef,
     getAttributeElementsItems,
     isAllTimeDashboardDateFilter,
     isAllValuesDashboardAttributeFilter,
     isDashboardArbitraryAttributeFilter,
     isDashboardAttributeFilter,
-    isDashboardCommonDateFilter,
     isDashboardDateFilter,
-    isDashboardDateFilterWithDimension,
+    isDashboardDateFilterOfAnyType,
+    isDashboardDateFilterWithDimensionOfAnyType,
     isDashboardMatchAttributeFilter,
     isDashboardMeasureValueFilter,
     objRefToString,
@@ -95,7 +97,7 @@ function useFilterNamingDependencies(filtersForTitles: FilterContextItem[]): Fil
         : settings?.responsiveUiDateFormat;
     const getAttributeFilterDisplayFormFromMap = useAttributeFilterDisplayFormFromMap();
     const dateFiltersForTitles = useMemo(
-        () => filtersForTitles.filter(isDashboardDateFilterWithDimension),
+        () => filtersForTitles.filter(isDashboardDateFilterWithDimensionOfAnyType),
         [filtersForTitles],
     );
     const commonDateFilterTitle = useCommonDateFilterTitle(intl);
@@ -180,7 +182,7 @@ function transformFiltersToNamings(
                 title: filter.attributeFilter.title ?? attribute.attribute.title,
                 subtitle,
             };
-        } else if (isDashboardDateFilter(filter)) {
+        } else if (isDashboardDateFilterOfAnyType(filter)) {
             /**
              * Shenanigans inspired by core date filter and dashboard date filter implementation
              * to get the date filter option for its subtitle.
@@ -200,33 +202,31 @@ function transformFiltersToNamings(
                 "full",
                 dateFormat,
             );
+            const dataSet = dashboardFilterObjRef(filter);
+            const localIdentifier = dashboardFilterLocalIdentifier(filter);
+            // only the old date filter type can select all time
+            const all = isDashboardDateFilter(filter) && isAllTimeDashboardDateFilter(filter);
 
-            const a = filter;
-            if (isDashboardDateFilterWithDimension(a)) {
-                const key = serializeObjRef(a.dateFilter.dataSet!);
+            if (dataSet) {
+                const key = serializeObjRef(dataSet);
                 return {
                     type: "dateFilter",
-                    all: isAllTimeDashboardDateFilter(a),
-                    id: a.dateFilter.localIdentifier ?? `dateFilter:${key}`,
+                    all,
+                    id: localIdentifier ?? `dateFilter:${key}`,
                     title: allDateFiltersTitlesObj[key],
                     subtitle,
-                    dataSet: a.dateFilter.dataSet,
+                    dataSet,
                 };
             }
 
-            const b = filter;
-            if (isDashboardCommonDateFilter(b)) {
-                return {
-                    type: "dateFilter",
-                    common: true,
-                    all: isAllTimeDashboardDateFilter(b),
-                    id: b.dateFilter.localIdentifier ?? "dateFilter:common",
-                    title: commonDateFilterTitle || intl.formatMessage({ id: "dateFilterDropdown.title" }),
-                    subtitle,
-                };
-            }
-
-            return undefined;
+            return {
+                type: "dateFilter",
+                common: true,
+                all,
+                id: localIdentifier ?? "dateFilter:common",
+                title: commonDateFilterTitle || intl.formatMessage({ id: "dateFilterDropdown.title" }),
+                subtitle,
+            };
         } else if (isDashboardArbitraryAttributeFilter(filter)) {
             const { values, negativeSelection, displayForm } = filter.arbitraryAttributeFilter;
             const filterDisplayForm = getAttributeFilterDisplayFormFromMap(displayForm);

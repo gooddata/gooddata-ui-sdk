@@ -6,7 +6,7 @@ import { type DeclarativeComputedAttribute } from "@gooddata/api-client-tiger";
 import type { ComputedAttribute } from "@gooddata/sdk-code-schemas/v1";
 
 import { COMPUTED_ATTRIBUTE_COMMENT } from "../utils/texts.js";
-import { entryWithSpace, fillOptionalMetaFields } from "../utils/yamlUtils.js";
+import { entryWithSpace, fillOptionalMetaFields, pythonReadableYaml } from "../utils/yamlUtils.js";
 
 /** @public */
 export function declarativeComputedAttributeToYaml(computedAttribute: DeclarativeComputedAttribute): {
@@ -14,10 +14,13 @@ export function declarativeComputedAttributeToYaml(computedAttribute: Declarativ
     json: ComputedAttribute;
 } {
     // Create new doc and add mandatory fields right away
-    const doc = new Document({
-        type: "computed_attribute",
-        id: computedAttribute.id,
-    });
+    const doc = new Document(
+        {
+            type: "computed_attribute",
+            id: computedAttribute.id,
+        },
+        pythonReadableYaml,
+    );
 
     // Add intro comment to the document
     doc.commentBefore = COMPUTED_ATTRIBUTE_COMMENT;

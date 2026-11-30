@@ -815,6 +815,28 @@ export interface AutomationCustomOverride {
     'metrics'?: { [key: string]: AutomationCustomMetric; };
 }
 
+export interface AutomationDashboardAbsoluteGranularityDateFilter {
+    'dashboardAbsoluteGranularityDateFilter': AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter;
+}
+
+export interface AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter {
+    'dataSet'?: AutomationIdentifierRef;
+    'emptyValueHandling'?: AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum;
+    /**
+     * Start of the range, inclusive: a period literal in the format of \'granularity\'. GDC.time.week: YYYY-WW, an ISO 8601 week 01-53, e.g. \'2026-05\'. GDC.time.month: YYYY-MM, e.g. \'2026-03\'. GDC.time.quarter: YYYY-Q, quarter 1-4, e.g. \'2026-1\'. GDC.time.year: YYYY, e.g. \'2026\'. Without \'from\', the range has no start. At least one of \'from\' and \'to\' is required.
+     */
+    'from'?: string;
+    'granularity': AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum;
+    'localIdentifier'?: string;
+    /**
+     * End of the range, inclusive: a period literal in the format of \'from\'. It must not be before \'from\'. Without \'to\', the range has no end.
+     */
+    'to'?: string;
+}
+
+export type AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum = 'include' | 'exclude' | 'only';
+export type AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
+
 export interface AutomationDashboardArbitraryAttributeFilter {
     'arbitraryAttributeFilter': AutomationDashboardArbitraryAttributeFilterArbitraryAttributeFilter;
 }
@@ -936,7 +958,7 @@ export type AutomationDashboardExportSettingsPageSizeEnum = 'A3' | 'A4' | 'LETTE
 /**
  * @type AutomationDashboardFilter
  */
-export type AutomationDashboardFilter = AutomationDashboardArbitraryAttributeFilter | AutomationDashboardAttributeFilter | AutomationDashboardDateFilter | AutomationDashboardMatchAttributeFilter | AutomationDashboardMeasureValueFilter | AutomationDashboardParameterizedDateFilter;
+export type AutomationDashboardFilter = AutomationDashboardAbsoluteGranularityDateFilter | AutomationDashboardArbitraryAttributeFilter | AutomationDashboardAttributeFilter | AutomationDashboardDateFilter | AutomationDashboardMatchAttributeFilter | AutomationDashboardMeasureValueFilter | AutomationDashboardParameterizedDateFilter;
 
 export interface AutomationDashboardMatchAttributeFilter {
     'matchAttributeFilter': AutomationDashboardMatchAttributeFilterMatchAttributeFilter;

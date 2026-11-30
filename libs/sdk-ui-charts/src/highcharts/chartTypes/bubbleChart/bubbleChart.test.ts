@@ -11,7 +11,7 @@ import { type IColorMapping } from "@gooddata/sdk-ui-vis-commons";
 
 import { recordedDataFacade } from "../../../testUtils/recordings.fixture.js";
 import { ColorFactory } from "../_chartOptions/colorFactory.js";
-import { getMVS } from "../_util/helper.js";
+import { getMVS } from "../_util/chartOptions.test.helpers.js";
 import { CUSTOM_COLOR_PALETTE } from "../tests/colorPalette.test.helpers.js";
 
 import { BubbleChartColorStrategy } from "./bubbleChartColoring.js";

@@ -82,15 +82,19 @@ export function isUserInputEvent(
     return event.type === "chatUserMessage" || event.type === "chatUserAnswers";
 }
 
+export function isAssistantMessageEvent(event: ChatEvent): event is ChatAssistantMessageEvent {
+    return event.type === "chatAssistantMessage";
+}
+
 export function conversationId(event: ChatEvent): string | undefined {
     if (event.type === "chatConversationChanged") {
         return event.conversation.localId;
     }
-    return isUserInputEvent(event) ? event.conversationId : undefined;
+    return isUserInputEvent(event) || isAssistantMessageEvent(event) ? event.conversationId : undefined;
 }
 
 export function failedResponse(event: ChatAssistantMessageEvent): boolean {
-    return Boolean(event.cancelled || event.useCase === "INVALID");
+    return Boolean(event.error || event.cancelled || event.useCase === "INVALID");
 }
 
 /** A background creation can supply intent when another conversation activates the same target. */

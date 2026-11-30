@@ -2,20 +2,13 @@
 
 import { describe, expect, it } from "vitest";
 
-import type { ParameterType, ScalarParameterType } from "@gooddata/sdk-model";
+import type { ParameterType } from "@gooddata/sdk-model";
 
 import { type ParameterDraft, serializeParameterToYaml } from "./parameterSerialization.js";
 import { validateParameterYaml } from "./parameterValidation.js";
 
-const NUMBER_ONLY: ScalarParameterType[] = ["NUMBER"];
-const ALL_TYPES: ScalarParameterType[] = ["NUMBER", "STRING"];
-
-function validate(
-    yaml: string,
-    options: { enabledTypes?: ScalarParameterType[]; fixedIdentifier?: string } = {},
-) {
-    const { enabledTypes = NUMBER_ONLY, ...rest } = options;
-    return validateParameterYaml(yaml, { enabledTypes, ...rest });
+function validate(yaml: string, options: { fixedIdentifier?: string } = {}) {
+    return validateParameterYaml(yaml, { enabledTypes: ["NUMBER", "STRING"], ...options });
 }
 
 describe("validateParameterYaml", () => {
@@ -286,14 +279,13 @@ definition:
     );
 
     it("keeps the object's type and the model type apart when both are wrong", () => {
-        const result = validate(
-            `type: parameters
+        const result = validate(`type: parameters
 definition:
-  type: STRING
-  defaultValue: Actual
-`,
-            { enabledTypes: NUMBER_ONLY },
-        );
+  type: DATE_RANGE
+  defaultValue:
+    granularity: MONTH
+    from: 2025-08
+`);
 
         expect(result).toEqual({
             isValid: false,
@@ -369,41 +361,20 @@ definition:
         });
     });
 
-    describe("string parameters disabled (flag off)", () => {
-        it("rejects a STRING definition as unsupported regardless of a valid body", () => {
-            const result = validate(
-                `definition:
-  type: STRING
-  defaultValue: Actual
-`,
-                { enabledTypes: NUMBER_ONLY },
-            );
-
-            expect(result).toEqual({
-                isValid: false,
-                errorCode: "unsupportedType",
-                path: ["definition", "type"],
-            });
-        });
-
-        it("classifies a STRING definition with a bad body as unsupportedType, not invalidDefaultValue", () => {
-            const result = validate(
-                `definition:
-  type: STRING
+    it("classifies a DATE_RANGE definition with a bad body as unsupportedType, not invalidDefaultValue", () => {
+        const result = validate(`definition:
+  type: DATE_RANGE
   defaultValue: 5
-`,
-                { enabledTypes: NUMBER_ONLY },
-            );
+`);
 
-            expect(result).toEqual({
-                isValid: false,
-                errorCode: "unsupportedType",
-                path: ["definition", "type"],
-            });
+        expect(result).toEqual({
+            isValid: false,
+            errorCode: "unsupportedType",
+            path: ["definition", "type"],
         });
     });
 
-    describe("string parameters enabled (flag on)", () => {
+    describe("STRING parameters", () => {
         it("parses a valid STRING definition", () => {
             const result = validate(
                 `id: scenario
@@ -411,7 +382,6 @@ definition:
   type: STRING
   defaultValue: Actual
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -433,7 +403,6 @@ definition:
   type: STRING
   defaultValue: 5
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -453,7 +422,6 @@ definition:
     minLength: 1
     maxLength: 10
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -481,7 +449,6 @@ definition:
     minLength: 10
     maxLength: 5
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -500,7 +467,6 @@ definition:
   constraints:
     minLength: -1
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -519,7 +485,6 @@ definition:
   constraints:
     maxLength: 2.5
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -538,7 +503,6 @@ definition:
   constraints:
     allowedValues: []
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -558,7 +522,6 @@ definition:
     allowedValues:
       - value: ""
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -578,7 +541,6 @@ definition:
     allowedValues:
       - title: Actual
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -598,7 +560,6 @@ definition:
     allowedValues:
       - value: 5
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -619,7 +580,6 @@ definition:
       - value: actual
         title: "   "
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -639,7 +599,6 @@ definition:
     allowedValues:
       - value: " "
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -660,7 +619,6 @@ definition:
       - value: actual
         title: 5
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -681,7 +639,6 @@ definition:
       - value: " "
         title: Blank
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -709,7 +666,6 @@ definition:
       - value: actual
       - value: actual
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -732,7 +688,6 @@ definition:
       - value: budget
         title: Shared
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -754,7 +709,6 @@ definition:
       - value: budget
         title: actual
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -775,7 +729,6 @@ definition:
       - value: Actual
       - value: actual
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -803,7 +756,6 @@ definition:
       - value: actual
       - value: budget
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -824,7 +776,6 @@ definition:
       - value: actual
       - value: budget
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -852,7 +803,6 @@ definition:
     allowedValues:
       - value: actual
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -873,7 +823,6 @@ definition:
     allowedValues:
       - value: actual
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -894,7 +843,6 @@ definition:
     allowedValues:
       - value: actual
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -922,7 +870,6 @@ definition:
     allowedValues:
       - value: actual
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -940,7 +887,6 @@ definition:
   defaultValue: actual
   cardinality: both
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -962,7 +908,6 @@ definition:
         title: Actual
       - value: budget
 `,
-                { enabledTypes: ALL_TYPES },
             );
 
             expect(result).toEqual({
@@ -989,26 +934,30 @@ describe("a type behind a feature flag", () => {
         title: "My Param",
         description: "",
         tags: [],
-        definition: { type: "STRING", defaultValue: "abc" },
+        definition: {
+            type: "DATE_RANGE",
+            defaultValue: { granularity: "GDC.time.month", from: "2025-08", to: "2026-08" },
+        },
     };
-    const stringParameter = serializeParameterToYaml(draft);
+    const dateRangeParameter = serializeParameterToYaml(draft);
 
     it("is rejected as an unsupported type while the type is not enabled", () => {
-        const result = validateParameterYaml(stringParameter, { enabledTypes: ["NUMBER"] });
+        const result = validateParameterYaml(dateRangeParameter, { enabledTypes: ["NUMBER", "STRING"] });
 
         expect(result.isValid).toBe(false);
         expect(result.isValid === false && result.errorCode).toBe("unsupportedType");
     });
 
     it("is accepted once the type is enabled, from the very same document", () => {
-        expect(validateParameterYaml(stringParameter, { enabledTypes: ["NUMBER", "STRING"] }).isValid).toBe(
-            true,
-        );
+        expect(
+            validateParameterYaml(dateRangeParameter, { enabledTypes: ["NUMBER", "STRING", "DATE_RANGE"] })
+                .isValid,
+        ).toBe(true);
     });
 });
 
 describe("date range parameters", () => {
-    const WITH_DATE_RANGE: ParameterType[] = ["NUMBER", "DATE_RANGE"];
+    const WITH_DATE_RANGE: ParameterType[] = ["NUMBER", "STRING", "DATE_RANGE"];
 
     function validatePeriod(period: string, enabledTypes = WITH_DATE_RANGE) {
         return validateParameterYaml(

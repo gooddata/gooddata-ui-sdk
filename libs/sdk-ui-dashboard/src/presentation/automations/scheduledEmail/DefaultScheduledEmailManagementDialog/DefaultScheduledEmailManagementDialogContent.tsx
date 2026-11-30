@@ -22,7 +22,11 @@ import {
 } from "@gooddata/sdk-ui-kit";
 
 import { messages } from "../../../../locales.js";
-import { AUTOMATIONS_COLUMN_CONFIG, AUTOMATIONS_MAX_HEIGHT } from "../../../constants/automations.js";
+import {
+    AUTOMATIONS_COLUMN_CONFIG,
+    AUTOMATIONS_MAX_HEIGHT,
+    SCHEDULED_EXPORTS_COLUMN_CONFIG,
+} from "../../../constants/automations.js";
 import { DASHBOARD_DIALOG_OVERS_Z_INDEX } from "../../../constants/zIndex.js";
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { useScheduledEmailManagementDialogContext } from "../../contexts/ScheduledEmailManagementDialogContext.js";
@@ -57,7 +61,7 @@ export function DefaultScheduledEmailManagementDialogContent({
         isWhiteLabeled,
         isExecutionTimestampMode,
         externalRecipient: externalRecipientOverride,
-        features: { canCreateAutomation },
+        features: { canCreateAutomation, enableScheduledExportMultipleAttachments },
     } = useAutomationsContext();
     const {
         dashboardId,
@@ -203,7 +207,11 @@ export function DefaultScheduledEmailManagementDialogContent({
                                 />
                             ) : null
                         }
-                        selectedColumnDefinitions={AUTOMATIONS_COLUMN_CONFIG}
+                        selectedColumnDefinitions={
+                            enableScheduledExportMultipleAttachments
+                                ? SCHEDULED_EXPORTS_COLUMN_CONFIG
+                                : AUTOMATIONS_COLUMN_CONFIG
+                        }
                         dashboardUrlBuilder={dashboardUrlBuilder}
                     />
                 </div>

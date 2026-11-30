@@ -104,6 +104,59 @@ describe("UiAsyncTable row click", () => {
         expect(getRowsContainer()).toHaveAttribute("aria-activedescendant", getRow("Third").id);
     });
 
+    it("leaves a click on a popup trigger to the trigger, and still makes its row the active row", () => {
+        const onItemClick = vi.fn<(item: IItem) => void>();
+        const onTriggerClick = vi.fn<() => void>();
+        renderWithIntl(
+            <UiAsyncTable
+                items={[open, { id: "second", title: "Second" }]}
+                totalItemsCount={2}
+                columns={[
+                    ...columns,
+                    {
+                        renderButton: (i) => (
+                            <button type="button" aria-haspopup="dialog" onClick={onTriggerClick}>
+                                Files of {i.title}
+                            </button>
+                        ),
+                    },
+                ]}
+                onItemClick={onItemClick}
+            />,
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Files of Second" }));
+
+        expect(onTriggerClick).toHaveBeenCalledTimes(1);
+        expect(onItemClick).not.toHaveBeenCalled();
+        expect(getRowsContainer()).toHaveAttribute("aria-activedescendant", getRow("Second").id);
+    });
+
+    it("opens the row on a click on a control that states it has no popup", () => {
+        const onItemClick = vi.fn<(item: IItem) => void>();
+        renderWithIntl(
+            <UiAsyncTable
+                items={[open]}
+                totalItemsCount={1}
+                columns={[
+                    ...columns,
+                    {
+                        renderButton: (i) => (
+                            <button type="button" aria-haspopup={false}>
+                                Details of {i.title}
+                            </button>
+                        ),
+                    },
+                ]}
+                onItemClick={onItemClick}
+            />,
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: `Details of ${open.title}` }));
+
+        expect(onItemClick).toHaveBeenCalledExactlyOnceWith(open);
+    });
+
     it("keeps DOM focus on the grid and navigates from a clicked non-actionable row", async () => {
         const user = userEvent.setup();
         const onItemClick = vi.fn<() => void>();

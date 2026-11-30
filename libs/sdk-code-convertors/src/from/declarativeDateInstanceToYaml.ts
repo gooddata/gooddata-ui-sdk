@@ -6,7 +6,7 @@ import { type DeclarativeDateDataset } from "@gooddata/api-client-tiger";
 import type { DateDataset } from "@gooddata/sdk-code-schemas/v1";
 
 import { DATE_INSTANCE_COMMENT } from "../utils/texts.js";
-import { entryWithSpace, fillOptionalMetaFields } from "../utils/yamlUtils.js";
+import { entryWithSpace, fillOptionalMetaFields, pythonReadableYaml } from "../utils/yamlUtils.js";
 
 /** @public */
 export function declarativeDateInstanceToYaml(dataset: DeclarativeDateDataset): {
@@ -14,10 +14,13 @@ export function declarativeDateInstanceToYaml(dataset: DeclarativeDateDataset): 
     json: DateDataset;
 } {
     // Create new doc and add mandatory fields right away
-    const doc = new Document({
-        type: "date",
-        id: dataset.id,
-    });
+    const doc = new Document(
+        {
+            type: "date",
+            id: dataset.id,
+        },
+        pythonReadableYaml,
+    );
 
     // Add intro comment to the document
     doc.commentBefore = DATE_INSTANCE_COMMENT;

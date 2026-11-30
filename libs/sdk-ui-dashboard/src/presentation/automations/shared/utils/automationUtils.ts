@@ -15,12 +15,11 @@ import {
     type IUser,
     isExportDefinitionDashboardRequestPayload,
     isExportDefinitionVisualizationObjectRequestPayload,
-    isFilterContextItem,
+    isFilterContextItemOfAnyType,
     isFilterOfAnyType,
 } from "@gooddata/sdk-model";
 import { _isEqual, _omit } from "@gooddata/util";
 
-import { assertNoAbsoluteGranularityDateFilter } from "../../../../_staging/dashboard/absoluteGranularityDateFilters.js";
 import { assertNoDashboardParameterizedDateFilter } from "../../../../_staging/dashboard/parameterizedDateFilters.js";
 
 export const isDashboardAutomation = (
@@ -110,10 +109,9 @@ export const getAutomationDashboardFilters = (
         })?.requestPayload as IExportDefinitionDashboardRequestPayload
     )?.content.filters;
 
-    // The filter below drops absolute granularity and parameterized date filters, so saving would lose them.
-    assertNoAbsoluteGranularityDateFilter(filters);
+    // The filter below drops parameterized date filters, so saving would lose them.
     assertNoDashboardParameterizedDateFilter(filters);
-    return filters?.filter((f) => isFilterContextItem(f));
+    return filters?.filter((f) => isFilterContextItemOfAnyType(f));
 };
 
 /**
@@ -133,11 +131,8 @@ export const getAutomationDashboardFiltersByTab = (
         })?.requestPayload as IExportDefinitionDashboardRequestPayload
     )?.content.filtersByTab;
 
-    // Tab filters go to the edit dialog as is, which cannot show granularity or parameterized date filters.
-    Object.values(filtersByTab ?? {}).forEach((filters) => {
-        assertNoAbsoluteGranularityDateFilter(filters);
-        assertNoDashboardParameterizedDateFilter(filters);
-    });
+    // Tab filters go to the edit dialog as is, which cannot show parameterized date filters.
+    Object.values(filtersByTab ?? {}).forEach((filters) => assertNoDashboardParameterizedDateFilter(filters));
     return filtersByTab;
 };
 
@@ -159,10 +154,9 @@ export const getAutomationVisualizationFilters = (
             return isExportDefinitionVisualizationObjectRequestPayload(exportDefinition.requestPayload);
         })?.requestPayload as IExportDefinitionVisualizationObjectRequestPayload
     )?.content.filters;
-    // The filter below drops absolute granularity and parameterized date filters, so saving would lose them.
-    assertNoAbsoluteGranularityDateFilter(visualizationFilters);
+    // The filter below drops parameterized date filters, so saving would lose them.
     assertNoDashboardParameterizedDateFilter(visualizationFilters);
-    const filterContextItems = visualizationFilters?.filter((f) => isFilterContextItem(f));
+    const filterContextItems = visualizationFilters?.filter((f) => isFilterContextItemOfAnyType(f));
 
     return {
         executionFilters: (executionFilters ?? []).length > 0 ? executionFilters : undefined,

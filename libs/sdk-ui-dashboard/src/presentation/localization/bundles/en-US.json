@@ -23,6 +23,10 @@
         "text": "Loading…",
         "crowdinContext": "Text shown during content loading operations"
     },
+    "dashboard.content.region": {
+        "text": "Dashboard content",
+        "crowdinContext": "Accessible name of the region landmark that contains the dashboard header and its widgets. Screen readers announce it when the user enters the dashboard content."
+    },
     "dashboard.content.horizontalScroll": {
         "text": "Scroll dashboard content horizontally",
         "crowdinContext": "Accessible label for the horizontal scrollbar pinned to the bottom of the dashboard canvas in edit mode on narrow screens."
@@ -1131,21 +1135,21 @@
         "text": "Scheduled exports",
         "crowdinContext": "Title of the scheduled exports management dialog"
     },
-    "dialogs.automation.absoluteGranularityDateFilter.alert.title": {
+    "dialogs.automation.parameterizedDateFilter.alert.title": {
         "text": "Alerts are not available",
-        "crowdinContext": "Title of the dialog shown instead of the alert dialog when the dashboard date filter selects whole weeks, months, quarters or years."
+        "crowdinContext": "Title of the dialog shown instead of the alert dialog when a dashboard date filter is set to a named period (a reusable date range defined in the workspace)."
     },
-    "dialogs.automation.absoluteGranularityDateFilter.alert.description": {
-        "text": "Alerts do not support a date filter set to whole weeks, months, quarters or years yet. Change the date filter to create or edit an alert.",
-        "crowdinContext": "Text of the dialog shown instead of the alert dialog when the dashboard date filter selects whole weeks, months, quarters or years."
+    "dialogs.automation.parameterizedDateFilter.alert.description": {
+        "text": "Alerts do not support a date filter set to a named period yet. Change the date filter to create or edit an alert.",
+        "crowdinContext": "Text of the dialog shown instead of the alert dialog when a dashboard date filter is set to a named period (a reusable date range defined in the workspace)."
     },
-    "dialogs.automation.absoluteGranularityDateFilter.scheduledExport.title": {
+    "dialogs.automation.parameterizedDateFilter.scheduledExport.title": {
         "text": "Scheduled exports are not available",
-        "crowdinContext": "Title of the dialog shown instead of the scheduled export dialog when a dashboard date filter selects whole weeks, months, quarters or years."
+        "crowdinContext": "Title of the dialog shown instead of the scheduled export dialog when a dashboard date filter is set to a named period (a reusable date range defined in the workspace)."
     },
-    "dialogs.automation.absoluteGranularityDateFilter.scheduledExport.description": {
-        "text": "Scheduled exports do not support a date filter set to whole weeks, months, quarters or years yet. Change the date filter to create or edit a scheduled export.",
-        "crowdinContext": "Text of the dialog shown instead of the scheduled export dialog when a dashboard date filter selects whole weeks, months, quarters or years."
+    "dialogs.automation.parameterizedDateFilter.scheduledExport.description": {
+        "text": "Scheduled exports do not support a date filter set to a named period yet. Change the date filter to create or edit a scheduled export.",
+        "crowdinContext": "Text of the dialog shown instead of the scheduled export dialog when a dashboard date filter is set to a named period (a reusable date range defined in the workspace)."
     },
     "dialogs.schedule.management.delete.dialog": {
         "text": "Delete schedule?",

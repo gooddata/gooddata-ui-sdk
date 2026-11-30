@@ -10,7 +10,7 @@ import {
     type IDropdownButtonRenderProps,
     type IDropdownProps,
 } from "./Dropdown.js";
-import { componentMock } from "./testUtils.js";
+import { componentMock } from "./Dropdown.test.utils.js";
 
 const bodyMock = componentMock<IDropdownBodyRenderProps>();
 const buttonMock = componentMock<IDropdownButtonRenderProps>();

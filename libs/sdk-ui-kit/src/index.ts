@@ -836,6 +836,7 @@ export {
     type IRichTextEntity,
     type IRichTextEmphasisSpan,
     type IRichTextFormatsInRange,
+    type IRichTextListItem,
     type IRichTextRange,
 } from "./RichText/helpers/richTextFormats.js";
 export { RichTextWithTooltip, type IRichTextWithTooltipProps } from "./RichText/RichTextWithTooltip.js";

@@ -42,11 +42,17 @@ export function formatValue(
 //Format title
 
 /**
+ * Formats the analysis dates using the date attribute's pattern and the active locale.
+ *
+ * @param range - analysis date range
+ * @param splitter - separator between range endpoints
+ * @param locale - active UI locale; falls back to the range's locale, then English
  * @beta
  */
 export function formatKeyDriverAnalysisDateRange(
     range: DeepReadonly<[IKdaDataPoint, IKdaDataPoint]> | undefined,
     splitter: string,
+    locale?: string,
 ): string {
     const [from, to] = range ?? [null, null];
 
@@ -66,6 +72,7 @@ export function formatKeyDriverAnalysisDateRange(
         new TZDate(to.date, "UTC"),
         pattern,
         splitter,
+        locale ?? from.format?.locale,
     );
 }
 

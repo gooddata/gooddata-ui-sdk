@@ -1,24 +1,11 @@
 // (C) 2026 GoodData Corporation
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DateNormalizer } from "../../../convertors/fromBackend/dateFormatting/types.js";
 import type { TigerAuthenticatedCallGuard } from "../../../types/index.js";
 
-import { type ChatConversationsService as ChatConversationsServiceClass } from "./ChatConversations.js";
-
-// The endpoint module is mocked by the sibling test file; this one needs the real request it builds.
-let ChatConversationsService: typeof ChatConversationsServiceClass;
-
-beforeAll(async () => {
-    vi.doUnmock("@gooddata/api-client-tiger/endpoints/genAI");
-    vi.resetModules();
-    ({ ChatConversationsService } = await import("./ChatConversations.js"));
-});
-
-afterAll(() => {
-    vi.resetModules();
-});
+import { ChatConversationsService } from "./ChatConversations.js";
 
 describe("ConversationThread.resavePublisherDocument", () => {
     const dateNormalizer: DateNormalizer = (value) => value ?? "";

@@ -587,6 +587,7 @@ import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
 import { BackendProvider, WorkspaceProvider } from "@gooddata/sdk-ui";
 import { GenAiStore, GenAIAssistant, GenAiKeyDriverAnalysis } from "@gooddata/sdk-ui-gen-ai";
 
+import "@gooddata/sdk-ui-kit/styles/css/main.css";
 import "@gooddata/sdk-ui-gen-ai/styles/css/main.css";
 
 const App = ({ backend, workspace }: { backend: IAnalyticalBackend; workspace: string }) => (
@@ -603,6 +604,8 @@ const App = ({ backend, workspace }: { backend: IAnalyticalBackend; workspace: s
 );
 ```
 
+Import both stylesheets. The UI Kit stylesheet provides the **Explain** menu and dialog styling, including
+the dialog frame, background, and backdrop. The GenAI stylesheet alone is not sufficient for this integration.
 
 Explain actions on charts are available when `GenAiKeyDriverAnalysis` is mounted under the active `GenAiStore`;
 without it, they are disabled. To turn them on or off explicitly, set `enableKeyDriverAnalysis` on the

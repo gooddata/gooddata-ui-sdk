@@ -19,8 +19,8 @@ import {
     selectEnableAnomalyDetectionAlert,
     selectEnableAutomationEvaluationMode,
     selectEnableParameters,
+    selectEnableScheduledExportMultipleAttachments,
     selectEnableSlideshowExports,
-    selectEnableStringParameters,
     selectEnableTimezoneChange,
     selectExternalRecipient,
     selectIsApplyFiltersAllAtOnceEnabledAndSet,
@@ -178,6 +178,9 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
     const canManageWorkspace = useDashboardSelector(selectCanManageWorkspace);
     const enableSlideshowExports = useDashboardSelector(selectEnableSlideshowExports);
     const enableAutomationEvaluationMode = useDashboardSelector(selectEnableAutomationEvaluationMode);
+    const enableScheduledExportMultipleAttachments = useDashboardSelector(
+        selectEnableScheduledExportMultipleAttachments,
+    );
     const maxAutomationsRecipients = useDashboardSelector(selectMaxAutomationRecipients);
     const minimumRecurrenceMinutesEntitlement = useDashboardSelector(
         selectEntitlementMinimumRecurrenceMinutes,
@@ -191,7 +194,6 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
     const widgetsMap = useDashboardSelector(selectWidgetsMap);
 
     const parametersEnabled = useDashboardSelector(selectEnableParameters);
-    const stringParametersEnabled = useDashboardSelector(selectEnableStringParameters);
     const parameterCatalog = useDashboardSelector(selectCatalogParameters);
     const parameterCatalogIsLoaded = useDashboardSelector(selectCatalogParametersIsLoaded);
     const dashboardParametersByTab = useDashboardSelector(selectSmartPersistedTabsParameters);
@@ -247,18 +249,11 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
     const parameters: IAutomationsParameters = useMemo(
         () => ({
             enabled: parametersEnabled,
-            stringParametersEnabled,
             catalog: parameterCatalog,
             catalogIsLoaded: parameterCatalogIsLoaded,
             dashboardParametersByTab,
         }),
-        [
-            parametersEnabled,
-            stringParametersEnabled,
-            parameterCatalog,
-            parameterCatalogIsLoaded,
-            dashboardParametersByTab,
-        ],
+        [parametersEnabled, parameterCatalog, parameterCatalogIsLoaded, dashboardParametersByTab],
     );
 
     const features = useMemo(
@@ -270,6 +265,7 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
             canManageWorkspace,
             enableSlideshowExports,
             enableAutomationEvaluationMode,
+            enableScheduledExportMultipleAttachments,
         }),
         [
             canCreateAutomation,
@@ -279,6 +275,7 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
             canManageWorkspace,
             enableSlideshowExports,
             enableAutomationEvaluationMode,
+            enableScheduledExportMultipleAttachments,
         ],
     );
 

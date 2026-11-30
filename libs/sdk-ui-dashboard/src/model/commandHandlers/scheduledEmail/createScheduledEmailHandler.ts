@@ -28,11 +28,7 @@ import { type ICreateScheduledEmail } from "../../commands/scheduledEmail.js";
 import { type IDashboardScheduledEmailCreated, scheduledEmailCreated } from "../../events/scheduledEmail.js";
 import { queryWithInsight } from "../../queryServices/queryWidgetFilters.js";
 import { selectCatalogAttributesWithComputed } from "../../store/catalog/catalogSelectors.js";
-import {
-    selectEnableStringParameters,
-    selectLocale,
-    selectSettings,
-} from "../../store/config/configSelectors.js";
+import { selectLocale, selectSettings } from "../../store/config/configSelectors.js";
 import { selectExecutionResultByRef } from "../../store/executionResults/executionResultsSelectors.js";
 import { selectAutomationCommonDateFilterId } from "../../store/filtering/dashboardFilterSelectors.js";
 import {
@@ -90,9 +86,6 @@ export function* createScheduledEmailHandler(
     const insightParameterValues: ReturnType<
         ReturnType<typeof selectReferencedInsightParameterValuesForWidget>
     > = yield select(selectReferencedInsightParameterValuesForWidget(ref));
-    const enableStringParameters: ReturnType<typeof selectEnableStringParameters> = yield select(
-        selectEnableStringParameters,
-    );
 
     const locale = yield select(selectLocale);
     const messages = yield call(resolveMessages, locale);
@@ -126,7 +119,6 @@ export function* createScheduledEmailHandler(
         csvRawRequest,
         insight,
         insightParameterValues,
-        enableStringParameters,
         widget,
         commonDateFilterId,
     });

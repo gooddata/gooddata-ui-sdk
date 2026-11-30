@@ -15,7 +15,7 @@ vi.mock("mapbox-gl", () => ({}));
  * already bound to a real core. A file registering its own core mock therefore had to drop the whole registry
  * first - re-importing the full graph once per file - to be independent of the order vitest schedules files
  * in. Setup files run before any test file's imports are evaluated, so registering the mocks here means the
- * barrel only ever resolves to mocked cores and no `vi.resetModules()` is needed anywhere.
+ * barrel only ever resolves to mocked cores and no per-file module reset is needed anywhere.
  *
  * All of them share one props extractor (see `tests/_infra/coreChartMocks.ts`); it is pulled in with a
  * dynamic import from inside the factories, which sidesteps the `vi.mock` hoisting restriction.

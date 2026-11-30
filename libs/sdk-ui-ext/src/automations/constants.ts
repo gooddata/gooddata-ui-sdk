@@ -6,6 +6,7 @@ import {
     type AutomationColumnDefinitions,
     type AutomationsAvailableFilters,
     type AutomationsScope,
+    type AutomationsType,
     type CellValueType,
     type IAutomationActionsState,
     type IAutomationsState,
@@ -156,7 +157,7 @@ export const defaultAvailableFilters: Record<AutomationsScope, AutomationsAvaila
     organization: ["workspace", "recipients", "status"],
 };
 
-export const defaultColumnDefinitions: Record<AutomationsScope, AutomationColumnDefinitions> = {
+const defaultColumnDefinitions: Record<AutomationsScope, AutomationColumnDefinitions> = {
     workspace: [
         { name: "title" },
         { name: "dashboard" },
@@ -172,6 +173,33 @@ export const defaultColumnDefinitions: Record<AutomationsScope, AutomationColumn
         { name: "menu" },
     ],
 };
+
+const workspaceScheduleColumnDefinitions: AutomationColumnDefinitions = [
+    { name: "title" },
+    { name: "attachments" },
+    { name: "recipients" },
+    { name: "lastRun" },
+    { name: "menu" },
+];
+
+// The only list whose default columns depend on a workspace setting.
+const isWorkspaceScheduleList = (scope: AutomationsScope, type: AutomationsType): boolean =>
+    scope === "workspace" && type === "schedule";
+
+export const getDefaultColumnDefinitions = (
+    scope: AutomationsScope,
+    type: AutomationsType,
+    isMultipleAttachmentsEnabled: boolean,
+): AutomationColumnDefinitions =>
+    isMultipleAttachmentsEnabled && isWorkspaceScheduleList(scope, type)
+        ? workspaceScheduleColumnDefinitions
+        : defaultColumnDefinitions[scope];
+
+export const areDefaultColumnDefinitionsKnown = (
+    scope: AutomationsScope,
+    type: AutomationsType,
+    areSettingsLoaded: boolean,
+): boolean => areSettingsLoaded || !isWorkspaceScheduleList(scope, type);
 
 export const getAutomationActionsEmptyState = () => ({ ...AutomationActionsDefaultState });
 

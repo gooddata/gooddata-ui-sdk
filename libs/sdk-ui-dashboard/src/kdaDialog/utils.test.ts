@@ -15,6 +15,34 @@ describe("formatKeyDriverAnalysisDateRange", () => {
         format: { locale: "en-US", pattern },
     });
 
+    it("should use the active locale instead of the definition locale", () => {
+        expect(
+            formatKeyDriverAnalysisDateRange(
+                [point("2024-05-01", "MMMM yyyy"), point("2024-06-01", "MMMM yyyy")],
+                "-",
+                "de-DE",
+            ),
+        ).toBe("Mai 2024 - Juni 2024");
+    });
+
+    it("should fall back to the definition locale", () => {
+        const from = point("2024-05-01", "MMMM yyyy");
+        from.format!.locale = "fr-FR";
+        expect(formatKeyDriverAnalysisDateRange([from, point("2024-06-01", "MMMM yyyy")], "-")).toBe(
+            "mai 2024 - juin 2024",
+        );
+    });
+
+    it.each(["en-US", "de-DE"])("should preserve ISO weeks with locale %s", (locale) => {
+        expect(
+            formatKeyDriverAnalysisDateRange(
+                [point("2021-01-01", "YYYY-'W'ww"), point("2021-01-04", "YYYY-'W'ww")],
+                "-",
+                locale,
+            ),
+        ).toBe("2020-W53 - 2021-W01");
+    });
+
     it("should show the dates as the backend computed them", () => {
         expect(
             formatKeyDriverAnalysisDateRange(

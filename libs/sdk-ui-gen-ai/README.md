@@ -178,6 +178,13 @@ another chat cannot replace its progress or release its lock. Ownership transfer
 conversation activates a configured skill for the same workflow and target. Superseded responses cannot
 reclaim ownership or restore an old wait after the new workflow finishes; other targets remain independent.
 
+Known limitation: with agent switching enabled, a successful response event can wait for agent metadata
+to load. If a custom integration submits another turn in the same conversation during that wait,
+the delayed completion can finish the newer copilot request. The standard chat input blocks submission
+while agents are loading; custom integrations should do the same. Cancellation events do not wait
+for agent metadata. This narrow ordering race is accepted without adding per-conversation event queues;
+if stronger guarantees become necessary, response events should carry explicit turn identity.
+
 ### When a workflow holds its lock
 
 `getStatus(scope)` reports `generating`, `building` or `waiting` while a workflow holds the lock for

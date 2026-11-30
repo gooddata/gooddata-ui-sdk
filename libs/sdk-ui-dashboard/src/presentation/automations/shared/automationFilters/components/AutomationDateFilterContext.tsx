@@ -2,7 +2,7 @@
 
 import { type ReactNode, createContext, useContext } from "react";
 
-import { type FilterContextItem, type IDashboardDateFilter } from "@gooddata/sdk-model";
+import { type DashboardDateFilterOfAnyType, type FilterContextItem } from "@gooddata/sdk-model";
 
 const AutomationDateFilterContext = createContext<IAutomationDateFilterContext | null>(null);
 
@@ -11,7 +11,7 @@ const AutomationDateFilterContext = createContext<IAutomationDateFilterContext |
  */
 export interface IAutomationDateFilterContext {
     onDelete: (filter: FilterContextItem) => void;
-    filter: IDashboardDateFilter;
+    filter: DashboardDateFilterOfAnyType;
     isLocked?: boolean;
     isCommonDateFilter?: boolean;
     deleteAriaLabel?: string;

@@ -1,6 +1,6 @@
 // (C) 2024-2026 GoodData Corporation
 
-import { type ReactNode, type RefObject, useCallback, useEffect, useMemo } from "react";
+import { type RefObject, useCallback, useEffect, useMemo } from "react";
 
 import cx from "classnames";
 import { useIntl } from "react-intl";
@@ -17,12 +17,13 @@ import { setHistoryAction } from "../store/chatWindow/chatWindowSlice.js";
 import { setCurrentConversationAction } from "../store/messages/messagesSlice.js";
 import { type RootState } from "../store/types.js";
 
-import { isChatWindowCovered } from "./chatOverlayEscapeGuard.js";
 import { type GenAIAssistantDisplayMode } from "./ConfigContext.js";
+import { REPLY_BOX_ID } from "./constants.js";
 import { GenAIChatConversations } from "./GenAIChatConversations.js";
 import { GenAIChatHeader } from "./GenAIChatHeader.js";
 import { GenAIChatWrapper } from "./GenAIChatWrapper.js";
 import { useFullscreenCheck } from "./hooks/useFullscreenCheck.js";
+import { useInlineChatFocusReturn } from "./hooks/useInlineChatFocusReturn.js";
 
 export type GenAIChatOverlayExternalProps = {
     returnFocusTo?: RefObject<HTMLElement | null> | string;
@@ -49,6 +50,8 @@ export function GenAIChatOverlay({
 }: GenAIChatOverlayExternalProps) {
     const intl = useIntl();
     const { isFullscreen } = useFullscreenCheck();
+    const isInline = displayMode === "inline" && !isFullscreen;
+    const { ref: inlineRef, shouldCloseOnEscape } = useInlineChatFocusReturn(returnFocusTo);
     const dispatch = useDispatch();
 
     const keyDriverAnalysis = useSelector((state: RootState) => keyDriverAnalysisSelector(state));
@@ -96,49 +99,55 @@ export function GenAIChatOverlay({
             return undefined;
         }
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape" && !isChatWindowCovered()) {
+            if (shouldCloseOnEscape(e, isInline)) {
                 onClose();
             }
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [closeOnEscape, onClose]);
+    }, [closeOnEscape, isInline, onClose, shouldCloseOnEscape]);
 
-    const Wrapper = useCallback(
-        ({ children }: { children: ReactNode }) => {
-            if (displayMode === "modal" || isFullscreen) {
-                return (
-                    <Dialog
-                        isModal={isFullscreen}
-                        returnFocusTo={returnFocusTo}
-                        returnFocusAfterClose={!!returnFocusTo}
-                        alignPoints={[position]}
-                        closeOnEscape={false}
-                        submitOnEnterKey={false}
-                        closeOnParentScroll={false}
-                        closeOnMouseDrag={false}
-                        onClose={onClose}
-                        className={classNames}
-                        accessibilityConfig={{
-                            title: intl.formatMessage({ id: "gd.gen-ai.dialog.label" }),
-                            isModal: isFullscreen,
-                            dialogId: HEADER_CHAT_PANEL_ID,
-                        }}
-                    >
-                        {children}
-                    </Dialog>
-                );
-            }
-            return <div className="gd-gen-ai-chat__inline">{children}</div>;
-        },
-        [classNames, displayMode, intl, isFullscreen, onClose, position, returnFocusTo],
-    );
-
-    return (
-        <Wrapper>
+    const content = (
+        <>
             <GenAIChatHeader onClose={onClose} />
             <GenAIChatConversations onClose={onHistoryClose} onSelect={onSelectConversation} />
             <GenAIChatWrapper autofocus />
-        </Wrapper>
+        </>
+    );
+
+    if (isInline) {
+        return (
+            <div className="gd-gen-ai-chat__inline" id={HEADER_CHAT_PANEL_ID} ref={inlineRef}>
+                {content}
+            </div>
+        );
+    }
+
+    return (
+        <Dialog
+            isModal={isFullscreen}
+            returnFocusTo={returnFocusTo}
+            returnFocusAfterClose={!!returnFocusTo}
+            // Open straight into the chat input, never stopping on the first focusable
+            // element ("Recent conversations" button) first. When the input is not
+            // rendered (error states), the Dialog falls back to its first focusable
+            // element, so focus always moves into the dialog, even when the input
+            // itself declines to autofocus (e.g. a pending clarifying question).
+            initialFocus={REPLY_BOX_ID}
+            alignPoints={[position]}
+            closeOnEscape={false}
+            submitOnEnterKey={false}
+            closeOnParentScroll={false}
+            closeOnMouseDrag={false}
+            onClose={onClose}
+            className={classNames}
+            accessibilityConfig={{
+                title: intl.formatMessage({ id: "gd.gen-ai.dialog.label" }),
+                isModal: isFullscreen,
+                dialogId: HEADER_CHAT_PANEL_ID,
+            }}
+        >
+            {content}
+        </Dialog>
     );
 }

@@ -25,6 +25,18 @@
             color: var(--gd-palette-complementary-8-from-theme, initial);
         }
 
+        .gd-period-range-tooltip {
+            // line-height 1 keeps the icon font from growing the row
+            overflow: visible;
+            line-height: 1;
+
+            // the label clipping of list item spans would cut the glyph
+            .gd-list-item-tooltip-trigger,
+            .gd-list-item-tooltip-icon {
+                overflow: visible;
+            }
+        }
+
         &:hover {
             .gd-list-item-tooltip {
                 color: var(--gd-palette-complementary-9-from-theme, initial);

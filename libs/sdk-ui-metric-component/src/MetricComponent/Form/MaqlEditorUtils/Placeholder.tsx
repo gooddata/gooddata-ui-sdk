@@ -2,7 +2,7 @@
 
 import { type CSSProperties, type MutableRefObject, useEffect, useRef, useState } from "react";
 
-import { FormattedMessage } from "react-intl";
+import { FormattedMessage, useIntl } from "react-intl";
 
 import { isMac } from "../../../shared/platform.js";
 import { type DefaultTheme, makeStyles } from "../../../shared/theme/index.js";
@@ -28,9 +28,13 @@ interface IPlaceholderProps {
     visible: boolean;
     selector: string;
     readonly?: boolean;
+    /**
+     * The id of the hint, by which the editor refers to it as its description.
+     */
+    id?: string;
 }
 
-export function Placeholder({ visible, readonly, selector }: IPlaceholderProps) {
+export function Placeholder({ visible, readonly, selector, id }: IPlaceholderProps) {
     const element = useRef<HTMLDivElement | null>(null);
     const { classes, cx } = useStyles();
 
@@ -42,7 +46,7 @@ export function Placeholder({ visible, readonly, selector }: IPlaceholderProps) 
     }
 
     return (
-        <div className={cx(classes.placeHolder, "s-editor-placeholder")} ref={element} style={style}>
+        <div id={id} className={cx(classes.placeHolder, "s-editor-placeholder")} ref={element} style={style}>
             {readonly ? (
                 <FormattedMessage id="metricComponent.editMetric.placeholder.readOnly" />
             ) : isMac() ? (
@@ -65,6 +69,26 @@ export function Placeholder({ visible, readonly, selector }: IPlaceholderProps) 
                 />
             )}
         </div>
+    );
+}
+
+/**
+ * The text of the placeholder, without its formatting, for assistive technology.
+ */
+export function usePlaceholderText(readonly?: boolean): string {
+    const intl = useIntl();
+
+    if (readonly) {
+        return intl.formatMessage({ id: "metricComponent.editMetric.placeholder.readOnly" });
+    }
+
+    return intl.formatMessage(
+        {
+            id: isMac()
+                ? "metricComponent.editMetric.placeholderMac"
+                : "metricComponent.editMetric.placeholder",
+        },
+        { placeholder: (chunks: string[]) => chunks.join("") },
     );
 }
 

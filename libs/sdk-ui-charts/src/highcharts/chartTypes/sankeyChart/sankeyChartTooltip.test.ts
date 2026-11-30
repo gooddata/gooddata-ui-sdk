@@ -8,7 +8,7 @@ import { _cloneDeep } from "@gooddata/util";
 
 import { recordedDataFacade } from "../../../testUtils/recordings.fixture.js";
 import { generateTooltipSankeyChartFn } from "../_chartOptions/chartTooltips.js";
-import { getMVSForViewByTwoAttributes } from "../_util/helper.js";
+import { getMVSForViewByTwoAttributes } from "../_util/chartOptions.test.helpers.js";
 
 import { DEFAULT_TOOLTIP_CONTENT_WIDTH } from "./sankeyChart.test.helpers.js";
 

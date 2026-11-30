@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-metric-component: When a metric with unsaved changes is closed from the minimized editor bar, keyboard focus stays in the unsaved-changes confirmation dialog instead of moving to the metric editor behind it.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

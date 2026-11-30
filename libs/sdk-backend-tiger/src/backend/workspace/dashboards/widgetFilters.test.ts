@@ -7,27 +7,28 @@ import {
     isUriRef,
     newAllTimeFilter,
     newNegativeAttributeFilter,
+    newParameterizedDateFilter,
     newPositiveAttributeFilter,
     newRelativeDateFilter,
     uriRef,
 } from "@gooddata/sdk-model";
 
-import { resolveWidgetFilters } from "./widgetFilters.js";
+import { resolveWidgetFilters, resolveWidgetFiltersWithMultipleDateFilters } from "./widgetFilters.js";
+
+const objRefsToIdentifiersMock: Parameters<typeof resolveWidgetFilters>[3] = (refs) =>
+    refs.map((ref) => {
+        if (isUriRef(ref)) {
+            const regex = /\/([^/]+)\/?$/;
+            const matches = regex.exec(ref.uri);
+            if (!matches) {
+                throw new Error(`Unexpected URI: "${ref.uri}"`);
+            }
+            return matches[1];
+        }
+        return ref.identifier;
+    });
 
 describe("resolveWidgetFilters", () => {
-    const objRefsToIdentifiersMock: Parameters<typeof resolveWidgetFilters>[3] = (refs) =>
-        refs.map((ref) => {
-            if (isUriRef(ref)) {
-                const regex = /\/([^/]+)\/?$/;
-                const matches = regex.exec(ref.uri);
-                if (!matches) {
-                    throw new Error(`Unexpected URI: "${ref.uri}"`);
-                }
-                return matches[1];
-            }
-            return ref.identifier;
-        });
-
     it("should return all attribute filters if ignoredFilters are empty", () => {
         const filterToKeep = newPositiveAttributeFilter(idRef("to-keep"), ["foo"]);
 
@@ -104,5 +105,36 @@ describe("resolveWidgetFilters", () => {
         );
 
         expect(actual).toEqual([filterToKeep]);
+    });
+});
+
+describe("resolveWidgetFiltersWithMultipleDateFilters", () => {
+    const period = newParameterizedDateFilter(idRef("closed", "dataSet"), idRef("fy_2026", "parameter"));
+    const attributeFilter = newPositiveAttributeFilter(idRef("region"), ["west"]);
+
+    it("should keep a period of a date dataset the widget does not ignore", () => {
+        const actual = resolveWidgetFiltersWithMultipleDateFilters(
+            [],
+            [period, attributeFilter],
+            [{ type: "dateFilterReference", dataSet: idRef("created", "dataSet") }],
+            undefined,
+            objRefsToIdentifiersMock,
+            [],
+        );
+
+        expect(actual).toEqual([period, attributeFilter]);
+    });
+
+    it("should remove a period of a date dataset the widget ignores", () => {
+        const actual = resolveWidgetFiltersWithMultipleDateFilters(
+            [],
+            [period, attributeFilter],
+            [{ type: "dateFilterReference", dataSet: idRef("closed", "dataSet") }],
+            undefined,
+            objRefsToIdentifiersMock,
+            [],
+        );
+
+        expect(actual).toEqual([attributeFilter]);
     });
 });

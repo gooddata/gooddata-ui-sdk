@@ -71,4 +71,20 @@ describe("InMemoryPaging", () => {
         expect(changed.offset).toEqual(125);
         expect(changed.items.length).toBe(0);
     });
+
+    it("should go to a page by the page size from a partial last page", async () => {
+        const lastPage = new InMemoryPaging(["A", "B", "C"], 2, 2);
+
+        const changed = await lastPage.goTo(1);
+
+        expect(changed.items).toEqual(["C"]);
+    });
+
+    it("should go to a page from an empty page", async () => {
+        const emptyPage = new InMemoryPaging(["A", "B", "C"], 2, 4);
+
+        const changed = await emptyPage.goTo(0);
+
+        expect(changed.items).toEqual(["A", "B"]);
+    });
 });

@@ -170,6 +170,8 @@ function setup(text = "How are sales?", current = conversation) {
             genAI: () => ({
                 getChatConversations: () => ({
                     getConversationThread: () => ({ query: queryContent }),
+                    create: async () => ({ ...conversation, localId: undefined }),
+                    update: async () => ({ ...conversation, localId: undefined }),
                 }),
             }),
         }),
@@ -456,6 +458,29 @@ describe("onUserMessage failed responses", () => {
         await run.finish();
 
         expect(expectFinished(run).at(-1)?.content).toEqual({ type: "text", text: "Sales are growing." });
+    });
+});
+
+describe("onUserMessage conversation", () => {
+    it("links a new conversation to its backend thread before the response streams", async () => {
+        const run = setup("How are sales?", { ...conversation, id: "" });
+        await run.finish();
+
+        const events = run.events();
+        const changed = events.findIndex((event) => event.type === "chatConversationChanged");
+        expect(events[changed]).toEqual({
+            type: "chatConversationChanged",
+            threadId: conversation.id,
+            conversation: expect.objectContaining({ id: conversation.id, localId: conversation.localId }),
+        });
+        expect(changed).toBeLessThan(events.indexOf(events.find((event) => event.type === "chatReasoning")!));
+    });
+
+    it("does not report a change for a conversation that already has its thread", async () => {
+        const run = setup();
+        await run.finish();
+
+        expect(run.events().some((event) => event.type === "chatConversationChanged")).toBe(false);
     });
 });
 

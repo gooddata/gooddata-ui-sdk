@@ -8,7 +8,6 @@ import {
     type IDashboardParameter,
     type IDashboardTab,
     type IInsight,
-    type IInsightDefinition,
     type IInsightParameterValue,
     type IScalarParameterDefinition,
     type IScalarParameterMetadataObject,
@@ -229,7 +228,6 @@ interface IParameterResolutionContext {
     // executes (its own or a drill target), so they are collected per widget, not per insight.
     filterRoots: IdentifierRef[];
     workspaceParameterByRef: Map<string, IScalarParameterMetadataObject>;
-    isStringEnabled: boolean;
 }
 
 /**
@@ -252,7 +250,7 @@ export function resolveEffectiveParameterValuesForRoots(
     return resolveEffectiveParameterValuesForRefs(
         context.entries,
         collectReferencedParameterRefs(context, roots),
-        insight ? ungatedInsightParameterValues(insight, context.isStringEnabled) : [],
+        insight ? insightParameters(insight) : [],
         context.workspaceParameterByRef,
     );
 }
@@ -330,7 +328,7 @@ export function resolveParameterValues(
     const effectiveValues = resolveEffectiveParameterValuesForRefs(
         context.entries,
         refs,
-        insight ? ungatedInsightParameterValues(insight, context.isStringEnabled) : [],
+        insight ? insightParameters(insight) : [],
         context.workspaceParameterByRef,
     );
     const valueByIdentifier = new Map(
@@ -364,7 +362,7 @@ export function collectWidgetParameters(
     context: IParameterResolutionContext,
     insight?: IInsight,
 ): IWidgetParameter[] {
-    const { entries, workspaceParameterByRef, isStringEnabled } = context;
+    const { entries, workspaceParameterByRef } = context;
     const parameters: IWidgetParameter[] = [];
     const identifiers = new Set<string>();
     for (const { parameter } of entries) {
@@ -378,11 +376,7 @@ export function collectWidgetParameters(
     const insightParameterValues = insight ? insightParameters(insight) : [];
     for (const { ref } of insightParameterValues) {
         const workspaceParameter = workspaceParameterByRef.get(ref.identifier);
-        if (
-            workspaceParameter &&
-            !identifiers.has(ref.identifier) &&
-            (isStringEnabled || workspaceParameter.definition.type !== "STRING")
-        ) {
+        if (workspaceParameter && !identifiers.has(ref.identifier)) {
             identifiers.add(ref.identifier);
             parameters.push({
                 ref,
@@ -548,18 +542,14 @@ export function collectParameterReconciliations(
 }
 
 /**
- * The applied values of the entries. Entries without a `runtimeOverride` and gated-off STRING entries
- * are skipped.
+ * The applied values of the entries. Entries without a `runtimeOverride` are skipped.
  *
  * @internal
  */
-export function collectAppliedParameterValues(
-    entries: IDashboardParameterEntry[],
-    isStringEnabled: boolean,
-): IInsightParameterValue[] {
+export function collectAppliedParameterValues(entries: IDashboardParameterEntry[]): IInsightParameterValue[] {
     const result: IInsightParameterValue[] = [];
     for (const entry of entries) {
-        if (entry.runtimeOverride === undefined || isGatedStringEntry(entry, isStringEnabled)) {
+        if (entry.runtimeOverride === undefined) {
             continue;
         }
         result.push({ ref: entry.parameter.ref, value: entry.runtimeOverride });
@@ -567,49 +557,9 @@ export function collectAppliedParameterValues(
     return result;
 }
 
-/**
- * A STRING entry persisted while `enableStringParameters` was on. Once the flag is off it must not
- * reach executions, exports, or reconciliation: the catalog omits STRING definitions, so the chip
- * is hidden and the value would apply as an invisible override.
- *
- * @internal
- */
-export function isGatedStringEntry(entry: IDashboardParameterEntry, isStringEnabled: boolean): boolean {
-    return entry.parameter.parameterType === "STRING" && !isStringEnabled;
-}
-
-/**
- * The value-shaped twin of {@link isGatedStringEntry}, for insight-level parameter values, which
- * carry no declared type.
- *
- * @internal
- */
-export function isGatedStringValue(value: ParameterValue, isStringEnabled: boolean): boolean {
-    return typeof value === "string" && !isStringEnabled;
-}
-
-/**
- * The tab's parameter entries without the gated-off STRING entries.
- *
- * @internal
- */
-export function ungatedTabEntries(tab: ITabState, isStringEnabled: boolean): IDashboardParameterEntry[] {
-    return (tab.parameters?.parameters ?? parametersInitialState.parameters).filter(
-        (entry) => !isGatedStringEntry(entry, isStringEnabled),
-    );
-}
-
-/**
- * The insight-authored parameter values that pass the string gate — the single home of
- * insight-level gating for both the widget-execution hook path and the selector path.
- *
- * @internal
- */
-export function ungatedInsightParameterValues(
-    insight: IInsightDefinition,
-    isStringEnabled: boolean,
-): IInsightParameterValue[] {
-    return insightParameters(insight).filter((value) => !isGatedStringValue(value.value, isStringEnabled));
+/** @internal */
+export function tabParameterEntries(tab: ITabState): IDashboardParameterEntry[] {
+    return tab.parameters?.parameters ?? parametersInitialState.parameters;
 }
 
 /**
@@ -830,11 +780,10 @@ export function computeParameterResetTargets(
 export function collectExportOverrides(
     tabs: ReadonlyArray<ITabState>,
     workspaceParameterByRef: Map<string, IScalarParameterMetadataObject>,
-    isStringEnabled: boolean,
 ): Record<string, IDashboardExportParameter[]> {
     const result: Record<string, IDashboardExportParameter[]> = {};
     for (const tab of tabs) {
-        const rows = formatEntries(ungatedTabEntries(tab, isStringEnabled), workspaceParameterByRef);
+        const rows = formatEntries(tabParameterEntries(tab), workspaceParameterByRef);
         if (rows.length > 0) {
             result[tab.localIdentifier] = rows;
         }

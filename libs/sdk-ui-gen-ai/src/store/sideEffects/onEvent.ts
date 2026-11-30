@@ -60,6 +60,7 @@ import {
 
 import { convertToChatClarificationAnswers } from "./converters/toChatClarificationAnswers.js";
 import { convertToChatClarificationQuestions } from "./converters/toChatClarificationQuestions.js";
+import { waitForAgentsLoad } from "./loadAgents.js";
 
 export function* onEvent() {
     yield takeEvery(setOpenAction.type, onSetOpen);
@@ -349,7 +350,7 @@ export function* onEvaluateMessageComplete({
         ? yield select(conversationByIdOrLocalIdSelector, conversationId)
         : undefined;
     const threadId: string | undefined = originatingThreadId || conversation?.id || undefined;
-    const agent: GenAIAgent | undefined = yield call(selectRespondingAgent, message);
+    const agent: GenAIAgent | undefined = yield call(selectRespondingAgent, message, cancelled);
 
     eventDispatcher.dispatch({
         type: "chatAssistantMessage",
@@ -358,6 +359,7 @@ export function* onEvaluateMessageComplete({
         agent,
         skills: message.skills,
         threadId,
+        ...(conversationId ? { conversationId: conversation?.localId || conversationId } : {}),
         ...(cancelled ? { cancelled: true } : {}),
         ...(message.error ? { error: message.error } : {}),
         ...(responseCompleted && !cancelled && message.useCase !== "INVALID"
@@ -540,7 +542,18 @@ type MessageInfo = {
     error?: IChatConversationErrorContent;
 };
 
-function* selectRespondingAgent(message: MessageInfo): Generator<unknown, GenAIAgent | undefined> {
+function* selectRespondingAgent(
+    message: MessageInfo,
+    cancelled = false,
+): Generator<unknown, GenAIAgent | undefined> {
+    if (!message.agentId) {
+        return undefined;
+    }
+
+    if (!cancelled && !message.error && message.useCase !== "INVALID") {
+        yield call(waitForAgentsLoad);
+    }
+
     const agents: GenAIAgent[] | undefined = yield select(agentsSelector);
     return agents?.find((agent) => agent.id === message.agentId);
 }

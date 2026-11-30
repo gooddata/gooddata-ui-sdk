@@ -39,6 +39,24 @@ export interface AiAbsoluteDateFilterBody {
 }
 
 
+export interface AiAbsoluteGranularityDateFilter {
+    'absoluteGranularityDateFilter': AiAbsoluteGranularityDateFilterBody;
+}
+
+/**
+ * An absolute date range. The from and to values use the granularity format, such as \'2012\' for YEAR.
+ */
+export interface AiAbsoluteGranularityDateFilterBody {
+    'applyOnResult'?: boolean | null;
+    'dataset': AiAfmObjectIdentifier;
+    'emptyValueHandling'?: AiEmptyValueHandling | null;
+    'from'?: string | null;
+    'granularity': AiDateGranularity;
+    'localIdentifier'?: string | null;
+    'to'?: string | null;
+}
+
+
 export interface AiActiveObjectIdentification {
     'id': string;
     'type': string;
@@ -2859,6 +2877,22 @@ export const AiOperator1 = {
 export type AiOperator1 = typeof AiOperator1[keyof typeof AiOperator1];
 
 
+export interface AiParameterizedDateFilter {
+    'parameterizedDateFilter': AiParameterizedDateFilterBody;
+}
+
+/**
+ * A date filter whose period comes from a DATE_RANGE parameter, resolved on each execution.
+ */
+export interface AiParameterizedDateFilterBody {
+    'applyOnResult'?: boolean | null;
+    'dataset': AiAfmObjectIdentifier;
+    'emptyValueHandling'?: AiEmptyValueHandling | null;
+    'localIdentifier'?: string | null;
+    'parameter': AiAfmObjectIdentifier;
+}
+
+
 /**
  * Parameter that will be passed to the plugin. Everything other than string will be serialized to JSON automatically.
  */
@@ -3013,6 +3047,7 @@ export interface AiPublisherDocumentPart {
     'format'?: AiPublisherDocumentPartFormatEnum;
     'page_count'?: number | null;
     'patch'?: AiDocumentPatch | null;
+    'references'?: AiPublisherDocumentReferences | null;
     'refines_ref'?: string | null;
     /**
      * True when the assistant wrote this version from the document open in the editor (`view.document`). A client that still shows that document unchanged since the message was sent can apply it there. This applies only to the answer to a message just sent. Do not apply a part replayed from history again.
@@ -3028,9 +3063,34 @@ export interface AiPublisherDocumentPart {
 export type AiPublisherDocumentPartFormatEnum = 'aac-v2';
 export type AiPublisherDocumentPartTypeEnum = 'document';
 
+/**
+ * The charts a document draft shows that the workspace does not hold yet, and their datasets and metrics.
+ */
+export interface AiPublisherDocumentReferences {
+    [key: string]: any;
+
+    /**
+     * Full AAC body of every dataset the chart uses.
+     */
+    'datasets'?: Array<object>;
+    /**
+     * Full AAC body of every date dataset the chart uses.
+     */
+    'datedatasets'?: Array<object>;
+    /**
+     * AAC body of every metric the chart uses, reduced to id, title, description and tags; no `maql`.
+     */
+    'metrics'?: Array<object>;
+    /**
+     * Full AAC body of every chart the document shows that the workspace does NOT hold yet. Saving the document must create each one first, under the id its body carries, which the document\'s widgets point at.
+     */
+    'new_visualizations'?: Array<object>;
+}
+
 export interface AiQuery {
     'fields': object;
     'filter_by'?: object;
+    'parameters'?: Array<AiQueryParameter>;
     'sort_by'?: Array<AiQuerySort>;
 }
 
@@ -3361,6 +3421,14 @@ export interface AiQueryMetricValueFilter4 {
 
 
 export interface AiQueryMetricValueFilter4DimensionalityInner {
+}
+
+export interface AiQueryParameter {
+    /**
+     * An identifier of the parameter.
+     */
+    'id': string;
+    'value': AiValue2;
 }
 
 export interface AiQueryRankingFilter {
@@ -3758,8 +3826,8 @@ export interface AiSearchAllowedRelationshipType {
     'targetType': AiSearchAllowedRelationshipTypeTargetTypeEnum;
 }
 
-export type AiSearchAllowedRelationshipTypeSourceTypeEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document';
-export type AiSearchAllowedRelationshipTypeTargetTypeEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document';
+export type AiSearchAllowedRelationshipTypeSourceTypeEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document' | 'parameter';
+export type AiSearchAllowedRelationshipTypeTargetTypeEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document' | 'parameter';
 
 /**
  * Response for GET /search.
@@ -3912,7 +3980,7 @@ export interface AiSearchRequest {
     'titleToDescriptorRatio'?: number;
 }
 
-export type AiSearchRequestObjectTypesEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document';
+export type AiSearchRequestObjectTypesEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document' | 'parameter';
 
 export interface AiSearchResult {
     'error'?: AiErrorInfo | null;
@@ -4380,7 +4448,7 @@ export interface AiSummarizeRequest {
 /**
  * @type AiSummarizeRequestFilterContextInner
  */
-export type AiSummarizeRequestFilterContextInner = AiAbsoluteDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+export type AiSummarizeRequestFilterContextInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
 
 export interface AiSummarizeResponse {
     'filterContext': Array<AiSummarizeResponseFilterContextInner>;
@@ -4394,7 +4462,7 @@ export interface AiSummarizeResponse {
 /**
  * @type AiSummarizeResponseFilterContextInner
  */
-export type AiSummarizeResponseFilterContextInner = AiAbsoluteDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterOutput | AiNegativeAttributeFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+export type AiSummarizeResponseFilterContextInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterOutput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
 
 /**
  * Visualizations to summarize without a dashboard.  No layout to read a tab from and no saved filters to fall back on, so both fields are required.
@@ -4414,7 +4482,7 @@ export interface AiSummarizeVisualizationsRequest {
 /**
  * @type AiSummarizeVisualizationsRequestFilterContextInner
  */
-export type AiSummarizeVisualizationsRequestFilterContextInner = AiAbsoluteDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+export type AiSummarizeVisualizationsRequestFilterContextInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
 
 /**
  * @type AiSummarizeVisualizationsRequestVisualizationsInner
@@ -4478,7 +4546,7 @@ export interface AiTakeawayDataRequest {
 /**
  * @type AiTakeawayDataRequestFilterContextInner
  */
-export type AiTakeawayDataRequestFilterContextInner = AiAbsoluteDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+export type AiTakeawayDataRequestFilterContextInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
 
 export interface AiTakeawayDataRequestVisualizationsInner {
     /**
@@ -4988,7 +5056,7 @@ export interface AiUserContextDashboard {
     'activeTabId'?: string | null;
     'definition'?: AiDashboardInput | null;
     'filters'?: Array<AiVisualizationFilter> | null;
-    'id': string;
+    'id'?: string | null;
     'title'?: string | null;
     'viewFilters'?: Array<AiUserContextViewFilter> | null;
     'widgets'?: Array<AiUserContextWidgetDescriptor>;
@@ -5024,6 +5092,7 @@ export interface AiUserContextObjectReferenceGroup {
 export interface AiUserContextPublisherDocument {
     'definition'?: object | null;
     'id'?: string | null;
+    'saveAsNewReason'?: string | null;
     'title'?: string | null;
 }
 
@@ -5248,19 +5317,25 @@ export interface AiValue1 {
 }
 
 /**
- * Value of the alert threshold to compare the metric to.
+ * The value this query uses instead of the parameter\'s default value.
  */
 export interface AiValue2 {
 }
 
+/**
+ * Value of the alert threshold to compare the metric to.
+ */
 export interface AiValue3 {
+}
+
+export interface AiValue4 {
 }
 
 /**
  * Literal threshold value.
  */
 export interface AiValueOperand {
-    'value': AiValue2 | null;
+    'value': AiValue3 | null;
 }
 
 
@@ -5928,7 +6003,7 @@ export interface AiVisualizationMetricValueComparisonFilter {
     'nullValuesAsZero': boolean;
     'type': AiVisualizationMetricValueComparisonFilterTypeEnum;
     'using': string;
-    'value': AiValue3;
+    'value': AiValue4;
 }
 
 export type AiVisualizationMetricValueComparisonFilterTypeEnum = 'metric_value_filter';
@@ -5971,7 +6046,7 @@ export interface AiVisualizationPlacementRequest {
 /**
  * @type AiVisualizationPlacementRequestFiltersInner
  */
-export type AiVisualizationPlacementRequestFiltersInner = AiAbsoluteDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+export type AiVisualizationPlacementRequestFiltersInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
 
 /**
  * AAC bodies of the datasets and metrics a chart stands on.  The client needs them to resolve what the chart body only names: a geo chart\'s latitude/longitude labels, the granularities a date filter\'s values are read against, and the titles of the metrics it plots. Opaque AAC pass-through (dict), like every other AAC body here.
@@ -6945,7 +7020,7 @@ export async function ConversationsAiAxiosParamCreator_PatchConversationApiV1AiW
 
 // ConversationsAi FP - ConversationsAiAxiosParamCreator
 /**
- * Re-points the conversation\'s dashboard at the metadata object the user saved.
+ * Re-points the conversation\'s dashboard draft at the metadata object the user saved. Does nothing when the conversation holds no draft for the dashboard, so a client can report every save.
  * @summary Link a saved dashboard
  * @param {string} workspaceId 
  * @param {string} conversationId 
@@ -7790,7 +7865,7 @@ export async function ConversationsAi_PatchConversationApiV1AiWorkspacesWorkspac
 
 // ConversationsAi Api FP
 /**
- * Re-points the conversation\'s dashboard at the metadata object the user saved.
+ * Re-points the conversation\'s dashboard draft at the metadata object the user saved. Does nothing when the conversation holds no draft for the dashboard, so a client can report every save.
  * @summary Link a saved dashboard
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -8125,7 +8200,7 @@ export interface ConversationsAiInterface {
     patchConversationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdPatch(requestParameters: ConversationsAiPatchConversationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationResponse>;
 
     /**
-     * Re-points the conversation\'s dashboard at the metadata object the user saved.
+     * Re-points the conversation\'s dashboard draft at the metadata object the user saved. Does nothing when the conversation holds no draft for the dashboard, so a client can report every save.
      * @summary Link a saved dashboard
      * @param {ConversationsAiPatchDashboardApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDashboardsDashboardIdPatchRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -8802,7 +8877,7 @@ export class ConversationsAi extends BaseAPI implements ConversationsAiInterface
     }
 
     /**
-     * Re-points the conversation\'s dashboard at the metadata object the user saved.
+     * Re-points the conversation\'s dashboard draft at the metadata object the user saved. Does nothing when the conversation holds no draft for the dashboard, so a client can report every save.
      * @summary Link a saved dashboard
      * @param {ConversationsAiPatchDashboardApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDashboardsDashboardIdPatchRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.

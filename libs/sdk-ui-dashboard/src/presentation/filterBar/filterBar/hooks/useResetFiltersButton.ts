@@ -19,6 +19,7 @@ import {
     isDashboardDateFilter,
     isDashboardDateFilterOfAnyType,
     isDashboardMeasureValueFilter,
+    isDashboardParameterizedDateFilter,
     isNoopAllTimeDashboardDateFilter,
     newAllTimeDashboardDateFilter,
 } from "@gooddata/sdk-model";
@@ -134,6 +135,10 @@ const removeDateFilterLocalIdentifier = (filter: FilterContextItem): FilterConte
     if (isDashboardAbsoluteGranularityDateFilter(filter)) {
         const { localIdentifier: _localIdentifier, ...rest } = filter.dashboardAbsoluteGranularityDateFilter;
         return { dashboardAbsoluteGranularityDateFilter: rest };
+    }
+    if (isDashboardParameterizedDateFilter(filter)) {
+        const { localIdentifier: _localIdentifier, ...rest } = filter.dashboardParameterizedDateFilter;
+        return { dashboardParameterizedDateFilter: rest };
     }
     if (isDashboardDateFilter(filter)) {
         // oxlint-disable-next-line @typescript-eslint/no-unused-vars

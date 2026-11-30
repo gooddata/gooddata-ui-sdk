@@ -299,18 +299,6 @@ export const selectEnableParameters: DashboardSelector<boolean> = createSelector
 });
 
 /**
- * Returns whether STRING dashboard parameters are enabled.
- *
- * @internal
- */
-export const selectEnableStringParameters: DashboardSelector<boolean> = createSelector(
-    selectConfig,
-    (state) => {
-        return state.settings?.enableStringParameters ?? true;
-    },
-);
-
-/**
  * Returns whether we should disable the underline in KPIs when they are drillable.
  *
  * @internal
@@ -840,6 +828,18 @@ export const selectEnableAutomationEvaluationMode: DashboardSelector<boolean> = 
     selectConfig,
     (state) => {
         return Boolean(state.settings?.enableAutomationEvaluationMode);
+    },
+);
+
+/**
+ * Selector for the feature flag of several attachments in one scheduled export
+ *
+ * @internal
+ */
+export const selectEnableScheduledExportMultipleAttachments: DashboardSelector<boolean> = createSelector(
+    selectConfig,
+    (state) => {
+        return Boolean(state.settings?.enableScheduledExportMultipleAttachments);
     },
 );
 

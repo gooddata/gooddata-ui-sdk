@@ -14,7 +14,7 @@ import { type IChartConfig, type ITotalConfig } from "../../../interfaces/chartC
 import { recordedDataFacade } from "../../../testUtils/recordings.fixture.js";
 import { type ISeriesItem } from "../../typings/unsafe.js";
 import { getDrillableSeries } from "../_chartOptions/chartDrilling.js";
-import { getMVS } from "../_util/helper.js";
+import { getMVS } from "../_util/chartOptions.test.helpers.js";
 
 import { WaterfallChartColorStrategy } from "./waterfallChartColoring.js";
 import { buildWaterfallChartSeries, getColorAssignment } from "./waterfallChartOptions.js";

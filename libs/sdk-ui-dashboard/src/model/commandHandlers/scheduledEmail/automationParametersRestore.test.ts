@@ -23,13 +23,13 @@ const catalog = [
     workspaceStringParameter("scenario", "Scenario", "Actual"),
 ];
 
-const bothFlagsOn = { enableParameters: true, enableStringParameters: true, catalog, catalogIsLoaded: true };
+const parametersOn = { enableParameters: true, catalog, catalogIsLoaded: true };
 
 describe("extractAutomationParameterChanges", () => {
     it("maps alert parameters to a single active-tab descriptor (no tabLocalIdentifier)", () => {
         expect(
             extractAutomationParameterChanges({
-                ...bothFlagsOn,
+                ...parametersOn,
                 alertParameters: [topN],
                 exportParametersByTab: undefined,
                 correlationId: "auto-1",
@@ -40,7 +40,7 @@ describe("extractAutomationParameterChanges", () => {
     it("decodes untyped alert wire strings against the catalog definition", () => {
         expect(
             extractAutomationParameterChanges({
-                ...bothFlagsOn,
+                ...parametersOn,
                 alertParameters: [
                     { ref: idRef("topN", "parameter"), value: "8" },
                     { ref: idRef("scenario", "parameter"), value: "007" },
@@ -62,7 +62,7 @@ describe("extractAutomationParameterChanges", () => {
     it("restores an alert STRING parameter saved with an empty value as an empty string (F1-2735)", () => {
         expect(
             extractAutomationParameterChanges({
-                ...bothFlagsOn,
+                ...parametersOn,
                 alertParameters: [{ ref: idRef("scenario", "parameter"), value: "" }],
                 exportParametersByTab: undefined,
                 correlationId: "auto-10",
@@ -78,7 +78,7 @@ describe("extractAutomationParameterChanges", () => {
     it("skips alert rows whose ref left the catalog or whose value does not decode", () => {
         expect(
             extractAutomationParameterChanges({
-                ...bothFlagsOn,
+                ...parametersOn,
                 alertParameters: [
                     { ref: idRef("removed", "parameter"), value: "8" },
                     { ref: idRef("topN", "parameter"), value: "not-a-number" },
@@ -95,7 +95,7 @@ describe("extractAutomationParameterChanges", () => {
         // their own type tags, so their restore is unaffected.
         expect(
             extractAutomationParameterChanges({
-                ...bothFlagsOn,
+                ...parametersOn,
                 catalog: [],
                 catalogIsLoaded: false,
                 alertParameters: [topN, { ref: idRef("scenario", "parameter"), value: "Budget" }],
@@ -107,21 +107,9 @@ describe("extractAutomationParameterChanges", () => {
         ).toEqual([{ parameters: [limit], tabLocalIdentifier: "tab-A", correlationId: "auto-13" }]);
     });
 
-    it("skips alert STRING rows while string parameters are disabled", () => {
-        expect(
-            extractAutomationParameterChanges({
-                ...bothFlagsOn,
-                enableStringParameters: false,
-                alertParameters: [{ ref: idRef("scenario", "parameter"), value: "Budget" }],
-                exportParametersByTab: undefined,
-                correlationId: "auto-12",
-            }),
-        ).toEqual([]);
-    });
-
     it("maps each parametersByTab entry to a descriptor carrying that tab's id and converted values", () => {
         const result = extractAutomationParameterChanges({
-            ...bothFlagsOn,
+            ...parametersOn,
             alertParameters: undefined,
             exportParametersByTab: {
                 "tab-A": [{ id: "topN", value: "8", title: "Top N", parameterType: "NUMBER" }],
@@ -138,7 +126,7 @@ describe("extractAutomationParameterChanges", () => {
 
     it("restores a STRING parameter's stored wire value as a string", () => {
         const result = extractAutomationParameterChanges({
-            ...bothFlagsOn,
+            ...parametersOn,
             alertParameters: undefined,
             exportParametersByTab: {
                 "tab-A": [{ id: "scenario", value: "Budget", title: "Scenario", parameterType: "STRING" }],
@@ -153,7 +141,7 @@ describe("extractAutomationParameterChanges", () => {
 
     it("restores a numeric-looking STRING value verbatim, without numeric coercion", () => {
         const result = extractAutomationParameterChanges({
-            ...bothFlagsOn,
+            ...parametersOn,
             alertParameters: undefined,
             exportParametersByTab: {
                 "tab-A": [{ id: "scenario", value: "00123", title: "Scenario", parameterType: "STRING" }],
@@ -170,24 +158,10 @@ describe("extractAutomationParameterChanges", () => {
         ]);
     });
 
-    it("drops a STRING parameter's stored wire value while string parameters are disabled", () => {
-        const result = extractAutomationParameterChanges({
-            ...bothFlagsOn,
-            enableStringParameters: false,
-            alertParameters: undefined,
-            exportParametersByTab: {
-                "tab-A": [{ id: "scenario", value: "Budget", title: "Scenario", parameterType: "STRING" }],
-            },
-            correlationId: "auto-7",
-        });
-
-        expect(result).toEqual([]);
-    });
-
     it("returns no descriptors when enableParameters is false, even with stored params present", () => {
         expect(
             extractAutomationParameterChanges({
-                ...bothFlagsOn,
+                ...parametersOn,
                 enableParameters: false,
                 alertParameters: [topN],
                 exportParametersByTab: {
@@ -201,7 +175,7 @@ describe("extractAutomationParameterChanges", () => {
     it("returns no descriptors when alert params and the per-tab map are absent or empty", () => {
         expect(
             extractAutomationParameterChanges({
-                ...bothFlagsOn,
+                ...parametersOn,
                 alertParameters: undefined,
                 exportParametersByTab: undefined,
                 correlationId: "auto-4",
@@ -209,7 +183,7 @@ describe("extractAutomationParameterChanges", () => {
         ).toEqual([]);
         expect(
             extractAutomationParameterChanges({
-                ...bothFlagsOn,
+                ...parametersOn,
                 alertParameters: [],
                 exportParametersByTab: {},
                 correlationId: "auto-4",
@@ -219,7 +193,7 @@ describe("extractAutomationParameterChanges", () => {
 
     it('drops a malformed row with a null value instead of throwing or restoring "null"', () => {
         const result = extractAutomationParameterChanges({
-            ...bothFlagsOn,
+            ...parametersOn,
             alertParameters: [
                 { ref: idRef("topN", "parameter"), value: null as unknown as string },
                 { ref: idRef("scenario", "parameter"), value: null as unknown as string },
@@ -246,7 +220,7 @@ describe("extractAutomationParameterChanges", () => {
 
     it("drops a tab whose stored values all parse to non-finite numbers", () => {
         const result = extractAutomationParameterChanges({
-            ...bothFlagsOn,
+            ...parametersOn,
             alertParameters: undefined,
             exportParametersByTab: {
                 "tab-A": [{ id: "topN", value: "not-a-number", title: "Top N", parameterType: "NUMBER" }],

@@ -364,6 +364,14 @@ message identifies an agent without any registered dashboard skills (`dashboard_
 `CopilotHandler` clears generation progress while letting the assistant respond normally. Missing agent details
 do not cancel generation.
 
+When a responding agent ID is available, assistant events wait for agent loading already in progress or pending
+in an open, non-preview chat. A failed load releases the events without agent details. This does not initiate
+agent loading in a closed chat, and service errors do not wait for agent loading.
+
+If generation ends without applying a dashboard definition, including an unsupported agent or an AI-service
+error, the hook clears AI mode and returns the dashboard to its normal idle state. After a definition has been
+applied, AI mode stays active until a successful save, explicit cancellation, or dashboard disconnection.
+
 `generateDashboard` doesn't navigate, replace a saved dashboard, or save the generated result. It ignores calls
 when the dashboard is still loading, isn't in edit mode, or has a saved dashboard identifier. Use
 `sendMessage(message)` for follow-up requests in the current conversation. `cancelGeneration()` clears creation
@@ -383,6 +391,8 @@ dashboard definitions or show composing progress.
 
 To do this, you need to capture the `DashboardSelectorEvaluator` from the `onStateChange` callback of the `Dashboard` component and pass it to the `GenAIAssistant`.
 If the dashboard is closed or unmounted, pass `null` to clear the previously derived ambient dashboard context.
+
+`onStateChange` fires on every action of the dashboard store, so the evaluator below is new on each call. The assistant builds the context from each evaluator and updates it, and emits `onContextChange`, only when the context differs from the previous one.
 
 ```tsx
 import { useCallback, useState } from "react";

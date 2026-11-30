@@ -4,11 +4,16 @@ import { useMemo } from "react";
 
 import { type IntlShape } from "react-intl";
 
-import { type IDashboardDateFilter, areObjRefsEqual, serializeObjRef } from "@gooddata/sdk-model";
+import {
+    type DashboardDateFilterOfAnyType,
+    areObjRefsEqual,
+    dashboardFilterObjRef,
+    serializeObjRef,
+} from "@gooddata/sdk-model";
 
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 
-export const useDateFiltersTitles = (filters: IDashboardDateFilter[], intl: IntlShape) => {
+export const useDateFiltersTitles = (filters: DashboardDateFilterOfAnyType[], intl: IntlShape) => {
     const { catalogDateDatasets: allDateDatasets, dateFilterConfigs: allDateOverrides } =
         useAutomationsContext();
 
@@ -16,16 +21,17 @@ export const useDateFiltersTitles = (filters: IDashboardDateFilter[], intl: Intl
         () =>
             filters.reduce(
                 (acc, filter) => {
-                    if (!filter.dateFilter.dataSet) {
+                    const dataSet = dashboardFilterObjRef(filter);
+                    if (!dataSet) {
                         return acc;
                     }
-                    const key = serializeObjRef(filter.dateFilter.dataSet);
+                    const key = serializeObjRef(dataSet);
 
                     const customFilterName = allDateOverrides.find((config) =>
-                        areObjRefsEqual(config.dateDataSet, filter.dateFilter.dataSet),
+                        areObjRefsEqual(config.dateDataSet, dataSet),
                     )?.config?.filterName;
                     const dateDataSetName = allDateDatasets.find((ds) =>
-                        areObjRefsEqual(ds.dataSet.ref, filter?.dateFilter.dataSet),
+                        areObjRefsEqual(ds.dataSet.ref, dataSet),
                     )?.dataSet?.title;
 
                     const title =

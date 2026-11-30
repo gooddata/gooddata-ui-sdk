@@ -11,8 +11,10 @@ import {
     isAbsoluteDateFilterForm,
     isAbsoluteGranularityDateFilter,
     isEmptyValuesDateFilterOption,
+    isParameterizedDateFilter,
     isRelativeDateFilter,
     newAllTimeDashboardDateFilter,
+    newDashboardParameterizedDateFilter,
     relativeDateFilterValues,
 } from "@gooddata/sdk-model";
 import { DateFilterHelpers, type DateFilterOption } from "@gooddata/sdk-ui-filters";
@@ -35,6 +37,7 @@ export function dateFilterOptionToDashboardDateFilter(
     const emptyValueHandling = isEmptyValuesDateFilterOption(dateFilterOption)
         ? "only"
         : dateFilterOption.emptyValueHandling;
+    const emptyValues = emptyValueHandling ? { emptyValueHandling } : {};
     const tempDateDatasetId = dataSet ?? idRef("TEMP");
     const afmFilter = DateFilterHelpers.mapOptionToAfm(
         dateFilterOption,
@@ -50,7 +53,7 @@ export function dateFilterOptionToDashboardDateFilter(
                 granularity: "GDC.time.date",
                 dataSet,
                 localIdentifier,
-                ...(emptyValueHandling ? { emptyValueHandling } : {}),
+                ...emptyValues,
             },
         };
     }
@@ -66,7 +69,7 @@ export function dateFilterOptionToDashboardDateFilter(
                 dataSet,
                 localIdentifier,
                 boundedFilter,
-                ...(emptyValueHandling ? { emptyValueHandling } : {}),
+                ...emptyValues,
             },
         };
     } else if (isAbsoluteDateFilter(afmFilter)) {
@@ -81,7 +84,7 @@ export function dateFilterOptionToDashboardDateFilter(
                 to,
                 dataSet,
                 localIdentifier,
-                ...(emptyValueHandling ? { emptyValueHandling } : {}),
+                ...emptyValues,
             },
         };
     } else if (isAbsoluteGranularityDateFilter(afmFilter)) {
@@ -92,9 +95,15 @@ export function dateFilterOptionToDashboardDateFilter(
                 ...range,
                 dataSet,
                 localIdentifier,
-                ...(emptyValueHandling ? { emptyValueHandling } : {}),
+                ...emptyValues,
             },
         };
+    } else if (isParameterizedDateFilter(afmFilter)) {
+        return newDashboardParameterizedDateFilter(afmFilter.parameterizedDateFilter.parameter, {
+            dataSet,
+            localIdentifier,
+            emptyValueHandling,
+        });
     }
 
     const unknownFilter: never = afmFilter;

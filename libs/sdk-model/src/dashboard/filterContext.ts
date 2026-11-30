@@ -554,6 +554,26 @@ export function isDashboardDateFilterWithDimension(obj: unknown): obj is IDashbo
 }
 
 /**
+ * Type-guard testing whether the provided object is a date filter with dimension of any type, i.e. an instance of
+ * {@link DashboardDateFilterOfAnyType} with date dataSet (aka dimension) defined.
+ * @alpha
+ */
+export function isDashboardDateFilterWithDimensionOfAnyType(
+    obj: unknown,
+): obj is DashboardDateFilterOfAnyType {
+    if (isDashboardDateFilter(obj)) {
+        return !!obj.dateFilter.dataSet;
+    }
+    if (isDashboardAbsoluteGranularityDateFilter(obj)) {
+        return !!obj.dashboardAbsoluteGranularityDateFilter.dataSet;
+    }
+    if (isDashboardParameterizedDateFilter(obj)) {
+        return !!obj.dashboardParameterizedDateFilter.dataSet;
+    }
+    return false;
+}
+
+/**
  * Returns true when given date filter has type set to relative.
  * @alpha
  */
@@ -999,6 +1019,71 @@ export function dashboardFilterLocalIdentifier(filter: FilterContextItem): strin
     }
 
     return undefined;
+}
+
+/**
+ * Returns a copy of the dashboard filter that references the given object.
+ *
+ * @remarks
+ * It is the counterpart of {@link dashboardFilterObjRef}. It sets the display form of attribute filters,
+ * the data set of date filters and the metric of measure value filters. A date filter given no reference
+ * loses its data set, so it becomes the common date filter. The other filters cannot exist without
+ * the reference, so they are returned unchanged when it is missing.
+ *
+ * @param filter - filter to change
+ * @param ref - reference to the object the filter is to use
+ * @alpha
+ */
+export function dashboardFilterWithObjRef<T extends FilterContextItem>(
+    filter: T,
+    ref: ObjRef | undefined,
+): T {
+    if (isDashboardDateFilter(filter)) {
+        return { ...filter, dateFilter: withDataSet(filter.dateFilter, ref) };
+    }
+    if (isDashboardAbsoluteGranularityDateFilter(filter)) {
+        return {
+            ...filter,
+            dashboardAbsoluteGranularityDateFilter: withDataSet(
+                filter.dashboardAbsoluteGranularityDateFilter,
+                ref,
+            ),
+        };
+    }
+    if (isDashboardParameterizedDateFilter(filter)) {
+        return {
+            ...filter,
+            dashboardParameterizedDateFilter: withDataSet(filter.dashboardParameterizedDateFilter, ref),
+        };
+    }
+    if (!ref) {
+        return filter;
+    }
+    if (isDashboardAttributeFilter(filter)) {
+        return { ...filter, attributeFilter: { ...filter.attributeFilter, displayForm: ref } };
+    }
+    if (isDashboardArbitraryAttributeFilter(filter)) {
+        return {
+            ...filter,
+            arbitraryAttributeFilter: { ...filter.arbitraryAttributeFilter, displayForm: ref },
+        };
+    }
+    if (isDashboardMatchAttributeFilter(filter)) {
+        return { ...filter, matchAttributeFilter: { ...filter.matchAttributeFilter, displayForm: ref } };
+    }
+    if (isDashboardMeasureValueFilter(filter)) {
+        return {
+            ...filter,
+            dashboardMeasureValueFilter: { ...filter.dashboardMeasureValueFilter, measure: ref },
+        };
+    }
+
+    return filter;
+}
+
+function withDataSet<F extends { dataSet?: ObjRef }>(filter: F, dataSet: ObjRef | undefined): F {
+    const { dataSet: _dataSet, ...rest } = filter;
+    return (dataSet ? { ...rest, dataSet } : rest) as F;
 }
 
 /**

@@ -1,0 +1,127 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`getRichTextCharacters > reads the characters, spans, elements and entities of "# Heading\\n> quote **q**\\n\\n[link](https://x.y) ==hi== ~~del~~ line\\\\\\nnext" 1`] = `
+{
+  "drawn": "H0 e0 a0 d0 i0 n0 g0 q0 u0 o0 t0 e0  0 qb0 l0 i0 n0 k0  0 h0 i0  0 d0 e0 l0  0 l0 i0 n0 e0 n0 e0 x0 t0",
+  "elements": [
+    {
+      "contentEnd": 30,
+      "contentStart": 26,
+      "element": "link",
+      "end": 44,
+      "start": 25,
+    },
+    {
+      "contentEnd": 49,
+      "contentStart": 47,
+      "element": "highlight",
+      "end": 51,
+      "start": 45,
+    },
+    {
+      "contentEnd": 57,
+      "contentStart": 54,
+      "element": "strikethrough",
+      "end": 59,
+      "start": 52,
+    },
+  ],
+  "entities": [],
+  "spans": [
+    {
+      "contentEnd": 21,
+      "contentStart": 20,
+      "end": 23,
+      "format": "strong",
+      "start": 18,
+    },
+  ],
+}
+`;
+
+exports[`getRichTextCharacters > reads the characters, spans, elements and entities of "&amp; &lt;b&gt; &nbsp;x&nbsp; &#65; &bogus; {documentName} {theme.palette.error}" 1`] = `
+{
+  "drawn": "&0 a0 m0 p0 ;0  0 &0 l0 t0 ;0 b0 &0 g0 t0 ;0  0 &0 n0 b0 s0 p0 ;0 x0 &0 n0 b0 s0 p0 ;0  0 &0 #0 60 50 ;0  0 &0 b0 o0 g0 u0 s0 ;0  0 {0 d0 o0 c0 u0 m0 e0 n0 t0 N0 a0 m0 e0 }0  0 {0 t0 h0 e0 m0 e0 .0 p0 a0 l0 e0 t0 t0 e0 .0 e0 r0 r0 o0 r0 }0",
+  "elements": [],
+  "entities": [
+    {
+      "end": 5,
+      "start": 0,
+      "text": "&",
+    },
+    {
+      "end": 10,
+      "start": 6,
+      "text": "<",
+    },
+    {
+      "end": 15,
+      "start": 11,
+      "text": ">",
+    },
+    {
+      "end": 22,
+      "start": 16,
+      "text": " ",
+    },
+    {
+      "end": 29,
+      "start": 23,
+      "text": " ",
+    },
+    {
+      "end": 35,
+      "start": 30,
+      "text": "A",
+    },
+  ],
+  "spans": [],
+}
+`;
+
+exports[`getRichTextCharacters > reads the characters, spans, elements and entities of "**bold** _it_ ***both*** a \\\\* b \\\\\\\\ c" 1`] = `
+{
+  "drawn": "bb0 ob0 lb0 db0  0 ii0 ti0  0 bbi0 obi0 tbi0 hbi0  0 a0  0 \\0 *0  0 b0  0 \\0 \\0  0 c0",
+  "elements": [],
+  "entities": [],
+  "spans": [
+    {
+      "contentEnd": 6,
+      "contentStart": 2,
+      "end": 8,
+      "format": "strong",
+      "start": 0,
+    },
+    {
+      "contentEnd": 12,
+      "contentStart": 10,
+      "end": 13,
+      "format": "emphasis",
+      "start": 9,
+    },
+    {
+      "contentEnd": 23,
+      "contentStart": 15,
+      "end": 24,
+      "format": "emphasis",
+      "start": 14,
+    },
+    {
+      "contentEnd": 21,
+      "contentStart": 17,
+      "end": 23,
+      "format": "strong",
+      "start": 15,
+    },
+  ],
+}
+`;
+
+exports[`getRichTextCharacters > reads the characters, spans, elements and entities of "- one\\n  1. two\\n  1. three\\n\\npara\\n\\n3) four" 1`] = `
+{
+  "drawn": "ou1 nu1 eu1 to2 wo2 oo2 to2 ho2 ro2 eo2 eo2 p0 a0 r0 a0 fo1 oo1 uo1 ro1",
+  "elements": [],
+  "entities": [],
+  "spans": [],
+}
+`;

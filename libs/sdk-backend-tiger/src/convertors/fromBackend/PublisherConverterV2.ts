@@ -15,12 +15,12 @@ import {
     PublisherContentNotSupportedError,
     type PublisherDocumentListItemV2,
 } from "@gooddata/sdk-backend-spi";
+import { type PublisherStoredResult, readPublisherStoredEntity } from "@gooddata/sdk-code-convertors";
 import {
     type IPublisherDocumentTemplateV2,
     type IPublisherDocumentV2,
     type IPublisherPageTemplateV2,
     type IPublisherValidationIssueV2,
-    type PublisherContentVersionV2,
     idRef,
     isReservedPublisherEntityIdV2,
     validateLoadedPublisherEntityV2,
@@ -80,31 +80,23 @@ type PublisherEntityTypeV2 = PublisherEntityV2["type"];
 
 type PublisherEntityOfTypeV2<K extends PublisherEntityTypeV2> = Extract<PublisherEntityV2, { type: K }>;
 
-type Validated<T> = { valid: true; value: T } | { valid: false; issues: IPublisherValidationIssueV2[] };
-
 interface IEntityCandidateV2 {
     type: PublisherEntityTypeV2;
     version: string;
+    content: unknown;
 }
 
-const supportedVersion: PublisherContentVersionV2 = "2";
-
-function validate<C extends IEntityCandidateV2>(candidate: C): Validated<PublisherEntityOfTypeV2<C["type"]>> {
-    if (candidate.version !== supportedVersion) {
-        return {
-            valid: false,
-            issues: [
-                {
-                    path: "version",
-                    message: `Expected ${JSON.stringify(supportedVersion)}, got ${JSON.stringify(candidate.version)}.`,
-                },
-            ],
-        };
+function validate<C extends IEntityCandidateV2>(
+    candidate: C,
+): PublisherStoredResult<PublisherEntityOfTypeV2<C["type"]>> {
+    const read = readPublisherStoredEntity(candidate);
+    if (!read.valid) {
+        return read;
     }
-    const issues = validateLoadedPublisherEntityV2(candidate);
+    const issues = validateLoadedPublisherEntityV2(read.value);
     // Sound: the candidate's type picks the schema that the validator checks every key and value against.
     return issues.length === 0
-        ? { valid: true, value: candidate as unknown as PublisherEntityOfTypeV2<C["type"]> }
+        ? { valid: true, value: read.value as unknown as PublisherEntityOfTypeV2<C["type"]> }
         : { valid: false, issues };
 }
 

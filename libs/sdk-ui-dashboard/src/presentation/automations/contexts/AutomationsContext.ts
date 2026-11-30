@@ -64,8 +64,6 @@ export interface IAutomationsDateFilterConfig {
 export interface IAutomationsParameters {
     /** Whether the parameters feature is enabled; from selectEnableParameters. */
     enabled: boolean;
-    /** Whether STRING-typed parameters are enabled; from selectEnableStringParameters. */
-    stringParametersEnabled: boolean;
     /** The workspace parameter catalog; from selectCatalogParameters. */
     catalog: IScalarParameterMetadataObject[];
     /**
@@ -229,6 +227,8 @@ export interface IAutomationsContextValue {
         enableSlideshowExports: boolean;
         /** Whether the automation evaluation-mode setting is enabled; from selectEnableAutomationEvaluationMode. */
         enableAutomationEvaluationMode: boolean;
+        /** Whether a scheduled export may send several attachments; from selectEnableScheduledExportMultipleAttachments. */
+        enableScheduledExportMultipleAttachments: boolean;
     };
     /** Workspace parameter catalog and effective dashboard parameter values for automations; see {@link IAutomationsParameters}. */
     parameters: IAutomationsParameters;

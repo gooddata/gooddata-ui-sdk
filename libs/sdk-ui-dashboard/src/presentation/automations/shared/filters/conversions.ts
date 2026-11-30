@@ -8,6 +8,7 @@ import {
     type IFilter,
     type IInsight,
     type ObjRefInScope,
+    absoluteGranularityDateFilterValues,
     attributeLocalId,
     dashboardFilterLocalIdentifier,
     filterAttributeElements,
@@ -17,13 +18,14 @@ import {
     hasMeasureValueFilterConditions,
     insightAttributes,
     isAbsoluteDateFilter,
+    isAbsoluteGranularityDateFilter,
     isAllDashboardMeasureValueFilter,
     isAllTimeDateFilter,
     isAllValuesAttributeFilter,
     isAllValuesDashboardAttributeFilter,
     isArbitraryAttributeFilter,
     isAttributeFilterWithSelection,
-    isDashboardDateFilter,
+    isDashboardDateFilterOfAnyType,
     isDashboardMeasureValueFilter,
     isDateFilterGranularity,
     isDateFilterOfAnyType,
@@ -93,7 +95,7 @@ export const getVisibleFiltersByFilters = (
             const targetFilter =
                 storedFilter ?? findVisibleFilter(selectedLocalIdentifier, visibleFiltersMetadata);
 
-            if (targetFilter && isDashboardDateFilter(selectedFilter)) {
+            if (targetFilter && isDashboardDateFilterOfAnyType(selectedFilter)) {
                 return {
                     ...targetFilter,
                     // NOTE: despite the name, this flag is used to mark *noop* "All time" filters (implicit default)
@@ -263,6 +265,15 @@ export function dashboardFilterToFilterContextItem(
             isRelativeBoundedDateFilter(filter) ? filter.relativeDateFilter.boundedFilter : undefined,
             filter.relativeDateFilter.emptyValueHandling,
         );
+    } else if (isAbsoluteGranularityDateFilter(filter)) {
+        const { dataSet, localIdentifier } = filter.absoluteGranularityDateFilter;
+        return {
+            dashboardAbsoluteGranularityDateFilter: {
+                ...absoluteGranularityDateFilterValues(filter),
+                ...(keepDatasets ? { dataSet } : {}),
+                ...(localIdentifier ? { localIdentifier } : {}),
+            },
+        };
     } else if (isMeasureValueFilter(filter)) {
         const measure = measureValueFilterMeasure(filter);
         // Dashboard MVFs always reference the measure by ObjRef. Insight MVFs use LocalIdRef
@@ -390,7 +401,7 @@ export function isNoopExecutionFilter(filter: IFilter): boolean {
 /** The FilterContextItem form of {@link isNoopExecutionFilter}. */
 export function isNoopDashboardFilter(filter: FilterContextItem): boolean {
     // Strip noop "All time" date filters (implicit default with no extra configuration).
-    if (isDashboardDateFilter(filter)) {
+    if (isDashboardDateFilterOfAnyType(filter)) {
         return isNoopAllTimeDashboardDateFilter(filter);
     }
     // Strip noop "All" measure value filters (no/empty conditions).

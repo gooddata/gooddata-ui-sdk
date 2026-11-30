@@ -15,7 +15,6 @@ import {
     enableImprovedRankingFilter,
     enableParameters,
     enableRankingWithMvf,
-    enableStringParameters,
     getCatalogGroupsExpanded,
     getFeatureFlags,
     getPlatformEditionConfig,
@@ -122,20 +121,6 @@ describe("FeatureFlagService", () => {
             (expectedResult: boolean, _description: string, config: IFeatureFlagsState) => {
                 const state = withRoot(initialState, { featureFlags: config });
                 expect(enableParameters(state)).toEqual(expectedResult);
-            },
-        );
-    });
-
-    describe("enableStringParameters", () => {
-        it.each([
-            [true, "undefined", {}],
-            [true, "true", { enableStringParameters: true }],
-            [false, "false", { enableStringParameters: false }],
-        ])(
-            "should return %s when option is '%s'",
-            (expectedResult: boolean, _description: string, config: IFeatureFlagsState) => {
-                const state = withRoot(initialState, { featureFlags: config });
-                expect(enableStringParameters(state)).toEqual(expectedResult);
             },
         );
     });

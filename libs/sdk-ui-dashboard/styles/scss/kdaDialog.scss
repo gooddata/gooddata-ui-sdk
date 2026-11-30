@@ -1036,5 +1036,16 @@
                 color: var(--gd-palette-complementary-5);
             }
         }
+
+        // a disabled trend can be reached by keyboard; it keeps the focus highlight so the user sees
+        // where the focus is, but also keeps the disabled colours
+        &.gd-kda-trend-item-focused {
+            background-color: var(--gd-palette-complementary-2);
+
+            .gd-kda-trend-item-text,
+            .gd-kda-trend-item-drivers {
+                color: var(--gd-palette-complementary-5);
+            }
+        }
     }
 }

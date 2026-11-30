@@ -48,6 +48,9 @@ export function UnsavedChangesConfirmDialog({
             })}
             onCancel={onCancel}
             onClose={onClose}
+            // Escape dismisses the question and goes back to the editor, it never discards the
+            // changes as "Continue" (onCancel) does
+            shouldCloseOnEscape
             submitButtonText={submitButtonText}
             isSubmitDisabled={false}
             showProgressIndicator={false}

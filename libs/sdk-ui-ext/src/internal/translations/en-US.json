@@ -1967,6 +1967,78 @@
         "text": "Attachments",
         "crowdinContext": "Column header for attachments in the automations table"
     },
+    "automations.attachments.count.ariaLabel": {
+        "text": "{count, plural, one {# attachment} other {# attachments}}. Show attachments",
+        "crowdinContext": "Accessible name of the button in the Attachments column of the scheduled exports table. The button shows the number of files a scheduled export sends and opens their list. Follow this guide for pluralization per locale https://formatjs.github.io/docs/core-concepts/icu-syntax#plural-format"
+    },
+    "automations.attachments.popover.title": {
+        "text": "Attachments ({count})",
+        "crowdinContext": "Title of the popover that lists the attachments of a scheduled export. {count} is the number of files, e.g. 'Attachments (5)'."
+    },
+    "automations.attachments.popover.close": {
+        "text": "Close",
+        "crowdinContext": "Accessible name of the button that closes the popover with the attachments of a scheduled export"
+    },
+    "automations.attachments.group.dashboard": {
+        "text": "Dashboard",
+        "crowdinContext": "Heading above the dashboard in the list of attachments of a scheduled export"
+    },
+    "automations.attachments.group.widgets": {
+        "text": "Widgets",
+        "crowdinContext": "Heading above the dashboard widgets in the list of attachments of a scheduled export"
+    },
+    "automations.attachments.formats.ariaLabel": {
+        "text": "{count, plural, one {# format} other {# formats}}: {formats}",
+        "crowdinContext": "Screen reader name of the button that shows the file formats of an attachment sent in several formats. {formats} is a comma-separated list of format names, e.g. '2 formats: Snapshot (.png), Formatted data (.xlsx)'. Follow this guide for pluralization per locale https://formatjs.github.io/docs/core-concepts/icu-syntax#plural-format"
+    },
+    "automations.attachments.loading": {
+        "text": "Loading attachments…",
+        "crowdinContext": "Screen reader announcement while the list of attachments of a scheduled export loads"
+    },
+    "automations.attachments.format.dashboard.pdf": {
+        "text": "Snapshot (.pdf)",
+        "crowdinContext": "Name of a file format of a dashboard attachment in a scheduled export"
+    },
+    "automations.attachments.format.dashboard.pdfSlides": {
+        "text": "Slide Deck (.pdf)",
+        "crowdinContext": "Name of a file format of a dashboard attachment in a scheduled export"
+    },
+    "automations.attachments.format.dashboard.pptx": {
+        "text": "Slide Deck (.pptx)",
+        "crowdinContext": "Name of a file format of a dashboard attachment in a scheduled export"
+    },
+    "automations.attachments.format.dashboard.xlsx": {
+        "text": "Data (.xlsx)",
+        "crowdinContext": "Name of a file format of a dashboard attachment in a scheduled export"
+    },
+    "automations.attachments.format.widget.png": {
+        "text": "Snapshot (.png)",
+        "crowdinContext": "Name of a file format of a widget attachment in a scheduled export"
+    },
+    "automations.attachments.format.widget.pptx": {
+        "text": "Single Slide (.pptx)",
+        "crowdinContext": "Name of a file format of a widget attachment in a scheduled export"
+    },
+    "automations.attachments.format.widget.pdf": {
+        "text": "Single Slide (.pdf)",
+        "crowdinContext": "Name of a file format of a widget attachment in a scheduled export"
+    },
+    "automations.attachments.format.widget.pdfTabular": {
+        "text": "Formatted data (.pdf)",
+        "crowdinContext": "Name of a file format of a widget attachment in a scheduled export"
+    },
+    "automations.attachments.format.widget.xlsx": {
+        "text": "Formatted data (.xlsx)",
+        "crowdinContext": "Name of a file format of a widget attachment in a scheduled export"
+    },
+    "automations.attachments.format.widget.csv": {
+        "text": "Formatted data (.csv)",
+        "crowdinContext": "Name of a file format of a widget attachment in a scheduled export"
+    },
+    "automations.attachments.format.widget.csvRaw": {
+        "text": "Raw data (.csv)",
+        "crowdinContext": "Name of a file format of a widget attachment in a scheduled export"
+    },
     "automations.column.nextRun": {
         "text": "Next run",
         "crowdinContext": "Column header for next run in the automations table"

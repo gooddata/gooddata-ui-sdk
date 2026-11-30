@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-ext, sdk-ui-dashboard: The list of scheduled exports shows an Attachments column in place of the Dashboard column. It shows the number of files a schedule sends and, on click, the dashboard and widgets with their formats. Behind the enableScheduledExportMultipleAttachments flag.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "nikola.cech@gooddata.com"
+}

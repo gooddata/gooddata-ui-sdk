@@ -2,10 +2,17 @@
 
 import { useState } from "react";
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { IntlProvider } from "react-intl";
 import { describe, expect, it, vi } from "vitest";
 
-import { type IAllTimeDateFilterOption } from "@gooddata/sdk-model";
+import {
+    type IAllTimeDateFilterOption,
+    type IDateRangeParameterPeriod,
+    type IRelativeDateFilterPresetOfGranularity,
+    idRef,
+    newDashboardParameterizedDateFilter,
+} from "@gooddata/sdk-model";
 import { withIntlForTest } from "@gooddata/sdk-ui";
 
 import { DEFAULT_DATE_FORMAT } from "../constants/Platform.js";
@@ -16,10 +23,14 @@ import {
 import {
     type IUiAbsoluteDateFilterForm,
     type IUiAbsoluteGranularityDateFilterForm,
+    type IUiPeriodPreset,
     type IUiRelativeDateFilterForm,
 } from "../interfaces/index.js";
+import { matchDateFilterToDateFilterOption } from "../utils/DateFilterOptionMapping.js";
+import { validateFilterOption } from "../validation/OptionValidation.js";
 
 import { DateFilterBody, type IDateFilterBodyProps } from "./DateFilterBody.js";
+import { RelativePresetFilterItems } from "./RelativePresetFilterItems.js";
 
 describe("ExtendedDateFilterBody", () => {
     const allTime: IAllTimeDateFilterOption = {
@@ -160,6 +171,23 @@ describe("ExtendedDateFilterBody", () => {
     it("should not display edit mode message in normal mode", () => {
         renderDateFilterBody({ isEditMode: false });
         expect(screen.queryByText("Set default date filter for viewers:")).not.toBeInTheDocument();
+    });
+
+    it("should name the custom period buttons group and the actions group", () => {
+        const absoluteForm: IUiAbsoluteDateFilterForm = {
+            localIdentifier: "ABSOLUTE_FORM",
+            type: "absoluteForm",
+            name: "",
+            visible: true,
+        };
+        renderDateFilterBody({ filterOptions: { absoluteForm, allTime }, selectedFilterOption: allTime });
+
+        const customPeriodGroup = screen.getByRole("group", { name: "Custom period type" });
+        expect(customPeriodGroup).toContainElement(screen.getByRole("button", { name: /Static period/i }));
+
+        const actionsGroup = screen.getByRole("group", { name: "Date filter actions" });
+        expect(actionsGroup).toContainElement(screen.getByRole("button", { name: "Apply" }));
+        expect(actionsGroup).toContainElement(screen.getByRole("button", { name: "Cancel" }));
     });
 
     describe("absolute form granularities", () => {
@@ -883,6 +911,170 @@ describe("ExtendedDateFilterBody", () => {
             });
 
             expect(notPrevented).toBe(true);
+        });
+    });
+
+    describe("named periods", () => {
+        const namedPeriod = (name: string, period: IDateRangeParameterPeriod): IUiPeriodPreset => ({
+            localIdentifier: `period_${name}`,
+            type: "periodPreset",
+            name,
+            visible: true,
+            parameter: idRef(name, "parameter"),
+            period,
+        });
+        const thisMonth: IRelativeDateFilterPresetOfGranularity<"GDC.time.month"> = {
+            localIdentifier: "THIS_MONTH",
+            type: "relativePreset",
+            name: "",
+            visible: true,
+            granularity: "GDC.time.month",
+            from: 0,
+            to: 0,
+        };
+        const last13Months = namedPeriod("Last 13 months", {
+            granularity: "GDC.time.month",
+            from: "2025-08",
+            to: "2026-08",
+        });
+        const budgetPeriod = namedPeriod("Budget period", {
+            granularity: "GDC.time.month",
+            from: "2026-01",
+            to: "2026-06",
+        });
+        const sprint = namedPeriod("Sprint", {
+            granularity: "GDC.time.week",
+            from: "2026-10",
+            to: "2026-11",
+        });
+        const shift = namedPeriod("Shift", { granularity: "GDC.time.hour", from: "2026-03-01 09" });
+        const filterOptions = {
+            allTime,
+            relativePreset: { "GDC.time.month": [thisMonth] },
+            periodPreset: [last13Months, sprint, shift, budgetPeriod],
+        };
+        const optionTexts = (groupName: string) =>
+            within(screen.getByRole("group", { name: groupName }))
+                .getAllByRole("option")
+                .map((option) => option.textContent);
+
+        it("lists periods after the presets of their granularity, sorted by title", () => {
+            renderDateFilterBody({ filterOptions });
+
+            expect(optionTexts("MONTH")).toEqual(["This month", "Budget period", "Last 13 months"]);
+        });
+
+        it("lists a group that has only periods, weeks in the week group", () => {
+            renderDateFilterBody({ filterOptions });
+
+            expect(optionTexts("WEEK")).toEqual(["Sprint"]);
+        });
+
+        it("does not list periods shorter than a day", () => {
+            renderDateFilterBody({ filterOptions });
+
+            expect(screen.queryByText("Shift")).not.toBeInTheDocument();
+        });
+
+        it("shows the range of a period on hover of its question mark", async () => {
+            renderDateFilterBody({ filterOptions });
+            const option = screen.getByRole("option", { name: "Last 13 months" });
+            // the description copy is always there, the bubble adds a second one
+            expect(screen.getAllByText("August 2025 – August 2026")).toHaveLength(1);
+
+            const trigger = option.querySelector(".gd-bubble-trigger");
+            expect(trigger).not.toBeNull();
+            if (trigger) {
+                fireEvent.mouseEnter(trigger);
+            }
+
+            await waitFor(() => expect(screen.getAllByText("August 2025 – August 2026")).toHaveLength(2));
+        });
+
+        it("describes a period by its range for keyboard and screen reader users", () => {
+            renderDateFilterBody({ filterOptions });
+
+            expect(screen.getByRole("option", { name: "Last 13 months" })).toHaveAccessibleDescription(
+                "August 2025 – August 2026",
+            );
+        });
+
+        it("shows no question mark for a period without a range", () => {
+            const unbounded = namedPeriod("Unbounded", { granularity: "GDC.time.year" });
+            renderDateFilterBody({ filterOptions: { ...filterOptions, periodPreset: [unbounded] } });
+
+            const option = screen.getByRole("option", { name: "Unbounded" });
+            expect(option.querySelector(".gd-list-item-tooltip")).toBeNull();
+            expect(option).not.toHaveAttribute("aria-describedby");
+        });
+
+        it("selects the period on click", () => {
+            const onSelectedFilterOptionChange =
+                vi.fn<IDateFilterBodyProps["onSelectedFilterOptionChange"]>();
+            renderDateFilterBody({ filterOptions, onSelectedFilterOptionChange });
+
+            fireEvent.click(screen.getByRole("option", { name: "Last 13 months" }));
+
+            expect(onSelectedFilterOptionChange).toHaveBeenCalledWith(last13Months);
+        });
+
+        // the option a stored period gets when its parameter is not offered, e.g. it was deleted
+        const deletedPeriod = matchDateFilterToDateFilterOption(
+            newDashboardParameterizedDateFilter(idRef("deleted_period", "parameter")),
+            filterOptions,
+        ).dateFilterOption;
+
+        it("sorts periods by the rules of the locale of the application", () => {
+            const zebra = namedPeriod("Zebra", { granularity: "GDC.time.month", from: "2026-01" });
+            const arla = namedPeriod("Ärla", { granularity: "GDC.time.month", from: "2026-02" });
+            render(
+                <IntlProvider locale="fi-FI" messages={{}} onError={() => {}}>
+                    <RelativePresetFilterItems
+                        dateFormat={DEFAULT_DATE_FORMAT}
+                        filterOption={{}}
+                        periodPreset={[arla, zebra]}
+                        selectedFilterOption={allTime}
+                        onSelectedFilterOptionChange={vi.fn<
+                            IDateFilterBodyProps["onSelectedFilterOptionChange"]
+                        >()}
+                    />
+                </IntlProvider>,
+            );
+
+            // Finnish sorts Ä after Z, English next to A
+            expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+                "Zebra",
+                "Ärla",
+            ]);
+        });
+
+        it.each([
+            ["enables", "an offered period", last13Months, "false"],
+            ["disables", "a period that is not offered", deletedPeriod, "true"],
+        ])("%s Apply for %s", (_action, _desc, selectedFilterOption, disabled) => {
+            renderDateFilterBody({
+                filterOptions,
+                selectedFilterOption,
+                errors: validateFilterOption(selectedFilterOption),
+            });
+
+            expect(document.querySelector(".s-date-filter-apply")).toHaveAttribute("aria-disabled", disabled);
+        });
+
+        it.each([
+            ["enables", "an offered period", last13Months, false],
+            ["disables", "a period that is not offered", deletedPeriod, true],
+        ])("%s the empty values checkbox for %s", (_action, _desc, selectedFilterOption, disabled) => {
+            renderDateFilterBody({ filterOptions, selectedFilterOption, enableEmptyDateValues: true });
+
+            const checkbox = screen.getByTestId("date-filter-empty-values-handling-checkbox");
+            expect(checkbox).toHaveProperty("disabled", disabled);
+        });
+
+        it("marks the selected period", () => {
+            renderDateFilterBody({ filterOptions, selectedFilterOption: sprint });
+
+            expect(screen.getByRole("option", { name: "Sprint" })).toHaveAttribute("aria-selected", "true");
         });
     });
 

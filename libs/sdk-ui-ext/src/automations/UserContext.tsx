@@ -72,6 +72,7 @@ export function UserProvider({ children, scope }: IUserProviderProps) {
     const areSettingsLoaded = !hasSettings || settingsStatus === "success" || settingsStatus === "error";
     const isPartialRenderingEnabled =
         scope === "workspace" && (settings?.enableDashboardPartialRendering ?? false);
+    const isMultipleAttachmentsEnabled = settings?.enableScheduledExportMultipleAttachments ?? false;
 
     // Compare by login since current user doesn't have id property,
     // login is the only property that is guaranteed to be unique for current user
@@ -149,6 +150,7 @@ export function UserProvider({ children, scope }: IUserProviderProps) {
         canTriggerAutomation,
         areSettingsLoaded,
         isPartialRenderingEnabled,
+        isMultipleAttachmentsEnabled,
     };
 
     return <UserContext.Provider value={contextValue}>{children}</UserContext.Provider>;

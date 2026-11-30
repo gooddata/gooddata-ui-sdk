@@ -23,16 +23,12 @@ import {
     idRef,
     isExportDefinitionDashboardRequestPayload,
     isExportDefinitionVisualizationObjectRequestPayload,
-    isFilterContextItem,
+    isFilterContextItemOfAnyType,
     isFilterOfAnyType,
 } from "@gooddata/sdk-model";
 import { _isEqual, _omit } from "@gooddata/util";
 
-import {
-    assertNoAbsoluteGranularityDateFilter,
-    automationExportFilters,
-    containsAbsoluteGranularityDateFilter,
-} from "../dashboard/absoluteGranularityDateFilters.js";
+import { automationExportFilters } from "../dashboard/absoluteGranularityDateFilters.js";
 import {
     assertNoDashboardParameterizedDateFilter,
     containsDashboardParameterizedDateFilter,
@@ -119,13 +115,9 @@ export const isXlsxVisualizationExportDefinition = (
     );
 };
 
-// The getters below throw on granularity and parameterized date filter items, so dialogs must skip them.
-export const automationHasUneditableDateFilter = (automation: IAutomationMetadataObject): boolean => {
-    const filters = automationExportFilters(automation);
-    return (
-        containsAbsoluteGranularityDateFilter(filters) || containsDashboardParameterizedDateFilter(filters)
-    );
-};
+// The getters below throw on parameterized date filter items, so dialogs must skip them.
+export const automationHasUneditableDateFilter = (automation: IAutomationMetadataObject): boolean =>
+    containsDashboardParameterizedDateFilter(automationExportFilters(automation));
 
 export const getAutomationDashboardFilters = (
     automation: IAutomationMetadataObject | IAutomationMetadataObjectDefinition | undefined,
@@ -140,10 +132,9 @@ export const getAutomationDashboardFilters = (
         })?.requestPayload as IExportDefinitionDashboardRequestPayload
     )?.content.filters;
 
-    // The filter below drops absolute granularity and parameterized date filters, so saving would lose them.
-    assertNoAbsoluteGranularityDateFilter(filters);
+    // The filter below drops parameterized date filters, so saving would lose them.
     assertNoDashboardParameterizedDateFilter(filters);
-    return filters?.filter((f) => isFilterContextItem(f));
+    return filters?.filter((f) => isFilterContextItemOfAnyType(f));
 };
 
 /**
@@ -163,11 +154,8 @@ export const getAutomationDashboardFiltersByTab = (
         })?.requestPayload as IExportDefinitionDashboardRequestPayload
     )?.content.filtersByTab;
 
-    // Tab filters go to the edit dialog as is, which cannot show granularity or parameterized date filters.
-    Object.values(filtersByTab ?? {}).forEach((filters) => {
-        assertNoAbsoluteGranularityDateFilter(filters);
-        assertNoDashboardParameterizedDateFilter(filters);
-    });
+    // Tab filters go to the edit dialog as is, which cannot show parameterized date filters.
+    Object.values(filtersByTab ?? {}).forEach((filters) => assertNoDashboardParameterizedDateFilter(filters));
     return filtersByTab;
 };
 
@@ -234,21 +222,14 @@ export function setExportParametersByTab(
 /**
  * Converts stored export parameter overrides ({@link IDashboardExportParameter}, value carried as a
  * string) to {@link IInsightParameterValue} runtime values. Each row carries its own type tag:
- * NUMBER values are parsed (non-finite ones dropped), STRING values stay strings. STRING rows are
- * dropped while `enableStringParameters` is off (a row persisted before the flag was turned off).
+ * NUMBER values are parsed (non-finite ones dropped), STRING values stay strings.
  * Untagged rows predate the tag and are decoded as NUMBER; rows tagged with a type this version
  * does not know (persisted by a newer one) are dropped.
  */
-export function exportParametersToValues(
-    stored: IDashboardExportParameter[],
-    isStringParametersEnabled: boolean,
-): IInsightParameterValue[] {
+export function exportParametersToValues(stored: IDashboardExportParameter[]): IInsightParameterValue[] {
     return stored.reduce<IInsightParameterValue[]>((acc, row) => {
         // Untagged rows predate the tag — a wire-format rule, so the default lives at this call site
         const tag = row.parameterType ?? "NUMBER";
-        if (tag === "STRING" && !isStringParametersEnabled) {
-            return acc;
-        }
         const value = decodeParameterValue(tag, row.value);
         if (value !== undefined) {
             acc.push({ ref: idRef(row.id, "parameter"), value });
@@ -329,10 +310,9 @@ export const getAutomationVisualizationFilters = (
             return isExportDefinitionVisualizationObjectRequestPayload(exportDefinition.requestPayload);
         })?.requestPayload as IExportDefinitionVisualizationObjectRequestPayload
     )?.content.filters;
-    // The filter below drops absolute granularity and parameterized date filters, so saving would lose them.
-    assertNoAbsoluteGranularityDateFilter(visualizationFilters);
+    // The filter below drops parameterized date filters, so saving would lose them.
     assertNoDashboardParameterizedDateFilter(visualizationFilters);
-    const filterContextItems = visualizationFilters?.filter((f) => isFilterContextItem(f));
+    const filterContextItems = visualizationFilters?.filter((f) => isFilterContextItemOfAnyType(f));
 
     return {
         executionFilters: (executionFilters ?? []).length > 0 ? executionFilters : undefined,

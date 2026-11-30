@@ -24,6 +24,7 @@ import type { GenAIChatInteractionUserFeedback } from '@gooddata/sdk-model';
 import type { GenAIObjectType } from '@gooddata/sdk-model';
 import { GeoCollectionKind } from '@gooddata/sdk-model';
 import { IAbsoluteDateFilter } from '@gooddata/sdk-model';
+import { IAbsoluteGranularityDateFilter } from '@gooddata/sdk-model';
 import { IAccessGrantee } from '@gooddata/sdk-model';
 import { IActiveCalendars } from '@gooddata/sdk-model';
 import { IAgent } from '@gooddata/sdk-model';
@@ -278,7 +279,7 @@ export type AnalyticalBackendFactory = (config?: IAnalyticalBackendConfig, implC
 export type AnalyticsAsCodeDocument = Dataset | DateDataset | Metric | ComputedAttribute | Parameter | Visualisation | Dashboard | Plugin_2 | AttributeHierarchy;
 
 // @internal
-export type AnalyticsCatalogGenerateDescriptionObjectType = Extract<ObjectType, "insight" | "analyticalDashboard" | "measure" | "fact" | "attribute">;
+export type AnalyticsCatalogGenerateDescriptionObjectType = Extract<ObjectType, "insight" | "analyticalDashboard" | "measure" | "fact" | "attribute" | "document">;
 
 // @internal
 export type AnalyticsCatalogGenerateTitleObjectType = AnalyticsCatalogGenerateDescriptionObjectType;
@@ -1576,7 +1577,7 @@ export interface IElementsQuery extends ICancelable<IElementsQuery> {
     query(): Promise<IElementsQueryResult>;
     withAttributeFilters(filters: IElementsQueryAttributeFilter[]): IElementsQuery;
     withAvailableElementsOnly(validateBy: ObjRef[]): IElementsQuery;
-    withDateFilters(filters: (IRelativeDateFilter | IAbsoluteDateFilter)[]): IElementsQuery;
+    withDateFilters(filters: (IRelativeDateFilter | IAbsoluteDateFilter | IAbsoluteGranularityDateFilter)[]): IElementsQuery;
     withLimit(limit: number): IElementsQuery;
     withMeasures(measures: IMeasure[]): IElementsQuery;
     withOffset(offset: number): IElementsQuery;
@@ -2218,6 +2219,11 @@ export interface ILocalizationStatistics {
 }
 
 // @alpha
+export interface ILocalizationStatisticsWithWorkspaceCoverage extends ILocalizationStatistics {
+    workspaceCoverage: ILocalizationWorkspaceCoverage[];
+}
+
+// @alpha
 export interface ILocalizationStatisticsWorkspace {
     // (undocumented)
     data: ILocalizationTranslationCoverage;
@@ -2345,6 +2351,13 @@ export interface ILocalizationValueUsage {
     users: ILocalizationUsageCount;
     // (undocumented)
     workspaces: ILocalizationUsageCount;
+}
+
+// @alpha
+export interface ILocalizationWorkspaceCoverage {
+    incomplete: number;
+    locale: string;
+    total: number;
 }
 
 // @public
@@ -2656,6 +2669,7 @@ export interface IOrganizationLlmProvidersService {
 export interface IOrganizationLocalizationService {
     getIssues(): Promise<ILocalizationIssues>;
     getStatistics(): Promise<ILocalizationStatistics>;
+    getStatisticsWithWorkspaceCoverage(): Promise<ILocalizationStatisticsWithWorkspaceCoverage>;
     getUsage(): Promise<ILocalizationUsage>;
     getUsageUsers(query?: ILocalizationUsageListQuery): Promise<ILocalizationUsageUsersPage>;
     getUsageWorkspaces(query?: ILocalizationUsageListQuery): Promise<ILocalizationUsageWorkspacesPage>;
@@ -3966,7 +3980,7 @@ export type LocalizationTextKind = "title" | "description" | "tags" | "freeForm"
 export type LocalizationTranslatedSettingType = "METADATA_LOCALE" | "DATA_LOCALE";
 
 // @alpha
-export type LocalizationTranslationState = "missing" | "available" | "variant" | "unused";
+export type LocalizationTranslationState = "missing" | "available" | "variant" | "unused" | "incomplete";
 
 // @alpha
 export type LocalizationUsageSource = "USER" | "WORKSPACE" | "PARENT" | "ORGANIZATION" | "ENVIRONMENT" | "DEFAULT";

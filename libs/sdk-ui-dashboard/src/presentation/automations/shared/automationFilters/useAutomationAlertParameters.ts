@@ -76,7 +76,7 @@ export function useAutomationAlertParameters({
     widgetParameterValues: IInsightParameterValue[];
 }): IUseAutomationAlertParameters {
     const {
-        parameters: { enabled: parametersEnabled, stringParametersEnabled, catalog, catalogIsLoaded },
+        parameters: { enabled: parametersEnabled, catalog, catalogIsLoaded },
     } = useAutomationsContext();
     const storedParameters = getAutomationAlertParameters(editedAutomation);
 
@@ -86,17 +86,11 @@ export function useAutomationAlertParameters({
         }
         return (
             // `true`: alert values load as untyped wire strings (unlike tag-typed export values)
-            reconstructAutomationParametersFromValues(
-                storedParameters,
-                dashboardParameters,
-                catalog,
-                stringParametersEnabled,
-                true,
-            )
+            reconstructAutomationParametersFromValues(storedParameters, dashboardParameters, catalog, true)
                 // `hidden` parameters stay in the stored payload but are never rendered or user-editable
                 .filter((parameter) => parameter.mode !== DashboardParameterModeValues.HIDDEN)
         );
-    }, [parametersEnabled, stringParametersEnabled, storedParameters, dashboardParameters, catalog]);
+    }, [parametersEnabled, storedParameters, dashboardParameters, catalog]);
 
     const availableParameters = useMemo(
         () =>
@@ -106,17 +100,9 @@ export function useAutomationAlertParameters({
                       automationParameters,
                       dashboardParameters,
                       widgetParameterValues,
-                      stringParametersEnabled,
                   )
                 : EMPTY_PARAMETERS,
-        [
-            parametersEnabled,
-            catalog,
-            automationParameters,
-            dashboardParameters,
-            widgetParameterValues,
-            stringParametersEnabled,
-        ],
+        [parametersEnabled, catalog, automationParameters, dashboardParameters, widgetParameterValues],
     );
 
     const updateAlertParameters = useCallback(

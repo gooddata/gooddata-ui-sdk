@@ -8,9 +8,7 @@
         "**/*.test.helpers.ts",
         "**/*.test.helpers.tsx",
         "**/*.test.utils.ts",
-        "**/*.test.utils.tsx",
-        "**/test/helper.ts",
-        "**/tests/*Mock.ts"
+        "**/*.test.utils.tsx"
     ],
     "include": ["src/**/*"],
     "compilerOptions": {

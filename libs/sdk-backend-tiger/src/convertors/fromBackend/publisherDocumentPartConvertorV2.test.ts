@@ -47,6 +47,17 @@ describe("convertPublisherDocumentPartV2", () => {
         expect(errorSpy).not.toHaveBeenCalled();
     });
 
+    it("reads a document of stored version 3 as the same document", () => {
+        const converted = convertPublisherDocumentPartV2({
+            ...draftPart,
+            document: { ...draftPart.document, version: "3" },
+        });
+
+        expect(converted).toEqual(convertPublisherDocumentPartV2(draftPart));
+        expect(converted.publisherDocument).toEqual(savedDocument);
+        expect(errorSpy).not.toHaveBeenCalled();
+    });
+
     it("reads a document without an id as one with no reference", () => {
         const converted = convertPublisherDocumentPartV2({
             ...draftPart,
@@ -90,7 +101,17 @@ describe("convertPublisherDocumentPartV2", () => {
         ],
         [
             "a document of an unknown version",
-            { document: { ...draftPart.document, version: "3" } },
+            { document: { ...draftPart.document, version: "4" } },
+            [expect.any(Error)],
+        ],
+        [
+            "a document whose version is a number",
+            { document: { ...draftPart.document, version: 3 } },
+            [expect.any(Error)],
+        ],
+        [
+            "a document without a version",
+            { document: { ...draftPart.document, version: undefined } },
             [expect.any(Error)],
         ],
         [

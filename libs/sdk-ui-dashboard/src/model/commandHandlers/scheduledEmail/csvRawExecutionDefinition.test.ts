@@ -55,7 +55,6 @@ function prepare(
         executionDefinition,
         insight: undefined,
         insightParameterValues: [],
-        enableStringParameters: true,
         widget: undefined,
         commonDateFilterId: undefined,
         ...options,
@@ -87,18 +86,6 @@ describe("prepareCsvRawExecutionDefinition", () => {
         });
 
         expect(result?.executionConfig?.parameterValues).toEqual([{ ref: scenario, value: "Budget" }]);
-    });
-
-    it("drops a STRING override while string parameters are disabled, keeping the insight base", () => {
-        const result = prepare({
-            csvRawRequest: rawRequest({
-                tabOwning: [{ id: "scenario", value: "Budget", title: "Scenario", parameterType: "STRING" }],
-            }),
-            insightParameterValues: [{ ref: scenario, value: "Actual" }],
-            enableStringParameters: false,
-        });
-
-        expect(result?.executionConfig?.parameterValues).toEqual([{ ref: scenario, value: "Actual" }]);
     });
 
     it("preserves an insight base param absent from the overrides", () => {

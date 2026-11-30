@@ -48,7 +48,7 @@ const unknownTypeParameter = {
     definition: { type: "OTHER", defaultValue: "x" },
 } as unknown as IParameterMetadataObject;
 
-const parametersOn: ISettings = { enableParameters: true, enableStringParameters: true };
+const parametersOn: ISettings = { enableParameters: true };
 const dateRangeParametersOn: ISettings = { enableDateRangeParameters: true };
 const bothOn: ISettings = { ...parametersOn, ...dateRangeParametersOn };
 
@@ -106,23 +106,6 @@ describe("loadDashboardParameters", () => {
             dateRangeParameters: [dateRangeParameter],
         });
         expect(query).toHaveBeenCalledTimes(1);
-    });
-
-    it("filters STRING parameters out and keeps DATE_RANGE parameters when enableStringParameters is off", async () => {
-        const { ctx } = makeCtx([numberParameter, stringParameter, dateRangeParameter]);
-        const result = await loadDashboardParameters(ctx, { ...bothOn, enableStringParameters: false });
-        expect(result).toEqual({
-            status: "loaded",
-            parameters: [numberParameter],
-            dateRangeParametersStatus: "loaded",
-            dateRangeParameters: [dateRangeParameter],
-        });
-    });
-
-    it("loads STRING parameters when enableStringParameters is not set", async () => {
-        const { ctx } = makeCtx([numberParameter, stringParameter]);
-        const result = await loadDashboardParameters(ctx, { enableParameters: true });
-        expect(result.parameters).toEqual([numberParameter, stringParameter]);
     });
 
     it("puts unknown definition types in neither list", async () => {

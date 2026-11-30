@@ -9,7 +9,7 @@ import { uriRef } from "@gooddata/sdk-model";
 import { MEASURES, VIEW } from "../constants/bucket.js";
 import { DATE_DATASET_ATTRIBUTE } from "../models/date_item.js";
 import { GRANULARITY } from "../models/granularity.js";
-import { save } from "../models/item_cache.js";
+import { save } from "../models/item_cache.test.helpers.js";
 import { initialState } from "../reducers/initial_state.js";
 import { getDateBucketItemsInBucket } from "../store/buckets/buckets_read_helpers.js";
 import { withBucketItems } from "../tests/buckets_builder.test.helpers.js";

@@ -71,9 +71,8 @@ afterEach(() => {
  * or silently no-ops because its target was already evaluated unmocked by an earlier file.
  *
  * Resetting the mock registry ourselves at the end of every file covers the leak half of that,
- * while still reusing the worker and its DOM. The matching `vi.resetModules()` is deliberately not
- * done here: it lives in the individual test files that need a re-evaluated module graph, so that
- * dependency stays visible in the file it belongs to instead of being hidden by a blanket reset.
+ * while still reusing the worker and its DOM. Test files that need a re-evaluated module graph are
+ * named `*.isolated.test.*` and run in the isolated project instead.
  */
 afterAll(() => {
     const { __vitest_mocker__: mocker } = globalThis as unknown as {

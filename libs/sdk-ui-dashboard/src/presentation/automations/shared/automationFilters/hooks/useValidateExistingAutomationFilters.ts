@@ -28,7 +28,7 @@ import {
     isAttributeFilter,
     isAttributeFilterWithSelection,
     isDashboardAttributeFilter,
-    isDashboardCommonDateFilter,
+    isDashboardCommonDateFilterOfAnyType,
     isDateFilterOfAnyType,
     isInsightWidget,
     isLocalIdRef,
@@ -876,7 +876,9 @@ function validateVisibleFilters(
         ignoredFilters,
         dashboardFilterLocalIdentifier,
     );
-    const nonIgnoredCommonDateFilter = dashboardFiltersWithoutIgnored.find(isDashboardCommonDateFilter);
+    const nonIgnoredCommonDateFilter = dashboardFiltersWithoutIgnored.find(
+        isDashboardCommonDateFilterOfAnyType,
+    );
 
     if (nonIgnoredCommonDateFilter) {
         const localIdentifier = dashboardFilterLocalIdentifier(nonIgnoredCommonDateFilter);

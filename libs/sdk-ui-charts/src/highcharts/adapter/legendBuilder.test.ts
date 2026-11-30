@@ -14,7 +14,7 @@ import { ScatterPlotWith2MetricsAndAttributeNullsInData } from "../../testUtils/
 import { localDataView } from "../../testUtils/localDataView.fixture.js";
 import { recordedDataFacade } from "../../testUtils/recordings.fixture.js";
 import { getChartOptions } from "../chartTypes/_chartOptions/chartOptionsBuilder.js";
-import { generateChartOptions } from "../chartTypes/_util/helper.js";
+import { generateChartOptions } from "../chartTypes/_util/chartOptions.test.helpers.js";
 import { type IChartOptions } from "../typings/unsafe.js";
 
 import { buildLegendOptions, getLegendItems, shouldLegendBeEnabled } from "./legendBuilder.js";

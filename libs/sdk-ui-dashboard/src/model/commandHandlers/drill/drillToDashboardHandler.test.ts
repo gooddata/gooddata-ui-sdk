@@ -2,16 +2,22 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ReferenceMd } from "@gooddata/reference-workspace";
 import { dummyDataView } from "@gooddata/sdk-backend-mockingbird";
 import {
     type IAttributeDescriptor,
     type IDashboardParameter,
+    type IDateFilter,
     type IDrillToCustomUrl,
     type IDrillToDashboard,
+    type IFilter,
+    type IWidget,
     idRef,
     isDashboardDateFilterOfAnyType,
+    isParameterizedDateFilter,
     measureLocalId,
     newAttribute,
+    newDashboardParameterizedDateFilter,
     newDefForItems,
     newMeasure,
     objRefToString,
@@ -488,6 +494,115 @@ describe("drillToDashboardHandler parameter inheritance", () => {
             expect(warnSpy).toHaveBeenCalledExactlyOnceWith(
                 `${ABSOLUTE_GRANULARITY_DATE_FILTER_DRILL_TO_DASHBOARD_NOT_SUPPORTED} The target dashboard keeps its date filter.`,
             );
+        });
+
+        it("passes the common period to the target", async () => {
+            Tester.dispatch(
+                tabsActions.upsertDateFilter({
+                    type: "parameterized",
+                    parameter: idRef("period", "parameter"),
+                    localIdentifier: "common_date",
+                }),
+            );
+
+            expect(await resolvedFilters()).toContainEqual(
+                newDashboardParameterizedDateFilter(idRef("period", "parameter"), {
+                    localIdentifier: "common_date",
+                }),
+            );
+        });
+    });
+
+    describe("period of a date dataset of the source dashboard", () => {
+        const period = newDashboardParameterizedDateFilter(idRef("period", "parameter"), {
+            dataSet: ReferenceMd.DateDatasets.Closed.ref,
+            localIdentifier: "closed_date",
+        });
+        const otherDashboardDrill: IDrillToDashboard = {
+            ...selfDrillDefinition,
+            target: idRef("other-dashboard", "analyticalDashboard"),
+        };
+
+        // The recorded backend resolves every widget to one fixed filter; resolve to the given ones instead.
+        const resolveWidgetFiltersTo = (resolve: (filters: IFilter[]) => IFilter[]) => {
+            const workspace = Tester.ctx.backend.workspace.bind(Tester.ctx.backend);
+            vi.spyOn(Tester.ctx.backend, "workspace").mockImplementation((id) => {
+                const analyticalWorkspace = workspace(id);
+                return {
+                    ...analyticalWorkspace,
+                    dashboards: () =>
+                        Object.assign(analyticalWorkspace.dashboards(), {
+                            getResolvedFiltersForWidgetWithMultipleDateFilters: (
+                                _widget: IWidget,
+                                _commonDateFilters: IDateFilter[],
+                                otherFilters: IFilter[],
+                            ) => Promise.resolve(resolve(otherFilters)),
+                        }),
+                };
+            });
+        };
+
+        beforeEach(async () => {
+            await preloadedTesterFactory(
+                (tester) => {
+                    Tester = tester;
+                },
+                SimpleDashboardIdentifier,
+                { customCapabilities: { supportsMultipleDateFilters: true } },
+            );
+            Tester.dispatch(
+                tabsActions.upsertDateFilter({
+                    type: "parameterized",
+                    parameter: idRef("period", "parameter"),
+                    dataSet: ReferenceMd.DateDatasets.Closed.ref,
+                    localIdentifier: "closed_date",
+                }),
+            );
+        });
+
+        it("passes the period to the drill to the same dashboard", async () => {
+            const event = await Tester.dispatchAndWaitFor(
+                drillToDashboard(selfDrillDefinition, drillEvent),
+                "GDC.DASH/EVT.DRILL.DRILL_TO_DASHBOARD.RESOLVED",
+            );
+
+            expect(event.payload.filters).toContainEqual(period);
+        });
+
+        it("does not pass the period the drill ignores", async () => {
+            const event = await Tester.dispatchAndWaitFor(
+                drillToDashboard(
+                    { ...selfDrillDefinition, ignoredDashboardFilters: ["closed_date"] },
+                    drillEvent,
+                ),
+                "GDC.DASH/EVT.DRILL.DRILL_TO_DASHBOARD.RESOLVED",
+            );
+
+            expect(event.payload.filters).not.toContainEqual(period);
+        });
+
+        it("passes the period the source widget does not ignore to another dashboard", async () => {
+            resolveWidgetFiltersTo((filters) => filters);
+
+            const event = await Tester.dispatchAndWaitFor(
+                drillToDashboard(otherDashboardDrill, drillEvent),
+                "GDC.DASH/EVT.DRILL.DRILL_TO_DASHBOARD.RESOLVED",
+            );
+
+            expect(event.payload.filters).toContainEqual(period);
+        });
+
+        it("passes only the periods the backend resolves for the source widget", async () => {
+            resolveWidgetFiltersTo((filters) =>
+                filters.filter((filter) => !isParameterizedDateFilter(filter)),
+            );
+
+            const event = await Tester.dispatchAndWaitFor(
+                drillToDashboard(otherDashboardDrill, drillEvent),
+                "GDC.DASH/EVT.DRILL.DRILL_TO_DASHBOARD.RESOLVED",
+            );
+
+            expect(event.payload.filters).not.toContainEqual(period);
         });
     });
 });

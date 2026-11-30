@@ -18,14 +18,14 @@ import { AlertingManagementDialog } from "../alerting/AlertingManagementDialog.j
 import { AlertingDialogContextProvider } from "../contexts/AlertingDialogContext.js";
 import { AlertingManagementDialogContextProvider } from "../contexts/AlertingManagementDialogContext.js";
 import { AutomationsContextProvider } from "../contexts/AutomationsContext.js";
-import { AbsoluteGranularityDateFilterNotSupportedDialog } from "../shared/components/AbsoluteGranularityDateFilterNotSupportedDialog.js";
+import { ParameterizedDateFilterNotSupportedDialog } from "../shared/components/ParameterizedDateFilterNotSupportedDialog.js";
 import { type IAutomationDialogCallbacks } from "../shared/types.js";
 
-import { useAbsoluteGranularityDateFilterBlocksAutomation } from "./hooks/useAbsoluteGranularityDateFilterBlocksAutomation.js";
 import { useAutomationManagementEditRouting } from "./hooks/useAutomationManagementEditRouting.js";
 import { useBuildAlertingDialogContext } from "./hooks/useBuildAlertingDialogContext.js";
 import { useBuildAlertingManagementDialogContext } from "./hooks/useBuildAlertingManagementDialogContext.js";
 import { useBuildAutomationsContext } from "./hooks/useBuildAutomationsContext.js";
+import { useParameterizedDateFilterBlocksAutomation } from "./hooks/useParameterizedDateFilterBlocksAutomation.js";
 
 type AlertsProps = ReturnType<typeof useDashboardAlerts>;
 
@@ -157,15 +157,10 @@ interface IAlertingCreateEditConnectorProps extends IAutomationDialogCallbacks {
  * the alert.
  */
 function AlertingCreateEditConnector(props: IAlertingCreateEditConnectorProps): ReactElement {
-    const isBlocked = useAbsoluteGranularityDateFilterBlocksAutomation(false);
+    const isBlockedByPeriod = useParameterizedDateFilterBlocksAutomation(false, props.widget);
 
-    if (isBlocked) {
-        return (
-            <AbsoluteGranularityDateFilterNotSupportedDialog
-                automationType="alert"
-                onCancel={props.onCancel}
-            />
-        );
+    if (isBlockedByPeriod) {
+        return <ParameterizedDateFilterNotSupportedDialog automationType="alert" onCancel={props.onCancel} />;
     }
 
     return <AlertingCreateEditDialogConnector {...props} />;

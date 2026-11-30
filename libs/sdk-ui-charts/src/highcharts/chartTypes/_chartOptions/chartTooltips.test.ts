@@ -9,7 +9,7 @@ import { type IChartConfig } from "../../../interfaces/chartConfig.js";
 import { recordedDataFacade } from "../../../testUtils/recordings.fixture.js";
 import { type IUnwrappedAttributeHeadersWithItems } from "../../typings/mess.js";
 import { type IAxis, type IUnsafeHighchartsTooltipPoint } from "../../typings/unsafe.js";
-import { getMVS } from "../_util/helper.js";
+import { getMVS } from "../_util/chartOptions.test.helpers.js";
 
 import {
     generateDescriptionHeatmapFn,

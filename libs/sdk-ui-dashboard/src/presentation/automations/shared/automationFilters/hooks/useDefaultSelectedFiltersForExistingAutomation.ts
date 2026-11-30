@@ -7,10 +7,13 @@ import {
     type IAutomationMetadataObject,
     type IAutomationVisibleFilter,
     dashboardFilterLocalIdentifier,
+    dashboardFilterObjRef,
     filterLocalIdentifier,
+    isDashboardAbsoluteGranularityDateFilter,
     isDashboardArbitraryAttributeFilter,
     isDashboardAttributeFilter,
     isDashboardDateFilter,
+    isDashboardDateFilterOfAnyType,
     isDashboardFilterOfAnyType,
     isDashboardMatchAttributeFilter,
     isDashboardMeasureValueFilter,
@@ -150,11 +153,26 @@ function getDefaultSelectedFiltersByVisibleFilters(
                     dataSet: undefined,
                 },
             };
-        } else if (visibleFilter.isAllTimeDateFilter && isDashboardDateFilter(targetDashboardFilter)) {
+        } else if (
+            commonDateFilterId &&
+            visibleFilter.localIdentifier === commonDateFilterId &&
+            isDashboardAbsoluteGranularityDateFilter(savedFilter)
+        ) {
+            // Same as above for the common date filter that selects whole periods.
+            return {
+                dashboardAbsoluteGranularityDateFilter: {
+                    ...savedFilter.dashboardAbsoluteGranularityDateFilter,
+                    dataSet: undefined,
+                },
+            };
+        } else if (
+            visibleFilter.isAllTimeDateFilter &&
+            isDashboardDateFilterOfAnyType(targetDashboardFilter)
+        ) {
             // If visible filter is all-time date filter, it's not saved, so we need to get it from the available widget filters.
             // As it is not common date filter, we need to set the proper dateDataSet to it.
             return newAllTimeDashboardDateFilter(
-                targetDashboardFilter.dateFilter.dataSet,
+                dashboardFilterObjRef(targetDashboardFilter),
                 visibleFilter.localIdentifier,
             );
         }

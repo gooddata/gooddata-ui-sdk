@@ -17,7 +17,7 @@ import { type IDateDataset } from "../typings/datasets.js";
 
 import { currentReportMDObject } from "./buckets_selector.js";
 import { getDrillDowns } from "./drill_down_selectors.js";
-import { bucketsAddItem } from "./test_helpers.js";
+import { bucketsAddItem } from "./selectors.test.helpers.js";
 
 /**
  * Both readers below must resolve their entries end-to-end THROUGH the domain accessor

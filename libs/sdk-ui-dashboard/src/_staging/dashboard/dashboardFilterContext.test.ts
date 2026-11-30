@@ -4,7 +4,13 @@
 
 import { describe, expect, it } from "vitest";
 
-import { idRef, newAbsoluteGranularityDateFilter, uriRef } from "@gooddata/sdk-model";
+import {
+    idRef,
+    newAbsoluteGranularityDateFilter,
+    newDashboardParameterizedDateFilter,
+    newParameterizedDateFilter,
+    uriRef,
+} from "@gooddata/sdk-model";
 
 import { EmptyDashboardWithReferences } from "../../tests/Dashboard.test.helpers.js";
 import { SimpleDashboardWithReferences } from "../../tests/SimpleDashboard.test.helpers.js";
@@ -140,5 +146,33 @@ describe("dashboardFilterToFilterContextItem", () => {
         ).toStrictEqual({
             dashboardAbsoluteGranularityDateFilter: { granularity: "GDC.time.month", from: "2026-03" },
         });
+    });
+});
+
+describe("dashboardFilterToFilterContextItem of a period", () => {
+    const dataSet = idRef("closed", "dataSet");
+    const parameter = idRef("period", "parameter");
+    const filter = newParameterizedDateFilter(dataSet, parameter, {
+        localIdentifier: "period",
+        emptyValueHandling: "include",
+    });
+
+    it("keeps the date dataset when the dashboard keeps them", () => {
+        expect(dashboardFilterToFilterContextItem(filter, true)).toEqual(
+            newDashboardParameterizedDateFilter(parameter, {
+                dataSet,
+                localIdentifier: "period",
+                emptyValueHandling: "include",
+            }),
+        );
+    });
+
+    it("drops the date dataset otherwise", () => {
+        expect(dashboardFilterToFilterContextItem(filter, false)).toEqual(
+            newDashboardParameterizedDateFilter(parameter, {
+                localIdentifier: "period",
+                emptyValueHandling: "include",
+            }),
+        );
     });
 });

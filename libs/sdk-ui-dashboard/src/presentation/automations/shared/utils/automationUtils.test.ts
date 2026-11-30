@@ -22,7 +22,6 @@ import {
     getAutomationDashboardFiltersByTab as getStagingAutomationDashboardFiltersByTab,
     getAutomationVisualizationFilters as getStagingAutomationVisualizationFilters,
 } from "../../../../_staging/automation/index.js";
-import { ABSOLUTE_GRANULARITY_DATE_FILTER_AUTOMATIONS_NOT_SUPPORTED } from "../../../../_staging/dashboard/absoluteGranularityDateFilters.js";
 
 import {
     convertUserToAutomationRecipient,
@@ -79,34 +78,33 @@ describe.each([
     const automationWith = (requestPayload: unknown) =>
         ({ exportDefinitions: [{ requestPayload }] }) as unknown as IAutomationMetadataObject;
 
-    it("getAutomationDashboardFilters should throw", () => {
+    it("getAutomationDashboardFilters should return it", () => {
         const automation = automationWith({
             type: "dashboard",
             content: { filters: [granularityDateFilter] },
         });
-        expect(() => getters.getAutomationDashboardFilters(automation)).toThrow(
-            new NotSupported(ABSOLUTE_GRANULARITY_DATE_FILTER_AUTOMATIONS_NOT_SUPPORTED),
-        );
+        expect(getters.getAutomationDashboardFilters(automation)).toEqual([granularityDateFilter]);
     });
 
-    it("getAutomationDashboardFiltersByTab should throw", () => {
+    it("getAutomationDashboardFiltersByTab should return it", () => {
         const automation = automationWith({
             type: "dashboard",
             content: { filtersByTab: { "tab-A": [granularityDateFilter] } },
         });
-        expect(() => getters.getAutomationDashboardFiltersByTab(automation)).toThrow(
-            new NotSupported(ABSOLUTE_GRANULARITY_DATE_FILTER_AUTOMATIONS_NOT_SUPPORTED),
-        );
+        expect(getters.getAutomationDashboardFiltersByTab(automation)).toEqual({
+            "tab-A": [granularityDateFilter],
+        });
     });
 
-    it("getAutomationVisualizationFilters should throw", () => {
+    it("getAutomationVisualizationFilters should return it as a filter context item", () => {
         const automation = automationWith({
             type: "visualizationObject",
             content: { filters: [granularityDateFilter] },
         });
-        expect(() => getters.getAutomationVisualizationFilters(automation)).toThrow(
-            new NotSupported(ABSOLUTE_GRANULARITY_DATE_FILTER_AUTOMATIONS_NOT_SUPPORTED),
-        );
+        expect(getters.getAutomationVisualizationFilters(automation)).toEqual({
+            executionFilters: undefined,
+            filterContextItems: [granularityDateFilter],
+        });
     });
 });
 

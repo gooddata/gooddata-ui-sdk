@@ -17,7 +17,8 @@ import {
     type ObjRefInScope,
     type SourceInsightFilterObjRef,
     areObjRefsEqual,
-    isDashboardDateFilterWithDimension,
+    dashboardFilterObjRef,
+    isDashboardDateFilterWithDimensionOfAnyType,
     isDashboardMeasureValueFilter,
     isLocalIdRef,
     measureAlias,
@@ -199,8 +200,8 @@ export function hasMatchingTargetDashboardDateFilter(
 ): boolean {
     return targetDashboardFilters.some(
         (targetDashboardFilter) =>
-            isDashboardDateFilterWithDimension(targetDashboardFilter) &&
-            areObjRefsEqual(datasetRef, targetDashboardFilter.dateFilter.dataSet),
+            isDashboardDateFilterWithDimensionOfAnyType(targetDashboardFilter) &&
+            areObjRefsEqual(datasetRef, dashboardFilterObjRef(targetDashboardFilter)),
     );
 }
 

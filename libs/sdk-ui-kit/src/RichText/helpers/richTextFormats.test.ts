@@ -9,6 +9,18 @@ import { getRichTextCharacters, getRichTextFormatsInRange } from "./richTextForm
 const EMPHASIS: readonly RichTextFeature[] = ["emphasis"];
 const LISTS: readonly RichTextFeature[] = ["emphasis", "lists"];
 const NO_LISTS = { orderedList: false, bulletList: false };
+const PROSE: readonly RichTextFeature[] = [
+    "emphasis",
+    "headings",
+    "lists",
+    "links",
+    "blockquotes",
+    "entities",
+    "backslashBreaks",
+    "strikethrough",
+    "highlight",
+    "typedWhitespace",
+];
 
 // `[` and `]` mark the range and are not part of the text.
 function formatsIn(marked: string, features: readonly RichTextFeature[] = EMPHASIS) {
@@ -150,5 +162,50 @@ describe("getRichTextCharacters", () => {
         ["an escaped ampersand", "a\\&nbsp;b", []],
     ] as const)("reports %s with the text it draws", (_case, value, entities) => {
         expect(getRichTextCharacters(value, ["entities"]).entities).toEqual(entities);
+    });
+
+    it.each([
+        ["a list starting at 1", "1. a\n2. b", [1, 2]],
+        ["a list starting at 3", "3. a\n4. b", [3, 4]],
+        ["a list whose items all say 1", "1. a\n1. b\n1. c", [1, 2, 3]],
+        ["a list with the parenthesis delimiter", "1) a\n1) b", [1, 2]],
+        ["a list nested under a numbered item", "2. a\n   1. b\n   1. c\n3. d", [2, 1, 2, 3]],
+        ["a list nested under a bullet", "- a\n  1. b\n  1. c\n- d\n\n  5. e", [1, 2, 5]],
+        ["a number under a paragraph line, which is drawn as text", "a\n5. b", []],
+        ["a list broken by a paragraph", "1. a\n2. b\n\npara\n\n4. c\n5. d", [1, 2, 4, 5]],
+        ["a list whose delimiter changes", "1. a\n2) b", [1, 2]],
+        ["bullets", "- a\n* b\n+ c", []],
+    ])("numbers the items of %s as they are drawn", (_case, value, numbers) => {
+        const { listItems } = getRichTextCharacters(value, LISTS);
+
+        expect(listItems.map(({ number }) => number)).toEqual(numbers);
+    });
+
+    it("reports where each numbered item starts", () => {
+        expect(getRichTextCharacters("1. a\n   1. b", LISTS).listItems).toEqual([
+            { start: 0, number: 1 },
+            { start: 8, number: 1 },
+        ]);
+    });
+
+    it("numbers no item where lists are not drawn", () => {
+        expect(getRichTextCharacters("1. a\n2. b", EMPHASIS).listItems).toEqual([]);
+    });
+
+    it.each([
+        "**bold** _it_ ***both*** a \\* b \\\\ c",
+        "&amp; &lt;b&gt; &nbsp;x&nbsp; &#65; &bogus; {documentName} {theme.palette.error}",
+        "- one\n  1. two\n  1. three\n\npara\n\n3) four",
+        "# Heading\n> quote **q**\n\n[link](https://x.y) ==hi== ~~del~~ line\\\nnext",
+    ])("reads the characters, spans, elements and entities of %j", (value) => {
+        const { characters, spans, elements, entities } = getRichTextCharacters(value, PROSE);
+        const drawn = characters
+            .map(
+                ({ offset, strong, emphasis, orderedList, bulletList, listDepth }) =>
+                    `${value.charAt(offset)}${strong ? "b" : ""}${emphasis ? "i" : ""}${orderedList ? "o" : ""}${bulletList ? "u" : ""}${listDepth}`,
+            )
+            .join(" ");
+
+        expect({ drawn, spans, elements, entities }).toMatchSnapshot();
     });
 });

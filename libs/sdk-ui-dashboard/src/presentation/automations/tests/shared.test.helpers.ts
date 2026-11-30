@@ -102,10 +102,10 @@ export const AUTOMATIONS_CONTEXT: IAutomationsContextValue = {
         canManageWorkspace: false,
         enableSlideshowExports: false,
         enableAutomationEvaluationMode: false,
+        enableScheduledExportMultipleAttachments: false,
     },
     parameters: {
         enabled: true,
-        stringParametersEnabled: true,
         catalog: [WORKSPACE_PARAMETER],
         catalogIsLoaded: true,
         dashboardParametersByTab: {},

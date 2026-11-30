@@ -2205,6 +2205,36 @@ describe("visualisation conversion", () => {
             expect(content).toContain("id: revenue_chart");
         });
 
+        it.each([
+            { written: "a day", from: "2025-08-01", to: "2025-08-14", quoted: true },
+            { written: "a minute", from: "2025-08-14 09:00", to: "2025-08-14 09:30", quoted: false },
+            { written: "a second", from: "2025-08-14 09:30:00", to: "2025-08-14 09:30:15", quoted: true },
+        ])(
+            "should quote an absolute date range end only when PyYAML reads it as a date: $written",
+            ({ from, to, quoted }) => {
+                const input: Visualisation = {
+                    type: "bar_chart",
+                    id: "revenue_chart",
+                    title: "Revenue",
+                    query: {
+                        fields: { m1: { using: "metric/revenue" } },
+                        filter_by: { created: { type: "date_filter", using: "created", from, to } },
+                    },
+                    metrics: [{ field: "m1" }],
+                };
+
+                const { json, content } = declarativeVisualisationToYaml(
+                    emptyFromEntities,
+                    yamlVisualisationToDeclarative(emptyEntities, input),
+                );
+
+                const quote = quoted ? '"' : "";
+                expect(content).toContain(`from: ${quote}${from}${quote}\n`);
+                expect(content).toContain(`to: ${quote}${to}${quote}\n`);
+                expect(json?.query?.filter_by?.["created"]).toEqual(input.query.filter_by?.["created"]);
+            },
+        );
+
         it("should round-trip a visualisation preserving essential fields", () => {
             const input: Visualisation = {
                 type: "line_chart",

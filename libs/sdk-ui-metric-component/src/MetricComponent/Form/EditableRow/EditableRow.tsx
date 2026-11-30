@@ -1,6 +1,6 @@
 // (C) 2021-2026 GoodData Corporation
 
-import { memo, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { memo, useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 
 import cx from "classnames";
 
@@ -59,6 +59,28 @@ const useStyles = makeStyles()((theme) => {
             "p, ul": { color: theme.globals.colors.description, marginBottom: 0 },
             a: { marginBottom: 0 },
         },
+        visuallyHidden: {
+            position: "absolute",
+            width: 1,
+            height: 1,
+            padding: 0,
+            margin: -1,
+            overflow: "hidden",
+            clip: "rect(0, 0, 0, 0)",
+            whiteSpace: "nowrap",
+            border: 0,
+        },
+        // The keyboard trigger of the editor. It stays apart from the rendered description, so links
+        // in the description keep their role; its focus is shown on the description it opens.
+        editTrigger: {
+            "&:focus-visible + *": {
+                border: `1px solid ${theme.tabs.colors.border}`,
+            },
+        },
+        // Names the editor's textarea, which it wraps.
+        editorLabel: {
+            display: "block",
+        },
         richTextViewEmpty: {
             lineHeight: "19px",
             color: theme.tabs.colors.placeholder,
@@ -81,6 +103,10 @@ export interface IEditableRowProps {
     autoResize?: boolean;
     useReferences?: boolean;
     separators?: ISeparators;
+    /**
+     * Names the field for assistive technology; announced together with the value or the placeholder.
+     */
+    ariaLabel?: string;
 }
 
 function EditableRowComponent({
@@ -93,6 +119,7 @@ function EditableRowComponent({
     onHeightChange,
     useReferences = false,
     separators,
+    ariaLabel,
 }: IEditableRowProps) {
     const { classes } = useStyles();
 
@@ -109,6 +136,11 @@ function EditableRowComponent({
         setRichTextEditMode(false);
     }, []);
 
+    const id = useId();
+    const triggerId = `${id}-trigger`;
+    const viewId = `${id}-view`;
+    const isActivatable = !readOnly && !isEditing;
+
     const element = useRef<HTMLDivElement | null>(null);
     useLayoutEffect(() => {
         if (onHeightChange && element?.current) {
@@ -120,9 +152,37 @@ function EditableRowComponent({
         return null;
     }
 
+    const richText = (
+        <RichTextWithTooltip
+            value={value}
+            renderMode={isEditing ? "edit" : "view"}
+            editRows={5}
+            autoResize={autoResize}
+            showTooltip={isEditing}
+            editPlaceholder={placeholder}
+            emptyElement={<div className={classes.richTextViewEmpty}>{placeholder}</div>}
+            tooltipAlignPoints={richTextTooltipAlignPoints}
+            onChange={onChange}
+            separators={separators}
+            referencesEnabled={useReferences}
+        />
+    );
+
     return (
         <div className={cx(classes.root, className)} ref={element}>
+            {isActivatable ? (
+                <button
+                    type="button"
+                    id={triggerId}
+                    className={cx(classes.visuallyHidden, classes.editTrigger)}
+                    aria-labelledby={`${triggerId} ${viewId}`}
+                    onClick={handleRichTextClick}
+                >
+                    {ariaLabel}
+                </button>
+            ) : null}
             <div
+                id={viewId}
                 className={cx(classes.richText, {
                     active: isEditing,
                     readOnly,
@@ -132,19 +192,14 @@ function EditableRowComponent({
                 onClick={handleRichTextClick}
                 onBlur={handleRichTextBlur}
             >
-                <RichTextWithTooltip
-                    value={value}
-                    renderMode={isEditing ? "edit" : "view"}
-                    editRows={5}
-                    autoResize={autoResize}
-                    showTooltip={isEditing}
-                    editPlaceholder={placeholder}
-                    emptyElement={<div className={classes.richTextViewEmpty}>{placeholder}</div>}
-                    tooltipAlignPoints={richTextTooltipAlignPoints}
-                    onChange={onChange}
-                    separators={separators}
-                    referencesEnabled={useReferences}
-                />
+                {isEditing && ariaLabel ? (
+                    <label className={classes.editorLabel}>
+                        <span className={classes.visuallyHidden}>{ariaLabel}</span>
+                        {richText}
+                    </label>
+                ) : (
+                    richText
+                )}
             </div>
         </div>
     );

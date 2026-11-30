@@ -109,17 +109,6 @@ describe("automationHasUneditableDateFilter", () => {
             "a parameterized date filter context item",
             visualizationExport([newDashboardParameterizedDateFilter(idRef("period", "parameter"))]),
         ],
-        [
-            "an absolute date filter context item with granularity",
-            visualizationExport([
-                {
-                    dashboardAbsoluteGranularityDateFilter: {
-                        granularity: "GDC.time.month",
-                        from: "2026-01",
-                    },
-                },
-            ]),
-        ],
     ])("is true for %s", (_desc, automation) => {
         expect(automationHasUneditableDateFilter(automation)).toBe(true);
     });
@@ -133,6 +122,17 @@ describe("automationHasUneditableDateFilter", () => {
             ]),
         ],
         ["other filter context items", visualizationExport([newAllTimeDashboardDateFilter()])],
+        [
+            "an absolute date filter context item with granularity",
+            visualizationExport([
+                {
+                    dashboardAbsoluteGranularityDateFilter: {
+                        granularity: "GDC.time.month",
+                        from: "2026-01",
+                    },
+                },
+            ]),
+        ],
     ])("is false for %s", (_desc, automation) => {
         expect(automationHasUneditableDateFilter(automation)).toBe(false);
     });

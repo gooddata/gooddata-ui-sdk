@@ -2,12 +2,12 @@
 // (C) 2021-2026 GoodData Corporation
 
 import "../scripts/env.js";
+import { execSync } from "child_process";
+
 import { exportTigerFixtureExtension, logLn } from "@gooddata/fixtures";
 
 import { TIGER_FIXTURE_METADATA_EXTENSIONS } from "../constant.js";
 import { exportCatalogTiger } from "../export_catalog.js";
-
-import { runOxfmtOnFile } from "./prettierUtils.js";
 
 async function main() {
     try {
@@ -27,7 +27,7 @@ async function main() {
             "TIGER",
             outputFile,
         );
-        runOxfmtOnFile(outputFile);
+        execSync(`oxfmt '${outputFile}'`, { stdio: "inherit" });
 
         if (FIXTURE_TYPE === "goodsales") {
             exportCatalogTiger(HOST, TEST_WORKSPACE_ID, TIGER_API_TOKEN);

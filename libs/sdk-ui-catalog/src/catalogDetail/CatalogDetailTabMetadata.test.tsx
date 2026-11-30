@@ -10,7 +10,7 @@ import {
     idRef,
 } from "@gooddata/sdk-model";
 
-import { createLabel } from "../catalogItem/testFixtures.js";
+import { createLabel } from "../catalogItem/catalogItem.test.helpers.js";
 import type { ICatalogItem, ICatalogItemAttribute } from "../catalogItem/types.js";
 import { TestIntlProvider } from "../localization/TestIntlProvider.js";
 import { TestPermissionsProvider, defaultPermissionsResult } from "../permission/TestPermissionsProvider.js";

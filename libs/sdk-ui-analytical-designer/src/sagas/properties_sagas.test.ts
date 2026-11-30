@@ -21,8 +21,8 @@ import { type IPropertiesState } from "../store/properties/properties_state.js";
 import { withData } from "../tests/state_builder.test.helpers.js";
 import { type IStoredVisualizationProperties } from "../typings/properties.js";
 
-import { tooLongProperties } from "./properties_saga_mock.js";
 import { onPropertiesChanged } from "./properties_sagas.js";
+import { tooLongProperties } from "./properties_sagas.test.helpers.js";
 
 describe("onPropertiesChanged", () => {
     it("should change metric in visualization properties and send it to reducer", async () => {

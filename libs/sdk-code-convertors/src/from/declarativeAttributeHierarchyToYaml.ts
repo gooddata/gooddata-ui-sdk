@@ -8,7 +8,12 @@ import { type IAttributeHierarchyMetadataObject } from "@gooddata/sdk-model";
 
 import { type IErrorContext, updateErrorContext } from "../utils/errors.js";
 import { ATTRIBUTE_HIERARCHY_COMMENT } from "../utils/texts.js";
-import { entryWithSpace, fillOptionalMetaFields, getIdentifier } from "../utils/yamlUtils.js";
+import {
+    entryWithSpace,
+    fillOptionalMetaFields,
+    getIdentifier,
+    pythonReadableYaml,
+} from "../utils/yamlUtils.js";
 
 export type OverrideAttributeHierarchyDefinition = Omit<IAttributeHierarchyMetadataObject, "attributes"> & {
     attributes: AfmObjectIdentifier[];
@@ -30,10 +35,13 @@ export function declarativeAttributeHierarchyToYaml(
     const content = hierarchy.content as OverrideAttributeHierarchyDefinition;
 
     // Create new doc and add mandatory fields right away
-    const doc = new Document({
-        type: "attribute_hierarchy",
-        id: hierarchy.id,
-    });
+    const doc = new Document(
+        {
+            type: "attribute_hierarchy",
+            id: hierarchy.id,
+        },
+        pythonReadableYaml,
+    );
 
     // Add intro comment to the document
     doc.commentBefore = ATTRIBUTE_HIERARCHY_COMMENT;

@@ -13,6 +13,7 @@ import {
     type ParameterValue,
     type ScalarParameterType,
     areObjRefsEqual,
+    insightParameters,
     insightRef,
     isInsightWidget,
     isWidget,
@@ -27,7 +28,7 @@ import {
     selectCatalogParameters,
     selectCatalogParametersIsLoaded,
 } from "../../catalog/catalogSelectors.js";
-import { selectEnableParameters, selectEnableStringParameters } from "../../config/configSelectors.js";
+import { selectEnableParameters } from "../../config/configSelectors.js";
 import { selectInsightsMap } from "../../insights/insightsSelectors.js";
 import { selectIsInEditMode } from "../../renderMode/renderModeSelectors.js";
 import { type DashboardSelector } from "../../types.js";
@@ -57,12 +58,10 @@ import {
     computeParameterResetValue,
     displayOverride,
     hydrateParameterEntry,
-    isGatedStringEntry,
     resolveEffectiveParameterValuesForRefs,
     resolveParameterValues,
     smartPersistResolvedEntry,
-    ungatedInsightParameterValues,
-    ungatedTabEntries,
+    tabParameterEntries,
 } from "./parametersHelpers.js";
 import {
     type IDashboardParameterEntry,
@@ -146,16 +145,6 @@ export const selectDashboardParameterEntries: DashboardSelector<IDashboardParame
     (state) => state.parameters,
 );
 
-const selectPersistableParameterEntries: DashboardSelector<IDashboardParameterEntry[] | undefined> =
-    createSelector(
-        selectDashboardParameterEntries,
-        selectEnableStringParameters,
-        (entries, isStringEnabled) => {
-            const persistable = entries.filter((item) => !isGatedStringEntry(item, isStringEnabled));
-            return persistable.length === 0 ? undefined : persistable;
-        },
-    );
-
 /**
  * Returns the active tab's applied parameters in the shape persisted by a filter view.
  * Runtime overrides become persisted `value`; existing parameter values are kept when no runtime value exists.
@@ -163,8 +152,8 @@ const selectPersistableParameterEntries: DashboardSelector<IDashboardParameterEn
  * @internal
  */
 export const selectFilterViewParameters: DashboardSelector<IDashboardParameter[] | undefined> =
-    createSelector(selectPersistableParameterEntries, (entries) =>
-        entries?.map((entry) => applyRuntimeOverride(entry)),
+    createSelector(selectDashboardParameterEntries, (entries) =>
+        formatFilterViewParameters(entries, applyRuntimeOverride),
     );
 
 /**
@@ -174,9 +163,16 @@ export const selectFilterViewParameters: DashboardSelector<IDashboardParameter[]
  * @internal
  */
 export const selectFilterViewDisplayParameters: DashboardSelector<IDashboardParameter[] | undefined> =
-    createSelector(selectPersistableParameterEntries, (entries) =>
-        entries?.map((entry) => applyDisplayOverride(entry)),
+    createSelector(selectDashboardParameterEntries, (entries) =>
+        formatFilterViewParameters(entries, applyDisplayOverride),
     );
+
+function formatFilterViewParameters(
+    entries: IDashboardParameterEntry[],
+    applyOverride: (entry: IDashboardParameterEntry) => IDashboardParameter,
+): IDashboardParameter[] | undefined {
+    return entries.length === 0 ? undefined : entries.map((entry) => applyOverride(entry));
+}
 
 /**
  * Runtime parameter values from the active tab, to hand off on a drill. Values equal to the source's
@@ -186,9 +182,8 @@ export const selectFilterViewDisplayParameters: DashboardSelector<IDashboardPara
  */
 export const selectActiveTabDrillParameters: DashboardSelector<IInsightParameterValue[]> = createSelector(
     selectDashboardParameterEntries,
-    selectEnableStringParameters,
-    (entries, isStringEnabled) => {
-        const result = collectAppliedParameterValues(entries, isStringEnabled);
+    (entries) => {
+        const result = collectAppliedParameterValues(entries);
         return result.length === 0 ? EMPTY_PARAMETER_VALUES : result;
     },
 );
@@ -200,13 +195,10 @@ export const selectActiveTabDrillParameters: DashboardSelector<IInsightParameter
  * @internal
  */
 export const selectParameterValuesByTab: DashboardSelector<Record<string, IInsightParameterValue[]>> =
-    createSelector(selectTabs, selectEnableStringParameters, (tabs, isStringEnabled) => {
+    createSelector(selectTabs, (tabs) => {
         const result: Record<string, IInsightParameterValue[]> = {};
         for (const tab of tabs ?? []) {
-            result[tab.localIdentifier] = collectAppliedParameterValues(
-                tab.parameters?.parameters ?? [],
-                isStringEnabled,
-            );
+            result[tab.localIdentifier] = collectAppliedParameterValues(tab.parameters?.parameters ?? []);
         }
         return result;
     });
@@ -363,14 +355,13 @@ export const selectOriginalParameterValuesByTab: DashboardSelector<Record<string
     createSelector(
         selectPersistedTabsParametersFromMeta,
         selectLoadedWorkspaceParametersByRef,
-        selectEnableStringParameters,
-        (persistedByTab, workspaceParameterByRef, isStringEnabled) => {
+        (persistedByTab, workspaceParameterByRef) => {
             const result: Record<string, IInsightParameterValue[]> = {};
             for (const [tabId, persistedParameters] of Object.entries(persistedByTab)) {
                 const entries = persistedParameters.map((parameter) =>
                     hydrateParameterEntry(parameter, workspaceParameterByRef),
                 );
-                result[tabId] = collectAppliedParameterValues(entries, isStringEnabled);
+                result[tabId] = collectAppliedParameterValues(entries);
             }
             return result;
         },
@@ -442,12 +433,11 @@ export const selectParameterReconciliations: DashboardSelector<IParameterReconci
         selectCatalogParameters,
         selectCatalogParametersIsLoaded,
         selectEnableParameters,
-        selectEnableStringParameters,
-        (tabs, workspaceParameters, isCatalogLoaded, isEnabled, isStringEnabled) => {
+        (tabs, workspaceParameters, isCatalogLoaded, isEnabled) => {
             if (!isEnabled || !isCatalogLoaded || !tabs) {
                 return EMPTY_RECONCILIATIONS;
             }
-            const entries = tabs.flatMap((tab) => ungatedTabEntries(tab, isStringEnabled));
+            const entries = tabs.flatMap(tabParameterEntries);
             const result = collectParameterReconciliations(entries, workspaceParameters);
             return result.length === 0 ? EMPTY_RECONCILIATIONS : result;
         },
@@ -468,9 +458,8 @@ export const selectParameterReconciliationByRef: (
         selectCatalogParameterByRef(ref),
         selectCatalogParametersIsLoaded,
         selectEnableParameters,
-        selectEnableStringParameters,
-        (entry, workspaceParameter, isCatalogLoaded, isEnabled, isStringEnabled) => {
-            if (!isEnabled || !isCatalogLoaded || !entry || isGatedStringEntry(entry, isStringEnabled)) {
+        (entry, workspaceParameter, isCatalogLoaded, isEnabled) => {
+            if (!isEnabled || !isCatalogLoaded || !entry) {
                 return undefined;
             }
             return classifyParameterReconciliation(applyDisplayOverride(entry), workspaceParameter);
@@ -490,7 +479,6 @@ interface IWidgetParameterContext {
     // The insight the widget executes; undefined for a host that executes none, such as a rich text
     // widget or a section header.
     widgetInsightRef: ObjRef | undefined;
-    isStringEnabled: boolean;
 }
 
 /**
@@ -512,17 +500,9 @@ export const selectWidgetParameterContext: (
             selectAllTabsWidgetContexts,
             selectActiveTab,
             selectEnableParameters,
-            selectEnableStringParameters,
             selectCatalogParameterDependencies,
             selectWorkspaceParametersByRef,
-            (
-                contexts,
-                activeTab,
-                isEnabled,
-                isStringEnabled,
-                dependenciesByRoot,
-                workspaceParameterByRef,
-            ) => {
+            (contexts, activeTab, isEnabled, dependenciesByRoot, workspaceParameterByRef) => {
                 if (!isEnabled) {
                     return undefined;
                 }
@@ -537,7 +517,7 @@ export const selectWidgetParameterContext: (
                     context.tab,
                 );
                 return {
-                    entries: ungatedTabEntries(context.tab, isStringEnabled),
+                    entries: tabParameterEntries(context.tab),
                     dependenciesByRoot,
                     filterRoots,
                     workspaceParameterByRef,
@@ -545,7 +525,6 @@ export const selectWidgetParameterContext: (
                         context.widget && isInsightWidget(context.widget)
                             ? context.widget.insight
                             : undefined,
-                    isStringEnabled,
                 };
             },
         ),
@@ -558,14 +537,8 @@ const selectWidgetInsightAndReferencedRefs = createMemoizedSelector((ref: ObjRef
         if (!resolved) {
             return undefined;
         }
-        const {
-            entries,
-            dependenciesByRoot,
-            filterRoots,
-            workspaceParameterByRef,
-            widgetInsightRef,
-            isStringEnabled,
-        } = resolved;
+        const { entries, dependenciesByRoot, filterRoots, workspaceParameterByRef, widgetInsightRef } =
+            resolved;
         const insight = widgetInsightRef ? insights.get(widgetInsightRef) : undefined;
         if (!insight) {
             return undefined;
@@ -574,7 +547,7 @@ const selectWidgetInsightAndReferencedRefs = createMemoizedSelector((ref: ObjRef
             insightRef(insight),
             ...filterRoots,
         ]);
-        const insightParameterValues = ungatedInsightParameterValues(insight, isStringEnabled);
+        const insightParameterValues = insightParameters(insight);
         return { insightParameterValues, referencedRefs, entries, workspaceParameterByRef };
     }),
 );
@@ -655,7 +628,7 @@ export interface IWidgetParameterValue {
 }
 
 /**
- * Every ungated parameter of the widget's tab, all modes, then every ungated parameter that the
+ * Every parameter of the widget's tab, all modes, then every parameter that the
  * widget's insight saves, the tab does not have and the workspace catalog has. Each comes with its
  * drill to URL value: the dashboard `runtimeOverride`, else the insight value, else the workspace
  * default. Returns `[]` when `enableParameters` is off.
@@ -737,10 +710,9 @@ export const selectExportEffectiveParameters: (
             selectTabs,
             selectAllTabsWidgetContexts,
             selectEnableParameters,
-            selectEnableStringParameters,
             selectWorkspaceParametersByRef,
             selectCatalogParametersIsLoaded,
-            (tabs, widgetContexts, isEnabled, isStringEnabled, workspaceParameterByRef, isCatalogLoaded) => {
+            (tabs, widgetContexts, isEnabled, workspaceParameterByRef, isCatalogLoaded) => {
                 if (!isEnabled || !isCatalogLoaded) {
                     return EMPTY_EXPORT_PARAMETERS_BY_TAB;
                 }
@@ -751,7 +723,7 @@ export const selectExportEffectiveParameters: (
                               .map((ctx) => ctx.tab),
                       )
                     : (tabs ?? []);
-                return collectExportOverrides(scopedTabs, workspaceParameterByRef, isStringEnabled);
+                return collectExportOverrides(scopedTabs, workspaceParameterByRef);
             },
         ),
 );

@@ -11,9 +11,9 @@ import { DefaultColorPalette, HeaderPredicates } from "@gooddata/sdk-ui";
 import { type IColorMapping, getRgbString } from "@gooddata/sdk-ui-vis-commons";
 
 import { recordedDataFacade } from "../../../testUtils/recordings.fixture.js";
-import { getColorsFromStrategy } from "../_chartColoring/helper.js";
+import { getColorsFromStrategy } from "../_chartColoring/colorStrategy.test.helpers.js";
 import { ColorFactory } from "../_chartOptions/colorFactory.js";
-import { getMVS } from "../_util/helper.js";
+import { getMVS } from "../_util/chartOptions.test.helpers.js";
 import { TwoColorPalette } from "../tests/color.test.helpers.js";
 
 import { TreemapColorStrategy } from "./treemapColoring.js";
