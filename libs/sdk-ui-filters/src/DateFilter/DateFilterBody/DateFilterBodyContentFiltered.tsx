@@ -2,6 +2,7 @@
 
 import { useIntl } from "react-intl";
 
+import { type WeekStart } from "@gooddata/sdk-model";
 import { useIdPrefixed } from "@gooddata/sdk-ui-kit";
 
 import { AllTimeFilterSection } from "../AllTime/AllTimeFilterSection.js";
@@ -9,6 +10,7 @@ import {
     type DateFilterOption,
     type DateFilterRelativeOptionGroup,
     type IDateFilterOptionsByType,
+    type IUiPeriodPreset,
 } from "../interfaces/index.js";
 import { OtherPresetsSection } from "../Other/OtherPresetsSection.js";
 import { type CalendarTabType } from "../utils/presetFilterUtils.js";
@@ -29,6 +31,8 @@ interface IDateFilterBodyContentFilteredProps {
     selectedTab: CalendarTabType;
     onTabSelect: (tab: CalendarTabType) => void;
     filteredRelativePreset: DateFilterRelativeOptionGroup | undefined;
+    filteredPeriodPreset: readonly IUiPeriodPreset[];
+    weekStart: WeekStart;
     /**
      * Enables empty date values UI (e.g. “Other → Empty values” preset, empty-values handling controls).
      *
@@ -51,6 +55,8 @@ export function DateFilterBodyContentFiltered({
     selectedTab,
     onTabSelect,
     filteredRelativePreset,
+    filteredPeriodPreset,
+    weekStart,
     enableEmptyDateValues,
 }: IDateFilterBodyContentFilteredProps) {
     const intl = useIntl();
@@ -73,7 +79,8 @@ export function DateFilterBodyContentFiltered({
         filterOptions.absolutePreset?.some((p) => p.localIdentifier === selectedId) ||
         Object.values(filteredRelativePreset ?? {}).some((items) =>
             items?.some((p) => p.localIdentifier === selectedId),
-        );
+        ) ||
+        filteredPeriodPreset.some((p) => p.localIdentifier === selectedId);
 
     const listContent = (
         <>
@@ -93,10 +100,12 @@ export function DateFilterBodyContentFiltered({
                     className={isMobile ? ITEM_CLASS_MOBILE : undefined}
                 />
             ) : null}
-            {filteredRelativePreset ? (
+            {filteredRelativePreset || filteredPeriodPreset.length > 0 ? (
                 <RelativePresetFilterItems
                     dateFormat={dateFormat}
-                    filterOption={filteredRelativePreset}
+                    weekStart={weekStart}
+                    filterOption={filteredRelativePreset ?? {}}
+                    periodPreset={filteredPeriodPreset}
                     selectedFilterOption={selectedFilterOption}
                     onSelectedFilterOptionChange={onSelectedFilterOptionChange}
                     className={isMobile ? ITEM_CLASS_MOBILE : undefined}

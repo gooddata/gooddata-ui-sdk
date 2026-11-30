@@ -7,6 +7,7 @@ import {
     newArbitraryAttributeFilter,
     newMatchAttributeFilter,
     newNegativeAttributeFilter,
+    newParameterizedDateFilter,
     newPositiveAttributeFilter,
     newRelativeDateFilter,
 } from "../execution/filter/factory.js";
@@ -21,6 +22,7 @@ import {
     type IMatchAttributeFilter,
     type IMeasureValueFilter,
     type INegativeAttributeFilter,
+    type IParameterizedDateFilter,
     type IPositiveAttributeFilter,
     type IRelativeDateFilter,
     filterAttributeElements,
@@ -33,6 +35,7 @@ import {
     isMatchAttributeFilter,
     isMeasureValueFilter,
     isNegativeAttributeFilter,
+    isParameterizedDateFilter,
 } from "../execution/filter/index.js";
 import { type IAttributeElement } from "../ldm/attributeElement.js";
 import { type ObjRef } from "../objRef/index.js";
@@ -48,6 +51,7 @@ import {
     type IDashboardDateFilter,
     type IDashboardMatchAttributeFilter,
     type IDashboardMeasureValueFilter,
+    type IDashboardParameterizedDateFilter,
     type IFilterContext,
     type IFilterContextDefinition,
     type ITempFilterContext,
@@ -76,37 +80,39 @@ export type IDashboardFilter =
     | IArbitraryAttributeFilter
     | IMatchAttributeFilter
     | IMeasureValueFilter
-    | IAbsoluteGranularityDateFilter;
+    | IAbsoluteGranularityDateFilter
+    | IParameterizedDateFilter;
 
 /**
  * Type-guard testing whether the provided object is an instance of {@link IDashboardFilter}.
  *
  * @remarks
- * Does not cover the absolute date filter with granularity, {@link isDashboardFilterOfAnyType} does.
+ * Does not cover the absolute date filter with granularity and the parameterized date filter,
+ * {@link isDashboardFilterOfAnyType} does.
  *
  * @public
  */
 export function isDashboardFilter(
     obj: unknown,
-): obj is Exclude<IDashboardFilter, IAbsoluteGranularityDateFilter> {
+): obj is Exclude<IDashboardFilter, IAbsoluteGranularityDateFilter | IParameterizedDateFilter> {
     return isAttributeFilter(obj) || isDateFilter(obj) || isMeasureValueFilter(obj);
 }
 
 /**
  * Type-guard testing whether the provided object is an instance of {@link IDashboardFilter}, including
- * the absolute date filter with granularity.
+ * the absolute date filter with granularity and the parameterized date filter.
  *
  * @alpha
  */
 export function isDashboardFilterOfAnyType(obj: unknown): obj is IDashboardFilter {
-    return isDashboardFilter(obj) || isAbsoluteGranularityDateFilter(obj);
+    return isDashboardFilter(obj) || isAbsoluteGranularityDateFilter(obj) || isParameterizedDateFilter(obj);
 }
 
 /**
  * Gets {@link IDashboardFilter} items for filters specified in given filterContext in relation to the given widget.
  *
  * @remarks
- * Throws on {@link IDashboardParameterizedDateFilter}, which dashboards cannot apply yet.
+ * See {@link filterContextItemsToDashboardFiltersByWidget} for the parameterized date filter.
  *
  * @param filterContext - filter context to get filters for
  * @param widget - widget to use to get dateDataSet for date filters
@@ -126,9 +132,6 @@ export function filterContextToDashboardFiltersByWidget(
 /**
  * Gets {@link IDashboardFilter} items for filters specified in given filterContext in relation to the
  * given dateDataSet.
- *
- * @remarks
- * Throws on {@link IDashboardParameterizedDateFilter}, which dashboards cannot apply yet.
  *
  * @param filterContext - filter context to get filters for
  * @param dateDataSet - widget to use to get dateDataSet for date filters
@@ -397,6 +400,35 @@ export function dashboardDateFilterToDateFilterByDateDataSet(
     }
 }
 
+/**
+ * The parameterized date filter of the widget: without its own date data set, the filter takes the one of
+ * the widget. Undefined for a widget without a date data set, which the filter does not apply to. Throws
+ * without a widget, as leaving the filter out would return wider data.
+ */
+function dashboardParameterizedDateFilterToDateFilterByWidget(
+    filter: IDashboardParameterizedDateFilter,
+    widget: Partial<IFilterableWidget> | undefined,
+) {
+    const { dataSet, parameter, localIdentifier, emptyValueHandling } =
+        filter.dashboardParameterizedDateFilter;
+    const dateDataSet = dataSet ?? widget?.dateDataSet;
+    if (dateDataSet) {
+        return newParameterizedDateFilter(dateDataSet, parameter, { localIdentifier, emptyValueHandling });
+    }
+    if (widget) {
+        return undefined;
+    }
+    throw new Error("A parameterized date filter without a date data set needs a widget to convert.");
+}
+
+function dashboardParameterizedDateFilterToDateFilterByDateDataSet(
+    filter: IDashboardParameterizedDateFilter,
+    dateDataSet: ObjRef,
+) {
+    const { parameter, localIdentifier, emptyValueHandling } = filter.dashboardParameterizedDateFilter;
+    return newParameterizedDateFilter(dateDataSet, parameter, { localIdentifier, emptyValueHandling });
+}
+
 function dashboardAbsoluteGranularityDateFilterToDateFilterByDateDataSet(
     filter: IDashboardAbsoluteGranularityDateFilter,
     dateDataSet: ObjRef,
@@ -435,21 +467,12 @@ export function dashboardMeasureValueFilterToMeasureValueFilter(
     };
 }
 
-// Dashboards cannot apply parameterized date filters yet, and leaving one out would return wider data.
-function convertibleFilterContextItems(items: FilterContextItem[]) {
-    return items.filter(isFilterContextItemOfAnyType).map((item) => {
-        if (isDashboardParameterizedDateFilter(item)) {
-            throw new Error("Parameterized date filters cannot be converted to dashboard filters yet.");
-        }
-        return item;
-    });
-}
-
 /**
  * Gets {@link IDashboardFilter} items for filters specified as {@link FilterContextItem} instances.
  *
  * @remarks
- * Throws on {@link IDashboardParameterizedDateFilter}, which dashboards cannot apply yet.
+ * A parameterized date filter without a date data set takes the one of the widget and does not apply to a
+ * widget without one. Without a widget, such a filter throws, as leaving it out would return wider data.
  *
  * @param filterContextItems - filter context items to get filters for
  * @param widget - widget to use to get dateDataSet for date filters
@@ -459,17 +482,21 @@ export function filterContextItemsToDashboardFiltersByWidget(
     filterContextItems: FilterContextItem[],
     widget?: Partial<IFilterableWidget>,
 ): IDashboardFilter[] {
-    return convertibleFilterContextItems(filterContextItems).map((filter) => {
+    return filterContextItems.filter(isFilterContextItemOfAnyType).flatMap((filter): IDashboardFilter[] => {
         if (isDashboardAttributeFilterItem(filter)) {
-            return dashboardAttributeFilterItemToAttributeFilter(filter);
+            return [dashboardAttributeFilterItemToAttributeFilter(filter)];
         }
         if (isDashboardMeasureValueFilter(filter)) {
-            return dashboardMeasureValueFilterToMeasureValueFilter(filter);
+            return [dashboardMeasureValueFilterToMeasureValueFilter(filter)];
         }
         if (isDashboardAbsoluteGranularityDateFilter(filter)) {
-            return dashboardAbsoluteGranularityDateFilterToDateFilterByWidget(filter, widget);
+            return [dashboardAbsoluteGranularityDateFilterToDateFilterByWidget(filter, widget)];
         }
-        return dashboardDateFilterToDateFilterByWidget(filter, widget);
+        if (isDashboardParameterizedDateFilter(filter)) {
+            const dateFilter = dashboardParameterizedDateFilterToDateFilterByWidget(filter, widget);
+            return dateFilter ? [dateFilter] : [];
+        }
+        return [dashboardDateFilterToDateFilterByWidget(filter, widget)];
     });
 }
 
@@ -477,7 +504,7 @@ export function filterContextItemsToDashboardFiltersByWidget(
  * Gets {@link IDashboardFilter} items for filters specified as {@link FilterContextItem} instances.
  *
  * @remarks
- * Throws on {@link IDashboardParameterizedDateFilter}, which dashboards cannot apply yet.
+ * See {@link filterContextItemsToDashboardFiltersByWidget} for the parameterized date filter.
  *
  * @param filterContextItems - filter context items to get filters for
  * @param widget - widget to use to get dateDataSet for date filters
@@ -487,27 +514,11 @@ export function filterContextItemsToDashboardFiltersByRichTextWidget(
     filterContextItems: FilterContextItem[],
     widget?: Partial<IFilterableWidget>,
 ): IDashboardFilter[] {
-    return convertibleFilterContextItems(filterContextItems)
-        .map((filter) => {
-            if (isDashboardAttributeFilterItem(filter)) {
-                return dashboardAttributeFilterItemToAttributeFilter(filter);
-            }
-            if (isDashboardMeasureValueFilter(filter)) {
-                return dashboardMeasureValueFilterToMeasureValueFilter(filter);
-            }
-            if (isDashboardAbsoluteGranularityDateFilter(filter)) {
-                return dashboardAbsoluteGranularityDateFilterToDateFilterByWidget(filter, widget);
-            }
-            return dashboardDateFilterToDateFilterByWidget(filter, widget);
-        })
-        .filter(Boolean) as IDashboardFilter[];
+    return filterContextItemsToDashboardFiltersByWidget(filterContextItems, widget);
 }
 
 /**
  * Gets {@link IDashboardFilter} items for filters specified as {@link FilterContextItem} instances.
- *
- * @remarks
- * Throws on {@link IDashboardParameterizedDateFilter}, which dashboards cannot apply yet.
  *
  * @param filterContextItems - filter context items to get filters for
  * @param dateDataSet - date data set to define {@link IDateFilter}
@@ -517,7 +528,7 @@ export function filterContextItemsToDashboardFiltersByDateDataSet(
     filterContextItems: FilterContextItem[],
     dateDataSet: ObjRef,
 ): IDashboardFilter[] {
-    return convertibleFilterContextItems(filterContextItems).map((filter) => {
+    return filterContextItems.filter(isFilterContextItemOfAnyType).map((filter) => {
         if (isDashboardAttributeFilterItem(filter)) {
             return dashboardAttributeFilterItemToAttributeFilter(filter);
         }
@@ -526,6 +537,9 @@ export function filterContextItemsToDashboardFiltersByDateDataSet(
         }
         if (isDashboardAbsoluteGranularityDateFilter(filter)) {
             return dashboardAbsoluteGranularityDateFilterToDateFilterByDateDataSet(filter, dateDataSet);
+        }
+        if (isDashboardParameterizedDateFilter(filter)) {
+            return dashboardParameterizedDateFilterToDateFilterByDateDataSet(filter, dateDataSet);
         }
         return dashboardDateFilterToDateFilterByDateDataSet(filter, dateDataSet);
     });

@@ -9,7 +9,12 @@ import {
     idRef,
 } from "@gooddata/sdk-model";
 
-import { getRecipientName, isAutomationRestricted } from "./utils.js";
+import {
+    dashboardExport,
+    automation as scheduleOf,
+    widgetExport,
+} from "./attachments/attachments.test.helpers.js";
+import { getRecipientName, getWidgetId, getWidgetName, isAutomationRestricted } from "./utils.js";
 
 describe("automations utils", () => {
     describe("getRecipientName", () => {
@@ -104,6 +109,25 @@ describe("automations utils", () => {
             const item = automation([forbidden("x", type)]);
 
             expect(isAutomationRestricted(item)).toBe(true);
+        });
+    });
+
+    describe("getWidgetId and getWidgetName", () => {
+        it("find the widget of a schedule whose first export is the dashboard", () => {
+            const schedule = scheduleOf([
+                dashboardExport("PDF"),
+                widgetExport("w1", "Return vs benchmark", "PNG"),
+            ]);
+
+            expect(getWidgetId(schedule, "schedule")).toBe("w1");
+            expect(getWidgetName(schedule, "schedule")).toBe("Return vs benchmark");
+        });
+
+        it("are empty for a schedule of the dashboard only", () => {
+            const schedule = scheduleOf([dashboardExport("PDF")]);
+
+            expect(getWidgetId(schedule, "schedule")).toBe("");
+            expect(getWidgetName(schedule, "schedule")).toBe("");
         });
     });
 });

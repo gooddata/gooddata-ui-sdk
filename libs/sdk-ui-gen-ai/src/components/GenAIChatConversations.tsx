@@ -445,6 +445,7 @@ function DrawerComponent({ onClose, children }: IDrawerComponentProps) {
                 }
                 closeLabel={intl.formatMessage({ id: "gd.gen-ai.conversations.close-label" })}
                 onClickClose={onClose}
+                onEscapeKey={onClose}
                 onClickOutside={onClose}
             >
                 {children}
@@ -511,7 +512,7 @@ function DrawerContent({
             `[data-conversation-id="${selectedId}"]`,
         );
         selectedItem?.scrollIntoView({ block: "nearest" });
-    }, [isOpen, selectedId, menuItems, conversationLoaded]);
+    }, [isOpen, selectedId, conversationLoaded]);
 
     if (!conversationLoaded) {
         return <UiSkeleton itemsCount={3} itemWidth="auto" itemHeight={20} itemsGap={8} />;

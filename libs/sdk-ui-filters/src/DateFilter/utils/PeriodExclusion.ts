@@ -9,7 +9,11 @@ import {
     isRelativeDateFilterPreset,
 } from "@gooddata/sdk-model";
 
-import { type DateFilterOption, isUiAbsoluteGranularityDateFilterForm } from "../interfaces/index.js";
+import {
+    type DateFilterOption,
+    isUiAbsoluteGranularityDateFilterForm,
+    isUiPeriodPreset,
+} from "../interfaces/index.js";
 
 /**
  * Returns the date filter option with excludeCurrentPeriod applied if applicable.
@@ -30,7 +34,8 @@ export const applyExcludeCurrentPeriod = (
         isAbsoluteDateFilterForm(dateFilterOption) ||
         isUiAbsoluteGranularityDateFilterForm(dateFilterOption) ||
         isAbsoluteDateFilterPreset(dateFilterOption) ||
-        isRelativeDateFilterForm(dateFilterOption)
+        isRelativeDateFilterForm(dateFilterOption) ||
+        isUiPeriodPreset(dateFilterOption)
     ) {
         return dateFilterOption;
     } else if (isRelativeDateFilterPreset(dateFilterOption)) {

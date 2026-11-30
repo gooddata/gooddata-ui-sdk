@@ -12,7 +12,6 @@ import {
     type FilterContextItem,
     type IDashboardAttributeFilter,
     type IDashboardAttributeFilterConfig,
-    type IDashboardDateFilter,
     type IDashboardMeasureValueFilter,
     type ObjRef,
     areObjRefsEqual,
@@ -26,7 +25,6 @@ import {
     dashboardFilterObjRef,
     dashboardMeasureValueFilterLocalIdentifier,
     getAttributeElementsItems,
-    isAllTimeDashboardDateFilter,
     isDashboardAbsoluteGranularityDateFilter,
     isDashboardArbitraryAttributeFilter,
     isDashboardAttributeFilter,
@@ -36,7 +34,7 @@ import {
     isDashboardMeasureValueFilter,
     isDashboardParameterizedDateFilter,
     isDashboardTextAttributeFilter,
-    isParameterizedDateFilter,
+    isObjRef,
     isSingleSelectionFilter,
     isUriRef,
     objRefToString,
@@ -45,15 +43,14 @@ import {
 } from "@gooddata/sdk-model";
 import { _compact, _partition, _uniqBy } from "@gooddata/util";
 
-import {
-    ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED,
-    containsAbsoluteGranularityDateFilterWithDataSet,
-} from "../../../_staging/dashboard/absoluteGranularityDateFilters.js";
 import { dashboardFilterToFilterContextItem } from "../../../_staging/dashboard/dashboardFilterContext.js";
-import { PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED } from "../../../_staging/dashboard/parameterizedDateFilters.js";
 import { type ChangeFilterContextSelection } from "../../commands/filters.js";
 import { invalidArgumentsProvided } from "../../events/general.js";
 import { dispatchDashboardEvent } from "../../store/_infra/eventDispatcher.js";
+import {
+    selectCatalogDateRangeParameters,
+    selectCatalogDateRangeParametersStatus,
+} from "../../store/catalog/catalogSelectors.js";
 import {
     selectRestrictedDashboardFilterLocalIdentifiers,
     selectRestrictedDashboardFilterLocalIdentifiersForTab,
@@ -65,10 +62,7 @@ import {
     selectAttributeFilterConfigsSelectionTypeMap,
     selectAttributeFilterConfigsSelectionTypeMapByTab,
 } from "../../store/tabs/attributeFilterConfigs/attributeFilterConfigsSelectors.js";
-import {
-    type IUpdateAttributeFilterSelectionPayload,
-    type IUpsertDateFilterPayload,
-} from "../../store/tabs/filterContext/filterContextReducers.js";
+import { type IUpdateAttributeFilterSelectionPayload } from "../../store/tabs/filterContext/filterContextReducers.js";
 import {
     isDisplayFormRefOf,
     selectAttributeFilterDisplayFormsMap,
@@ -79,13 +73,15 @@ import {
     selectFilterContextAttributeFilterItems,
     selectFilterContextAttributeFilterItemsForTab,
     type selectFilterContextAttributeFilters,
-    selectFilterContextDateFilterByDataSet,
     selectFilterContextDateFilterByDataSetForTab,
-    selectFilterContextDateFiltersWithDimension,
+    selectFilterContextDateFilterOfAnyTypeByDataSet,
     selectFilterContextDateFiltersWithDimensionForTab,
+    selectFilterContextDateFiltersWithDimensionOfAnyType,
     selectFilterContextFilters,
     selectFilterContextMeasureValueFilters,
+    selectFiltersByTab,
     selectFiltersForTab,
+    selectOriginalFilterContextFiltersByTab,
 } from "../../store/tabs/filterContext/filterContextSelectors.js";
 import { tabsActions } from "../../store/tabs/index.js";
 import { selectTabs } from "../../store/tabs/tabsSelectors.js";
@@ -278,18 +274,60 @@ function* selectFilterContextAttributeFilterByDisplayFormTabAware(
 function* selectFilterContextDateFilterByDataSetTabAware(
     dataSet: ObjRef,
     tabLocalIdentifier?: string,
-): SagaIterator<ReturnType<ReturnType<typeof selectFilterContextDateFilterByDataSet>>> {
+): SagaIterator<DashboardDateFilterOfAnyType | undefined> {
     return tabLocalIdentifier
         ? yield select(selectFilterContextDateFilterByDataSetForTab(dataSet, tabLocalIdentifier))
-        : yield select(selectFilterContextDateFilterByDataSet(dataSet));
+        : yield select(selectFilterContextDateFilterOfAnyTypeByDataSet(dataSet));
 }
 
 function* selectFilterContextDateFiltersWithDimensionTabAware(
     tabLocalIdentifier?: string,
-): SagaIterator<ReturnType<typeof selectFilterContextDateFiltersWithDimension>> {
+): SagaIterator<DashboardDateFilterOfAnyType[]> {
     return tabLocalIdentifier
         ? yield select(selectFilterContextDateFiltersWithDimensionForTab(tabLocalIdentifier))
-        : yield select(selectFilterContextDateFiltersWithDimension);
+        : yield select(selectFilterContextDateFiltersWithDimensionOfAnyType);
+}
+
+/**
+ * Period entries of the command that must not be applied: their parameter is neither one of the loaded
+ * periods nor held by a filter of the dashboard, stored or applied, on any tab.
+ *
+ * @remarks
+ * This keeps a caller from setting a period that does not exist, e.g. a deleted one. Without loaded periods
+ * (their setting is off, or the load failed) every period applies, as it does when the dashboard loads.
+ */
+function* selectUnavailablePeriodFilters(
+    filters: readonly FilterContextItem[],
+): SagaIterator<ReadonlySet<FilterContextItem>> {
+    const periodFilters = filters.filter(isDashboardParameterizedDateFilter);
+    const status: ReturnType<typeof selectCatalogDateRangeParametersStatus> = yield select(
+        selectCatalogDateRangeParametersStatus,
+    );
+    if (periodFilters.length === 0 || status !== "loaded") {
+        return new Set();
+    }
+
+    const loadedPeriods: ReturnType<typeof selectCatalogDateRangeParameters> = yield select(
+        selectCatalogDateRangeParameters,
+    );
+    const filtersByTab: ReturnType<typeof selectFiltersByTab> = yield select(selectFiltersByTab);
+    const originalFiltersByTab: ReturnType<typeof selectOriginalFilterContextFiltersByTab> = yield select(
+        selectOriginalFilterContextFiltersByTab,
+    );
+    const availableParameters = [
+        ...loadedPeriods.map((parameter) => parameter.ref),
+        ...[...Object.values(filtersByTab), ...Object.values(originalFiltersByTab)]
+            .flat()
+            .filter(isDashboardParameterizedDateFilter)
+            .map((filter) => filter.dashboardParameterizedDateFilter.parameter),
+    ];
+
+    return new Set(
+        periodFilters.filter(
+            ({ dashboardParameterizedDateFilter: { parameter } }) =>
+                !availableParameters.some((available) => areObjRefsEqual(available, parameter)),
+        ),
+    );
 }
 
 function* selectFilterContextMeasureValueFiltersTabAware(
@@ -347,17 +385,6 @@ export function* changeFilterContextSelectionHandler(
         }
     }
 
-    if (
-        filters.some(
-            (filter) => isDashboardParameterizedDateFilter(filter) || isParameterizedDateFilter(filter),
-        )
-    ) {
-        yield dispatchDashboardEvent(
-            invalidArgumentsProvided(ctx, cmd, PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED),
-        );
-        return;
-    }
-
     // Cross-filtering is always compatible with dashboard tabs now
     // (removed the check that prevented cross-filtering without tabs)
 
@@ -397,7 +424,7 @@ export function* changeFilterContextSelectionHandler(
         }
         return isDashboardMeasureValueFilter(entry) && isDashboardMeasureValueFilter(target);
     };
-    const normalizedFilters: FilterContextItem[] = _compact(
+    const convertedFilters: FilterContextItem[] = _compact(
         filters.map((filter): FilterContextItem | undefined => {
             if (
                 isDashboardAttributeFilterItem(filter) ||
@@ -419,12 +446,21 @@ export function* changeFilterContextSelectionHandler(
             ) && !(matchByLocalIdentifier && addressesRestrictedFilter(filter)),
     );
 
-    if (containsAbsoluteGranularityDateFilterWithDataSet(normalizedFilters)) {
-        yield dispatchDashboardEvent(
-            invalidArgumentsProvided(ctx, cmd, ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED),
+    const unavailablePeriodFilters: SagaReturnType<typeof selectUnavailablePeriodFilters> = yield call(
+        selectUnavailablePeriodFilters,
+        convertedFilters,
+    );
+    unavailablePeriodFilters.forEach((filter) => {
+        console.warn(
+            "changeFilterContextSelection: ignoring a date filter set to a period that is not available.",
+            filter,
         );
-        return;
-    }
+    });
+    const normalizedFilters = convertedFilters.filter((filter) => !unavailablePeriodFilters.has(filter));
+    // a date filter whose period was dropped keeps its value, also when the command resets the others
+    const droppedPeriods = [...unavailablePeriodFilters].filter(isDashboardParameterizedDateFilter);
+    const keepsCommonDateFilter = droppedPeriods.some(isDashboardCommonDateFilterOfAnyType);
+    const keptDataSets = droppedPeriods.map(dashboardFilterObjRef).filter(isObjRef);
 
     const disabledComputedAttributeRef: SagaReturnType<typeof findDisabledComputedAttributeRef> = yield call(
         findDisabledComputedAttributeRef,
@@ -535,11 +571,18 @@ export function* changeFilterContextSelectionHandler(
         call(
             getDateFilterUpdateActions,
             commonDateFilter,
-            resetOthers,
+            resetOthers && !keepsCommonDateFilter,
             restorePerTabOriginals,
             tabLocalIdentifier,
         ),
-        call(getDateFiltersUpdateActions, dateFiltersWithDimension, resetOthers, tabLocalIdentifier),
+        call(
+            getDateFiltersUpdateActions,
+            dateFiltersWithDimension,
+            resetOthers,
+            restorePerTabOriginals,
+            keptDataSets,
+            tabLocalIdentifier,
+        ),
         call(getMeasureValueFiltersUpdateActions, measureValueFilters, resetOthers, tabLocalIdentifier),
     ]);
 
@@ -1240,9 +1283,10 @@ function* getDateFilterUpdateActions(
     tabLocalIdentifier?: string,
 ): SagaIterator<SelectionUpdateAction[]> {
     if (dateFilter) {
-        // a reset restores the stored filter with granularity, which loads without the check too
+        // a stored period, or the stored filter with granularity on reset, applies without being offered
         const canApply: SagaReturnType<typeof canApplyDateFilter> =
-            restorePerTabOriginals && isDashboardAbsoluteGranularityDateFilter(dateFilter)
+            isDashboardParameterizedDateFilter(dateFilter) ||
+            (restorePerTabOriginals && isDashboardAbsoluteGranularityDateFilter(dateFilter))
                 ? true
                 : yield call(canApplyDateFilter, dateFilter);
 
@@ -1347,76 +1391,68 @@ function* getMeasureValueFiltersUpdateActions(
 }
 
 function* getDateFiltersUpdateActions(
-    dateFilters: IDashboardDateFilter[],
+    dateFilters: DashboardDateFilterOfAnyType[],
     resetOthers: boolean,
+    restorePerTabOriginals: boolean,
+    keptDataSets: readonly ObjRef[],
     tabLocalIdentifier?: string,
 ): SagaIterator<SelectionUpdateAction[]> {
     const updateActions: SelectionUpdateAction[] = [];
     const handledDataSets = new Set<string>();
 
     for (const dateFilter of dateFilters) {
-        const filterRef = dateFilter.dateFilter.dataSet!;
-        const dashboardFilter: ReturnType<ReturnType<typeof selectFilterContextDateFilterByDataSet>> =
-            yield call(selectFilterContextDateFilterByDataSetTabAware, filterRef, tabLocalIdentifier);
+        const filterRef = dashboardFilterObjRef(dateFilter);
+        const dashboardFilter: SagaReturnType<typeof selectFilterContextDateFilterByDataSetTabAware> =
+            filterRef
+                ? yield call(selectFilterContextDateFilterByDataSetTabAware, filterRef, tabLocalIdentifier)
+                : undefined;
+        const dashboardFilterRef = dashboardFilter ? dashboardFilterObjRef(dashboardFilter) : undefined;
 
-        if (dashboardFilter) {
-            const localIdentifierObj = dateFilter.dateFilter.localIdentifier
-                ? { localIdentifier: dateFilter.dateFilter.localIdentifier }
-                : {};
-            const emptyValueHandlingObj = dateFilter.dateFilter.emptyValueHandling
-                ? { emptyValueHandling: dateFilter.dateFilter.emptyValueHandling }
-                : {};
-            handledDataSets.add(serializeObjRef(dashboardFilter.dateFilter.dataSet!));
-            const upsertPayload: IUpsertDateFilterPayload = isAllTimeDashboardDateFilter(dateFilter)
-                ? {
-                      type: "allTime",
-                      dataSet: dateFilter.dateFilter.dataSet,
-                      ...localIdentifierObj,
-                      ...emptyValueHandlingObj,
-                      tabLocalIdentifier,
-                  }
-                : {
-                      type: dateFilter.dateFilter.type,
-                      granularity: dateFilter.dateFilter.granularity,
-                      from: dateFilter.dateFilter.from,
-                      to: dateFilter.dateFilter.to,
-                      dataSet: dateFilter.dateFilter.dataSet,
-                      ...localIdentifierObj,
-                      ...(dateFilter.dateFilter.boundedFilter
-                          ? { boundedFilter: dateFilter.dateFilter.boundedFilter }
-                          : {}),
-                      ...emptyValueHandlingObj,
-                      tabLocalIdentifier,
-                  };
-
-            updateActions.push(tabsActions.upsertDateFilter(upsertPayload));
+        if (dashboardFilter && dashboardFilterRef) {
+            handledDataSets.add(serializeObjRef(dashboardFilterRef));
+            // the same check as for the common date filter, a filter that cannot be applied keeps its selection
+            const canApply: SagaReturnType<typeof canApplyDateFilter> =
+                isDashboardAbsoluteGranularityDateFilter(dateFilter) && !restorePerTabOriginals
+                    ? yield call(canApplyDateFilter, dateFilter)
+                    : true;
+            if (!canApply) {
+                continue;
+            }
+            // the filter keeps its own local identifier, other filters can depend on it
+            const localIdentifier = dashboardFilterLocalIdentifier(dashboardFilter);
+            updateActions.push(
+                tabsActions.upsertDateFilter({
+                    ...toUpsertDateFilterPayload(dateFilter),
+                    ...(localIdentifier ? { localIdentifier } : {}),
+                    tabLocalIdentifier,
+                }),
+            );
         }
     }
 
     if (resetOthers) {
-        const currentDateFilters: ReturnType<typeof selectFilterContextDateFiltersWithDimension> = yield call(
-            selectFilterContextDateFiltersWithDimensionTabAware,
-            tabLocalIdentifier,
-        );
+        const currentDateFilters: SagaReturnType<typeof selectFilterContextDateFiltersWithDimensionTabAware> =
+            yield call(selectFilterContextDateFiltersWithDimensionTabAware, tabLocalIdentifier);
 
         // for filters that have not been handled by the loop above, create a clear selection actions
-        const unhandledFilters = currentDateFilters.filter(
-            (filter) => !handledDataSets.has(serializeObjRef(filter.dateFilter.dataSet!)),
-        );
-        if (unhandledFilters.length > 0) {
-            for (const dateFilter of unhandledFilters) {
-                const localIdentifierObj = dateFilter.dateFilter.localIdentifier
-                    ? { localIdentifier: dateFilter.dateFilter.localIdentifier }
-                    : {};
-                updateActions.push(
-                    tabsActions.upsertDateFilter({
-                        type: "allTime",
-                        dataSet: dateFilter.dateFilter.dataSet,
-                        ...localIdentifierObj,
-                        tabLocalIdentifier,
-                    }),
-                );
+        for (const dateFilter of currentDateFilters) {
+            const dataSet = dashboardFilterObjRef(dateFilter);
+            if (
+                !dataSet ||
+                handledDataSets.has(serializeObjRef(dataSet)) ||
+                keptDataSets.some((kept) => areObjRefsEqual(kept, dataSet))
+            ) {
+                continue;
             }
+            const localIdentifier = dashboardFilterLocalIdentifier(dateFilter);
+            updateActions.push(
+                tabsActions.upsertDateFilter({
+                    type: "allTime",
+                    dataSet,
+                    ...(localIdentifier ? { localIdentifier } : {}),
+                    tabLocalIdentifier,
+                }),
+            );
         }
     }
 

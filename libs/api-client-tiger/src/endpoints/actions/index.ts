@@ -101,6 +101,7 @@ export {
     ActionsApi_OrganizationLocalizationIssueWorkspaces,
     ActionsApi_OrganizationLocalizationIssues,
     ActionsApi_OrganizationLocalizationStatistics,
+    ActionsApi_OrganizationLocalizationStatisticsIncompleteWorkspaces,
     ActionsApi_WorkspaceLocalizationIssues,
     type ActionsApiOrganizationLocalizationIssueWorkspacesRequest,
     type ActionsApiWorkspaceLocalizationIssuesRequest,

@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { OverrideFiles, Rules } from "../types.js";
+import { IOverride, OverrideFiles, Rules } from "../types.js";
 
 export const typescriptConflictsNativeSupported: Rules = {
     "constructor-super": "off",
@@ -36,6 +36,11 @@ const typescriptConflictsNativeNotSupported: Rules = {
 export const typescriptConflicts: Rules = {
     ...typescriptConflictsNativeSupported,
     ...typescriptConflictsNativeNotSupported,
+};
+
+const consistentTypeImportsOptions = {
+    prefer: "type-imports",
+    fixStyle: "inline-type-imports",
 };
 
 const typescriptRulesCommon: Rules<"@typescript-eslint"> = {
@@ -93,13 +98,7 @@ const typescriptRulesCommon: Rules<"@typescript-eslint"> = {
     "@typescript-eslint/no-inferrable-types": "off",
     "@typescript-eslint/no-non-null-assertion": "off",
 
-    "@typescript-eslint/consistent-type-imports": [
-        "error",
-        {
-            prefer: "type-imports",
-            fixStyle: "inline-type-imports",
-        },
-    ],
+    "@typescript-eslint/consistent-type-imports": ["error", consistentTypeImportsOptions],
     "@typescript-eslint/prefer-optional-chain": "error",
     "@typescript-eslint/consistent-type-exports": [
         "error",
@@ -134,3 +133,28 @@ export const typescriptRules: Rules<"@typescript-eslint"> = {
 };
 
 export const typescriptOverrideFiles: OverrideFiles = ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"];
+
+export const testFiles: OverrideFiles = [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.test.utils.ts",
+    "**/*.test.utils.tsx",
+    "**/*.test.helpers.ts",
+    "**/*.test.helpers.tsx",
+];
+
+export const isolatedTestFiles = testFiles.map((pattern) => pattern.replace("*.test.", "*.isolated.test."));
+
+/**
+ * Isolated tests may type a mocked module's original as `typeof import("./module.js")`. Must come after
+ * the override that applies the TypeScript rules, so that it takes their place.
+ */
+export const typescriptIsolatedTestOverride: IOverride<"@typescript-eslint"> = {
+    files: isolatedTestFiles,
+    rules: {
+        "@typescript-eslint/consistent-type-imports": [
+            "error",
+            { ...consistentTypeImportsOptions, disallowTypeAnnotations: false },
+        ],
+    },
+};

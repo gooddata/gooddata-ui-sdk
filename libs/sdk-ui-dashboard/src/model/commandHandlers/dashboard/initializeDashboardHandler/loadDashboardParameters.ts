@@ -19,8 +19,7 @@ import { type DashboardContext } from "../../../types/commonTypes.js";
  * only when the `enableDateRangeParameters` setting is on. With neither on, no request is sent. A list whose
  * setting is off is empty and `gated-off`, whatever the request did. When the request fails, each list whose
  * setting is on is `failed` and the dashboard renders without parameters. String parameters are kept only
- * when `enableStringParameters` is on (the default). Each list keeps only the kinds it is typed for. A
- * backend that rejects a kind this SDK does not know fails the whole request.
+ * when `enableStringParameters` is on (the default). Each list keeps only the kinds it is typed for.
  */
 export async function loadDashboardParameters(
     ctx: DashboardContext,

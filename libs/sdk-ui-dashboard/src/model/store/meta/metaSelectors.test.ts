@@ -8,17 +8,27 @@ import { ReferenceMd } from "@gooddata/reference-workspace";
 import {
     DashboardAttributeFilterConfigModeValues,
     type FilterContextItem,
+    type IDashboard,
     type IDashboardDefinition,
     type IDashboardParameter,
+    type IFilterContext,
     type IGenAIDashboardLiveFilters,
     type IInsightWidgetDefinition,
     idRef,
     newAbsoluteDateFilter,
+    newAllTimeDashboardDateFilter,
+    newDashboardParameterizedDateFilter,
     newPositiveAttributeFilter,
     objRefToString,
 } from "@gooddata/sdk-model";
 
-import { TestCorrelation, TestStash } from "../../../tests/Dashboard.test.helpers.js";
+import {
+    EmptyDashboardIdentifier,
+    EmptyDashboardWithReferences,
+    TestCorrelation,
+    TestStash,
+} from "../../../tests/Dashboard.test.helpers.js";
+import { EmptyDashboardLayout } from "../../commandHandlers/dashboard/common/dashboardInitialize.js";
 import { renameDashboard, setDashboardMeasureValueFilterConfigMode } from "../../commands/dashboard.js";
 import {
     addAttributeFilter,
@@ -52,9 +62,11 @@ import {
     ComplexDashboardIdentifier,
     ComplexDashboardWidgets,
 } from "../../tests/ComplexDashboard.test.helpers.js";
+import { type PrivateDashboardContext } from "../../types/commonTypes.js";
 import { type ExtendedDashboardItem } from "../../types/layoutTypes.js";
 import { selectConfig } from "../config/configSelectors.js";
 import { configActions } from "../config/index.js";
+import { tabsActions } from "../tabs/index.js";
 
 import { metaActions } from "./index.js";
 import {
@@ -292,6 +304,57 @@ describe("selectIsDashboardDirty", () => {
         );
 
         expect(Tester.select(selectIsDashboardDirty)).toBe(true);
+    });
+
+    describe("period of a date dataset", () => {
+        const closed = ReferenceMd.DateDatasets.Closed.ref;
+        const period = newDashboardParameterizedDateFilter(idRef("fy_2026", "parameter"), {
+            dataSet: closed,
+            localIdentifier: "closed_date",
+        });
+
+        it("should detect a period set on a date dataset", () => {
+            Tester.dispatch(
+                tabsActions.upsertDateFilter({
+                    type: "parameterized",
+                    parameter: period.dashboardParameterizedDateFilter.parameter,
+                    dataSet: closed,
+                }),
+            );
+
+            expect(Tester.select(selectIsDashboardDirty)).toBe(true);
+        });
+
+        it("should detect a removed period of a date dataset", async () => {
+            const filterContext: IFilterContext = {
+                ref: idRef("filter-context"),
+                uri: "/filter-context",
+                identifier: "filter-context",
+                title: "",
+                description: "",
+                filters: [newAllTimeDashboardDateFilter(undefined, "common_date"), period],
+            };
+            const preloadedDashboard: IDashboard = {
+                ...EmptyDashboardWithReferences.dashboard,
+                ref: idRef(EmptyDashboardIdentifier),
+                identifier: EmptyDashboardIdentifier,
+                layout: EmptyDashboardLayout,
+                filterContext,
+            };
+            const customizationFns: PrivateDashboardContext = { preloadedDashboard };
+            await preloadedTesterFactory(
+                (tester) => {
+                    Tester = tester;
+                },
+                EmptyDashboardIdentifier,
+                { customizationFns, customCapabilities: { supportsMultipleDateFilters: true } },
+            );
+            expect(Tester.select(selectIsDashboardDirty)).toBe(false);
+
+            Tester.dispatch(tabsActions.removeDateFilter({ dataSet: closed }));
+
+            expect(Tester.select(selectIsDashboardDirty)).toBe(true);
+        });
     });
 });
 

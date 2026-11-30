@@ -4,9 +4,17 @@
 
 import { describe, expect, it } from "vitest";
 
-import { type FilterContextItem, type IdentifierRef, idRef } from "@gooddata/sdk-model";
+import {
+    type DashboardDateFilterConfigMode,
+    type FilterContextItem,
+    type IdentifierRef,
+    idRef,
+    newDashboardParameterizedDateFilter,
+} from "@gooddata/sdk-model";
 
 import {
+    isFilterContextItemHidden,
+    isFilterContextItemLocked,
     selectAllDashboardFiltersWithoutCrossFiltering,
     selectAutomationAvailableDashboardFilters,
     selectAutomationDefaultSelectedFilters,
@@ -134,5 +142,71 @@ describe("automation filter selectors", () => {
                 new Set(["forbidden", "empty-forbidden"]),
             ),
         ).toEqual([visibleFilter]);
+    });
+});
+
+describe("isFilterContextItemHidden and isFilterContextItemLocked", () => {
+    const dataSet = idRef("closed", "dataSet");
+    const withDimension: FilterContextItem = {
+        dashboardAbsoluteGranularityDateFilter: {
+            granularity: "GDC.time.month",
+            from: "2026-03",
+            dataSet,
+        },
+    };
+    const common: FilterContextItem = {
+        dashboardAbsoluteGranularityDateFilter: { granularity: "GDC.time.month", from: "2026-03" },
+    };
+    const configurations = (mode: "hidden" | "readonly", commonMode?: "hidden" | "readonly") => ({
+        commonDateFilterConfig: commonMode ? { filterName: "", mode: commonMode } : undefined,
+        dateFilterWithDimensionConfigs: [
+            { dateDataSet: idRef("closed", "dataSet"), config: { filterName: "", mode } },
+        ],
+        attributeFilterConfigs: [],
+    });
+
+    it.each([
+        ["hidden", isFilterContextItemHidden],
+        ["readonly", isFilterContextItemLocked],
+    ] as const)("follows the %s configuration of the dimension of the new type", (mode, isInMode) => {
+        expect(isInMode(withDimension, configurations(mode))).toBe(true);
+        expect(isInMode(common, configurations(mode))).toBe(false);
+    });
+
+    it.each([
+        ["hidden", isFilterContextItemHidden],
+        ["readonly", isFilterContextItemLocked],
+    ] as const)(
+        "follows the %s configuration of the common date filter of the new type",
+        (mode, isInMode) => {
+            expect(isInMode(common, configurations(mode, mode))).toBe(true);
+        },
+    );
+});
+
+describe("hidden and read-only periods", () => {
+    const dataSet = idRef("closed", "dataSet");
+    const commonPeriod = newDashboardParameterizedDateFilter(idRef("period", "parameter"));
+    const dataSetPeriod = newDashboardParameterizedDateFilter(idRef("period", "parameter"), { dataSet });
+    const configurations = (mode: DashboardDateFilterConfigMode) => ({
+        commonDateFilterConfig: { filterName: "", mode },
+        dateFilterWithDimensionConfigs: [{ dateDataSet: dataSet, config: { filterName: "", mode } }],
+        attributeFilterConfigs: [],
+    });
+
+    it.each([
+        ["the common date filter", commonPeriod],
+        ["the date filter of a date dataset", dataSetPeriod],
+    ])("hides a period in %s", (_desc, period) => {
+        expect(isFilterContextItemHidden(period, configurations("hidden"))).toBe(true);
+        expect(isFilterContextItemHidden(period, configurations("active"))).toBe(false);
+    });
+
+    it.each([
+        ["the common date filter", commonPeriod],
+        ["the date filter of a date dataset", dataSetPeriod],
+    ])("locks a period in %s", (_desc, period) => {
+        expect(isFilterContextItemLocked(period, configurations("readonly"))).toBe(true);
+        expect(isFilterContextItemLocked(period, configurations("active"))).toBe(false);
     });
 });

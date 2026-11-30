@@ -78,6 +78,34 @@ export {
 } from "./from/declarativePublisherEntityToYamlV2.js";
 export { publisherIssueToCodeV2 } from "./to/publisherIssueToCodeV2.js";
 export { validateDeclarativePublisherEntityV2 } from "./validateDeclarativePublisherEntityV2.js";
+export {
+    type IPublisherStoredRefV3,
+    type PublisherStoredRefsV3,
+    type IPublisherModelEntity,
+    type IPublisherStoredCandidate,
+    type PublisherStoredEntity,
+    type PublisherStoredEntityIn,
+    type PublisherAsCodeStoredEntity,
+    type PublisherModelEntityOf,
+    type PublisherModelContentOf,
+    type PublisherStoredResult,
+    readPublisherStoredEntity,
+    writePublisherStoredEntity,
+} from "./publisherStoredContent.js";
+export {
+    type PublisherStoredVersion,
+    isPublisherStoredVersion,
+    publisherAsCodeStoredVersion,
+} from "./utils/publisherVersionV2.js";
+export {
+    type TigerIdType,
+    type TigerIdCompatibleObjectType,
+    type ObjectTypeToTigerIdType,
+    tigerIdTypeToObjectType,
+    objectTypeToTigerIdType,
+    isTigerIdType,
+    isTigerIdCompatibleObjectType,
+} from "./utils/tigerObjectTypes.js";
 export { fillPublisherIdsV2, fillPublisherIdsInEntityV2 } from "./fillPublisherIdsV2.js";
 // Entity converters: YAML → Declarative API
 export {
@@ -92,9 +120,11 @@ export { yamlMetricToDeclarative } from "./to/yamlMetricToDeclarative.js";
 export { yamlParameterToDeclarative } from "./to/yamlParameterToDeclarative.js";
 export {
     isDeclarativeCodeParameter,
+    isDeclarativeDateRangeParameter,
     isDeclarativeNumberParameter,
     isDeclarativeStringParameter,
     type DeclarativeCodeParameter,
+    type DeclarativeDateRangeParameter,
     type DeclarativeNumberParameter,
     type DeclarativeStringParameter,
 } from "./utils/parameterUtils.js";

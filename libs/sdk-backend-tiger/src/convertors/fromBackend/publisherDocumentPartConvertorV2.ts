@@ -5,6 +5,7 @@ import { type IChatConversationPublisherDocumentContentV2 } from "@gooddata/sdk-
 import {
     type AacPublisherDocumentV2,
     type AacPublisherEntityWithOptionalIdV2,
+    isPublisherStoredVersion,
     yamlPublisherDocumentToDefinitionV2,
 } from "@gooddata/sdk-code-convertors";
 import { type IPublisherDocumentDefinitionV2, validateLoadedPublisherEntityV2 } from "@gooddata/sdk-model";
@@ -17,13 +18,24 @@ function isAacPublisherDocumentV2(
     return typeof value === "object" && value !== null && "type" in value && value.type === "document";
 }
 
+const asCodeVersion: AacPublisherDocumentV2["version"] = "2";
+
+// A part comes in as-code shape whatever stored version it names, so only the version differs. Any
+// other version is left for the convertor to refuse.
+function withAsCodeVersion(
+    document: AacPublisherEntityWithOptionalIdV2<AacPublisherDocumentV2>,
+): AacPublisherEntityWithOptionalIdV2<AacPublisherDocumentV2> {
+    const { version }: { version: unknown } = document;
+    return isPublisherStoredVersion(version) ? { ...document, version: asCodeVersion } : document;
+}
+
 function toPublisherDocumentDefinitionV2(document: object): IPublisherDocumentDefinitionV2 | null {
     if (!isAacPublisherDocumentV2(document)) {
         console.error("The document part does not carry a document.");
         return null;
     }
     try {
-        const definition = yamlPublisherDocumentToDefinitionV2(document);
+        const definition = yamlPublisherDocumentToDefinitionV2(withAsCodeVersion(document));
         const issues = validateLoadedPublisherEntityV2(definition);
         if (issues.length > 0) {
             console.error("The document part's document is not valid.", issues);

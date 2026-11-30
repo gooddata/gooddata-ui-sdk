@@ -191,6 +191,35 @@ describe("applyFilterContext", () => {
 
             expect(result.filters).toContainEqual(withDataSet);
         });
+
+        it("stages a preset over the period of a date dataset keeping its local identifier", () => {
+            const dataSet = idRef("closed", "dataSet");
+            const period = newDashboardParameterizedDateFilter(fiscalYear, {
+                dataSet,
+                localIdentifier: "dimension",
+            });
+
+            const result = applyFilterContext(withFilters([period]), {
+                filters: [newRelativeDashboardDateFilter("GDC.time.year", -1, -1, dataSet)],
+            });
+
+            expect(result.filters).toEqual([
+                newRelativeDashboardDateFilter("GDC.time.year", -1, -1, dataSet, "dimension"),
+            ]);
+        });
+
+        it("stages a period over the preset of a date dataset keeping its local identifier", () => {
+            const dataSet = idRef("closed", "dataSet");
+
+            const result = applyFilterContext(
+                withFilters([newRelativeDashboardDateFilter("GDC.time.year", -1, -1, dataSet, "dimension")]),
+                { filters: [newDashboardParameterizedDateFilter(fiscalYear, { dataSet })] },
+            );
+
+            expect(result.filters).toEqual([
+                newDashboardParameterizedDateFilter(fiscalYear, { dataSet, localIdentifier: "dimension" }),
+            ]);
+        });
     });
 });
 

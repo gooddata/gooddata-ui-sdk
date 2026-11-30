@@ -10000,6 +10000,7 @@
                                     "labels",
                                     "facts",
                                     "computedAttributes",
+                                    "parameters",
                                     "automationResults",
                                     "notificationChannel",
                                     "analyticalDashboard",
@@ -10010,7 +10011,7 @@
                                 ]
                             }
                         },
-                        "example": "notificationChannel,analyticalDashboard,createdBy,modifiedBy,exportDefinitions,recipients,visualizationObjects,analyticalDashboards,metrics,attributes,labels,facts,computedAttributes,automationResults"
+                        "example": "notificationChannel,analyticalDashboard,createdBy,modifiedBy,exportDefinitions,recipients,visualizationObjects,analyticalDashboards,metrics,attributes,labels,facts,computedAttributes,parameters,automationResults"
                     },
                     {
                         "$ref": "#/components/parameters/page"
@@ -10118,6 +10119,7 @@
                                     "labels",
                                     "facts",
                                     "computedAttributes",
+                                    "parameters",
                                     "automationResults",
                                     "notificationChannel",
                                     "analyticalDashboard",
@@ -10128,7 +10130,7 @@
                                 ]
                             }
                         },
-                        "example": "notificationChannel,analyticalDashboard,createdBy,modifiedBy,exportDefinitions,recipients,visualizationObjects,analyticalDashboards,metrics,attributes,labels,facts,computedAttributes,automationResults"
+                        "example": "notificationChannel,analyticalDashboard,createdBy,modifiedBy,exportDefinitions,recipients,visualizationObjects,analyticalDashboards,metrics,attributes,labels,facts,computedAttributes,parameters,automationResults"
                     },
                     {
                         "name": "metaInclude",
@@ -10330,6 +10332,7 @@
                                     "labels",
                                     "facts",
                                     "computedAttributes",
+                                    "parameters",
                                     "automationResults",
                                     "notificationChannel",
                                     "analyticalDashboard",
@@ -10340,7 +10343,7 @@
                                 ]
                             }
                         },
-                        "example": "notificationChannel,analyticalDashboard,createdBy,modifiedBy,exportDefinitions,recipients,visualizationObjects,analyticalDashboards,metrics,attributes,labels,facts,computedAttributes,automationResults"
+                        "example": "notificationChannel,analyticalDashboard,createdBy,modifiedBy,exportDefinitions,recipients,visualizationObjects,analyticalDashboards,metrics,attributes,labels,facts,computedAttributes,parameters,automationResults"
                     },
                     {
                         "name": "X-GDC-VALIDATE-RELATIONS",
@@ -10455,6 +10458,7 @@
                                     "labels",
                                     "facts",
                                     "computedAttributes",
+                                    "parameters",
                                     "automationResults",
                                     "notificationChannel",
                                     "analyticalDashboard",
@@ -10465,7 +10469,7 @@
                                 ]
                             }
                         },
-                        "example": "notificationChannel,analyticalDashboard,createdBy,modifiedBy,exportDefinitions,recipients,visualizationObjects,analyticalDashboards,metrics,attributes,labels,facts,computedAttributes,automationResults"
+                        "example": "notificationChannel,analyticalDashboard,createdBy,modifiedBy,exportDefinitions,recipients,visualizationObjects,analyticalDashboards,metrics,attributes,labels,facts,computedAttributes,parameters,automationResults"
                     }
                 ],
                 "requestBody": {
@@ -10602,6 +10606,7 @@
                                     "labels",
                                     "facts",
                                     "computedAttributes",
+                                    "parameters",
                                     "automationResults",
                                     "notificationChannel",
                                     "analyticalDashboard",
@@ -10612,7 +10617,7 @@
                                 ]
                             }
                         },
-                        "example": "notificationChannel,analyticalDashboard,createdBy,modifiedBy,exportDefinitions,recipients,visualizationObjects,analyticalDashboards,metrics,attributes,labels,facts,computedAttributes,automationResults"
+                        "example": "notificationChannel,analyticalDashboard,createdBy,modifiedBy,exportDefinitions,recipients,visualizationObjects,analyticalDashboards,metrics,attributes,labels,facts,computedAttributes,parameters,automationResults"
                     }
                 ],
                 "requestBody": {
@@ -13408,11 +13413,12 @@
                                     "computedAttributes",
                                     "metrics",
                                     "facts",
+                                    "parameters",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "attributes,datasets,labels,computedAttributes,metrics,facts"
+                        "example": "attributes,datasets,labels,computedAttributes,metrics,facts,parameters"
                     },
                     {
                         "$ref": "#/components/parameters/page"
@@ -13515,11 +13521,12 @@
                                     "computedAttributes",
                                     "metrics",
                                     "facts",
+                                    "parameters",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "attributes,datasets,labels,computedAttributes,metrics,facts"
+                        "example": "attributes,datasets,labels,computedAttributes,metrics,facts,parameters"
                     },
                     {
                         "name": "metaInclude",
@@ -13716,11 +13723,12 @@
                                     "computedAttributes",
                                     "metrics",
                                     "facts",
+                                    "parameters",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "attributes,datasets,labels,computedAttributes,metrics,facts"
+                        "example": "attributes,datasets,labels,computedAttributes,metrics,facts,parameters"
                     },
                     {
                         "name": "X-GDC-VALIDATE-RELATIONS",
@@ -13830,11 +13838,12 @@
                                     "computedAttributes",
                                     "metrics",
                                     "facts",
+                                    "parameters",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "attributes,datasets,labels,computedAttributes,metrics,facts"
+                        "example": "attributes,datasets,labels,computedAttributes,metrics,facts,parameters"
                     }
                 ],
                 "requestBody": {
@@ -13966,11 +13975,12 @@
                                     "computedAttributes",
                                     "metrics",
                                     "facts",
+                                    "parameters",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "attributes,datasets,labels,computedAttributes,metrics,facts"
+                        "example": "attributes,datasets,labels,computedAttributes,metrics,facts,parameters"
                     }
                 ],
                 "requestBody": {
@@ -30220,8 +30230,19 @@
                     "actions"
                 ],
                 "summary": "Languages with translations in the organization.",
-                "description": "Lists the languages that have at least one translation, separately for each kind of translation.",
+                "description": "Lists the languages that have at least one translation, separately for each kind of translation. With includeCoverage=true, it also counts the workspaces that use each metadata language and those not fully translated.",
                 "operationId": "organizationLocalizationStatistics",
+                "parameters": [
+                    {
+                        "name": "includeCoverage",
+                        "in": "query",
+                        "description": "(BETA) Adds the number of workspaces that use each metadata language. Also adds how many of them are not fully translated. The count reads every workspace of the organization. In a large organization it takes more than a minute, and the request waits for it. Only a few counts run at once, and more requests get 429. Request it when the user asks for the coverage, not on every page load.",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -30232,6 +30253,12 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Too many translation coverage counts are running in the organization or on the server. Try again later."
+                    },
+                    "503": {
+                        "description": "The translation coverage count or one of its statements took too long."
                     }
                 },
                 "x-gdc-security-info": {
@@ -30405,7 +30432,7 @@
                     "actions"
                 ],
                 "summary": "Languages with translations in the workspace.",
-                "description": "Lists the languages that have at least one translation in the workspace or its parent workspaces. Each kind of translation has its own list. With includeCoverage=true, it also counts the translated metadata texts of the workspace and each parent.",
+                "description": "Lists the languages that have at least one translation in the workspace or its parent workspaces. Each kind of translation has its own list. With includeCoverage=true, it also counts the translated metadata texts of the workspace and each parent. It also counts the workspaces below that use each metadata language.",
                 "operationId": "workspaceLocalizationStatistics",
                 "parameters": [
                     {
@@ -30419,7 +30446,7 @@
                     {
                         "name": "includeCoverage",
                         "in": "query",
-                        "description": "(BETA) Adds translation counts for the workspace and each parent, root first.",
+                        "description": "(BETA) Adds translation counts for the workspace and each parent, root first. Also counts, per metadata language, the workspaces below that use it and how many of them are not fully translated. The count reads every workspace below. Below a large parent it takes more than a minute, and the request waits for it. When too many counts run or a statement takes too long, the response leaves out the counts of the workspaces below.",
                         "required": false,
                         "schema": {
                             "type": "boolean"
@@ -30544,13 +30571,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     },
                     {
                         "$ref": "#/components/parameters/page"
@@ -30652,13 +30680,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     },
                     {
                         "name": "metaInclude",
@@ -30775,13 +30804,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     },
                     {
                         "name": "X-GDC-VALIDATE-RELATIONS",
@@ -30890,13 +30920,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     }
                 ],
                 "requestBody": {
@@ -31027,13 +31058,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     }
                 ],
                 "requestBody": {
@@ -31135,13 +31167,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     },
                     {
                         "$ref": "#/components/parameters/page"
@@ -31243,13 +31276,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     },
                     {
                         "name": "metaInclude",
@@ -31366,13 +31400,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     },
                     {
                         "name": "X-GDC-VALIDATE-RELATIONS",
@@ -31481,13 +31516,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     }
                 ],
                 "requestBody": {
@@ -31618,13 +31654,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     }
                 ],
                 "requestBody": {
@@ -31727,13 +31764,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     },
                     {
                         "$ref": "#/components/parameters/page"
@@ -31835,13 +31873,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     },
                     {
                         "name": "metaInclude",
@@ -31958,13 +31997,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     },
                     {
                         "name": "X-GDC-VALIDATE-RELATIONS",
@@ -32073,13 +32113,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     }
                 ],
                 "requestBody": {
@@ -32210,13 +32251,14 @@
                                     "labels",
                                     "datasets",
                                     "metrics",
+                                    "computedAttributes",
                                     "createdBy",
                                     "modifiedBy",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics"
+                        "example": "createdBy,modifiedBy,visualizationObjects,labels,datasets,metrics,computedAttributes"
                     }
                 ],
                 "requestBody": {
@@ -32478,6 +32520,176 @@
                                 }
                             }
                         }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Minimal permission required to use this endpoint."
+                }
+            }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/localization/statistics/incompleteChildWorkspaces": {
+            "get": {
+                "tags": [
+                    "Localization",
+                    "actions"
+                ],
+                "summary": "(BETA) Workspaces below not fully translated in a metadata language.",
+                "description": "(BETA) Lists the workspaces behind the `incomplete` count of one language in the workspace statistics, sorted by name. Each request counts again, as heavy as includeCoverage=true.",
+                "operationId": "workspaceLocalizationStatisticsIncompleteChildWorkspaces",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "locale",
+                        "in": "query",
+                        "description": "The metadata language to list the not fully translated workspaces for.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "de-DE"
+                    },
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "description": "Filter by workspace name. Note that the filter is case insensitive.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "berg"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page index (0..N)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        },
+                        "example": 0
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "description": "The size of the page to be returned.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        },
+                        "example": 20
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LocalizationIssueWorkspaces"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many translation coverage counts are running in the organization or on the server. Try again later."
+                    },
+                    "503": {
+                        "description": "The translation coverage count or one of its statements took too long."
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Minimal permission required to use this endpoint."
+                }
+            }
+        },
+        "/api/v1/actions/organization/localization/statistics/incompleteWorkspaces": {
+            "get": {
+                "tags": [
+                    "Localization",
+                    "actions"
+                ],
+                "summary": "(BETA) Workspaces not fully translated in a metadata language.",
+                "description": "(BETA) Lists the workspaces behind the `incomplete` count of one language in the organization statistics, sorted by name. Each request counts again, as heavy as includeCoverage=true.",
+                "operationId": "organizationLocalizationStatisticsIncompleteWorkspaces",
+                "parameters": [
+                    {
+                        "name": "locale",
+                        "in": "query",
+                        "description": "The metadata language to list the not fully translated workspaces for.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "de-DE"
+                    },
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "description": "Filter by workspace name. Note that the filter is case insensitive.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "berg"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page index (0..N)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        },
+                        "example": 0
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "description": "The size of the page to be returned.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        },
+                        "example": 20
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LocalizationIssueWorkspaces"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many translation coverage counts are running in the organization or on the server. Try again later."
+                    },
+                    "503": {
+                        "description": "The translation coverage count or one of its statements took too long."
                     }
                 },
                 "x-gdc-security-info": {
@@ -45400,6 +45612,17 @@
                                     }
                                 }
                             },
+                            "parameters": {
+                                "required": [
+                                    "data"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "data": {
+                                        "$ref": "#/components/schemas/JsonApiParameterToManyLinkage"
+                                    }
+                                }
+                            },
                             "recipients": {
                                 "required": [
                                     "data"
@@ -45498,6 +45721,9 @@
                     },
                     {
                         "$ref": "#/components/schemas/JsonApiNotificationChannelOutWithLinks"
+                    },
+                    {
+                        "$ref": "#/components/schemas/JsonApiParameterOutWithLinks"
                     },
                     {
                         "$ref": "#/components/schemas/JsonApiUserOutWithLinks"
@@ -51558,6 +51784,17 @@
                                         "$ref": "#/components/schemas/JsonApiMetricToManyLinkage"
                                     }
                                 }
+                            },
+                            "parameters": {
+                                "required": [
+                                    "data"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "data": {
+                                        "$ref": "#/components/schemas/JsonApiParameterToManyLinkage"
+                                    }
+                                }
                             }
                         }
                     },
@@ -51626,6 +51863,9 @@
                     },
                     {
                         "$ref": "#/components/schemas/JsonApiMetricOutWithLinks"
+                    },
+                    {
+                        "$ref": "#/components/schemas/JsonApiParameterOutWithLinks"
                     }
                 ]
             },
@@ -58841,6 +59081,17 @@
                     "relationships": {
                         "type": "object",
                         "properties": {
+                            "computedAttributes": {
+                                "required": [
+                                    "data"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "data": {
+                                        "$ref": "#/components/schemas/JsonApiComputedAttributeToManyLinkage"
+                                    }
+                                }
+                            },
                             "createdBy": {
                                 "required": [
                                     "data"
@@ -58957,6 +59208,9 @@
             },
             "JsonApiPublisherDocumentOutIncludes": {
                 "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/JsonApiComputedAttributeOutWithLinks"
+                    },
                     {
                         "$ref": "#/components/schemas/JsonApiDatasetOutWithLinks"
                     },
@@ -59458,6 +59712,17 @@
                     "relationships": {
                         "type": "object",
                         "properties": {
+                            "computedAttributes": {
+                                "required": [
+                                    "data"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "data": {
+                                        "$ref": "#/components/schemas/JsonApiComputedAttributeToManyLinkage"
+                                    }
+                                }
+                            },
                             "createdBy": {
                                 "required": [
                                     "data"
@@ -61105,6 +61370,17 @@
                     "relationships": {
                         "type": "object",
                         "properties": {
+                            "computedAttributes": {
+                                "required": [
+                                    "data"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "data": {
+                                        "$ref": "#/components/schemas/JsonApiComputedAttributeToManyLinkage"
+                                    }
+                                }
+                            },
                             "createdBy": {
                                 "required": [
                                     "data"
@@ -71535,7 +71811,7 @@
                 "properties": {
                     "totalCount": {
                         "type": "integer",
-                        "description": "The total number of workspaces with this issue that match the name filter.",
+                        "description": "The total number of listed workspaces that match the name filter.",
                         "format": "int32"
                     },
                     "workspaces": {
@@ -71571,6 +71847,13 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/LocalizationStatisticsLocale"
+                        }
+                    },
+                    "workspaceCoverage": {
+                        "type": "array",
+                        "description": "(BETA) The workspaces that use each language as their metadata language, with the number not fully translated. Counts workspaces, not texts. The organization endpoint has one entry per language of `locales`. The workspace endpoint counts only the workspaces below it and adds the languages they use. Sorted by language. Present only with `includeCoverage=true`.",
+                        "items": {
+                            "$ref": "#/components/schemas/LocalizationWorkspaceCoverage"
                         }
                     },
                     "workspaces": {
@@ -71992,6 +72275,34 @@
                     }
                 },
                 "description": "The value the user gets for each setting."
+            },
+            "LocalizationWorkspaceCoverage": {
+                "required": [
+                    "incomplete",
+                    "locale",
+                    "total"
+                ],
+                "type": "object",
+                "properties": {
+                    "incomplete": {
+                        "type": "integer",
+                        "description": "Workspaces of `total` with at least one own or inherited text that has no translation in this language.",
+                        "format": "int32",
+                        "example": 1
+                    },
+                    "locale": {
+                        "type": "string",
+                        "description": "Language tag.",
+                        "example": "de-DE"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "description": "Workspaces whose metadata language is this language, set, inherited or default. Each has a translation for it in the workspace or a parent workspace.",
+                        "format": "int32",
+                        "example": 4
+                    }
+                },
+                "description": "Workspaces that use one language as their metadata language."
             },
             "MatchAttributeFilter": {
                 "required": [
@@ -75198,7 +75509,8 @@
                             "displayForm",
                             "dataSet",
                             "measure",
-                            "attribute"
+                            "attribute",
+                            "computedAttribute"
                         ]
                     }
                 },

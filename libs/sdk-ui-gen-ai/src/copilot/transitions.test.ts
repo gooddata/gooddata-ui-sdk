@@ -1870,7 +1870,7 @@ describe("pure copilot lifecycle", () => {
     it.each([
         { type: "chatAssistantMessage", useCase: "INVALID" },
         { type: "chatAssistantMessage", useCase: "GENERAL", cancelled: true },
-    ] satisfies ChatEvent[])("clears early generation after $useCase by local ID or no ID", (value) => {
+    ] satisfies ChatEvent[])("clears early generation after $useCase by local ID", (value) => {
         const config: ICopilotConfiguration = { registrations: [] };
         for (const conversationId of ["local", undefined]) {
             let state = transitionCopilot(
@@ -1880,12 +1880,12 @@ describe("pure copilot lifecycle", () => {
             );
             state = transitionCopilot(
                 state,
-                { kind: "event", event: { ...user(), conversationId, threadId: undefined } },
+                { kind: "event", event: { ...user(), threadId: undefined } },
                 config,
             );
             state = transitionCopilot(
                 state,
-                { kind: "event", event: { ...value, threadId: conversationId } },
+                { kind: "event", event: { ...value, conversationId: "local", threadId: conversationId } },
                 config,
             );
             expect(state.requests).toEqual([]);
@@ -1893,6 +1893,50 @@ describe("pure copilot lifecycle", () => {
             expect(selectCopilotGenerationPending(state, CopilotBuildType.Dashboard)).toBe(false);
             expect(selectCopilotStatus(state, { type: CopilotBuildType.Dashboard })).toBe("idle");
         }
+    });
+
+    it.each([
+        { useCase: "INVALID" },
+        { useCase: "GENERAL", cancelled: true },
+        { useCase: "GENERAL", error: { type: "error" as const, code: 503, message: "Unavailable" } },
+    ])("isolates unthreaded $useCase failures by their origin", (failure) => {
+        let state = transition(initial(), event({ ...user(), threadId: undefined }));
+        state = transition(state, event({ ...user("other", "other-local"), threadId: undefined }));
+        state = freeze(state);
+
+        for (const origin of ["local", "other-local", "unknown", undefined]) {
+            const next = transition(
+                state,
+                event({ type: "chatAssistantMessage", ...failure, conversationId: origin }),
+            );
+            expect(next.requests).toEqual(
+                state.requests.filter((request) => request.conversationId !== origin),
+            );
+            expect(next.interaction).toEqual(
+                origin === "other-local" ? createCopilotState<Build>().interaction : state.interaction,
+            );
+            expect(next.interaction === state.interaction).toBe(origin !== "other-local");
+        }
+    });
+
+    it("does not match an anonymous request when a failure's origin is unknown", () => {
+        const state = freeze(
+            transition(
+                transition(initial(), { kind: "startGeneration", type: Build.Board }),
+                event({ ...user(), threadId: undefined, conversationId: undefined }),
+            ),
+        );
+        expect(transition(state, event({ type: "chatAssistantMessage", useCase: "INVALID" }))).toBe(state);
+    });
+
+    it("does not match an assigned request with an unthreaded failure", () => {
+        const state = freeze(activated());
+        expect(
+            transition(
+                state,
+                event({ type: "chatAssistantMessage", useCase: "INVALID", conversationId: "local" }),
+            ),
+        ).toBe(state);
     });
 
     it.each([

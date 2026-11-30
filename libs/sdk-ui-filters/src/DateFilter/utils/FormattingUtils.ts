@@ -15,6 +15,7 @@ import {
 } from "../constants/Platform.js";
 
 import { convertPlatformDateStringToDate } from "./DateConversions.js";
+import { convertLocale } from "./dateFnsLocale.js";
 
 export const getLocalizedDateFormat = (locale: string): any => {
     const localizedMoment = moment().locale(sanitizeLocaleForMoment(locale));
@@ -102,6 +103,13 @@ const adjustDatetime = (date: string | Date, isTimeEnabled: boolean, defaultTime
 };
 
 /**
+ * Formats an absolute date range using the supplied pattern and locale.
+ *
+ * @param from - start of the range
+ * @param to - end of the range
+ * @param dateFormat - date-fns format pattern
+ * @param splitter - separator between range endpoints
+ * @param locale - locale for date labels; defaults to English
  * @beta
  */
 export const formatAbsoluteDateRange = (
@@ -109,7 +117,9 @@ export const formatAbsoluteDateRange = (
     to: Date | string,
     dateFormat: string,
     splitter = "\u2013",
+    locale?: string,
 ): string => {
+    const formatOptions = { locale: convertLocale(locale) };
     const isTimeEnabled = dateFormat.includes(TIME_FORMAT);
     const isSecondsEnabled = dateFormat.includes(TIME_FORMAT_WITH_SECONDS);
     const timeFormat = isSecondsEnabled ? TIME_FORMAT_WITH_SECONDS : TIME_FORMAT;
@@ -129,17 +139,17 @@ export const formatAbsoluteDateRange = (
     // date-fns keeps the timezone context of the dates (e.g. a TZDate), unlike moment
     if (fromDate && toDate && isSameDay(fromDate, toDate)) {
         if (isTimeEnabled && !coversWholeDay) {
-            return `${format(fromDate, dateFormatWithoutTime)}, ${getTimeRange(fromDate, toDate, splitter, timeFormat)}`;
+            return `${format(fromDate, dateFormatWithoutTime, formatOptions)}, ${getTimeRange(fromDate, toDate, splitter, timeFormat)}`;
         } else {
-            return format(fromDate, dateFormatWithoutTime);
+            return format(fromDate, dateFormatWithoutTime, formatOptions);
         }
     }
 
     // do not show time in case of whole day coverage
     const displayDateFormat = coversWholeDay ? dateFormatWithoutTime : dateFormat;
 
-    const fromTitle = fromDate ? format(fromDate, displayDateFormat) : "";
-    const toTitle = toDate ? format(toDate, displayDateFormat) : "";
+    const fromTitle = fromDate ? format(fromDate, displayDateFormat, formatOptions) : "";
+    const toTitle = toDate ? format(toDate, displayDateFormat, formatOptions) : "";
 
     return `${fromTitle} ${splitter} ${toTitle}`;
 };

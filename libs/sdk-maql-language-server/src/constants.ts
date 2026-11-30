@@ -21,4 +21,5 @@ export enum ErrorCodes {
     ParameterValueNotAllowed = 13,
     ParameterValueUncovered = 14,
     InvalidLabelElementValue = 15,
+    InvalidParameterType = 16,
 }

@@ -11,6 +11,7 @@ import { DashboardAttributeFilterSelectionMode } from '@gooddata/sdk-model';
 import { DashboardDateFilterOfAnyType } from '@gooddata/sdk-model';
 import { DateFilterGranularity } from '@gooddata/sdk-model';
 import { DateFilterOptionAbsoluteGranularityFormType } from '@gooddata/sdk-model';
+import { DateFilterOptionPeriodPresetType } from '@gooddata/sdk-model';
 import { DatePeriodGranularity } from '@gooddata/sdk-model';
 import { DatePeriodLiteral } from '@gooddata/sdk-model';
 import { DateString } from '@gooddata/sdk-model';
@@ -30,11 +31,11 @@ import { IAttributeDisplayFormMetadataObject } from '@gooddata/sdk-model';
 import { IAttributeElement } from '@gooddata/sdk-model';
 import { IAttributeFilter } from '@gooddata/sdk-model';
 import { IAttributeMetadataObject } from '@gooddata/sdk-model';
-import { IDashboardDateFilter } from '@gooddata/sdk-model';
 import { IDataSetMetadataObject } from '@gooddata/sdk-model';
 import { IDateFilter } from '@gooddata/sdk-model';
 import { IDateFilterConfig } from '@gooddata/sdk-model';
 import { IDateFilterOption } from '@gooddata/sdk-model';
+import { IDateRangeParameterMetadataObject } from '@gooddata/sdk-model';
 import { IDateRangeParameterPeriod } from '@gooddata/sdk-model';
 import { IDropdownButtonRenderProps } from '@gooddata/sdk-ui-kit';
 import { IElementsQueryAttributeFilter } from '@gooddata/sdk-backend-spi';
@@ -45,6 +46,7 @@ import { IMeasure } from '@gooddata/sdk-model';
 import { IMeasureMetadataObject } from '@gooddata/sdk-model';
 import { IMeasureValueFilter } from '@gooddata/sdk-model';
 import { IntlShape } from 'react-intl';
+import { IParameterizedDateFilter } from '@gooddata/sdk-model';
 import { IPlaceholder } from '@gooddata/sdk-ui';
 import { IRankingFilter } from '@gooddata/sdk-model';
 import { IRelativeDateFilter } from '@gooddata/sdk-model';
@@ -236,6 +238,9 @@ export type CommonFilterControllerData = {
 // @alpha
 export function convertDateFilterConfigToDateFilterOptions(config: IDateFilterConfig): IDateFilterOptionsByType;
 
+// @alpha
+export function convertDateRangeParametersToPeriodPresets(parameters: readonly IDateRangeParameterMetadataObject[]): IUiPeriodPreset[];
+
 // @public (undocumented)
 export type Correlation = string;
 
@@ -283,7 +288,7 @@ export const DateFilterHelpers: {
 export type DateFilterLabelMode = "short" | "full";
 
 // @public
-export type DateFilterOption = IAllTimeDateFilterOption | IEmptyValuesDateFilterOption | AbsoluteDateFilterOption | IUiAbsoluteGranularityDateFilterForm | RelativeDateFilterOption;
+export type DateFilterOption = IAllTimeDateFilterOption | IEmptyValuesDateFilterOption | AbsoluteDateFilterOption | IUiAbsoluteGranularityDateFilterForm | RelativeDateFilterOption | IUiPeriodPreset;
 
 // @public
 export type DateFilterRelativeOptionGroup = {
@@ -397,8 +402,8 @@ export function findDateFilterOptionByValue(dateFilter: DashboardDateFilterOfAny
 // @alpha
 export function flattenDateFilterOptions(dateFilterOptions: IDateFilterOptionsByType): DateFilterOption[];
 
-// @beta (undocumented)
-export const formatAbsoluteDateRange: (from: Date | string, to: Date | string, dateFormat: string, splitter?: string) => string;
+// @beta
+export const formatAbsoluteDateRange: (from: Date | string, to: Date | string, dateFormat: string, splitter?: string, locale?: string) => string;
 
 // @beta
 export const formatDateRangeParameterPeriod: (period: IDateRangeParameterPeriod, translator: IDateAndMessageTranslator, dateFormat?: string, weekStart?: WeekStart) => string | undefined;
@@ -534,7 +539,7 @@ export interface IAttributeElementLoader {
     getLimit(): number;
     getLimitingAttributeFilters(): IElementsQueryAttributeFilter[];
     getLimitingAttributeFiltersAttributes(): IAttributeMetadataObject[];
-    getLimitingDateFilters(): (IRelativeDateFilter | IAbsoluteDateFilter)[];
+    getLimitingDateFilters(): (IRelativeDateFilter | IAbsoluteDateFilter | IAbsoluteGranularityDateFilter)[];
     getLimitingMeasures(): IMeasure[];
     getLimitingValidationItems(): ObjRef[];
     getNextElementsPageError(): GoodDataSdkError | undefined;
@@ -573,7 +578,7 @@ export interface IAttributeElementLoader {
     setDisplayForm(displayForm: ObjRef): void;
     setLimit(limit: number): void;
     setLimitingAttributeFilters(filters: IElementsQueryAttributeFilter[]): void;
-    setLimitingDateFilters(filters: (IRelativeDateFilter | IAbsoluteDateFilter)[]): void;
+    setLimitingDateFilters(filters: (IRelativeDateFilter | IAbsoluteDateFilter | IAbsoluteGranularityDateFilter)[]): void;
     setLimitingMeasures(measures: IMeasure[]): void;
     setLimitingValidationItems(validateBy: ObjRef[]): void;
     setOrder(order: SortDirection): void;
@@ -616,7 +621,7 @@ export interface IAttributeFilterCoreProps {
     // @alpha
     customIcon?: IFilterButtonCustomIcon;
     // @beta
-    dependentDateFilters?: IDashboardDateFilter[];
+    dependentDateFilters?: DashboardDateFilterOfAnyType[];
     // @alpha
     disabled?: boolean;
     // @alpha
@@ -1029,6 +1034,7 @@ export interface IDateFilterOptionsByType {
     absolutePreset?: IAbsoluteDateFilterPreset[];
     allTime?: IAllTimeDateFilterOption;
     emptyValues?: IEmptyValuesDateFilterOption;
+    periodPreset?: IUiPeriodPreset[];
     relativeForm?: IUiRelativeDateFilterForm;
     relativePreset?: DateFilterRelativeOptionGroup;
 }
@@ -1244,7 +1250,7 @@ export interface ILoadElementsOptions {
     // (undocumented)
     limitingAttributeFilters?: IElementsQueryAttributeFilter[];
     // (undocumented)
-    limitingDateFilters?: IRelativeDateFilter[] | IAbsoluteDateFilter[];
+    limitingDateFilters?: (IRelativeDateFilter | IAbsoluteDateFilter | IAbsoluteGranularityDateFilter)[];
     // (undocumented)
     limitingMeasures?: IMeasure[];
     // (undocumented)
@@ -1600,6 +1606,9 @@ export interface IStagedSingleSelectionHandler<T> extends Omit<ISingleSelectionH
 // @alpha
 export const isUiAbsoluteGranularityDateFilterForm: (obj: unknown) => obj is IUiAbsoluteGranularityDateFilterForm;
 
+// @alpha
+export const isUiPeriodPreset: (obj: unknown) => obj is IUiPeriodPreset;
+
 // @public
 export const isUiRelativeDateFilterForm: (obj: unknown) => obj is IUiRelativeDateFilterForm;
 
@@ -1675,6 +1684,15 @@ export interface IUiAbsoluteGranularityDateFilterForm extends IDateFilterOption 
 }
 
 // @public
+export interface IUiPeriodPreset extends IDateFilterOption {
+    emptyValueHandling?: EmptyValues;
+    name: string;
+    parameter: ObjRef;
+    period?: IDateRangeParameterPeriod;
+    type: DateFilterOptionPeriodPresetType;
+}
+
+// @public
 export interface IUiRelativeDateFilterForm extends Omit<IRelativeDateFilterForm, "availableGranularities"> {
     boundedFilter?: IUpperBoundedFilter | ILowerBoundedFilter;
     emptyValueHandling?: EmptyValues;
@@ -1737,7 +1755,7 @@ export type IWarningMessage = {
 export function mapAvailableSelectionTypesToInternal(selectionTypes: AttributeFilterAvailableSelectionType[] | undefined): AttributeFilterSelectionType[];
 
 // @beta
-export const mapOptionToAfm: (value: DateFilterOption, dateDataSet: ObjRef, excludeCurrentPeriod: boolean) => IDateFilter | IAbsoluteGranularityDateFilter | null;
+export const mapOptionToAfm: (value: DateFilterOption, dateDataSet: ObjRef, excludeCurrentPeriod: boolean) => IDateFilter | IAbsoluteGranularityDateFilter | IParameterizedDateFilter | null;
 
 // @alpha
 export function matchDateFilterToDateFilterOption(dateFilter: DashboardDateFilterOfAnyType | undefined, availableOptions: IDateFilterOptionsByType): IDateFilterOptionInfo;

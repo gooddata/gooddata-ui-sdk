@@ -1132,6 +1132,8 @@ function recordedLocalizationService(): IOrganizationLocalizationService & IWork
         getUsageUsers: () => Promise.resolve({ users: [], totalCount: 0 }),
         getStatistics: () => Promise.resolve({ metadata: { locales: [] }, data: { locales: [] } }),
         getIssues: () => Promise.resolve({ issues: [] }),
+        getStatisticsWithWorkspaceCoverage: () =>
+            Promise.resolve({ metadata: { locales: [] }, data: { locales: [] }, workspaceCoverage: [] }),
         getStatisticsWorkspaces: () => Promise.resolve({ workspaces: [], totalCount: 0 }),
         getMissingTranslations: () => Promise.resolve([]),
     };

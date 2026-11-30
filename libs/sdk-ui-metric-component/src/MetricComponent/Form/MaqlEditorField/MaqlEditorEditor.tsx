@@ -8,6 +8,7 @@ import {
     forwardRef,
     useCallback,
     useEffect,
+    useId,
     useImperativeHandle,
     useMemo,
     useState,
@@ -42,7 +43,8 @@ import { makeStyles } from "../../../shared/theme/index.js";
 import { FormField } from "../data.js";
 import { useMetricFormField } from "../hooks/useMetricFormField.js";
 import { useMetricFormStatus } from "../hooks/useMetricFormStatus.js";
-import { Placeholder } from "../MaqlEditorUtils/Placeholder.js";
+import { useAriaPlaceholder } from "../MaqlEditorUtils/ariaPlaceholder.js";
+import { Placeholder, usePlaceholderText } from "../MaqlEditorUtils/Placeholder.js";
 import { type MaqlValue, getMaqlValue, useMaqlField } from "../maqlFieldFunctions.js";
 
 import { events } from "./MaqlEditorField.events.js";
@@ -125,7 +127,8 @@ export const MaqlEditorEditor = forwardRef<IMaqlEditorApi, IMaqlEditorEditorProp
         [onMetricOpen],
     );
 
-    const onEditorMount = useEditorMount();
+    const placeholderId = useId();
+    const onEditorMount = useEditorMount(usePlaceholderText(isReadOnly), placeholderId);
     const onToggleSuggestionDetails = useTrackSuggestionDetails();
     const keyBindings = useRunKeyBinding(onRun);
 
@@ -136,6 +139,7 @@ export const MaqlEditorEditor = forwardRef<IMaqlEditorApi, IMaqlEditorEditorProp
     return (
         <div className={cx(classes.root)}>
             <Placeholder
+                id={placeholderId}
                 visible={isMaqlEditorEmpty}
                 readonly={isReadOnly}
                 selector={".cm-editor .cm-content .cm-line"}
@@ -189,8 +193,9 @@ function useBlur(
     }, [value, onBlur, setAutoHints, setAutofocus, metricDefinitionCreatedEvent]);
 }
 
-function useEditorMount() {
+function useEditorMount(placeholderText: string, placeholderId: string) {
     const processDocumentationClick = useDocumentationLinkProcessing();
+    const attachAriaPlaceholder = useAriaPlaceholder(placeholderText, placeholderId);
 
     useEffect(() => {
         document.body.addEventListener("click", processDocumentationClick);
@@ -200,9 +205,8 @@ function useEditorMount() {
         };
     }, [processDocumentationClick]);
 
-    return useCallback(() => {
-        // nothing to set up on the editor itself
-    }, []);
+    // the hint of the empty editor, for screen readers: the visual placeholder is outside the textbox
+    return attachAriaPlaceholder;
 }
 
 function useRunKeyBinding(onRun?: () => void): KeyBinding[] {

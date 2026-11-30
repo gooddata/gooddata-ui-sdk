@@ -361,7 +361,7 @@
     "properties.interactions.scheduledExports": "Exportações programadas",
     "properties.interactions.scheduledExports.tooltip": "Permitir que os utilizadores criem exportações agendadas para esta visualização em painéis.",
     "properties.interactions.kda": "Análise de fatores-chave",
-    "properties.interactions.kda.tooltip": " Analise quais fatores impulsionam as mudanças em uma métrica selecionada. O sistema identifica e classifica os fatores-chave por impacto, ajudando você a entender as variações de desempenho sem esforço manual.",
+    "properties.interactions.kda.tooltip": " Analise que fatores impulsionam as mudanças numa métrica selecionada. O sistema identifica e classifica os fatores-chave por impacto, ajudando-o a compreender as variações de desempenho sem esforço manual.",
     "properties.comparison.title": "Comparação",
     "properties.comparison.calculationType.title": "Calculado como",
     "properties.comparison.calculationType.as.change": "Diferença",

@@ -19,6 +19,7 @@ import {
     selectEnableAnomalyDetectionAlert,
     selectEnableAutomationEvaluationMode,
     selectEnableParameters,
+    selectEnableScheduledExportMultipleAttachments,
     selectEnableSlideshowExports,
     selectEnableStringParameters,
     selectEnableTimezoneChange,
@@ -178,6 +179,9 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
     const canManageWorkspace = useDashboardSelector(selectCanManageWorkspace);
     const enableSlideshowExports = useDashboardSelector(selectEnableSlideshowExports);
     const enableAutomationEvaluationMode = useDashboardSelector(selectEnableAutomationEvaluationMode);
+    const enableScheduledExportMultipleAttachments = useDashboardSelector(
+        selectEnableScheduledExportMultipleAttachments,
+    );
     const maxAutomationsRecipients = useDashboardSelector(selectMaxAutomationRecipients);
     const minimumRecurrenceMinutesEntitlement = useDashboardSelector(
         selectEntitlementMinimumRecurrenceMinutes,
@@ -270,6 +274,7 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
             canManageWorkspace,
             enableSlideshowExports,
             enableAutomationEvaluationMode,
+            enableScheduledExportMultipleAttachments,
         }),
         [
             canCreateAutomation,
@@ -279,6 +284,7 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
             canManageWorkspace,
             enableSlideshowExports,
             enableAutomationEvaluationMode,
+            enableScheduledExportMultipleAttachments,
         ],
     );
 

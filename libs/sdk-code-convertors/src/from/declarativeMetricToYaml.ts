@@ -6,7 +6,7 @@ import { type DeclarativeMetric } from "@gooddata/api-client-tiger";
 import type { Metric } from "@gooddata/sdk-code-schemas/v1";
 
 import { METRIC_COMMENT } from "../utils/texts.js";
-import { entryWithSpace, fillOptionalMetaFields } from "../utils/yamlUtils.js";
+import { entryWithSpace, fillOptionalMetaFields, pythonReadableYaml } from "../utils/yamlUtils.js";
 
 /** @public */
 export function declarativeMetricToYaml(metric: DeclarativeMetric): {
@@ -14,10 +14,13 @@ export function declarativeMetricToYaml(metric: DeclarativeMetric): {
     json: Metric;
 } {
     // Create new doc and add mandatory fields right away
-    const doc = new Document({
-        type: "metric",
-        id: metric.id,
-    });
+    const doc = new Document(
+        {
+            type: "metric",
+            id: metric.id,
+        },
+        pythonReadableYaml,
+    );
 
     // Add intro comment to the document
     doc.commentBefore = METRIC_COMMENT;

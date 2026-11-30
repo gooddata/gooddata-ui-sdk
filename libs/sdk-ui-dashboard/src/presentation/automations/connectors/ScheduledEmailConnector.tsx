@@ -29,6 +29,7 @@ import { ScheduledEmailManagementDialogContextProvider } from "../contexts/Sched
 import { ScheduledEmailDialog } from "../scheduledEmail/ScheduledEmailDialog.js";
 import { ScheduledEmailManagementDialog } from "../scheduledEmail/ScheduledEmailManagementDialog.js";
 import { AbsoluteGranularityDateFilterNotSupportedDialog } from "../shared/components/AbsoluteGranularityDateFilterNotSupportedDialog.js";
+import { ParameterizedDateFilterNotSupportedDialog } from "../shared/components/ParameterizedDateFilterNotSupportedDialog.js";
 import { getAppliedDashboardFilters } from "../shared/filters/index.js";
 import { type IAutomationDialogCallbacks } from "../shared/types.js";
 
@@ -37,6 +38,7 @@ import { useAutomationManagementEditRouting } from "./hooks/useAutomationManagem
 import { useBuildAutomationsContext } from "./hooks/useBuildAutomationsContext.js";
 import { useBuildScheduledEmailDialogContext } from "./hooks/useBuildScheduledEmailDialogContext.js";
 import { useBuildScheduledEmailManagementDialogContext } from "./hooks/useBuildScheduledEmailManagementDialogContext.js";
+import { useParameterizedDateFilterBlocksAutomation } from "./hooks/useParameterizedDateFilterBlocksAutomation.js";
 import { useWidgetAutomationFilters } from "./hooks/useWidgetAutomationFilters.js";
 
 type ScheduledEmailsProps = ReturnType<typeof useDashboardScheduledEmails>;
@@ -196,10 +198,20 @@ interface IScheduledEmailCreateEditConnectorProps extends IAutomationDialogCallb
  */
 function ScheduledEmailCreateEditConnector(props: IScheduledEmailCreateEditConnectorProps): ReactElement {
     const isBlocked = useAbsoluteGranularityDateFilterBlocksAutomation(!props.widget);
+    const isBlockedByPeriod = useParameterizedDateFilterBlocksAutomation(!props.widget, props.widget);
 
     if (isBlocked) {
         return (
             <AbsoluteGranularityDateFilterNotSupportedDialog
+                automationType="scheduledExport"
+                onCancel={props.onCancel}
+            />
+        );
+    }
+
+    if (isBlockedByPeriod) {
+        return (
+            <ParameterizedDateFilterNotSupportedDialog
                 automationType="scheduledExport"
                 onCancel={props.onCancel}
             />

@@ -196,18 +196,40 @@ function isForegroundResponse<TBuild extends string>(
     );
 }
 
+/** Superseded work ignores late events, but user input, navigation, and reset still update the foreground. */
+function shouldIgnoreSupersededEvent<TBuild extends string>(
+    event: ChatEvent,
+    pending: ICopilotRequest<TBuild> | undefined,
+): boolean {
+    return (
+        !!pending?.superseded &&
+        !isUserInputEvent(event) &&
+        event.type !== "chatConversationChanged" &&
+        event.type !== "chatReset"
+    );
+}
+
+/** Unthreaded failures can clear foreground work only when their known origin matches pending work. */
+function isUnmatchedUnthreadedFailure<TBuild extends string>(
+    state: ICopilotSnapshot<TBuild>,
+    event: ChatEvent,
+    pending: ICopilotRequest<TBuild> | undefined,
+): boolean {
+    return (
+        event.type === "chatAssistantMessage" &&
+        failedResponse(event) &&
+        !event.threadId &&
+        (!event.conversationId || !pending || !matches(state.interaction, undefined, event.conversationId))
+    );
+}
+
 export function transitionForegroundEvent<TBuild extends string>(
     state: ICopilotSnapshot<TBuild>,
     event: ChatEvent,
     pending: ICopilotRequest<TBuild> | undefined,
     registration: ICopilotRegistration<TBuild> | undefined,
 ): Pick<ICopilotSnapshot<TBuild>, "interaction" | "generation"> {
-    if (
-        pending?.superseded &&
-        !isUserInputEvent(event) &&
-        event.type !== "chatConversationChanged" &&
-        event.type !== "chatReset"
-    ) {
+    if (shouldIgnoreSupersededEvent(event, pending) || isUnmatchedUnthreadedFailure(state, event, pending)) {
         return { interaction: state.interaction, generation: state.generation };
     }
     const foreground = !!event.threadId && event.threadId === state.interaction.threadId;

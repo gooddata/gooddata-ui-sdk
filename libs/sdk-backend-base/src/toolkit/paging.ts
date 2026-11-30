@@ -47,11 +47,7 @@ export class InMemoryPaging<T> implements IPagedResource<T> {
     }
 
     public async goTo(pageIndex: number): Promise<IPagedResource<T>> {
-        if (this.items.length === 0) {
-            return Promise.resolve(this);
-        }
-
-        return Promise.resolve(new InMemoryPaging(this.allItems, this.limit, pageIndex * this.items.length));
+        return Promise.resolve(new InMemoryPaging(this.allItems, this.limit, pageIndex * this.limit));
     }
 
     public async all(): Promise<T[]> {

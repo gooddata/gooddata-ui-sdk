@@ -191,6 +191,14 @@ export function eventRequestIndex<TBuild extends string>(
     state: ICopilotSnapshot<TBuild>,
     event: ChatEvent,
 ): number {
+    if (event.type === "chatAssistantMessage" && failedResponse(event) && !event.threadId) {
+        // An early failure belongs only to its known origin, never to the currently selected chat.
+        if (!event.conversationId) {
+            return -1;
+        }
+        const index = matchingRequestIndex(state.requests, undefined, event.conversationId);
+        return state.requests[index]?.threadId ? -1 : index;
+    }
     const assignedThreadIndex =
         event.type === "chatConversationChanged" && event.threadId
             ? matchingRequestIndex(state.requests, event.threadId)

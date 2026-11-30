@@ -33,8 +33,6 @@ import {
     createDisplayFormMap,
     createDisplayFormMapFromCatalog,
 } from "../../../../_staging/catalog/displayFormMap.js";
-import { assertNoAbsoluteGranularityDateFilterWithDataSetInDashboards } from "../../../../_staging/dashboard/absoluteGranularityDateFilters.js";
-import { assertNoParameterizedDateFilterInDashboards } from "../../../../_staging/dashboard/parameterizedDateFilters.js";
 import { deriveAbsoluteFormGranularitiesFromRelativeForm } from "../../../../_staging/dateFilterConfig/merge.js";
 import { type RenderMode } from "../../../../types.js";
 import { type InitializeDashboard } from "../../../commands/dashboard.js";
@@ -345,14 +343,6 @@ function* loadExistingDashboard(
         dashboard: loadedDashboard,
         references: { insights, unavailable },
     } = dashboardWithReferences;
-    assertNoAbsoluteGranularityDateFilterWithDataSetInDashboards(
-        [loadedDashboard, cmd.payload.persistedDashboard],
-        ctx.config?.overrideDefaultFilters,
-    );
-    assertNoParameterizedDateFilterInDashboards(
-        [loadedDashboard, cmd.payload.persistedDashboard],
-        ctx.config?.overrideDefaultFilters,
-    );
 
     // must be in the store before filter sanitization/resolution so they can keep forbidden refs;
     // FF off => nothing is ever marked unavailable and behavior is unchanged
@@ -504,8 +494,6 @@ function* initializeNewDashboard(
     cmd: InitializeDashboard,
 ): SagaIterator<DashboardLoadResult> {
     const { backend } = ctx;
-    assertNoAbsoluteGranularityDateFilterWithDataSetInDashboards([], ctx.config?.overrideDefaultFilters);
-    assertNoParameterizedDateFilterInDashboards([], ctx.config?.overrideDefaultFilters);
 
     const [
         {

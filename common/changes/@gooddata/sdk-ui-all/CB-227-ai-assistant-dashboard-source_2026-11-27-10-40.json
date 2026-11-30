@@ -1,0 +1,15 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-web-components: Add the `dashboard-source` attribute to `gd-ai-assistant` and `gd-ai-chat`. It names a `gd-dashboard-embed` by its DOM id and makes that dashboard the assistant's ambient context.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-gen-ai: The AI assistant updates the ambient dashboard context and emits `onContextChange` only when the context built from `dashboardSelector` differs from the previous one.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

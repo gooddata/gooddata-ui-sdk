@@ -500,6 +500,8 @@ export type {
     ILocalizationUsageUsersPage,
     ILocalizationTranslatedLocale,
     ILocalizationStatistics,
+    ILocalizationStatisticsWithWorkspaceCoverage,
+    ILocalizationWorkspaceCoverage,
     ILocalizationTranslationCoverage,
     ILocalizationStatisticsWorkspace,
     ILocalizationStatisticsWorkspacesPage,

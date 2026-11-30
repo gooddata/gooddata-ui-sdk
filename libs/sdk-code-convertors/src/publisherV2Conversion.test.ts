@@ -649,6 +649,7 @@ describe("v2 Publisher entities as code: what the convertor rejects", () => {
             {
                 kind: "document",
                 direction: "read",
+                message: 'Expected "2", got "3". in: version',
                 convert: () =>
                     yamlPublisherDocumentToDeclarativeV2(
                         withVersion(writtenDocument, "3") as AacPublisherDocumentV2,
@@ -657,14 +658,16 @@ describe("v2 Publisher entities as code: what the convertor rejects", () => {
             {
                 kind: "document",
                 direction: "written",
+                message: 'Expected "2" or "3", got "4". in: version',
                 convert: () =>
                     declarativePublisherDocumentToYamlV2(
-                        withVersion(northwind, "3") as DeclarativePublisherDocumentV2,
+                        withVersion(northwind, "4") as DeclarativePublisherDocumentV2,
                     ),
             },
             {
                 kind: "document template",
                 direction: "read",
+                message: 'Expected "2", got "3". in: version',
                 convert: () =>
                     yamlPublisherDocumentTemplateToDeclarativeV2(
                         withVersion(
@@ -676,14 +679,16 @@ describe("v2 Publisher entities as code: what the convertor rejects", () => {
             {
                 kind: "document template",
                 direction: "written",
+                message: 'Expected "2" or "3", got "4". in: version',
                 convert: () =>
                     declarativePublisherDocumentTemplateToYamlV2(
-                        withVersion(quarterlyTemplate, "3") as DeclarativePublisherDocumentTemplateV2,
+                        withVersion(quarterlyTemplate, "4") as DeclarativePublisherDocumentTemplateV2,
                     ),
             },
             {
                 kind: "page template",
                 direction: "read",
+                message: 'Expected "2", got "3". in: version',
                 convert: () =>
                     yamlPublisherPageTemplateToDeclarativeV2(
                         withVersion(
@@ -695,16 +700,17 @@ describe("v2 Publisher entities as code: what the convertor rejects", () => {
             {
                 kind: "page template",
                 direction: "written",
+                message: 'Expected "2" or "3", got "4". in: version',
                 convert: () =>
                     declarativePublisherPageTemplateToYamlV2(
-                        withVersion(everyWidget, "3") as DeclarativePublisherPageTemplateV2,
+                        withVersion(everyWidget, "4") as DeclarativePublisherPageTemplateV2,
                     ),
             },
-        ])("checks the version of a $kind when it is $direction", ({ convert }) => {
+        ])("checks the version of a $kind when it is $direction", ({ convert, message }) => {
             const error = thrown(convert);
 
             expect(error?.code).toBe(CoreErrorCode.UnsupportedContentVersion);
-            expect(error?.message).toBe('Expected "2", got "3". in: version');
+            expect(error?.message).toBe(message);
         });
     });
 
@@ -824,6 +830,41 @@ describe("v2 Publisher entities as code: what the convertor rejects", () => {
                 content: { layout: { type: "row", children: [] }, filters },
             }),
     };
+
+    it("rejects a date filter set to a period, either way", () => {
+        const period = {
+            dashboardParameterizedDateFilter: {
+                dataSet: { identifier: "ship_date", type: "dataSet" },
+                parameter: { identifier: "last_13_months", type: "parameter" },
+                localIdentifier: "period",
+            },
+        } as unknown as FilterContextItem;
+        const stored: DeclarativePublisherDocumentV2 = {
+            ...monthlyReview,
+            content: { pages: [], filters: [period] },
+        };
+        const storedOnPage = withPage(monthlyReview, {
+            id: "p",
+            layout: { type: "row", children: [] },
+            filters: [period],
+        });
+        const writtenPeriod = {
+            period: { type: "date_filter", date: "ship_date", parameter: "last_13_months", title: "Period" },
+        } as AacDashboardFilters;
+
+        expect(thrownCode(() => declarativePublisherDocumentToYamlV2(stored))).toBe(
+            CoreErrorCode.PeriodFilterNotSupported,
+        );
+        expect(thrownCode(() => declarativePublisherDocumentToYamlV2(storedOnPage))).toBe(
+            CoreErrorCode.PeriodFilterNotSupported,
+        );
+        expect(thrownCode(() => convertWithFilters.document(writtenPeriod))).toBe(
+            CoreErrorCode.PeriodFilterNotSupported,
+        );
+        expect(thrownCode(() => convertWithFilters["page template"](writtenPeriod))).toBe(
+            CoreErrorCode.PeriodFilterNotSupported,
+        );
+    });
 
     it.each([
         ["page template", "readonly"],

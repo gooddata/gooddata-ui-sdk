@@ -32,7 +32,7 @@
     "messages.genAi.visualisation.saved.error.detail": "{errorType}: {errorMessage}",
     "messages.genAi.visualisation.link.copied": "可視化連結已複製到剪貼板。",
     "messages.showMore": "顯示更多",
-    "messages.showLess": "顯示簡要信息",
+    "messages.showLess": "顯示較少",
     "gen-ai.ask-assistant.search": "根據以下條件構建新的可視化： {question}",
     "languageDialog.title": "更改語言",
     "languageDialog.default": "預設值 ({language})",

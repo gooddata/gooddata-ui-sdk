@@ -7,7 +7,11 @@ import {
     type IAllTimeDateFilterOption,
     type IDashboardAbsoluteGranularityDateFilter,
     type IDashboardDateFilter,
+    type IDashboardParameterizedDateFilter,
     type IRelativeDateFilterPreset,
+    type ObjRef,
+    areObjRefsEqual,
+    getParameterTitle,
     isAllTimeDashboardDateFilter,
     isDashboardAbsoluteGranularityDateFilter,
     isDashboardParameterizedDateFilter,
@@ -21,6 +25,7 @@ import {
     type IDateFilterOptionsByType,
     type IUiAbsoluteDateFilterForm,
     type IUiAbsoluteGranularityDateFilterForm,
+    type IUiPeriodPreset,
     type IUiRelativeDateFilterForm,
     isAbsoluteDateFilterOption,
     isRelativeDateFilterOption,
@@ -94,6 +99,31 @@ function reconstructAbsoluteGranularityForm(
     return { dateFilterOption, excludeCurrentPeriod: false };
 }
 
+function findPeriodPresetByParameter(options: IDateFilterOptionsByType, parameter: ObjRef) {
+    return options.periodPreset?.find((option) => areObjRefsEqual(option.parameter, parameter));
+}
+
+/**
+ * The period option of the parameter of the stored filter, a hidden option named by the parameter id when
+ * the period is not offered.
+ */
+function matchPeriodPreset(
+    options: IDateFilterOptionsByType,
+    dateFilter: IDashboardParameterizedDateFilter,
+): IDateFilterOptionInfo {
+    const { parameter } = dateFilter.dashboardParameterizedDateFilter;
+    const periodPreset: IUiPeriodPreset = findPeriodPresetByParameter(options, parameter) ?? {
+        ...virtualPresetBase,
+        type: "periodPreset",
+        name: getParameterTitle(parameter, undefined),
+        parameter,
+    };
+    return {
+        dateFilterOption: applyEmptyValueHandling(periodPreset, dateFilter),
+        excludeCurrentPeriod: false,
+    };
+}
+
 /**
  * Tries to match a preset or a form with the provided value. Prioritizes the provided option if possible.
  *
@@ -138,7 +168,7 @@ export function matchDateFilterToDateFilterOptionWithPreference(
  *
  * @remarks
  * Whole periods are matched to the absolute form, days of the deprecated absolute filter with granularity
- * to days of the absolute form. Throws on a parameterized date filter, which date filters do not support yet.
+ * to days of the absolute form, a parameterized date filter to the period of its parameter.
  *
  * @param dateFilter - value to match against
  * @param availableOptions - date options available
@@ -152,7 +182,7 @@ export function matchDateFilterToDateFilterOption(
         return reconstructAbsoluteGranularityForm(availableOptions, dateFilter);
     }
     if (isDashboardParameterizedDateFilter(dateFilter)) {
-        throw new Error("Parameterized date filters cannot be matched to date filter options yet.");
+        return matchPeriodPreset(availableOptions, dateFilter);
     }
 
     // no value means common All Time, try matching against All time (if it is available) or create virtual preset for it
@@ -251,6 +281,7 @@ export function flattenDateFilterOptions(dateFilterOptions: IDateFilterOptionsBy
         dateFilterOptions.emptyValues,
         ...(dateFilterOptions.absolutePreset || []),
         ...relativePresets,
+        ...(dateFilterOptions.periodPreset || []),
         dateFilterOptions.absoluteForm,
         dateFilterOptions.relativeForm,
     ]);
@@ -317,8 +348,13 @@ export function findDateFilterOptionByValue(
     dateFilter: DashboardDateFilterOfAnyType,
     dateFilterOptions: IDateFilterOptionsByType,
 ) {
-    return isDashboardAbsoluteGranularityDateFilter(dateFilter) ||
-        isDashboardParameterizedDateFilter(dateFilter)
+    if (isDashboardParameterizedDateFilter(dateFilter)) {
+        return findPeriodPresetByParameter(
+            dateFilterOptions,
+            dateFilter.dashboardParameterizedDateFilter.parameter,
+        );
+    }
+    return isDashboardAbsoluteGranularityDateFilter(dateFilter)
         ? undefined
         : flattenDateFilterOptions(dateFilterOptions).find(filterMatchesData(dateFilter));
 }

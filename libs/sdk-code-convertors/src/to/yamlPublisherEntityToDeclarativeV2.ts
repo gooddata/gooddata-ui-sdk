@@ -29,6 +29,10 @@ import {
     type DeclarativePublisherPageTemplateV2,
 } from "../declarativePublisherTypesV2.js";
 import {
+    type PublisherAsCodeStoredEntity,
+    writePublisherStoredEntityAsCode,
+} from "../publisherStoredContent.js";
+import {
     type AacPublisherDocumentTemplateV2,
     type AacPublisherDocumentV2,
     type AacPublisherEntityWithOptionalIdV2,
@@ -222,7 +226,7 @@ function entityFields(entity: Pick<AacPublisherEntityV2, "title" | "description"
 function documentBody(
     input: AacPublisherEntityWithOptionalIdV2<AacPublisherDocumentV2>,
     errorContext: IErrorContext | undefined,
-): Omit<DeclarativePublisherDocumentV2, "id"> {
+): Omit<IPublisherDocumentDefinitionV2, "type" | "ref"> {
     assertPublisherContentVersionV2(input, errorContext);
     return {
         ...entityFields(input),
@@ -234,7 +238,7 @@ function documentBody(
 function documentTemplateBody(
     input: AacPublisherEntityWithOptionalIdV2<AacPublisherDocumentTemplateV2>,
     errorContext: IErrorContext | undefined,
-): Omit<DeclarativePublisherDocumentTemplateV2, "id"> {
+): Omit<IPublisherDocumentTemplateDefinitionV2, "type" | "ref"> {
     assertPublisherContentVersionV2(input, errorContext);
     return {
         ...entityFields(input),
@@ -245,7 +249,7 @@ function documentTemplateBody(
 function pageTemplateBody(
     input: AacPublisherEntityWithOptionalIdV2<AacPublisherPageTemplateV2>,
     errorContext: IErrorContext | undefined,
-): Omit<DeclarativePublisherPageTemplateV2, "id"> {
+): Omit<IPublisherPageTemplateDefinitionV2, "type" | "ref"> {
     assertPublisherContentVersionV2(input, errorContext);
     return {
         ...entityFields(input),
@@ -269,8 +273,11 @@ function refFromId(id: string | null | undefined): { ref?: ObjRef } {
 export function yamlPublisherDocumentToDeclarativeV2(
     input: AacPublisherDocumentV2,
     errorContext?: IErrorContext,
-): DeclarativePublisherDocumentV2 {
-    return { id: input.id, ...documentBody(input, errorContext) };
+): PublisherAsCodeStoredEntity<DeclarativePublisherDocumentV2> {
+    return writePublisherStoredEntityAsCode(
+        { id: input.id, ...documentBody(input, errorContext) },
+        errorContext,
+    );
 }
 
 /**
@@ -281,8 +288,11 @@ export function yamlPublisherDocumentToDeclarativeV2(
 export function yamlPublisherDocumentTemplateToDeclarativeV2(
     input: AacPublisherDocumentTemplateV2,
     errorContext?: IErrorContext,
-): DeclarativePublisherDocumentTemplateV2 {
-    return { id: input.id, ...documentTemplateBody(input, errorContext) };
+): PublisherAsCodeStoredEntity<DeclarativePublisherDocumentTemplateV2> {
+    return writePublisherStoredEntityAsCode(
+        { id: input.id, ...documentTemplateBody(input, errorContext) },
+        errorContext,
+    );
 }
 
 /**
@@ -293,8 +303,11 @@ export function yamlPublisherDocumentTemplateToDeclarativeV2(
 export function yamlPublisherPageTemplateToDeclarativeV2(
     input: AacPublisherPageTemplateV2,
     errorContext?: IErrorContext,
-): DeclarativePublisherPageTemplateV2 {
-    return { id: input.id, ...pageTemplateBody(input, errorContext) };
+): PublisherAsCodeStoredEntity<DeclarativePublisherPageTemplateV2> {
+    return writePublisherStoredEntityAsCode(
+        { id: input.id, ...pageTemplateBody(input, errorContext) },
+        errorContext,
+    );
 }
 
 /**

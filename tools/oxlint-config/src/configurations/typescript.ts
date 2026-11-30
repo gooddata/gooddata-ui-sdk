@@ -2,6 +2,7 @@
 
 import {
     typescriptConflictsNativeSupported,
+    typescriptIsolatedTestOverride,
     typescriptOverrideFiles,
     typescriptRulesNativeSupported,
 } from "@gooddata/lint-config";
@@ -24,5 +25,6 @@ export const typescript: IConfiguration = {
                 ...typescriptRulesNativeSupported,
             },
         },
+        typescriptIsolatedTestOverride,
     ],
 };

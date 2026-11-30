@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-all: Date filters offer named periods, and dashboards open and keep date filters set to a period (IDashboardFilter now includes IParameterizedDateFilter), with alerts and scheduled exports unavailable while one is applied.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

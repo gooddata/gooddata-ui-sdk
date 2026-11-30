@@ -1,7 +1,9 @@
 // (C) 2019-2026 GoodData Corporation
 
-import { invert } from "lodash-es";
-
+import {
+    objectTypeToTigerIdType as sharedObjectTypeToTigerIdType,
+    tigerIdTypeToObjectType as sharedTigerIdTypeToObjectType,
+} from "@gooddata/sdk-code-convertors";
 import { type ObjectType } from "@gooddata/sdk-model";
 import { _isEmpty } from "@gooddata/util";
 
@@ -25,26 +27,12 @@ export type TigerAfmCompatibleObjectType = Extract<
  */
 export const tigerIdTypeToObjectType: {
     [tigerType in TigerObjectType]: TigerCompatibleObjectType;
-} = {
-    attribute: "attribute",
-    computedAttribute: "computedAttribute",
-    metric: "measure",
-    label: "displayForm",
-    dataset: "dataSet",
-    fact: "fact",
-    prompt: "variable",
-    analyticalDashboard: "analyticalDashboard",
-    visualizationObject: "insight",
-    filterContext: "filterContext",
-    dashboardPlugin: "dashboardPlugin",
-    parameter: "parameter",
-    attributeHierarchy: "attributeHierarchy",
-};
+} = sharedTigerIdTypeToObjectType;
 
 /**
  * @alpha
  */
-export const objectTypeToTigerIdType = invert(tigerIdTypeToObjectType) as {
+export const objectTypeToTigerIdType = sharedObjectTypeToTigerIdType as {
     [objectType in TigerCompatibleObjectType]: TigerObjectType;
 };
 

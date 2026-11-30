@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-web-components: The Docker image is now built on nginx/nginx-unprivileged 1.31.10, which fixes the nginx HTTP/2 security vulnerabilities.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

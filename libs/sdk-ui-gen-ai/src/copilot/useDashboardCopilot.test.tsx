@@ -285,7 +285,7 @@ describe("useDashboardCopilot", () => {
             const id = apply();
             dashboardEvent({ type, correlationId: id });
             expect(result.current.copilot.getSnapshot().applications).toEqual([]);
-            expect(result.current.dashboardProps().config?.aiMode).toBe("active");
+            expect(result.current.dashboardProps().config?.aiMode).toBeUndefined();
         },
     );
 
@@ -430,6 +430,73 @@ describe("useDashboardCopilot", () => {
     });
 
     describe("AI mode lifecycle", () => {
+        it.each(
+            [false, true].flatMap((saved) =>
+                ["cancelled", "error", "reset", "failed", "rejected", "applied"].map((ending) => ({
+                    saved,
+                    ending,
+                })),
+            ),
+        )("tracks definitions from current work: saved=$saved ending=$ending", ({ saved, ending }) => {
+            const { result, dispatch, chatEvent, dashboardEvent, apply } = setup();
+            dashboardEvent({ type: "GDC.DASH/EVT.DEFINITION_CHANGED", correlationId: apply() });
+            expect(result.current.dashboardProps().config?.aiMode).toBe("active");
+            if (saved) {
+                dashboardEvent({
+                    type: "GDC.DASH/EVT.SAVED",
+                    payload: { dashboard, newDashboard: false },
+                });
+            }
+            expect(result.current.dashboardProps().config?.aiMode).toBe(saved ? undefined : "active");
+            const source = result.current.copilot.getAppliedSource(dashboardTarget);
+            chatEvent(userMessage);
+            chatEvent({
+                type: "chatAssistantMessage",
+                threadId: "thread",
+                useCase: "GENERAL",
+                skills: [{ name: "dashboard_editor", title: "Editing" }],
+            });
+            expect(result.current.dashboardProps().config?.aiMode).toBe("building");
+            const hasApplication = ["failed", "rejected", "applied"].includes(ending);
+            if (hasApplication) {
+                chatEvent({ ...definition, itemId: "next-item" });
+            }
+            if (ending === "reset") {
+                chatEvent({ type: "chatReset" });
+            }
+            expect(result.current.dashboardProps().config?.aiMode).toBe("building");
+            chatEvent({
+                type: "chatAssistantMessage",
+                threadId: "thread",
+                useCase: "GENERAL",
+                responseCompleted: true,
+                cancelled: ending !== "error",
+                error:
+                    ending === "error"
+                        ? { type: "error", message: "Service unavailable", code: 503 }
+                        : undefined,
+            });
+            expect(result.current.dashboardProps().config?.aiMode).toBe(
+                hasApplication ? "building" : undefined,
+            );
+            if (hasApplication) {
+                dashboardEvent({
+                    type:
+                        ending === "applied"
+                            ? "GDC.DASH/EVT.DEFINITION_CHANGED"
+                            : ending === "failed"
+                              ? "GDC.DASH/EVT.COMMAND.FAILED"
+                              : "GDC.DASH/EVT.COMMAND.REJECTED",
+                    correlationId: dispatch.mock.calls.at(-1)![0]["correlationId"] as string,
+                });
+            }
+            expect(result.current.copilot.getStatus(result.current.composingProps.scope)).toBe("idle");
+            expect(result.current.dashboardProps().config?.aiMode).toBe(
+                ending === "applied" ? "active" : undefined,
+            );
+            expect(result.current.copilot.getAppliedSource(dashboardTarget)).toEqual(source);
+        });
+
         it.each(["create", "edit"] as const)(
             "keeps a completed %s workflow active across chat resets until dashboard cancellation",
             (intent) => {
@@ -485,7 +552,7 @@ describe("useDashboardCopilot", () => {
                 responseCompleted: true,
                 cancelled: !attributed,
             });
-            expect(result.current.dashboardProps().config?.aiMode).toBe("active");
+            expect(result.current.dashboardProps().config?.aiMode).toBe(attributed ? "active" : undefined);
             expect(result.current.copilot.getAppliedSource(dashboardTarget) !== undefined).toBe(attributed);
             chatDispatch.mockClear();
 
@@ -788,12 +855,133 @@ describe("useDashboardCopilot", () => {
 
                 expect(result.current.copilot.isGenerationPending(CopilotBuildType.Dashboard)).toBe(false);
                 expect(result.current.copilot.getStatus(result.current.composingProps.scope)).toBe("idle");
-                expect(result.current.dashboardProps().config?.aiMode).toBe("active");
+                expect(result.current.dashboardProps().config?.aiMode).toBeUndefined();
                 expect(chatDispatch.mock.calls.map(([action]) => action.type)).toEqual([
                     "messages/startNewConversationAction",
                     "messages/newMessageAction",
                 ]);
                 expect(dispatch).not.toHaveBeenCalled();
+            },
+        );
+
+        it.each([
+            ["GENERAL", false],
+            ["GENERAL", true],
+            ["INVALID", false],
+            ["INVALID", true],
+        ] as const)("clears failed %s generation after skill activation=%s", (useCase, activated) => {
+            const { result, chatEvent, dispatch } = setup(emptyDashboardState());
+            act(() => result.current.generateDashboard("Create"));
+            chatEvent(userMessage);
+            if (activated) {
+                chatEvent({
+                    type: "chatAssistantMessage",
+                    threadId: "thread",
+                    useCase: "GENERAL",
+                    skills: [{ name: "dashboard_builder", title: "Building" }],
+                });
+            }
+            chatEvent({
+                type: "chatAssistantMessage",
+                threadId: "thread",
+                useCase,
+                error: { type: "error", message: "The AI service is temporarily unavailable", code: 503 },
+            });
+
+            expect(result.current.copilot.isGenerationPending(CopilotBuildType.Dashboard)).toBe(false);
+            expect(result.current.copilot.getStatus(result.current.composingProps.scope)).toBe("idle");
+            expect(result.current.dashboardProps().config?.aiMode).toBeUndefined();
+            chatEvent(definition);
+            expect(dispatch).not.toHaveBeenCalled();
+
+            act(() => result.current.generateDashboard("Try again"));
+            expect(result.current.dashboardProps().config?.aiMode).toBe("generating");
+        });
+
+        it("does not clear generation for a service error in another conversation", () => {
+            const { result, chatEvent } = setup(emptyDashboardState());
+            act(() => result.current.generateDashboard("Create"));
+            chatEvent(userMessage);
+            chatEvent({
+                type: "chatAssistantMessage",
+                threadId: "other-thread",
+                useCase: "GENERAL",
+                responseCompleted: true,
+                error: { type: "error", message: "The AI service is temporarily unavailable", code: 503 },
+            });
+            expect(result.current.dashboardProps().config?.aiMode).toBe("generating");
+        });
+
+        it.each([undefined, "local"])("clears failed generation before thread assignment: %s", (threadId) => {
+            const { result, chatEvent } = setup(emptyDashboardState());
+            act(() => result.current.generateDashboard("Create"));
+            chatEvent({ ...userMessage, threadId: undefined });
+            chatEvent({
+                type: "chatAssistantMessage",
+                threadId,
+                conversationId: "local",
+                useCase: "INVALID",
+                error: { type: "error", message: "The AI service is temporarily unavailable", code: 503 },
+            });
+            expect(result.current.copilot.isGenerationPending(CopilotBuildType.Dashboard)).toBe(false);
+            expect(result.current.dashboardProps().config?.aiMode).toBeUndefined();
+        });
+
+        it.each([undefined, "other-local"])(
+            "preserves unthreaded generation for a failure from origin %s",
+            (conversationId) => {
+                const { result, chatEvent } = setup(emptyDashboardState());
+                act(() => result.current.generateDashboard("Create"));
+                chatEvent({ ...userMessage, threadId: undefined });
+                chatEvent({
+                    type: "chatAssistantMessage",
+                    conversationId,
+                    useCase: "INVALID",
+                    error: { type: "error", message: "Service unavailable", code: 503 },
+                });
+                expect(result.current.copilot.isGenerationPending(CopilotBuildType.Dashboard)).toBe(true);
+                expect(result.current.dashboardProps().config?.aiMode).toBe("generating");
+            },
+        );
+
+        it("keeps AI mode after an applied definition even if the response later fails", () => {
+            const { result, chatEvent, dashboardEvent, apply } = setup(emptyDashboardState());
+            act(() => result.current.generateDashboard("Create"));
+            chatEvent(userMessage);
+            const correlationId = apply();
+            dashboardEvent({ type: "GDC.DASH/EVT.DEFINITION_CHANGED", correlationId });
+            chatEvent({
+                type: "chatAssistantMessage",
+                threadId: "thread",
+                useCase: "GENERAL",
+                responseCompleted: true,
+                error: { type: "error", message: "The AI service is temporarily unavailable", code: 503 },
+            });
+            expect(result.current.dashboardProps().config?.aiMode).toBe("active");
+        });
+
+        it.each([true, false])(
+            "lets an in-flight definition finish after a service error: applied=%s",
+            (applied) => {
+                const { result, chatEvent, dashboardEvent, apply } = setup(emptyDashboardState());
+                act(() => result.current.generateDashboard("Create"));
+                chatEvent(userMessage);
+                const correlationId = apply();
+                chatEvent({
+                    type: "chatAssistantMessage",
+                    threadId: "thread",
+                    useCase: "GENERAL",
+                    responseCompleted: true,
+                    error: { type: "error", message: "The AI service is temporarily unavailable", code: 503 },
+                });
+                expect(result.current.dashboardProps().config?.aiMode).toBe("building");
+                expect(result.current.copilot.getSnapshot().applications).toHaveLength(1);
+                dashboardEvent({
+                    type: applied ? "GDC.DASH/EVT.DEFINITION_CHANGED" : "GDC.DASH/EVT.COMMAND.FAILED",
+                    correlationId,
+                });
+                expect(result.current.copilot.getSnapshot().applications).toEqual([]);
+                expect(result.current.dashboardProps().config?.aiMode).toBe(applied ? "active" : undefined);
             },
         );
 
@@ -1536,7 +1724,7 @@ describe("useDashboardCopilot", () => {
                     responseCompleted: true,
                     cancelled: true,
                 });
-                expect(result.current.dashboardProps().config?.aiMode).toBe("active");
+                expect(result.current.dashboardProps().config?.aiMode).toBeUndefined();
                 act(() => result.current.cancelGeneration());
                 expect(result.current.dashboardProps().config?.aiMode).toBeUndefined();
             },

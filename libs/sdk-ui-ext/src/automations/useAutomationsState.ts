@@ -11,7 +11,11 @@ import { type IUiAsyncTableBulkAction } from "@gooddata/sdk-ui-kit";
 import { useAutomationActions } from "./actions/useAutomationActions.js";
 import { useAutomationBulkActions } from "./actions/useAutomationBulkActions.js";
 import { useAutomationColumns } from "./columns/useAutomationColumns.js";
-import { AutomationsDefaultState } from "./constants.js";
+import {
+    AutomationsDefaultState,
+    areDefaultColumnDefinitionsKnown,
+    getDefaultColumnDefinitions,
+} from "./constants.js";
 import { useLoadAutomations } from "./data/useLoadAutomations.js";
 import { useAutomationFilters } from "./filters/useAutomationFilters.js";
 import { messages } from "./messages.js";
@@ -30,7 +34,7 @@ export const useAutomationsState = ({
     type,
     scope,
     timezone,
-    selectedColumnDefinitions,
+    selectedColumnDefinitions: customColumnDefinitions,
     pageSize,
     availableFilters,
     preselectedFilters,
@@ -45,6 +49,15 @@ export const useAutomationsState = ({
 }: IAutomationsCoreProps) => {
     const [state, setState] = useState<IAutomationsState>(AutomationsDefaultState);
     const workspace = useWorkspace();
+    const { areSettingsLoaded, isPartialRenderingEnabled, isMultipleAttachmentsEnabled } = useUser();
+    const selectedColumnDefinitions = useMemo(
+        () =>
+            customColumnDefinitions ?? getDefaultColumnDefinitions(scope, type, isMultipleAttachmentsEnabled),
+        [customColumnDefinitions, scope, type, isMultipleAttachmentsEnabled],
+    );
+    // The table waits for its columns, so its header does not switch once the settings load.
+    const areColumnsKnown =
+        !!customColumnDefinitions || areDefaultColumnDefinitionsKnown(scope, type, areSettingsLoaded);
     //prevent useEffect runs on mount
     const actionsRefFirstRun = useRef(true);
     const filtersRefFirstRun = useRef(true);
@@ -110,8 +123,6 @@ export const useAutomationsState = ({
         statusFilterQuery,
         workspacesFilterQuery,
     } = useAutomationFilters(preselectedFilters, availableFilters);
-
-    const { areSettingsLoaded, isPartialRenderingEnabled } = useUser();
 
     const { status: dataLoadingStatus, error } = useLoadAutomations({
         type,
@@ -323,6 +334,7 @@ export const useAutomationsState = ({
         error,
         skeletonItemsCount,
         columns,
+        areColumnsKnown,
         bulkActions,
         selectedIds,
         isFiltersOrSearchActive,

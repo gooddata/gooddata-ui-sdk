@@ -1,26 +1,13 @@
 // (C) 2026 GoodData Corporation
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type ITakeawayRequest, type ITakeawayResult } from "@gooddata/sdk-backend-spi";
 import { idRef, newAbsoluteDateFilter } from "@gooddata/sdk-model";
 
 import type { TigerAuthenticatedCallGuard } from "../../../types/index.js";
 
-import { type GenAIService as GenAIServiceClass } from "./index.js";
-
-// The endpoint module may be mocked by a sibling test file; this one needs the real request it builds.
-let GenAIService: typeof GenAIServiceClass;
-
-beforeAll(async () => {
-    vi.doUnmock("@gooddata/api-client-tiger/endpoints/genAI");
-    vi.resetModules();
-    ({ GenAIService } = await import("./index.js"));
-});
-
-afterAll(() => {
-    vi.resetModules();
-});
+import { GenAIService } from "./index.js";
 
 describe("GenAIService.generateTakeaway", () => {
     const request = vi.fn();

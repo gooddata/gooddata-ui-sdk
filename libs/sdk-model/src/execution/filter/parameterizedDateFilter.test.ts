@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
+import { isDashboardFilter, isDashboardFilterOfAnyType } from "../../dashboard/filterConverters.js";
 import { idRef } from "../../objRef/factory.js";
 import { factoryNotationFor } from "../objectFactoryNotation/index.js";
 
@@ -70,6 +71,8 @@ describe("parameterized date filter type guards", () => {
         ["isFilter", isFilter, false],
         ["isSimpleMeasureFilter", isSimpleMeasureFilter, false],
         ["isDateFilterWithEmptyValueHandling", isDateFilterWithEmptyValueHandling, false],
+        ["isDashboardFilter", isDashboardFilter, false],
+        ["isDashboardFilterOfAnyType", isDashboardFilterOfAnyType, true],
     ])("%s returns %s", (_name, guard, expected) => {
         expect(guard(parameterized)).toBe(expected);
     });

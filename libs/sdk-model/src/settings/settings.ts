@@ -1093,6 +1093,11 @@ export interface IFeatureFlags {
     enableAutomationTrigger?: boolean;
 
     /**
+     * Enable several attachments (the dashboard and its widgets) in one scheduled export.
+     */
+    enableScheduledExportMultipleAttachments?: boolean;
+
+    /**
      * Enable User Data Filters UI.
      */
     enableUserDataFiltersUi?: boolean;
@@ -1246,6 +1251,11 @@ export interface IFeatureFlags {
      * Enable Publisher v2.
      */
     enablePublisherV2?: boolean;
+
+    /**
+     * Save Publisher documents, document templates and page templates in stored version 3.
+     */
+    enablePublisherDocumentV3?: boolean;
 
     /**
      * Enable AI takeaways in the Business Briefing reports application: generating them and their instructions.

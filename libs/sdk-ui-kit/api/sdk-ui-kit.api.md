@@ -1293,6 +1293,7 @@ export interface IBucketItemDescriptors {
 
 // @internal (undocumented)
 export interface IButtonAccessibilityConfig extends IAccessibilityConfigBase, IDropdownButtonAccessibilityConfig {
+    ariaDisabled?: AriaAttributes["aria-disabled"];
 }
 
 // @internal (undocumented)
@@ -4977,6 +4978,8 @@ export interface IRichTextCharacters {
     // (undocumented)
     entities: IRichTextEntity[];
     // (undocumented)
+    listItems: IRichTextListItem[];
+    // (undocumented)
     spans: IRichTextEmphasisSpan[];
 }
 
@@ -5028,6 +5031,14 @@ export interface IRichTextFormatsInRange {
     orderedList: boolean;
     // (undocumented)
     strong: boolean;
+}
+
+// @internal
+export interface IRichTextListItem {
+    // (undocumented)
+    number: number;
+    // (undocumented)
+    start: number;
 }
 
 // @internal (undocumented)

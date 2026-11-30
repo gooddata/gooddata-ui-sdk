@@ -651,13 +651,16 @@ export type DateFilterOptionAllTimeType = "allTime";
 export type DateFilterOptionEmptyValuesType = "emptyValues";
 
 // @alpha
+export type DateFilterOptionPeriodPresetType = "periodPreset";
+
+// @alpha
 export type DateFilterOptionRelativeFormType = "relativeForm";
 
 // @alpha
 export type DateFilterOptionRelativePresetType = "relativePreset";
 
 // @alpha
-export type DateFilterOptionType = DateFilterOptionAllTimeType | DateFilterOptionAbsoluteFormType | DateFilterOptionAbsoluteGranularityFormType | DateFilterOptionRelativeFormType | DateFilterOptionAbsolutePresetType | DateFilterOptionRelativePresetType | DateFilterOptionEmptyValuesType;
+export type DateFilterOptionType = DateFilterOptionAllTimeType | DateFilterOptionAbsoluteFormType | DateFilterOptionAbsoluteGranularityFormType | DateFilterOptionRelativeFormType | DateFilterOptionAbsolutePresetType | DateFilterOptionRelativePresetType | DateFilterOptionEmptyValuesType | DateFilterOptionPeriodPresetType;
 
 // @beta
 export type DateFilterRelativeType = "relative";
@@ -2573,7 +2576,7 @@ export interface IDashboardExportParameter {
 }
 
 // @public
-export type IDashboardFilter = IAbsoluteDateFilter | IRelativeDateFilter | IPositiveAttributeFilter | INegativeAttributeFilter | IArbitraryAttributeFilter | IMatchAttributeFilter | IMeasureValueFilter | IAbsoluteGranularityDateFilter;
+export type IDashboardFilter = IAbsoluteDateFilter | IRelativeDateFilter | IPositiveAttributeFilter | INegativeAttributeFilter | IArbitraryAttributeFilter | IMatchAttributeFilter | IMeasureValueFilter | IAbsoluteGranularityDateFilter | IParameterizedDateFilter;
 
 // @alpha
 export interface IDashboardFilterGroup {
@@ -4192,6 +4195,7 @@ export interface IFeatureFlags {
     enableParameters?: boolean;
     enablePartialDataResults?: boolean;
     enablePreAggregationDatasets?: boolean;
+    enablePublisherDocumentV3?: boolean;
     enablePublisherV2?: boolean;
     enableQueryTags?: boolean;
     enableRadarChart?: boolean;
@@ -4202,6 +4206,7 @@ export interface IFeatureFlags {
     // @alpha
     enableRichTextWidgetFilterConfiguration?: boolean;
     enableSavFileStorage?: boolean;
+    enableScheduledExportMultipleAttachments?: boolean;
     enableSecondGranularities?: boolean;
     enableSemanticConditionalFormatting?: boolean;
     enableSemanticSearch?: boolean;
@@ -7647,10 +7652,13 @@ export function isDashboardDateFilterReference(obj: unknown): obj is IDashboardD
 export function isDashboardDateFilterWithDimension(obj: unknown): obj is IDashboardDateFilter;
 
 // @alpha
+export function isDashboardDateFilterWithDimensionOfAnyType(obj: unknown): obj is DashboardDateFilterOfAnyType;
+
+// @alpha
 export function isDashboardDefinition(obj: unknown): obj is IDashboardDefinition;
 
 // @public
-export function isDashboardFilter(obj: unknown): obj is Exclude<IDashboardFilter, IAbsoluteGranularityDateFilter>;
+export function isDashboardFilter(obj: unknown): obj is Exclude<IDashboardFilter, IAbsoluteGranularityDateFilter | IParameterizedDateFilter>;
 
 // @alpha
 export function isDashboardFilterOfAnyType(obj: unknown): obj is IDashboardFilter;

@@ -8,15 +8,18 @@ import {
     type IAbsoluteDateFilterForm,
     type IAbsoluteDateFilterPreset,
     type IAllTimeDateFilterOption,
+    type IDateRangeParameterPeriod,
     type IRelativeDateFilterForm,
     type IRelativeDateFilterPresetOfGranularity,
+    idRef,
 } from "@gooddata/sdk-model";
 
-import { type IDateFilterOptionsByType } from "../interfaces/index.js";
+import { type IDateFilterOptionsByType, type IUiPeriodPreset } from "../interfaces/index.js";
 
 import {
     filterVisibleDateFilterOptions,
     getDateFilterOptionGranularity,
+    getPeriodPresetGroup,
     sanitizePresetIntervals,
 } from "./OptionUtils.js";
 import {
@@ -43,8 +46,48 @@ describe("optionUtils", () => {
         it("should return undefined for an absolute preset even if a granularity-like field is absent", () => {
             expect(getDateFilterOptionGranularity(absolutePresetFilter)).toEqual(undefined);
         });
+
+        it("should return the preset group of a named period", () => {
+            expect(getDateFilterOptionGranularity(namedPeriod({ granularity: "GDC.time.week" }))).toEqual(
+                "GDC.time.week_us",
+            );
+        });
+    });
+
+    describe("getPeriodPresetGroup", () => {
+        it.each<[IDateRangeParameterPeriod["granularity"], string | undefined]>([
+            ["GDC.time.date", "GDC.time.date"],
+            ["GDC.time.week", "GDC.time.week_us"],
+            ["GDC.time.month", "GDC.time.month"],
+            ["GDC.time.quarter", "GDC.time.quarter"],
+            ["GDC.time.year", "GDC.time.year"],
+            ["GDC.time.hour", undefined],
+            ["GDC.time.minute", undefined],
+            ["GDC.time.second", undefined],
+        ])("lists a %s period in the %s group", (granularity, expected) => {
+            expect(getPeriodPresetGroup(namedPeriod({ granularity }))).toEqual(expected);
+        });
+
+        it("lists no period whose parameter is not available", () => {
+            const periodOfMissingParameter = {
+                ...namedPeriod({ granularity: "GDC.time.year" }),
+                period: undefined,
+            };
+            expect(getPeriodPresetGroup(periodOfMissingParameter)).toBeUndefined();
+        });
     });
 });
+
+function namedPeriod(period: IDateRangeParameterPeriod, visible = true): IUiPeriodPreset {
+    return {
+        localIdentifier: "period_fy",
+        type: "periodPreset",
+        name: "FY",
+        visible,
+        parameter: idRef("fy", "parameter"),
+        period,
+    };
+}
 
 describe("filterVisibleDateFilterOptions", () => {
     describe("all time filter", () => {
@@ -187,6 +230,27 @@ describe("filterVisibleDateFilterOptions", () => {
             const expected: IDateFilterOptionsByType = {};
 
             expect(filterVisibleDateFilterOptions(input)).toEqual(expected);
+        });
+    });
+
+    describe("named period", () => {
+        const visiblePeriod = namedPeriod({ granularity: "GDC.time.year", from: "2026", to: "2026" });
+        const hiddenPeriod = namedPeriod({ granularity: "GDC.time.year", from: "2025", to: "2025" }, false);
+
+        it("should discard hidden periods", () => {
+            expect(filterVisibleDateFilterOptions({ periodPreset: [visiblePeriod, hiddenPeriod] })).toEqual({
+                periodPreset: [visiblePeriod],
+            });
+        });
+
+        it("should discard the period section altogether if it has no visible period", () => {
+            expect(filterVisibleDateFilterOptions({ periodPreset: [hiddenPeriod] })).toEqual({});
+        });
+
+        it("should keep periods when sanitizing preset intervals", () => {
+            expect(sanitizePresetIntervals({ periodPreset: [visiblePeriod] })).toEqual({
+                periodPreset: [visiblePeriod],
+            });
         });
     });
 

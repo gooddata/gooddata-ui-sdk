@@ -50,7 +50,6 @@ import {
     type IMetadataObjectBase,
     type IMetadataObjectIdentity,
     type IObjectCertificationWrite,
-    type IParameterMetadataObject,
     type IVisualizationClass,
     type ObjRef,
     insightFilters,
@@ -85,6 +84,7 @@ import { convertConditionalFormatting } from "../../../convertors/toBackend/Cond
 import { convertInsight } from "../../../convertors/toBackend/InsightConverter.js";
 import { type TigerAuthenticatedCallGuard } from "../../../types/index.js";
 import { objRefToIdentifier, objRefToUri } from "../../../utils/api.js";
+import { convertSkippingNotSupported } from "../../../utils/convertSkippingNotSupported.js";
 
 import { InsightsQuery } from "./insightsQuery.js";
 import { visualizationClasses as visualizationClassesMocks } from "./mocks/visualizationClasses.js";
@@ -453,11 +453,10 @@ function withReferencedParameters(
     insight: IInsight,
     included: JsonApiComputedAttributeOutIncludes[] = [],
 ): IInsight {
-    const referencedParameters: IParameterMetadataObject[] = [];
-    for (const item of included) {
-        if (isParameterItem(item)) {
-            referencedParameters.push(convertParameter(item));
-        }
-    }
+    const referencedParameters = convertSkippingNotSupported(
+        included.filter(isParameterItem),
+        (item) => convertParameter(item),
+        "Parameter",
+    );
     return { insight: { ...insight.insight, referencedParameters } };
 }

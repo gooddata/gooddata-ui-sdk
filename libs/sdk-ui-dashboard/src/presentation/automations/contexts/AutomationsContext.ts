@@ -229,6 +229,8 @@ export interface IAutomationsContextValue {
         enableSlideshowExports: boolean;
         /** Whether the automation evaluation-mode setting is enabled; from selectEnableAutomationEvaluationMode. */
         enableAutomationEvaluationMode: boolean;
+        /** Whether a scheduled export may send several attachments; from selectEnableScheduledExportMultipleAttachments. */
+        enableScheduledExportMultipleAttachments: boolean;
     };
     /** Workspace parameter catalog and effective dashboard parameter values for automations; see {@link IAutomationsParameters}. */
     parameters: IAutomationsParameters;

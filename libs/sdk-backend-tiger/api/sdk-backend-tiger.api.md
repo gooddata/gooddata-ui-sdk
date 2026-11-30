@@ -1040,6 +1040,10 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
+    readonly enableScheduledExportMultipleAttachments: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
     readonly enableUserDataFiltersUi: {
         type: "BOOLEAN";
         defaultValue: boolean;
@@ -1153,6 +1157,10 @@ export const TigerFeatureDefinitions: {
         defaultValue: boolean;
     };
     readonly enablePublisherV2: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
+    readonly enablePublisherDocumentV3: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };

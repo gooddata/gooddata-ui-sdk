@@ -69,8 +69,9 @@ export function useKdaDefinition(content: IChatKdaDefinition, format?: string, l
 }
 
 export function useKdaInfo(catalogItems: CatalogItem[], def: IKdaDefinition, splitter: string) {
+    const intl = useIntl();
     const title = getMeasureIdentifier(catalogItems, def.metric);
-    const range = formatKeyDriverAnalysisDateRange(def?.range, splitter);
+    const range = formatKeyDriverAnalysisDateRange(def?.range, splitter, intl.locale);
 
     return {
         title,

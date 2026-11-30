@@ -6,18 +6,18 @@ import { type MockInstance, afterEach, beforeEach, describe, expect, it, vi } fr
 import { type ApiEntitlement, type ILiveFeatures } from "@gooddata/api-client-tiger";
 
 import { type FeatureDef } from "./feature.js";
-import { type FeatureHubResponse, type getFeatureHubFeatures as GetFeatureHubFeatures } from "./hub.js";
+import { type FeatureHubResponse, getFeatureHubFeatures } from "./hub.js";
 import { pickContext } from "./index.js";
 
 // The spy is installed per test and restored afterwards so that it does not leak into other
 // (non-isolated) test files sharing the same axios module instance.
 let axiosGetSpy: MockInstance;
-// hub.js caches the etag of the last response per key; a fresh module per test keeps tests independent.
-let getFeatureHubFeatures: typeof GetFeatureHubFeatures;
+// hub.js caches the etag of the last response per API key, so each test uses a key of its own.
+let testCount = 0;
+let apiKey: string;
 
-beforeEach(async () => {
-    vi.resetModules();
-    ({ getFeatureHubFeatures } = await import("./hub.js"));
+beforeEach(() => {
+    apiKey = `test-key-${++testCount}`;
     axiosGetSpy = vi.spyOn(axios, "get");
 });
 
@@ -43,7 +43,7 @@ describe("live features", () => {
         dataCenter = "",
     ): ILiveFeatures["live"] {
         return {
-            configuration: { host: "/", key: "" },
+            configuration: { host: "/", key: apiKey },
             context: {
                 earlyAccessValues,
                 organizationId,
@@ -92,7 +92,7 @@ describe("live features", () => {
                 "X-FeatureHub": "",
             },
             method: "GET",
-            params: { sdkUrl: "" },
+            params: { sdkUrl: apiKey },
             validateStatus: expect.anything(),
             timeout: 30000,
         });
@@ -112,7 +112,7 @@ describe("live features", () => {
                 "X-FeatureHub": "organizationId=test-org,earlyAccess=omega,jsSdkVersion=1.0.0",
             },
             method: "GET",
-            params: { sdkUrl: "" },
+            params: { sdkUrl: apiKey },
             validateStatus: expect.anything(),
             timeout: 30000,
         });
@@ -129,7 +129,7 @@ describe("live features", () => {
                 "X-FeatureHub": "organizationId=org,earlyAccess=beta,jsSdkVersion=1.0.0",
             },
             method: "GET",
-            params: { sdkUrl: "" },
+            params: { sdkUrl: apiKey },
             validateStatus: expect.anything(),
             timeout: 30000,
         });
@@ -149,7 +149,7 @@ describe("live features", () => {
                 "X-FeatureHub": "organizationId=test-org,earlyAccess=omega,tier=TRIAL,jsSdkVersion=1.0.0",
             },
             method: "GET",
-            params: { sdkUrl: "" },
+            params: { sdkUrl: apiKey },
             validateStatus: expect.anything(),
             timeout: 30000,
         });
@@ -166,7 +166,7 @@ describe("live features", () => {
                 "X-FeatureHub": "organizationId=org,region=eu-cluster-1,dataCenter=eu-west-1",
             },
             method: "GET",
-            params: { sdkUrl: "" },
+            params: { sdkUrl: apiKey },
             validateStatus: expect.anything(),
             timeout: 30000,
         });
@@ -186,7 +186,7 @@ describe("live features", () => {
                 "if-none-match": "previous",
             },
             method: "GET",
-            params: { sdkUrl: "" },
+            params: { sdkUrl: apiKey },
             validateStatus: expect.anything(),
             timeout: 30000,
         });

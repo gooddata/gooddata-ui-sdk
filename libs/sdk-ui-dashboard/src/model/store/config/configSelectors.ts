@@ -844,6 +844,18 @@ export const selectEnableAutomationEvaluationMode: DashboardSelector<boolean> = 
 );
 
 /**
+ * Selector for the feature flag of several attachments in one scheduled export
+ *
+ * @internal
+ */
+export const selectEnableScheduledExportMultipleAttachments: DashboardSelector<boolean> = createSelector(
+    selectConfig,
+    (state) => {
+        return Boolean(state.settings?.enableScheduledExportMultipleAttachments);
+    },
+);
+
+/**
  * Selector for the snapshot export feature flag
  *
  * @internal

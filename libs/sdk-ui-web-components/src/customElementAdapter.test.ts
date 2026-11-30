@@ -4,7 +4,7 @@
 
 import { createElement } from "react";
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { dummyBackend } from "@gooddata/sdk-backend-mockingbird";
 
@@ -16,7 +16,6 @@ const flushMicrotasks = async (count = 4) => {
 
 describe("CustomElementAdapter", () => {
     beforeEach(() => {
-        vi.resetModules();
         document.body.innerHTML = "";
     });
 

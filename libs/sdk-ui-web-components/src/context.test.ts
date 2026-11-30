@@ -1,18 +1,12 @@
 // (C) 2022-2026 GoodData Corporation
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { dummyBackend } from "@gooddata/sdk-backend-mockingbird";
 
 describe("context", () => {
     const mockContext = { backend: dummyBackend(), workspaceId: "test" };
     const replacementContext = { backend: dummyBackend(), workspaceId: "replacement" };
-
-    beforeEach(() => {
-        // Have to re-import and reset modules for each test,
-        //  to keep each test isolated
-        vi.resetModules();
-    });
 
     it("should allow subscribing to the context before it is set", async () => {
         const { getContext, setContext } = await import("./context.js");

@@ -62,6 +62,8 @@ Both elements follow the same rules:
 
 Loads the dashboard through the same loader as the [`useDashboardLoader`](../../hooks/use-dashboard-loader/) hook and renders the `Dashboard` component.
 
+To make the AI Assistant aware of the dashboard, give the element an `id` and reference it from `gd-ai-assistant`. See [Dashboard context](../ai-assistant-custom-element/#dashboard-context).
+
 ### Attributes
 
 | Attribute | Value | Description |

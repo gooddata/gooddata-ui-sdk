@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "comment": "sdk-maql-language-server: Report an error when MAQL references a date range parameter, which only date filters can use",
+            "type": "none",
+            "packageName": "@gooddata/sdk-ui-all"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

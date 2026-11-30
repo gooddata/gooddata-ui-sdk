@@ -4,14 +4,19 @@
 
 import { describe, expect, it } from "vitest";
 
-import { type DateFilterGranularity } from "@gooddata/sdk-model";
+import { type DateFilterGranularity, type IDateRangeParameterPeriod, idRef } from "@gooddata/sdk-model";
 
 import {
     type IUiAbsoluteDateFilterForm,
     type IUiAbsoluteGranularityDateFilterForm,
+    type IUiPeriodPreset,
 } from "../interfaces/index.js";
 
-import { ensureCompatibleAbsoluteGranularity } from "./presetFilterUtils.js";
+import {
+    ensureCompatibleAbsoluteGranularity,
+    getDefaultCalendarTab,
+    getFilteredPeriodPresets,
+} from "./presetFilterUtils.js";
 
 describe("ensureCompatibleAbsoluteGranularity", () => {
     const availableGranularities: DateFilterGranularity[] = [
@@ -83,5 +88,52 @@ describe("ensureCompatibleAbsoluteGranularity", () => {
         expect(result).toMatchObject({ type: "absoluteGranularityForm", granularity: "GDC.time.week" });
         expect(result.from).toBeUndefined();
         expect(result.to).toBeUndefined();
+    });
+});
+
+describe("named periods and calendar tabs", () => {
+    const namedPeriod = (localIdentifier: string, period: IDateRangeParameterPeriod): IUiPeriodPreset => ({
+        localIdentifier,
+        type: "periodPreset",
+        name: localIdentifier,
+        visible: true,
+        parameter: idRef(localIdentifier, "parameter"),
+        period,
+    });
+    const weeks = namedPeriod("weeks", { granularity: "GDC.time.week", from: "2026-01", to: "2026-10" });
+    const hours = namedPeriod("hours", { granularity: "GDC.time.hour", from: "2026-01-01 09" });
+    const missing: IUiPeriodPreset = {
+        ...namedPeriod("missing", { granularity: "GDC.time.year" }),
+        period: undefined,
+    };
+    const bothTabs = { hasFiscal: true, hasStandard: true, showTabs: true };
+
+    it("opens the standard tab for a selected period, also when fiscal is the default calendar", () => {
+        expect(getDefaultCalendarTab({ standard: true, fiscal: true, default: "FISCAL" }, weeks)).toBe(
+            "standard",
+        );
+    });
+
+    it("lists periods of a day or longer on the standard tab", () => {
+        expect(getFilteredPeriodPresets([weeks, hours, missing], bothTabs, "standard")).toEqual([weeks]);
+    });
+
+    it("lists only the periods of the groups the fiscal tab shares with the standard tab", () => {
+        const years = namedPeriod("years", { granularity: "GDC.time.year", from: "2025", to: "2026" });
+        expect(getFilteredPeriodPresets([weeks, years], bothTabs, "fiscal")).toEqual([weeks]);
+    });
+
+    it("lists only the fiscal tab's periods when only the fiscal calendar has presets, so no tabs are shown", () => {
+        const fiscalOnly = { hasFiscal: true, hasStandard: false, showTabs: false };
+        const months = namedPeriod("months", {
+            granularity: "GDC.time.month",
+            from: "2026-01",
+            to: "2026-03",
+        });
+        expect(getFilteredPeriodPresets([weeks, months], fiscalOnly, "fiscal")).toEqual([weeks]);
+    });
+
+    it("lists nothing without periods", () => {
+        expect(getFilteredPeriodPresets(undefined, bothTabs, "standard")).toEqual([]);
     });
 });

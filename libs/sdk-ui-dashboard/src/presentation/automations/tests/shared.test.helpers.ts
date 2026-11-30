@@ -102,6 +102,7 @@ export const AUTOMATIONS_CONTEXT: IAutomationsContextValue = {
         canManageWorkspace: false,
         enableSlideshowExports: false,
         enableAutomationEvaluationMode: false,
+        enableScheduledExportMultipleAttachments: false,
     },
     parameters: {
         enabled: true,

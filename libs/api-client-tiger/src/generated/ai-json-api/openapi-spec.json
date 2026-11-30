@@ -807,7 +807,7 @@
                     "Conversations"
                 ],
                 "summary": "Link a saved dashboard",
-                "description": "Re-points the conversation's dashboard at the metadata object the user saved.",
+                "description": "Re-points the conversation's dashboard draft at the metadata object the user saved. Does nothing when the conversation holds no draft for the dashboard, so a client can report every save.",
                 "operationId": "patch_dashboard_api_v1_ai_workspaces__workspace_id__chat_conversations__conversation_id__dashboards__dashboard_id__patch",
                 "parameters": [
                     {
@@ -856,7 +856,7 @@
                         "description": "Bad request payload."
                     },
                     "404": {
-                        "description": "Conversation or dashboard not found, or the dashboard builder feature is disabled."
+                        "description": "Conversation not found, or the dashboard builder feature is disabled."
                     },
                     "422": {
                         "description": "Validation Error",
@@ -2450,7 +2450,7 @@
                         "description": "Bad request payload."
                     },
                     "404": {
-                        "description": "Conversation or report draft not found, the report builder or Reports app feature is disabled, or the user lacks CREATE_DOCUMENT on the workspace."
+                        "description": "Conversation or report draft not found, or the report builder or Reports app feature is disabled."
                     },
                     "422": {
                         "description": "Validation Error",
@@ -2551,7 +2551,7 @@
                         "description": "Bad request payload."
                     },
                     "404": {
-                        "description": "Conversation or document draft not found, the report builder or Reports app feature is disabled, or the user lacks CREATE_DOCUMENT on the workspace."
+                        "description": "Conversation or document draft not found, or the report builder or Reports app feature is disabled."
                     },
                     "422": {
                         "description": "Validation Error",
@@ -10934,6 +10934,69 @@
                 ],
                 "title": "Operator1"
             },
+            "ParameterizedDateFilter": {
+                "properties": {
+                    "parameterizedDateFilter": {
+                        "$ref": "#/components/schemas/ParameterizedDateFilterBody"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "parameterizedDateFilter"
+                ],
+                "title": "ParameterizedDateFilter"
+            },
+            "ParameterizedDateFilterBody": {
+                "properties": {
+                    "applyOnResult": {
+                        "anyOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Applyonresult"
+                    },
+                    "dataset": {
+                        "$ref": "#/components/schemas/AfmObjectIdentifier"
+                    },
+                    "emptyValueHandling": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValueHandling"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "localIdentifier": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Localidentifier"
+                    },
+                    "parameter": {
+                        "$ref": "#/components/schemas/AfmObjectIdentifier"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "dataset",
+                    "parameter"
+                ],
+                "title": "ParameterizedDateFilterBody",
+                "description": "A date filter whose period comes from a DATE_RANGE parameter, resolved on each execution."
+            },
             "Parents": {
                 "properties": {
                     "common": {
@@ -11366,6 +11429,17 @@
                         ],
                         "description": "This rework as operations against the AaC v2 document the client sent in `view.document`. It is null unless this version reworks the saved document open in the editor and could be written as a patch. `document` is the result either way."
                     },
+                    "references": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/PublisherDocumentReferences"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Charts the assistant created that the document shows and the workspace does not hold yet, with the datasets and metrics they stand on. Null when the document shows none."
+                    },
                     "refines_ref": {
                         "anyOf": [
                             {
@@ -11409,6 +11483,50 @@
                 "title": "PublisherDocumentPart",
                 "description": "A document draft in Publisher content v2 that the assistant composed.\n\nThe service resolves it from conversation state. The service does not persist it until the\nuser saves it. Every refinement is a new version with a new ``document_ref``. An earlier card\nkeeps its version."
             },
+            "PublisherDocumentReferences": {
+                "properties": {
+                    "datasets": {
+                        "items": {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        "type": "array",
+                        "title": "Datasets",
+                        "description": "Full AAC body of every dataset the chart uses."
+                    },
+                    "datedatasets": {
+                        "items": {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        "type": "array",
+                        "title": "Datedatasets",
+                        "description": "Full AAC body of every date dataset the chart uses."
+                    },
+                    "metrics": {
+                        "items": {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        "type": "array",
+                        "title": "Metrics",
+                        "description": "AAC body of every metric the chart uses, reduced to id, title, description and tags; no `maql`."
+                    },
+                    "new_visualizations": {
+                        "items": {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        "type": "array",
+                        "title": "New Visualizations",
+                        "description": "Full AAC body of every chart the document shows that the workspace does NOT hold yet. Saving the document must create each one first, under the id its body carries, which the document's widgets point at."
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "title": "PublisherDocumentReferences",
+                "description": "The charts a document draft shows that the workspace does not hold yet, and their datasets and metrics."
+            },
             "Query": {
                 "properties": {
                     "fields": {
@@ -11425,6 +11543,17 @@
                             }
                         ],
                         "description": "A list of filters in this query."
+                    },
+                    "parameters": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/QueryParameters"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "A list of parameter values in this query."
                     },
                     "sort_by": {
                         "anyOf": [
@@ -12445,6 +12574,41 @@
                     "using"
                 ],
                 "title": "QueryMetricValueFilter4"
+            },
+            "QueryParameter": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id",
+                        "description": "An identifier of the parameter."
+                    },
+                    "value": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "number"
+                            }
+                        ],
+                        "title": "Value",
+                        "description": "The value this query uses instead of the parameter's default value."
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "id",
+                    "value"
+                ],
+                "title": "QueryParameter"
+            },
+            "QueryParameters": {
+                "items": {
+                    "$ref": "#/components/schemas/QueryParameter"
+                },
+                "type": "array",
+                "title": "Query Parameters"
             },
             "QueryRankingFilter": {
                 "anyOf": [
@@ -13511,7 +13675,8 @@
                             "dataset",
                             "visualization",
                             "dashboard",
-                            "document"
+                            "document",
+                            "parameter"
                         ],
                         "title": "Sourcetype",
                         "description": "Source object type (e.g., 'dashboard', 'visualization', 'metric')."
@@ -13527,7 +13692,8 @@
                             "dataset",
                             "visualization",
                             "dashboard",
-                            "document"
+                            "document",
+                            "parameter"
                         ],
                         "title": "Targettype",
                         "description": "Target object type (e.g., 'visualization', 'metric', 'attribute')."
@@ -13931,7 +14097,8 @@
                                 "dataset",
                                 "visualization",
                                 "dashboard",
-                                "document"
+                                "document",
+                                "parameter"
                             ]
                         },
                         "type": "array",
@@ -13987,7 +14154,10 @@
                         ],
                         "description": "Structured error, present when the search could not run (e.g. metadata sync in progress). Absent on success.",
                         "examples": [
-                            "METADATA_SYNC_IN_PROGRESS"
+                            {
+                                "reason": "METADATA_SYNC_IN_PROGRESS",
+                                "statusCode": 503
+                            }
                         ]
                     },
                     "reasoning": {
@@ -15325,6 +15495,9 @@
                                             "$ref": "#/components/schemas/AllTimeDateFilter"
                                         },
                                         {
+                                            "$ref": "#/components/schemas/ParameterizedDateFilter"
+                                        },
+                                        {
                                             "$ref": "#/components/schemas/RankingFilter"
                                         },
                                         {
@@ -15419,6 +15592,9 @@
                                     "$ref": "#/components/schemas/AllTimeDateFilter"
                                 },
                                 {
+                                    "$ref": "#/components/schemas/ParameterizedDateFilter"
+                                },
+                                {
                                     "$ref": "#/components/schemas/RankingFilter"
                                 },
                                 {
@@ -15505,6 +15681,9 @@
                                 },
                                 {
                                     "$ref": "#/components/schemas/AllTimeDateFilter"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/ParameterizedDateFilter"
                                 },
                                 {
                                     "$ref": "#/components/schemas/RankingFilter"
@@ -15735,6 +15914,9 @@
                                 },
                                 {
                                     "$ref": "#/components/schemas/AllTimeDateFilter"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/ParameterizedDateFilter"
                                 },
                                 {
                                     "$ref": "#/components/schemas/RankingFilter"
@@ -21283,6 +21465,9 @@
                                 },
                                 {
                                     "$ref": "#/components/schemas/AllTimeDateFilter"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/ParameterizedDateFilter"
                                 },
                                 {
                                     "$ref": "#/components/schemas/RankingFilter"

@@ -78,6 +78,17 @@ export interface IRichTextEntity {
 }
 
 /**
+ * An item of a numbered list, with the number it is drawn with: its list's start, counted on by its
+ * place in the list.
+ *
+ * @internal
+ */
+export interface IRichTextListItem {
+    start: number;
+    number: number;
+}
+
+/**
  * @internal
  */
 export interface IRichTextCharacters {
@@ -85,6 +96,7 @@ export interface IRichTextCharacters {
     spans: IRichTextEmphasisSpan[];
     elements: IRichTextElementSpan[];
     entities: IRichTextEntity[];
+    listItems: IRichTextListItem[];
 }
 
 type RichTextFormat = keyof IRichTextFormatsInRange;
@@ -160,6 +172,14 @@ function collect(node: Nodes, scope: IScope, found: IRichTextCharacters): void {
     ) {
         found.elements.push({ element, start, end, contentStart: first, contentEnd: last });
     }
+    if (node.type === "list" && node.ordered === true) {
+        node.children.forEach((item, index) => {
+            const itemStart = item.position?.start.offset;
+            if (itemStart !== undefined) {
+                found.listItems.push({ start: itemStart, number: (node.start ?? 1) + index });
+            }
+        });
+    }
     const inner: IScope = {
         formats: innerScope(node, scope.formats),
         listDepth: scope.listDepth + (node.type === "listItem" ? 1 : 0),
@@ -171,7 +191,7 @@ function collect(node: Nodes, scope: IScope, found: IRichTextCharacters): void {
 
 /**
  * Every source character that renders as text, in source order, the bold and italic spans, the links,
- * highlights and strikethroughs, and the entities it decodes.
+ * highlights and strikethroughs, the entities it decodes, and the items of numbered lists.
  *
  * @remarks
  * Read with the parser the rich text renders with, so it matches what is drawn. A text character is any
@@ -184,8 +204,15 @@ export function getRichTextCharacters(
     features: readonly RichTextFeature[],
 ): IRichTextCharacters {
     const processor = unified().use(remarkParse).use(remarkMarkdownFeatures(features));
-    const found: IRichTextCharacters = { characters: [], spans: [], elements: [], entities: [] };
+    const found: IRichTextCharacters = {
+        characters: [],
+        spans: [],
+        elements: [],
+        entities: [],
+        listItems: [],
+    };
     collect(processor.parse(value), { formats: new Set(), listDepth: 0 }, found);
+    found.listItems.sort((one, other) => one.start - other.start);
     const text = new Set(found.characters.map(({ offset }) => offset));
     found.entities = [...value.matchAll(ESCAPE_OR_ENTITY)].flatMap(({ index, 0: entity }) => {
         if (entity.startsWith("\\")) {

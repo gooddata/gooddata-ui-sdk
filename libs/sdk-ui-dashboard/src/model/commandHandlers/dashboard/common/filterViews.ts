@@ -6,13 +6,13 @@ import {
 } from "@gooddata/sdk-backend-spi";
 import {
     type DashboardAttributeFilterItem,
+    type DashboardDateFilterOfAnyType,
     type DashboardTextAttributeFilter,
     type FilterContextItem,
     type IDashboard,
     type IDashboardArbitraryAttributeFilter,
     type IDashboardAttributeFilter,
     type IDashboardAttributeFilterConfig,
-    type IDashboardDateFilter,
     type IDashboardFilterView,
     type IDashboardMeasureValueFilter,
     type IDashboardParameter,
@@ -26,6 +26,7 @@ import {
     dashboardAttributeFilterItemTitle,
     dashboardAttributeFilterItemValidateElementsBy,
     dashboardFilterLocalIdentifier,
+    dashboardFilterObjRef,
     dashboardMeasureValueFilterLocalIdentifier,
     isDashboardAbsoluteGranularityDateFilter,
     isDashboardArbitraryAttributeFilter,
@@ -33,23 +34,19 @@ import {
     isDashboardAttributeFilterItem,
     isDashboardCommonDateFilterOfAnyType,
     isDashboardDateFilter,
+    isDashboardDateFilterOfAnyType,
+    isDashboardDateFilterWithDimensionOfAnyType,
     isDashboardMatchAttributeFilter,
     isDashboardMeasureValueFilter,
+    isDashboardParameterizedDateFilter,
     isDashboardTextAttributeFilter,
     isExportOverrideFilterContext,
     isFilterContext,
     isSingleSelectionFilter,
+    newAllTimeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 import { _isEqual, _omit } from "@gooddata/util";
 
-import {
-    ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED,
-    containsAbsoluteGranularityDateFilterWithDataSet,
-} from "../../../../_staging/dashboard/absoluteGranularityDateFilters.js";
-import {
-    PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED,
-    containsDashboardParameterizedDateFilter,
-} from "../../../../_staging/dashboard/parameterizedDateFilters.js";
 import { type RenderMode } from "../../../../types.js";
 import { filterLocalIdentifiers } from "../../../store/filtering/dashboardFilterSelectors.js";
 import { getRestrictedDashboardFilters } from "../../../store/filtering/restrictedFilterUtils.js";
@@ -58,6 +55,7 @@ import {
     findCounterpartFilter,
     targetAcceptsAttributeFilterValue,
     withCommonDateFilterLocalIdentifier,
+    withDateFilterIdentity,
 } from "../../../store/tabs/filterContext/filterSync.js";
 import { type ITabState } from "../../../store/tabs/tabsState.js";
 import { isFilterTypeCompatibleWithSelectionType } from "../../../utils/attributeFilterSelectionTypeCompatibility.js";
@@ -98,15 +96,17 @@ const findMatchingAttributeFilterItemByLocalIdentifier = (
 
 // date filters do not have localIdentifier set, compare them by dataSet instead
 const findMatchingDateFilterByDataSet = (
-    filter: IDashboardDateFilter,
+    filter: DashboardDateFilterOfAnyType,
     viewFilters: FilterContextItem[],
-): IDashboardDateFilter | undefined =>
-    viewFilters.find(
-        (item): item is IDashboardDateFilter =>
-            isDashboardDateFilter(item) &&
-            ((item.dateFilter.dataSet === undefined && filter.dateFilter.dataSet === undefined) ||
-                areObjRefsEqual(item.dateFilter.dataSet, filter.dateFilter.dataSet)),
+): DashboardDateFilterOfAnyType | undefined => {
+    const dataSet = dashboardFilterObjRef(filter);
+    return viewFilters.find(
+        (item): item is DashboardDateFilterOfAnyType =>
+            isDashboardDateFilterOfAnyType(item) &&
+            ((dashboardFilterObjRef(item) === undefined && dataSet === undefined) ||
+                areObjRefsEqual(dashboardFilterObjRef(item), dataSet)),
     );
+};
 
 // MVF: match only when both localIdentifier and the referenced metric agree.
 // The metric ref is set in edit mode and not changeable in view mode, so a localId
@@ -248,6 +248,10 @@ const createResetTextFilter = (filter: DashboardTextAttributeFilter): IDashboard
 
 const isCommonDateFilter = (filter: FilterContextItem) => isDashboardCommonDateFilterOfAnyType(filter);
 
+// whole periods and periods have no granularity and range to copy, the view filter replaces them as a whole
+const isReplacedAsWhole = (filter: unknown) =>
+    isDashboardAbsoluteGranularityDateFilter(filter) || isDashboardParameterizedDateFilter(filter);
+
 const handleCommonDateFilter = (
     filterContextFilters: FilterContextItem[],
     filterViewFilters: FilterContextItem[],
@@ -345,11 +349,10 @@ export const changeFilterContextSelection = (
         if (restrictedLocalIdentifiers.has(dashboardFilterLocalIdentifier(filter) ?? "")) {
             return filter;
         }
-        // whole periods replace the filter as a whole, the common filter without one in the view is removed below
+        // replaced as a whole, a common filter without one in the view is removed below
         if (
             isDashboardCommonDateFilterOfAnyType(filter) &&
-            (isDashboardAbsoluteGranularityDateFilter(filter) ||
-                isDashboardAbsoluteGranularityDateFilter(viewCommonDateFilter))
+            (isReplacedAsWhole(filter) || isReplacedAsWhole(viewCommonDateFilter))
         ) {
             return viewCommonDateFilter
                 ? withCommonDateFilterLocalIdentifier(
@@ -357,6 +360,17 @@ export const changeFilterContextSelection = (
                       dashboardFilterLocalIdentifier(filter),
                   )
                 : filter;
+        }
+        // a date filter with a dimension is replaced as a whole too
+        if (isDashboardDateFilterWithDimensionOfAnyType(filter)) {
+            const viewFilter = findMatchingDateFilterByDataSet(filter, filterViewFilters);
+            if (isReplacedAsWhole(filter) || isReplacedAsWhole(viewFilter)) {
+                const dataSet = dashboardFilterObjRef(filter);
+                const localIdentifier = dashboardFilterLocalIdentifier(filter);
+                return viewFilter
+                    ? withDateFilterIdentity(viewFilter, localIdentifier, dataSet)
+                    : newAllTimeDashboardDateFilter(dataSet, localIdentifier);
+            }
         }
         if (isDashboardAttributeFilter(filter)) {
             const filterLocalId = filter.attributeFilter.localIdentifier;
@@ -414,7 +428,7 @@ export const changeFilterContextSelection = (
             };
         } else if (isDashboardDateFilter(filter)) {
             const viewFilter = findMatchingDateFilterByDataSet(filter, filterViewFilters);
-            if (viewFilter) {
+            if (isDashboardDateFilter(viewFilter)) {
                 return {
                     dateFilter: {
                         ...filter.dateFilter,
@@ -561,30 +575,9 @@ export function findTabDefaultFilterView(
         (view) => view.isDefault && view.tabLocalIdentifier === tabLocalIdentifier,
     );
     if (tabDefaultView || !isFirstTab) {
-        return supportedDefaultFilterView(tabDefaultView);
+        return tabDefaultView;
     }
-    return supportedDefaultFilterView(filterViews.find((view) => view.isDefault && !view.tabLocalIdentifier));
-}
-
-/**
- * A default view the dashboard cannot apply in full is skipped, so the dashboard opens with its own filters.
- */
-function supportedDefaultFilterView(
-    view: IDashboardFilterView | undefined,
-): IDashboardFilterView | undefined {
-    if (view && containsAbsoluteGranularityDateFilterWithDataSet(view.filterContext.filters)) {
-        console.warn(
-            `The default filter view "${view.name}" was not applied. ${ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED}`,
-        );
-        return undefined;
-    }
-    if (view && containsDashboardParameterizedDateFilter(view.filterContext.filters)) {
-        console.warn(
-            `The default filter view "${view.name}" was not applied. ${PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED}`,
-        );
-        return undefined;
-    }
-    return view;
+    return filterViews.find((view) => view.isDefault && !view.tabLocalIdentifier);
 }
 
 /**
@@ -646,7 +639,7 @@ export function applyDefaultFilterView(
     }
 
     // Legacy behavior: apply default view to root-level filter context
-    const defaultFilterView = supportedDefaultFilterView(filterViews.find((view) => view.isDefault));
+    const defaultFilterView = filterViews.find((view) => view.isDefault);
 
     if (defaultFilterView && isFilterContext(dashboard.filterContext)) {
         const { filterContext: updatedFilterContext, configUpdates } = changeFilterContextSelection(
@@ -819,7 +812,7 @@ function findSameTabFilter(
     filters: FilterContextItem[],
     filter: FilterContextItem,
 ): FilterContextItem | undefined {
-    if (isDashboardDateFilter(filter)) {
+    if (isDashboardDateFilterOfAnyType(filter)) {
         return findMatchingDateFilterByDataSet(filter, filters);
     }
     const localIdentifier = dashboardFilterLocalIdentifier(filter);
