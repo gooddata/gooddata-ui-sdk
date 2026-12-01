@@ -19,6 +19,7 @@ import {
     type CalendarTabType,
     type DateFilterRelativeOptionGroup,
     type IFiscalTabsConfig,
+    type IUiPeriodPreset,
     STANDARD_GRANULARITIES_WITH_FISCAL_EQUIVALENT,
     isFiscalGranularity,
 } from "@gooddata/sdk-ui-filters";
@@ -74,6 +75,7 @@ import { ALL_TIME_FILTER_OPTION } from "../filterBar/dateFilter/defaultFilterOpt
 import { FilterDropdownOverlay } from "../filterBar/dateFilter/FilterDropdown/FilterDropdownOverlay.js";
 import {
     selectIsSecondsGranularityEnabled,
+    selectPeriodPresets,
     selectRelativeDateFilterPresets,
 } from "../filterBar/dateFilter/selectors.js";
 import { LoadingDropdown } from "../shared/LoadingDropdown.js";
@@ -99,6 +101,7 @@ const LOADING_PLACEHOLDER_DATE_DATASET: IDecoratedDateDataset = {
 
 const NO_DATE_ATTRIBUTES: ReadonlyArray<IDateAttributeGranularitySource> = [];
 const NO_ADDITIONAL_DATE_FILTERS: IBucketItemMetricFilter[] = [];
+const NO_PERIOD_PRESETS: readonly IUiPeriodPreset[] = [];
 
 const DROPDOWN_HEADER_HEIGHT = 43;
 const DROPDOWN_ITEM_HEIGHT = 23;
@@ -127,6 +130,8 @@ export interface IMeasureDateFilterStateProps {
     dateDatasetRefsWithGranularities: IDateDatasetRefWithGranularities[];
     isImprovedMetricDateFilterEnabled?: boolean;
     relativeDateFilterPresets?: DateFilterRelativeOptionGroup;
+    /** the periods (DATE_RANGE parameters) the period select lists; none with the setting off */
+    periodPresets?: readonly IUiPeriodPreset[];
     isTimeForAbsoluteRangeEnabled?: boolean;
     isSecondsGranularityEnabled?: boolean;
     weekStart?: WeekStart;
@@ -230,6 +235,7 @@ export function MeasureDateFilterBase({
     dateDatasetRefsWithGranularities,
     isImprovedMetricDateFilterEnabled = false,
     relativeDateFilterPresets,
+    periodPresets = NO_PERIOD_PRESETS,
     isTimeForAbsoluteRangeEnabled = false,
     isSecondsGranularityEnabled = false,
     weekStart,
@@ -985,6 +991,7 @@ export function MeasureDateFilterBase({
                     isDateDatasetsDropdownLoaded={isDateDatasetsDropdownLoaded}
                     enableUnavailableItemsVisibility={enableUnavailableItemsVisibility}
                     relativeDateFilterPresets={relativeDateFilterPresets}
+                    periodPresets={periodPresets}
                     dateDatasetRefsWithGranularities={dateDatasetRefsWithGranularities}
                     dateFormat={dateFormat}
                     isTimeForAbsoluteRangeEnabled={isTimeForAbsoluteRangeEnabled}
@@ -1149,6 +1156,7 @@ const mapStateToProps = (
     ...measureDateFilterSelector(state, ownProps),
     isImprovedMetricDateFilterEnabled: enableImprovedMetricDateFilter(state),
     relativeDateFilterPresets: selectRelativeDateFilterPresets(state),
+    periodPresets: selectPeriodPresets(state),
     isTimeForAbsoluteRangeEnabled: supportsTimeGranularities(),
     isSecondsGranularityEnabled: selectIsSecondsGranularityEnabled(state),
     weekStart: getWeekStart(state),

@@ -21,6 +21,7 @@ import {
     type ITransformedArbitraryAttributeFilter,
     type ITransformedDateFilterItem,
     type ITransformedMatchAttributeFilter,
+    type ITransformedParameterizedDateFilterItem,
     type ITransformedRankingFilter,
     filterConverters,
     toDisplayFormRefType,
@@ -45,6 +46,7 @@ import { MAX_ATTRIBUTE_FILTERS_COUNT } from "../../constants/catalog_filters.js"
 import { generateBucketItemIdentifier } from "../../models/bucket_item_identifier.js";
 import { type IDateDatasetsMetaItem } from "../../models/date_datasets_meta_item.js";
 import { computedAttributeCacheKey } from "../../models/item_cache_lookup.js";
+import { toPeriodDateFilterConfig } from "../../models/period.js";
 import { sanitizeFilters } from "../../sagas/filter_bar/filter_bar_saga.js";
 import {
     isElementUrisSupported,
@@ -83,6 +85,7 @@ import {
     filterItemsCommandFailed,
     filterItemsUpdatedFromCommand,
 } from "../../store/bucket_filters/bucket_filters_operation_events.js";
+import { getCatalogDateRangeParameters } from "../../store/catalog/catalog_selector.js";
 import { filtersWereChanged, removeFiltersFromState } from "../../store/filter_bar/filter_bar_actions.js";
 import {
     getAttributeFilter,
@@ -95,7 +98,12 @@ import {
     getFirstDateFilter,
     getRankingFilter,
 } from "../../store/filter_bar/filter_bar_selector.js";
-import { FilterBar, type IDateFilter, type IFilter } from "../../store/filter_bar/filter_bar_types.js";
+import {
+    FilterBar,
+    type IDateFilter,
+    type IFilter,
+    isParameterizedDateFilterConfig,
+} from "../../store/filter_bar/filter_bar_types.js";
 import { type IAppState } from "../../store/types.js";
 import { type IRawBucketItem, type IRawBucketItems } from "../../typings/buckets.js";
 import { type IDateDatasetAttribute } from "../../typings/dataset_attribute.js";
@@ -589,7 +597,7 @@ function* getAttributeDisplayFormsByObjectRefs(objRefs: ObjRef[]) {
 }
 
 function* validateExternalDateFilter(
-    dateFilter: ITransformedDateFilterItem,
+    dateFilter: ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem,
     useMultipleDateFilters: boolean,
     numberOfDateFilters: number,
 ): SagaIterator<IUpdateDateFilterActionPayload> {
@@ -673,7 +681,7 @@ function* validateExternalDateFilter(
 }
 
 export function* validateExternalDateFilters(
-    dateFilters: ITransformedDateFilterItem[],
+    dateFilters: Array<ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem>,
     isTimeSupported: boolean,
     isSecondsSupported: boolean,
     useMultipleDateFilters = false,
@@ -683,7 +691,9 @@ export function* validateExternalDateFilters(
     }
 
     dateFilters.forEach((dateFilter) => {
-        validateDateFilterValues(dateFilter, isTimeSupported, isSecondsSupported);
+        if (!filterConverters.isTransformedParameterizedDateFilterItem(dateFilter)) {
+            validateDateFilterValues(dateFilter, isTimeSupported, isSecondsSupported);
+        }
     });
 
     const filtersToUse = useMultipleDateFilters ? dateFilters : [dateFilters[0]];
@@ -1071,7 +1081,7 @@ const convertComputedAttributesToItemCache = (
 };
 
 function* buildDateDatasetFilterItem(
-    dateFilter: ITransformedDateFilterItem,
+    dateFilter: ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem,
     dateDatasetRef: ObjRef,
     localIdentifier: string | undefined,
     useMultipleDateFilters: boolean,
@@ -1085,15 +1095,22 @@ function* buildDateDatasetFilterItem(
     const dateDataFilter = useMultipleDateFilters
         ? getDateFilter(appState, localIdentifier)
         : getFirstDateFilter(appState);
-    const { granularity } = dateFilter;
+    const isPeriod = filterConverters.isTransformedParameterizedDateFilterItem(dateFilter);
     const overTimeComparisonMeasures: ReturnType<typeof selectedOverTimeComparisonMeasures> = yield select(
         selectedOverTimeComparisonMeasures,
     );
     let overTimeComparisonType: OverTimeComparisonType = "nothing";
 
-    if (dateDataFilter?.overTimeComparisonType && granularity !== filterConverters.ALL_TIME_GRANULARITY) {
+    if (
+        dateDataFilter?.overTimeComparisonType &&
+        (isPeriod || dateFilter.granularity !== filterConverters.ALL_TIME_GRANULARITY)
+    ) {
         overTimeComparisonType = dateDataFilter.overTimeComparisonType;
     }
+
+    const dateRangeParameters: ReturnType<typeof getCatalogDateRangeParameters> = isPeriod
+        ? yield select(getCatalogDateRangeParameters)
+        : [];
 
     return {
         ...(dateDataFilter
@@ -1105,8 +1122,20 @@ function* buildDateDatasetFilterItem(
               }),
         dateDatasetRef,
         overTimeComparisonType: includeOverTimeComparison ? overTimeComparisonType : "nothing",
-        filterConfig: buildDateFilterConfig(dateFilter),
+        filterConfig: isPeriod
+            ? toPeriodDateFilterConfig(
+                  dateFilter.parameterRef,
+                  dateRangeParameters,
+                  // a stored period keeps its id, so saving neither drops it nor counts as a change
+                  isParameterizedDateFilterConfig(dateDataFilter?.filterConfig)
+                      ? dateDataFilter.filterConfig.localIdentifier
+                      : undefined,
+              )
+            : buildDateFilterConfig(dateFilter),
         overTimeComparisonMeasures: includeOverTimeComparison ? overTimeComparisonMeasures : [],
+        ...(isPeriod && dateFilter.emptyValueHandling
+            ? { emptyDateValuesFilter: dateFilter.emptyValueHandling }
+            : {}),
     };
 }
 

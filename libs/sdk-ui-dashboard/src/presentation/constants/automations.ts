@@ -23,6 +23,26 @@ export const AUTOMATIONS_COLUMN_CONFIG: Array<AutomationColumnDefinition> = [
     },
 ];
 
+export const SCHEDULED_EXPORTS_COLUMN_CONFIG: Array<AutomationColumnDefinition> = [
+    {
+        name: "title",
+        width: 285,
+    },
+    {
+        name: "attachments",
+        width: 187,
+        minWidth: 187,
+    },
+    {
+        name: "lastRun",
+        width: 187,
+        minWidth: 187,
+    },
+    {
+        name: "menu",
+    },
+];
+
 export const AUTOMATIONS_MAX_HEIGHT = 380;
 
 //create dialog

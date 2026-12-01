@@ -81,6 +81,93 @@
     }
 }
 
+.gd-ui-ext-automation-attachments {
+    &__trigger {
+        padding: 0;
+        margin: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+        border-radius: 3px;
+
+        &:hover,
+        &--active {
+            color: var(--gd-palette-primary-base);
+        }
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        max-height: 300px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 5px 0 10px;
+        color: var(--gd-palette-complementary-8);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    &__group {
+        display: flex;
+        flex-direction: column;
+        padding: 10px 10px 0;
+
+        &--divided {
+            margin-top: 10px;
+            border-top: 1px solid var(--gd-palette-complementary-3);
+        }
+    }
+
+    &__group-title {
+        margin-bottom: 4px;
+        color: var(--gd-palette-complementary-6);
+        font-size: 10px;
+        line-height: 16px;
+        text-transform: uppercase;
+    }
+
+    &__items {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 28px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    &__item-title {
+        flex: 0 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__item-formats {
+        flex: 0 0 auto;
+        color: var(--gd-palette-complementary-6);
+
+        &--multiple {
+            padding: 0 2px;
+            margin: 0 -2px;
+            border: 0;
+            background: none;
+            font: inherit;
+            border-radius: 3px;
+        }
+    }
+}
+
 .gd-ui-ext-automation-menu-item {
     -webkit-font-smoothing: antialiased;
     min-width: 150px;

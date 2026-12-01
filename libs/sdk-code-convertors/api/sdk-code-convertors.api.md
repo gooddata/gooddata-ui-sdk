@@ -18,9 +18,11 @@ import type { ComputedAttribute } from '@gooddata/sdk-code-schemas/v1';
 import type { ContainerWidget } from '@gooddata/sdk-code-schemas/v1';
 import type { Dashboard } from '@gooddata/sdk-code-schemas/v1';
 import type { DashboardFilters } from '@gooddata/sdk-code-schemas/v1';
+import { DashboardParameterizedDateFilter } from '@gooddata/api-client-tiger';
 import type { Dataset } from '@gooddata/sdk-code-schemas/v1';
 import { DateAttributeGranularity } from '@gooddata/sdk-model';
 import type { DateDataset } from '@gooddata/sdk-code-schemas/v1';
+import { DateRangeParameterDefinition } from '@gooddata/api-client-tiger';
 import { DeclarativeAnalyticalDashboard } from '@gooddata/api-client-tiger';
 import { DeclarativeAttribute } from '@gooddata/api-client-tiger';
 import { DeclarativeAttributeHierarchy } from '@gooddata/api-client-tiger';
@@ -63,6 +65,7 @@ import { IDashboardMeasureValueFilterConfig } from '@gooddata/sdk-model';
 import { IDashboardParameter } from '@gooddata/sdk-model';
 import { IDashboardPluginLink } from '@gooddata/sdk-model';
 import { IDashboardWidget } from '@gooddata/sdk-model';
+import { IdentifierRef } from '@gooddata/sdk-model';
 import { IDrillToAttributeUrl } from '@gooddata/sdk-model';
 import { IDrillToCustomUrl } from '@gooddata/sdk-model';
 import { IDrillToDashboard } from '@gooddata/sdk-model';
@@ -1238,6 +1241,8 @@ export enum CoreErrorCode {
     // (undocumented)
     InvalidIanaTimezoneId = "core.invalidIanaTimezoneId",
     // (undocumented)
+    InvalidStoredContent = "core.invalidStoredContent",
+    // (undocumented)
     ItemNotSupported = "core.itemNotSupported",
     // (undocumented)
     LayerTypeNotSupported = "core.layerTypeNotSupported",
@@ -1255,6 +1260,10 @@ export enum CoreErrorCode {
     PagesAndSectionsMutuallyExclusive = "core.pagesAndSectionsMutuallyExclusive",
     // (undocumented)
     PagesOrSectionsRequired = "core.pagesOrSectionsRequired",
+    // (undocumented)
+    PeriodFilterNotSupported = "core.periodFilterNotSupported",
+    // (undocumented)
+    PeriodFilterWithRange = "core.periodFilterWithRange",
     // (undocumented)
     ReferenceTypeNotSupported = "core.referenceTypeNotSupported",
     // (undocumented)
@@ -1361,7 +1370,7 @@ export function declarativeAttributeToYaml(def: IAttributeBody, errorContext?: I
 export function declarativeBucketsToYaml(entities: FromEntities, buckets: IBucket[], errorContext?: IErrorContext): YamlBuckets;
 
 // @public
-export type DeclarativeCodeParameter = DeclarativeStringParameter | DeclarativeNumberParameter;
+export type DeclarativeCodeParameter = DeclarativeStringParameter | DeclarativeNumberParameter | DeclarativeDateRangeParameter;
 
 // @public (undocumented)
 export function declarativeComputedAttributeToYaml(computedAttribute: DeclarativeComputedAttribute): {
@@ -1387,11 +1396,16 @@ export function declarativeDateInstanceToYaml(dataset: DeclarativeDateDataset): 
     json: DateDataset;
 };
 
+// @public
+export type DeclarativeDateRangeParameter = DeclarativeParameter & {
+    content: DateRangeParameterDefinition;
+};
+
 // @internal (undocumented)
 export function declarativeDrillToYaml(drill: InsightDrillDefinition, entities?: FromEntities, sourceVisualizationId?: string, errorContext?: IErrorContext): YAMLMap<unknown, unknown>;
 
 // @public
-export type DeclarativeEntityData = DeclarativeDataset | DeclarativeDateDataset | DeclarativeMetric | DeclarativeComputedAttribute | DeclarativeStringParameter | DeclarativeVisualizationObject | DeclarativeDashboardPlugin | DeclarativeAttributeHierarchy | {
+export type DeclarativeEntityData = DeclarativeDataset | DeclarativeDateDataset | DeclarativeMetric | DeclarativeComputedAttribute | DeclarativeCodeParameter | DeclarativeVisualizationObject | DeclarativeDashboardPlugin | DeclarativeAttributeHierarchy | {
     dashboard: DeclarativeAnalyticalDashboard;
     filterContext?: DeclarativeFilterContext;
     tabFilterContexts?: DeclarativeFilterContext[];
@@ -1467,7 +1481,7 @@ export function declarativePositiveAttributeFilterToYaml(entities: FromEntities,
 export function declarativePreviousPeriodMetricToYaml(def: IMeasureBody, previousDefinition: IPreviousPeriodMeasureDefinition, errorContext?: IErrorContext): YAMLMap;
 
 // @alpha
-export function declarativePublisherDocumentTemplateToYamlV2(template: DeclarativePublisherDocumentTemplateV2, errorContext?: IErrorContext): {
+export function declarativePublisherDocumentTemplateToYamlV2(template: PublisherStoredEntity<DeclarativePublisherDocumentTemplateV2>, errorContext?: IErrorContext): {
     content: string;
     json: AacPublisherDocumentTemplateV2;
 };
@@ -1485,7 +1499,7 @@ export function declarativePublisherDocumentToYaml(publisherDocument: Declarativ
 };
 
 // @alpha
-export function declarativePublisherDocumentToYamlV2(document: DeclarativePublisherDocumentV2, errorContext?: IErrorContext): {
+export function declarativePublisherDocumentToYamlV2(document: PublisherStoredEntity<DeclarativePublisherDocumentV2>, errorContext?: IErrorContext): {
     content: string;
     json: AacPublisherDocumentV2;
 };
@@ -1506,7 +1520,7 @@ export function declarativePublisherPageLayoutToYaml(layout: DeclarativeReportPa
 };
 
 // @alpha
-export function declarativePublisherPageTemplateToYamlV2(template: DeclarativePublisherPageTemplateV2, errorContext?: IErrorContext): {
+export function declarativePublisherPageTemplateToYamlV2(template: PublisherStoredEntity<DeclarativePublisherPageTemplateV2>, errorContext?: IErrorContext): {
     content: string;
     json: AacPublisherPageTemplateV2;
 };
@@ -1796,7 +1810,7 @@ export type FilterContextDefinition = Pick<IFilterContextDefinition, "filters"> 
 // @internal (undocumented)
 export type FilterContextItem = {
     yaml: YAMLMap;
-    filter: IFilterContextDefinition["filters"][number];
+    filter: IFilterContextDefinition["filters"][number] | DashboardParameterizedDateFilter;
 };
 
 // @public (undocumented)
@@ -2676,6 +2690,31 @@ export interface IPieChartConfig {
     save: typeof pieChartSave;
 }
 
+// @alpha
+export interface IPublisherModelEntity {
+    // (undocumented)
+    content: object;
+    // (undocumented)
+    version: PublisherContentVersionV2;
+}
+
+// @alpha
+export interface IPublisherStoredCandidate {
+    // (undocumented)
+    content?: unknown;
+    // (undocumented)
+    version?: unknown;
+}
+
+// @alpha
+export interface IPublisherStoredRefV3 {
+    // (undocumented)
+    identifier: {
+        id: string;
+        type: TigerIdType;
+    };
+}
+
 // @internal @deprecated (undocumented)
 export interface IPyramidChartConfig {
     // (undocumented)
@@ -2732,6 +2771,9 @@ export interface IScatterChartConfig {
 export function isDeclarativeCodeParameter(parameter: DeclarativeParameter): parameter is DeclarativeCodeParameter;
 
 // @public (undocumented)
+export function isDeclarativeDateRangeParameter(parameter: DeclarativeParameter): parameter is DeclarativeDateRangeParameter;
+
+// @public (undocumented)
 export function isDeclarativeNumberParameter(parameter: DeclarativeParameter): parameter is DeclarativeNumberParameter;
 
 // @public (undocumented)
@@ -2750,6 +2792,15 @@ export interface ISliceMeasureColumnWidthItemBody {
     // (undocumented)
     width: ColumnWidth;
 }
+
+// @alpha
+export function isPublisherStoredVersion(value: unknown): value is PublisherStoredVersion;
+
+// @alpha
+export function isTigerIdCompatibleObjectType(value: unknown): value is TigerIdCompatibleObjectType;
+
+// @alpha
+export function isTigerIdType(value: unknown): value is TigerIdType;
 
 // @internal @deprecated (undocumented)
 export interface ITableConfig {
@@ -2976,6 +3027,14 @@ export function loadColumnsWidth(widths: Array<ColumnWidthItem>): YAMLMap<keyof 
 // @internal (undocumented)
 export const MetricTypes: string[];
 
+// @alpha
+export type ObjectTypeToTigerIdType = {
+    [K in TigerIdType as (typeof tigerIdTypeToObjectType)[K]]: K;
+};
+
+// @alpha
+export const objectTypeToTigerIdType: ObjectTypeToTigerIdType;
+
 // @internal (undocumented)
 export type OverrideDashboardDefinition = Omit<IDashboardDefinition, "filterContext"> & {
     filterContextRef?: AfmObjectIdentifier;
@@ -3118,6 +3177,12 @@ export type Profile = {
 };
 
 // @alpha
+export type PublisherAsCodeStoredEntity<E extends IPublisherModelEntity> = PublisherStoredEntityIn<E, typeof publisherAsCodeStoredVersion>;
+
+// @alpha
+export const publisherAsCodeStoredVersion = "2";
+
+// @alpha
 export function publisherDocumentDefinitionToYaml(publisherDocument: IPublisherDocumentDefinitionV1): {
     content: string;
     json: Report_2;
@@ -3148,6 +3213,21 @@ export function publisherDocumentTemplateDefinitionToYamlV2(template: IPublisher
 export function publisherIssueToCodeV2(issue: IPublisherValidationIssueV2, entity: unknown): IPublisherValidationIssueV2;
 
 // @alpha
+export type PublisherModelContentOf<E> = [Extract<E, {
+    version: "2";
+}>] extends [never] ? unknown : Extract<E, {
+    version: "2";
+}> extends {
+    content: infer Content;
+} ? Content : unknown;
+
+// @alpha
+export type PublisherModelEntityOf<E extends IPublisherStoredCandidate> = Omit<E, "version" | "content"> & {
+    version: PublisherContentVersionV2;
+    content: PublisherModelContentOf<E>;
+};
+
+// @alpha
 export function publisherPageLayoutDefinitionToYaml(layout: IPublisherPageTemplateV1 | IPublisherPageTemplateDefinitionV1): {
     content: string;
     json: ReportPageLayout;
@@ -3158,6 +3238,36 @@ export function publisherPageTemplateDefinitionToYamlV2(template: IPublisherPage
     content: string;
     json: AacPublisherEntityWithOptionalIdV2<AacPublisherPageTemplateV2>;
 };
+
+// @alpha
+export type PublisherStoredEntity<E extends IPublisherModelEntity> = (Omit<E, "version"> & {
+    version: "2";
+}) | (Omit<E, "version" | "content"> & {
+    version: "3";
+    content: PublisherStoredRefsV3<E["content"]>;
+});
+
+// @alpha
+export type PublisherStoredEntityIn<E extends IPublisherModelEntity, V extends PublisherStoredVersion> = Extract<PublisherStoredEntity<E>, {
+    version: V;
+}>;
+
+// @alpha
+export type PublisherStoredRefsV3<T> = T extends IdentifierRef ? IPublisherStoredRefV3 : T extends ReadonlyArray<infer Item> ? PublisherStoredRefsV3<Item>[] : T extends object ? {
+    [K in keyof T]: PublisherStoredRefsV3<T[K]>;
+} : T;
+
+// @alpha
+export type PublisherStoredResult<T> = {
+    valid: true;
+    value: T;
+} | {
+    valid: false;
+    issues: IPublisherValidationIssueV2[];
+};
+
+// @alpha
+export type PublisherStoredVersion = "2" | "3";
 
 // @internal (undocumented)
 export const PYRAMID_CHART_DEFAULTS: ConfigDefaults<PyramidChartConfigProperties>;
@@ -3442,6 +3552,9 @@ export function radarChartSave(_fields: Visualisation["query"]["fields"] | undef
     } | undefined;
     customTooltip: CustomTooltip | undefined;
 } | undefined;
+
+// @alpha
+export function readPublisherStoredEntity<E extends IPublisherStoredCandidate>(stored: E): PublisherStoredResult<PublisherModelEntityOf<E>>;
 
 // @internal (undocumented)
 export const REPEATER_CHART_DEFAULTS: ConfigDefaults<RepeaterChartConfigProperties>;
@@ -4010,6 +4123,29 @@ export function tableSave(fields: Visualisation["query"]["fields"] | undefined, 
     } | undefined;
 } | undefined;
 
+// @alpha
+export type TigerIdCompatibleObjectType = (typeof tigerIdTypeToObjectType)[TigerIdType];
+
+// @alpha
+export type TigerIdType = keyof typeof tigerIdTypeToObjectType;
+
+// @alpha
+export const tigerIdTypeToObjectType: {
+    readonly attribute: "attribute";
+    readonly computedAttribute: "computedAttribute";
+    readonly metric: "measure";
+    readonly label: "displayForm";
+    readonly dataset: "dataSet";
+    readonly fact: "fact";
+    readonly prompt: "variable";
+    readonly analyticalDashboard: "analyticalDashboard";
+    readonly visualizationObject: "insight";
+    readonly filterContext: "filterContext";
+    readonly dashboardPlugin: "dashboardPlugin";
+    readonly parameter: "parameter";
+    readonly attributeHierarchy: "attributeHierarchy";
+};
+
 // @public (undocumented)
 export const toDeclarativePermissions: (permissions?: Dashboard["permissions"]) => [GenericPermission[], GenericPermission[]];
 
@@ -4309,6 +4445,9 @@ export function waterfallChartSave(_fields: Visualisation["query"]["fields"] | u
     customTooltip: CustomTooltip | undefined;
 } | undefined;
 
+// @alpha
+export function writePublisherStoredEntity<E extends IPublisherModelEntity, V extends PublisherStoredVersion>(entity: E, version: V): PublisherStoredResult<PublisherStoredEntityIn<E, V>>;
+
 // @internal (undocumented)
 export type WrittenFilter = {
     key: string;
@@ -4407,7 +4546,7 @@ export type YamlFilters = {
 };
 
 // @internal (undocumented)
-export function yamlFiltersToDeclarative(entities: ExportEntities, filters_by: QueryFilters | Filter[] | undefined, attributeFilterConfigs?: IAttributeFilterConfigs, assignFilterLocalId?: boolean): {
+export function yamlFiltersToDeclarative(entities: ExportEntities, filters_by: QueryFilters | Filter[] | undefined, attributeFilterConfigs?: IAttributeFilterConfigs, assignFilterLocalId?: boolean, errorContext?: IErrorContext): {
     filters: IFilter[];
     attributeFilterConfigs: IAttributeFilterConfigs | undefined;
 };
@@ -4436,7 +4575,7 @@ export type YamlPostProcessors = {
 };
 
 // @alpha
-export function yamlPublisherDocumentTemplateToDeclarativeV2(input: AacPublisherDocumentTemplateV2, errorContext?: IErrorContext): DeclarativePublisherDocumentTemplateV2;
+export function yamlPublisherDocumentTemplateToDeclarativeV2(input: AacPublisherDocumentTemplateV2, errorContext?: IErrorContext): PublisherAsCodeStoredEntity<DeclarativePublisherDocumentTemplateV2>;
 
 // @alpha (undocumented)
 export function yamlPublisherDocumentTemplateToDefinition(input: ReportTemplate, errorContext?: IErrorContext): IPublisherDocumentTemplateDefinitionV1;
@@ -4448,7 +4587,7 @@ export function yamlPublisherDocumentTemplateToDefinitionV2(input: AacPublisherE
 export function yamlPublisherDocumentToDeclarative(input: Report_2, errorContext?: IErrorContext): DeclarativeReport;
 
 // @alpha
-export function yamlPublisherDocumentToDeclarativeV2(input: AacPublisherDocumentV2, errorContext?: IErrorContext): DeclarativePublisherDocumentV2;
+export function yamlPublisherDocumentToDeclarativeV2(input: AacPublisherDocumentV2, errorContext?: IErrorContext): PublisherAsCodeStoredEntity<DeclarativePublisherDocumentV2>;
 
 // @alpha
 export function yamlPublisherDocumentToDefinition(input: Report_2, errorContext?: IErrorContext): IPublisherDocumentDefinitionV1;
@@ -4463,7 +4602,7 @@ export function yamlPublisherPageLayoutToDeclarative(input: ReportPageLayout, er
 export function yamlPublisherPageLayoutToDefinition(input: ReportPageLayout, errorContext?: IErrorContext): IPublisherPageTemplateDefinitionV1;
 
 // @alpha
-export function yamlPublisherPageTemplateToDeclarativeV2(input: AacPublisherPageTemplateV2, errorContext?: IErrorContext): DeclarativePublisherPageTemplateV2;
+export function yamlPublisherPageTemplateToDeclarativeV2(input: AacPublisherPageTemplateV2, errorContext?: IErrorContext): PublisherAsCodeStoredEntity<DeclarativePublisherPageTemplateV2>;
 
 // @alpha (undocumented)
 export function yamlPublisherPageTemplateToDefinitionV2(input: AacPublisherEntityWithOptionalIdV2<AacPublisherPageTemplateV2>, errorContext?: IErrorContext): IPublisherPageTemplateDefinitionV2;

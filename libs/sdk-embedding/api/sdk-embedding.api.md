@@ -8,6 +8,7 @@ import { DashboardAttributeFilterConfigMode } from '@gooddata/sdk-model';
 import { DashboardDateFilterConfigMode } from '@gooddata/sdk-model';
 import { DatePeriodGranularity } from '@gooddata/sdk-model';
 import { DatePeriodRange } from '@gooddata/sdk-model';
+import { EmptyValues } from '@gooddata/sdk-model';
 import { IInsightDefinition } from '@gooddata/sdk-model';
 import { ILowerBoundedFilter } from '@gooddata/sdk-model';
 import { IUpperBoundedFilter } from '@gooddata/sdk-model';
@@ -279,13 +280,13 @@ export type DateFilterGranularity = "GDC.time.second" | "GDC.time.minute" | "GDC
 export type DateFilterItem = IAbsoluteDateFilter | IRelativeDateFilter;
 
 // @alpha
-export type DateFilterItemOfAnyType = DateFilterItem | IAbsoluteGranularityDateFilter;
+export type DateFilterItemOfAnyType = DateFilterItem | IAbsoluteGranularityDateFilter | IParameterizedDateFilter;
 
 // @public (undocumented)
 export type DateString = string;
 
 // @public (undocumented)
-export type FilterItem = DateFilterItem | IAbsoluteGranularityDateFilter | AttributeFilterItem | IRankingFilter | IMeasureValueFilter;
+export type FilterItem = DateFilterItem | IAbsoluteGranularityDateFilter | IParameterizedDateFilter | AttributeFilterItem | IRankingFilter | IMeasureValueFilter;
 
 // @public
 export enum GdcAdCommandType {
@@ -983,6 +984,18 @@ export interface IObjUriQualifier {
 }
 
 // @public
+export interface IParameterizedDateFilter {
+    // @alpha
+    localIdentifier?: string;
+    // (undocumented)
+    parameterizedDateFilter: {
+        dataSet?: ObjQualifier;
+        parameter: IObjIdentifierQualifier;
+        emptyValueHandling?: EmptyValues;
+    };
+}
+
+// @public
 export interface IPositiveAttributeFilter extends IAttributeFilterConfig {
     // (undocumented)
     positiveAttributeFilter: {
@@ -1314,6 +1327,9 @@ export function isObjectUriQualifier(qualifier: ObjQualifier): qualifier is IObj
 
 // @public (undocumented)
 export function isObjIdentifierQualifier(qualifier: ObjQualifier): qualifier is IObjIdentifierQualifier;
+
+// @alpha
+export function isParameterizedDateFilter(filter: unknown): filter is IParameterizedDateFilter;
 
 // @public (undocumented)
 export function isPositiveAttributeFilter(filter: unknown): filter is IPositiveAttributeFilter;

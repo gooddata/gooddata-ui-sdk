@@ -235,6 +235,8 @@ To do this:
 
         const targetEl = document.createElement("gd-dashboard-embed");
         targetEl.dashboard = drillDefinition.target;
+        // Keeps a `dashboard-source` link to this dashboard working
+        targetEl.id = sourceEl.id;
 
         targetEl.addEventListener(
             "gd-ready",
@@ -325,6 +327,7 @@ InsightView component](https://www.gooddata.com/docs/gooddata-ui/latest/learn/vi
 - `workspace` - optional, an ID of the workspace for this dashboard. By default, it's taken from the context (e.g. from the script URL).
 - `locale` - the localization of the visualization. For available languages, see [the full list of available localizations](https://github.com/gooddata/gooddata-ui-sdk/blob/master/libs/sdk-ui/src/base/localization/Locale.ts).
 - `objectTypes` - optional comma-separated list of metadata object types available to assistant search and suggestions.
+- `dashboard-source` - optional, the DOM `id` of a `gd-dashboard-embed` element whose dashboard the assistant uses as its context. See [Dashboard context](#dashboard-context).
 
 `gd-ai-assistant`, `gd-ai-conversations`, and `gd-ai-provider` also expose these JavaScript properties and methods:
 
@@ -363,7 +366,32 @@ Assign it after the custom element is upgraded:
 <gd-ai-assistant objectTypes="dashboard,insight"></gd-ai-assistant>
 ```
 
-`gd-ai-conversations` supports the same attributes as `gd-ai-assistant` and renders just the conversations panel:
+#### Dashboard context
+
+`gd-ai-assistant` and `gd-ai-chat` can take their ambient context (dashboard, filters, widgets, active tab,
+execution results) from a `gd-dashboard-embed` on the same page. Give the dashboard element an `id` and name it
+in `dashboard-source`:
+
+```html
+<gd-dashboard-embed id="active-dashboard" dashboard="my-dashboard-id"></gd-dashboard-embed>
+<gd-ai-assistant dashboard-source="active-dashboard"></gd-ai-assistant>
+```
+
+- The elements find each other by the `id`; they do not need a common parent, and the host wires no events or
+  properties between them.
+- While no connected `gd-dashboard-embed` has that `id`, or its dashboard is not loaded, the dashboard context
+  is cleared. When a new element with the same `id` connects (see
+  [Drill-to-dashboard filter propagation](#drill-to-dashboard-filter-propagation)), the assistant links to it.
+  Of two connected elements with the same `id`, the most recently connected one is used.
+- The assistant is updated only when something it reads from the dashboard changes, not on every action of
+  the dashboard store.
+- Without the attribute the element does not manage the context at all.
+- The context is used only when the `enableAiContextSetup` setting is on for the organization.
+- The assistant sees everything the dashboard loaded, including content the host application hides on its own.
+- Not supported: the legacy `gd-dashboard` as a source, dashboards whose engine is loaded together with
+  backend-linked plugins, and assistants sharing one `gd-ai-provider` while linked to different dashboards.
+
+`gd-ai-conversations` supports the same attributes as `gd-ai-assistant`, except `dashboard-source`, and renders just the conversations panel:
 
 ```html
 <gd-ai-conversations workspace="my-workspace"></gd-ai-conversations>

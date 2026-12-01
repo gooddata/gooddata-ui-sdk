@@ -25,11 +25,7 @@ import { dataSourceError } from "../../actions/messages_actions.js";
 import { MEASURES } from "../../constants/bucket.js";
 import { LOCAL_BAR } from "../../constants/visualization_types.js";
 import { getProjectId } from "../../selectors/bootstrap_selector.js";
-import {
-    enableDateRangeParameters,
-    enableParameters,
-    enableStringParameters,
-} from "../../selectors/feature_flag_selector.js";
+import { enableDateRangeParameters, enableParameters } from "../../selectors/feature_flag_selector.js";
 import { getInsightWithBucketsViaMd } from "../../selectors/insight_selectors.js";
 import { getIntlMessagesForLocale, getLocale } from "../../selectors/intl_selector.js";
 import { getTagsConfiguration, isTagsConfigurationChanged } from "../../selectors/route_selector.js";
@@ -295,7 +291,6 @@ describe("Catalog sagas", () => {
         interface IParameterFlags {
             parameters: boolean;
             dateRangeParameters: boolean;
-            stringParameters?: boolean;
         }
 
         function loadParametersWith(
@@ -305,7 +300,6 @@ describe("Catalog sagas", () => {
             return expectSaga(loadParameters).provide([
                 [select(enableParameters), flags.parameters],
                 [select(enableDateRangeParameters), flags.dateRangeParameters],
-                [select(enableStringParameters), flags.stringParameters ?? true],
                 [select(getProjectId), "projectID"],
                 [
                     matchers.call.fn(fetchParameters),
@@ -345,12 +339,6 @@ describe("Catalog sagas", () => {
                 )
                 .run();
             expect(effects.call).toEqual([call(fetchParameters, "projectID")]);
-        });
-
-        it("stores only NUMBER parameters and keeps DATE_RANGE parameters when enableStringParameters is off", async () => {
-            await loadParametersWith({ parameters: true, dateRangeParameters: true, stringParameters: false })
-                .put(setCatalogParameters({ parameters: [topN], dateRangeParameters: [lastHoldingMonth] }))
-                .run();
         });
 
         it.each([

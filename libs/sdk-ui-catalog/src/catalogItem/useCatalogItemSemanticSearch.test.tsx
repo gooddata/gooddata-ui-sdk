@@ -52,6 +52,10 @@ const smartSearchWithDocuments = createWrapper({
     enablePublisherV2: true,
 });
 const smartSearchOff = createWrapper({ enableCatalogSmartSearchResults: false });
+const smartSearchWithParameters = createWrapper({
+    enableCatalogSmartSearchResults: true,
+    enableParameters: true,
+});
 
 const neverSettles = () => new Promise<never>(() => {});
 
@@ -260,6 +264,93 @@ describe("useCatalogItemSemanticSearch", () => {
         );
         expect(result.current.relatedItems).toEqual([
             expect.objectContaining({ identifier: "doc1", type: ObjectTypes.DOCUMENT }),
+        ]);
+    });
+
+    it("should search parameters too when no type is selected and parameters are enabled", () => {
+        const stub = createCatalogBackendStub();
+        stub.setSemanticSearchResponse(neverSettles);
+
+        renderSemanticSearch(
+            {
+                queryOptions: makeQueryOptions(stub),
+                items: NO_ITEMS,
+                status: "success",
+                types: [],
+                search: SEARCH,
+            },
+            smartSearchWithParameters,
+        );
+
+        expect(stub.semanticSearchBuilder.withObjectTypes).toHaveBeenCalledWith(
+            expect.arrayContaining(["dashboard", "parameter"]),
+        );
+    });
+
+    it("should not search parameters when the parameter type is selected but parameters are off", () => {
+        const stub = createCatalogBackendStub();
+        stub.setSemanticSearchResponse(neverSettles);
+
+        renderSemanticSearch(
+            {
+                queryOptions: makeQueryOptions(stub),
+                items: NO_ITEMS,
+                status: "success",
+                types: [ObjectTypes.PARAMETER, ObjectTypes.VISUALIZATION],
+                search: SEARCH,
+            },
+            smartSearchOn,
+        );
+
+        expect(stub.semanticSearchBuilder.withObjectTypes).toHaveBeenCalledWith(["visualization"]);
+    });
+
+    it("should search datasets and date datasets when the dataset type is selected", () => {
+        const stub = createCatalogBackendStub();
+        stub.setSemanticSearchResponse(neverSettles);
+
+        renderSemanticSearch(
+            {
+                queryOptions: makeQueryOptions(stub),
+                items: NO_ITEMS,
+                status: "success",
+                types: [ObjectTypes.DATASET],
+                search: SEARCH,
+            },
+            smartSearchOn,
+        );
+
+        expect(stub.semanticSearchBuilder.withObjectTypes).toHaveBeenCalledWith(["dataset", "date"]);
+    });
+
+    it("should resolve parameter results to parameter catalog items", async () => {
+        const stub = createCatalogBackendStub();
+        stub.setSemanticSearchResponse(() =>
+            Promise.resolve({ results: [{ id: "param1" }], relationships: [] }),
+        );
+        stub.setPages(ObjectTypes.PARAMETER, pageOf(ObjectTypes.PARAMETER, ["param1"]));
+
+        const { result } = renderSemanticSearch(
+            {
+                queryOptions: makeQueryOptions(stub),
+                items: NO_ITEMS,
+                status: "success",
+                types: [ObjectTypes.PARAMETER],
+                search: SEARCH,
+            },
+            smartSearchWithParameters,
+        );
+
+        await waitFor(() => {
+            expect(result.current.relatedItemsStatus).toBe("success");
+        });
+
+        expect(stub.semanticSearchBuilder.withObjectTypes).toHaveBeenCalledWith(["parameter"]);
+        expect(stub.builders[ObjectTypes.PARAMETER].withFilter).toHaveBeenCalledWith(
+            expect.objectContaining({ id: ["param1"], search: undefined }),
+        );
+        expect(result.current.relatedItems).toEqual([
+            expect.objectContaining({ identifier: "param1", type: ObjectTypes.PARAMETER }),
         ]);
     });
 

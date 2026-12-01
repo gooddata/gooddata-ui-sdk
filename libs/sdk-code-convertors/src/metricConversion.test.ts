@@ -104,4 +104,14 @@ describe("metric conversion", () => {
             expect(json.show_in_ai_results).toBe(false);
         });
     });
+
+    it("quotes a title PyYAML would read as a datetime", () => {
+        const { content } = declarativeMetricToYaml({
+            id: "revenue",
+            title: "2025-08-14 09:30:15",
+            content: { maql: "SELECT {metric/order_amount}" },
+        });
+
+        expect(content).toContain(`title: "2025-08-14 09:30:15"`);
+    });
 });

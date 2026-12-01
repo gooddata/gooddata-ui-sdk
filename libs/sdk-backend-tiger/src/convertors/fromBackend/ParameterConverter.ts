@@ -7,13 +7,13 @@ import {
     type JsonApiUserIdentifierOutWithLinks,
     type StringConstraints,
 } from "@gooddata/api-client-tiger";
+import { NotSupported } from "@gooddata/sdk-backend-spi";
 import {
     type IDateRangeParameterPeriod,
     type IParameterDefinition,
     type IParameterMetadataObject,
     type IStringParameterConstraints,
     idRef,
-    throwUnexpected,
 } from "@gooddata/sdk-model";
 
 import { toSdkDateRangeParameterGranularity } from "../shared/dateRangeParameterGranularity.js";
@@ -25,6 +25,13 @@ export function convertParameter(
     parameter: JsonApiParameterOut | JsonApiParameterOutWithLinks,
     included: JsonApiUserIdentifierOutWithLinks[] = [],
 ): IParameterMetadataObject {
+    const definition = convertParameterDefinition(parameter.attributes.definition);
+    if (definition === undefined) {
+        // A newer backend can send a parameter type or granularity this SDK version doesn't know.
+        throw new NotSupported(
+            `Parameter "${parameter.id}" of type "${parameter.attributes.definition.type}" has a definition this SDK version does not support.`,
+        );
+    }
     const links = "links" in parameter ? parameter.links : undefined;
     return {
         id: parameter.id,
@@ -38,7 +45,7 @@ export function convertParameter(
         deprecated: false,
         unlisted: false,
         isLocked: isInheritedObject(parameter),
-        definition: convertParameterDefinition(parameter.attributes.definition),
+        definition,
         areRelationsValid: parameter.attributes.areRelationsValid,
         created: parameter.attributes.createdAt ?? undefined,
         updated: parameter.attributes.modifiedAt ?? undefined,
@@ -49,7 +56,7 @@ export function convertParameter(
 
 function convertParameterDefinition(
     definition: JsonApiParameterOutWithLinks["attributes"]["definition"],
-): IParameterDefinition {
+): IParameterDefinition | undefined {
     const { type } = definition;
     switch (type) {
         case "NUMBER":
@@ -66,18 +73,26 @@ function convertParameterDefinition(
                     ? { constraints: convertStringConstraints(definition.constraints) }
                     : {}),
             };
-        case "DATE_RANGE":
-            return { type: "DATE_RANGE", defaultValue: convertDateRangePeriod(definition.defaultValue) };
+        case "DATE_RANGE": {
+            const defaultValue = convertDateRangePeriod(definition.defaultValue);
+            return defaultValue === undefined ? undefined : { type: "DATE_RANGE", defaultValue };
+        }
         default:
-            return throwUnexpected(type);
+            return unknownParameterType(type);
     }
+}
+
+// never keeps the switch exhaustive.
+function unknownParameterType(_type: never) {
+    return undefined;
 }
 
 function convertDateRangePeriod({
     granularity,
     ...ends
-}: DateRangeParameterValue): IDateRangeParameterPeriod {
-    return { granularity: toSdkDateRangeParameterGranularity(granularity), ...ends };
+}: DateRangeParameterValue): IDateRangeParameterPeriod | undefined {
+    const sdkGranularity = toSdkDateRangeParameterGranularity(granularity);
+    return sdkGranularity === undefined ? undefined : { granularity: sdkGranularity, ...ends };
 }
 
 function convertStringConstraints(constraints: StringConstraints): IStringParameterConstraints {

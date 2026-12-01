@@ -7,7 +7,7 @@ import { useCancelablePromise } from "@gooddata/sdk-ui";
 import { useSemanticSearch } from "@gooddata/sdk-ui-semantic-search";
 
 import { type AsyncStatus } from "../async/types.js";
-import { mapGenAIObjectType } from "../objectType/mapping.js";
+import { GEN_AI_OBJECT_TYPES } from "../objectType/mapping.js";
 import type { ObjectType } from "../objectType/types.js";
 import { useFeatureFlags } from "../permission/PermissionsContext.js";
 
@@ -96,22 +96,8 @@ export function useCatalogItemSemanticSearch({
 }
 
 function convertTypesToGenAiTypes(types: ObjectType[], enabledTypes: ObjectType[]): GenAIObjectType[] {
-    const documents: GenAIObjectType[] = enabledTypes.includes("document") ? ["document"] : [];
-    if (!types.length) {
-        return ["fact", "attribute", "dashboard", "metric", "visualization", "dataset", "date", ...documents];
-    }
-    return types
-        .map((a) => {
-            // Neither type is indexed for semantic search.
-            if (a === "parameter" || a === "computedAttribute") {
-                return null;
-            }
-            if (a === "document" && !documents.length) {
-                return null;
-            }
-            return mapGenAIObjectType(a);
-        })
-        .filter(Boolean) as GenAIObjectType[];
+    const selected = types.length ? types : enabledTypes;
+    return selected.flatMap((type) => (enabledTypes.includes(type) ? GEN_AI_OBJECT_TYPES[type] : []));
 }
 
 function areCatalogItemsEqual(a: ICatalogItem, b: ICatalogItem): boolean {

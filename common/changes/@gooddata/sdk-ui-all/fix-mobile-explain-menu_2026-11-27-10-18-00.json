@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-kit: Fix full-screen overlays appearing behind their containing overlay, keeping the AI Assistant chart Explain menu visible and clickable on windows narrower than 640px.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

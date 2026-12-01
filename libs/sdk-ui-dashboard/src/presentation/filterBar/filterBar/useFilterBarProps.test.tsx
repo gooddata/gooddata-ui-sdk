@@ -5,7 +5,7 @@ import { type ReactNode } from "react";
 import { type Store } from "@reduxjs/toolkit";
 import { renderHook } from "@testing-library/react";
 import { Provider } from "react-redux";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
     type IDashboardAbsoluteGranularityDateFilter,
@@ -24,9 +24,6 @@ import { SimpleDashboardIdentifier } from "../../../tests/SimpleDashboard.test.h
 import { useFilterBarProps } from "./DefaultFilterBar.js";
 
 // Later files in the same worker mock modules this file loads; dropping them lets those mocks apply.
-afterAll(() => {
-    vi.resetModules();
-});
 
 // The hook passes the working selection flag although the prop type does not declare it.
 type OnDateFilterChangedAtRuntime = (

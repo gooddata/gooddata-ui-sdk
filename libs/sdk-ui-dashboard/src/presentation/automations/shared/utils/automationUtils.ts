@@ -3,25 +3,16 @@
 import { pick } from "lodash-es";
 
 import {
-    type FilterContextItem,
     type IAutomationMetadataObject,
     type IAutomationMetadataObjectDefinition,
     type IAutomationRecipient,
-    type IExportDefinitionDashboardRequestPayload,
     type IExportDefinitionMetadataObject,
     type IExportDefinitionMetadataObjectDefinition,
-    type IExportDefinitionVisualizationObjectRequestPayload,
-    type IFilter,
     type IUser,
     isExportDefinitionDashboardRequestPayload,
     isExportDefinitionVisualizationObjectRequestPayload,
-    isFilterContextItem,
-    isFilterOfAnyType,
 } from "@gooddata/sdk-model";
 import { _isEqual, _omit } from "@gooddata/util";
-
-import { assertNoAbsoluteGranularityDateFilter } from "../../../../_staging/dashboard/absoluteGranularityDateFilters.js";
-import { assertNoDashboardParameterizedDateFilter } from "../../../../_staging/dashboard/parameterizedDateFilters.js";
 
 export const isDashboardAutomation = (
     automation: IAutomationMetadataObject | IAutomationMetadataObjectDefinition | undefined,
@@ -95,89 +86,6 @@ export const isXlsxVisualizationExportDefinition = (
         isExportDefinitionVisualizationObjectRequestPayload(exportDefinition.requestPayload) &&
         exportDefinition.requestPayload.format === "XLSX"
     );
-};
-
-export const getAutomationDashboardFilters = (
-    automation: IAutomationMetadataObject | IAutomationMetadataObjectDefinition | undefined,
-): FilterContextItem[] | undefined => {
-    if (!automation) {
-        return undefined;
-    }
-
-    const filters = (
-        automation.exportDefinitions?.find((exportDefinition) => {
-            return isExportDefinitionDashboardRequestPayload(exportDefinition.requestPayload);
-        })?.requestPayload as IExportDefinitionDashboardRequestPayload
-    )?.content.filters;
-
-    // The filter below drops absolute granularity and parameterized date filters, so saving would lose them.
-    assertNoAbsoluteGranularityDateFilter(filters);
-    assertNoDashboardParameterizedDateFilter(filters);
-    return filters?.filter((f) => isFilterContextItem(f));
-};
-
-/**
- * Extracts dashboard filters structured by tab from automation metadata object.
- * Returns filtersByTab from the first dashboard export definition.
- */
-export const getAutomationDashboardFiltersByTab = (
-    automation: IAutomationMetadataObject | IAutomationMetadataObjectDefinition | undefined,
-): Record<string, FilterContextItem[]> | undefined => {
-    if (!automation) {
-        return undefined;
-    }
-
-    const filtersByTab = (
-        automation.exportDefinitions?.find((exportDefinition) => {
-            return isExportDefinitionDashboardRequestPayload(exportDefinition.requestPayload);
-        })?.requestPayload as IExportDefinitionDashboardRequestPayload
-    )?.content.filtersByTab;
-
-    // Tab filters go to the edit dialog as is, which cannot show granularity or parameterized date filters.
-    Object.values(filtersByTab ?? {}).forEach((filters) => {
-        assertNoAbsoluteGranularityDateFilter(filters);
-        assertNoDashboardParameterizedDateFilter(filters);
-    });
-    return filtersByTab;
-};
-
-export const getAutomationVisualizationFilters = (
-    automation: IAutomationMetadataObject | IAutomationMetadataObjectDefinition | undefined,
-): { executionFilters: IFilter[] | undefined; filterContextItems: FilterContextItem[] | undefined } => {
-    if (!automation) {
-        return { executionFilters: undefined, filterContextItems: undefined };
-    }
-
-    const executionFilters = (
-        automation.exportDefinitions?.find((exportDefinition) => {
-            return isExportDefinitionVisualizationObjectRequestPayload(exportDefinition.requestPayload);
-        })?.requestPayload as IExportDefinitionVisualizationObjectRequestPayload
-    )?.content.filters?.filter((f) => isFilterOfAnyType(f)) as IFilter[] | undefined;
-
-    const visualizationFilters = (
-        automation.exportDefinitions?.find((exportDefinition) => {
-            return isExportDefinitionVisualizationObjectRequestPayload(exportDefinition.requestPayload);
-        })?.requestPayload as IExportDefinitionVisualizationObjectRequestPayload
-    )?.content.filters;
-    // The filter below drops absolute granularity and parameterized date filters, so saving would lose them.
-    assertNoAbsoluteGranularityDateFilter(visualizationFilters);
-    assertNoDashboardParameterizedDateFilter(visualizationFilters);
-    const filterContextItems = visualizationFilters?.filter((f) => isFilterContextItem(f));
-
-    return {
-        executionFilters: (executionFilters ?? []).length > 0 ? executionFilters : undefined,
-        filterContextItems: (filterContextItems ?? []).length > 0 ? filterContextItems : undefined,
-    };
-};
-
-export const getAutomationAlertFilters = (
-    automation: IAutomationMetadataObject | IAutomationMetadataObjectDefinition | undefined,
-): IFilter[] | undefined => {
-    if (!automation) {
-        return undefined;
-    }
-
-    return automation.alert?.execution?.filters?.filter(isFilterOfAnyType);
 };
 
 type ExportDefinitionSubset = Pick<IExportDefinitionMetadataObjectDefinition, "requestPayload" | "title">;

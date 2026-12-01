@@ -135,6 +135,8 @@ export interface ILocalizationUsageListQuery extends ILocalizationPageQuery {
      * Lists the workspaces behind one localization issue of the language in `value`.
      * `available` selects `METADATA_LANGUAGE_MISMATCH`, `missing` and `variant` select `METADATA_MISSING_TRANSLATION`,
      * and `unused` selects `METADATA_UNUSED_TRANSLATION`.
+     * `incomplete` lists the workspaces whose metadata language is not fully translated,
+     * counted as in {@link IOrganizationLocalizationService.getStatisticsWithWorkspaceCoverage}.
      * The people behind an issue are not reported, so a people list with this filter is empty.
      *
      * @remarks
@@ -229,10 +231,11 @@ export type LocalizationTranslatedSettingType = "METADATA_LOCALE" | "DATA_LOCALE
  * `variant`: like `missing`, and a translation to another code of the same language exists.
  * The backend reports `missing` and `variant` as one issue, so their lists hold the same workspaces.
  * `unused`: a workspace owns a translation that nobody uses. The list holds the workspaces that own it.
+ * `incomplete`: the metadata language has a translation, but not every text is translated.
  *
  * @alpha
  */
-export type LocalizationTranslationState = "missing" | "available" | "variant" | "unused";
+export type LocalizationTranslationState = "missing" | "available" | "variant" | "unused" | "incomplete";
 
 /**
  * Kind of a localization issue.
@@ -297,6 +300,44 @@ export interface ILocalizationTranslatedLocale {
 export interface ILocalizationStatistics {
     metadata: { locales: ILocalizationTranslatedLocale[] };
     data: { locales: ILocalizationTranslatedLocale[] };
+}
+
+/**
+ * How many workspaces use one language as their metadata language, and how many of them are not fully translated.
+ *
+ * @remarks
+ * `total` counts the workspaces whose metadata language is the language (set, inherited or default) and that
+ * have a translation for it in their own workspace or a parent workspace. `incomplete` counts those of them
+ * with at least one text left to translate. A workspace without any translation for its language is in
+ * neither number: that is the `METADATA_MISSING_TRANSLATION` issue.
+ *
+ * @alpha
+ */
+export interface ILocalizationWorkspaceCoverage {
+    /**
+     * The metadata language.
+     */
+    locale: string;
+    /**
+     * Number of workspaces that use the language and have a translation for it.
+     */
+    total: number;
+    /**
+     * Number of those workspaces with at least one text left to translate.
+     */
+    incomplete: number;
+}
+
+/**
+ * Languages with translations in the organization, with the workspace counts of each metadata language.
+ *
+ * @alpha
+ */
+export interface ILocalizationStatisticsWithWorkspaceCoverage extends ILocalizationStatistics {
+    /**
+     * The workspace counts of each metadata language. Empty when the backend does not report them.
+     */
+    workspaceCoverage: ILocalizationWorkspaceCoverage[];
 }
 
 /**
@@ -415,6 +456,18 @@ export interface IOrganizationLocalizationService {
      * List the localization issues of the organization, with the number of workspaces behind each.
      */
     getIssues(): Promise<ILocalizationIssues>;
+
+    /**
+     * List the languages with translations in the organization, and count for each metadata language the
+     * workspaces that use it and those not fully translated.
+     *
+     * @remarks
+     * Counting can take more than a minute on a large organization. When too many counts run at once, the
+     * backend rejects the request with a too-many-requests error. Call it rarely, and use
+     * {@link IOrganizationLocalizationService.getStatistics} when the counts are not needed.
+     * List the workspaces behind `incomplete` with the `incomplete` filter of {@link IOrganizationLocalizationService.getUsageWorkspaces}.
+     */
+    getStatisticsWithWorkspaceCoverage(): Promise<ILocalizationStatisticsWithWorkspaceCoverage>;
 }
 
 /**

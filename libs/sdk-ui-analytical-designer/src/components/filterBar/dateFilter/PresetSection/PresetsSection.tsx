@@ -7,6 +7,7 @@ import { FormattedMessage } from "react-intl";
 import {
     type IActiveCalendars,
     type WeekStart,
+    areObjRefsEqual,
     isAbsoluteDateFilterForm,
     isRelativeDateFilterForm,
 } from "@gooddata/sdk-model";
@@ -16,6 +17,7 @@ import {
     type DateFilterOption,
     type DateFilterRelativeOptionGroup,
     type IFiscalTabsConfig,
+    type IUiPeriodPreset,
     type IUiRelativeDateFilterForm,
     ensureCompatibleGranularity,
     filterFiscalPresets,
@@ -23,12 +25,13 @@ import {
     getDefaultCalendarTab,
     getFilteredGranularities,
     getFiscalTabsConfig,
+    isUiPeriodPreset,
 } from "@gooddata/sdk-ui-filters";
 
 import { type IDecoratedDateDataset } from "../../../../models/decorated_date_dataset.js";
 import { type IDateDatasetRefWithGranularities } from "../../../../typings/datasets.js";
 import { DisableableFilterWrapper } from "../AdditionalFiltersSection/DisableableFilterWrapper.js";
-import { type IDateFilterOption } from "../dateFilterOptionFactory.js";
+import { type IDateFilterOption, buildPeriodDateFilterOptionFromPreset } from "../dateFilterOptionFactory.js";
 
 import { DatePresetsDropdown } from "./DatePresetsDropdown.js";
 import { ExcludeCurrentPeriod } from "./ExcludeCurrentPeriod.js";
@@ -60,6 +63,8 @@ function getFilteredCalendarPresets(
 
 export interface IPresetsSectionProps {
     filter: IDateFilterOption;
+    /** the local identifier saved with the stored filter's period, which as-code keys the filter by */
+    storedPeriodLocalIdentifier?: string;
     onChange: (filter: IDateFilterOption) => void;
     /**
      * Called after `onChange` for a change the user made, not for the automatic reset of a period the
@@ -67,6 +72,8 @@ export interface IPresetsSectionProps {
      */
     onEdit?: () => void;
     relativeDateFilterPresets: DateFilterRelativeOptionGroup;
+    /** the periods (DATE_RANGE parameters) to offer; the list narrows them like the presets */
+    periodPresets: readonly IUiPeriodPreset[];
     dateDataset: IDecoratedDateDataset;
     dateDatasetRefsWithGranularities: IDateDatasetRefWithGranularities[];
     dateFormat: string;
@@ -81,7 +88,9 @@ export interface IPresetsSectionProps {
 
 export function PresetsSection({
     filter,
+    storedPeriodLocalIdentifier,
     relativeDateFilterPresets,
+    periodPresets,
     onChange,
     onEdit,
     dateDataset,
@@ -112,8 +121,10 @@ export function PresetsSection({
         onEdit?.();
     };
 
+    // a period is a standard-calendar range, as getDefaultCalendarTab treats a period preset; the All time
+    // option underneath it would open the default calendar's tab instead
     const [selectedTab, setSelectedTab] = useState<CalendarTabType>(() =>
-        getDefaultCalendarTab(activeCalendars, currentFilterOption),
+        filter.period ? "standard" : getDefaultCalendarTab(activeCalendars, currentFilterOption),
     );
 
     const handleTabChange = (newTab: CalendarTabType) => {
@@ -164,6 +175,16 @@ export function PresetsSection({
     };
 
     const onPresetSelectionChange = (newlySelectedPreset: DateFilterOption) => {
+        if (isUiPeriodPreset(newlySelectedPreset)) {
+            // any period picked keeps the stored local identifier, also after All time, which has none;
+            // picking the saved period back is then no change
+            if (!areObjRefsEqual(newlySelectedPreset.parameter, filter.period?.config.parameterRef)) {
+                onUserChange(
+                    buildPeriodDateFilterOptionFromPreset(newlySelectedPreset, storedPeriodLocalIdentifier),
+                );
+            }
+            return;
+        }
         // with a period, its All time base is not a choice the user made, so All time replaces the period too
         if (filter.period || newlySelectedPreset.localIdentifier !== currentFilterOption.localIdentifier) {
             // If switching to relative form, ensure granularity is compatible
@@ -196,7 +217,9 @@ export function PresetsSection({
             <DatePresetsDropdown
                 relativeDateFilterPresets={enabledCalendarPresets}
                 selectedPreset={currentFilterOption}
-                selectedPeriodTitle={filter.period?.title}
+                selectedPeriod={filter.period}
+                periodPresets={periodPresets}
+                weekStart={weekStart}
                 onChange={onPresetSelectionChange}
                 dateFormat={dateFormat}
                 selectedTab={selectedTab}

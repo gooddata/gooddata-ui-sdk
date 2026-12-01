@@ -33,8 +33,8 @@ import {
     isDashboardArbitraryAttributeFilter,
     isDashboardAttributeFilter,
     isDashboardAttributeFilterItem,
-    isDashboardCommonDateFilter,
-    isDashboardDateFilter,
+    isDashboardCommonDateFilterOfAnyType,
+    isDashboardDateFilterOfAnyType,
     isDashboardMatchAttributeFilter,
     isDashboardMeasureValueFilter,
     isDateFilterOfAnyType,
@@ -158,8 +158,8 @@ export function resolveTabFilterToAdd(
             return attributeDisplayForms.some((dfRef) =>
                 areObjRefsEqual(dashboardAttributeFilterItemDisplayForm(f), dfRef),
             );
-        } else if (isDashboardDateFilter(f)) {
-            return dateDataSets.some((ds) => areObjRefsEqual(f.dateFilter.dataSet, ds.dataSet.ref));
+        } else if (isDashboardDateFilterOfAnyType(f)) {
+            return dateDataSets.some((ds) => areObjRefsEqual(dashboardFilterObjRef(f), ds.dataSet.ref));
         } else if (isDashboardMeasureValueFilter(f)) {
             return areObjRefsEqual(f.dashboardMeasureValueFilter.measure, catalogItemRef);
         }
@@ -242,11 +242,11 @@ export const getCatalogDateDatasetsByFilters = (
 
     return dateDataset.filter((dateDataset) => {
         return filters.some((filter) => {
-            if (isDashboardDateFilter(filter)) {
+            if (isDashboardDateFilterOfAnyType(filter)) {
                 return (
                     !ignoredDateDatasets.some((ignoredDataset) =>
                         areObjRefsEqual(dateDataset.dataSet.ref, ignoredDataset),
-                    ) && areObjRefsEqual(dateDataset.dataSet.ref, filter.dateFilter.dataSet)
+                    ) && areObjRefsEqual(dateDataset.dataSet.ref, dashboardFilterObjRef(filter))
                 );
             }
 
@@ -262,8 +262,8 @@ export const getFilterByCatalogItemRef = (
     return filters.find((filter) => {
         if (isDashboardAttributeFilterItem(filter)) {
             return areObjRefsEqual(dashboardAttributeFilterItemDisplayForm(filter), ref);
-        } else if (isDashboardDateFilter(filter)) {
-            return areObjRefsEqual(filter.dateFilter.dataSet, ref);
+        } else if (isDashboardDateFilterOfAnyType(filter)) {
+            return areObjRefsEqual(dashboardFilterObjRef(filter), ref);
         } else if (isDashboardMeasureValueFilter(filter)) {
             return areObjRefsEqual(filter.dashboardMeasureValueFilter.measure, ref);
         }
@@ -286,11 +286,11 @@ export const getNonHiddenFilters = (
                 (attribute) => attribute.localIdentifier === localIdentifier,
             );
             return config?.mode !== "hidden";
-        } else if ((isDashboardCommonDateFilter as (filter: FilterContextItem) => boolean)(filter)) {
+        } else if (isDashboardCommonDateFilterOfAnyType(filter)) {
             return !isCommonDateFilterHidden && !disableDateFilters;
-        } else if (isDashboardDateFilter(filter)) {
+        } else if (isDashboardDateFilterOfAnyType(filter)) {
             const config = dateConfigs.find((date) =>
-                areObjRefsEqual(date.dateDataSet, filter.dateFilter.dataSet),
+                areObjRefsEqual(date.dateDataSet, dashboardFilterObjRef(filter)),
             );
             return config?.config.mode !== "hidden" && !disableDateFilters;
         } else if (isDashboardMeasureValueFilter(filter)) {
@@ -469,11 +469,11 @@ export function isFilterIgnoredByWidget(filter: FilterContextItem, widget: Exten
         return false;
     }
 
-    return isDashboardCommonDateFilter(filter)
+    return isDashboardCommonDateFilterOfAnyType(filter)
         ? !widget.dateDataSet
         : widget.ignoreDashboardFilters.some((ignoredFilter) => {
-              if (isDashboardDateFilter(filter) && ignoredFilter.type === "dateFilterReference") {
-                  return areObjRefsEqual(ignoredFilter.dataSet, filter.dateFilter.dataSet);
+              if (isDashboardDateFilterOfAnyType(filter) && ignoredFilter.type === "dateFilterReference") {
+                  return areObjRefsEqual(ignoredFilter.dataSet, dashboardFilterObjRef(filter));
               }
 
               if (
@@ -541,15 +541,14 @@ export const getFilterTitle = (
         return filter.matchAttributeFilter.title || attribute?.attribute.title || "";
     }
 
-    if (isDashboardDateFilter(filter)) {
+    if (isDashboardDateFilterOfAnyType(filter)) {
+        const dataSet = dashboardFilterObjRef(filter);
         // Handle common date filter (no specific dataSet)
-        if (!filter.dateFilter.dataSet) {
+        if (!dataSet) {
             return intl.formatMessage({ id: "dateFilterDropdown.title" });
         }
 
-        const dateDataset = allDateDatasets.find((ds) =>
-            areObjRefsEqual(ds.dataSet.ref, filter.dateFilter.dataSet),
-        );
+        const dateDataset = allDateDatasets.find((ds) => areObjRefsEqual(ds.dataSet.ref, dataSet));
         return dateDataset?.dataSet.title || "";
     }
 

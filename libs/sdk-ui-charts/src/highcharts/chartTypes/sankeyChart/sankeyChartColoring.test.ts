@@ -8,7 +8,7 @@ import { type IColorStrategy } from "@gooddata/sdk-ui-vis-commons";
 
 import { recordedDataFacade } from "../../../testUtils/recordings.fixture.js";
 import { ColorFactory } from "../_chartOptions/colorFactory.js";
-import { getMVSForViewByTwoAttributes } from "../_util/helper.js";
+import { getMVSForViewByTwoAttributes } from "../_util/chartOptions.test.helpers.js";
 import { CUSTOM_COLOR_PALETTE } from "../tests/colorPalette.test.helpers.js";
 
 import { CHART_TYPE, COLOR_MAPPINGS, RECORDS_WITHOUT_EMPTY_ATTRIBUTE } from "./sankeyChart.test.helpers.js";

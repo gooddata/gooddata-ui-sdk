@@ -155,6 +155,7 @@ import {
     type DimensionGenerator,
     type FilterContextItem,
     type IAbsoluteDateFilter,
+    type IAbsoluteGranularityDateFilter,
     type IActiveCalendars,
     type IAiRateLimit,
     type IAlertDefault,
@@ -215,6 +216,7 @@ import {
     type IOrganizationDescriptor,
     type IParameterMetadataObject,
     type IParameterMetadataObjectDefinition,
+    type IParameterizedDateFilter,
     type IPlatformUsage,
     type IRelativeDateFilter,
     type IScheduledMail,
@@ -696,6 +698,8 @@ function dummyLocalizationService(): IOrganizationLocalizationService & IWorkspa
         getUsageUsers: () => Promise.resolve({ users: [], totalCount: 0 }),
         getStatistics: () => Promise.resolve({ metadata: { locales: [] }, data: { locales: [] } }),
         getIssues: () => Promise.resolve({ issues: [] }),
+        getStatisticsWithWorkspaceCoverage: () =>
+            Promise.resolve({ metadata: { locales: [] }, data: { locales: [] }, workspaceCoverage: [] }),
         getStatisticsWorkspaces: () => Promise.resolve({ workspaces: [], totalCount: 0 }),
         getMissingTranslations: () => Promise.resolve([]),
     };
@@ -1690,7 +1694,14 @@ class DummyElementsQuery implements IElementsQuery {
         return Promise.resolve(new DummyElementsQueryResult([], this.limit, this.offset, 0));
     };
 
-    withDateFilters(_filters: (IRelativeDateFilter | IAbsoluteDateFilter)[]): IElementsQuery {
+    withDateFilters(
+        _filters: (
+            | IRelativeDateFilter
+            | IAbsoluteDateFilter
+            | IAbsoluteGranularityDateFilter
+            | IParameterizedDateFilter
+        )[],
+    ): IElementsQuery {
         throw new NotSupported("not supported");
     }
 

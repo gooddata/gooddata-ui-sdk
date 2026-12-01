@@ -23,9 +23,10 @@ import {
 } from "../../actions/data_actions.js";
 import { MeasureDateDatasetsActions } from "../../actions/measure_date_datasets_actions.js";
 import { ActionTypeKeys } from "../../constants/actions.js";
+import { ALL_TIME } from "../../constants/presets.js";
 import { LOCAL_BAR, LOCAL_TABLE } from "../../constants/visualization_types.js";
 import { type IDateDatasetsMeta } from "../../models/date_datasets_meta.js";
-import { GRANULARITY } from "../../models/granularity.js";
+import { GRANULARITY, type Granularity } from "../../models/granularity.js";
 import { buildInitialState } from "../../reducers/initial_state.js";
 import {
     changeBucketItemDateDataset,
@@ -47,6 +48,7 @@ import {
     visualizationAllowsMultipleDateDatasets,
 } from "../../selectors/ui_config_selector.js";
 import { getBucketIdentifierByItemId } from "../../services/buckets_service.js";
+import { DateDatasetsMetaService } from "../../services/date_datasets_meta_service.js";
 import { storeUpdateDateFilterDateDataset } from "../../store/bucket_filters/bucket_filters_actions.js";
 import { bucketsDateDatasetChanged } from "../../store/buckets/buckets_operation_events.js";
 import { getDateFilters, getFirstDateFilter } from "../../store/filter_bar/filter_bar_selector.js";
@@ -646,6 +648,54 @@ describe("Date datasets sagas", () => {
                         ),
                     )
                     .silentRun(0);
+            });
+
+            describe("with a period of a known granularity", () => {
+                // the new date dataset has weeks only
+                const syncPeriodFilter = (granularity: Granularity) => {
+                    const periodFilter: IDateFilter = {
+                        ...dateFilter6YearsSply,
+                        filterConfig: {
+                            type: "parameterized",
+                            parameterRef: idRef("period", "parameter"),
+                            granularity,
+                        },
+                    };
+                    return expectSaga(watchDateDatasets)
+                        .withState(buildInitialState())
+                        .provide([
+                            [select(visualizationAllowsMultipleDateDatasets), false],
+                            [select(getDateBucketItems), [dateItem]],
+                            [select(getFirstDateFilter), periodFilter],
+                            [select(getDateFilters), [periodFilter]],
+                            [select(isPoPSetup), true],
+                            [select(DateDatasetsMetaService.getDateDatasetsMetaItems), [activityDateDataset]],
+                        ])
+                        .dispatch(action)
+                        .dispatch(commit);
+                };
+
+                it("keeps a week period when the new dataset has weeks", () =>
+                    syncPeriodFilter(GRANULARITY.WEEK)
+                        .put(
+                            storeUpdateDateFilterDateDataset(
+                                dateFilter6YearsSply.localIdentifier,
+                                activityDateDataset.ref,
+                            ),
+                        )
+                        .silentRun(0));
+
+                it("replaces a month period with All time when the new dataset has no months", () =>
+                    syncPeriodFilter(GRANULARITY.MONTH)
+                        .put(
+                            storeUpdateDateFilterDateDataset(
+                                dateFilter6YearsSply.localIdentifier,
+                                activityDateDataset.ref,
+                                { name: ALL_TIME, interval: undefined, granularity: undefined },
+                                OverTimeComparisonTypes.NOTHING,
+                            ),
+                        )
+                        .silentRun(0));
             });
 
             it("should sync dimension to date filter when FF is true, there is exactly one date bucket item and matches filter dimension", () => {

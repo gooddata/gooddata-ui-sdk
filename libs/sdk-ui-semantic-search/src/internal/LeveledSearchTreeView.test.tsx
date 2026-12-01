@@ -26,6 +26,7 @@ const objectTypes: GenAIObjectType[] = [
     "fact",
     "date",
     "document",
+    "parameter",
 ];
 
 function resultNode(type: GenAIObjectType, id: string = type, isDisabled = false): SearchTreeViewItem {

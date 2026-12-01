@@ -7,7 +7,6 @@ import { describe, expect, it, vi } from "vitest";
 import {
     type IAutomationAlert,
     type IAutomationMetadataObject,
-    type IExportDefinitionMetadataObject,
     type IOrganizationUser,
     type IUser,
     type IWorkspaceUser,
@@ -18,7 +17,6 @@ import {
 import { ARITHMETIC_OPERATORS, DATE_FORMAT_SLASH } from "./constants.js";
 import {
     formatAlertSubtitle,
-    formatAttachments,
     formatAutomationSubtitle,
     formatAutomationUser,
     formatCellValue,
@@ -136,24 +134,6 @@ describe("automations format", () => {
 
         it("should return empty string if alert is missing", () => {
             expect(formatAlertSubtitle(mockIntl, undefined)).toBe("");
-        });
-    });
-
-    describe("formatAttachments", () => {
-        it("should format multiple attachments", () => {
-            const attachments = [
-                { requestPayload: { format: "csv" } },
-                { requestPayload: { format: "pdf" } },
-            ] as unknown as IExportDefinitionMetadataObject[];
-            expect(formatAttachments(attachments)).toBe("csv, pdf");
-        });
-
-        it("should return empty string for empty attachments", () => {
-            expect(formatAttachments([])).toBe("");
-        });
-
-        it("should return undefined/empty if attachments are missing", () => {
-            expect(formatAttachments(undefined)).toBeUndefined();
         });
     });
 

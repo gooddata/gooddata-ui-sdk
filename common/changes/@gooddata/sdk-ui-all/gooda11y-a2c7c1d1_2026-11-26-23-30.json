@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-metric-component: Escape closes the metric editor the same way as its \"Close editor\" button. An open dropdown or the usage list closes first, and Escape in the unsaved-changes dialog returns to the editor without discarding the changes.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

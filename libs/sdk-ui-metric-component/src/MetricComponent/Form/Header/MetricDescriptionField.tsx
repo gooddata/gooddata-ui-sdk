@@ -43,6 +43,7 @@ export function MetricDescriptionField({
                 readOnly={isReadOnly}
                 className={classes.row}
                 placeholder={getDescriptionPlaceholder(intl)}
+                ariaLabel={intl.formatMessage({ id: "metricComponent.editMetric.description.ariaLabel" })}
                 autoResize
                 onHeightChange={onDescriptionHeightChange}
                 value={value}

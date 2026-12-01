@@ -17,7 +17,7 @@ import { LAST_4_QUARTERS } from "../../constants/presets.js";
 import { LOCAL_COLUMN } from "../../constants/visualization_types.js";
 import { buildBucketItem } from "../../models/bucket_item.js";
 import { GRANULARITY } from "../../models/granularity.js";
-import { save } from "../../models/item_cache.js";
+import { save } from "../../models/item_cache.test.helpers.js";
 import { getGranularityPresets } from "../../models/preset_item.js";
 import { initialState } from "../../reducers/initial_state.js";
 import { rootReducer } from "../../reducers/root_reducer.js";

@@ -1,53 +1,34 @@
 // (C) 2026 GoodData Corporation
 
-import { NotSupported } from "@gooddata/sdk-backend-spi";
 import {
-    type FilterContextItem,
     type IAutomationMetadataObject,
-    type IDashboard,
-    type IFilter,
+    type ObjRef,
     isDashboardParameterizedDateFilter,
+    isParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 
-import { automationExportFilters, dashboardFilterContextFilters } from "./absoluteGranularityDateFilters.js";
+import { automationExportFilters } from "./absoluteGranularityDateFilters.js";
 
 export const PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED =
     "Dashboards do not support parameterized date filters yet.";
 
-export function containsDashboardParameterizedDateFilter(
-    filters: (FilterContextItem | IFilter)[] | undefined,
-): boolean {
-    return !!filters?.some(isDashboardParameterizedDateFilter);
-}
-
-export function assertNoDashboardParameterizedDateFilter(
-    filters: (FilterContextItem | IFilter)[] | undefined,
-): void {
-    if (containsDashboardParameterizedDateFilter(filters)) {
-        throw new NotSupported(PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED);
-    }
-}
-
-export function dashboardContainsParameterizedDateFilter(dashboard: IDashboard | undefined): boolean {
-    return containsDashboardParameterizedDateFilter(dashboardFilterContextFilters(dashboard));
-}
-
-// Alerts hold execution filters only, so only exports can hold the filter context item.
-export function automationContainsDashboardParameterizedDateFilter(
-    automation: IAutomationMetadataObject | undefined,
-): boolean {
-    return containsDashboardParameterizedDateFilter(automationExportFilters(automation));
-}
-
 /**
- * The dashboard cannot show or apply these filters, so it fails to load instead of dropping them.
+ * Refs of the date range parameters the automation's saved filters take their period from. Covers
+ * every filter an automation stores: the export payloads' filter context items (flat and per tab)
+ * and the AFM filters of an alert execution or a visualization export.
  */
-export function assertNoParameterizedDateFilterInDashboards(
-    dashboards: (IDashboard | undefined)[],
-    overrideDefaultFilters: FilterContextItem[] | undefined,
-): void {
-    assertNoDashboardParameterizedDateFilter([
-        ...(overrideDefaultFilters ?? []),
-        ...dashboards.flatMap(dashboardFilterContextFilters),
-    ]);
+export function automationPeriodParameterRefs(automation: IAutomationMetadataObject | undefined): ObjRef[] {
+    const savedFilters = [
+        ...(automation?.alert?.execution.filters ?? []),
+        ...automationExportFilters(automation),
+    ];
+    return savedFilters.flatMap((filter) => {
+        if (isDashboardParameterizedDateFilter(filter)) {
+            return [filter.dashboardParameterizedDateFilter.parameter];
+        }
+        if (isParameterizedDateFilter(filter)) {
+            return [filter.parameterizedDateFilter.parameter];
+        }
+        return [];
+    });
 }

@@ -741,6 +741,15 @@ describe("alert transforms", () => {
             });
         });
 
+        it("transformAlertByMetric, relative and a comparison metric whose comparisons are not offered, falls back to a plain condition", () => {
+            const res = transformAlertByMetric(allMetrics, baseRelative, {
+                ...previousPeriodMetric,
+                comparisonsOffered: false,
+            });
+            expect(res.alert?.condition.type).toBe("comparison");
+            expect(res.alert?.execution.measures).toEqual([previousPeriodMetric.measure]);
+        });
+
         it("transformAlertByMetric, relative and provide comparison metric, relative isPrimary", () => {
             const res = transformAlertByMetric(allMetrics, baseRelative, previousPeriodMetric1);
             expect(res).toEqual({

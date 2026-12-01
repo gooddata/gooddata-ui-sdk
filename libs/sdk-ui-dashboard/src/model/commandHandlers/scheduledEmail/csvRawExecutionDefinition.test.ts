@@ -13,7 +13,9 @@ import {
     idRef,
     newAbsoluteDateFilter,
     newAbsoluteGranularityDateFilter,
+    newDashboardParameterizedDateFilter,
     newInsightDefinition,
+    newParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 
 import { prepareCsvRawExecutionDefinition } from "./csvRawExecutionDefinition.js";
@@ -55,7 +57,6 @@ function prepare(
         executionDefinition,
         insight: undefined,
         insightParameterValues: [],
-        enableStringParameters: true,
         widget: undefined,
         commonDateFilterId: undefined,
         ...options,
@@ -87,18 +88,6 @@ describe("prepareCsvRawExecutionDefinition", () => {
         });
 
         expect(result?.executionConfig?.parameterValues).toEqual([{ ref: scenario, value: "Budget" }]);
-    });
-
-    it("drops a STRING override while string parameters are disabled, keeping the insight base", () => {
-        const result = prepare({
-            csvRawRequest: rawRequest({
-                tabOwning: [{ id: "scenario", value: "Budget", title: "Scenario", parameterType: "STRING" }],
-            }),
-            insightParameterValues: [{ ref: scenario, value: "Actual" }],
-            enableStringParameters: false,
-        });
-
-        expect(result?.executionConfig?.parameterValues).toEqual([{ ref: scenario, value: "Actual" }]);
     });
 
     it("preserves an insight base param absent from the overrides", () => {
@@ -231,5 +220,32 @@ describe("prepareCsvRawExecutionDefinition filters", () => {
         });
 
         expect(result?.filters).toEqual([granularityDateFilter]);
+    });
+
+    const period = idRef("lastQuarter", "parameter");
+    const periodDateFilterItem = newDashboardParameterizedDateFilter(period, {
+        dataSet: closed,
+        localIdentifier: "closedFilter",
+    });
+    const periodDateFilter = newParameterizedDateFilter(closed, period, {
+        localIdentifier: "closedFilter",
+    });
+
+    it("converts a parameterized date filter item to the execution filter", () => {
+        const result = prepare({
+            csvRawRequest: rawRequest(undefined, [periodDateFilterItem]),
+            insight: insightWithFilters([]),
+        });
+
+        expect(result?.filters).toEqual([periodDateFilter]);
+    });
+
+    it("replaces the insight date filter on the same data set with the parameterized date filter item", () => {
+        const result = prepare({
+            csvRawRequest: rawRequest(undefined, [periodDateFilterItem]),
+            insight: insightWithFilters([newAbsoluteDateFilter(closed, "2025-01-01", "2025-12-31")]),
+        });
+
+        expect(result?.filters).toEqual([periodDateFilter]);
     });
 });

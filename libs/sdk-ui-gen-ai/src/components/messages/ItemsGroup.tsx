@@ -203,6 +203,12 @@ interface IDefaultItemsGroupProps extends IItemsGroupProps {
     classNames: string;
 }
 
-function DefaultItemsGroup({ classNames, children }: IDefaultItemsGroupProps) {
-    return <div className={classNames}>{children}</div>;
+function DefaultItemsGroup({ classNames, group, children }: IDefaultItemsGroupProps) {
+    // The user's own message is not announced by the "Chat messages" log when it is added: the user
+    // has just typed or chosen it. It stays in the log, so it can still be read when browsing the chat.
+    return (
+        <div className={classNames} aria-live={group.type === "user" ? "off" : undefined}>
+            {children}
+        </div>
+    );
 }

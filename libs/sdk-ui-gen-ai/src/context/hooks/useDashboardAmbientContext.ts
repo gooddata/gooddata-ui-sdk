@@ -8,6 +8,7 @@ import { type IWidget, type ObjRef, idRef, serializeObjRef } from "@gooddata/sdk
 import {
     type DashboardSelector,
     type DashboardSelectorEvaluator,
+    type DashboardState,
     newDisplayFormMap,
     selectActiveTab,
     selectAllFiltersForWidgetByRefAcrossTabs,
@@ -22,19 +23,45 @@ import {
     selectVisualizationSwitcherActiveVisualizations,
 } from "@gooddata/sdk-ui-dashboard";
 import { dashboardFilterToFilterContextItem } from "@gooddata/sdk-ui-dashboard/internal";
+import { _isEqual } from "@gooddata/util";
 
 import { contextSetupEnabledSelector } from "../../store/chatWindow/chatWindowSelectors.js";
 import { setAmbientUserContextAction } from "../../store/chatWindow/chatWindowSlice.js";
 import { mergeContexts } from "../build.js";
 import { buildDashboardContext, buildFiltersContext, buildWidgetsContext } from "../dashboard.js";
 
+const selectExecutionResultEntities: DashboardSelector<DashboardState["executionResults"]["entities"]> = (
+    state,
+) => state.executionResults.entities;
+
+type AppliedContext = {
+    context: ReturnType<typeof buildFromDashboard>;
+    contextSetupEnabled: boolean;
+    dispatch: ReturnType<typeof useDispatch>;
+};
+
 export function useDashboardAmbientContext(dashboardSelector?: DashboardSelectorEvaluator | null) {
     const dispatch = useDispatch();
     const contextSetupEnabled = useSelector(contextSetupEnabledSelector);
     const used = useRef(false);
+    const applied = useRef<AppliedContext | undefined>(undefined);
 
     useEffect(() => {
-        const context = dashboardSelector ? buildFromDashboard(dashboardSelector) : undefined;
+        if (!dashboardSelector) {
+            applied.current = undefined;
+            setContext(dispatch, undefined, used, dashboardSelector);
+            return;
+        }
+        // Hosts typically create a new evaluator on every dashboard state notification
+        const context = buildFromDashboard(dashboardSelector);
+        if (
+            applied.current?.contextSetupEnabled === contextSetupEnabled &&
+            applied.current.dispatch === dispatch &&
+            _isEqual(applied.current.context, context)
+        ) {
+            return;
+        }
+        applied.current = { context, contextSetupEnabled, dispatch };
         setContext(dispatch, context, used, dashboardSelector);
     }, [dashboardSelector, contextSetupEnabled, dispatch]);
 }
@@ -73,8 +100,10 @@ function buildFromDashboard(dashboardSelector: DashboardSelectorEvaluator) {
 
     for (const context of widgetContexts) {
         widgetsMap.set(context.widget.ref, context.widget as IWidget);
-        const [commonDateFilters, otherFilters] = dashboardSelector(
+        const [commonDateFilters, otherFilters] = selectWithDefault(
+            dashboardSelector,
             selectAllFiltersForWidgetByRefAcrossTabs(context.widget.ref),
+            [[], []],
         );
         widgetFiltersMap.set(
             serializeObjRef(context.widget.ref),
@@ -96,7 +125,7 @@ function buildFromDashboard(dashboardSelector: DashboardSelectorEvaluator) {
         {},
     );
 
-    const resultsEnvelopes = dashboardSelector((state) => state.executionResults.entities);
+    const resultsEnvelopes = selectWithDefault(dashboardSelector, selectExecutionResultEntities, {});
     const results = Object.entries(resultsEnvelopes).reduce((acc, [key, value]) => {
         acc.set(key, value.executionResult?.resultId() ?? undefined);
         return acc;

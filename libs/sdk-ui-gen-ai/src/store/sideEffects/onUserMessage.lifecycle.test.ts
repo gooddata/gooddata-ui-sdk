@@ -82,6 +82,13 @@ function setup({
             messages: { ...messagesSliceReducer(undefined, { type: "init" }), selectedAgentId },
             chatWindow: { ...chatWindowSliceReducer(undefined, { type: "init" }), isPreview },
         },
+        // the dev checks print a warning when one takes longer than warnAfter (32ms by default), and
+        // a warning fails the CI build; on a busy runner dispatches here can take ~45ms
+        middleware: (getDefaultMiddleware) =>
+            getDefaultMiddleware({
+                immutableCheck: { warnAfter: 250 },
+                serializableCheck: { warnAfter: 250 },
+            }),
     });
     store.dispatch(setCurrentConversationAction({ conversation: current }));
     if (pendingAgentId) {
@@ -140,8 +147,8 @@ function setup({
     };
     const getChatConversations = vi.fn(() => api);
     const workspace = vi.fn(() => ({ genAI: () => ({ getChatConversations }) }));
-    const dispatchEvent = vi.fn<EventDispatcher["dispatch"]>(() => {
-        trace.push("reasoning");
+    const dispatchEvent = vi.fn<EventDispatcher["dispatch"]>((event) => {
+        trace.push(event.type === "chatReasoning" ? "reasoning" : event.type);
     });
     const actions: UnknownAction[] = [];
 
@@ -380,6 +387,7 @@ describe("onUserMessage conversation preparation", () => {
                 "create",
                 "update",
                 upsertConversationAction.type,
+                "chatConversationChanged",
                 "reasoning",
                 "query",
                 "stream",

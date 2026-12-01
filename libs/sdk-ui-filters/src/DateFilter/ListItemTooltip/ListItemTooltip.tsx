@@ -1,4 +1,4 @@
-// (C) 2007-2025 GoodData Corporation
+// (C) 2007-2026 GoodData Corporation
 
 import { type HTMLProps } from "react";
 
@@ -18,7 +18,7 @@ export function ListItemTooltip({
 }: IListItemTooltipProps) {
     return (
         <span className={cx("gd-list-item-tooltip", className)} {...restProps}>
-            <BubbleHoverTrigger>
+            <BubbleHoverTrigger className="gd-list-item-tooltip-trigger">
                 <span className="gd-icon-circle-question gd-list-item-tooltip-icon" />
                 <Bubble alignPoints={bubbleAlignPoints}>{children}</Bubble>
             </BubbleHoverTrigger>

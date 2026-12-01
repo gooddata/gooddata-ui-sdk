@@ -31,7 +31,7 @@
     "messages.genAi.visualisation.saved.error": "哎呀，保存可視化時出現問題。",
     "messages.genAi.visualisation.saved.error.detail": "{errorType}: {errorMessage}",
     "messages.genAi.visualisation.link.copied": "視覺化連結已複製到您的剪貼簿。",
-    "messages.showMore": "展示更多",
+    "messages.showMore": "顯示更多",
     "messages.showLess": "顯示較少",
     "gen-ai.ask-assistant.search": "根據以下內容建立新的視覺化：{question}",
     "languageDialog.title": "改變語言",

@@ -4,15 +4,35 @@
 
 import { describe, expect, it } from "vitest";
 
-import { NotSupported } from "@gooddata/sdk-backend-spi";
 import { idRef, newDashboardParameterizedDateFilter } from "@gooddata/sdk-model";
 
 import { toUpsertDateFilterPayload } from "./tabSyncRules.js";
 
 describe("toUpsertDateFilterPayload", () => {
-    it("rejects a period", () => {
-        const period = newDashboardParameterizedDateFilter(idRef("fiscal_year", "parameter"));
+    const parameter = idRef("fiscal_year", "parameter");
 
-        expect(() => toUpsertDateFilterPayload(period)).toThrow(NotSupported);
+    it("writes the period of the common date filter", () => {
+        const period = newDashboardParameterizedDateFilter(parameter, { localIdentifier: "common" });
+
+        expect(toUpsertDateFilterPayload(period)).toEqual({
+            type: "parameterized",
+            parameter,
+            localIdentifier: "common",
+        });
+    });
+
+    it("writes the period of a date dataset with its empty values handling", () => {
+        const dataSet = idRef("closed", "dataSet");
+        const period = newDashboardParameterizedDateFilter(parameter, {
+            dataSet,
+            emptyValueHandling: "include",
+        });
+
+        expect(toUpsertDateFilterPayload(period)).toEqual({
+            type: "parameterized",
+            parameter,
+            dataSet,
+            emptyValueHandling: "include",
+        });
     });
 });

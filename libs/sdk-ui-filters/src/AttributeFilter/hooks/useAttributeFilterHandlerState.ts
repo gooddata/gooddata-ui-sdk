@@ -3,11 +3,13 @@
 import { type IElementsQueryAttributeFilter } from "@gooddata/sdk-backend-spi";
 import {
     type IAbsoluteDateFilter,
+    type IAbsoluteGranularityDateFilter,
     type IAttributeDisplayFormMetadataObject,
     type IAttributeElement,
     type IAttributeFilter,
     type IAttributeMetadataObject,
     type IMeasure,
+    type IParameterizedDateFilter,
     type IRelativeDateFilter,
     type ObjRef,
     type SortDirection,
@@ -56,7 +58,12 @@ export interface IUseAttributeFilterHandlerStateResult {
             search?: string;
             limitingAttributeFilters?: IElementsQueryAttributeFilter[];
             limitingMeasures?: IMeasure[];
-            limitingDateFilters?: (IRelativeDateFilter | IAbsoluteDateFilter)[];
+            limitingDateFilters?: (
+                | IRelativeDateFilter
+                | IAbsoluteDateFilter
+                | IAbsoluteGranularityDateFilter
+                | IParameterizedDateFilter
+            )[];
             limitingValidationItems?: ObjRef[];
         };
     };

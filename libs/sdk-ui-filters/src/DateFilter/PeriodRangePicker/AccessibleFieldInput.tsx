@@ -1,6 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 import {
+    type ChangeEvent,
     type InputHTMLAttributes,
     type KeyboardEvent,
     type MouseEvent,
@@ -8,6 +9,7 @@ import {
     useCallback,
     useContext,
     useEffect,
+    useState,
 } from "react";
 
 import { isArrowDownKey, isArrowKey } from "@gooddata/sdk-ui-kit";
@@ -31,70 +33,73 @@ interface IAccessibleFieldInputProps extends InputHTMLAttributes<HTMLInputElemen
  * `pointer-events: none` - so it adds no tab stop, and it is positioned over the input rather than beside
  * it, so a click on it activates this field.
  *
- * Two facts are only observable here: whether the typed text failed to parse, and whether the field is
- * currently blank. Both are reported upward raw, via an effect; the surrounding picker turns them into an
- * error kind or message.
+ * Facts only observable here - whether the typed text parses (and if not, whether it names a day that does
+ * not exist) and whether the field is blank - are reported upward raw, via an effect; the surrounding picker
+ * turns them into an error kind or message. The user emptying the field is reported too, as it happens.
  */
 export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFieldInputProps>((props, ref) => {
-    const { "date-range": side, "aria-invalid": rcPickerInvalid, onKeyDown, ...restProps } = props;
+    const { "date-range": side, "aria-invalid": rcPickerInvalid, onKeyDown, onChange, ...restProps } = props;
     const accessibility = useContext(PeriodRangeAccessibilityContext);
     const field = side ? accessibility?.[side] : undefined;
     const isCalendarOpen = accessibility?.isCalendarOpen ?? false;
+    const onFieldCleared = accessibility?.onFieldCleared;
     const onRequestOpen = accessibility?.onRequestOpen;
-    const enterCommitRef = accessibility?.enterCommitRef;
     const onEnterCommit = accessibility?.onEnterCommit;
+    const onEscapeCommit = accessibility?.onEscapeCommit;
     const ignoreEnter = accessibility?.ignoreEnter ?? false;
-    const hasParseError = rcPickerInvalid === true;
+    // rc-picker sets its invalid flag only on typing and keeps it after a calendar pick replaces the text,
+    // so it is trusted only while the field still holds what the user typed.
+    const [typedText, setTypedText] = useState<string>();
+    const hasParseError = rcPickerInvalid === true && props.value === typedText;
+    const isNonexistentDate =
+        hasParseError && (accessibility?.isNonexistentDate?.(String(props.value ?? "")) ?? false);
     const isBlank = !props.value;
 
     // Focuses the field while the click is still bubbling: rc-picker moves focus to the start field on any click
     // that finds focus outside the picker, and the label's own focusing runs only after the click, so the start
-    // field would be focused and blurred first, which commits it and marks it touched.
+    // field would be focused and blurred first, which commits it and shows its empty error.
     const handleLabelClick = useCallback((e: MouseEvent<HTMLLabelElement>) => {
         e.currentTarget.control?.focus();
     }, []);
 
     useEffect(() => {
         if (side) {
-            accessibility?.onFieldStateChange(side, { hasParseError, isBlank });
+            accessibility?.onFieldStateChange(side, { hasParseError, isNonexistentDate, isBlank });
         }
-    }, [accessibility, side, hasParseError, isBlank]);
+    }, [accessibility, side, hasParseError, isNonexistentDate, isBlank]);
 
-    // rc-picker's own Enter/Escape field-confirmation logic (forwarded as onKeyDown) must still run first;
-    // stopping propagation afterwards for arrow/Home/End keys - without preventDefault - lets the browser move
-    // the caret normally instead of DateFilterBody/DateFilterCore treating it as back/roving-focus navigation.
+    // Read from the change event rather than from `isBlank`: rc-picker also empties the text itself when it
+    // resets a field to an empty value, which is not the user clearing it.
+    const handleChange = useCallback(
+        (e: ChangeEvent<HTMLInputElement>) => {
+            setTypedText(e.target.value);
+            onChange?.(e);
+            if (side && e.target.value === "") {
+                onFieldCleared?.(side);
+            }
+        },
+        [onChange, side, onFieldCleared],
+    );
+
+    // rc-picker's own key handling (forwarded as onKeyDown) must still run first; stopping propagation
+    // afterwards for arrow/Home/End keys - without preventDefault - lets the browser move the caret normally
+    // instead of DateFilterBody/DateFilterCore treating it as back/roving-focus navigation.
     const handleKeyDown = useCallback(
         (e: KeyboardEvent<HTMLInputElement>) => {
-            // rc-picker confirms the field inside the handler forwarded below (its `onSharedKeyDown` calls
-            // `onSubmit()`), but both the resulting `onChange` (when the round completes) and its own
-            // deactivation `onBlur` (rc-picker's `useFocusEvents`, which defers via a microtask so that
-            // tabbing between this picker's own two fields isn't briefly seen as blurring the whole thing)
-            // land one microtask later, not synchronously within this call. The flag has to outlive that
-            // microtask too, so the reset below is deferred with `queueMicrotask` rather than done
-            // immediately - an immediate reset would already have flipped back to false by the time either
-            // callback runs, defeating the guards in handleChange/handleFieldBlur. `finally` still matters
-            // for scheduling the reset even if `onKeyDown`/`onEnterCommit` throws.
-            const isEnter = e.key === "Enter";
-            if (isEnter && ignoreEnter) {
-                // In ALL_AT_ONCE mode the caret has to stay where the user is typing, and
-                // blur is the only commit point.
+            if (e.key === "Enter") {
+                // rc-picker would confirm the field and move focus to the other one. Enter commits in place
+                // instead, keeping the caret where the user is typing. In ALL_AT_ONCE mode blur is the only
+                // commit point.
+                if (!ignoreEnter && side) {
+                    onEnterCommit?.(side);
+                }
                 return;
             }
-            if (isEnter && enterCommitRef) {
-                enterCommitRef.current = true;
+            // With the calendar closed, Escape steps the form back instead and keeps nothing typed.
+            if (e.key === "Escape" && side && isCalendarOpen) {
+                onEscapeCommit?.(side);
             }
-            try {
-                onKeyDown?.(e);
-                if (isEnter) {
-                    onEnterCommit?.();
-                }
-            } finally {
-                if (isEnter && enterCommitRef) {
-                    queueMicrotask(() => {
-                        enterCommitRef.current = false;
-                    });
-                }
-            }
+            onKeyDown?.(e);
 
             if (isArrowKey(e) || e.key === "Home" || e.key === "End") {
                 e.stopPropagation();
@@ -116,7 +121,7 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
                 onRequestOpen?.();
             }
         },
-        [onKeyDown, isCalendarOpen, onRequestOpen, enterCommitRef, onEnterCommit, ignoreEnter],
+        [onKeyDown, isCalendarOpen, onRequestOpen, onEnterCommit, onEscapeCommit, ignoreEnter, side],
     );
 
     return (
@@ -136,13 +141,11 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
                     ref={ref}
                     {...restProps}
                     date-range={side}
+                    onChange={handleChange}
                     onKeyDown={handleKeyDown}
-                    // `hasParseError` looks redundant with `field.errorKind` (resolveFieldErrorKind already
-                    // returns "invalid" whenever hasParseError), but isn't: hasParseError reflects this render, while
-                    // field.errorKind comes from the parent's state, which only catches up after this component's
-                    // effect fires post-commit. Dropping it would leave aria-invalid="false" for one render right
-                    // after the first unparsable keystroke.
-                    aria-invalid={field ? hasParseError || field.errorKind !== undefined : rcPickerInvalid}
+                    // Follows the shown error rather than `hasParseError`, which changes on every keystroke: a
+                    // field still being typed into is not announced as invalid until the user leaves it.
+                    aria-invalid={field ? field.errorKind !== undefined : rcPickerInvalid}
                     aria-describedby={
                         field ? (field.errorKind === undefined ? field.hintId : field.errorId) : undefined
                     }

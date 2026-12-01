@@ -28,12 +28,16 @@ export function useOperators(measure: AlertMetric | undefined, enableAnomalyDete
                 ...(enableAnomalyDetection
                     ? [SEPARATOR, ANOMALY_DETECTION_HEADER, ...ANOMALY_DETECTION_OPERATOR_OPTIONS]
                     : []),
-                SEPARATOR,
-                CHANGE_HEADER,
-                ...RELATIVE_CHANGE_OPERATOR_OPTIONS,
-                SEPARATOR,
-                DIFFERENCE_HEADER,
-                ...RELATIVE_DIFFERENCE_OPERATOR_OPTIONS,
+                ...(measure.comparisonsOffered === false
+                    ? []
+                    : [
+                          SEPARATOR,
+                          CHANGE_HEADER,
+                          ...RELATIVE_CHANGE_OPERATOR_OPTIONS,
+                          SEPARATOR,
+                          DIFFERENCE_HEADER,
+                          ...RELATIVE_DIFFERENCE_OPERATOR_OPTIONS,
+                      ]),
             ];
         }
         return COMPARISON_OPERATOR_OPTIONS;

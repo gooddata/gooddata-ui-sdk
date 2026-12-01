@@ -9,6 +9,7 @@ import type {
     DashboardDispatch,
     DashboardEventHandler,
     DashboardEvents,
+    DashboardState,
     IDashboardFilter,
     IDashboardProps,
 } from "@gooddata/sdk-ui-dashboard";
@@ -22,6 +23,13 @@ import {
     LOAD_COMPONENT,
 } from "../common/CustomElementAdapter.js";
 import { type CustomElementContext } from "../context.js";
+import {
+    DASHBOARD_STATE,
+    type IDashboardSource,
+    notifyDashboardSourceChanged,
+    registerDashboardSource,
+    unregisterDashboardSource,
+} from "../dashboardSources.js";
 
 import type {
     DashboardLoaderBridgeProps,
@@ -44,12 +52,13 @@ type DashboardRuntimeController = {
     activeRuntimeId?: DashboardRuntimeId;
     readyRuntimeId?: DashboardRuntimeId;
     dispatch?: DashboardDispatch;
+    state?: DashboardState;
     registerEventHandler?: (handler: DashboardEventHandler) => void;
     unregisterEventHandler?: (handler: DashboardEventHandler) => void;
     inFlightCommands: Partial<Record<DashboardCommandName, DashboardInFlightCommand>>;
 };
 
-export class DashboardEmbed extends CustomElementAdapter<IDashboard> {
+export class DashboardEmbed extends CustomElementAdapter<IDashboard> implements IDashboardSource {
     private runtime: DashboardRuntimeController = {
         inFlightCommands: {},
     };
@@ -116,9 +125,19 @@ export class DashboardEmbed extends CustomElementAdapter<IDashboard> {
         return super.dispatchEvent(event);
     }
 
+    override connectedCallback() {
+        super.connectedCallback();
+        registerDashboardSource(this);
+    }
+
     override disconnectedCallback() {
         this.clearRuntime(DASHBOARD_RUNTIME_INACTIVE_MESSAGE, true);
+        unregisterDashboardSource(this);
         super.disconnectedCallback();
+    }
+
+    [DASHBOARD_STATE](): DashboardState | undefined {
+        return this.isConnected ? this.runtime.state : undefined;
     }
 
     async refresh(): Promise<void> {
@@ -173,7 +192,9 @@ export class DashboardEmbed extends CustomElementAdapter<IDashboard> {
                         }),
                     );
                 }}
-                onStateChange={(runtimeId, _, dispatch) => this.handleRuntimeStateChange(runtimeId, dispatch)}
+                onStateChange={(runtimeId, state, dispatch) =>
+                    this.handleRuntimeStateChange(runtimeId, state, dispatch)
+                }
                 onEventingInitialized={(runtimeId, registerEventHandler, unregisterEventHandler) =>
                     this.handleRuntimeEventingInitialized(
                         runtimeId,
@@ -319,12 +340,20 @@ export class DashboardEmbed extends CustomElementAdapter<IDashboard> {
         return promise;
     }
 
-    private handleRuntimeStateChange(runtimeId: DashboardRuntimeId, dispatch: DashboardDispatch) {
+    private handleRuntimeStateChange(
+        runtimeId: DashboardRuntimeId,
+        state: DashboardState,
+        dispatch: DashboardDispatch,
+    ) {
         if (!this.activateRuntime(runtimeId)) {
             return;
         }
 
         this.runtime.dispatch = dispatch;
+        if (this.runtime.state !== state) {
+            this.runtime.state = state;
+            notifyDashboardSourceChanged();
+        }
     }
 
     private handleRuntimeEventingInitialized(
@@ -389,10 +418,15 @@ export class DashboardEmbed extends CustomElementAdapter<IDashboard> {
         this.runtime.unregisterEventHandler?.(this.forwardDashboardEvents);
 
         const inFlightCommands = Object.values(this.runtime.inFlightCommands);
+        const hadState = this.runtime.state !== undefined;
 
         this.runtime = {
             inFlightCommands: {},
         };
+
+        if (hadState) {
+            notifyDashboardSourceChanged();
+        }
 
         for (const inFlightCommand of inFlightCommands) {
             inFlightCommand?.cancel(message);

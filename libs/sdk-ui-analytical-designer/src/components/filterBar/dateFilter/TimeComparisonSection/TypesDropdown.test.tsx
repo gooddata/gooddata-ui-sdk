@@ -26,7 +26,6 @@ describe("TimeComparisonTypesDropdown", () => {
                 supportedTypes={supportedTypes}
                 defaultDialogHeight={100}
                 itemHeight={DROPDOWN_ITEM_HEIGHT}
-                isAllTimeDateFilter={false}
                 {...props}
                 isPoPAvailable={false}
             />,

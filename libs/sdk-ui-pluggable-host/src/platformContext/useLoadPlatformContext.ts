@@ -209,7 +209,10 @@ export interface IBackendPlatformContextProvider {
     load: () => Promise<void>;
 }
 
-class BackendPlatformContextProviderClass implements IBackendPlatformContextProvider {
+/**
+ * @internal - exported for testing
+ */
+export class BackendPlatformContextProviderClass implements IBackendPlatformContextProvider {
     private _loadingStateMemo: IPlatformContextLoadResult<IBackendPlatformContext> = { state: "loading" };
 
     private _result: IPlatformContextLoadResult<IBackendPlatformContext> = this._loadingStateMemo;

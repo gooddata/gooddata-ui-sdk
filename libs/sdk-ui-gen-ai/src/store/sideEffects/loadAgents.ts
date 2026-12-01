@@ -1,16 +1,30 @@
 // (C) 2026 GoodData Corporation
 
 import type { PayloadAction } from "@reduxjs/toolkit";
-import { call, getContext, put, select } from "redux-saga/effects";
+import { call, getContext, put, select, take } from "redux-saga/effects";
 
 import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
 import { type IAgent, isIdentifierRef } from "@gooddata/sdk-model";
 
 import { type GenAIAgent } from "../../model.js";
-import { agentSwitchingActiveSelector } from "../chatWindow/chatWindowSelectors.js";
+import { agentSwitchingActiveSelector, isOpenSelector } from "../chatWindow/chatWindowSelectors.js";
 import { agentsStateSelector } from "../messages/messagesSelectors.js";
 import { setAgentsAction, setAgentsLoadingAction } from "../messages/messagesSlice.js";
 import { type RootState } from "../types.js";
+
+export function* waitForAgentsLoad() {
+    const agentSwitchingActive: boolean = yield select(agentSwitchingActiveSelector);
+    if (!agentSwitchingActive) {
+        return;
+    }
+
+    const agentsState: RootState["messages"]["agentsState"] = yield select(agentsStateSelector);
+    const isOpen: boolean = yield select(isOpenSelector);
+    if (agentsState === "loading" || (agentsState === "pending" && isOpen)) {
+        // Opening the chat owns loading; both success and failure finish with setAgentsAction.
+        yield take(setAgentsAction.type);
+    }
+}
 
 /**
  * Load enabled agents from the backend.

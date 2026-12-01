@@ -35,8 +35,7 @@ export interface ICatalogParametersState {
      */
     status: CatalogParametersStatus;
     /**
-     * Number and string parameters. Loaded only when the `enableParameters` setting is on, string parameters
-     * only when the `enableStringParameters` setting is on too.
+     * Number and string parameters. Loaded only when the `enableParameters` setting is on.
      */
     parameters: IScalarParameterMetadataObject[];
     /**

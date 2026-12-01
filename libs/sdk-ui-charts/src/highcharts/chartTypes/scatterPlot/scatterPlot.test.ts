@@ -12,7 +12,7 @@ import { _range } from "@gooddata/util";
 
 import { recordedDataFacade } from "../../../testUtils/recordings.fixture.js";
 import { ColorFactory } from "../_chartOptions/colorFactory.js";
-import { getMVS } from "../_util/helper.js";
+import { getMVS } from "../_util/chartOptions.test.helpers.js";
 import { CUSTOM_COLOR_PALETTE } from "../tests/colorPalette.test.helpers.js";
 
 import { ScatterPlotColorStrategy } from "./scatterPlotColoring.js";

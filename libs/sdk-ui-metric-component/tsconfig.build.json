@@ -1,6 +1,13 @@
 {
     "extends": "../tsconfig.react.json",
-    "exclude": ["**/*.test.ts", "**/*.test.tsx"],
+    "exclude": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.test.utils.ts",
+        "**/*.test.utils.tsx",
+        "**/*.test.helpers.ts",
+        "**/*.test.helpers.tsx"
+    ],
     "include": ["src/**/*"],
     "compilerOptions": {
         "noCheck": true,

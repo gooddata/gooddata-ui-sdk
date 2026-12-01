@@ -4,20 +4,23 @@ import { useRef } from "react";
 
 import { defineMessage, useIntl } from "react-intl";
 
-import { type IActiveCalendars } from "@gooddata/sdk-model";
+import { type IActiveCalendars, type WeekStart, areObjRefsEqual } from "@gooddata/sdk-model";
 import { IntlWrapper } from "@gooddata/sdk-ui";
 import {
     type CalendarTabType,
     type DateFilterOption,
     type DateFilterRelativeOptionGroup,
+    type IUiPeriodPreset,
     getFilteredPresets,
     getFiscalTabsConfig,
 } from "@gooddata/sdk-ui-filters";
 import { CalendarTypeTabs, RelativePresetFilterItems } from "@gooddata/sdk-ui-filters/internal";
 import { Dropdown } from "@gooddata/sdk-ui-kit";
 
+import { periodGranularityToGranularity } from "../../../../models/granularity.js";
 import { DROPDOWN_ALIGN_POINTS } from "../../../../utils/dropdown.js";
 import { useDropdownHeight } from "../../../shared/DropdownWrapperHook.js";
+import { type IDateFilterOptionPeriod } from "../dateFilterOptionFactory.js";
 import {
     ALL_TIME_FILTER_OPTION,
     RELATIVE_PERIOD_FILTER_OPTION,
@@ -29,9 +32,12 @@ import { DatePresetsDropdownButton } from "./DatePresetsDropdownButton.js";
 
 export interface IDatePresetsDropdownProps {
     selectedPreset: DateFilterOption;
-    /** the title of the period the filter references; no preset is selected then */
-    selectedPeriodTitle?: string;
+    /** the period the filter references; no preset is selected then */
+    selectedPeriod?: IDateFilterOptionPeriod;
     relativeDateFilterPresets: DateFilterRelativeOptionGroup;
+    /** the periods to list, each in the group of the presets of its granularity when that group is listed */
+    periodPresets: readonly IUiPeriodPreset[];
+    weekStart?: WeekStart;
     onChange: (filter: DateFilterOption) => void;
     dateFormat: string;
     contextWindow?: Window;
@@ -45,14 +51,16 @@ interface IDatePresetsDropdownBodyProps extends IDatePresetsDropdownProps {
     closeDropdown: () => void;
 }
 
-// matches no item: with a period selected, no preset is
+// matches no item: a selected period that is not listed selects nothing
 const NO_SELECTED_PRESET: DateFilterOption = { ...ALL_TIME_FILTER_OPTION, localIdentifier: "" };
 
 function DatePresetsDropdownBody({
     buttonNode,
     selectedPreset: selectedPresetProp,
-    selectedPeriodTitle,
+    selectedPeriod,
     relativeDateFilterPresets,
+    periodPresets,
+    weekStart,
     onChange,
     closeDropdown,
     dateFormat,
@@ -63,11 +71,21 @@ function DatePresetsDropdownBody({
 }: IDatePresetsDropdownBodyProps) {
     const intl = useIntl();
     const dialogHeight = useDropdownHeight(buttonNode, 100, 600, 0, 30, contextWindow);
-    const selectedPreset = selectedPeriodTitle === undefined ? selectedPresetProp : NO_SELECTED_PRESET;
 
     const fiscalTabsConfig = getFiscalTabsConfig(relativeDateFilterPresets, activeCalendars);
 
     const filteredPresets = getFilteredPresets(relativeDateFilterPresets, fiscalTabsConfig, selectedTab);
+    // the presets are already narrowed to the date dataset's granularities and the calendar tab
+    const listedPeriodPresets = periodPresets.filter(
+        (preset) =>
+            preset.period &&
+            periodGranularityToGranularity(preset.period.granularity) in (filteredPresets ?? {}),
+    );
+    const selectedPreset = selectedPeriod
+        ? (listedPeriodPresets.find((preset) =>
+              areObjRefsEqual(preset.parameter, selectedPeriod.config.parameterRef),
+          ) ?? NO_SELECTED_PRESET)
+        : selectedPresetProp;
 
     const handleOnChange = (option: DateFilterOption) => {
         onChange(option);
@@ -106,7 +124,9 @@ function DatePresetsDropdownBody({
                     onSelectedFilterOptionChange={handleOnChange}
                     selectedFilterOption={selectedPreset}
                     filterOption={filteredPresets}
+                    periodPreset={listedPeriodPresets}
                     dateFormat={dateFormat}
+                    weekStart={weekStart}
                 />
             </IntlWrapper>
         </div>
@@ -115,7 +135,7 @@ function DatePresetsDropdownBody({
 
 export function DatePresetsDropdown(props: IDatePresetsDropdownProps) {
     const buttonRef = useRef<HTMLDivElement>(null);
-    const { selectedPreset, selectedPeriodTitle, dateFormat } = props;
+    const { selectedPreset, selectedPeriod, dateFormat } = props;
     return (
         <Dropdown
             className="s-filter-date-preset-switch adi-date-preset-select-dropdown s-date-dataset-switch"
@@ -123,7 +143,7 @@ export function DatePresetsDropdown(props: IDatePresetsDropdownProps) {
                 <DatePresetsDropdownButton
                     {...props}
                     selectedPreset={selectedPreset}
-                    selectedPeriodTitle={selectedPeriodTitle}
+                    selectedPeriod={selectedPeriod}
                     buttonWrapperRef={buttonRef}
                     dateFormat={dateFormat}
                 />

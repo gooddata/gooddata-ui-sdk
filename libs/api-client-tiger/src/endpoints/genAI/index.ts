@@ -2,8 +2,6 @@
 
 // oxlint-disable no-barrel-files/no-barrel-files, eslint-js/no-restricted-syntax
 
-import type { AxiosInstance, AxiosPromise, AxiosRequestConfig } from "axios";
-
 import {
     type ActionsApiAiChatHistoryRequest,
     type ActionsApiAiChatRequest,
@@ -29,7 +27,6 @@ import {
     ActionsApi_TriggerQualityIssuesCalculation,
     ActionsApi_ValidateLLMEndpoint,
     ActionsApi_ValidateLLMEndpointById,
-    type TrendingObjectsResult,
 } from "../../generated/afm-rest-api/index.js";
 import {
     type AgentsAiListAgentsRequest,
@@ -242,23 +239,3 @@ export {
     KnowledgeAi_SearchOrgKnowledge as GenAiApi_SearchOrgKnowledge,
     type KnowledgeAiSearchOrgKnowledgeRequest as GenAiApiSearchOrgKnowledgeRequest,
 };
-
-export type GenAiApiTrendingObjectsRequest = {
-    readonly workspaceId: string;
-};
-
-export async function GenAiApi_TrendingObjects(
-    axios: AxiosInstance,
-    basePath: string,
-    requestParameters: GenAiApiTrendingObjectsRequest,
-    options: AxiosRequestConfig = {},
-): Promise<AxiosPromise<TrendingObjectsResult>> {
-    const workspaceId = encodeURIComponent(String(requestParameters.workspaceId));
-    const url = `${basePath}/api/v1/actions/workspaces/${workspaceId}/ai/analyticsCatalog/trendingObjects`;
-
-    return axios.request<TrendingObjectsResult>({
-        ...options,
-        method: "GET",
-        url,
-    });
-}

@@ -4,22 +4,25 @@ import {
     type EntitiesApiGetAllEntitiesParametersRequest,
     EntitiesApi_GetAllEntitiesParameters,
     EntitiesApi_SearchEntitiesParameters,
-    type JsonApiParameterOutList,
-    type JsonApiParameterOutWithLinks,
 } from "@gooddata/api-client-tiger";
-import { ServerPaging } from "@gooddata/sdk-backend-base";
+import { InMemoryPaging, ServerPaging } from "@gooddata/sdk-backend-base";
 import {
     type IFilterBaseOptions,
     type IParametersQuery,
     type IParametersQueryResult,
     type QueryMethod,
+    UnexpectedError,
 } from "@gooddata/sdk-backend-spi";
 import type { ObjectOrigin } from "@gooddata/sdk-model";
 
 import { convertParameter } from "../../../convertors/fromBackend/ParameterConverter.js";
 import { type TigerAuthenticatedCallGuard } from "../../../types/index.js";
+import { convertSkippingNotSupported } from "../../../utils/convertSkippingNotSupported.js";
 import { buildFilterQuery } from "../../common/filtering.js";
 import { buildSortQuery } from "../../common/sorting.js";
+
+// AD and the MAQL editor load all parameters with this page size too.
+const BULK_PAGE_SIZE = 2000;
 
 export class ParametersQuery implements IParametersQuery {
     private size = 50;
@@ -29,16 +32,11 @@ export class ParametersQuery implements IParametersQuery {
     private include: EntitiesApiGetAllEntitiesParametersRequest["include"] = undefined;
     private origin: ObjectOrigin | undefined = undefined;
     private method: QueryMethod = "GET";
-    private totalCount: number | undefined = undefined;
 
     constructor(
         public readonly authCall: TigerAuthenticatedCallGuard,
         private requestParameters: EntitiesApiGetAllEntitiesParametersRequest,
     ) {}
-
-    private setTotalCount = (value?: number) => {
-        this.totalCount = value;
-    };
 
     withSize(size: number): IParametersQuery {
         this.size = size;
@@ -52,7 +50,6 @@ export class ParametersQuery implements IParametersQuery {
 
     withFilter(filter: IFilterBaseOptions): IParametersQuery {
         this.filter = filter;
-        this.setTotalCount(undefined);
         return this;
     }
 
@@ -76,42 +73,32 @@ export class ParametersQuery implements IParametersQuery {
         return this;
     }
 
-    query(): Promise<IParametersQueryResult> {
-        return ServerPaging.for(
-            async ({ limit, offset }) => {
-                const filter: IFilterBaseOptions = { ...this.filter };
+    async query(): Promise<IParametersQueryResult> {
+        // Read before the first await, so changing or reusing the builder can't affect this query.
+        const { requestParameters, page, size, sort, include, origin, method } = this;
+        const { isHidden, certification, ...filter } = this.filter ?? {};
 
-                // Parameters API doesn't support `isHidden` filter yet.
-                // When filtering for hidden parameters, return empty results since no parameters can be hidden.
-                if ("isHidden" in filter) {
-                    if (filter.isHidden === true) {
-                        return { items: [], totalCount: 0 };
-                    }
-                    delete filter.isHidden;
-                }
+        // The API can't filter by `isHidden` or `certification`, and no parameter is hidden or certified.
+        if (isHidden === true || certification) {
+            return new InMemoryPaging([], size, page * size);
+        }
+        const filterQuery = buildFilterQuery(filter);
 
-                // Parameters API doesn't support `certification` filter yet.
-                // When filtering for certified parameters, return empty results since no parameters can be certified.
-                if ("certification" in filter) {
-                    if (filter.certification) {
-                        return { items: [], totalCount: 0 };
-                    }
-                    delete filter.certification;
-                }
-
-                const filterQuery = buildFilterQuery(filter);
+        // All pages load up front: skipping unknown types per page would break the offsets and totalCount.
+        const firstPage = await ServerPaging.for(
+            async ({ limit, offset, totalCount }) => {
                 const metaInclude: EntitiesApiGetAllEntitiesParametersRequest["metaInclude"] =
-                    this.totalCount === undefined ? (["page"] as const) : undefined;
+                    totalCount === undefined ? (["page"] as const) : undefined;
 
-                const items = await this.authCall((client) => {
-                    if (this.method === "POST") {
+                const { data } = await this.authCall((client) => {
+                    if (method === "POST") {
                         return EntitiesApi_SearchEntitiesParameters(client.axios, client.basePath, {
-                            workspaceId: this.requestParameters.workspaceId,
-                            origin: this.origin,
+                            workspaceId: requestParameters.workspaceId,
+                            origin,
                             entitySearchBody: {
-                                sort: buildSortQuery(this.sort),
+                                sort: buildSortQuery(sort),
                                 filter: filterQuery,
-                                include: this.include,
+                                include,
                                 metaInclude,
                                 page: {
                                     index: offset / limit,
@@ -122,31 +109,33 @@ export class ParametersQuery implements IParametersQuery {
                     }
 
                     return EntitiesApi_GetAllEntitiesParameters(client.axios, client.basePath, {
-                        ...this.requestParameters,
-                        sort: this.sort,
+                        ...requestParameters,
+                        sort,
                         filter: filterQuery,
-                        include: this.include,
+                        include,
                         metaInclude,
-                        origin: this.origin,
+                        origin,
                         size: limit,
                         page: offset / limit,
                     });
-                })
-                    .then((res) => res.data as JsonApiParameterOutList)
-                    .then((data) => {
-                        const totalCount = data.meta?.page?.totalElements;
-                        if (!(totalCount === null || totalCount === undefined)) {
-                            this.setTotalCount(totalCount);
-                        }
-                        return data.data.map((parameter: JsonApiParameterOutWithLinks) =>
-                            convertParameter(parameter, data.included),
-                        );
-                    });
+                });
 
-                return { items, totalCount: this.totalCount! };
+                const total = data.meta?.page?.totalElements ?? totalCount;
+                if (total === undefined) {
+                    throw new UnexpectedError("The parameters response has no total count.");
+                }
+                return {
+                    items: convertSkippingNotSupported(
+                        data.data,
+                        (parameter) => convertParameter(parameter, data.included),
+                        "Parameter",
+                    ),
+                    totalCount: total,
+                };
             },
-            this.size,
-            this.page * this.size,
+            BULK_PAGE_SIZE,
+            0,
         );
+        return new InMemoryPaging(await firstPage.all(), size, page * size);
     }
 }

@@ -130,13 +130,8 @@ import {
 } from "./bucket_item_identifier.js";
 import { DATE_DATASET_ATTRIBUTE } from "./date_item.js";
 import { isSupportedDisplayFormType } from "./display_form.js";
-import {
-    GRANULARITY,
-    type Granularity,
-    isFiscalGranularity,
-    periodGranularityToGranularity,
-} from "./granularity.js";
-import { findPeriod } from "./period.js";
+import { GRANULARITY, type Granularity, isFiscalGranularity } from "./granularity.js";
+import { toPeriodDateFilterConfig } from "./period.js";
 import { PRESETS } from "./preset_item.js";
 
 const isDefined = negate((v) => v === undefined);
@@ -1293,14 +1288,7 @@ function toParameterizedDateFilterConfig(
 ): IParameterizedDateFilterConfig {
     // the convertor from SDK returns a ref without type
     const parameterRef = isUriRef(parameter) ? parameter : idRef(parameter.identifier, "parameter");
-    const granularity = findPeriod(parameterRef, dateRangeParameters)?.definition.defaultValue.granularity;
-
-    return {
-        type: "parameterized",
-        parameterRef,
-        ...(granularity ? { granularity: periodGranularityToGranularity(granularity) } : {}),
-        ...(localIdentifier ? { localIdentifier } : {}),
-    };
+    return toPeriodDateFilterConfig(parameterRef, dateRangeParameters, localIdentifier);
 }
 
 function processVisualizationParameterizedDateFilter(

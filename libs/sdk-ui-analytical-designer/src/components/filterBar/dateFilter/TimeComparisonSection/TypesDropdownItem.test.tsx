@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { OverTimeComparisonTypes } from "@gooddata/sdk-ui";
@@ -21,7 +21,6 @@ describe("TypesDropdownItem", () => {
     const defaultProps = {
         selected: OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
         item: OverTimeComparisonTypes.NOTHING,
-        isAllTimeDateFilter: false,
         isPoPAvailable: true,
     };
 
@@ -42,7 +41,7 @@ describe("TypesDropdownItem", () => {
 
         it("should have class 'is-disabled' when date filter is set to all time", () => {
             const { container } = renderComponent({
-                isAllTimeDateFilter: true,
+                uncomparableDateFilter: "allTime",
                 item: OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
             });
 
@@ -71,7 +70,7 @@ describe("TypesDropdownItem", () => {
 
         it("should have class 'is-disabled' when date filter is set to all time", () => {
             const { container } = renderComponent({
-                isAllTimeDateFilter: true,
+                uncomparableDateFilter: "allTime",
                 item: OverTimeComparisonTypes.PREVIOUS_PERIOD,
             });
 
@@ -86,6 +85,53 @@ describe("TypesDropdownItem", () => {
             });
 
             expect(container.querySelectorAll("div.is-selected")).toHaveLength(1);
+        });
+    });
+
+    describe("with a named period", () => {
+        const bubbleText = async (container: HTMLElement) => {
+            fireEvent.mouseEnter(container.querySelector(".gd-bubble-trigger"));
+            let text: string;
+            await waitFor(() => {
+                text = document.querySelector(".gd-bubble .content").textContent;
+            });
+            return text;
+        };
+
+        it.each([OverTimeComparisonTypes.PREVIOUS_PERIOD, OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR])(
+            "disables %s and says it is because of the named period",
+            async (item) => {
+                const onClick = vi.fn();
+                const { container } = renderComponent({ uncomparableDateFilter: "period", item, onClick });
+
+                fireEvent.click(container.querySelector(".s-list-item"));
+
+                expect(container.querySelector(".s-list-item")).toHaveClass("is-disabled");
+                expect(onClick).not.toHaveBeenCalled();
+                expect(await bubbleText(container)).toBe("This option is disabled for a named period");
+            },
+        );
+
+        it("keeps Nothing enabled", () => {
+            const onClick = vi.fn();
+            const { container } = renderComponent({ uncomparableDateFilter: "period", onClick });
+
+            fireEvent.click(container.querySelector(".s-list-item"));
+
+            expect(container.querySelector(".s-list-item")).not.toHaveClass("is-disabled");
+            expect(onClick).toHaveBeenCalledWith(OverTimeComparisonTypes.NOTHING);
+        });
+
+        it("says the date dimension is the reason when it does not allow the comparison either", async () => {
+            const { container } = renderComponent({
+                uncomparableDateFilter: "period",
+                isPoPAvailable: false,
+                item: OverTimeComparisonTypes.PREVIOUS_PERIOD,
+            });
+
+            expect(await bubbleText(container)).toMatch(
+                /^This option is disabled for the selected date dimension/,
+            );
         });
     });
 

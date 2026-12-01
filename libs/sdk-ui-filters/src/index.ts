@@ -36,6 +36,7 @@ export {
     type RelativeDateFilterOption,
     type IUiAbsoluteDateFilterForm,
     type IUiAbsoluteGranularityDateFilterForm,
+    type IUiPeriodPreset,
     type IUiRelativeDateFilterForm,
     type DateRangePosition,
     type IDateFilterAbsoluteDateTimeFormErrors,
@@ -43,6 +44,7 @@ export {
     isRelativeDateFilterOption,
     isRelativeDateFilterWithBoundOption,
     isUiAbsoluteGranularityDateFilterForm,
+    isUiPeriodPreset,
     isUiRelativeDateFilterForm,
 } from "./DateFilter/interfaces/index.js";
 
@@ -75,7 +77,10 @@ export {
     formatAbsoluteDateRange,
     getLocalizedIcuDateFormatPattern,
 } from "./DateFilter/utils/FormattingUtils.js";
-export { convertDateFilterConfigToDateFilterOptions } from "./DateFilter/utils/DateFilterConfigConversions.js";
+export {
+    convertDateFilterConfigToDateFilterOptions,
+    convertDateRangeParametersToPeriodPresets,
+} from "./DateFilter/utils/DateFilterConfigConversions.js";
 export {
     DEFAULT_DATE_FILTER_PRESET,
     DEFAULT_FISCAL_DATE_FILTER_PRESET,

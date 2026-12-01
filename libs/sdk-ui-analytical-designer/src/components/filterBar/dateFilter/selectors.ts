@@ -3,6 +3,7 @@
 import { createSelector, createStructuredSelector } from "reselect";
 
 import { type OverTimeComparisonType, OverTimeComparisonTypes } from "@gooddata/sdk-ui";
+import { convertDateRangeParametersToPeriodPresets } from "@gooddata/sdk-ui-filters";
 
 import { DecoratedDateDataset as DecoratedDataset } from "../../../models/decorated_date_dataset.js";
 import { getPeriodTitle } from "../../../models/period.js";
@@ -159,6 +160,11 @@ export const selectRelativeDateFilterPresets = createSelector(
     (supportsTime) => findSupportedRelativePresets(supportsTime),
 );
 
+export const selectPeriodPresets = createSelector(
+    getCatalogDateRangeParameters,
+    convertDateRangeParametersToPeriodPresets,
+);
+
 // Global gate for second-level precision: the backend supports time granularities and the
 // enableSecondGranularities feature flag is on. Whether the *relevant* date dimension actually exposes the
 // GDC.time.second attribute is evaluated in the component against the locally-selected dataset (which can
@@ -222,6 +228,7 @@ export const selectDateFilterOrderDependentProps = createSelector(
 const selectDateFilterOrderIndependentProps = createStructuredSelector({
     filter: selectDateFilter,
     relativeDateFilterPresets: selectRelativeDateFilterPresets,
+    periodPresets: selectPeriodPresets,
     dateDataset: getDateFilterDataSet,
     dateDatasets: getDecoratedDateDatasets,
     dateDatasetRefsWithGranularities: getDateDatasetRefsWithGranularities,

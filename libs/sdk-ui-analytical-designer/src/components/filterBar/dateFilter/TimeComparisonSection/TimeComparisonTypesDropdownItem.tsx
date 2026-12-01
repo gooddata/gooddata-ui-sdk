@@ -3,10 +3,17 @@
 import { type MouseEvent, useCallback } from "react";
 
 import classNames from "classnames";
-import { defineMessage, useIntl } from "react-intl";
+import { type MessageDescriptor, defineMessage, useIntl } from "react-intl";
 
 import { type OverTimeComparisonType, OverTimeComparisonTypes } from "@gooddata/sdk-ui";
 import { Bubble, BubbleHoverTrigger } from "@gooddata/sdk-ui-kit";
+
+import { type UncomparableDateFilter } from "../dateFilterOptionFactory.js";
+
+const UNCOMPARABLE_DATE_FILTER_TOOLTIPS: Record<UncomparableDateFilter, MessageDescriptor> = {
+    allTime: defineMessage({ id: "filter.compare.type.dropdown.disabled_for_all_time_period_tooltip" }),
+    period: defineMessage({ id: "filter.compare.type.dropdown.disabled_for_named_period_tooltip" }),
+};
 
 function getComparisonTypeDropdownMessageId(type: OverTimeComparisonType): string {
     switch (type) {
@@ -25,7 +32,8 @@ export interface ITypesDropdownItemProps {
     selected: OverTimeComparisonType;
     item?: OverTimeComparisonType;
     onClick?: (selectedType: OverTimeComparisonType) => void;
-    isAllTimeDateFilter: boolean;
+    /** the selected date filter, when the comparison does not work with it */
+    uncomparableDateFilter?: UncomparableDateFilter;
     isPoPAvailable: boolean;
 }
 
@@ -33,18 +41,18 @@ export function TimeComparisonTypesDropdownItem({
     item = null,
     onClick = () => {},
     selected,
-    isAllTimeDateFilter,
+    uncomparableDateFilter,
     isPoPAvailable,
 }: ITypesDropdownItemProps) {
     const intl = useIntl();
     const isIncompatible = useCallback(() => {
-        const disabledAllTime =
-            isAllTimeDateFilter &&
+        const disabledForDateFilter =
+            uncomparableDateFilter !== undefined &&
             (item === OverTimeComparisonTypes.PREVIOUS_PERIOD ||
                 item === OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR);
 
-        return disabledAllTime || !isPoPAvailable;
-    }, [item, isAllTimeDateFilter, isPoPAvailable]);
+        return disabledForDateFilter || !isPoPAvailable;
+    }, [item, uncomparableDateFilter, isPoPAvailable]);
 
     const isSelected = useCallback(() => {
         return item === selected;
@@ -55,16 +63,12 @@ export function TimeComparisonTypesDropdownItem({
     }, [item, isIncompatible]);
 
     const getBubbleText = useCallback(() => {
-        return isPoPAvailable
-            ? intl.formatMessage({
-                  id: defineMessage({
-                      id: "filter.compare.type.dropdown.disabled_for_all_time_period_tooltip",
-                  }).id,
-              })
+        return isPoPAvailable && uncomparableDateFilter
+            ? intl.formatMessage(UNCOMPARABLE_DATE_FILTER_TOOLTIPS[uncomparableDateFilter])
             : intl.formatMessage({
                   id: defineMessage({ id: "filter.compare.type.dropdown.disabled_for_pop" }).id,
               });
-    }, [intl, isPoPAvailable]);
+    }, [intl, isPoPAvailable, uncomparableDateFilter]);
 
     const handleClick = useCallback(
         (e: MouseEvent<HTMLElement>) => {

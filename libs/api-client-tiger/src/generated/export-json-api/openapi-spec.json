@@ -2778,6 +2778,55 @@
                 },
                 "description": "Custom cell value overrides (IDs will be replaced with specified values)."
             },
+            "DashboardAbsoluteGranularityDateFilter": {
+                "required": [
+                    "dashboardAbsoluteGranularityDateFilter"
+                ],
+                "type": "object",
+                "properties": {
+                    "dashboardAbsoluteGranularityDateFilter": {
+                        "required": [
+                            "granularity"
+                        ],
+                        "type": "object",
+                        "properties": {
+                            "dataSet": {
+                                "$ref": "#/components/schemas/IdentifierRef"
+                            },
+                            "emptyValueHandling": {
+                                "type": "string",
+                                "enum": [
+                                    "include",
+                                    "exclude",
+                                    "only"
+                                ]
+                            },
+                            "from": {
+                                "type": "string",
+                                "description": "Start of the range, inclusive: a period literal in the format of 'granularity'. GDC.time.week: YYYY-WW, an ISO 8601 week 01-53, e.g. '2026-05'. GDC.time.month: YYYY-MM, e.g. '2026-03'. GDC.time.quarter: YYYY-Q, quarter 1-4, e.g. '2026-1'. GDC.time.year: YYYY, e.g. '2026'. Without 'from', the range has no start. At least one of 'from' and 'to' is required.",
+                                "example": "2026-03"
+                            },
+                            "granularity": {
+                                "type": "string",
+                                "enum": [
+                                    "GDC.time.week",
+                                    "GDC.time.month",
+                                    "GDC.time.quarter",
+                                    "GDC.time.year"
+                                ]
+                            },
+                            "localIdentifier": {
+                                "type": "string"
+                            },
+                            "to": {
+                                "type": "string",
+                                "description": "End of the range, inclusive: a period literal in the format of 'from'. It must not be before 'from'. Without 'to', the range has no end.",
+                                "example": "2026-06"
+                            }
+                        }
+                    }
+                }
+            },
             "DashboardArbitraryAttributeFilter": {
                 "required": [
                     "arbitraryAttributeFilter"
@@ -3140,6 +3189,9 @@
                     },
                     {
                         "$ref": "#/components/schemas/DashboardParameterizedDateFilter"
+                    },
+                    {
+                        "$ref": "#/components/schemas/DashboardAbsoluteGranularityDateFilter"
                     },
                     {
                         "$ref": "#/components/schemas/DashboardArbitraryAttributeFilter"

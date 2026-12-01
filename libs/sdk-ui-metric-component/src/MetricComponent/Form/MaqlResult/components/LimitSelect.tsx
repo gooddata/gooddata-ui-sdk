@@ -103,6 +103,7 @@ export function LimitSelect({
                 closeOnParentScroll
                 closeOnMouseDrag
                 closeOnOutsideClick
+                closeOnEscape
                 className={classes.dropdown}
                 alignPoints={[{ align: "tr br" }]}
                 renderButton={opener}
@@ -194,6 +195,7 @@ function SimpleSelect<T>({ items, selected, onSelect }: ISimpleSelectProps<T>) {
 
     return (
         <Dropdown
+            closeOnEscape
             renderBody={({ isMobile, closeDropdown }) => (
                 <DropdownList
                     width={150}

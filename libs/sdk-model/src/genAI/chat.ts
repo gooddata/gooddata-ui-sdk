@@ -185,6 +185,14 @@ export interface IGenAIPublisherDocumentContext {
 }
 
 /**
+ * Why the user cannot save over the open Publisher document, so keeping a change takes "Save as new":
+ * someone else created it and the user may not manage the workspace (`otherCreator`), or it comes from a
+ * parent workspace (`parentWorkspace`).
+ * @internal
+ */
+export type GenAISaveAsNewReason = "otherCreator" | "parentWorkspace";
+
+/**
  * Publisher document context of Publisher content v2 for GenAI.
  * @internal
  */
@@ -201,6 +209,10 @@ export interface IGenAIPublisherDocumentContextV2 {
      * Document definition as the user sees it, including edits that are not saved yet.
      */
     definition?: IPublisherDocumentDefinitionV2;
+    /**
+     * Why the user cannot save over the document. Absent when the document saves in place.
+     */
+    saveAsNewReason?: GenAISaveAsNewReason;
 }
 
 /**

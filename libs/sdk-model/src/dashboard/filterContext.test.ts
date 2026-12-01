@@ -7,6 +7,7 @@ import { idRef } from "../objRef/factory.js";
 import { type ObjRef } from "../objRef/index.js";
 
 import {
+    type FilterContextItem,
     type IDashboardAbsoluteGranularityDateFilter,
     type IDashboardFilterReference,
     type IFilterContext,
@@ -14,6 +15,7 @@ import {
     dashboardFilterLocalIdentifier,
     dashboardFilterObjRef,
     dashboardFilterReferenceObjRef,
+    dashboardFilterWithObjRef,
     exportOverrideFilterContextIdentifier,
     isDashboardAttributeFilter,
     isDashboardAttributeFilterReference,
@@ -21,6 +23,7 @@ import {
     isDashboardDateFilter,
     isDashboardDateFilterOfAnyType,
     isDashboardDateFilterReference,
+    isDashboardDateFilterWithDimensionOfAnyType,
     isDashboardParameterizedDateFilter,
     isExportOverrideFilterContext,
     isFilterContext,
@@ -260,6 +263,33 @@ describe("absolute date filter with granularity in the filter context", () => {
             expect(isDashboardCommonDateFilterOfAnyType(input)).toBe(expectedResult);
         },
     );
+
+    it.each<[boolean, string, unknown]>([
+        ...InvalidInputTestCases,
+        [true, "absolute date filter with granularity and data set", granularityDateFilter],
+        [
+            false,
+            "absolute date filter with granularity without data set",
+            {
+                dashboardAbsoluteGranularityDateFilter: {
+                    ...granularityDateFilter.dashboardAbsoluteGranularityDateFilter,
+                    dataSet: undefined,
+                },
+            },
+        ],
+        [false, "dashboard date filter without data set", dashboardDateFilter],
+        [
+            true,
+            "dashboard date filter with data set",
+            { dateFilter: { ...dashboardDateFilter.dateFilter, dataSet } },
+        ],
+        [false, "dashboard attribute filter", dashboardAttributeFilter],
+    ])(
+        "isDashboardDateFilterWithDimensionOfAnyType should return %s when input is %s",
+        (expectedResult, _desc, input) => {
+            expect(isDashboardDateFilterWithDimensionOfAnyType(input)).toBe(expectedResult);
+        },
+    );
 });
 
 describe("parameterized date filter in the filter context", () => {
@@ -314,6 +344,13 @@ describe("parameterized date filter in the filter context", () => {
         );
     });
 
+    it("is a date filter with a dimension only with a data set", () => {
+        expect(isDashboardDateFilterWithDimensionOfAnyType(parameterizedDateFilter)).toBe(true);
+        expect(
+            isDashboardDateFilterWithDimensionOfAnyType(newDashboardParameterizedDateFilter(parameter)),
+        ).toBe(false);
+    });
+
     it("is covered only by the guards of any type", () => {
         expect(isFilterContextItemOfAnyType(parameterizedDateFilter)).toBe(true);
         expect(isDashboardDateFilterOfAnyType(parameterizedDateFilter)).toBe(true);
@@ -327,5 +364,46 @@ describe("parameterized date filter in the filter context", () => {
 
     it("returns its local identifier", () => {
         expect(dashboardFilterLocalIdentifier(parameterizedDateFilter)).toBe("periodFilter");
+    });
+});
+
+describe("dashboardFilterWithObjRef", () => {
+    const ref = idRef("other", "dataSet");
+    const granularityDateFilter: IDashboardAbsoluteGranularityDateFilter = {
+        dashboardAbsoluteGranularityDateFilter: {
+            granularity: "GDC.time.month",
+            from: "2026-01",
+            dataSet: idRef("closed", "dataSet"),
+            localIdentifier: "granularityDateFilter",
+        },
+    };
+    const parameterizedDateFilter = newDashboardParameterizedDateFilter(idRef("period", "parameter"), {
+        dataSet: idRef("closed", "dataSet"),
+    });
+
+    it.each<[string, FilterContextItem]>([
+        ["date filter", dashboardDateFilter],
+        ["absolute date filter with granularity", granularityDateFilter],
+        ["parameterized date filter", parameterizedDateFilter],
+        ["attribute filter", dashboardAttributeFilter],
+    ])("sets the reference of the %s", (_desc, filter) => {
+        const changed = dashboardFilterWithObjRef(filter, ref);
+
+        expect(dashboardFilterObjRef(changed)).toEqual(ref);
+        expect(dashboardFilterLocalIdentifier(changed)).toBe(dashboardFilterLocalIdentifier(filter));
+    });
+
+    it.each<[string, FilterContextItem]>([
+        ["absolute date filter with granularity", granularityDateFilter],
+        ["parameterized date filter", parameterizedDateFilter],
+    ])("removes the data set of the %s without a reference", (_desc, filter) => {
+        const changed = dashboardFilterWithObjRef(filter, undefined);
+
+        expect(dashboardFilterObjRef(changed)).toBeUndefined();
+        expect(Object.values(changed)[0]).not.toHaveProperty("dataSet");
+    });
+
+    it("keeps the attribute filter without a reference", () => {
+        expect(dashboardFilterWithObjRef(dashboardAttributeFilter, undefined)).toBe(dashboardAttributeFilter);
     });
 });

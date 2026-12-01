@@ -1,6 +1,14 @@
 {
     "extends": "../tsconfig.base.json",
-    "exclude": ["**/*.test.ts", "**/*.fixtures.ts"],
+    "exclude": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.test.utils.ts",
+        "**/*.test.utils.tsx",
+        "**/*.test.helpers.ts",
+        "**/*.test.helpers.tsx",
+        "**/*.fixtures.ts"
+    ],
     "include": ["src/**/*"],
     "compilerOptions": {
         "noCheck": true,

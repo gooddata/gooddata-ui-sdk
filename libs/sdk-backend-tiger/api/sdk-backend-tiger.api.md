@@ -772,6 +772,10 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
+    readonly enableSecretRequiredOnDestinationChange: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
     readonly enableSavFileStorage: {
         type: "BOOLEAN";
         defaultValue: boolean;
@@ -793,10 +797,6 @@ export const TigerFeatureDefinitions: {
         defaultValue: boolean;
     };
     readonly enableGenAiRightPanel: {
-        type: "BOOLEAN";
-        defaultValue: boolean;
-    };
-    readonly enableCatalogTrendingObjects: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
@@ -1016,10 +1016,6 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
-    readonly enableLogicalModelExtensionsFromParentsCall: {
-        type: "BOOLEAN";
-        defaultValue: boolean;
-    };
     readonly enableDashboardDensitySetting: {
         type: "BOOLEAN";
         defaultValue: boolean;
@@ -1037,6 +1033,10 @@ export const TigerFeatureDefinitions: {
         defaultValue: boolean;
     };
     readonly enableAutomationTrigger: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
+    readonly enableScheduledExportMultipleAttachments: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
@@ -1061,10 +1061,6 @@ export const TigerFeatureDefinitions: {
         defaultValue: boolean;
     };
     readonly enableAnalyticalCatalogVisualizationEditor: {
-        type: "BOOLEAN";
-        defaultValue: boolean;
-    };
-    readonly enableStringParameters: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
@@ -1093,10 +1089,6 @@ export const TigerFeatureDefinitions: {
         defaultValue: boolean;
     };
     readonly enableGenAiReasoningEffort: {
-        type: "BOOLEAN";
-        defaultValue: boolean;
-    };
-    readonly enableGenAiObservability: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
@@ -1153,6 +1145,10 @@ export const TigerFeatureDefinitions: {
         defaultValue: boolean;
     };
     readonly enablePublisherV2: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
+    readonly enablePublisherDocumentV3: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };

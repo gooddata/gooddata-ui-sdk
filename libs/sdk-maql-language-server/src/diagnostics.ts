@@ -19,7 +19,7 @@ import {
     SyntaxErrorListener,
 } from "@gooddata/maql-antlr4ts";
 import { isUnexpectedResponseError } from "@gooddata/sdk-backend-spi";
-import { areObjRefsEqual, serializeObjRef } from "@gooddata/sdk-model";
+import { areObjRefsEqual, isDateRangeParameterDefinition, serializeObjRef } from "@gooddata/sdk-model";
 import { _groupBy } from "@gooddata/util";
 
 import { ErrorCodes, diagnosticsSource } from "./constants.js";
@@ -32,6 +32,7 @@ import {
     type LdmObjects,
     isITigerAttribute,
     isITigerLabel,
+    isITigerParameter,
 } from "./metadata/model.js";
 import { validateParameterConstraints } from "./parameterConstraints.js";
 import { MaqlMetric } from "./parseMaql.js";
@@ -183,17 +184,28 @@ function validateObjects(metric: MaqlMetric, ldmObjects: LdmObjects): Diagnostic
                     diagnosticsSource,
                 );
             }
-            return existingObjects.find((obj: ITigerMetadataObject) =>
+            const existing = existingObjects.find((obj: ITigerMetadataObject) =>
                 areObjRefsEqual(obj.ref, foundObject.ref),
-            )
-                ? null
-                : Diagnostic.create(
-                      foundObject.range.toRange(),
-                      `${foundObject.tigerType} '${foundObject.id}' not found`,
-                      DiagnosticSeverity.Error,
-                      ErrorCodes.ObjectNotFound,
-                      diagnosticsSource,
-                  );
+            );
+            if (!existing) {
+                return Diagnostic.create(
+                    foundObject.range.toRange(),
+                    `${foundObject.tigerType} '${foundObject.id}' not found`,
+                    DiagnosticSeverity.Error,
+                    ErrorCodes.ObjectNotFound,
+                    diagnosticsSource,
+                );
+            }
+            if (isITigerParameter(existing) && isDateRangeParameterDefinition(existing.definition)) {
+                return Diagnostic.create(
+                    foundObject.range.toRange(),
+                    `parameter '${foundObject.id}' is a date range parameter, which MAQL cannot reference; use it in a date filter`,
+                    DiagnosticSeverity.Error,
+                    ErrorCodes.InvalidParameterType,
+                    diagnosticsSource,
+                );
+            }
+            return null;
         })
         .filter((diagnostic): diagnostic is Diagnostic => !!diagnostic);
 }

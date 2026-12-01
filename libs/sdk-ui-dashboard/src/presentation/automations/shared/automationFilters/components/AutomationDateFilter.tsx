@@ -5,10 +5,11 @@ import { type KeyboardEvent, type MutableRefObject, type ReactNode, useCallback,
 import { useIntl } from "react-intl";
 
 import {
+    type DashboardDateFilterOfAnyType,
     type FilterContextItem,
     type ICatalogDateDataset,
-    type IDashboardDateFilter,
     areObjRefsEqual,
+    dashboardFilterObjRef,
 } from "@gooddata/sdk-model";
 import { type IDateFilterButtonProps } from "@gooddata/sdk-ui-filters";
 import { type OverlayPositionType, UiChip, UiTooltip, useIdPrefixed } from "@gooddata/sdk-ui-kit";
@@ -123,7 +124,7 @@ export function AutomationDateFilter({
     readonly,
     tabId,
 }: {
-    filter: IDashboardDateFilter;
+    filter: DashboardDateFilterOfAnyType;
     onChange: (filter: FilterContextItem | undefined) => void;
     onDelete: (filter: FilterContextItem) => void;
     isLocked?: boolean;
@@ -148,6 +149,8 @@ export function AutomationDateFilter({
         tabOptions && Object.keys(tabOptions).length > 0 ? tabOptions : dateFilterConfig.dateFilterOptions;
     const allDateDatasets = catalogDateDatasets;
 
+    const dataSet = dashboardFilterObjRef(filter);
+
     const handleFilterChanged = useCallback(
         (newFilter: FilterContextItem | undefined) => {
             onChange(newFilter);
@@ -163,11 +166,11 @@ export function AutomationDateFilter({
     const dateFilterConfigNarrowedToDimension = useDateFilterConfigNarrowedToDimension(
         commonDateFilterComponentConfig,
         allDateDatasets,
-        isCommonDateFilter ? undefined : filter.dateFilter.dataSet,
+        isCommonDateFilter ? undefined : dataSet,
     );
 
     const defaultDateFilterName = allDateDatasets.find((ds: ICatalogDateDataset) =>
-        areObjRefsEqual(ds.dataSet.ref, filter.dateFilter.dataSet),
+        areObjRefsEqual(ds.dataSet.ref, dataSet),
     )?.dataSet?.title;
 
     const filterConfig = isCommonDateFilter
@@ -196,6 +199,7 @@ export function AutomationDateFilter({
                 overlayPositionType={overlayPositionType}
                 ButtonComponent={AutomationDateFilterButton}
                 tabId={tabId}
+                isAbsoluteDateFilterGranularityEnabled
             />
         </AutomationDateFilterProvider>
     );

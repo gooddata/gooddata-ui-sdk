@@ -54,7 +54,12 @@ jobs:
     runs-on:
       group: infra1-runners-arc
       labels: runners-small
-    if: ${{ always() && needs.ready-to-merge-approved.result == 'failure' && contains(github.event.pull_request.labels.*.name, 'sync') }}
+    # gh pr create adds labels after opening the PR, so the event can lack the sync label.
+    if: >-
+        ${{ always() && needs.ready-to-merge-approved.result == 'failure' &&
+            (contains(github.event.pull_request.labels.*.name, 'sync') ||
+             (github.event.pull_request.head.repo.full_name == github.repository &&
+              startsWith(github.event.pull_request.head.ref, 'sync-from-gdc-ui-'))) }}
     needs:
       - ready-to-merge-approved
     steps:

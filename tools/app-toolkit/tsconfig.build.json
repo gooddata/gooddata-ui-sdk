@@ -1,7 +1,14 @@
 {
     "extends": "../tsconfig.base.json",
-    "exclude": ["**/tests", "**/test"],
-    "include": ["src/**/*", "src/**/*.json"],
+    "exclude": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.test.utils.ts",
+        "**/*.test.utils.tsx",
+        "**/*.test.helpers.ts",
+        "**/*.test.helpers.tsx"
+    ],
+    "include": ["src/**/*"],
     "compilerOptions": {
         "rootDir": "./src",
         "outDir": "./esm",

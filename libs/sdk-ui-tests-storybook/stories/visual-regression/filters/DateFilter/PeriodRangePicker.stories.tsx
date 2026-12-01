@@ -83,9 +83,11 @@ const openedScreenshotWithEndField: IStoryParameters["screenshots"] = {
 };
 
 // rc-picker's field isn't a masked input here (no `format={{ type: "mask" }}` is passed), so a stray
-// character just lands in the text and fails the strict parse - flagging the field invalid right away,
-// with no blur needed. keyPressSelector only focuses the field, and the calendar opens on click alone,
-// so the dropdown stays closed and the error row below the fields stays unobstructed.
+// character just lands in the text and fails the strict parse. A field shows its error only once it is
+// left, so a click on the format hint below the fields moves focus out of it. The screenshotter waits for
+// postInteractionWait before it clicks, so a fixed delay waits for the error instead (as in WeekRangeList).
+// keyPressSelector only focuses the field, and the calendar opens on a click on a field alone, so the
+// dropdown stays closed and the error row below the fields stays unobstructed.
 const errorScreenshot: IStoryParameters["screenshots"] = {
     error: {
         readySelector: { selector: ".screenshot-target", state: State.Attached },
@@ -93,7 +95,7 @@ const errorScreenshot: IStoryParameters["screenshots"] = {
             selector: '.s-period-range-picker input[date-range="start"]',
             keyPress: "x",
         },
-        postInteractionWait: { selector: ".s-absolute-range-error" },
+        clickSelector: ".gd-period-range-picker__hint",
         delay: { postOperation: 300 },
     },
 };

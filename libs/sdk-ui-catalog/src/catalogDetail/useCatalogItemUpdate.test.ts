@@ -9,7 +9,7 @@ import type { IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
 import { type ISemanticConditionalFormatting, idRef } from "@gooddata/sdk-model";
 import { BackendProvider, WorkspaceProvider } from "@gooddata/sdk-ui";
 
-import { createLabel } from "../catalogItem/testFixtures.js";
+import { createLabel } from "../catalogItem/catalogItem.test.helpers.js";
 import type {
     ICatalogItem,
     ICatalogItemInsight,

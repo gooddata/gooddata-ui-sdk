@@ -63,6 +63,7 @@ function MetricTypeFieldComponent({ className }: IMetricTypeFieldProps): ReactEl
                 <FormattedMessage id="metricComponent.metricType.label" />
             </div>
             <Dropdown
+                closeOnEscape
                 alignPoints={[{ align: "bl tl" }, { align: "tl bl" }]}
                 renderBody={({ closeDropdown }) => (
                     <DropdownList

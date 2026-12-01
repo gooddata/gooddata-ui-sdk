@@ -1,12 +1,12 @@
 // (C) 2021-2026 GoodData Corporation
 
-import { useState } from "react";
+import { type KeyboardEvent, useId, useRef, useState } from "react";
 
 import { FormattedMessage, type IntlShape, useIntl } from "react-intl";
 
 import { type IMeasureReferencing } from "@gooddata/sdk-backend-spi";
 import { type IInsight, type IMetadataObject } from "@gooddata/sdk-model";
-import { Button } from "@gooddata/sdk-ui-kit";
+import { Button, isEscapeKey } from "@gooddata/sdk-ui-kit";
 
 import { makeStyles } from "../../../../shared/theme/index.js";
 import { useToggleWithCollapse } from "../../hooks/useToggleWithCollapse.js";
@@ -62,6 +62,9 @@ export function Usage({
 
     const [isOpenedUsages, setOpen] = useState(false);
     const intl = useIntl();
+    const usedInLabelId = useId();
+    const buttonId = useId();
+    const triggerRef = useRef<HTMLElement>(null);
 
     const toggleOpenUsagesOverlay = () => {
         setOpen(!isOpenedUsages);
@@ -82,18 +85,32 @@ export function Usage({
         }
     };
 
+    // Escape closes the open overlay only, from its trigger or from inside it, not the editor around it.
+    // Focus goes back to the trigger, as the overlay may hold it (a browser can focus its scrolled list).
+    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (isOpenedUsages && isEscapeKey(event)) {
+            event.preventDefault();
+            event.stopPropagation();
+            toggleOpenUsagesOverlay();
+            triggerRef.current?.focus();
+        }
+    };
+
     if (measures.length == 0 && insights.length == 0) {
         return null;
     }
 
     return (
-        <div className={cx(classes.root, "s-objectUsage")}>
-            <span className={classes.usedIn}>
+        <div className={cx(classes.root, "s-objectUsage")} onKeyDown={onKeyDown}>
+            <span className={classes.usedIn} id={usedInLabelId}>
                 <FormattedMessage id="metricComponent.objectUsage.usedIn" />
             </span>
             <Button
+                ref={triggerRef}
+                id={buttonId}
                 className={cx(classes.link, "gd-button-link")}
                 tagName="a"
+                accessibilityConfig={{ ariaLabelledBy: `${usedInLabelId} ${buttonId}` }}
                 value={createTitle(intl, measures.length, insights.length)}
                 onClick={toggleOpenUsagesOverlay}
             />

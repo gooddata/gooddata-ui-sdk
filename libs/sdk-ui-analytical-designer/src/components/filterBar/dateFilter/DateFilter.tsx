@@ -25,7 +25,7 @@ import { CancelButton } from "./Buttons/CancelButton.js";
 import { STATIC_DATE_RANGE_BUTTON_LABEL_FORMAT } from "./constants.js";
 import { datasetRefWithGranularitiesHasSeconds } from "./dateDatasetGranularities.js";
 import { DateDatasetSection } from "./DateDatasetSection/DateDatasetSection.js";
-import { isAllTimeOption } from "./dateFilterOptionFactory.js";
+import { getUncomparableDateFilter, isAllTimeOption } from "./dateFilterOptionFactory.js";
 import { ALL_TIME_FILTER_OPTION } from "./defaultFilterOptions.js";
 import { FilterDropdown } from "./FilterDropdown/FilterDropdown.js";
 import { PresetsSection } from "./PresetSection/PresetsSection.js";
@@ -51,6 +51,7 @@ export function DateFilter(ownProps: IDateFilterProps) {
     const {
         filter,
         relativeDateFilterPresets,
+        periodPresets,
         dateDataset,
         dateDatasets,
         dateDatasetRefsWithGranularities,
@@ -137,7 +138,6 @@ export function DateFilter(ownProps: IDateFilterProps) {
         datasetRefWithGranularitiesHasSeconds(dateDatasetRefsWithGranularities, dateDataset?.ref);
 
     const isAllTime = isAllTimeOption(selectedFilter);
-    // AD does not offer the comparison over time with a period
     const isPeriodSelected = !!selectedFilter.period;
     // a filter with a period always carries its empty values mode itself, so it keeps include without the flag
     const isIncludeWithPeriodAllowed = isImprovedMetricDateFilterEnabled || isPeriodSelected;
@@ -306,9 +306,11 @@ export function DateFilter(ownProps: IDateFilterProps) {
             <div className="adi-date-filter-body s-adi-date-filter-body">
                 <PresetsSection
                     filter={selectedFilter}
+                    storedPeriodLocalIdentifier={filter.period?.config.localIdentifier}
                     onChange={setSelectedFilter}
                     onEdit={onMigratedFiltersDismiss}
                     relativeDateFilterPresets={relativeDateFilterPresets}
+                    periodPresets={periodPresets}
                     dateDataset={selectedDateDataset}
                     dateDatasetRefsWithGranularities={dateDatasetRefsWithGranularities}
                     dateFormat={dateFormat}
@@ -339,21 +341,18 @@ export function DateFilter(ownProps: IDateFilterProps) {
                     />
                 ) : null}
 
-                {/* no comparison with a period; the section's own hidden state words a different reason */}
-                {isPeriodSelected ? null : (
-                    <TimeComparisonSection
-                        selectedType={selectedTimeComparison}
-                        selectedMeasureIds={selectedTimeComparisonMeasures}
-                        onTypeSelected={handleTimeComparisonTypeSelected}
-                        onMeasuresSelected={handleTimeComparisonMeasuresSelected}
-                        compatibleMeasures={timeComparisonCompatibleMeasures}
-                        supportedTypes={supportedTimeComparisonTypes}
-                        isAllTimeDateFilter={isAllTime}
-                        isPoPAvailable={isValidDateDataset}
-                        isSectionHidden={!isFirstDateFilter}
-                        isDisabled={isOtherFiltersDisabled}
-                    />
-                )}
+                <TimeComparisonSection
+                    selectedType={selectedTimeComparison}
+                    selectedMeasureIds={selectedTimeComparisonMeasures}
+                    onTypeSelected={handleTimeComparisonTypeSelected}
+                    onMeasuresSelected={handleTimeComparisonMeasuresSelected}
+                    compatibleMeasures={timeComparisonCompatibleMeasures}
+                    supportedTypes={supportedTimeComparisonTypes}
+                    uncomparableDateFilter={getUncomparableDateFilter(selectedFilter)}
+                    isPoPAvailable={isValidDateDataset}
+                    isSectionHidden={!isFirstDateFilter}
+                    isDisabled={isOtherFiltersDisabled}
+                />
             </div>
             <div className="filter-picker-buttons">
                 <CancelButton onClick={handleOnClose} />

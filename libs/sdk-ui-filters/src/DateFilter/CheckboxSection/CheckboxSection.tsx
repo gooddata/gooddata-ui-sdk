@@ -23,6 +23,7 @@ interface ICheckboxSectionProps {
         mode: EmptyValuesHandlingMode;
         checked: boolean;
         onChange: (checked: boolean) => void;
+        disabled?: boolean;
         testId?: string;
     };
 
@@ -118,6 +119,7 @@ export function CheckboxSection({
                         <CheckboxItem
                             checked={emptyValuesHandling.checked}
                             onChange={emptyValuesHandling.onChange}
+                            disabled={emptyValuesHandling.disabled}
                             label={(labelId) => (
                                 <FormattedMessage
                                     id={EMPTY_VALUES_LABEL_ID_BY_MODE[emptyValuesHandling.mode]}

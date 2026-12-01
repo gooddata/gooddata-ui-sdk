@@ -12,6 +12,7 @@ export { ExcludeCurrentPeriodToggle } from "./DateFilter/ExcludeCurrentPeriodTog
 export { RelativePresetFilterItems } from "./DateFilter/DateFilterBody/RelativePresetFilterItems.js";
 export { CalendarTypeTabs } from "./DateFilter/DateFilterBody/CalendarTypeTabs.js";
 export { normalizeSelectedFilterOption } from "./DateFilter/utils/FilterOptionNormalization.js";
+export { getPeriodPresetGroup } from "./DateFilter/utils/OptionUtils.js";
 export { ListItem } from "./DateFilter/ListItem/ListItem.js";
 export { ListItemTooltip } from "./DateFilter/ListItemTooltip/ListItemTooltip.js";
 export { DimensionalitySection } from "./MeasureValueFilter/DimensionalitySection.js";

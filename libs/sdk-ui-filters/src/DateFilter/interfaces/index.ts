@@ -3,6 +3,7 @@
 import {
     type DateFilterGranularity,
     type DateFilterOptionAbsoluteGranularityFormType,
+    type DateFilterOptionPeriodPresetType,
     type DatePeriodGranularity,
     type DatePeriodLiteral,
     type DateString,
@@ -11,12 +12,14 @@ import {
     type IAbsoluteDateFilterPreset,
     type IAllTimeDateFilterOption,
     type IDateFilterOption,
+    type IDateRangeParameterPeriod,
     type IEmptyValuesDateFilterOption,
     type ILowerBoundedFilter,
     type IRelativeDateFilterForm,
     type IRelativeDateFilterPreset,
     type IRelativeDateFilterPresetOfGranularity,
     type IUpperBoundedFilter,
+    type ObjRef,
     type RelativeDateFilterGranularityOffset,
     isAbsoluteDateFilterForm,
     isAbsoluteDateFilterPreset,
@@ -90,6 +93,45 @@ export const isUiAbsoluteGranularityDateFilterForm = (
     obj: unknown,
 ): obj is IUiAbsoluteGranularityDateFilterForm =>
     !_isEmpty(obj) && (obj as IUiAbsoluteGranularityDateFilterForm).type === "absoluteGranularityForm";
+
+/**
+ * Represents a named period of a date range parameter, listed after the presets of its granularity.
+ *
+ * @remarks
+ * The selected option refers to the parameter, not to its current from and to, so the filter follows
+ * changes of the period.
+ *
+ * @public
+ */
+export interface IUiPeriodPreset extends IDateFilterOption {
+    /**
+     * Type to identify a named period
+     */
+    type: DateFilterOptionPeriodPresetType;
+    /**
+     * Title of the period
+     */
+    name: string;
+    /**
+     * Date range parameter that holds the period
+     */
+    parameter: ObjRef;
+    /**
+     * Current period of the parameter, absent when the parameter is not available
+     */
+    period?: IDateRangeParameterPeriod;
+    /**
+     * Optional configuration for how this option should treat empty date values.
+     */
+    emptyValueHandling?: EmptyValues;
+}
+
+/**
+ * Type-guard testing whether the provided object is an instance of {@link IUiPeriodPreset}.
+ * @alpha
+ */
+export const isUiPeriodPreset = (obj: unknown): obj is IUiPeriodPreset =>
+    typeof obj === "object" && obj !== null && "type" in obj && obj.type === "periodPreset";
 
 /**
  * Type-guard testing whether the provided object is an instance of {@link IUiRelativeDateFilterForm}.
@@ -168,7 +210,8 @@ export type DateFilterOption =
     | IEmptyValuesDateFilterOption
     | AbsoluteDateFilterOption
     | IUiAbsoluteGranularityDateFilterForm
-    | RelativeDateFilterOption;
+    | RelativeDateFilterOption
+    | IUiPeriodPreset;
 
 /**
  * @internal
@@ -212,6 +255,10 @@ export interface IDateFilterOptionsByType {
      * Custom relative date filter presets
      */
     relativePreset?: DateFilterRelativeOptionGroup;
+    /**
+     * Named periods of date range parameters
+     */
+    periodPreset?: IUiPeriodPreset[];
 }
 
 /**

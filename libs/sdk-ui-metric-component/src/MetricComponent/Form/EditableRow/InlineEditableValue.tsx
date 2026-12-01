@@ -136,6 +136,10 @@ export const InlineEditableValue = forwardRef<IInlineEditableValueHandle, IInlin
         const id = useId();
         const errorId = `${id}-error`;
         const warningId = `${id}-warning`;
+        const placeholderId = `${id}-placeholder`;
+        // Screen readers do not reliably announce a placeholder next to aria-label, so an
+        // empty field takes it as its description. The sizer holds it while the value is empty.
+        const placeholderDescribed = value.length === 0 && placeholder.length > 0;
         // Both surface only while the user is at the field. Validation focuses the field it
         // rejected, so a failed save still shows its error.
         const atField = !readOnly && (isHovered || isFocused);
@@ -143,6 +147,7 @@ export const InlineEditableValue = forwardRef<IInlineEditableValueHandle, IInlin
         const warningVisible = atField && Boolean(showWarning) && !showError;
         const describedBy =
             [
+                placeholderDescribed ? placeholderId : undefined,
                 errorVisible && errorMessage ? errorId : undefined,
                 warningVisible && warningMessage ? warningId : undefined,
             ]
@@ -197,7 +202,7 @@ export const InlineEditableValue = forwardRef<IInlineEditableValueHandle, IInlin
             >
                 {prefix ? <span className={classes.prefix}>{prefix}</span> : null}
                 <span className={classes.field}>
-                    <span aria-hidden className={classes.sizer}>
+                    <span id={placeholderId} aria-hidden className={classes.sizer}>
                         {value || placeholder || ZERO_WIDTH_SPACE}
                     </span>
                     <input

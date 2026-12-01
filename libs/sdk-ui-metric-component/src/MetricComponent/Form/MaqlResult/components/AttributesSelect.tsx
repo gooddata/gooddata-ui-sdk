@@ -125,6 +125,7 @@ export function AttributesSelect({
             closeOnParentScroll
             closeOnMouseDrag
             closeOnOutsideClick
+            closeOnEscape
             className={classes.root}
             alignPoints={[{ align: "tr br" }, { align: "tr tr" }, { align: "cr cl" }]}
             renderButton={opener}

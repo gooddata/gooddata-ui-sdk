@@ -40,6 +40,9 @@ jspm_packages/
 dist/
 esm/
 
+# Generated package version files
+__version.ts
+
 # TypeScript incremental build files
 *.tsbuildinfo
 

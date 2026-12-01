@@ -23,7 +23,6 @@ export function prepareCsvRawExecutionDefinition({
     csvRawRequest,
     insight,
     insightParameterValues,
-    enableStringParameters,
     widget,
     commonDateFilterId,
 }: {
@@ -31,7 +30,6 @@ export function prepareCsvRawExecutionDefinition({
     csvRawRequest: IExportDefinitionVisualizationObjectRequestPayload;
     insight: IInsight | undefined;
     insightParameterValues: IInsightParameterValue[];
-    enableStringParameters: boolean;
     widget: ExtendedDashboardWidget | undefined;
     commonDateFilterId: string | undefined;
 }): IExecutionDefinition | undefined {
@@ -46,7 +44,7 @@ export function prepareCsvRawExecutionDefinition({
         widget,
         commonDateFilterId,
     );
-    return applyExportParameters(withFilters, csvRawRequest, insightParameterValues, enableStringParameters);
+    return applyExportParameters(withFilters, csvRawRequest, insightParameterValues);
 }
 
 function applyExportFilters(
@@ -83,13 +81,9 @@ function applyExportParameters(
     executionDefinition: IExecutionDefinition,
     csvRawRequest: IExportDefinitionVisualizationObjectRequestPayload,
     insightParameterValues: IInsightParameterValue[],
-    enableStringParameters: boolean,
 ): IExecutionDefinition {
     const stored = Object.values(csvRawRequest?.content?.parametersByTab ?? {}).flat();
-    const parameterValues = mergeParameterValues(
-        insightParameterValues,
-        exportParametersToValues(stored, enableStringParameters),
-    );
+    const parameterValues = mergeParameterValues(insightParameterValues, exportParametersToValues(stored));
 
     if (parameterValues.length === 0) {
         return executionDefinition;

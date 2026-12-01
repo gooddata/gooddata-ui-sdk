@@ -122,6 +122,9 @@ describe("useKdaDefinition", () => {
     });
 
     describe("useKdaInfo", () => {
+        const wrapper = ({ children }: { children: ReactNode }) =>
+            createElement(IntlProvider, { locale: "de-DE", messages: {} }, children);
+
         it("should return correct title and range", () => {
             const def = createKdaDefinition(
                 catalogItems,
@@ -129,12 +132,14 @@ describe("useKdaDefinition", () => {
                 dateAttribute,
                 [],
                 "previous_period",
-                "2023-01-01",
-                "2023-01-02",
+                "2024-05-01",
+                "2024-06-01",
                 "en-US",
+                "MMMM yyyy",
             );
-            const info = useKdaInfo(catalogItems, def, " - ");
-            expect(info.title).toBe("measure//gdc/md/project/obj/1");
+            const info = renderHook(() => useKdaInfo(catalogItems, def, "-"), { wrapper });
+            expect(info.result.current.title).toBe("measure//gdc/md/project/obj/1");
+            expect(info.result.current.range).toBe("Mai 2024 - Juni 2024");
         });
 
         it("should return correct title with aggregation", () => {
@@ -148,8 +153,8 @@ describe("useKdaDefinition", () => {
                 "2023-01-02",
                 "en-US",
             );
-            const info = useKdaInfo(catalogItems, def, " - ");
-            expect(info.title).toBe("SUM({fact//gdc/md/project/obj/2})");
+            const info = renderHook(() => useKdaInfo(catalogItems, def, "-"), { wrapper });
+            expect(info.result.current.title).toBe("SUM({fact//gdc/md/project/obj/2})");
         });
     });
 

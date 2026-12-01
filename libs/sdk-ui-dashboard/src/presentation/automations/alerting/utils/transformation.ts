@@ -114,7 +114,8 @@ export function transformAlertByMetric(
         };
     }
 
-    if (alert.alert?.condition.type === "relative" && periodMeasure) {
+    // a comparison no longer offered, as after a filter change to a period, falls back to a plain condition
+    if (alert.alert?.condition.type === "relative" && periodMeasure && measure.comparisonsOffered !== false) {
         const cond = transformToRelativeCondition(alert.alert.condition);
         const condition = {
             ...cond,

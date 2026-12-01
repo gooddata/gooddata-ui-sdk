@@ -11,10 +11,11 @@ export const NameButton = "name";
 export const TitleText = "title";
 export const TabActive = "active";
 export const TabRoot = "tab-root";
+export const TabElement = "tab-element";
 export const TabSpace = "tab-space";
 export const TabPlaceholder = "tab-placeholder";
 
-const useStyles = makeStyles<void, "close">()((theme, _params, classes) => {
+const useStyles = makeStyles<void, "close" | "tab">()((theme, _params, classes) => {
     return {
         //space
         space: {
@@ -60,7 +61,6 @@ const useStyles = makeStyles<void, "close">()((theme, _params, classes) => {
             flexDirection: "row",
             alignContent: "center",
             alignItems: "center",
-            padding: "3px 11px 1px 11px",
             flexWrap: "nowrap",
             maxWidth: TabMaxWidth,
             flexBasis: TabMaxWidth,
@@ -74,13 +74,28 @@ const useStyles = makeStyles<void, "close">()((theme, _params, classes) => {
         active: {
             border: `1px solid ${theme.tabs.colors.border}`,
             borderBottom: `none`,
-            padding: "3px 10px 2px 10px",
             background: theme.tabs.colors.background,
 
+            [`.${classes.tab}`]: {
+                padding: "3px 10px 2px 10px",
+            },
             [`.${classes.close}`]: {
                 top: "3px",
                 right: theme.tabs.sizes.space + 2,
             },
+        },
+        // the element with the tab role: the flag and the title, without the close button; it has the
+        // padding, so it fills the clickable box and a click anywhere on the tab focuses it
+        tab: {
+            padding: "3px 11px 1px 11px",
+            boxSizing: "border-box",
+            display: "flex",
+            flexDirection: "row",
+            alignItems: "center",
+            flexWrap: "nowrap",
+            flex: "1 1 auto",
+            minWidth: 0,
+            width: "100%",
         },
         //state: DIRTY
         dirty: {
@@ -192,6 +207,11 @@ export interface ITabProps<T = undefined> {
     afterActive?: boolean;
     last?: boolean;
     /**
+     * Position of the tab in the tab list, from 1, and the number of tabs in it.
+     */
+    position?: number;
+    setSize?: number;
+    /**
      * Accessible name of the tab's close button; gets the tab title (or the placeholder) as `title`.
      */
     closeLabel?: (title: string) => string;
@@ -207,6 +227,8 @@ export function Tab({
     tab,
     placeholder,
     last,
+    position,
+    setSize,
     active,
     afterActive,
     closeLabel,
@@ -231,12 +253,10 @@ export function Tab({
                     TabSpace,
                 )}
             />
-            {/* Roving tab index: only the active tab is a Tab stop; the arrow keys of the tab list
-                move between the tabs. */}
+            {/* The close button is a sibling of the tab, not inside it, so its label is not part of
+                the tab's name. This box is only layout: the tabs stay one set of the tab list. */}
             <div
-                role="tab"
-                tabIndex={active ? 0 : -1}
-                aria-selected={active}
+                role="presentation"
                 className={cx(
                     classes.root,
                     TabRoot,
@@ -246,21 +266,34 @@ export function Tab({
                 )}
                 onClick={() => onActive(tab)}
             >
+                {/* Roving tab index: only the active tab is a Tab stop; the arrow keys of the tab list
+                    move between the tabs. */}
                 <div
-                    className={cx(
-                        classes.dirty,
-                        states?.dirty && classes.dirtyActive,
-                        states?.dirty && TabsClasses.TabDirty,
-                        states?.invalid && classes.dirtyInvalid,
-                        states?.invalid && TabsClasses.TabInvalid,
-                    )}
-                />
-                <div className={cx(classes.title)}>
-                    <div className={cx(classes.inner, TitleText)}>
-                        <Title title={title} placeholder={placeholder} />
+                    role="tab"
+                    tabIndex={active ? 0 : -1}
+                    aria-selected={active}
+                    // the wrapper around each tab and its close button would otherwise make
+                    // assistive technology count every tab as a set of its own
+                    aria-posinset={position}
+                    aria-setsize={setSize}
+                    className={cx(classes.tab, TabElement)}
+                >
+                    <div
+                        className={cx(
+                            classes.dirty,
+                            states?.dirty && classes.dirtyActive,
+                            states?.dirty && TabsClasses.TabDirty,
+                            states?.invalid && classes.dirtyInvalid,
+                            states?.invalid && TabsClasses.TabInvalid,
+                        )}
+                    />
+                    <div className={cx(classes.title)}>
+                        <div className={cx(classes.inner, TitleText)}>
+                            <Title title={title} placeholder={placeholder} />
+                        </div>
                     </div>
+                    {stateText ? <span className={classes.visuallyHidden}>{`, ${stateText}`}</span> : null}
                 </div>
-                {stateText ? <span className={classes.visuallyHidden}>{`, ${stateText}`}</span> : null}
                 {options && options.closeable && (
                     <button
                         type="button"

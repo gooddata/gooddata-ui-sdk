@@ -12,14 +12,17 @@ import {
     type IAutomationVisibleFilter,
     type IDashboardExportParameter,
     type IDashboardParameter,
+    type IDateRangeParameterMetadataObject,
     type IFilter,
     type IFilterableWidget,
     type IInsight,
     type IRelativeDateFilter,
     type IScalarParameterMetadataObject,
+    areObjRefsEqual,
     dashboardFilterLocalIdentifier,
     filterContextItemsToDashboardFiltersByWidget,
     filterLocalIdentifier,
+    idRef,
     isAbsoluteDateFilter,
     isAbsoluteGranularityDateFilter,
     isAllDashboardMeasureValueFilter,
@@ -28,11 +31,12 @@ import {
     isAttributeFilter,
     isAttributeFilterWithSelection,
     isDashboardAttributeFilter,
-    isDashboardCommonDateFilter,
+    isDashboardCommonDateFilterOfAnyType,
     isDateFilterOfAnyType,
     isInsightWidget,
     isLocalIdRef,
     isNegativeAttributeFilter,
+    isParameterizedDateFilter,
     isPositiveAttributeFilter,
     isRelativeDateFilter,
     isSingleSelectionFilter,
@@ -41,24 +45,35 @@ import { _omit } from "@gooddata/util";
 
 import {
     decodeParameterWireValue,
+    getAutomationAlertFilters,
     getAutomationAlertParameters,
+    getAutomationDashboardFilters,
+    getAutomationDashboardFiltersByTab,
     getAutomationExportParametersByTab,
+    getAutomationVisualizationFilters,
 } from "../../../../../_staging/automation/index.js";
+import {
+    COMMON_DATE_FILTER_FALLBACK_LOCAL_IDENTIFIER,
+    ensureCommonDateFilterLocalIdentifier,
+} from "../../../../../_staging/dashboard/commonDateFilters.js";
+import { automationPeriodParameterRefs } from "../../../../../_staging/dashboard/parameterizedDateFilters.js";
 import { type ExtendedDashboardWidget } from "../../../../../model/types/layoutTypes.js";
 import { isFilterTypeCompatibleWithSelectionType } from "../../../../../model/utils/attributeFilterSelectionTypeCompatibility.js";
 import { type IDashboardFilter } from "../../../../../types.js";
 import { useAutomationsContext } from "../../../contexts/AutomationsContext.js";
 import { isNoopAllTimeDateFilterFixed } from "../../filters/index.js";
-import {
-    getAutomationAlertFilters,
-    getAutomationDashboardFilters,
-    getAutomationDashboardFiltersByTab,
-    getAutomationVisualizationFilters,
-} from "../../utils/automationUtils.js";
 import { hasStaleAlertParameters } from "../automationParameters.js";
 import { areFiltersEqual, isFilterIgnoredByWidget, isFilterMatch } from "../utils.js";
 
-function sanitizeCommonDateFilter(filter: IDashboardFilter, commonDateFilterId?: string): IDashboardFilter {
+/**
+ * Drops the date data set from the execution filter that stands for the dashboard's common date
+ * filter, which is recognised by having none. Both sides of every comparison below pass through
+ * this, so a saved filter and the dashboard's own filter are read the same way.
+ */
+export function sanitizeCommonDateFilter(
+    filter: IDashboardFilter,
+    commonDateFilterId?: string,
+): IDashboardFilter {
     // Sanitize common date filters by removing date dataSet
     if (!isDateFilterOfAnyType(filter) || filterLocalIdentifier(filter) !== commonDateFilterId) {
         return filter;
@@ -72,7 +87,33 @@ function sanitizeCommonDateFilter(filter: IDashboardFilter, commonDateFilterId?:
     if (isAbsoluteDateFilter(filter)) {
         return _omit(filter, "absoluteDateFilter.dataSet") as IAbsoluteDateFilter;
     }
+    if (isParameterizedDateFilter(filter)) {
+        // Converted without a widget, the common date filter gets an empty data set ref, which
+        // equals no ref, not even itself, so both sides of the comparison drop it.
+        return _omit(filter, "parameterizedDateFilter.dataSet");
+    }
     return filter;
+}
+
+// Without a widget the common date filter has no data set, and a period refuses to convert without one;
+// this stand-in lets it convert, and sanitizeCommonDateFilter drops it again before any comparison.
+const STAND_IN_FOR_NO_WIDGET: Partial<IFilterableWidget> = {
+    dateDataSet: idRef("standInCommonDateDataSet", "dataSet"),
+};
+
+export function filtersToCompare(
+    items: FilterContextItem[],
+    widget?: ExtendedDashboardWidget,
+): IDashboardFilter[] {
+    return filterContextItemsToDashboardFiltersByWidget(
+        items,
+        (widget as IFilterableWidget | undefined) ?? STAND_IN_FOR_NO_WIDGET,
+    );
+}
+
+// an alert stores the common date filter on the widget's data set, which the dashboard side drops
+function sanitizeSavedCommonDateFilter(filter: IFilter, commonDateFilterId?: string): IFilter {
+    return isDateFilterOfAnyType(filter) ? sanitizeCommonDateFilter(filter, commonDateFilterId) : filter;
 }
 
 function shouldSkipValidation(
@@ -180,6 +221,8 @@ export function useValidateExistingAutomationFilters({
             enabled: parametersEnabled,
             catalog: catalogParameters,
             catalogIsLoaded: catalogParametersIsLoaded,
+            dateRangeCatalog: catalogDateRangeParameters,
+            dateRangeCatalogIsLoaded: catalogDateRangeParametersIsLoaded,
             dashboardParametersByTab,
         },
         tabIds,
@@ -203,14 +246,27 @@ export function useValidateExistingAutomationFilters({
               }) || validateExistingAutomationAlertParameters(automationToEdit, catalogParameters)
             : false;
 
+    // Same reasoning as above: an unloaded date range catalog makes every saved period look deleted.
+    const periodsAreStale = catalogDateRangeParametersIsLoaded
+        ? validateExistingAutomationPeriods(automationToEdit, catalogDateRangeParameters)
+        : false;
+
+    // An alert that records its common date filter gave it a local identifier when it had none, so the
+    // dashboard's common date filter is matched by that one.
+    const commonDateFilterIsNamed = !!automationToEdit?.metadata?.commonDateFilter;
+    const named = (filters: FilterContextItem[]) =>
+        commonDateFilterIsNamed ? ensureCommonDateFilterLocalIdentifier(filters) : filters;
+
     const filterValidation = resolveFilterValidation({
         automationToEdit,
         widget,
         insight,
-        lockedFilters,
-        hiddenFilters,
-        dashboardFilters,
-        commonDateFilterId,
+        lockedFilters: named(lockedFilters),
+        hiddenFilters: named(hiddenFilters),
+        dashboardFilters: named(dashboardFilters),
+        commonDateFilterId: commonDateFilterIsNamed
+            ? (commonDateFilterId ?? COMMON_DATE_FILTER_FALLBACK_LOCAL_IDENTIFIER)
+            : commonDateFilterId,
         dashboardFiltersByTab,
         selectionTypeMap,
         selectionTypeMapByTab,
@@ -218,11 +274,13 @@ export function useValidateExistingAutomationFilters({
 
     // Parameter staleness is resolved at this single hook boundary and folded into the filter result
     // exactly once; the pure filter validators below never deal with the parameter concept.
+    // A deleted period is a property of a saved filter, so it joins the filter side of the fold and
+    // the "apply latest filters" repair replaces the filter that reads it.
     return {
         ...filterValidation,
-        isValid: filterValidation.isValid && !parametersAreStale,
+        isValid: filterValidation.isValid && !parametersAreStale && !periodsAreStale,
         parametersAreStale,
-        filtersAreStale: !filterValidation.isValid,
+        filtersAreStale: !filterValidation.isValid || periodsAreStale,
     };
 }
 
@@ -306,15 +364,15 @@ function resolveFilterValidation({
         };
     }
 
-    const savedDashboardFiltersAsExecutionFilters = filterContextItemsToDashboardFiltersByWidget(
-        savedDashboardFilters ?? [],
-    ).map((filter): IDashboardFilter => sanitizeCommonDateFilter(filter, commonDateFilterId));
+    const savedDashboardFiltersAsExecutionFilters = filtersToCompare(savedDashboardFilters ?? []).map(
+        (filter): IDashboardFilter => sanitizeCommonDateFilter(filter, commonDateFilterId),
+    );
 
     const savedScheduleFiltersAsExecutionFilters =
         savedScheduleFilterContextItems === undefined
             ? undefined
-            : filterContextItemsToDashboardFiltersByWidget(savedScheduleFilterContextItems).map(
-                  (filter): IDashboardFilter => sanitizeCommonDateFilter(filter, commonDateFilterId),
+            : filtersToCompare(savedScheduleFilterContextItems).map((filter): IDashboardFilter =>
+                  sanitizeCommonDateFilter(filter, commonDateFilterId),
               );
 
     const savedAutomationFilters =
@@ -333,6 +391,7 @@ function resolveFilterValidation({
         widget,
         insight,
         selectionTypeMap,
+        commonDateFilterId,
     });
 }
 
@@ -412,6 +471,20 @@ export function validateExistingAutomationParameters({
 }
 
 /**
+ * Flags a saved period (a date filter whose range comes from a date range parameter) whose
+ * parameter left the workspace catalog. Such a filter can no longer be applied, so its automation's
+ * saved filters are stale. Call only with a loaded catalog.
+ */
+function validateExistingAutomationPeriods(
+    automationToEdit: IAutomationMetadataObject | undefined,
+    dateRangeCatalog: IDateRangeParameterMetadataObject[],
+): boolean {
+    return automationPeriodParameterRefs(automationToEdit).some(
+        (parameter) => !dateRangeCatalog.some((candidate) => areObjRefsEqual(candidate.ref, parameter)),
+    );
+}
+
+/**
  * Sibling of {@link validateExistingAutomationParameters} for the alert path.
  */
 function validateExistingAutomationAlertParameters(
@@ -446,6 +519,7 @@ export function validateExistingAutomationFilters({
     widget,
     insight,
     selectionTypeMap,
+    commonDateFilterId,
 }: {
     savedAutomationFilters: IFilter[];
     savedAutomationVisibleFilters: undefined | IAutomationVisibleFilter[];
@@ -461,14 +535,32 @@ export function validateExistingAutomationFilters({
     widget?: ExtendedDashboardWidget;
     insight?: IInsight;
     selectionTypeMap?: Map<string, DashboardAttributeFilterSelectionType | undefined>;
+    /**
+     * Local identifier of the dashboard's common date filter. The saved filters reach this
+     * function already sanitized by it, so the dashboard's own filters have to be sanitized the
+     * same way before they are compared.
+     */
+    commonDateFilterId?: string;
 }): IAutomationValidationResult {
     const insightFilters = insight?.insight.filters ?? [];
 
     const { hiddenFilterIsMissingInSavedFilters, hiddenFilterHasDifferentValueInSavedFilter } =
-        validateHiddenFilters(savedAutomationFilters, hiddenFilters, ignoredFilters, widget);
+        validateHiddenFilters(
+            savedAutomationFilters,
+            hiddenFilters,
+            ignoredFilters,
+            widget,
+            commonDateFilterId,
+        );
 
     const { lockedFilterIsMissingInSavedFilters, lockedFilterHasDifferentValueInSavedFilter } =
-        validateLockedFilters(savedAutomationFilters, lockedFilters, ignoredFilters, widget);
+        validateLockedFilters(
+            savedAutomationFilters,
+            lockedFilters,
+            ignoredFilters,
+            widget,
+            commonDateFilterId,
+        );
 
     const { ignoredFilterIsAppliedInSavedFilters } = validateIgnoredFilters(
         savedAutomationFilters,
@@ -497,6 +589,7 @@ export function validateExistingAutomationFilters({
         savedAutomationVisibleFilters,
         dashboardFilters,
         ignoredFilters,
+        hiddenFilters,
     );
 
     const isValid = [
@@ -565,9 +658,9 @@ export function validateExistingAutomationFiltersPerTab({
             };
         }
 
-        const savedTabFiltersAsExecutionFilters = filterContextItemsToDashboardFiltersByWidget(
-            tabFilters,
-        ).map((filter): IDashboardFilter => sanitizeCommonDateFilter(filter, commonDateFilterId));
+        const savedTabFiltersAsExecutionFilters = filtersToCompare(tabFilters).map(
+            (filter): IDashboardFilter => sanitizeCommonDateFilter(filter, commonDateFilterId),
+        );
 
         // Validate this tab's filters against THIS TAB's dashboard configuration
         return validateExistingAutomationFilters({
@@ -582,6 +675,7 @@ export function validateExistingAutomationFiltersPerTab({
             widget: undefined,
             insight: undefined,
             selectionTypeMap: selectionTypeMapByTab?.[tabId],
+            commonDateFilterId,
         });
     });
 
@@ -633,6 +727,7 @@ function validateHiddenFilters(
     hiddenFilters: FilterContextItem[],
     ignoredFilters: FilterContextItem[],
     widget?: ExtendedDashboardWidget,
+    commonDateFilterId?: string,
 ) {
     let hiddenFilterIsMissingInSavedFilters = false;
     let hiddenFilterHasDifferentValueInSavedFilter = false;
@@ -642,9 +737,8 @@ function validateHiddenFilters(
         ignoredFilters,
         dashboardFilterLocalIdentifier,
     );
-    const hiddenFiltersAsIFilter = filterContextItemsToDashboardFiltersByWidget(
-        hiddenFiltersWithoutIgnored,
-        widget as IFilterableWidget,
+    const hiddenFiltersAsIFilter = filtersToCompare(hiddenFiltersWithoutIgnored, widget).map(
+        (filter): IDashboardFilter => sanitizeCommonDateFilter(filter, commonDateFilterId),
     );
 
     for (const hiddenFilter of hiddenFiltersAsIFilter) {
@@ -662,7 +756,10 @@ function validateHiddenFilters(
         );
 
         if (storedHiddenFilter && !hiddenFilterHasDifferentValueInSavedFilter) {
-            hiddenFilterHasDifferentValueInSavedFilter = !areFiltersEqual(storedHiddenFilter, hiddenFilter);
+            hiddenFilterHasDifferentValueInSavedFilter = !areFiltersEqual(
+                sanitizeSavedCommonDateFilter(storedHiddenFilter, commonDateFilterId),
+                hiddenFilter,
+            );
         }
 
         if (!storedHiddenFilter && !hiddenFilterIsMissingInSavedFilters) {
@@ -686,6 +783,7 @@ function validateLockedFilters(
     lockedFilters: FilterContextItem[],
     ignoredFilters: FilterContextItem[],
     widget?: ExtendedDashboardWidget,
+    commonDateFilterId?: string,
 ) {
     let lockedFilterIsMissingInSavedFilters = false;
     let lockedFilterHasDifferentValueInSavedFilter = false;
@@ -695,9 +793,8 @@ function validateLockedFilters(
         ignoredFilters,
         dashboardFilterLocalIdentifier,
     );
-    const lockedFilterAsIFilter = filterContextItemsToDashboardFiltersByWidget(
-        lockedFiltersWithoutIgnored,
-        widget as IFilterableWidget,
+    const lockedFilterAsIFilter = filtersToCompare(lockedFiltersWithoutIgnored, widget).map(
+        (filter): IDashboardFilter => sanitizeCommonDateFilter(filter, commonDateFilterId),
     );
 
     for (const lockedFilter of lockedFilterAsIFilter) {
@@ -715,7 +812,10 @@ function validateLockedFilters(
         );
 
         if (storedLockedFilter && !lockedFilterHasDifferentValueInSavedFilter) {
-            lockedFilterHasDifferentValueInSavedFilter = !areFiltersEqual(storedLockedFilter, lockedFilter);
+            lockedFilterHasDifferentValueInSavedFilter = !areFiltersEqual(
+                sanitizeSavedCommonDateFilter(storedLockedFilter, commonDateFilterId),
+                lockedFilter,
+            );
         }
 
         if (!storedLockedFilter && !lockedFilterIsMissingInSavedFilters) {
@@ -741,10 +841,7 @@ function validateIgnoredFilters(
 ) {
     let ignoredFilterIsAppliedInSavedFilters = false;
 
-    const ignoredFiltersAsIFilter = filterContextItemsToDashboardFiltersByWidget(
-        ignoredFilters,
-        widget as IFilterableWidget,
-    );
+    const ignoredFiltersAsIFilter = filtersToCompare(ignoredFilters, widget);
 
     for (const ignoredFilter of ignoredFiltersAsIFilter) {
         const storedIgnoredFilter = savedAutomationFilters.find(
@@ -774,10 +871,7 @@ function validateRemovedFilters(
 ) {
     let removedFilterIsAppliedInSavedFilters = false;
 
-    const dashboardFiltersAsIFilter = filterContextItemsToDashboardFiltersByWidget(
-        dashboardFilters,
-        widget as IFilterableWidget,
-    );
+    const dashboardFiltersAsIFilter = filtersToCompare(dashboardFilters, widget);
     const availableFilters = [...dashboardFiltersAsIFilter, ...insightFilters];
 
     for (const savedFilter of savedAutomationFilters) {
@@ -836,6 +930,7 @@ function validateVisibleFilters(
     savedVisibleFilters: undefined | IAutomationVisibleFilter[],
     dashboardFilters: FilterContextItem[],
     ignoredFilters: FilterContextItem[],
+    hiddenFilters: FilterContextItem[],
 ) {
     let commonDateFilterIsMissingInSavedVisibleFilters = false;
     let visibleFilterIsMissingInSavedFilters = false;
@@ -871,12 +966,15 @@ function validateVisibleFilters(
         }
     }
 
+    // a hidden filter is never among the visible ones an automation stores
     const dashboardFiltersWithoutIgnored = differenceBy(
         dashboardFilters,
-        ignoredFilters,
+        [...ignoredFilters, ...hiddenFilters],
         dashboardFilterLocalIdentifier,
     );
-    const nonIgnoredCommonDateFilter = dashboardFiltersWithoutIgnored.find(isDashboardCommonDateFilter);
+    const nonIgnoredCommonDateFilter = dashboardFiltersWithoutIgnored.find(
+        isDashboardCommonDateFilterOfAnyType,
+    );
 
     if (nonIgnoredCommonDateFilter) {
         const localIdentifier = dashboardFilterLocalIdentifier(nonIgnoredCommonDateFilter);

@@ -4,7 +4,7 @@
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { NotSupported } from "@gooddata/sdk-backend-spi";
+import { ReferenceMd } from "@gooddata/reference-workspace";
 import {
     type FilterContextItem,
     type IDashboard,
@@ -13,9 +13,7 @@ import {
     newDashboardParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 
-import { ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED } from "../../../../_staging/dashboard/absoluteGranularityDateFilters.js";
 import { createDefaultFilterContext } from "../../../../_staging/dashboard/defaultFilterContext.js";
-import { PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED } from "../../../../_staging/dashboard/parameterizedDateFilters.js";
 import {
     absoluteForm,
     relativeForm,
@@ -31,7 +29,6 @@ import { SimpleDashboardIdentifier } from "../../../../tests/SimpleDashboard.tes
 import { initializeDashboard } from "../../../commands/dashboard.js";
 import { DashboardTester, preloadedTesterFactory } from "../../../DashboardTester.js";
 import { type DashboardInitialized } from "../../../events/dashboard.js";
-import { type IDashboardCommandFailed, isDashboardCommandFailed } from "../../../events/general.js";
 import {
     selectCatalogDateRangeParameters,
     selectCatalogDateRangeParametersStatus,
@@ -48,7 +45,9 @@ import { selectEffectiveDateFilterConfig } from "../../../store/tabs/dateFilterC
 import {
     selectAttributeFilterDisplayForms,
     selectFilterContextDateFilterOfAnyType,
+    selectFilterContextDateFiltersWithDimensionOfAnyType,
     selectFilterContextDefinition,
+    selectFilterContextFilters,
     selectFilterContextIdentity,
 } from "../../../store/tabs/filterContext/filterContextSelectors.js";
 import { selectLayout } from "../../../store/tabs/layout/layoutSelectors.js";
@@ -153,37 +152,27 @@ describe("initialize dashboard handler", () => {
                 },
             ],
         ])(
-            "should fail to load a dashboard with the filter for a date dataset in %s",
+            "should load a dashboard with the filter for a date dataset in %s",
             async (_desc, preloadedDashboard) => {
                 const customizationFns: PrivateDashboardContext = { preloadedDashboard };
                 const tester = DashboardTester.forRecording(EmptyDashboardIdentifier, { customizationFns });
 
-                const event: IDashboardCommandFailed<any> = await tester.dispatchAndWaitFor(
-                    initializeDashboard(),
-                    "GDC.DASH/EVT.COMMAND.FAILED",
-                );
+                tester.dispatch(initializeDashboard());
+                await tester.waitFor("GDC.DASH/EVT.INITIALIZED");
 
-                expect(event.payload.error).toBeInstanceOf(NotSupported);
-                expect(event.payload.error?.message).toBe(
-                    ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED,
-                );
+                expect(selectFilterContextDateFiltersWithDimensionOfAnyType(tester.state())).toEqual([
+                    granularityDateFilter,
+                ]);
             },
         );
 
-        it("should fail to initialize a new dashboard with the filter for a date dataset in the default filter overrides", async () => {
+        it("should initialize a new dashboard with the filter for a date dataset in the default filter overrides", async () => {
             const tester = DashboardTester.forNewDashboard(undefined, undefined, {
                 overrideDefaultFilters: [granularityDateFilter],
             });
 
-            const event: IDashboardCommandFailed<any> = await tester.dispatchAndWaitFor(
-                initializeDashboard(),
-                "GDC.DASH/EVT.COMMAND.FAILED",
-            );
-
-            expect(event.payload.error).toBeInstanceOf(NotSupported);
-            expect(event.payload.error?.message).toBe(
-                ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED,
-            );
+            tester.dispatch(initializeDashboard());
+            await tester.waitFor("GDC.DASH/EVT.INITIALIZED");
         });
 
         it("should load a dashboard with the common filter in its filter context", async () => {
@@ -219,21 +208,31 @@ describe("initialize dashboard handler", () => {
         });
     });
 
-    describe("parameterized date filter", () => {
-        const parameterizedDateFilter = newDashboardParameterizedDateFilter(idRef("period", "parameter"));
-        const filterContext: IFilterContext = {
+    describe("period", () => {
+        const commonPeriod = newDashboardParameterizedDateFilter(idRef("period", "parameter"), {
+            localIdentifier: "common_date",
+        });
+        const closedPeriod = newDashboardParameterizedDateFilter(idRef("period", "parameter"), {
+            dataSet: ReferenceMd.DateDatasets.Closed.ref,
+            localIdentifier: "closed_date",
+        });
+        const filterContext = (filters: FilterContextItem[]): IFilterContext => ({
             ref: idRef("filterContext"),
             uri: "filterContext",
             identifier: "filterContext",
             title: "",
             description: "",
-            filters: [parameterizedDateFilter],
-        };
+            filters,
+        });
 
-        it.each<[string, IDashboard]>([
-            ["its filter context", { ...dashboardWithDefaults, filterContext }],
+        it.each<[string, IDashboard, FilterContextItem]>([
             [
-                "the filter context of a tab",
+                "its common date filter",
+                { ...dashboardWithDefaults, filterContext: filterContext([commonPeriod]) },
+                commonPeriod,
+            ],
+            [
+                "the date filter of a date dataset in a tab",
                 {
                     ...dashboardWithDefaults,
                     tabs: [
@@ -241,40 +240,29 @@ describe("initialize dashboard handler", () => {
                             localIdentifier: "tab-A",
                             title: "Tab A",
                             layout: EmptyDashboardLayout,
-                            filterContext,
+                            filterContext: filterContext([closedPeriod]),
                         },
                     ],
                 },
+                closedPeriod,
             ],
-        ])("should fail to load a dashboard with the filter in %s", async (_desc, preloadedDashboard) => {
+        ])("should load a dashboard with a period in %s", async (_desc, preloadedDashboard, period) => {
             const customizationFns: PrivateDashboardContext = { preloadedDashboard };
             const tester = DashboardTester.forRecording(EmptyDashboardIdentifier, { customizationFns });
 
-            const event: unknown = await tester.dispatchAndWaitFor(
-                initializeDashboard(),
-                "GDC.DASH/EVT.COMMAND.FAILED",
-            );
+            await tester.dispatchAndWaitFor(initializeDashboard(), "GDC.DASH/EVT.INITIALIZED");
 
-            expect(isDashboardCommandFailed(event) && event.payload.error).toBeInstanceOf(NotSupported);
-            expect(isDashboardCommandFailed(event) && event.payload.error?.message).toBe(
-                PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED,
-            );
+            expect(selectFilterContextFilters(tester.state())).toContainEqual(period);
         });
 
-        it("should fail to initialize a new dashboard with the filter in the default filter overrides", async () => {
+        it("should initialize a new dashboard with a period in the default filter overrides", async () => {
             const tester = DashboardTester.forNewDashboard(undefined, undefined, {
-                overrideDefaultFilters: [parameterizedDateFilter],
+                overrideDefaultFilters: [commonPeriod],
             });
 
-            const event: unknown = await tester.dispatchAndWaitFor(
-                initializeDashboard(),
-                "GDC.DASH/EVT.COMMAND.FAILED",
-            );
+            await tester.dispatchAndWaitFor(initializeDashboard(), "GDC.DASH/EVT.INITIALIZED");
 
-            expect(isDashboardCommandFailed(event) && event.payload.error).toBeInstanceOf(NotSupported);
-            expect(isDashboardCommandFailed(event) && event.payload.error?.message).toBe(
-                PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED,
-            );
+            expect(selectFilterContextFilters(tester.state())).toContainEqual(commonPeriod);
         });
     });
 

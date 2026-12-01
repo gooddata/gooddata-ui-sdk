@@ -3,6 +3,7 @@
 import { type RefObject, useState } from "react";
 
 import { act, fireEvent, render, renderHook, waitFor } from "@testing-library/react";
+import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { _omit, suppressConsole } from "@gooddata/util";
@@ -215,6 +216,85 @@ describe("Tabs", () => {
                 fireEvent.click(wrapper.container.querySelectorAll(`.${TabsClasses.ButtonCloseTabs}`)[0]);
             });
             expect(fn).toHaveBeenCalledWith();
+        });
+
+        it("closes the tabs on Escape from inside the content, like the close button", () => {
+            const fn = vi.fn();
+            const tabs = withIds([tabCloseable]);
+
+            const { getByRole } = render(
+                <Tabs
+                    active={0}
+                    tabs={tabs}
+                    closeable
+                    onTabsClose={fn}
+                    render={() => <input aria-label="Metric name" />}
+                />,
+            );
+            fireEvent.keyDown(getByRole("textbox", { name: "Metric name" }), { key: "Escape" });
+
+            expect(fn).toHaveBeenCalledTimes(1);
+        });
+
+        it("leaves an Escape a nested popup has handled to the popup", () => {
+            const fn = vi.fn();
+            const tabs = withIds([tabCloseable]);
+
+            const { getByRole } = render(
+                <Tabs
+                    active={0}
+                    tabs={tabs}
+                    closeable
+                    onTabsClose={fn}
+                    render={() => (
+                        <div role="menu" onKeyDown={(event) => event.stopPropagation()}>
+                            <button type="button" role="menuitem">
+                                Item
+                            </button>
+                        </div>
+                    )}
+                />,
+            );
+            fireEvent.keyDown(getByRole("menuitem"), { key: "Escape" });
+
+            expect(fn).not.toHaveBeenCalled();
+        });
+
+        it("leaves an Escape from a popup in a portal to the popup, even when it does not handle it", () => {
+            const fn = vi.fn();
+            const tabs = withIds([tabCloseable]);
+
+            const { getByRole } = render(
+                <Tabs
+                    active={0}
+                    tabs={tabs}
+                    closeable
+                    onTabsClose={fn}
+                    render={() =>
+                        createPortal(
+                            <div role="listbox" aria-label="Metric type">
+                                <button type="button">Option</button>
+                            </div>,
+                            document.body,
+                        )
+                    }
+                />,
+            );
+            fireEvent.keyDown(getByRole("button", { name: "Option" }), { key: "Escape" });
+
+            expect(fn).not.toHaveBeenCalled();
+        });
+
+        it("does not close on Escape when the tabs are not closeable", () => {
+            const fn = vi.fn();
+            const tabs = withIds([tabCloseable]);
+
+            const { getByRole } = render(
+                <Tabs active={0} tabs={tabs} onTabsClose={fn} render={() => <input aria-label="Name" />} />,
+            );
+            fireEvent.keyDown(getByRole("textbox"), { key: "Escape" });
+
+            expect(fn).not.toHaveBeenCalled();
         });
 
         it("test call of onTabCreate", async () => {
@@ -1141,6 +1221,35 @@ describe("Tabs accessible names", () => {
         rerender(<Tabs active={0} tabs={tab({ [TabState.Dirty]: false, [TabState.Invalid]: false })} />);
         expect(tabElement()).toHaveTextContent(/^Revenue$/);
         expect(tabElement()).toHaveAttribute("aria-selected", "true");
+    });
+
+    it("keeps the close button out of the tab's name", () => {
+        const onTabClose = vi.fn();
+        const closeableTabs: ITab[] = [
+            { ...tabs[0], states: { [TabState.Dirty]: true } },
+            { id: "id-2", title: "Costs", options: { closeable: true }, data: undefined },
+        ];
+        const { container } = render(<Tabs active={0} tabs={closeableTabs} onTabClose={onTabClose} />);
+        const tabElements = container.querySelectorAll('[role="tab"]');
+        const closeButtons = container.querySelectorAll<HTMLButtonElement>(`.${TabsClasses.ButtonCloseTab}`);
+
+        expect(tabElements).toHaveLength(2);
+        expect(tabElements[0]).toHaveTextContent(/^Revenue, unsaved changes$/);
+        expect(tabElements[1]).toHaveTextContent(/^Costs$/);
+        // the wrappers do not split the tabs into sets of their own
+        expect(tabElements[0]).toHaveAttribute("aria-posinset", "1");
+        expect(tabElements[0]).toHaveAttribute("aria-setsize", "2");
+        expect(tabElements[1]).toHaveAttribute("aria-posinset", "2");
+        expect(tabElements[1]).toHaveAttribute("aria-setsize", "2");
+        expect(tabElements[0].parentElement).toHaveAttribute("role", "presentation");
+        expect(closeButtons).toHaveLength(2);
+        closeButtons.forEach((button) => {
+            expect(button.closest('[role="tab"]')).toBeNull();
+        });
+        expect(closeButtons[1]).toHaveAttribute("aria-label", "Close Costs");
+
+        fireEvent.click(closeButtons[1]);
+        expect(onTabClose).toHaveBeenCalledTimes(1);
     });
 
     it("lets locales override a default name", () => {

@@ -67,6 +67,63 @@ describe("MetricDescriptionField", () => {
         expect(await screen.findByText("New description")).toBeInTheDocument();
     });
 
+    it("exposes an empty editable description as a focusable, named button", async () => {
+        renderDescription({ description: "" });
+
+        const button = await screen.findByRole("button", {
+            name: "Metric description Add description here...",
+        });
+
+        expect(button.tagName).toBe("BUTTON");
+    });
+
+    it("keeps links in an editable description as links outside the button", async () => {
+        renderDescription({ description: "See [docs](https://example.com/docs)." });
+
+        const button = await screen.findByRole("button", { name: /^Metric description See docs/ });
+        const link = screen.getByRole("link", { name: "docs" });
+
+        expect(button).not.toContainElement(link);
+    });
+
+    it("names an editable description by its value", async () => {
+        renderDescription();
+
+        expect(
+            await screen.findByRole("button", {
+                name: "Metric description Revenue from completed orders.",
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it("opens the editor with focus in it when the button is activated", async () => {
+        renderDescription({ description: "" });
+
+        const button = await screen.findByRole("button", { name: /Metric description/ });
+        button.focus();
+        // a native button turns Enter and Space into a click
+        fireEvent.click(button);
+
+        const input = screen.getByRole("textbox", { name: "Metric description" });
+        expect(input).toHaveFocus();
+
+        fireEvent.change(input, { target: { value: "Description" } });
+        fireEvent.blur(input);
+
+        expect(
+            await screen.findByRole("button", { name: "Metric description Description" }),
+        ).toBeInTheDocument();
+        expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    });
+
+    it("keeps a read-only description out of the tab order", async () => {
+        renderDescription({ canManageProject: false });
+
+        await screen.findByText("Revenue from completed orders.");
+
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    });
+
     it("allows an editable metric's description to change and returns to view mode on blur", async () => {
         renderDescription();
 

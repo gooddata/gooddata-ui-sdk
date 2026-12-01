@@ -4,8 +4,13 @@
 
 import { describe, expect, it } from "vitest";
 
-import { type DateFilterGranularity, type DatePeriodGranularity, type WeekStart } from "@gooddata/sdk-model";
-import { DEFAULT_LANGUAGE, DEFAULT_MESSAGES } from "@gooddata/sdk-ui";
+import {
+    type DateFilterGranularity,
+    type DatePeriodGranularity,
+    type WeekStart,
+    idRef,
+} from "@gooddata/sdk-model";
+import { DEFAULT_LANGUAGE, DEFAULT_MESSAGES, getIntl } from "@gooddata/sdk-ui";
 
 import {
     DEFAULT_DATE_FORMAT,
@@ -14,6 +19,7 @@ import {
 } from "../../constants/Platform.js";
 import {
     type IUiAbsoluteGranularityDateFilterForm,
+    type IUiPeriodPreset,
     type IUiRelativeDateFilterForm,
 } from "../../interfaces/index.js";
 import {
@@ -571,5 +577,34 @@ describe("absolute form with whole periods", () => {
             "short",
         );
         expect(actual).toMatch(/__\{"year":"numeric"\}$/);
+    });
+});
+
+describe("named periods", () => {
+    const intl = getIntl("en-US", DEFAULT_MESSAGES[DEFAULT_LANGUAGE]);
+    const last13Months: IUiPeriodPreset = {
+        localIdentifier: "period_last_13_months",
+        type: "periodPreset",
+        name: "Last 13 months",
+        visible: true,
+        parameter: idRef("last_13_months", "parameter"),
+        period: { granularity: "GDC.time.month", from: "2025-08", to: "2026-08" },
+    };
+
+    it("is titled by its name, not by its range", () => {
+        expect(getDateFilterTitleUsingTranslator(last13Months, intl, "full")).toEqual("Last 13 months");
+        expect(
+            getDateFilterRepresentation(last13Months, "en-US", DEFAULT_MESSAGES[DEFAULT_LANGUAGE], "short"),
+        ).toEqual("Last 13 months");
+    });
+
+    it("adds included empty values to the name", () => {
+        expect(
+            getDateFilterTitleUsingTranslator(
+                { ...last13Months, emptyValueHandling: "include" },
+                intl,
+                "full",
+            ),
+        ).toEqual("Last 13 months, empty values");
     });
 });

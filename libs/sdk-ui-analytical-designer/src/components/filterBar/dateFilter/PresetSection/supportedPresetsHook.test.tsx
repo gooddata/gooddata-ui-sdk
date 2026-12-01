@@ -18,7 +18,10 @@ import {
     dateDatasetRefsWithGranularities,
 } from "../../../../tests/DateDatasetWithGranularities.test.helpers.js";
 import { type IDateDatasetRefWithGranularities } from "../../../../typings/datasets.js";
-import { buildPeriodDateFilterOption } from "../dateFilterOptionFactory.js";
+import {
+    buildPeriodDateFilterOption,
+    buildPeriodDateFilterOptionFromPreset,
+} from "../dateFilterOptionFactory.js";
 import {
     ALL_TIME_FILTER_OPTION,
     RELATIVE_PERIOD_FILTER_OPTION,
@@ -254,6 +257,15 @@ describe("useResetPeriodWhenUnsupportedByDateDataset", () => {
         { type: "parameterized", parameterRef: idRef("lastYear", "parameter"), granularity: "GDC.time.year" },
         "Last year",
     );
+    // a period's week is GDC.time.week, the date dataset's week attribute GDC.time.week_us
+    const weekPeriod = buildPeriodDateFilterOptionFromPreset({
+        type: "periodPreset",
+        localIdentifier: "period_sprint",
+        name: "Sprint",
+        visible: true,
+        parameter: idRef("sprint", "parameter"),
+        period: { granularity: "GDC.time.week", from: "2026-10", to: "2026-11" },
+    });
     const periodWithoutGranularity = buildPeriodDateFilterOption(
         { type: "parameterized", parameterRef: idRef("deleted", "parameter") },
         "deleted",
@@ -277,6 +289,7 @@ describe("useResetPeriodWhenUnsupportedByDateDataset", () => {
 
     it.each([
         ["the date dataset has its granularity", yearPeriod, dateDataset1, dateDatasetRefsWithGranularities],
+        ["the date dataset has weeks", weekPeriod, dateDataset3, dateDatasetRefsWithGranularities],
         [
             "the period has no known granularity",
             periodWithoutGranularity,

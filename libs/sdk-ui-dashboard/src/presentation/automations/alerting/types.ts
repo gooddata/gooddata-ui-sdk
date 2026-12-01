@@ -762,6 +762,12 @@ export type AlertMetric = {
      * The period-over-period comparisons the dialog offers for this measure; empty when none apply.
      */
     comparators: AlertMetricComparator[];
+    /**
+     * Whether the comparisons can be alert conditions; `false` when the widget is filtered by a
+     * period, whose range does not follow the current period of a granularity. Anomaly detection
+     * still takes its date data set from the comparisons. Not set means they can.
+     */
+    comparisonsOffered?: boolean;
 };
 
 /**

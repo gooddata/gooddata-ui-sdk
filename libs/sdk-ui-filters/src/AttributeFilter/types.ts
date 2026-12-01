@@ -5,10 +5,10 @@ import { type ComponentType } from "react";
 import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
 import {
     type DashboardAttributeFilterSelectionMode,
+    type DashboardDateFilterOfAnyType,
     type IAttributeElement,
     type IAttributeFilter,
     type IAttributeMetadataObject,
-    type IDashboardDateFilter,
     type ILocale,
     type ISeparators,
     type ObjRef,
@@ -226,9 +226,14 @@ export interface IAttributeFilterCoreProps {
     /**
      * Specifies a dependent date filter that will be used to reduce options for for current attribute filter.
      *
+     * @remarks
+     * The absolute date filter with granularity and the parameterized date filter are alpha, they limit
+     * the options only on backends that support them. A parameterized date filter without a date data set
+     * does not limit them.
+     *
      * @beta
      */
-    dependentDateFilters?: IDashboardDateFilter[];
+    dependentDateFilters?: DashboardDateFilterOfAnyType[];
 
     /**
      * Specify title for the attribute filter.

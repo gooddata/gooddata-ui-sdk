@@ -60,7 +60,7 @@ export const FormProvider = forwardRef<IFormApi<unknown> | undefined, IForm<unkn
             useMutations(setState);
 
         useDirty(formStatus, onDirtyChanged);
-        useRealFocus(formStatus, state, setState);
+        useRealFocus(state, setState);
         useChanged(formHandlers, formStatus, state, onValueChange);
 
         const value = useMemoCompare(

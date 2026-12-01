@@ -245,7 +245,7 @@
 }
 
 .gd-gen-ai-chat__rename-dialog {
-    min-width: 440px;
+    min-width: min(440px, calc(100vw - 2 * var(--gd-spacing-10px)));
 
     &__input .gd-input-label {
         text-transform: none;
