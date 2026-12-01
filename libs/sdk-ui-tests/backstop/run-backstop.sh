@@ -52,7 +52,7 @@ trap "docker network rm -f ${BACKSTOP_NET}" EXIT
         --net "${BACKSTOP_NET}" --net-alias storybook \
         --volume ${STORYBOOK_ASSETS}:/usr/share/nginx/html:ro,Z \
         --volume ${STORYBOOK_CONF}:/etc/nginx/conf.d/storybook.conf:ro,Z \
-        nginxinc/nginx-unprivileged:1.21.6-alpine)
+        nginx/nginx-unprivileged:1.31.10-alpine@sha256:2f67b750ab262c5821e067286dd0dc1adaee0ee8418fbe4956e751ac614b668a)
 
     echo "waiting for nginx in container: ${NGINX_CONTAINER} to start serving storybook"
 

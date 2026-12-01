@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// (C) 2021 GoodData Corporation
+// (C) 2021-2026 GoodData Corporation
 
 import { spawn } from "child_process";
 
@@ -17,7 +17,7 @@ async function main() {
         `${process.env.PWD}/nginx/nginx.conf:/etc/nginx/nginx.conf:ro`,
         "-v",
         `${process.env.PWD}/nginx/proxy-isolated-tests-local.conf:/etc/nginx/extra-conf.d/proxy-isolated-tests-local.conf:ro`,
-        "nginxinc/nginx-unprivileged:1.23.1-alpine",
+        "nginx/nginx-unprivileged:1.31.10-alpine@sha256:2f67b750ab262c5821e067286dd0dc1adaee0ee8418fbe4956e751ac614b668a",
     ]);
 
     editorNginxProcess.stdout.on("data", (data) => {
