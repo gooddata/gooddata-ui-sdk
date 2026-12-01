@@ -14,7 +14,7 @@ describe("exportParametersToValues", () => {
             { id: "topN", value: "8", title: "Top N", parameterType: "NUMBER" },
             { id: "limit", value: "50", title: "Limit", parameterType: "NUMBER" },
         ];
-        expect(exportParametersToValues(stored, true)).toEqual([
+        expect(exportParametersToValues(stored)).toEqual([
             { ref: idRef("topN", "parameter"), value: 8 },
             { ref: idRef("limit", "parameter"), value: 50 },
         ]);
@@ -25,7 +25,7 @@ describe("exportParametersToValues", () => {
             { id: "scenario", value: "Budget", title: "Scenario", parameterType: "STRING" },
             { id: "scenario", value: "42", title: "Scenario", parameterType: "STRING" },
         ];
-        expect(exportParametersToValues(stored, true)).toEqual([
+        expect(exportParametersToValues(stored)).toEqual([
             { ref: idRef("scenario", "parameter"), value: "Budget" },
             { ref: idRef("scenario", "parameter"), value: "42" },
         ]);
@@ -36,9 +36,7 @@ describe("exportParametersToValues", () => {
             { id: "topN", value: "not-a-number", title: "Top N", parameterType: "NUMBER" },
             { id: "limit", value: "5", title: "Limit", parameterType: "NUMBER" },
         ];
-        expect(exportParametersToValues(stored, true)).toEqual([
-            { ref: idRef("limit", "parameter"), value: 5 },
-        ]);
+        expect(exportParametersToValues(stored)).toEqual([{ ref: idRef("limit", "parameter"), value: 5 }]);
     });
 
     it("decodes untagged rows as NUMBER (persisted before the type tag existed)", () => {
@@ -46,19 +44,7 @@ describe("exportParametersToValues", () => {
             { id: "topN", value: "7", title: "Top N" },
             { id: "scenario", value: "Budget", title: "Scenario" },
         ];
-        expect(exportParametersToValues(stored, true)).toEqual([
-            { ref: idRef("topN", "parameter"), value: 7 },
-        ]);
-    });
-
-    it("drops STRING rows while string parameters are disabled", () => {
-        const stored: IDashboardExportParameter[] = [
-            { id: "scenario", value: "Budget", title: "Scenario", parameterType: "STRING" },
-            { id: "topN", value: "3", title: "Top N", parameterType: "NUMBER" },
-        ];
-        expect(exportParametersToValues(stored, false)).toEqual([
-            { ref: idRef("topN", "parameter"), value: 3 },
-        ]);
+        expect(exportParametersToValues(stored)).toEqual([{ ref: idRef("topN", "parameter"), value: 7 }]);
     });
 
     it("drops rows tagged with a type this version does not know (persisted by a newer one)", () => {
@@ -67,7 +53,7 @@ describe("exportParametersToValues", () => {
             { id: "asOf", value: "2026-01-01", title: "As of", parameterType: "DATE" },
             { id: "topN", value: "3", title: "Top N", parameterType: "NUMBER" },
         ];
-        expect(exportParametersToValues(stored as IDashboardExportParameter[], true)).toEqual([
+        expect(exportParametersToValues(stored as IDashboardExportParameter[])).toEqual([
             { ref: idRef("topN", "parameter"), value: 3 },
         ]);
         expect(consoleError).toHaveBeenCalledOnce();

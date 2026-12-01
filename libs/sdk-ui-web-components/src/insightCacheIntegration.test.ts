@@ -9,9 +9,12 @@ import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
 import { type IInsight, type ObjRef, idRef } from "@gooddata/sdk-model";
 import { clearInsightViewCaches } from "@gooddata/sdk-ui-ext";
 
+import { setContext } from "./context.js";
+import { InsightEmbed } from "./visualizations/InsightEmbed.js";
+
 /*
  * Proves the composition that the other suites cannot: that the cache entry `refresh()` evicts is
- * the same entry `InsightView` reads through. `insight.test.ts` stubs `@gooddata/sdk-ui-ext`
+ * the same entry `InsightView` reads through. `insight.isolated.test.ts` stubs `@gooddata/sdk-ui-ext`
  * wholesale, so it can only show that `clearInsightViewCacheForInsight` was called with the right
  * arguments; and `sdk-ui-ext`'s own tests exercise the loader without the element wiring.
  *
@@ -86,9 +89,6 @@ describe("InsightEmbed cache integration (real sdk-ui-ext cache)", () => {
     });
 
     it("should evict the cache entry InsightView reads, so refresh() refetches the insight", async () => {
-        const { setContext } = await import("./context.js");
-        const { InsightEmbed: InsightElement } = await import("./visualizations/InsightEmbed.js");
-
         const getInsight = vi.fn(() => Promise.resolve(buildInsight()));
         setContext({ backend: buildCountingBackend(getInsight), workspaceId: workspace });
 
@@ -98,7 +98,7 @@ describe("InsightEmbed cache integration (real sdk-ui-ext cache)", () => {
         // whose module-scoped cache it asserts on. So `InsightEmbed` here is the same class object
         // the suites sharing this worker have already registered under their own tag names.
         // Registering a subclass sidesteps that without giving up the real module instance.
-        class CacheIntegrationInsightEmbed extends InsightElement {}
+        class CacheIntegrationInsightEmbed extends InsightEmbed {}
         customElements.define(tagName, CacheIntegrationInsightEmbed);
         const element = document.createElement(tagName) as HTMLElement & {
             insight?: string;

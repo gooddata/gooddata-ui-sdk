@@ -6,6 +6,7 @@ import {
     type IDateFilterOption,
     type IRelativeDateFilterPreset,
     isAbsoluteDateFilterForm,
+    isDatePeriodGranularity,
     isRelativeDateFilterPreset,
 } from "@gooddata/sdk-model";
 import { _isEmpty } from "@gooddata/util";
@@ -15,9 +16,22 @@ import {
     type DateFilterOption,
     type DateFilterRelativeOptionGroup,
     type IDateFilterOptionsByType,
+    type IUiPeriodPreset,
     isUiAbsoluteGranularityDateFilterForm,
+    isUiPeriodPreset,
     isUiRelativeDateFilterForm,
 } from "../interfaces/index.js";
+
+/**
+ * The preset group a period is listed in, undefined for a period shorter than a day, which is not listed.
+ */
+export function getPeriodPresetGroup({ period }: IUiPeriodPreset): DateFilterGranularity | undefined {
+    const granularity = period?.granularity;
+    if (granularity === "GDC.time.date") {
+        return granularity;
+    }
+    return isDatePeriodGranularity(granularity) ? datePeriodGranularityToTab(granularity) : undefined;
+}
 
 export function getDateFilterOptionGranularity(
     dateFilterOption: DateFilterOption,
@@ -31,6 +45,9 @@ export function getDateFilterOptionGranularity(
     }
     if (isUiAbsoluteGranularityDateFilterForm(dateFilterOption)) {
         return datePeriodGranularityToTab(dateFilterOption.granularity);
+    }
+    if (isUiPeriodPreset(dateFilterOption)) {
+        return getPeriodPresetGroup(dateFilterOption);
     }
     return undefined;
 }
@@ -71,6 +88,7 @@ export function removeEmptyKeysFromDateFilterOptions({
     emptyValues,
     relativeForm,
     relativePreset,
+    periodPreset,
 }: IDateFilterOptionsByType): IDateFilterOptionsByType {
     return {
         ...(allTime && { allTime }),
@@ -79,6 +97,7 @@ export function removeEmptyKeysFromDateFilterOptions({
         ...(!_isEmpty(absolutePreset) && { absolutePreset }),
         ...(relativeForm && { relativeForm }),
         ...(!_isEmpty(relativePreset) && { relativePreset }),
+        ...(!_isEmpty(periodPreset) && { periodPreset }),
     };
 }
 
@@ -104,6 +123,8 @@ export function filterVisibleDateFilterOptions(
     const relativePreset =
         dateFilterOptions.relativePreset && filterVisibleRelativePresets(dateFilterOptions.relativePreset);
 
+    const periodPreset = dateFilterOptions.periodPreset?.filter(isDateFilterOptionVisible);
+
     return removeEmptyKeysFromDateFilterOptions({
         allTime,
         emptyValues,
@@ -111,6 +132,7 @@ export function filterVisibleDateFilterOptions(
         absolutePreset,
         relativeForm,
         relativePreset,
+        periodPreset,
     });
 }
 

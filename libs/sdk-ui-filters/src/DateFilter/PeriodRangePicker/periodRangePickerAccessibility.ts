@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { type MutableRefObject, createContext } from "react";
+import { createContext } from "react";
 
 import { defineMessages } from "react-intl";
 
@@ -8,7 +8,17 @@ import { type PeriodRangePickerGranularity } from "./types.js";
 
 export type PeriodRangeSide = "start" | "end";
 
-export type PeriodRangeFieldErrorKind = "empty" | "invalid" | "order" | undefined;
+export type PeriodRangeFieldErrorKind = "empty" | "invalid" | "nonexistent" | "order" | undefined;
+
+/**
+ * What a field's own input reports about the text in it.
+ */
+export interface IPeriodRangeFieldState {
+    hasParseError: boolean;
+    /** Whether that unparsable text is a well-formed date that is not on the calendar, such as 2/29/2026. */
+    isNonexistentDate: boolean;
+    isBlank: boolean;
+}
 
 // Registered through `defineMessages` rather than written as bare literals so the formatjs extractor
 // can see them: the ids below are read through dynamic lookups by granularity and side, which the
@@ -18,6 +28,8 @@ const messages = defineMessages({
     emptyEndDate: { id: "filters.staticPeriod.errors.emptyEndDate" },
     invalidStartDate: { id: "filters.staticPeriod.errors.invalidStartDate" },
     invalidEndDate: { id: "filters.staticPeriod.errors.invalidEndDate" },
+    nonexistentStartDate: { id: "filters.staticPeriod.errors.nonexistentStartDate" },
+    nonexistentEndDate: { id: "filters.staticPeriod.errors.nonexistentEndDate" },
     emptyStartWeek: { id: "filters.staticPeriod.errors.emptyStartWeek" },
     emptyEndWeek: { id: "filters.staticPeriod.errors.emptyEndWeek" },
     invalidStartWeekWithExample: { id: "filters.staticPeriod.errors.invalidStartWeekWithExample" },
@@ -96,6 +108,12 @@ export const INVALID_MESSAGE_IDS_WITHOUT_EXAMPLE: Record<GranularityWithoutHintE
     "GDC.time.date": { start: messages.invalidStartDate.id, end: messages.invalidEndDate.id },
 };
 
+/** The start/end message id pair for a Day field holding a date that does not exist, such as 2/29/2026. */
+export const NONEXISTENT_DATE_MESSAGE_IDS: MessageIdPair = {
+    start: messages.nonexistentStartDate.id,
+    end: messages.nonexistentEndDate.id,
+};
+
 /**
  * The order error concerns both fields at once, so one message that names no unit serves every granularity
  * and either side.
@@ -112,40 +130,53 @@ export interface IPeriodRangeFieldAccessibility {
 export interface IPeriodRangeAccessibility {
     start: IPeriodRangeFieldAccessibility;
     end: IPeriodRangeFieldAccessibility;
-    onFieldStateChange: (side: PeriodRangeSide, state: { hasParseError: boolean; isBlank: boolean }) => void;
+    onFieldStateChange: (side: PeriodRangeSide, state: IPeriodRangeFieldState) => void;
+    /** Whether a field's text is a date that does not exist; set for Day fields only. */
+    isNonexistentDate?: (text: string) => boolean;
+    /** Invoked when the user's own edit leaves a field's text empty. */
+    onFieldCleared: (side: PeriodRangeSide) => void;
     isCalendarOpen: boolean;
     onRequestOpen: () => void;
+    /** Invoked on an Enter keydown in a field, unless `ignoreEnter` is set. */
+    onEnterCommit: (side: PeriodRangeSide) => void;
+    /** Invoked on an Escape keydown in a field while the calendar is open, before rc-picker handles it. */
+    onEscapeCommit: (side: PeriodRangeSide) => void;
     /**
-     * Set by AccessibleFieldInput for the synchronous duration of an Enter keydown, read by
-     * handleChange so that rc-picker's own per-round onChange does not duplicate the work
-     * handleEnterCommit does.
-     */
-    enterCommitRef: MutableRefObject<boolean>;
-    /** Invoked after rc-picker has processed an Enter keydown in either field. */
-    onEnterCommit: () => void;
-    /**
-     * Whether Enter must be swallowed before rc-picker ever sees it. True in ALL_AT_ONCE mode
-     * (`withoutApply`), where there is no Apply button for Enter to stand in for.
+     * Whether Enter does nothing. True in ALL_AT_ONCE mode (`withoutApply`), where there is no Apply button
+     * for Enter to stand in for.
      */
     ignoreEnter: boolean;
 }
 
+/**
+ * Resolves the error a field shows.
+ *
+ * @remarks
+ * An empty or unparsable field shows its error only once it has been checked - when the user left it or
+ * pressed Enter in it - never while it is still being typed into. Until then it shows no order error either,
+ * as that would come from the last date the field parsed, not from its current text.
+ */
 export function resolveFieldErrorKind({
     hasParseError,
-    touched,
+    isNonexistentDate,
     isEmpty,
+    isChecked,
     isDateOrderError,
 }: {
     hasParseError: boolean;
-    touched: boolean;
+    isNonexistentDate: boolean;
     isEmpty: boolean;
+    isChecked: boolean;
     isDateOrderError: boolean;
 }): PeriodRangeFieldErrorKind {
-    if (hasParseError) {
-        return "invalid";
-    }
-    if (touched && isEmpty) {
-        return "empty";
+    if (hasParseError || isEmpty) {
+        if (!isChecked) {
+            return undefined;
+        }
+        if (!hasParseError) {
+            return "empty";
+        }
+        return isNonexistentDate ? "nonexistent" : "invalid";
     }
     if (isDateOrderError) {
         return "order";
@@ -157,7 +188,7 @@ export function resolveFieldErrorKind({
  * Whether a given error kind should block Apply/submission.
  */
 export function isBlockingFieldError(kind: PeriodRangeFieldErrorKind): boolean {
-    return kind === "empty" || kind === "invalid" || kind === "order";
+    return kind === "empty" || kind === "invalid" || kind === "nonexistent" || kind === "order";
 }
 
 /**

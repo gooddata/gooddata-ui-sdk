@@ -10,7 +10,7 @@ import { DefaultColorPalette } from "@gooddata/sdk-ui";
 import { type ChartFillType } from "@gooddata/sdk-ui-vis-commons";
 
 import { recordedDataFacade } from "../../../testUtils/recordings.fixture.js";
-import { getMVS } from "../_util/helper.js";
+import { getMVS } from "../_util/chartOptions.test.helpers.js";
 
 import { WaterfallChartColorStrategy } from "./waterfallChartColoring.js";
 import { getWaterfallChartSeries } from "./waterfallChartsSeries.js";

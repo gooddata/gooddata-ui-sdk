@@ -26,7 +26,6 @@ import {
     insightBuckets,
     insightVisualizationUrl,
     isDateRangeParameterMetadataObject,
-    isNumberParameterDefinition,
     isScalarParameterMetadataObject,
     newInsightDefinition,
 } from "@gooddata/sdk-model";
@@ -48,7 +47,6 @@ import {
     enableDateRangeParameters,
     enableMetricPermissions,
     enableParameters,
-    enableStringParameters,
 } from "../../selectors/feature_flag_selector.js";
 import { getInsightWithBucketsViaMd } from "../../selectors/insight_selectors.js";
 import { getIntlMessagesForLocale, getLocale } from "../../selectors/intl_selector.js";
@@ -224,21 +222,12 @@ export function* loadParameters() {
         return;
     }
 
-    const stringParametersEnabled: boolean = yield select(enableStringParameters);
-
     const projectId: ReturnType<typeof getProjectId> = yield select(getProjectId);
     const parameters: SagaReturnType<typeof fetchParameters> = yield call(fetchParameters, projectId);
 
     yield put(
         setCatalogParameters({
-            parameters: parametersEnabled
-                ? parameters
-                      .filter(isScalarParameterMetadataObject)
-                      .filter(
-                          (parameter) =>
-                              stringParametersEnabled || isNumberParameterDefinition(parameter.definition),
-                      )
-                : [],
+            parameters: parametersEnabled ? parameters.filter(isScalarParameterMetadataObject) : [],
             dateRangeParameters: dateRangeParametersEnabled
                 ? parameters.filter(isDateRangeParameterMetadataObject)
                 : [],

@@ -4,6 +4,7 @@ import {
     type IAbsoluteDateFilter,
     type IAbsoluteGranularityDateFilter,
     type IDateFilter,
+    type IParameterizedDateFilter,
     type IRelativeDateFilter,
     type ObjRef,
     isAbsoluteDateFilterForm,
@@ -11,6 +12,7 @@ import {
     isEmptyValuesDateFilterOption,
     newAbsoluteDateFilter,
     newAbsoluteGranularityDateFilter,
+    newParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 
 import {
@@ -21,6 +23,7 @@ import {
     isAbsoluteDateFilterOption,
     isRelativeDateFilterOption,
     isUiAbsoluteGranularityDateFilterForm,
+    isUiPeriodPreset,
 } from "../interfaces/index.js";
 
 import { applyExcludeCurrentPeriod } from "./PeriodExclusion.js";
@@ -77,7 +80,7 @@ export const mapOptionToAfm = (
     value: DateFilterOption,
     dateDataSet: ObjRef,
     excludeCurrentPeriod: boolean,
-): IDateFilter | IAbsoluteGranularityDateFilter | null => {
+): IDateFilter | IAbsoluteGranularityDateFilter | IParameterizedDateFilter | null => {
     const excludeApplied = applyExcludeCurrentPeriod(value, excludeCurrentPeriod);
 
     if (isAllTimeDateFilterOption(excludeApplied) || isEmptyValuesDateFilterOption(excludeApplied)) {
@@ -94,6 +97,10 @@ export const mapOptionToAfm = (
 
     if (isRelativeDateFilterOption(excludeApplied)) {
         return mapRelativeFilterToAfm(excludeApplied, dateDataSet);
+    }
+
+    if (isUiPeriodPreset(excludeApplied)) {
+        return newParameterizedDateFilter(dateDataSet, excludeApplied.parameter);
     }
 
     throw new Error("Unknown date filter value provided");

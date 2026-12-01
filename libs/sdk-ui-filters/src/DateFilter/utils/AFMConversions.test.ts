@@ -8,11 +8,13 @@ import {
     type IAbsoluteDateFilterPreset,
     type IAllTimeDateFilterOption,
     type IRelativeDateFilterPreset,
+    idRef,
 } from "@gooddata/sdk-model";
 
 import {
     type IUiAbsoluteDateFilterForm,
     type IUiAbsoluteGranularityDateFilterForm,
+    type IUiPeriodPreset,
     type IUiRelativeDateFilterForm,
 } from "../interfaces/index.js";
 
@@ -177,6 +179,26 @@ describe("mapOptionToAfm", () => {
         expect(actual).toMatchObject({
             absoluteGranularityDateFilter: { from: "2026-53", to: "2027-01" },
         });
+    });
+
+    it("should convert a named period to AFM parameterized date filter, also when excluding the current period", () => {
+        const period: IUiPeriodPreset = {
+            localIdentifier: "period_last_13_months",
+            type: "periodPreset",
+            name: "Last 13 months",
+            visible: true,
+            parameter: idRef("last_13_months", "parameter"),
+            period: { granularity: "GDC.time.month", from: "2025-08", to: "2026-08" },
+            emptyValueHandling: "include",
+        };
+        const expected = {
+            parameterizedDateFilter: {
+                dataSet: { uri: "foo" },
+                parameter: { identifier: "last_13_months", type: "parameter" },
+            },
+        };
+        expect(mapOptionToAfm(period, dataSet, false)).toEqual(expected);
+        expect(mapOptionToAfm(period, dataSet, true)).toEqual(expected);
     });
 
     it("should throw error when type is uknown and TS is not used", () => {

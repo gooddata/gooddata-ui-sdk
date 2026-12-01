@@ -9,6 +9,7 @@ import {
     type IDashboard,
     type IDashboardFilterReference,
     type IDashboardParameter,
+    type IDateRangeParameterMetadataObject,
     type IInsight,
     type IInsightParameterValue,
     type IScalarParameterMetadataObject,
@@ -16,6 +17,7 @@ import {
     type ObjRef,
     idRef,
     insightRef,
+    newDashboardParameterizedDateFilter,
     objRefToString,
     serializeObjRef,
 } from "@gooddata/sdk-model";
@@ -169,7 +171,6 @@ interface IFullStateOptions {
     catalogStatus?: CatalogParametersStatus;
     persistedDashboardParameters?: IDashboardParameter[];
     enableParameters?: boolean;
-    enableStringParameters?: boolean;
     insights?: IInsight[];
     renderMode?: RenderMode;
     dependenciesStatus?: CatalogParameterDependenciesStatus;
@@ -179,6 +180,9 @@ interface IFullStateOptions {
     tabFilters?: FilterContextItem[];
     widgetIgnoreDashboardFilters?: IDashboardFilterReference[];
     secondTabEntries?: IDashboardParameterEntry[];
+    secondTabFilters?: FilterContextItem[];
+    dateRangeParameters?: IDateRangeParameterMetadataObject[];
+    dateRangeParametersStatus?: CatalogParametersStatus;
     persistedDashboardHasTabs?: boolean;
     widgetInsightRef?: ObjRef;
 }
@@ -195,7 +199,6 @@ function makeFullState({
     catalogStatus = "loaded",
     persistedDashboardParameters,
     enableParameters = true,
-    enableStringParameters = true,
     insights = [],
     renderMode = "view",
     dependenciesStatus = "loaded",
@@ -204,6 +207,9 @@ function makeFullState({
     tabFilters,
     widgetIgnoreDashboardFilters = [],
     secondTabEntries,
+    secondTabFilters,
+    dateRangeParameters = [],
+    dateRangeParametersStatus = "gated-off",
     persistedDashboardHasTabs = true,
     widgetInsightRef = W1_INSIGHT_REF,
 }: IFullStateOptions): DashboardState {
@@ -272,6 +278,13 @@ function makeFullState({
                               localIdentifier: SECOND_TAB_ID,
                               title: "Tab 2",
                               parameters: { parameters: secondTabEntries },
+                              ...(secondTabFilters
+                                  ? {
+                                        filterContext: {
+                                            filterContextDefinition: { filters: secondTabFilters },
+                                        },
+                                    }
+                                  : {}),
                           },
                       ]
                     : []),
@@ -284,8 +297,8 @@ function makeFullState({
             parameters: {
                 status: catalogStatus,
                 parameters: workspaceParameters,
-                dateRangeParametersStatus: "gated-off",
-                dateRangeParameters: [],
+                dateRangeParametersStatus,
+                dateRangeParameters,
             },
             parameterDependencies: {
                 status: dependenciesStatus,
@@ -294,7 +307,7 @@ function makeFullState({
             },
         },
         meta: { persistedDashboard },
-        config: { config: { settings: { enableParameters, enableStringParameters } } },
+        config: { config: { settings: { enableParameters } } },
         renderMode: { renderMode },
     } as unknown as DashboardState;
 }
@@ -398,24 +411,6 @@ describe("parameter selectors (per tab)", () => {
                 ),
             ).toEqual([{ ...withValue, value: 99 }]);
         });
-
-        it("omits gated-off STRING entries", () => {
-            expect(
-                selectFilterViewDisplayParameters(
-                    makeFullState({
-                        entries: [
-                            { parameter: topNParameter, runtimeOverride: 42 },
-                            {
-                                parameter: scenarioParameter,
-                                runtimeOverride: "Actual",
-                                workingOverride: "Budget",
-                            },
-                        ],
-                        enableStringParameters: false,
-                    }),
-                ),
-            ).toEqual([{ ...topNParameter, value: 42 }]);
-        });
     });
 
     describe("selectIsWorkingParametersChanged", () => {
@@ -511,14 +506,6 @@ describe("parameter selectors (per tab)", () => {
                 [SECOND_TAB_ID]: [{ ref: scenarioRef, value: "Budget" }],
             });
         });
-
-        it("skips a STRING entry when string parameters are disabled", () => {
-            const state = makeFullState({
-                entries: [{ parameter: scenarioParameter, runtimeOverride: "Budget" }],
-                enableStringParameters: false,
-            });
-            expect(selectParameterValuesByTab(state)).toEqual({ [TAB_ID]: [] });
-        });
     });
 
     describe("selectDashboardParametersByTab", () => {
@@ -568,15 +555,6 @@ describe("parameter selectors (per tab)", () => {
                 workspaceParameters: [topNWorkspace],
                 catalogStatus: "loading",
                 persistedDashboardParameters: [topNParameter],
-            });
-            expect(selectOriginalParameterValuesByTab(state)).toEqual({ [TAB_ID]: [] });
-        });
-
-        it("skips a STRING parameter when string parameters are disabled", () => {
-            const state = makeFullState({
-                entries: [{ parameter: scenarioParameter, runtimeOverride: "Budget" }],
-                persistedDashboardParameters: [{ ...scenarioParameter, value: "Budget" }],
-                enableStringParameters: false,
             });
             expect(selectOriginalParameterValuesByTab(state)).toEqual({ [TAB_ID]: [] });
         });
@@ -1702,44 +1680,10 @@ describe("parameter selectors (per tab)", () => {
             ]);
         });
 
-        it("drops a string value saved on the insight when string parameters are disabled", () => {
-            const state = makeFullState({
-                entries: [{ parameter: topNParameter, runtimeOverride: 25 }],
-                workspaceParameters: [topNWorkspace, scenarioWorkspace],
-                enableStringParameters: false,
-                insights: [
-                    makeInsightWithMetric(W1_INSIGHT_REF, idRef("m1", "measure"), [
-                        { ref: scenarioRef, value: "Budget" },
-                    ]),
-                ],
-            });
-
-            expect(selectWidgetParameterValues(W1_REF)(state)).toEqual([
-                { identifier: "topN", parameterType: "NUMBER", title: "Top N", value: 25 },
-            ]);
-        });
-
         it("lists a parameter saved only on the insight with a value of the wrong type, with the workspace default", () => {
             const state = makeFullState({
                 entries: [],
                 workspaceParameters: [sampleSizeWorkspace],
-                insights: [
-                    makeInsightWithMetric(W1_INSIGHT_REF, idRef("m1", "measure"), [
-                        { ref: otherRef, value: "many" },
-                    ]),
-                ],
-            });
-
-            expect(selectWidgetParameterValues(W1_REF)(state)).toEqual([
-                { identifier: "sampleSize", parameterType: "NUMBER", title: "Sample size", value: 100 },
-            ]);
-        });
-
-        it("lists a number parameter saved only on the insight with a string value when string parameters are disabled, with the workspace default", () => {
-            const state = makeFullState({
-                entries: [],
-                workspaceParameters: [sampleSizeWorkspace],
-                enableStringParameters: false,
                 insights: [
                     makeInsightWithMetric(W1_INSIGHT_REF, idRef("m1", "measure"), [
                         { ref: otherRef, value: "many" },
@@ -2429,6 +2373,80 @@ describe("parameter reconciliation selectors", () => {
             ]);
         });
 
+        describe("for periods", () => {
+            const known = idRef("known", "parameter");
+            const knownPeriod: IDateRangeParameterMetadataObject = {
+                type: "parameter",
+                ref: known,
+                id: "known",
+                uri: "/known",
+                title: "Known",
+                description: "",
+                production: true,
+                deprecated: false,
+                unlisted: false,
+                definition: { type: "DATE_RANGE", defaultValue: { granularity: "GDC.time.month" } },
+            };
+            const dataSet = idRef("closed", "dataSet");
+            const deletedA = idRef("deleted_a", "parameter");
+            const deletedB = idRef("deleted_b", "parameter");
+            const periodsState = (overrides: Partial<IFullStateOptions> = {}) =>
+                makeFullState({
+                    entries: [],
+                    tabFilters: [
+                        newDashboardParameterizedDateFilter(deletedA),
+                        newDashboardParameterizedDateFilter(known, { dataSet }),
+                    ],
+                    secondTabEntries: [],
+                    secondTabFilters: [
+                        newDashboardParameterizedDateFilter(deletedA, { dataSet }),
+                        newDashboardParameterizedDateFilter(deletedB),
+                    ],
+                    dateRangeParameters: [knownPeriod],
+                    dateRangeParametersStatus: "loaded",
+                    ...overrides,
+                });
+
+            it("lists each period missing from the loaded catalog once across tabs", () => {
+                expect(selectParameterReconciliations(periodsState())).toEqual([
+                    { ref: deletedA, name: "deleted_a", kind: "removed" },
+                    { ref: deletedB, name: "deleted_b", kind: "removed" },
+                ]);
+            });
+
+            it("lists the periods with the number and text parameters off", () => {
+                expect(
+                    selectParameterReconciliations(
+                        periodsState({ enableParameters: false, catalogStatus: "gated-off" }),
+                    ),
+                ).toHaveLength(2);
+            });
+
+            it("keeps the entries of the number and text parameters", () => {
+                expect(
+                    selectParameterReconciliations(
+                        periodsState({
+                            entries: [{ parameter: { ...topNParameter, value: 999 }, runtimeOverride: 10 }],
+                            workspaceParameters: [boundedTopNWorkspace],
+                        }),
+                    ),
+                ).toEqual([
+                    { ref: topNRef, name: "Top N", kind: "reset" },
+                    { ref: deletedA, name: "deleted_a", kind: "removed" },
+                    { ref: deletedB, name: "deleted_b", kind: "removed" },
+                ]);
+            });
+
+            it.each(["uninitialized", "loading", "failed", "gated-off"] as const)(
+                "lists no period when the periods are %s",
+                (dateRangeParametersStatus) => {
+                    expect(
+                        selectParameterReconciliations(periodsState({ dateRangeParametersStatus })),
+                    ).toEqual([]);
+                },
+            );
+        });
+
         it("returns empty when enableParameters is off", () => {
             const state = makeFullState({
                 entries: [{ parameter: { ...topNParameter, value: 999 }, runtimeOverride: 10 }],
@@ -2494,6 +2512,18 @@ describe("parameter reconciliation selectors", () => {
                 [TAB_ID]: [{ ref: topNRef, parameterType: "NUMBER", mode: "active", value: 50 }],
             });
         });
+
+        it("lists a STRING entry missing from the workspace catalog as removed", () => {
+            const state = makeFullState({
+                entries: [
+                    { parameter: { ...scenarioParameter, value: "Budget" }, runtimeOverride: "Budget" },
+                ],
+                workspaceParameters: [],
+            });
+            expect(selectParameterReconciliations(state)).toEqual([
+                { ref: scenarioRef, name: "scenario", kind: "removed" },
+            ]);
+        });
     });
 
     describe("selectParameterReconciliationByRef", () => {
@@ -2558,167 +2588,75 @@ describe("parameter reconciliation selectors", () => {
             expect(selectParameterReconciliationByRef(topNRef)(state)).toBeUndefined();
         });
     });
+});
 
-    describe("enableStringParameters gating (flag off must behave as if STRING did not exist)", () => {
-        // The gated state arises from a dashboard saved while the flag was on: the persisted STRING
-        // value hydrates into the runtime override, but the flag-off catalog omits its definition.
-        const scenarioMetricRef = idRef("m-scenario", "measure");
-        const insightWithScenario = makeInsightWithMetric(W1_INSIGHT_REF, scenarioMetricRef);
-        const scenarioDepMap = { [serializeObjRef(W1_INSIGHT_REF)]: [scenarioRef] };
-        const stringEntry: IDashboardParameterEntry = {
-            parameter: { ...scenarioParameter, value: "Budget" },
-            runtimeOverride: "Budget",
-        };
+describe("STRING parameters", () => {
+    const scenarioMetricRef = idRef("m-scenario", "measure");
+    const insightWithScenario = makeInsightWithMetric(W1_INSIGHT_REF, scenarioMetricRef);
+    const scenarioDepMap = { [serializeObjRef(W1_INSIGHT_REF)]: [scenarioRef] };
+    const stringEntry: IDashboardParameterEntry = {
+        parameter: { ...scenarioParameter, value: "Budget" },
+        runtimeOverride: "Budget",
+    };
 
-        it("selectEffectiveParameterValuesForWidget withholds a STRING override when the flag is off", () => {
-            const state = makeFullState({
-                entries: [stringEntry],
-                insights: [insightWithScenario],
-                parameterDependencies: scenarioDepMap,
-                enableStringParameters: false,
-            });
-            expect(selectEffectiveParameterValuesForWidget(W1_REF)(state)).toEqual([]);
+    it("selectEffectiveParameterValuesForWidget sends the STRING override", () => {
+        const state = makeFullState({
+            entries: [stringEntry],
+            workspaceParameters: [scenarioWorkspace],
+            insights: [insightWithScenario],
+            parameterDependencies: scenarioDepMap,
         });
+        expect(selectEffectiveParameterValuesForWidget(W1_REF)(state)).toEqual([
+            { ref: scenarioRef, value: "Budget" },
+        ]);
+    });
 
-        it("selectEffectiveParameterValuesForWidget sends the STRING override when the flag is on", () => {
-            const state = makeFullState({
-                entries: [stringEntry],
-                workspaceParameters: [scenarioWorkspace],
-                insights: [insightWithScenario],
-                parameterDependencies: scenarioDepMap,
-            });
-            expect(selectEffectiveParameterValuesForWidget(W1_REF)(state)).toEqual([
-                { ref: scenarioRef, value: "Budget" },
-            ]);
+    it("sends an insight-level string value", () => {
+        const insightWithStringValue = makeInsightWithMetric(W1_INSIGHT_REF, scenarioMetricRef, [
+            { ref: scenarioRef, value: "Budget" },
+        ]);
+        const state = makeFullState({
+            entries: [],
+            workspaceParameters: [scenarioWorkspace],
+            insights: [insightWithStringValue],
+            parameterDependencies: scenarioDepMap,
         });
+        expect(selectEffectiveParameterValuesForWidget(W1_REF)(state)).toEqual([
+            { ref: scenarioRef, value: "Budget" },
+        ]);
+    });
 
-        it("keeps NUMBER overrides flowing when the flag is off", () => {
-            const topNMetricRef = idRef("m-topn", "measure");
-            const mixedInsight = makeInsightWithMetric(W1_INSIGHT_REF, [scenarioMetricRef, topNMetricRef]);
-            const state = makeFullState({
-                entries: [stringEntry, { parameter: topNParameter, runtimeOverride: 25 }],
-                workspaceParameters: [topNWorkspace],
-                insights: [mixedInsight],
-                parameterDependencies: { [serializeObjRef(W1_INSIGHT_REF)]: [scenarioRef, topNRef] },
-                enableStringParameters: false,
-            });
-            expect(selectEffectiveParameterValuesForWidget(W1_REF)(state)).toEqual([
-                { ref: topNRef, value: 25 },
-            ]);
+    it("selectExportEffectiveParameters emits STRING rows", () => {
+        const state = makeFullState({
+            entries: [stringEntry],
+            workspaceParameters: [scenarioWorkspace],
         });
+        expect(selectExportEffectiveParameters(undefined)(state)).toEqual({
+            [TAB_ID]: [{ id: "scenario", value: "Budget", title: "Scenario", parameterType: "STRING" }],
+        });
+    });
 
-        it("withholds an insight-level string value when the flag is off", () => {
-            const insightWithStringValue = makeInsightWithMetric(W1_INSIGHT_REF, scenarioMetricRef, [
-                { ref: scenarioRef, value: "Budget" },
-            ]);
-            const state = makeFullState({
-                entries: [],
-                insights: [insightWithStringValue],
-                parameterDependencies: scenarioDepMap,
-                enableStringParameters: false,
-            });
-            expect(selectEffectiveParameterValuesForWidget(W1_REF)(state)).toEqual([]);
+    it("selectExportEffectiveParameters emits STRING rows in widget scope", () => {
+        const state = makeFullState({
+            entries: [stringEntry, { parameter: topNParameter, runtimeOverride: 25 }],
+            workspaceParameters: [scenarioWorkspace, topNWorkspace],
         });
+        expect(selectExportEffectiveParameters(["w-1"])(state)).toEqual({
+            [TAB_ID]: [
+                { id: "scenario", value: "Budget", title: "Scenario", parameterType: "STRING" },
+                { id: "topN", value: "25", title: "Top N", parameterType: "NUMBER" },
+            ],
+        });
+    });
 
-        it("sends an insight-level string value when the flag is on", () => {
-            const insightWithStringValue = makeInsightWithMetric(W1_INSIGHT_REF, scenarioMetricRef, [
-                { ref: scenarioRef, value: "Budget" },
-            ]);
-            const state = makeFullState({
-                entries: [],
-                workspaceParameters: [scenarioWorkspace],
-                insights: [insightWithStringValue],
-                parameterDependencies: scenarioDepMap,
-            });
-            expect(selectEffectiveParameterValuesForWidget(W1_REF)(state)).toEqual([
-                { ref: scenarioRef, value: "Budget" },
-            ]);
-        });
+    it("selectFilterViewParameters persists the STRING entry", () => {
+        const state = makeFullState({ entries: [stringEntry] });
+        expect(selectFilterViewParameters(state)).toEqual([{ ...scenarioParameter, value: "Budget" }]);
+    });
 
-        it("selectExportEffectiveParameters omits STRING rows when the flag is off", () => {
-            const state = makeFullState({
-                entries: [stringEntry, { parameter: topNParameter, runtimeOverride: 25 }],
-                workspaceParameters: [topNWorkspace],
-                enableStringParameters: false,
-            });
-            expect(selectExportEffectiveParameters(undefined)(state)).toEqual({
-                [TAB_ID]: [{ id: "topN", value: "25", title: "Top N", parameterType: "NUMBER" }],
-            });
-        });
-
-        it("selectExportEffectiveParameters emits STRING rows when the flag is on", () => {
-            const state = makeFullState({
-                entries: [stringEntry],
-                workspaceParameters: [scenarioWorkspace],
-            });
-            expect(selectExportEffectiveParameters(undefined)(state)).toEqual({
-                [TAB_ID]: [{ id: "scenario", value: "Budget", title: "Scenario", parameterType: "STRING" }],
-            });
-        });
-
-        it("selectExportEffectiveParameters emits STRING rows in widget scope when the flag is on", () => {
-            const state = makeFullState({
-                entries: [stringEntry, { parameter: topNParameter, runtimeOverride: 25 }],
-                workspaceParameters: [scenarioWorkspace, topNWorkspace],
-            });
-            expect(selectExportEffectiveParameters(["w-1"])(state)).toEqual({
-                [TAB_ID]: [
-                    { id: "scenario", value: "Budget", title: "Scenario", parameterType: "STRING" },
-                    { id: "topN", value: "25", title: "Top N", parameterType: "NUMBER" },
-                ],
-            });
-        });
-
-        it("selectParameterReconciliations mutes gated-off STRING entries but keeps NUMBER ones", () => {
-            const state = makeFullState({
-                entries: [stringEntry, { parameter: topNParameter, runtimeOverride: 10 }],
-                workspaceParameters: [],
-                enableStringParameters: false,
-            });
-            expect(selectParameterReconciliations(state)).toEqual([
-                { ref: topNRef, name: "topN", kind: "removed" },
-            ]);
-        });
-
-        it("selectParameterReconciliationByRef is undefined for a gated-off STRING entry", () => {
-            const state = makeFullState({
-                entries: [stringEntry],
-                workspaceParameters: [],
-                enableStringParameters: false,
-            });
-            expect(selectParameterReconciliationByRef(scenarioRef)(state)).toBeUndefined();
-        });
-
-        it("selectFilterViewParameters omits a gated-off STRING entry but keeps NUMBER ones", () => {
-            const state = makeFullState({
-                entries: [stringEntry, { parameter: topNParameter, runtimeOverride: 25 }],
-                enableStringParameters: false,
-            });
-            expect(selectFilterViewParameters(state)).toEqual([{ ...topNParameter, value: 25 }]);
-        });
-
-        it("selectFilterViewParameters returns undefined when only gated-off STRING entries exist", () => {
-            const state = makeFullState({ entries: [stringEntry], enableStringParameters: false });
-            expect(selectFilterViewParameters(state)).toBeUndefined();
-        });
-
-        it("selectFilterViewParameters persists the STRING entry when the flag is on", () => {
-            const state = makeFullState({ entries: [stringEntry] });
-            expect(selectFilterViewParameters(state)).toEqual([{ ...scenarioParameter, value: "Budget" }]);
-        });
-
-        it("selectActiveTabDrillParameters withholds a gated-off STRING override but keeps NUMBER ones", () => {
-            const state = makeFullState({
-                entries: [stringEntry, { parameter: topNParameter, runtimeOverride: 25 }],
-                enableStringParameters: false,
-            });
-            expect(selectActiveTabDrillParameters(state)).toEqual([{ ref: topNRef, value: 25 }]);
-        });
-
-        it("selectActiveTabDrillParameters hands off the STRING override when the flag is on", () => {
-            const state = makeFullState({ entries: [stringEntry] });
-            expect(selectActiveTabDrillParameters(state)).toEqual([{ ref: scenarioRef, value: "Budget" }]);
-        });
+    it("selectActiveTabDrillParameters hands off the STRING override", () => {
+        const state = makeFullState({ entries: [stringEntry] });
+        expect(selectActiveTabDrillParameters(state)).toEqual([{ ref: scenarioRef, value: "Budget" }]);
     });
 });
 

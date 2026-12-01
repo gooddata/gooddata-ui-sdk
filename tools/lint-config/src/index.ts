@@ -41,6 +41,7 @@ export { tsdocOverrideFiles, tsdocPlugin, tsdocRules } from "./configurations/ts
 export {
     typescriptConflicts,
     typescriptConflictsNativeSupported,
+    typescriptIsolatedTestOverride,
     typescriptOverrideFiles,
     typescriptRules,
     typescriptRulesNativeNotSupported,

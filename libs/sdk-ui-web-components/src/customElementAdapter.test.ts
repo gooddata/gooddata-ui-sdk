@@ -4,9 +4,12 @@
 
 import { createElement } from "react";
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { dummyBackend } from "@gooddata/sdk-backend-mockingbird";
+
+import { CustomElementAdapter, GET_COMPONENT, LOAD_COMPONENT } from "./common/CustomElementAdapter.js";
+import { setContext } from "./context.js";
 
 const flushMicrotasks = async (count = 4) => {
     for (let i = 0; i < count; i += 1) {
@@ -16,7 +19,6 @@ const flushMicrotasks = async (count = 4) => {
 
 describe("CustomElementAdapter", () => {
     beforeEach(() => {
-        vi.resetModules();
         document.body.innerHTML = "";
     });
 
@@ -25,10 +27,6 @@ describe("CustomElementAdapter", () => {
     });
 
     it("should prefer live property values over bootstrap attributes", async () => {
-        const { setContext } = await import("./context.js");
-        const { CustomElementAdapter, GET_COMPONENT, LOAD_COMPONENT } =
-            await import("./common/CustomElementAdapter.js");
-
         const renders: Array<{ bootstrap: unknown }> = [];
 
         class TestElement extends CustomElementAdapter<() => ReturnType<typeof createElement>> {
@@ -40,11 +38,11 @@ describe("CustomElementAdapter", () => {
                 return ["bootstrap"];
             }
 
-            async [LOAD_COMPONENT](): Promise<() => ReturnType<typeof createElement>> {
+            override async [LOAD_COMPONENT](): Promise<() => ReturnType<typeof createElement>> {
                 return () => createElement("div");
             }
 
-            [GET_COMPONENT](Component: () => ReturnType<typeof createElement>) {
+            override [GET_COMPONENT](Component: () => ReturnType<typeof createElement>) {
                 renders.push({
                     bootstrap: this.getResolvedInputValue("bootstrap"),
                 });
@@ -71,10 +69,6 @@ describe("CustomElementAdapter", () => {
     });
 
     it("should batch multiple property assignments into one rerender", async () => {
-        const { setContext } = await import("./context.js");
-        const { CustomElementAdapter, GET_COMPONENT, LOAD_COMPONENT } =
-            await import("./common/CustomElementAdapter.js");
-
         const renders: Array<{ first: unknown; second: unknown }> = [];
 
         class TestElement extends CustomElementAdapter<() => ReturnType<typeof createElement>> {
@@ -82,11 +76,11 @@ describe("CustomElementAdapter", () => {
                 return ["first", "second"];
             }
 
-            async [LOAD_COMPONENT](): Promise<() => ReturnType<typeof createElement>> {
+            override async [LOAD_COMPONENT](): Promise<() => ReturnType<typeof createElement>> {
                 return () => createElement("div");
             }
 
-            [GET_COMPONENT](Component: () => ReturnType<typeof createElement>) {
+            override [GET_COMPONENT](Component: () => ReturnType<typeof createElement>) {
                 renders.push({
                     first: this.getLivePropertyValue("first"),
                     second: this.getLivePropertyValue("second"),
@@ -121,10 +115,6 @@ describe("CustomElementAdapter", () => {
     });
 
     it("should dispatch gd-ready once and reject identity changes after first successful render", async () => {
-        const { setContext } = await import("./context.js");
-        const { CustomElementAdapter, GET_COMPONENT, LOAD_COMPONENT } =
-            await import("./common/CustomElementAdapter.js");
-
         const renders: Array<{ identity: unknown }> = [];
         const readyEvents: Event[] = [];
         const errorEvents: Array<{ phase: string; message: string }> = [];
@@ -138,11 +128,11 @@ describe("CustomElementAdapter", () => {
                 return ["identity"];
             }
 
-            async [LOAD_COMPONENT](): Promise<() => ReturnType<typeof createElement>> {
+            override async [LOAD_COMPONENT](): Promise<() => ReturnType<typeof createElement>> {
                 return () => createElement("div");
             }
 
-            [GET_COMPONENT](Component: () => ReturnType<typeof createElement>) {
+            override [GET_COMPONENT](Component: () => ReturnType<typeof createElement>) {
                 renders.push({
                     identity: this.getResolvedInputValue("identity"),
                 });

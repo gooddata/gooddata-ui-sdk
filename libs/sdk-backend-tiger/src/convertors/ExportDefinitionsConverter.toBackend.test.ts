@@ -7,7 +7,6 @@ import {
     type TabularExportRequest,
     type VisualExportRequest,
 } from "@gooddata/api-client-tiger";
-import { NotSupported } from "@gooddata/sdk-backend-spi";
 import {
     type FilterContextItem,
     type IDashboardAttributeFilter,
@@ -417,7 +416,7 @@ describe("ExportDefinitionsConverter toBackend", () => {
         expect(result.dashboardFiltersOverride).toEqual([]);
     });
 
-    it("rejects the absolute date filter with granularity in a widget tabular export", () => {
+    it("sends the absolute date filter with granularity in a widget tabular export", () => {
         const request: IExportDefinitionVisualizationObjectRequestPayload = {
             type: "visualizationObject",
             fileName: "xlsx-export",
@@ -439,7 +438,18 @@ describe("ExportDefinitionsConverter toBackend", () => {
             },
         };
 
-        expect(() => convertVisualizationToDashboardTabularExportRequest(request)).toThrow(NotSupported);
+        expect(convertVisualizationToDashboardTabularExportRequest(request).dashboardFiltersOverride).toEqual(
+            [
+                {
+                    dashboardAbsoluteGranularityDateFilter: {
+                        dataSet: { identifier: { id: "date1", type: "dataset" } },
+                        granularity: "GDC.time.month",
+                        from: "2026-01",
+                        to: "2026-03",
+                    },
+                },
+            ],
+        );
     });
 
     it.each(["CSV", "XLSX"] as const)(
@@ -713,25 +723,42 @@ describe("ExportDefinitionsConverter toBackend", () => {
         },
     };
 
-    it.each<[string, IExportDefinitionDashboardRequestPayload["content"]]>([
-        ["the filters", { dashboard: "dashboardId", filters: [granularityDateFilterItem] }],
-        [
-            "the filters of a tab",
-            { dashboard: "dashboardId", filtersByTab: { tab1: [], tab2: [granularityDateFilterItem] } },
-        ],
-    ])(
-        "rejects the absolute date filter with granularity in %s of a dashboard tabular export",
-        (_desc, content) => {
-            const request: IExportDefinitionDashboardRequestPayload = {
-                type: "dashboard",
-                fileName: "dashboard-tabular",
-                format: "XLSX",
-                content,
-            };
-
-            expect(() => convertToDashboardTabularExportRequest(request)).toThrow(NotSupported);
+    const expectedGranularityDateFilterItem = {
+        dashboardAbsoluteGranularityDateFilter: {
+            dataSet: { identifier: { id: "date1", type: "dataset" } },
+            granularity: "GDC.time.month",
+            from: "2026-01",
+            to: "2026-03",
         },
-    );
+    };
+
+    it("sends the absolute date filter with granularity in the filters of a dashboard tabular export", () => {
+        const result = convertToDashboardTabularExportRequest({
+            type: "dashboard",
+            fileName: "dashboard-tabular",
+            format: "XLSX",
+            content: { dashboard: "dashboardId", filters: [granularityDateFilterItem] },
+        });
+
+        expect(result.dashboardFiltersOverride).toEqual([expectedGranularityDateFilterItem]);
+    });
+
+    it("sends the absolute date filter with granularity in the filters of a tab of a dashboard tabular export", () => {
+        const result = convertToDashboardTabularExportRequest({
+            type: "dashboard",
+            fileName: "dashboard-tabular",
+            format: "XLSX",
+            content: {
+                dashboard: "dashboardId",
+                filtersByTab: { tab1: [], tab2: [granularityDateFilterItem] },
+            },
+        });
+
+        expect(result.dashboardTabsFiltersOverrides).toEqual({
+            tab1: [],
+            tab2: [expectedGranularityDateFilterItem],
+        });
+    });
 
     it("maps content.parametersByTab to dashboardTabsParametersOverrides in dashboard tabular export", () => {
         const request: IExportDefinitionDashboardRequestPayload = {

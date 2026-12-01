@@ -25,6 +25,10 @@ const pageTemplate: DeclarativePublisherPageTemplateV2 = {
     content: { layout: { type: "row", children: [] } },
 };
 
+function withChild(child: object): { layout: object } {
+    return { layout: { type: "row", children: [child] } };
+}
+
 describe("validateDeclarativePublisherEntityV2", () => {
     it("accepts a stored entity of the given kind named by its id", () => {
         expect(validateDeclarativePublisherEntityV2(pageTemplate, "pageTemplate")).toEqual([]);
@@ -87,11 +91,11 @@ describe("validateDeclarativePublisherEntityV2", () => {
 
     it("validates the content when the id is not valid", () => {
         const issues = validateDeclarativePublisherEntityV2(
-            { ...pageTemplate, id: ".two_charts", version: "3" },
+            { ...pageTemplate, id: ".two_charts", content: withChild({ type: "chart", id: "chart" }) },
             "pageTemplate",
         );
 
-        expect(issues.map(({ path }) => path)).toEqual(["id", "version"]);
+        expect(issues.map(({ path }) => path)).toEqual(["id", "content.layout.children[0].type"]);
     });
 
     it("accepts a default page template under its reserved id when the kind is given", () => {
@@ -141,11 +145,43 @@ describe("validateDeclarativePublisherEntityV2", () => {
 
     it("reports content issues with the validator's paths", () => {
         const issues = validateDeclarativePublisherEntityV2(
-            { ...pageTemplate, version: "3" },
+            { ...pageTemplate, content: withChild({ type: "chart", id: "chart" }) },
             "pageTemplate",
         );
 
-        expect(issues.map(({ path }) => path)).toEqual(["version"]);
+        expect(issues.map(({ path }) => path)).toEqual(["content.layout.children[0].type"]);
+    });
+
+    it("validates the content of version 3 with its references read", () => {
+        const issues = validateDeclarativePublisherEntityV2(
+            {
+                ...pageTemplate,
+                version: "3",
+                content: withChild({
+                    type: "visualization",
+                    id: "chart",
+                    visualization: { identifier: { id: "revenue", type: "visualizationObject" } },
+                    altText: "",
+                }),
+            },
+            "pageTemplate",
+        );
+
+        expect(issues).toEqual([
+            {
+                path: "content.layout.children[0].altText",
+                message: "Leave the key out instead of an empty value.",
+            },
+        ]);
+    });
+
+    it("reports only the version of a version it does not know", () => {
+        const issues = validateDeclarativePublisherEntityV2(
+            { ...pageTemplate, version: "4", content: withChild({ type: "chart", id: "chart" }) },
+            "pageTemplate",
+        );
+
+        expect(issues).toEqual([{ path: "version", message: 'Expected "2" or "3", got "4".' }]);
     });
 });
 

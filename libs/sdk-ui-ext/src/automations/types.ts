@@ -176,7 +176,7 @@ export interface IAutomationsCoreProps {
     type: AutomationsType;
     scope: AutomationsScope;
     timezone?: string;
-    selectedColumnDefinitions: AutomationColumnDefinitions;
+    selectedColumnDefinitions?: AutomationColumnDefinitions;
     availableFilters: AutomationsAvailableFilters;
     preselectedFilters: AutomationsPreselectedFilters;
     maxHeight: number;
@@ -217,6 +217,10 @@ export interface IUserContextValue {
      * Whether the workspace list checks automations for restricted objects (`enableDashboardPartialRendering`).
      */
     isPartialRenderingEnabled: boolean;
+    /**
+     * Whether the schedules of a workspace list their attachments in place of the dashboard (`enableScheduledExportMultipleAttachments`).
+     */
+    isMultipleAttachmentsEnabled: boolean;
 }
 
 export interface IAutomationsState {

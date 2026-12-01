@@ -617,6 +617,28 @@ export interface ExportCustomOverride {
     'metrics'?: { [key: string]: ExportCustomMetric; };
 }
 
+export interface ExportDashboardAbsoluteGranularityDateFilter {
+    'dashboardAbsoluteGranularityDateFilter': ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter;
+}
+
+export interface ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter {
+    'dataSet'?: ExportIdentifierRef;
+    'emptyValueHandling'?: ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum;
+    /**
+     * Start of the range, inclusive: a period literal in the format of \'granularity\'. GDC.time.week: YYYY-WW, an ISO 8601 week 01-53, e.g. \'2026-05\'. GDC.time.month: YYYY-MM, e.g. \'2026-03\'. GDC.time.quarter: YYYY-Q, quarter 1-4, e.g. \'2026-1\'. GDC.time.year: YYYY, e.g. \'2026\'. Without \'from\', the range has no start. At least one of \'from\' and \'to\' is required.
+     */
+    'from'?: string;
+    'granularity': ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum;
+    'localIdentifier'?: string;
+    /**
+     * End of the range, inclusive: a period literal in the format of \'from\'. It must not be before \'from\'. Without \'to\', the range has no end.
+     */
+    'to'?: string;
+}
+
+export type ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum = 'include' | 'exclude' | 'only';
+export type ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
+
 export interface ExportDashboardArbitraryAttributeFilter {
     'arbitraryAttributeFilter': ExportDashboardArbitraryAttributeFilterArbitraryAttributeFilter;
 }
@@ -738,7 +760,7 @@ export type ExportDashboardExportSettingsPageSizeEnum = 'A3' | 'A4' | 'LETTER';
 /**
  * @type ExportDashboardFilter
  */
-export type ExportDashboardFilter = ExportDashboardArbitraryAttributeFilter | ExportDashboardAttributeFilter | ExportDashboardDateFilter | ExportDashboardMatchAttributeFilter | ExportDashboardMeasureValueFilter | ExportDashboardParameterizedDateFilter;
+export type ExportDashboardFilter = ExportDashboardAbsoluteGranularityDateFilter | ExportDashboardArbitraryAttributeFilter | ExportDashboardAttributeFilter | ExportDashboardDateFilter | ExportDashboardMatchAttributeFilter | ExportDashboardMeasureValueFilter | ExportDashboardParameterizedDateFilter;
 
 export interface ExportDashboardMatchAttributeFilter {
     'matchAttributeFilter': ExportDashboardMatchAttributeFilterMatchAttributeFilter;

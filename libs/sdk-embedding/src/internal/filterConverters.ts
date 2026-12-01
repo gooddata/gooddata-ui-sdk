@@ -1,6 +1,7 @@
 // (C) 2020-2026 GoodData Corporation
 
 import {
+    type EmptyValues,
     type ILowerBoundedFilter,
     type IUpperBoundedFilter,
     type ObjRef,
@@ -28,6 +29,7 @@ import {
     isMatchAttributeFilterItem,
     isMeasureValueFilter,
     isNegativeAttributeFilter,
+    isParameterizedDateFilter,
     isPositiveAttributeFilter,
     isRankingFilter,
     isRelativeDateFilter,
@@ -87,7 +89,7 @@ export interface ITransformedMatchAttributeFilter {
 
 export interface IExternalFiltersObject {
     attributeFilters: ITransformedAttributeFilterItem[];
-    dateFilters: ITransformedDateFilterItem[];
+    dateFilters: Array<ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem>;
     rankingFilter?: ITransformedRankingFilter;
     arbitraryAttributeFilters?: ITransformedArbitraryAttributeFilter[];
     matchAttributeFilters?: ITransformedMatchAttributeFilter[];
@@ -117,6 +119,23 @@ export interface ITransformedDateFilterItem {
     datasetUri?: string;
     datasetIdentifier?: string;
     localIdentifier?: string; // to support multiple date filters
+}
+
+/**
+ * A date filter that references a period. It has no range: the backend resolves the period's range.
+ */
+export interface ITransformedParameterizedDateFilterItem {
+    parameterRef: ObjRef;
+    datasetUri?: string;
+    datasetIdentifier?: string;
+    emptyValueHandling?: EmptyValues;
+    localIdentifier?: string;
+}
+
+function isTransformedParameterizedDateFilterItem(
+    dateFilter: ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem,
+): dateFilter is ITransformedParameterizedDateFilterItem {
+    return "parameterRef" in dateFilter;
 }
 
 export interface ITransformedAttributeFilterItem {
@@ -194,6 +213,24 @@ function isValidDateFilterFormat(
 
         const isValidDataSet = shouldValidateDataSet ? validateDataSet(dataSet) : true;
         return isValidDataSet && typeof from === "number" && typeof to === "number";
+    } else if (isParameterizedDateFilter(filterItem)) {
+        const {
+            parameterizedDateFilter: { dataSet, parameter, emptyValueHandling },
+        } = filterItem;
+
+        const isValidDataSet = shouldValidateDataSet ? validateDataSet(dataSet) : true;
+        // because of untyped postMessages
+        const isValidEmptyValueHandling =
+            emptyValueHandling === undefined ||
+            emptyValueHandling === "include" ||
+            emptyValueHandling === "exclude" ||
+            emptyValueHandling === "only";
+        return (
+            isValidDataSet &&
+            isObjIdentifierQualifier(parameter) &&
+            typeof parameter.identifier === "string" &&
+            isValidEmptyValueHandling
+        );
     }
 
     return false;
@@ -459,7 +496,7 @@ function getDfType(
 
 function transformDateFilterItem(
     dateFilterItem: DateFilterItemOfAnyType,
-): ITransformedDateFilterItem | undefined {
+): ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem | undefined {
     if (isAbsoluteDateFilter(dateFilterItem)) {
         const {
             absoluteDateFilter: { dataSet, from, to },
@@ -488,6 +525,19 @@ function transformDateFilterItem(
             datasetUri,
             datasetIdentifier,
             ...(boundedFilter ? { boundedFilter } : {}),
+            ...(localIdentifier ? { localIdentifier } : {}),
+        };
+    } else if (isParameterizedDateFilter(dateFilterItem)) {
+        const {
+            parameterizedDateFilter: { dataSet, parameter, emptyValueHandling },
+            localIdentifier,
+        } = dateFilterItem;
+        const { uri: datasetUri, identifier: datasetIdentifier } = getObjectUriIdentifier(dataSet);
+        return {
+            parameterRef: idRef(parameter.identifier, "parameter"),
+            datasetUri,
+            datasetIdentifier,
+            ...(emptyValueHandling ? { emptyValueHandling } : {}),
             ...(localIdentifier ? { localIdentifier } : {}),
         };
     }
@@ -692,6 +742,7 @@ export const filterConverters = {
     getObjectUriIdentifier,
     transformFilterContext,
     isTransformedDateFilterItem,
+    isTransformedParameterizedDateFilterItem,
     isTransformedAttributeFilterItem,
     isAllTimeDateFilterItem,
     isAllValueAttributeFilterItem,

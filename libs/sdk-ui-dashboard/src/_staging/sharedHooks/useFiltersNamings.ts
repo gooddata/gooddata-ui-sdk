@@ -14,6 +14,7 @@ import {
     dashboardAttributeFilterItemLocalIdentifier,
     dashboardAttributeFilterItemTitle,
     dashboardFilterLocalIdentifier,
+    dashboardFilterObjRef,
     getAttributeElementsItems,
     isAllDashboardMeasureValueFilter,
     isAllTimeDashboardDateFilter,
@@ -22,7 +23,7 @@ import {
     isDashboardAttributeFilter,
     isDashboardCommonDateFilterOfAnyType,
     isDashboardDateFilterOfAnyType,
-    isDashboardDateFilterWithDimension,
+    isDashboardDateFilterWithDimensionOfAnyType,
     isDashboardMatchAttributeFilter,
     isDashboardMeasureValueFilter,
     objRefToString,
@@ -41,6 +42,7 @@ import {
 import { useDashboardSelector } from "../../model/react/DashboardStoreProvider.js";
 import {
     selectAllCatalogAttributesMap,
+    selectCatalogDateRangeParameters,
     selectCatalogMeasures,
 } from "../../model/store/catalog/catalogSelectors.js";
 import {
@@ -52,6 +54,7 @@ import {
 import { convertDateFilterConfigToDateFilterOptions } from "../dateFilterConfig/dateFilterConfigConverters.js";
 import { matchDateFilterToDateFilterOptionWithPreference } from "../dateFilterConfig/dateFilterOptionMapping.js";
 import { defaultDateFilterConfig } from "../dateFilterConfig/defaultConfig.js";
+import { periodPresetsForButton } from "../dateFilterConfig/periodPresets.js";
 import { ensureAllTimeFilterForExport } from "../exportUtils/filterUtils.js";
 
 import { useAttributeFilterDisplayFormFromMap } from "./useAttributeFilterDisplayFormFromMap.js";
@@ -79,6 +82,7 @@ type FilterNamingDependencies = {
     commonDateFilterTitle: string | undefined;
     allDateFiltersTitlesObj: Record<string, string>;
     weekStart: WeekStart;
+    dateFilterOptions: ReturnType<typeof convertDateFilterConfigToDateFilterOptions>;
 };
 
 const PERCENT_FORMAT_REGEX = /%/;
@@ -105,10 +109,16 @@ function useFilterNamingDependencies(filtersForTitles: FilterContextItem[]): Fil
     const attrMap = useDashboardSelector(selectAllCatalogAttributesMap);
     const measures = useDashboardSelector(selectCatalogMeasures);
     const separators = useDashboardSelector(selectSeparators);
-    const dateFiltersForTitles = filtersForTitles.filter(isDashboardDateFilterWithDimension);
+    const dateFiltersForTitles = filtersForTitles.filter(isDashboardDateFilterWithDimensionOfAnyType);
     const commonDateFilterTitle = useCommonDateFilterTitle(intl);
     const allDateFiltersTitlesObj = useDateFiltersTitles(dateFiltersForTitles, intl);
     const weekStart = useDashboardSelector(selectWeekStart);
+    const dateRangeParameters = useDashboardSelector(selectCatalogDateRangeParameters);
+    // periods are named by their titles
+    const dateFilterOptions = {
+        ...convertDateFilterConfigToDateFilterOptions(defaultDateFilterConfig),
+        periodPreset: periodPresetsForButton(dateRangeParameters),
+    };
 
     return {
         intl,
@@ -121,6 +131,7 @@ function useFilterNamingDependencies(filtersForTitles: FilterContextItem[]): Fil
         commonDateFilterTitle,
         allDateFiltersTitlesObj,
         weekStart,
+        dateFilterOptions,
     };
 }
 
@@ -142,6 +153,7 @@ function transformFiltersToNamings(
         commonDateFilterTitle,
         allDateFiltersTitlesObj,
         weekStart,
+        dateFilterOptions,
     } = deps;
 
     // we want to show all time filter in the list of filters even if it is not stored
@@ -185,7 +197,7 @@ function transformFiltersToNamings(
              */
             const dateFilterOptionInfo = matchDateFilterToDateFilterOptionWithPreference(
                 filter,
-                convertDateFilterConfigToDateFilterOptions(defaultDateFilterConfig),
+                dateFilterOptions,
                 undefined,
             );
             const dateFilterOption = DateFilterHelpers.applyExcludeCurrentPeriod(
@@ -201,15 +213,15 @@ function transformFiltersToNamings(
             );
 
             const a = filter;
-            if (isDashboardDateFilterWithDimension(a)) {
-                const key = serializeObjRef(a.dateFilter.dataSet!);
+            if (isDashboardDateFilterWithDimensionOfAnyType(a)) {
+                const dataSet = dashboardFilterObjRef(a)!;
                 return {
                     type: "dateFilter",
                     all: isAllTimeDashboardDateFilter(a),
-                    id: a.dateFilter.localIdentifier ?? uuidv4(),
-                    title: allDateFiltersTitlesObj[key],
+                    id: dashboardFilterLocalIdentifier(a) ?? uuidv4(),
+                    title: allDateFiltersTitlesObj[serializeObjRef(dataSet)],
                     subtitle,
-                    dataSet: a.dateFilter.dataSet,
+                    dataSet,
                 };
             }
 

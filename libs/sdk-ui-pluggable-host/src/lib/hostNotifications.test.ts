@@ -4,16 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type IHostUiMountHandle, type IHostUiNotification } from "@gooddata/sdk-pluggable-application-model";
 
-// Module-level state in hostNotifications.ts persists between tests in the same file,
-// so reset modules in beforeEach to give each test a clean slate.
-let dispatchHostNotification: typeof import("./hostNotifications.js").dispatchHostNotification;
-let setActiveHostHandle: typeof import("./hostNotifications.js").setActiveHostHandle;
+import { dispatchHostNotification, setActiveHostHandle } from "./hostNotifications.js";
 
-beforeEach(async () => {
-    vi.resetModules();
-    const mod = await import("./hostNotifications.js");
-    dispatchHostNotification = mod.dispatchHostNotification;
-    setActiveHostHandle = mod.setActiveHostHandle;
+// hostNotifications.ts keeps the handle and the queue for its whole lifetime. Registering a handle drains
+// the queue and clearing it leaves nothing behind, so each test starts from an empty queue and no handle.
+beforeEach(() => {
+    setActiveHostHandle(makeHandle());
+    setActiveHostHandle(undefined);
 });
 
 const NEW_DEPLOYMENT: IHostUiNotification = { type: "newDeploymentAvailable", commitHash: "abc" };

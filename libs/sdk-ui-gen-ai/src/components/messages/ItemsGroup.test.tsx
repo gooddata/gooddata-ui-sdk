@@ -49,6 +49,37 @@ describe("ItemsGroup", () => {
         expect(screen.getByTestId("system-content")).toBeDefined();
     });
 
+    it("keeps the user's own message out of the log announcements, but readable", () => {
+        const group: IChatMessagesGroup = {
+            type: "user",
+            messages: [makeUserItem({ type: "text", text: "Which dashboards are here?" })],
+        };
+        const { container } = renderWithIntl(
+            <ItemsGroup group={group}>
+                <div>Which dashboards are here?</div>
+            </ItemsGroup>,
+        );
+
+        const userGroup = container.firstElementChild;
+        expect(userGroup).toHaveAttribute("aria-live", "off");
+        expect(userGroup).not.toHaveAttribute("aria-hidden");
+        expect(userGroup).toHaveTextContent("Which dashboards are here?");
+    });
+
+    it("leaves the assistant's messages to the log announcements", () => {
+        const group: IChatMessagesGroup = {
+            type: "assistant",
+            messages: [makeAssistantItem({ type: "text", text: "Found 3 dashboards." }, "a1", true)],
+        };
+        const { container } = renderWithIntl(
+            <ItemsGroup group={group}>
+                <div>Found 3 dashboards.</div>
+            </ItemsGroup>,
+        );
+
+        expect(container.querySelector("[aria-live]")).toBeNull();
+    });
+
     it("should render reasoning group with animated headings", async () => {
         const group: IChatMessagesGroup = {
             type: "reasoning",

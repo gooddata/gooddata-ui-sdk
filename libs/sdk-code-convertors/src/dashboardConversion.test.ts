@@ -893,6 +893,35 @@ describe("dashboard conversion", () => {
             });
         });
 
+        it.each([
+            { written: "a day", from: "2025-08-01", to: "2025-08-14", quoted: true },
+            { written: "a minute", from: "2025-08-14 09:00", to: "2025-08-14 09:30", quoted: false },
+            { written: "a second", from: "2025-08-14 09:30:00", to: "2025-08-14 09:30:15", quoted: true },
+        ])(
+            "should quote an absolute date range end only when PyYAML reads it as a date: $written",
+            ({ from, to, quoted }) => {
+                const filters: Dashboard["filters"] = {
+                    main_date: { type: "date_filter", from, to },
+                    order_date: { type: "date_filter", date: "date", from, to },
+                };
+                const { dashboard, filterContext } = yamlDashboardToDeclarative(
+                    emptyEntities,
+                    makeDashboard({ filters }),
+                );
+
+                const { json, content } = declarativeDashboardToYaml(
+                    emptyFromEntities,
+                    dashboard,
+                    filterContext ? [filterContext] : [],
+                );
+
+                const quote = quoted ? '"' : "";
+                expect(content.match(new RegExp(`from: ${quote}${from}${quote}\n`, "g"))).toHaveLength(2);
+                expect(content.match(new RegExp(`to: ${quote}${to}${quote}\n`, "g"))).toHaveLength(2);
+                expect(json.filters).toEqual(filters);
+            },
+        );
+
         it("should round-trip dashboard text filters", () => {
             const input = makeDashboard({
                 filters: {

@@ -27,16 +27,19 @@ function createAdapter(Component: CustomDashboardDateFilterComponent) {
         filter,
         workingFilter,
         onFilterChanged,
+        config,
         isAbsoluteDateFilterGranularityEnabled: _isAbsoluteDateFilterGranularityEnabled,
         ...rest
     }: IDashboardDateFilterOfAnyTypeProps) {
         if (isDashboardAbsoluteGranularityDateFilter(filter) || isDashboardParameterizedDateFilter(filter)) {
             return null;
         }
+        const { periodPreset, ...dateFilterOptions } = config.dateFilterOptions;
 
         return (
             <Component
                 {...rest}
+                config={periodPreset ? { ...config, dateFilterOptions } : config}
                 filter={filter}
                 workingFilter={
                     isDashboardAbsoluteGranularityDateFilter(workingFilter) ||

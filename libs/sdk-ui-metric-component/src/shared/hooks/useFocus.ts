@@ -4,6 +4,8 @@ import { type MutableRefObject, useEffect, useRef } from "react";
 
 import { type IInputPureHandle } from "@gooddata/sdk-ui-kit";
 
+import { isCoveredByModal } from "../isCoveredByModal.js";
+
 export function useFocus(component: HTMLElement | IInputPureHandle | null, focus: boolean): void {
     const timer = useRef<number>(-1);
     const element = getElement(component);
@@ -13,7 +15,10 @@ export function useFocus(component: HTMLElement | IInputPureHandle | null, focus
         if (element && component && focus) {
             createInterval(
                 timer,
-                () => isVisible(element),
+                // A modal dialog opened over the field (e.g. the unsaved changes confirmation when
+                // the editor is closed from its minimized chip) owns the focus; the field waits
+                // and takes it once the dialog is gone.
+                () => !isCoveredByModal(element) && isVisible(element),
                 () => component.focus(),
             );
         }

@@ -567,6 +567,9 @@ export type DashboardFiltersApplyMode = {
 };
 
 // @alpha
+export function dashboardFilterWithObjRef<T extends FilterContextItem>(filter: T, ref: ObjRef | undefined): T;
+
+// @alpha
 export function dashboardMeasureValueFilterLocalIdentifier(filter: IDashboardMeasureValueFilter): string;
 
 // @alpha
@@ -651,13 +654,16 @@ export type DateFilterOptionAllTimeType = "allTime";
 export type DateFilterOptionEmptyValuesType = "emptyValues";
 
 // @alpha
+export type DateFilterOptionPeriodPresetType = "periodPreset";
+
+// @alpha
 export type DateFilterOptionRelativeFormType = "relativeForm";
 
 // @alpha
 export type DateFilterOptionRelativePresetType = "relativePreset";
 
 // @alpha
-export type DateFilterOptionType = DateFilterOptionAllTimeType | DateFilterOptionAbsoluteFormType | DateFilterOptionAbsoluteGranularityFormType | DateFilterOptionRelativeFormType | DateFilterOptionAbsolutePresetType | DateFilterOptionRelativePresetType | DateFilterOptionEmptyValuesType;
+export type DateFilterOptionType = DateFilterOptionAllTimeType | DateFilterOptionAbsoluteFormType | DateFilterOptionAbsoluteGranularityFormType | DateFilterOptionRelativeFormType | DateFilterOptionAbsolutePresetType | DateFilterOptionRelativePresetType | DateFilterOptionEmptyValuesType | DateFilterOptionPeriodPresetType;
 
 // @beta
 export type DateFilterRelativeType = "relative";
@@ -1065,7 +1071,7 @@ export type GenAINegativeAttributeFilter = {
 export type GenAIObjectReferenceType = "WIDGET" | "METRIC" | "ATTRIBUTE" | "DASHBOARD";
 
 // @public
-export type GenAIObjectType = "dataset" | "attribute" | "label" | "fact" | "date" | "metric" | "visualization" | "dashboard" | "document";
+export type GenAIObjectType = "dataset" | "attribute" | "label" | "fact" | "date" | "metric" | "visualization" | "dashboard" | "document" | "parameter";
 
 // @internal
 export type GenAIPositiveAttributeFilter = {
@@ -1088,6 +1094,9 @@ export type GenAIRelativeDateFilter = {
     from: number;
     to: number;
 };
+
+// @internal
+export type GenAISaveAsNewReason = "otherCreator" | "parentWorkspace";
 
 // @internal
 export type GenAIUserContextFilter = IGenAIUserContextAttributeFilter | IGenAIUserContextAbsoluteDateFilter | IGenAIUserContextRelativeDateFilter;
@@ -1786,6 +1795,12 @@ export interface IAutomationAnomalyDetectionCondition {
     type: "anomalyDetection";
 }
 
+// @alpha
+export interface IAutomationCommonDateFilter {
+    isAllTimeDateFilter?: boolean;
+    localIdentifier?: string;
+}
+
 // @public (undocumented)
 export interface IAutomationDetails {
     message?: string;
@@ -1830,6 +1845,7 @@ export interface IAutomationMetadataObjectBase {
         filters?: string[];
         visibleFilters?: IAutomationVisibleFilter[];
         visibleFiltersByTab?: Record<string, IAutomationVisibleFilter[]>;
+        commonDateFilter?: IAutomationCommonDateFilter;
         originalSchedule?: IAutomationSchedule;
     };
     notificationChannel?: string;
@@ -2573,7 +2589,7 @@ export interface IDashboardExportParameter {
 }
 
 // @public
-export type IDashboardFilter = IAbsoluteDateFilter | IRelativeDateFilter | IPositiveAttributeFilter | INegativeAttributeFilter | IArbitraryAttributeFilter | IMatchAttributeFilter | IMeasureValueFilter | IAbsoluteGranularityDateFilter;
+export type IDashboardFilter = IAbsoluteDateFilter | IRelativeDateFilter | IPositiveAttributeFilter | INegativeAttributeFilter | IArbitraryAttributeFilter | IMatchAttributeFilter | IMeasureValueFilter | IAbsoluteGranularityDateFilter | IParameterizedDateFilter;
 
 // @alpha
 export interface IDashboardFilterGroup {
@@ -4147,7 +4163,6 @@ export interface IFeatureFlags {
     enableGenAiInteractionIntelligence?: boolean;
     enableGenAiInteractionIntelligence_timeline?: boolean;
     enableGenAIMemory?: boolean;
-    enableGenAiObservability?: boolean;
     enableGenAiReasoningEffort?: boolean;
     enableGenAiReportTakeaways?: boolean;
     enableGenAiRightPanel?: boolean;
@@ -4167,7 +4182,6 @@ export interface IFeatureFlags {
     enableLineChartStyling?: boolean;
     enableLocalizationOverview?: boolean;
     enableLocalizationValidations?: boolean;
-    enableLogicalModelExtensionsFromParentsCall?: boolean;
     // (undocumented)
     enableMariaDbDataSource?: boolean;
     enableMeasureValueFilterKD?: boolean;
@@ -4192,6 +4206,7 @@ export interface IFeatureFlags {
     enableParameters?: boolean;
     enablePartialDataResults?: boolean;
     enablePreAggregationDatasets?: boolean;
+    enablePublisherDocumentV3?: boolean;
     enablePublisherV2?: boolean;
     enableQueryTags?: boolean;
     enableRadarChart?: boolean;
@@ -4202,6 +4217,7 @@ export interface IFeatureFlags {
     // @alpha
     enableRichTextWidgetFilterConfiguration?: boolean;
     enableSavFileStorage?: boolean;
+    enableScheduledExportMultipleAttachments?: boolean;
     enableSecondGranularities?: boolean;
     enableSemanticConditionalFormatting?: boolean;
     enableSemanticSearch?: boolean;
@@ -4212,7 +4228,6 @@ export interface IFeatureFlags {
     enableSnapshotExportAccessibility?: boolean;
     // (undocumented)
     enableStarrocksDataSource?: boolean;
-    enableStringParameters?: boolean;
     enableSystemAccountFiltering?: boolean;
     enableTimezoneChange?: boolean;
     // (undocumented)
@@ -4421,6 +4436,7 @@ export interface IGenAIPublisherDocumentContext {
 export interface IGenAIPublisherDocumentContextV2 {
     definition?: IPublisherDocumentDefinitionV2;
     ref?: ObjRef;
+    saveAsNewReason?: GenAISaveAsNewReason;
     title?: string;
 }
 
@@ -7647,10 +7663,13 @@ export function isDashboardDateFilterReference(obj: unknown): obj is IDashboardD
 export function isDashboardDateFilterWithDimension(obj: unknown): obj is IDashboardDateFilter;
 
 // @alpha
+export function isDashboardDateFilterWithDimensionOfAnyType(obj: unknown): obj is DashboardDateFilterOfAnyType;
+
+// @alpha
 export function isDashboardDefinition(obj: unknown): obj is IDashboardDefinition;
 
 // @public
-export function isDashboardFilter(obj: unknown): obj is Exclude<IDashboardFilter, IAbsoluteGranularityDateFilter>;
+export function isDashboardFilter(obj: unknown): obj is Exclude<IDashboardFilter, IAbsoluteGranularityDateFilter | IParameterizedDateFilter>;
 
 // @alpha
 export function isDashboardFilterOfAnyType(obj: unknown): obj is IDashboardFilter;

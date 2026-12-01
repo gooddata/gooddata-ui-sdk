@@ -235,6 +235,7 @@ export function useHostChromeChat({
                 canAnalyzeProject={features.canAnalyzeWorkspace}
                 canFullControl={features.canFullControl}
                 canCreateDocument={features.canCreateDocument}
+                objectTypes={features.searchObjectTypes}
                 settings={ctx.workspaceSettings}
                 dialogPosition={dialogPosition}
                 embedded={embedded}

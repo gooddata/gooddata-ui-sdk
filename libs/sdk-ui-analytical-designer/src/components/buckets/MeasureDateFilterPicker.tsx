@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { type IActiveCalendars, type WeekStart, areObjRefsEqual } from "@gooddata/sdk-model";
 import { OverTimeComparisonTypes } from "@gooddata/sdk-ui";
-import { type DateFilterRelativeOptionGroup } from "@gooddata/sdk-ui-filters";
+import { type DateFilterRelativeOptionGroup, type IUiPeriodPreset } from "@gooddata/sdk-ui-filters";
 
 import { type IDecoratedDateDataset } from "../../models/decorated_date_dataset.js";
 import { type IDecoratedDateDatasets } from "../../models/decorated_date_datasets.js";
@@ -52,6 +52,8 @@ export interface IMeasureDateFilterPickerProps {
     isDateDatasetsDropdownLoaded: boolean;
     enableUnavailableItemsVisibility: boolean;
     relativeDateFilterPresets: DateFilterRelativeOptionGroup;
+    /** the periods (DATE_RANGE parameters) the period select lists; none with the setting off */
+    periodPresets: readonly IUiPeriodPreset[];
     dateDatasetRefsWithGranularities: IDateDatasetRefWithGranularities[];
     dateFormat: string;
     isTimeForAbsoluteRangeEnabled: boolean;
@@ -101,6 +103,7 @@ export function MeasureDateFilterPicker({
     isDateDatasetsDropdownLoaded,
     enableUnavailableItemsVisibility,
     relativeDateFilterPresets,
+    periodPresets,
     dateDatasetRefsWithGranularities,
     dateFormat,
     isTimeForAbsoluteRangeEnabled,
@@ -205,9 +208,11 @@ export function MeasureDateFilterPicker({
             <div className="adi-date-filter-body s-adi-date-filter-body">
                 <PresetsSection
                     filter={selectedFilter}
+                    storedPeriodLocalIdentifier={originalFilter.period?.config.localIdentifier}
                     onChange={setSelectedFilter}
                     onEdit={dismissMigratedFilters}
                     relativeDateFilterPresets={relativeDateFilterPresets}
+                    periodPresets={periodPresets}
                     dateDataset={dateDataset}
                     dateDatasetRefsWithGranularities={dateDatasetRefsWithGranularities}
                     dateFormat={dateFormat}

@@ -9,7 +9,7 @@ import {
     type IRelativeDateFilterPresetOfGranularity,
     idRef,
 } from "@gooddata/sdk-model";
-import { type IDateFilterOptionsByType } from "@gooddata/sdk-ui-filters";
+import { type IDateFilterOptionsByType, type IUiPeriodPreset } from "@gooddata/sdk-ui-filters";
 
 import {
     getDateDimensionGranularities,
@@ -82,6 +82,30 @@ describe("narrowDateFilterOptionsToGranularities", () => {
             "GDC.time.year": options.relativePreset!["GDC.time.year"],
         });
         expect(narrowed.absoluteForm?.availableGranularities).toEqual(["GDC.time.date", "GDC.time.month"]);
+    });
+
+    it("should hide the periods of granularities the dimension does not expose and keep their titles", () => {
+        const period = (
+            localIdentifier: string,
+            granularity: "GDC.time.month" | "GDC.time.week",
+        ): IUiPeriodPreset => ({
+            type: "periodPreset",
+            localIdentifier,
+            name: localIdentifier,
+            visible: true,
+            parameter: idRef(localIdentifier, "parameter"),
+            period: { granularity },
+        });
+
+        const narrowed = narrowDateFilterOptionsToGranularities(
+            { periodPreset: [period("month", "GDC.time.month"), period("week", "GDC.time.week")] },
+            ["GDC.time.month", "GDC.time.date"],
+        );
+
+        expect(narrowed.periodPreset).toEqual([
+            period("month", "GDC.time.month"),
+            { ...period("week", "GDC.time.week"), visible: false },
+        ]);
     });
 
     it("should keep options without presets and absolute form granularities untouched", () => {

@@ -32,7 +32,7 @@ import { useScrollToActive } from "./hooks/useScrollToActive.js";
 import { useTabCallbacks } from "./hooks/useTabCallbacks.js";
 import { useTabsCallbacks } from "./hooks/useTabsCallbacks.js";
 import { type ITabsLabels, useTabsLabels } from "./hooks/useTabsLabels.js";
-import { NameButton, Tab, TabActive, TabRoot, TitleText } from "./Tab.js";
+import { NameButton, Tab, TabActive, TabElement, TabRoot, TitleText } from "./Tab.js";
 import { TabListFocusContext } from "./tabListFocus.js";
 import { TabsClasses } from "./Tabs.classes.js";
 import { type ITabContentProps, type ITabsProps, TabMaxWidth, TabsIconSize } from "./Tabs.data.js";
@@ -258,11 +258,26 @@ export function Tabs({
         [tabsElement],
     );
 
+    // Escape anywhere in the editor does what the close button does (asking first about unsaved
+    // changes). A nested popup that handles Escape itself (a menu, the autocomplete) stops or
+    // prevents it, so it closes only that popup and the next Escape closes the editor. An Escape
+    // from a popup rendered in a portal (outside the editor's DOM, though React bubbles it here)
+    // is never the editor's, even when the popup leaves it unhandled.
+    const onEditorKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        const isFromPortal = !(event.target instanceof Node) || !event.currentTarget.contains(event.target);
+        if (!closeable || event.key !== "Escape" || event.defaultPrevented || isFromPortal) {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        onTabsCloseHandler();
+    };
+
     const Content: ComponentClass<ITabContentProps> | FunctionComponent<ITabContentProps> | undefined =
         content;
 
     return (
-        <div ref={editorRoot} className={cx(classes.root, className)}>
+        <div ref={editorRoot} className={cx(classes.root, className)} onKeyDown={onEditorKeyDown}>
             <div className={cx(classes.tabs)}>
                 {/* The mouse scrolls while the arrow is held; Enter and Space scroll one step. */}
                 {enabled && (
@@ -300,6 +315,8 @@ export function Tabs({
                             placeholder={locales.titlePlaceholder}
                             active={active === i}
                             last={i === tabs.length - 1}
+                            position={i + 1}
+                            setSize={tabs.length}
                             beforeActive={active - 1 === i}
                             afterActive={active + 1 === i}
                             closeLabel={labels.closeTab}
@@ -414,11 +431,13 @@ function useTabListKeyboard<T>(
         }
 
         // the scroll to the active tab is smooth, a focus scroll would jump ahead of it
-        tabsElement.querySelector<HTMLElement>(`.${TabRoot}.${TabActive}`)?.focus({ preventScroll: true });
+        tabsElement
+            .querySelector<HTMLElement>(`.${TabRoot}.${TabActive} .${TabElement}`)
+            ?.focus({ preventScroll: true });
     }, [active, tabsElement]);
 
     return (event: KeyboardEvent<HTMLDivElement>) => {
-        // the keys of the close button inside a tab are its own
+        // the keys of the close button next to a tab are its own
         if (!(event.target instanceof HTMLElement) || event.target.getAttribute("role") !== "tab") {
             return;
         }

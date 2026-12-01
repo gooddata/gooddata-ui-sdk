@@ -80,7 +80,12 @@ function LoadedAlertingDialogState({ children }: { children: ReactNode }) {
         isResultLoading,
         getAttributeValues,
         getMetricValue,
-    } = useAlertSupportedMetrics({ insight, widget, alertToEdit });
+    } = useAlertSupportedMetrics({
+        insight,
+        widget,
+        alertToEdit,
+        selectedFilters: editedAutomationFilters,
+    });
 
     const formState = useAlertFormState({
         alertToEdit,

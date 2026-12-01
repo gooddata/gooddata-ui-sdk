@@ -133,6 +133,13 @@ function* conversationUserMessage(message: IChatConversationLocalItem) {
         conversation = preparedConversation;
         if (!conversationState.id) {
             yield put(upsertConversationAction({ conversation }));
+            // The user message went out with the local id only; this links it to the backend thread
+            // that every later event of the response carries.
+            eventDispatcher?.dispatch({
+                type: "chatConversationChanged",
+                threadId: conversation.id,
+                conversation,
+            });
         }
 
         if (!conversation) {

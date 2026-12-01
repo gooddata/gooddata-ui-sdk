@@ -5,6 +5,7 @@ import {
     type AttributeFilterItem,
     type DateFilterItem,
     type IMeasureValueFilter as IEmbeddingMeasureValueFilter,
+    type IParameterizedDateFilter as IEmbeddingParameterizedDateFilter,
 } from "@gooddata/sdk-embedding";
 import {
     type ICatalogAttribute,
@@ -25,7 +26,11 @@ import { getAttributeFilterItems } from "./attributeFilters.js";
 import { getDateFilterItems, getWidgetDateFilterItem } from "./dateFilters.js";
 import { filterDashboardMvfsForWidget, toMeasureValueFilterItems } from "./measureValueFilters.js";
 
-export type InsightEditorFilterItem = DateFilterItem | AttributeFilterItem | IEmbeddingMeasureValueFilter;
+export type InsightEditorFilterItem =
+    | DateFilterItem
+    | IEmbeddingParameterizedDateFilter
+    | AttributeFilterItem
+    | IEmbeddingMeasureValueFilter;
 
 export interface IInsightEditorFilterContextInput {
     widget: IInsightWidget;

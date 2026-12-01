@@ -51,7 +51,7 @@ describe("parameter placeholders of a custom URL drill", () => {
             SimpleDashboardIdentifier,
             {
                 initCommand: initializeDashboard({
-                    settings: { enableParameters: true, enableStringParameters: true },
+                    settings: { enableParameters: true },
                 }),
             },
         );
@@ -167,16 +167,9 @@ describe("parameter placeholders of a custom URL drill", () => {
     });
 
     it("rejects a drill when parameters are disabled", async () => {
-        setSettings({ enableParameters: false, enableStringParameters: true });
+        setSettings({ enableParameters: false });
 
         await expectDrillToFail("https://example.com/?n={parameter(topN)}");
-    });
-
-    it("rejects a string parameter when string parameters are disabled", async () => {
-        setSettings({ enableParameters: true, enableStringParameters: false });
-
-        expect(await resolveUrl("https://example.com/?n={parameter(topN)}")).toBe("https://example.com/?n=3");
-        await expectDrillToFail("https://example.com/?r={parameter(region)}");
     });
 
     function customUrlDrill(url: string): IDrillToCustomUrl {
@@ -212,7 +205,7 @@ describe("parameter placeholders of a custom URL drill", () => {
         }
     }
 
-    function setSettings(settings: { enableParameters: boolean; enableStringParameters: boolean }) {
+    function setSettings(settings: { enableParameters: boolean }) {
         const config = selectConfig(Tester.state());
         Tester.dispatch(
             configActions.setConfig({ ...config, settings: { ...config.settings, ...settings } }),

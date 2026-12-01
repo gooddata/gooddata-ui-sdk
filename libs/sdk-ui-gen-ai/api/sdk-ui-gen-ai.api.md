@@ -71,6 +71,7 @@ export type ChatAgentChangeEvent = BaseEvent & {
 // @public
 export type ChatAssistantMessageEvent = BaseEvent & {
     type: "chatAssistantMessage";
+    conversationId?: string;
     interactionId?: string;
     useCase: string;
     agent?: GenAIAgent;

@@ -5,7 +5,7 @@ import { useCallback } from "react";
 import { defineMessage, useIntl } from "react-intl";
 
 import { type IUserWorkspaceSettings } from "@gooddata/sdk-backend-spi";
-import type { GenAIChatEffort, IGenAIUserContext } from "@gooddata/sdk-model";
+import type { GenAIChatEffort, GenAIObjectType, IGenAIUserContext } from "@gooddata/sdk-model";
 import { useBackendStrict } from "@gooddata/sdk-ui";
 import { type LinkHandlerEvent } from "@gooddata/sdk-ui-gen-ai";
 import {
@@ -104,6 +104,8 @@ export interface IGenAIChatProps {
     canAnalyzeProject?: boolean;
     canFullControl?: boolean;
     canCreateDocument?: boolean;
+    /** The object types the chat searches for. */
+    objectTypes?: GenAIObjectType[];
     settings?: IUserWorkspaceSettings;
     /** Where to place the chat (e.g. an embedded dashboard's left/right `showassistant` param). */
     dialogPosition?: "left" | "right";
@@ -143,6 +145,7 @@ export function GenAIChat({
     canAnalyzeProject,
     canFullControl,
     canCreateDocument,
+    objectTypes,
     settings,
     dialogPosition,
     embedded,
@@ -220,6 +223,7 @@ export function GenAIChat({
             canAnalyze={canAnalyzeProject}
             canFullControl={canFullControl}
             canCreateDocument={canCreateDocument}
+            objectTypes={objectTypes}
             settings={settings}
             dialogPosition={dialogPosition}
             className={embedded ? EMBEDDED_CHAT_CLASS : undefined}

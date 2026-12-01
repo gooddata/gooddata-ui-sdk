@@ -39,8 +39,8 @@
 //        off an arbitrary action declares its OWN reader type and says why.
 //
 // The ALLOWLIST is the point, and it is short by design: exactly two sanctioned whole-root
-// reducers (time travel and the app-reset wrapper), plus the root composition itself and the typed
-// test fixtures. Everything else is a violation. A gate whose allowlist grows is a gate that has
+// reducers (time travel and the app-reset wrapper), plus the root composition itself. Test files are
+// not audited. Everything else is a violation. A gate whose allowlist grows is a gate that has
 // stopped meaning anything — extend the ARCHITECTURE, not this list.
 //
 // Usage:
@@ -79,8 +79,8 @@ const TSCONFIG = join(LIB_ROOT, "tsconfig.json");
 const ROOT_STATE_MODULE = "src/store/types.ts";
 
 /**
- * TIER 1 — the SANCTIONED whole-root code: the two whole-root reducers, the root composition
- * itself, and the test-fixture patchers. A domain transformer does not become infrastructure by
+ * TIER 1 — the SANCTIONED whole-root code: the two whole-root reducers and the root composition
+ * itself. A domain transformer does not become infrastructure by
  * being hard to move — if you are about to add a `*_service.ts` here, dissolve it instead.
  */
 const ROOT_TRANSFORMER_ALLOWLIST = new Set([
@@ -92,13 +92,6 @@ const ROOT_TRANSFORMER_ALLOWLIST = new Set([
     "src/reducers/initial_state.ts",
     // the one restore fixup that cannot be a case reducer (time travel calls it)
     "src/store/shortcuts/shortcut_dropped_item_reducer.ts",
-    // TEST-ONLY typed fixture patching
-    "src/tests/state_builder.test.helpers.ts",
-    "src/tests/measure_date_datasets.test.helpers.ts",
-    "src/tests/route.test.helpers.ts",
-    "src/tests/constants.test.helpers.ts",
-    // the test harness that drives one trigger through the real saga + real root reducer
-    "src/tests/dispatch_buckets_trigger.test.utils.ts",
 ]);
 
 /**
@@ -187,8 +180,7 @@ function walk(dir: string, out: string[] = []) {
 }
 
 const rel = (file: string) => relative(LIB_ROOT, file).split("\\").join("/");
-const isTest = (r: string) =>
-    r.includes("/test/") || /\.test\.tsx?$/.test(r) || /(?:^|\/)test_helpers\.tsx?$/.test(r);
+const isTest = (r: string) => /\.test(?:\.utils|\.helpers)?\.tsx?$/.test(r);
 
 type Finding = { rule: string; file: string; line: number; note: string };
 

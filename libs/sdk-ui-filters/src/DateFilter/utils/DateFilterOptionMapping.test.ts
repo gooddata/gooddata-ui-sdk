@@ -12,7 +12,11 @@ import {
     newDashboardParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 
-import { type IDateFilterOptionsByType, type IUiAbsoluteDateFilterForm } from "../interfaces/index.js";
+import {
+    type IDateFilterOptionsByType,
+    type IUiAbsoluteDateFilterForm,
+    type IUiPeriodPreset,
+} from "../interfaces/index.js";
 
 import {
     findDateFilterOptionByValue,
@@ -252,16 +256,67 @@ describe("matching the absolute date filter with granularity", () => {
 });
 
 describe("matching the parameterized date filter", () => {
-    const period = newDashboardParameterizedDateFilter(idRef("last_13_months", "parameter"));
+    const last13Months: IUiPeriodPreset = {
+        localIdentifier: "period_last_13_months",
+        type: "periodPreset",
+        name: "Last 13 months",
+        visible: true,
+        parameter: idRef("last_13_months", "parameter"),
+        period: { granularity: "GDC.time.month", from: "2025-08", to: "2026-08" },
+    };
+    const withPeriods: IDateFilterOptionsByType = { absoluteForm, periodPreset: [last13Months] };
+    const stored = newDashboardParameterizedDateFilter("last_13_months", { localIdentifier: "df" });
 
-    it("throws, because date filters do not offer periods yet", () => {
-        expect(() => matchDateFilterToDateFilterOption(period, staticOnlyOptions)).toThrow();
-        expect(() =>
-            matchDateFilterToDateFilterOptionWithPreference(period, staticOnlyOptions, "ABSOLUTE_FORM"),
-        ).toThrow();
+    it("matches the period of the same parameter, also over the absolute form preferred by the user", () => {
+        expect(matchDateFilterToDateFilterOption(stored, withPeriods)).toEqual({
+            dateFilterOption: last13Months,
+            excludeCurrentPeriod: false,
+        });
+        expect(
+            matchDateFilterToDateFilterOptionWithPreference(stored, withPeriods, "ABSOLUTE_FORM")
+                .dateFilterOption,
+        ).toBe(last13Months);
     });
 
-    it("finds no option by value", () => {
-        expect(findDateFilterOptionByValue(period, staticOnlyOptions)).toBeUndefined();
+    it("matches the parameter by its id when the stored reference has no type", () => {
+        const untyped = newDashboardParameterizedDateFilter(idRef("last_13_months"));
+        expect(matchDateFilterToDateFilterOption(untyped, withPeriods).dateFilterOption).toBe(last13Months);
+    });
+
+    it("keeps empty values handling of the stored filter", () => {
+        const includingEmpty = newDashboardParameterizedDateFilter("last_13_months", {
+            emptyValueHandling: "include",
+        });
+        expect(matchDateFilterToDateFilterOption(includingEmpty, withPeriods).dateFilterOption).toEqual({
+            ...last13Months,
+            emptyValueHandling: "include",
+        });
+    });
+
+    it("matches a period that is not offered to a hidden option named by the parameter id", () => {
+        const deleted = newDashboardParameterizedDateFilter("deleted_period", {
+            emptyValueHandling: "include",
+        });
+        expect(matchDateFilterToDateFilterOption(deleted, withPeriods).dateFilterOption).toEqual({
+            localIdentifier: "GDC__VIRTUAL_PRESET",
+            type: "periodPreset",
+            name: "deleted_period",
+            visible: false,
+            parameter: idRef("deleted_period", "parameter"),
+            emptyValueHandling: "include",
+        });
+        expect(matchDateFilterToDateFilterOption(deleted, staticOnlyOptions).dateFilterOption).toMatchObject({
+            name: "deleted_period",
+            visible: false,
+        });
+    });
+
+    it("finds the period by value of the parameter", () => {
+        expect(findDateFilterOptionByValue(stored, withPeriods)).toBe(last13Months);
+        expect(findDateFilterOptionByValue(stored, staticOnlyOptions)).toBeUndefined();
+    });
+
+    it("flattens periods after the presets and before the forms", () => {
+        expect(flattenDateFilterOptions(withPeriods)).toEqual([last13Months, absoluteForm]);
     });
 });

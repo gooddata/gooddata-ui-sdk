@@ -34,7 +34,7 @@ import { ArithmeticOperatorType } from "../typings/arithmetic_measure.js";
 import { createFakeTestIntl } from "../utils/translations.js";
 
 import { exportButtonSelector } from "./export_button_selector.js";
-import { bucketsAddItem } from "./test_helpers.js";
+import { bucketsAddItem } from "./selectors.test.helpers.js";
 
 describe("exportButtonSelector", () => {
     let state: IAppState;

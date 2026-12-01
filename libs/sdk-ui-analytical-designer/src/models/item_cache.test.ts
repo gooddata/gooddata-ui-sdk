@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { initialState } from "../reducers/initial_state.js";
 
-import { load, loadWithDefault, save } from "./item_cache.js";
+import { load, loadWithDefault, save } from "./item_cache.test.helpers.js";
 
 describe("Item cache", () => {
     it("should allow to store items to cache", () => {

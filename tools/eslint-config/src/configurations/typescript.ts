@@ -3,6 +3,7 @@
 import {
     type IPackage,
     typescriptConflicts,
+    typescriptIsolatedTestOverride,
     typescriptOverrideFiles,
     typescriptRules,
     typescriptRulesNativeNotSupported,
@@ -50,6 +51,7 @@ const flat = {
             },
             languageOptions: overrideLanguageOptions,
         },
+        typescriptIsolatedTestOverride,
     ],
 };
 
@@ -85,6 +87,7 @@ export const typescript: IConfiguration<"@typescript-eslint" | "no-restricted-sy
                     sourceType: "module",
                 },
             },
+            typescriptIsolatedTestOverride,
         ],
     },
     flat: { v9: flat, v9ox: ox, v10: flat, v10ox: ox },

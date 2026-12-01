@@ -29,7 +29,7 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
     ];
 
     it("resolves catalog NUMBER parameters as addable active chips at the workspace default", () => {
-        expect(availableAutomationParameters(catalog, [], [], [], true)).toEqual([
+        expect(availableAutomationParameters(catalog, [], [], [])).toEqual([
             {
                 ref: idRef("topN", "parameter"),
                 title: "Top N",
@@ -54,7 +54,7 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
     it("resolves catalog STRING parameters as addable active chips at the workspace default", () => {
         const stringCatalog = [workspaceStringParameter("scenario", "Scenario", "Actual", { maxLength: 20 })];
 
-        expect(availableAutomationParameters(stringCatalog, [], [], [], true)).toEqual([
+        expect(availableAutomationParameters(stringCatalog, [], [], [])).toEqual([
             {
                 ref: idRef("scenario", "parameter"),
                 title: "Scenario",
@@ -65,22 +65,6 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
                 tags: [],
             },
         ]);
-    });
-
-    it("excludes a catalog STRING parameter from the available list when string parameters are gated off", () => {
-        const stringCatalog = [workspaceStringParameter("scenario", "Scenario", "Actual")];
-
-        expect(availableAutomationParameters(stringCatalog, [], [], [], false)).toEqual([]);
-    });
-
-    it("includes a catalog STRING parameter in the available list when string parameters are enabled", () => {
-        const stringCatalog = [workspaceStringParameter("scenario", "Scenario", "Actual")];
-
-        expect(
-            availableAutomationParameters(stringCatalog, [], [], [], true).map(
-                (parameter) => parameter.ref.identifier,
-            ),
-        ).toEqual(["scenario"]);
     });
 
     it("omits parameters already present in the selected set", () => {
@@ -95,7 +79,7 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
         ];
 
         expect(
-            availableAutomationParameters(catalog, selected, [], [], true).map(
+            availableAutomationParameters(catalog, selected, [], []).map(
                 (parameter) => parameter.ref.identifier,
             ),
         ).toEqual(["limit"]);
@@ -104,7 +88,7 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
     it("seeds the addable value and title from the dashboard when the parameter is configured", () => {
         const dashboardParams = [dashboardParameter("topN", { value: 5, label: "Customer Top N" })];
 
-        const addable = availableAutomationParameters(catalog, [], dashboardParams, [], true);
+        const addable = availableAutomationParameters(catalog, [], dashboardParams, []);
 
         const topN = addable.find((parameter) => parameter.ref.identifier === "topN");
         expect(topN?.value).toBe(5);
@@ -120,7 +104,7 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
         // e.g. an insight-level (AD-authored) parameter value the widget currently renders with
         const widgetValues = [{ ref: idRef("topN", "parameter"), value: 8 }];
 
-        const addable = availableAutomationParameters(catalog, [], dashboardParams, widgetValues, true);
+        const addable = availableAutomationParameters(catalog, [], dashboardParams, widgetValues);
 
         expect(addable.find((parameter) => parameter.ref.identifier === "topN")?.value).toBe(8);
         // "limit" has no widget-effective value → existing dashboard/workspace fallback applies
@@ -131,7 +115,7 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
         const stringCatalog = [workspaceStringParameter("scenario", "Scenario", "Actual")];
         const widgetValues = [{ ref: idRef("scenario", "parameter"), value: "Budget" }];
 
-        const addable = availableAutomationParameters(stringCatalog, [], [], widgetValues, true);
+        const addable = availableAutomationParameters(stringCatalog, [], [], widgetValues);
 
         expect(addable.find((parameter) => parameter.ref.identifier === "scenario")?.value).toBe("Budget");
     });
@@ -144,7 +128,6 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
             [],
             [],
             [{ ref: idRef("scenario", "parameter"), value: 8 }],
-            true,
         );
         expect(mismatched.find((parameter) => parameter.ref.identifier === "scenario")?.value).toBe("Actual");
 
@@ -154,7 +137,6 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
             [],
             [],
             [{ ref: idRef("topN", "parameter"), value: 99 }],
-            true,
         );
         expect(outOfRange.find((parameter) => parameter.ref.identifier === "topN")?.value).toBe(3);
     });
@@ -163,7 +145,7 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
         const dashboardParams = [dashboardParameter("topN", { value: 5 })];
 
         expect(
-            availableAutomationParameters(catalog, [], dashboardParams, [], true).map((parameter) => [
+            availableAutomationParameters(catalog, [], dashboardParams, []).map((parameter) => [
                 parameter.ref.identifier,
                 parameter.isFromDashboard,
             ]),
@@ -176,16 +158,16 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
     it("carries the workspace parameter's tags", () => {
         const tagged = [{ ...workspaceNumberParameter("topN", "Top N", 3), tags: ["sales", "kpi"] }];
 
-        expect(
-            availableAutomationParameters(tagged, [], [], [], true).map((parameter) => parameter.tags),
-        ).toEqual([["sales", "kpi"]]);
+        expect(availableAutomationParameters(tagged, [], [], []).map((parameter) => parameter.tags)).toEqual([
+            ["sales", "kpi"],
+        ]);
     });
 
     it("omits parameters the dashboard author set to hidden", () => {
         const dashboardParams = [dashboardParameter("topN", { mode: "hidden" })];
 
         expect(
-            availableAutomationParameters(catalog, [], dashboardParams, [], true).map(
+            availableAutomationParameters(catalog, [], dashboardParams, []).map(
                 (parameter) => parameter.ref.identifier,
             ),
         ).toEqual(["limit"]);
@@ -195,7 +177,7 @@ describe("availableAutomationParameters — addable workspace parameters", () =>
         const dashboardParams = [dashboardParameter("topN", { mode: "readonly" })];
 
         expect(
-            availableAutomationParameters(catalog, [], dashboardParams, [], true).map(
+            availableAutomationParameters(catalog, [], dashboardParams, []).map(
                 (parameter) => parameter.ref.identifier,
             ),
         ).toEqual(["limit"]);
@@ -213,7 +195,6 @@ describe("reconstructAutomationParametersFromValues — reopen existing alert", 
             [{ ref: idRef("topN", "parameter"), value: 8 }],
             [dashboardParameter("topN", { mode: "readonly", label: "Customer Top N" })],
             catalog,
-            true,
         );
         expect(labelled).toEqual([
             {
@@ -229,7 +210,6 @@ describe("reconstructAutomationParametersFromValues — reopen existing alert", 
             [{ ref: idRef("topN", "parameter"), value: 8 }],
             [dashboardParameter("topN")],
             catalog,
-            true,
         );
         expect(fallback[0].title).toBe("Top N (workspace)");
     });
@@ -239,7 +219,6 @@ describe("reconstructAutomationParametersFromValues — reopen existing alert", 
             [{ ref: idRef("scenario", "parameter"), value: "Budget" }],
             [],
             catalog,
-            true,
         );
         expect(reconstructed).toEqual([
             {
@@ -260,7 +239,6 @@ describe("reconstructAutomationParametersFromValues — reopen existing alert", 
             ],
             [],
             catalog,
-            true,
         );
         expect(reconstructed).toEqual([
             {
@@ -280,25 +258,11 @@ describe("reconstructAutomationParametersFromValues — reopen existing alert", 
         ]);
     });
 
-    it("drops an uncatalogued STRING value row when string parameters are gated off", () => {
-        const reconstructed = reconstructAutomationParametersFromValues(
-            [
-                { ref: idRef("removedString", "parameter"), value: "Budget" },
-                { ref: idRef("topN", "parameter"), value: 8 },
-            ],
-            [],
-            catalog,
-            false,
-        );
-        expect(reconstructed.map((parameter) => parameter.ref.identifier)).toEqual(["topN"]);
-    });
-
     it("drops a non-numeric STRING value row when its catalog definition is NUMBER", () => {
         const reconstructed = reconstructAutomationParametersFromValues(
             [{ ref: idRef("topN", "parameter"), value: "Budget" }],
             [],
             catalog,
-            true,
         );
         expect(reconstructed).toEqual([]);
     });
@@ -311,7 +275,6 @@ describe("reconstructAutomationParametersFromValues — reopen existing alert", 
             ],
             [],
             catalog,
-            true,
         );
         expect(reconstructed.map((parameter) => [parameter.ref.identifier, parameter.value])).toEqual([
             ["topN", 8],
@@ -324,7 +287,6 @@ describe("reconstructAutomationParametersFromValues — reopen existing alert", 
             [{ ref: idRef("scenario", "parameter"), value: "" }],
             [],
             catalog,
-            true,
         );
         expect(reconstructed.map((parameter) => [parameter.ref.identifier, parameter.value])).toEqual([
             ["scenario", ""],
@@ -336,7 +298,6 @@ describe("reconstructAutomationParametersFromValues — reopen existing alert", 
             [{ ref: idRef("removedNumber", "parameter"), value: "8" }],
             [],
             catalog,
-            true,
             true,
         );
         expect(reconstructed).toEqual([
@@ -362,7 +323,6 @@ describe("reconstructAutomationParametersFromExportParameters — reopen existin
             [{ id: "topN", value: "8", title: "Top N (stored)", parameterType: "NUMBER" }],
             [dashboardParameter("topN", { mode: "readonly", label: "Customer Top N" })],
             catalog,
-            true,
         );
         expect(reconstructed).toEqual([
             {
@@ -381,7 +341,6 @@ describe("reconstructAutomationParametersFromExportParameters — reopen existin
             [{ id: "removedString", value: "007", title: "Removed (stored)", parameterType: "STRING" }],
             [],
             catalog,
-            true,
         );
         expect(reconstructed).toEqual([
             {
@@ -399,7 +358,6 @@ describe("reconstructAutomationParametersFromExportParameters — reopen existin
             [{ id: "scenario", value: "Budget", title: "Scenario (stored)", parameterType: "STRING" }],
             [],
             catalog,
-            true,
         );
         expect(reconstructed).toEqual([
             {
@@ -420,7 +378,6 @@ describe("reconstructAutomationParametersFromExportParameters — reopen existin
             ],
             [dashboardParameter("topN")],
             catalog,
-            true,
         );
         expect(reconstructed.map((parameter) => parameter.value)).toEqual([5]);
     });

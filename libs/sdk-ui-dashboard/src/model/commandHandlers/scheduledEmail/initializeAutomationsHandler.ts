@@ -7,15 +7,22 @@ import { type SagaReturnType, all, call, put, select } from "redux-saga/effects"
 import { generateDateFilterLocalIdentifier } from "@gooddata/sdk-backend-base";
 import {
     type DashboardAttributeFilterSelectionType,
+    type DashboardDateFilterOfAnyType,
+    type DateFilterOfAnyType,
     type FilterContextItem,
+    type IAutomationCommonDateFilter,
     type IAutomationMetadataObject,
     type IAutomationVisibleFilter,
     type IExportDefinitionDashboardRequestPayload,
     type IExportDefinitionVisualizationObjectRequestPayload,
     type IFilter,
     type IInsight,
+    type IInsightDefinition,
     type IInsightWidget,
+    areObjRefsEqual,
     dashboardFilterLocalIdentifier,
+    dashboardFilterObjRef,
+    dashboardFilterWithObjRef,
     filterLocalIdentifier,
     filterObjRef,
     idRef,
@@ -25,15 +32,17 @@ import {
     isAttributeFilter,
     isDashboardAttributeFilter,
     isDashboardAttributeFilterItem,
-    isDashboardCommonDateFilter,
-    isDashboardDateFilter,
+    isDashboardCommonDateFilterOfAnyType,
+    isDashboardDateFilterOfAnyType,
+    isDashboardDateFilterWithDimensionOfAnyType,
     isDashboardFilterOfAnyType,
     isDateFilterOfAnyType,
     isExportDefinitionDashboardRequestPayload,
     isExportDefinitionVisualizationObjectRequestPayload,
-    isFilterContextItem,
+    isFilterContextItemOfAnyType,
     isInsightWidget,
     isMeasureValueFilter,
+    isParameterizedDateFilter,
     isRankingFilter,
     isRelativeDateFilter,
     isSingleSelectionFilter,
@@ -46,15 +55,7 @@ import {
     getAutomationAlertParameters,
     getAutomationExportParametersByTab,
 } from "../../../_staging/automation/index.js";
-import {
-    ABSOLUTE_GRANULARITY_DATE_FILTER_AUTOMATIONS_NOT_SUPPORTED,
-    automationContainsAbsoluteGranularityDateFilter,
-} from "../../../_staging/dashboard/absoluteGranularityDateFilters.js";
 import { dashboardFilterToFilterContextItem } from "../../../_staging/dashboard/dashboardFilterContext.js";
-import {
-    PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED,
-    automationContainsDashboardParameterizedDateFilter,
-} from "../../../_staging/dashboard/parameterizedDateFilters.js";
 import { type IDashboardFilter } from "../../../types.js";
 import {
     changeFilterContextSelection,
@@ -77,7 +78,6 @@ import {
     selectEnableDashboardPartialRendering,
     selectEnableNotificationChannelIdentifiers,
     selectEnableParameters,
-    selectEnableStringParameters,
     selectExternalRecipient,
     selectFocusObject,
     selectIsExport,
@@ -85,6 +85,7 @@ import {
     selectOpenAutomationOnLoad,
 } from "../../store/config/configSelectors.js";
 import {
+    selectAllDashboardFiltersWithoutCrossFiltering,
     selectRestrictedDashboardFilterLocalIdentifiers,
     selectRestrictedDashboardFilterLocalIdentifiersForTab,
 } from "../../store/filtering/dashboardFilterSelectors.js";
@@ -178,24 +179,9 @@ export function* initializeAutomationsHandler(
         ]);
 
         const targetAutomation = automationId ? automations.find((a) => a.id === automationId) : undefined;
-        const hasAbsoluteGranularityDateFilter =
-            automationContainsAbsoluteGranularityDateFilter(targetAutomation);
-        if (hasAbsoluteGranularityDateFilter) {
-            console.warn(
-                `Skipping the context of automation ${automationId}. ${ABSOLUTE_GRANULARITY_DATE_FILTER_AUTOMATIONS_NOT_SUPPORTED}`,
-            );
-        }
-        const hasParameterizedDateFilter =
-            automationContainsDashboardParameterizedDateFilter(targetAutomation);
-        if (hasParameterizedDateFilter) {
-            console.warn(
-                `Skipping the context of automation ${automationId}. ${PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED}`,
-            );
-        }
-        const skipTargetAutomationContext = hasAbsoluteGranularityDateFilter || hasParameterizedDateFilter;
 
         // Set filters according to provided automationId
-        if (automationId && !skipTargetAutomationContext) {
+        if (automationId) {
             const targetWidget = targetAutomation?.metadata?.widget;
             const targetTabIdentifier = targetAutomation?.metadata?.targetTabIdentifier;
 
@@ -219,9 +205,10 @@ export function* initializeAutomationsHandler(
 
             const filterContextFilters: ReturnType<typeof selectFilterContextFilters> =
                 yield select(selectFilterContextFilters);
-            const commonDateFilter = filterContextFilters.find(isDashboardCommonDateFilter);
+            const commonDateFilter = filterContextFilters.find(isDashboardCommonDateFilterOfAnyType);
             const commonDateFilterLocalId =
-                commonDateFilter?.dateFilter.localIdentifier ?? generateDateFilterLocalIdentifier(0);
+                (commonDateFilter && dashboardFilterLocalIdentifier(commonDateFilter)) ??
+                generateDateFilterLocalIdentifier(0);
 
             const activeTabLocalIdentifier: ReturnType<typeof selectActiveTabLocalIdentifier> = yield select(
                 selectActiveTabLocalIdentifier,
@@ -249,13 +236,18 @@ export function* initializeAutomationsHandler(
                 const widget: ReturnType<ReturnType<typeof selectWidgetByRef>> = yield select(
                     selectWidgetByRef(idRef(targetWidget)),
                 );
+                // the dashboard filters as the alert dialog offered them, with the common date filter
+                const dashboardFilters: ReturnType<typeof selectAllDashboardFiltersWithoutCrossFiltering> =
+                    yield select(selectAllDashboardFiltersWithoutCrossFiltering);
                 const filtersToSet =
                     insight && isInsightWidget(widget)
                         ? getDashboardFiltersOnly(
                               targetAlertFilters,
-                              commonDateFilterLocalId,
                               insight,
                               widget,
+                              dashboardFilters,
+                              extractVisibleFiltersForTab(targetAutomation, activeTabLocalIdentifier),
+                              targetAutomation.metadata?.commonDateFilter,
                           )
                         : targetAlertFilters;
                 const keepDateFilterDataSets = !!ctx.backend.capabilities.supportsMultipleDateFilters;
@@ -298,9 +290,11 @@ export function* initializeAutomationsHandler(
                         const tabCurrentFilters: FilterContextItem[] = yield select(
                             selectFiltersForTab(tabId),
                         );
-                        const tabCommonDateFilter = tabCurrentFilters.find(isDashboardCommonDateFilter);
+                        const tabCommonDateFilter = tabCurrentFilters.find(
+                            isDashboardCommonDateFilterOfAnyType,
+                        );
                         const tabCommonDateFilterLocalId =
-                            tabCommonDateFilter?.dateFilter.localIdentifier ??
+                            (tabCommonDateFilter && dashboardFilterLocalIdentifier(tabCommonDateFilter)) ??
                             generateDateFilterLocalIdentifier(0);
 
                         const tabVisibleFilters = extractVisibleFiltersForTab(targetAutomation, tabId);
@@ -380,16 +374,12 @@ export function* initializeAutomationsHandler(
             // above: alert params apply to the active tab, export params apply per tab.
             const enableParameters: ReturnType<typeof selectEnableParameters> =
                 yield select(selectEnableParameters);
-            const enableStringParameters: ReturnType<typeof selectEnableStringParameters> = yield select(
-                selectEnableStringParameters,
-            );
             const catalogParameters: ReturnType<typeof selectCatalogParameters> =
                 yield select(selectCatalogParameters);
             const catalogParametersIsLoaded: ReturnType<typeof selectCatalogParametersIsLoaded> =
                 yield select(selectCatalogParametersIsLoaded);
             const parameterChanges = extractAutomationParameterChanges({
                 enableParameters,
-                enableStringParameters,
                 alertParameters: getAutomationAlertParameters(targetAutomation),
                 exportParametersByTab: getAutomationExportParametersByTab(targetAutomation),
                 catalog: catalogParameters,
@@ -521,7 +511,7 @@ function extractVisibleFiltersForTab(
     return automation.metadata.visibleFilters;
 }
 
-function extractExportDefinitionFilters(
+export function extractExportDefinitionFilters(
     content?: IExportDefinitionVisualizationObjectRequestPayload | IExportDefinitionDashboardRequestPayload,
     activeTabLocalIdentifier?: string,
 ): FilterContextItem[] | undefined {
@@ -541,7 +531,7 @@ function extractExportDefinitionFilters(
         // so we need to make sure we convert them to filter context items.
         return _compact(
             (content.content.filters ?? []).map((filter): FilterContextItem | undefined => {
-                if (isFilterContextItem(filter)) {
+                if (isFilterContextItemOfAnyType(filter)) {
                     return filter;
                 }
                 if (isDashboardFilterOfAnyType(filter)) {
@@ -568,24 +558,21 @@ function extractExportDefinitionFilters(
  * @param filters - Filters to sanitize
  * @param commonDateFilterLocalId - Local identifier of the common date filter
  */
-function sanitizeDateFilters(filters: FilterContextItem[], commonDateFilterLocalId: string | undefined) {
+export function sanitizeDateFilters(
+    filters: FilterContextItem[],
+    commonDateFilterLocalId: string | undefined,
+) {
     return filters.map((filter) => {
-        if (isDashboardDateFilter(filter)) {
+        if (isDashboardDateFilterOfAnyType(filter)) {
             // Primary match: by local identifier
             const matchesByLocalId =
-                commonDateFilterLocalId && filter.dateFilter.localIdentifier === commonDateFilterLocalId;
+                commonDateFilterLocalId && dashboardFilterLocalIdentifier(filter) === commonDateFilterLocalId;
 
             // Fallback: filters without datasets are common date filters
-            const isCommonFilter = !filter.dateFilter.dataSet;
+            const isCommonFilter = isDashboardCommonDateFilterOfAnyType(filter);
 
             if (matchesByLocalId || isCommonFilter) {
-                // Remove dataset to ensure it's treated as common date filter
-                return {
-                    ...filter,
-                    dateFilter: {
-                        ..._omit(filter.dateFilter, "dataSet"),
-                    },
-                };
+                return dashboardFilterWithObjRef(filter, undefined);
             }
         }
 
@@ -597,17 +584,21 @@ function sanitizeDateFilters(filters: FilterContextItem[], commonDateFilterLocal
  * Filter out insight and alert only filters from the list of filters
  *
  * @param filters - Filters to process
- * @param commonDateFilterLocalId - Local identifier of the common date filter
  * @param insight - Insight to check filters against
  * @param widget - Widget to check filters against
+ * @param dashboardFilters - Filters of the dashboard to match date filters against
+ * @param visibleFilters - Visible filters the alert stored with its filters
+ * @param commonDateFilter - The common date filter the alert recorded, absent for an alert saved before it did
  *
  * @internal
  */
-function getDashboardFiltersOnly(
+export function getDashboardFiltersOnly(
     filters: IFilter[],
-    commonDateFilterLocalId: string | undefined,
     insight: IInsight,
     widget: IInsightWidget,
+    dashboardFilters: FilterContextItem[],
+    visibleFilters?: IAutomationVisibleFilter[],
+    commonDateFilter?: IAutomationCommonDateFilter,
 ) {
     // Remove specific alert filters.
     const withoutAlertFilters = removeAlertFilters(filters);
@@ -621,44 +612,109 @@ function getDashboardFiltersOnly(
     // If widget has ignored date filter, remove date filter(s) - they originate from the insight, otherwise, it's the dashboard date filter, so keep it.
     const withoutInsightDateFilters = removeDateFiltersIfDateFilterIsIgnored(withoutInsightMVFs, widget);
 
-    // Find common date filter by local id or by absence of dataset
-    const dateFilters = withoutInsightDateFilters.filter(isDateFilterOfAnyType);
-    const foundCommonFilter = dateFilters.find((f) => {
-        if (isRelativeDateFilter(f)) {
-            const matchesByLocalId =
-                commonDateFilterLocalId && f.relativeDateFilter.localIdentifier === commonDateFilterLocalId;
-            const hasNoDataset = !f.relativeDateFilter.dataSet;
-            return matchesByLocalId || hasNoDataset;
-        }
-        if (isAbsoluteGranularityDateFilter(f)) {
-            const matchesByLocalId =
-                commonDateFilterLocalId &&
-                f.absoluteGranularityDateFilter.localIdentifier === commonDateFilterLocalId;
-            const hasNoDataset = !f.absoluteGranularityDateFilter.dataSet;
-            return matchesByLocalId || hasNoDataset;
-        }
-        if (isAbsoluteDateFilter(f)) {
-            const matchesByLocalId =
-                commonDateFilterLocalId && f.absoluteDateFilter.localIdentifier === commonDateFilterLocalId;
-            const hasNoDataset = !f.absoluteDateFilter.dataSet;
-            return matchesByLocalId || hasNoDataset;
-        }
-        return false;
-    });
+    const matchedDashboardDateFilters = new Map(
+        withoutInsightDateFilters
+            .filter(isDateFilterOfAnyType)
+            .map((f) => [f, findDashboardDateFilter(f, dashboardFilters, widget)]),
+    );
+    const isCommonDateFilter = commonDateFilter
+        ? (f: DateFilterOfAnyType) =>
+              !commonDateFilter.isAllTimeDateFilter &&
+              commonDateFilter.localIdentifier !== undefined &&
+              filterLocalIdentifier(f) === commonDateFilter.localIdentifier
+        : guessCommonDateFilter(matchedDashboardDateFilters, widget, visibleFilters, dashboardFilters);
 
-    // Remove dataSet from date filters, as it's not relevant for the dashboard date filter.
-    return withoutInsightDateFilters.map((f) => {
-        if (f === foundCommonFilter) {
-            if (isRelativeDateFilter(f)) {
-                return _omit(f, "relativeDateFilter.dataSet");
-            } else if (isAbsoluteGranularityDateFilter(f)) {
-                return _omit(f, "absoluteGranularityDateFilter.dataSet");
-            } else if (isAbsoluteDateFilter(f)) {
-                return _omit(f, "absoluteDateFilter.dataSet");
+    return _compact(
+        withoutInsightDateFilters.map((f) => {
+            if (!isDateFilterOfAnyType(f)) {
+                return f;
             }
+            if (isCommonDateFilter(f)) {
+                return withoutDataSet(f);
+            }
+            // A period made from none is the insight's own. Other kinds stay as before: an alert saved
+            // before date filters had local identifiers stores them without one.
+            return isParameterizedDateFilter(f) && !matchedDashboardDateFilters.get(f) ? undefined : f;
+        }),
+    ) as IDashboardFilter[];
+}
+
+/**
+ * Which stored date filter is the common date filter, for an alert saved before it recorded that: the one made
+ * from the dashboard's common date filter, or one on the widget's date data set made from none.
+ */
+function guessCommonDateFilter(
+    matchedDashboardDateFilters: Map<DateFilterOfAnyType, DashboardDateFilterOfAnyType | undefined>,
+    widget: IInsightWidget,
+    visibleFilters: IAutomationVisibleFilter[] | undefined,
+    dashboardFilters: FilterContextItem[],
+) {
+    const hasCommonDateFilter =
+        [...matchedDashboardDateFilters.values()].some(isDashboardCommonDateFilterOfAnyType) ||
+        wasCommonDateFilterAllTime(visibleFilters, dashboardFilters);
+
+    return (f: DateFilterOfAnyType) => {
+        const dashboardDateFilter = matchedDashboardDateFilters.get(f);
+        if (dashboardDateFilter) {
+            return isDashboardCommonDateFilterOfAnyType(dashboardDateFilter);
         }
-        return f;
-    }) as IDashboardFilter[];
+        // All time leaves the common date filter out of the filter context, and setting it again gives it a
+        // new local identifier. So one on the widget's date data set is the common date filter: the alert
+        // never stores the insight's own there, the common date filter replaces it. Unless the alert's common
+        // date filter is accounted for, as then it is a filter that left the dashboard.
+        return !hasCommonDateFilter && areObjRefsEqual(filterObjRef(f), widget.dateDataSet);
+    };
+}
+
+/**
+ * The dashboard date filter a stored date filter was made from: the one with its local identifier, or, when
+ * neither has one, the one on its date data set, the widget's for the common date filter. The insight
+ * cannot tell: its date filter on the same data set looks the same whether the stored one is its own or
+ * the dashboard's.
+ */
+function findDashboardDateFilter(
+    filter: DateFilterOfAnyType,
+    dashboardFilters: FilterContextItem[],
+    widget: IInsightWidget,
+): DashboardDateFilterOfAnyType | undefined {
+    const localIdentifier = filterLocalIdentifier(filter);
+    return dashboardFilters.filter(isDashboardDateFilterOfAnyType).find((dateFilter) => {
+        const dashboardLocalIdentifier = dashboardFilterLocalIdentifier(dateFilter);
+        return localIdentifier || dashboardLocalIdentifier
+            ? localIdentifier === dashboardLocalIdentifier
+            : areObjRefsEqual(dashboardFilterObjRef(dateFilter) ?? widget.dateDataSet, filterObjRef(filter));
+    });
+}
+
+/**
+ * Whether the alert's common date filter was All time when it was saved. The alert stores no All time filter,
+ * only its visible filters mark one, and one that is no dashboard date filter with dimension was the common
+ * date filter.
+ */
+function wasCommonDateFilterAllTime(
+    visibleFilters: IAutomationVisibleFilter[] | undefined,
+    dashboardFilters: FilterContextItem[],
+) {
+    return (visibleFilters ?? []).some(
+        ({ localIdentifier, isAllTimeDateFilter }) =>
+            isAllTimeDateFilter &&
+            !dashboardFilters.some(
+                (filter) =>
+                    isDashboardDateFilterWithDimensionOfAnyType(filter) &&
+                    dashboardFilterLocalIdentifier(filter) === localIdentifier,
+            ),
+    );
+}
+
+function withoutDataSet(f: DateFilterOfAnyType) {
+    if (isRelativeDateFilter(f)) {
+        return _omit(f, "relativeDateFilter.dataSet");
+    } else if (isAbsoluteGranularityDateFilter(f)) {
+        return _omit(f, "absoluteGranularityDateFilter.dataSet");
+    } else if (isAbsoluteDateFilter(f)) {
+        return _omit(f, "absoluteDateFilter.dataSet");
+    }
+    return _omit(f, "parameterizedDateFilter.dataSet");
 }
 
 /**
@@ -682,32 +738,28 @@ function removeAlertFilters(filters: IFilter[]) {
  * Remove insight specific attribute filters from the list of filters
  * These filters can be recognized by matching them against insight filters and their local identifiers.
  */
-function removeInsightAttributeFilters(filters: IFilter[], insight: IInsight) {
-    const insightAttributeFilters = insightFilters(insight).filter(isAttributeFilter);
-
-    // Remove insight specific filters from the list of filters (by matching insight filter localIdentifier)
-    return filters.filter((f) => {
-        const insightFilter = insightAttributeFilters.find((f2) => {
-            return filterLocalIdentifier(f) === filterLocalIdentifier(f2);
-        });
-
-        return !insightFilter;
-    });
+export function removeInsightAttributeFilters(filters: IFilter[], insight: IInsightDefinition) {
+    return removeFiltersByLocalIdentifier(filters, insightFilters(insight).filter(isAttributeFilter));
 }
 
 /**
  * Remove insight specific measure value filters from the list of filters.
  * These filters can be recognized by matching them against insight filters and their local identifiers.
  */
-function removeInsightMVFs(filters: IFilter[], insight: IInsight) {
-    const insightMVFs = insightFilters(insight).filter(isMeasureValueFilter);
+export function removeInsightMVFs(filters: IFilter[], insight: IInsightDefinition) {
+    return removeFiltersByLocalIdentifier(filters, insightFilters(insight).filter(isMeasureValueFilter));
+}
+
+/**
+ * Removes the filters whose local identifier matches one of the given filters.
+ * A filter without a local identifier matches nothing, so it is always kept.
+ */
+function removeFiltersByLocalIdentifier(filters: IFilter[], toRemove: IFilter[]) {
+    const localIdentifiers = new Set(toRemove.map(filterLocalIdentifier).filter(Boolean));
 
     return filters.filter((f) => {
-        const insightFilter = insightMVFs.find((f2) => {
-            return filterLocalIdentifier(f) === filterLocalIdentifier(f2);
-        });
-
-        return !insightFilter;
+        const localIdentifier = filterLocalIdentifier(f);
+        return !localIdentifier || !localIdentifiers.has(localIdentifier);
     });
 }
 

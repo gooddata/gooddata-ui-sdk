@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 
 import cx from "classnames";
+import { useIntl } from "react-intl";
 
 import { useDateAttribute } from "../hooks/useDateAttribute.js";
 import { type IKdaDateOptions } from "../internalTypes.js";
@@ -13,6 +14,7 @@ import { DateHeadline } from "./headlines/DateHeadline.js";
 import { DiffHeadline } from "./headlines/DiffHeadline.js";
 
 export function KdaSummaryHeadline() {
+    const intl = useIntl();
     const { state } = useKdaState();
     const definition = state.definition;
 
@@ -53,11 +55,11 @@ export function KdaSummaryHeadline() {
     return (
         <div className={cx("gd-kda-key-driver-headline")}>
             <DateHeadline
-                when={formatKeyDriverAnalysisDateRange(fromOpts?.range, "-")}
+                when={formatKeyDriverAnalysisDateRange(fromOpts?.range, "-", intl.locale)}
                 amount={formatValue(definition, from.value, state.separators)}
             />
             <DateHeadline
-                when={formatKeyDriverAnalysisDateRange(toOpts?.range, "-")}
+                when={formatKeyDriverAnalysisDateRange(toOpts?.range, "-", intl.locale)}
                 amount={formatValue(definition, to.value, state.separators)}
             />
             <DiffHeadline change={change} amount={formatValue(definition, diff, state.separators)} />

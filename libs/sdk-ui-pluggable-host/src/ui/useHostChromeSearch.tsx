@@ -48,7 +48,7 @@ export function useHostChromeSearch({
                 canManage={features.canManageProject}
                 canAnalyze={features.canAnalyzeWorkspace}
                 canFullControl={features.canFullControl}
-                includeDocuments={features.canSearchDocuments}
+                objectTypes={features.searchObjectTypes}
                 metadataTimeZone={features.settings.metadataTimeZone}
                 isTrial={isTrial}
                 enableUseGenAIChat={features.showChat}

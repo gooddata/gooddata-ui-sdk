@@ -1,0 +1,35 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-filters: An attribute filter that depends on a date filter with a period (a DATE_RANGE parameter) offers only the values within the period. The elements loader and handler take the parameterized date filter among the limiting date filters, so getLimitingDateFilters returns IParameterizedDateFilter too.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: Once the date range catalog has loaded, an attribute filter that depends on a date filter whose period was deleted limits nothing and lists all values, as before periods limited dependent filters.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-spi: IElementsQuery.withDateFilters accepts IParameterizedDateFilter.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-base: The decorated, dummy and caching elements queries accept IParameterizedDateFilter in withDateFilters.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-mockingbird: The recorded elements query and its date filter limiting items accept IParameterizedDateFilter.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-tiger: The elements query sends a parameterized date filter in dependsOn as parameterizedDateFilter with its data set and parameter.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

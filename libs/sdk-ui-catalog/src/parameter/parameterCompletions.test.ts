@@ -15,7 +15,6 @@ import type { ParameterType } from "@gooddata/sdk-model";
 import { createParameterCompletions } from "./parameterCompletions.js";
 import { validateParameterYaml } from "./parameterValidation.js";
 
-const NUMBER_ONLY: ParameterType[] = ["NUMBER"];
 const ALL_TYPES: ParameterType[] = ["NUMBER", "STRING"];
 const WITH_DATE_RANGE: ParameterType[] = ["NUMBER", "STRING", "DATE_RANGE"];
 
@@ -147,27 +146,22 @@ describe("createParameterCompletions", () => {
         expect(labelsOf(result)).toEqual(["min", "max", "minLength", "maxLength", "allowedValues"]);
     });
 
-    it("never offers STRING constraint keys when only NUMBER is enabled", () => {
-        const result = completeAt(
-            `definition:
-  constraints:
-    |`,
-            NUMBER_ONLY,
-        );
+    it("never offers period keys while DATE_RANGE is not enabled", () => {
+        const result = completeAt(`definition:
+  type: DATE_RANGE
+  defaultValue:
+    |`);
 
-        expect(labelsOf(result)).toEqual(["min", "max"]);
+        expect(result).toBeNull();
     });
 
     it("falls back to enabled types when the declared type is not enabled", () => {
-        const result = completeAt(
-            `definition:
-  type: STRING
+        const result = completeAt(`definition:
+  type: DATE_RANGE
   constraints:
-    |`,
-            NUMBER_ONLY,
-        );
+    |`);
 
-        expect(labelsOf(result)).toEqual(["min", "max"]);
+        expect(labelsOf(result)).toEqual(["min", "max", "minLength", "maxLength", "allowedValues"]);
     });
 
     it("offers enabled types as values for the definition type key", () => {
@@ -175,16 +169,6 @@ describe("createParameterCompletions", () => {
   type: |`);
 
         expect(labelsOf(result)).toEqual(["NUMBER", "STRING"]);
-    });
-
-    it("offers only enabled types as values when a type is disabled", () => {
-        const result = completeAt(
-            `definition:
-  type: |`,
-            NUMBER_ONLY,
-        );
-
-        expect(labelsOf(result)).toEqual(["NUMBER"]);
     });
 
     it("completes a partially typed type value from the word start", () => {
@@ -356,18 +340,6 @@ definition:
         expect(labelsOf(result)).toEqual(["constraints", "cardinality"]);
     });
 
-    it("never offers cardinality when only NUMBER is enabled", () => {
-        const result = completeAt(
-            `definition:
-  type: NUMBER
-  defaultValue: 10
-  |`,
-            NUMBER_ONLY,
-        );
-
-        expect(labelsOf(result)).toEqual(["constraints"]);
-    });
-
     it("offers entry keys on a fresh sequence item under allowedValues", () => {
         const result = completeAt(`definition:
   type: STRING
@@ -469,15 +441,12 @@ definition:
     });
 
     it("hides definition keys present below the cursor", () => {
-        const result = completeAt(
-            `definition:
+        const result = completeAt(`definition:
   |
   type: NUMBER
   constraints:
     min: 0
-id: threshold`,
-            NUMBER_ONLY,
-        );
+id: threshold`);
 
         expect(labelsOf(result)).toEqual(["defaultValue"]);
     });

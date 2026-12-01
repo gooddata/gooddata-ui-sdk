@@ -21,6 +21,7 @@ import {
     dashboardDateFilterToDateFilterByWidget,
     dashboardFilterLocalIdentifier,
     dashboardMeasureValueFilterToMeasureValueFilter,
+    filterContextItemsToDashboardFiltersByWidget,
     insightMeasures,
     isDashboardAbsoluteGranularityDateFilter,
     isDashboardAttributeFilter,
@@ -35,7 +36,6 @@ import {
 import { _compact, _isEmpty, _isEqual } from "@gooddata/util";
 
 import { ABSOLUTE_GRANULARITY_DATE_FILTER_DRILL_TO_DASHBOARD_NOT_SUPPORTED } from "../../../_staging/dashboard/absoluteGranularityDateFilters.js";
-import { PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED } from "../../../_staging/dashboard/parameterizedDateFilters.js";
 import { type IDashboardFilter } from "../../../types.js";
 import { type IDrillToDashboard } from "../../commands/drill.js";
 import { switchDashboardTab } from "../../commands/tabs.js";
@@ -56,7 +56,7 @@ import {
 import {
     selectFilterContextAttributeFilterItems,
     selectFilterContextDateFilterOfAnyType,
-    selectFilterContextDraggableFilterItems,
+    selectFilterContextDraggableFilterItemsOfAnyType,
     selectFilterContextMeasureValueFilters,
 } from "../../store/tabs/filterContext/filterContextSelectors.js";
 import { selectAnalyticalWidgetByRef } from "../../store/tabs/layout/layoutSelectors.js";
@@ -285,8 +285,11 @@ function selectAllMeasureValueFilters(state: DashboardState): IDashboardMeasureV
     return selectFilterContextMeasureValueFilters(state);
 }
 
+// TODO INE: MC-5779 - date filters with dimension of the whole-period type are not passed through yet.
 function selectAllDraggableFilters(state: DashboardState): FilterContextItem[] {
-    return selectFilterContextDraggableFilterItems(state);
+    return selectFilterContextDraggableFilterItemsOfAnyType(state).filter(
+        (filter) => !isDashboardAbsoluteGranularityDateFilter(filter),
+    );
 }
 
 function convertFilterItemsToFilters(
@@ -306,8 +309,7 @@ function convertFilterItemsToFilters(
         return dashboardAttributeFilterItemToAttributeFilter(filter);
     }
     if (isDashboardParameterizedDateFilter(filter)) {
-        console.warn(`Skipping a dashboard filter. ${PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED}`, filter);
-        return undefined;
+        return filterContextItemsToDashboardFiltersByWidget([filter], widget)[0];
     }
     const unknownFilter: never = filter;
     console.warn("Skipping a filter of an unknown type.", unknownFilter);

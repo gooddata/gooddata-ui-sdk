@@ -11,11 +11,13 @@ import { type IAnalyticalBackend, type IElementsQueryAttributeFilter } from "@go
 import {
     type DashboardAttributeFilterSelectionMode,
     type IAbsoluteDateFilter,
+    type IAbsoluteGranularityDateFilter,
     type IAttributeDisplayFormMetadataObject,
     type IAttributeElement,
     type IAttributeElements,
     type IAttributeFilter,
     type IAttributeMetadataObject,
+    type IParameterizedDateFilter,
     type IRelativeDateFilter,
     type ISeparators,
     type ObjRef,
@@ -113,7 +115,12 @@ type UpdateFilterProps = {
     displayAsLabel?: ObjRef;
     limitingAttributeFilters?: IElementsQueryAttributeFilter[];
     limitingAttributesChanged: boolean;
-    limitingDateFilters?: (IRelativeDateFilter | IAbsoluteDateFilter)[];
+    limitingDateFilters?: (
+        | IRelativeDateFilter
+        | IAbsoluteDateFilter
+        | IAbsoluteGranularityDateFilter
+        | IParameterizedDateFilter
+    )[];
     limitingDateFiltersChanged: boolean;
     filterChanged: boolean;
     setConnectedPlaceholderValue: (filter: IAttributeFilter) => void;
@@ -430,7 +437,12 @@ function useInitOrReload(
     props: {
         filter: IAttributeFilter;
         limitingAttributeFilters?: IElementsQueryAttributeFilter[];
-        limitingDateFilters?: (IRelativeDateFilter | IAbsoluteDateFilter)[];
+        limitingDateFilters?: (
+            | IRelativeDateFilter
+            | IAbsoluteDateFilter
+            | IAbsoluteGranularityDateFilter
+            | IParameterizedDateFilter
+        )[];
         limitingValidationItems?: ObjRef[];
         shouldIncludeLimitingFilters: boolean;
         limit?: number;
@@ -778,7 +790,12 @@ function useCallbacks(
         shouldIncludeLimitingFilters: boolean;
         setShouldIncludeLimitingFilters: (value: boolean) => void;
         limitingAttributeFilters: IElementsQueryAttributeFilter[];
-        limitingDateFilters: (IRelativeDateFilter | IAbsoluteDateFilter)[];
+        limitingDateFilters: (
+            | IRelativeDateFilter
+            | IAbsoluteDateFilter
+            | IAbsoluteGranularityDateFilter
+            | IParameterizedDateFilter
+        )[];
         withoutApply: boolean;
         isSelectionInvalid: boolean;
         filter?: IAttributeFilter;
@@ -1016,7 +1033,14 @@ export interface IElementsFilterControllerProps {
     filter: IAttributeFilter;
     displayAsLabel?: ObjRef;
     limitingAttributeFilters?: IElementsQueryAttributeFilter[] | null;
-    limitingDateFilters?: (IRelativeDateFilter | IAbsoluteDateFilter)[] | null;
+    limitingDateFilters?:
+        | (
+              | IRelativeDateFilter
+              | IAbsoluteDateFilter
+              | IAbsoluteGranularityDateFilter
+              | IParameterizedDateFilter
+          )[]
+        | null;
     limitingValidationItems?: ObjRef[];
     resetOnParentFilterChange?: boolean;
     onApply?: OnApplyCallbackType;

@@ -56,12 +56,13 @@ export function KeyDriversPanel({ loading, detailsId }: IKeyDriversPanelProps) {
 
     return (
         <div className={cx("gd-kda-key-drivers-panel")}>
-            <div className={cx("gd-kda-key-drivers-panel-title")} id={listTitleId}>
+            <div className={cx("gd-kda-key-drivers-panel-title")}>
                 {loading ? (
                     <UiSkeleton itemHeight={21} itemWidth={70} />
                 ) : (
                     <>
-                        {label}
+                        {/* Only the title text labels the list boxes; the help button has its own name. */}
+                        <span id={listTitleId}>{label}</span>
                         <UiTooltip
                             id={tooltipId}
                             arrowPlacement="left"
@@ -147,6 +148,9 @@ export function KeyDriversPanel({ loading, detailsId }: IKeyDriversPanelProps) {
                                     return <TrendItem {...props} />;
                                 }}
                                 selectedItemId={getSelectedTrend(state)}
+                                // disabled trends stay reachable by keyboard so that screen reader users
+                                // can find them and hear they are unavailable; they still can't be selected
+                                isDisabledFocusable
                                 onSelect={(item) => {
                                     setState({ selectedTrend: item.data.trend });
                                     props.closeDropdown();

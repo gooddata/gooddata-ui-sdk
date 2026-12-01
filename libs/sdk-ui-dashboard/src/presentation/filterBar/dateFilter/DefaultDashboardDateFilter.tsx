@@ -25,9 +25,13 @@ import {
 
 import { dateFilterOptionToDashboardDateFilter } from "../../../_staging/dashboard/dashboardFilterConverter.js";
 import { matchDateFilterToDateFilterOptionWithPreference } from "../../../_staging/dateFilterConfig/dateFilterOptionMapping.js";
+import { periodPresetsForButton } from "../../../_staging/dateFilterConfig/periodPresets.js";
 import { useDashboardSelector } from "../../../model/react/DashboardStoreProvider.js";
 import { selectBackendCapabilities } from "../../../model/store/backendCapabilities/backendCapabilitiesSelectors.js";
-import { selectCatalogDateDatasets } from "../../../model/store/catalog/catalogSelectors.js";
+import {
+    selectCatalogDateDatasets,
+    selectCatalogDateRangeParameters,
+} from "../../../model/store/catalog/catalogSelectors.js";
 import {
     selectActiveCalendars,
     selectIsApplyFiltersAllAtOnceEnabledAndSet,
@@ -118,6 +122,7 @@ export function DefaultDashboardDateFilter(props: IDefaultDashboardDateFilterPro
         !!settings.enableAbsoluteDateFilterGranularity && !!onAnyTypeFilterChanged;
 
     const allDateDatasets = useDashboardSelector(selectCatalogDateDatasets);
+    const dateRangeParameters = useDashboardSelector(selectCatalogDateRangeParameters);
     let defaultDateFilterName: string;
     if (dataSet) {
         const dateDataSetName = allDateDatasets.find((ds) => areObjRefsEqual(ds.dataSet.ref, dataSet))
@@ -131,13 +136,16 @@ export function DefaultDashboardDateFilter(props: IDefaultDashboardDateFilterPro
     const [lastSelectedOptionId, setLastSelectedOptionId] = useState("");
 
     const dateFilterOptions = useMemo(() => {
-        if (enableEmptyDateValues) {
-            return config.dateFilterOptions;
-        }
-
-        const { emptyValues: _emptyValues, ...rest } = config.dateFilterOptions;
-        return rest;
-    }, [config.dateFilterOptions, enableEmptyDateValues]);
+        const { emptyValues, ...rest } = config.dateFilterOptions;
+        const periodPreset = rest.periodPreset ?? periodPresetsForButton(dateRangeParameters);
+        return {
+            ...rest,
+            ...(enableEmptyDateValues && emptyValues ? { emptyValues } : {}),
+            periodPreset: onAnyTypeFilterChanged
+                ? periodPreset
+                : periodPreset.map((period) => ({ ...period, visible: false })),
+        };
+    }, [config.dateFilterOptions, enableEmptyDateValues, dateRangeParameters, onAnyTypeFilterChanged]);
 
     const { dateFilterOption, excludeCurrentPeriod } = useMemo(
         () =>

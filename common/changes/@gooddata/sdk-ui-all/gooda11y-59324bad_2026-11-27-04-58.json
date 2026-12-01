@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-gen-ai: Screen readers no longer read back the user's own message, including submitted questionnaire answers, when it is added to the AI Assistant chat. New assistant steps and answers are still announced once, and the user's messages remain readable with the \"User:\" prefix when browsing the chat log.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

@@ -10,12 +10,13 @@ import {
     isElementsQueryOptionsElementsByValue,
 } from "@gooddata/sdk-backend-spi";
 import {
+    type IAbsoluteGranularityDateFilter,
     type IAttributeElement,
     type IAttributeFilter,
     type IDateFilter,
     type IMeasure,
     type IMeasureDefinition,
-    type IRelativeDateFilter,
+    type IParameterizedDateFilter,
     type Identifier,
     type ObjRef,
     filterObjRef,
@@ -51,10 +52,9 @@ const attributeFilterPredicateFactory = limiterFilteringPredicateAbstractFactory
     "attribute filter",
 );
 
-const dateFilterPredicateFactory = limiterFilteringPredicateAbstractFactory<IDateFilter>(
-    filterObjRef,
-    "date filter",
-);
+const dateFilterPredicateFactory = limiterFilteringPredicateAbstractFactory<
+    IDateFilter | IAbsoluteGranularityDateFilter | IParameterizedDateFilter
+>(filterObjRef, "date filter");
 
 const measurePredicateFactory = limiterFilteringPredicateAbstractFactory<IMeasure>(measureItem, "measure");
 
@@ -62,7 +62,7 @@ export const resolveLimitingItems =
     (
         attributeElementsFiltering: AttributeElementsFiltering | undefined,
         attributeFilters: IElementsQueryAttributeFilter[],
-        dateFilters: IRelativeDateFilter[],
+        dateFilters: (IDateFilter | IAbsoluteGranularityDateFilter | IParameterizedDateFilter)[],
         measures: IMeasure[],
     ) =>
     (elements: IAttributeElement[]): IAttributeElement[] => {
@@ -133,9 +133,16 @@ export function newAttributeFilterLimitingItem(
  * @internal
  */
 export function newDateFilterLimitingItem(
-    dateFilter: IDateFilter,
-    predicate: AttributeElementsFilteringPredicate<IDateFilter>,
-): Record<Identifier, AttributeElementsFilteringPredicate<IDateFilter>> {
+    dateFilter: IDateFilter | IAbsoluteGranularityDateFilter | IParameterizedDateFilter,
+    predicate: AttributeElementsFilteringPredicate<
+        IDateFilter | IAbsoluteGranularityDateFilter | IParameterizedDateFilter
+    >,
+): Record<
+    Identifier,
+    AttributeElementsFilteringPredicate<
+        IDateFilter | IAbsoluteGranularityDateFilter | IParameterizedDateFilter
+    >
+> {
     return {
         [objRefToString(filterObjRef(dateFilter))]: predicate,
     };

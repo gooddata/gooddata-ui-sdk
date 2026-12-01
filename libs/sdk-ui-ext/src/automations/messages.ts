@@ -98,6 +98,60 @@ export const messages = defineMessages({
     columnAttachments: {
         id: "automations.column.attachments",
     },
+    attachmentsCountLabel: {
+        id: "automations.attachments.count.ariaLabel",
+    },
+    attachmentsPopoverTitle: {
+        id: "automations.attachments.popover.title",
+    },
+    attachmentsPopoverClose: {
+        id: "automations.attachments.popover.close",
+    },
+    attachmentsGroupDashboard: {
+        id: "automations.attachments.group.dashboard",
+    },
+    attachmentsGroupWidgets: {
+        id: "automations.attachments.group.widgets",
+    },
+    attachmentsFormatsLabel: {
+        id: "automations.attachments.formats.ariaLabel",
+    },
+    attachmentsLoading: {
+        id: "automations.attachments.loading",
+    },
+    attachmentFormatDashboardPdf: {
+        id: "automations.attachments.format.dashboard.pdf",
+    },
+    attachmentFormatDashboardPdfSlides: {
+        id: "automations.attachments.format.dashboard.pdfSlides",
+    },
+    attachmentFormatDashboardPptx: {
+        id: "automations.attachments.format.dashboard.pptx",
+    },
+    attachmentFormatDashboardXlsx: {
+        id: "automations.attachments.format.dashboard.xlsx",
+    },
+    attachmentFormatWidgetPng: {
+        id: "automations.attachments.format.widget.png",
+    },
+    attachmentFormatWidgetPptx: {
+        id: "automations.attachments.format.widget.pptx",
+    },
+    attachmentFormatWidgetPdf: {
+        id: "automations.attachments.format.widget.pdf",
+    },
+    attachmentFormatWidgetPdfTabular: {
+        id: "automations.attachments.format.widget.pdfTabular",
+    },
+    attachmentFormatWidgetXlsx: {
+        id: "automations.attachments.format.widget.xlsx",
+    },
+    attachmentFormatWidgetCsv: {
+        id: "automations.attachments.format.widget.csv",
+    },
+    attachmentFormatWidgetCsvRaw: {
+        id: "automations.attachments.format.widget.csvRaw",
+    },
     columnNextRun: {
         id: "automations.column.nextRun",
     },

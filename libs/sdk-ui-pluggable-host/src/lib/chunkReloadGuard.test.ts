@@ -8,75 +8,17 @@ import {
     reloadForStaleChunks,
     setStaleChunkReloadListener,
 } from "./chunkReloadGuard.js";
-
-const RELOAD_FLAG_KEY = "gd-chunk-reload-guard";
-const RELOAD_LOOP_WINDOW_MS = 30_000;
-const RELOAD_COALESCE_WINDOW_MS = 1_000;
-
-/**
- * Start of each test's own minute on a fake clock.
- *
- * The guard coalesces recovery attempts by wall-clock time and, with isolation off, the module
- * instance is shared by the whole file. Giving each test a clock well past the previous one is
- * what stops one test's attempt from coalescing away the next test's.
- */
-let testClock = Date.UTC(2026, 0, 1);
-
-function startTestClock(): number {
-    testClock += 60_000;
-    vi.useFakeTimers();
-    vi.setSystemTime(testClock);
-    return testClock;
-}
-
-/**
- * Installs the `location.replace` spy and hands back the undo.
- *
- * `Object.defineProperty` is not something `vi.restoreAllMocks()` knows about, and with isolation
- * off both the real `location` object and `window.COMMITHASH` are shared with every other test file
- * in the worker — so each suite puts them back exactly as it found them.
- */
-function stubLocationReplace(replaceSpy: ReturnType<typeof vi.fn>): () => void {
-    const { location } = window;
-    const originalReplace = Object.getOwnPropertyDescriptor(location, "replace");
-    const originalCommitHash = Object.getOwnPropertyDescriptor(window, "COMMITHASH");
-
-    // happy-dom blocks direct calls to location.replace(); replace it with a spy.
-    Object.defineProperty(location, "replace", { configurable: true, value: replaceSpy });
-    window.COMMITHASH = "buildA";
-
-    return () => {
-        if (originalReplace) {
-            Object.defineProperty(location, "replace", originalReplace);
-        } else {
-            delete (location as unknown as Record<string, unknown>)["replace"];
-        }
-        if (originalCommitHash) {
-            Object.defineProperty(window, "COMMITHASH", originalCommitHash);
-        } else {
-            delete (window as unknown as Record<string, unknown>)["COMMITHASH"];
-        }
-    };
-}
-
-function staleChunkEvent(): Event {
-    const event = new Event("vite:preloadError", { cancelable: true });
-    (event as unknown as { payload: Error }).payload = new Error("chunk 404");
-    return event;
-}
-
-/**
- * A fresh copy of the guard, standing in for the module state a newly loaded document gets.
- * The loop guard spans documents — sessionStorage outlives the reload, the module does not —
- * so a suite reusing one instance to model "the page reloaded" tests something the browser
- * never does.
- */
-async function freshDocument(): Promise<typeof import("./chunkReloadGuard.js")> {
-    vi.resetModules();
-    return import("./chunkReloadGuard.js");
-}
+import {
+    RELOAD_COALESCE_WINDOW_MS,
+    RELOAD_FLAG_KEY,
+    staleChunkEvent,
+    startTestClock,
+    stubLocationReplace,
+} from "./chunkReloadGuard.test.helpers.js";
 
 describe("reloadForStaleChunks", () => {
+    // How a newly loaded document reacts to the flag the previous one left needs a module copy that never
+    // attempted a reload, so those tests have files of their own: chunkReloadGuard.*.isolated.test.ts.
     let replaceSpy: ReturnType<typeof vi.fn>;
     let restoreLocation: () => void;
 
@@ -124,38 +66,6 @@ describe("reloadForStaleChunks", () => {
         expect(Number.isFinite(Number(cb))).toBe(true);
     });
 
-    it("skips the reload when the reloaded document came back on the same build", async () => {
-        reloadForStaleChunks("first");
-        const reloaded = await freshDocument();
-
-        reloaded.reloadForStaleChunks("second");
-
-        expect(replaceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it("reloads again once the loop-guard window has elapsed", async () => {
-        const now = vi.getMockedSystemTime()!.getTime();
-
-        reloadForStaleChunks("first");
-        expect(replaceSpy).toHaveBeenCalledTimes(1);
-        const reloaded = await freshDocument();
-
-        vi.setSystemTime(now + RELOAD_LOOP_WINDOW_MS + 1);
-        reloaded.reloadForStaleChunks("second");
-
-        expect(replaceSpy).toHaveBeenCalledTimes(2);
-    });
-
-    it("reloads again immediately when COMMITHASH differs from the stored flag (new build deployed)", async () => {
-        reloadForStaleChunks("first");
-        const reloaded = await freshDocument();
-        window.COMMITHASH = "buildB";
-
-        reloaded.reloadForStaleChunks("second");
-
-        expect(replaceSpy).toHaveBeenCalledTimes(2);
-    });
-
     it("invokes the registered listener with the reason and current hash before reload", () => {
         const listener = vi.fn();
         setStaleChunkReloadListener(listener);
@@ -168,18 +78,6 @@ describe("reloadForStaleChunks", () => {
         const listenerCallOrder = listener.mock.invocationCallOrder[0];
         const reloadCallOrder = replaceSpy.mock.invocationCallOrder[0];
         expect(listenerCallOrder).toBeLessThan(reloadCallOrder);
-    });
-
-    it("does not invoke the listener when the loop guard skips the reload", async () => {
-        const listener = vi.fn();
-        setStaleChunkReloadListener(listener);
-
-        reloadForStaleChunks("first");
-        const reloaded = await freshDocument();
-        reloaded.setStaleChunkReloadListener(listener);
-        reloaded.reloadForStaleChunks("second");
-
-        expect(listener).toHaveBeenCalledTimes(1);
     });
 
     it("still reloads when the listener throws", () => {

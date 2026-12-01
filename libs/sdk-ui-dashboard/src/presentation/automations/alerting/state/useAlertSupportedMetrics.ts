@@ -2,12 +2,19 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { type IAutomationMetadataObject, type IInsight, type IWidget } from "@gooddata/sdk-model";
+import {
+    type FilterContextItem,
+    type IAutomationMetadataObject,
+    type IInsight,
+    type IWidget,
+    isParameterizedDateFilter,
+} from "@gooddata/sdk-model";
 import { fillMissingTitles } from "@gooddata/sdk-ui";
 
 import { useAlertingDialogContext } from "../../contexts/AlertingDialogContext.js";
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { useAttributeValuesFromExecResults } from "../hooks/useAttributeValuesFromExecResults.js";
+import { getAlertExecutionFilters } from "../utils/convertors.js";
 import { getMeasureFormatsFromExecution } from "../utils/getters.js";
 import {
     getSupportedInsightAttributesByInsight,
@@ -20,6 +27,11 @@ export interface IUseAlertSupportedMetricsProps {
     insight?: IInsight;
     widget?: IWidget;
     alertToEdit?: IAutomationMetadataObject;
+    /**
+     * The dashboard filters selected in the dialog, which the alert runs with. Without them the
+     * dashboard's filters available to automations are taken.
+     */
+    selectedFilters?: FilterContextItem[];
 }
 
 /**
@@ -36,10 +48,12 @@ export function useAlertSupportedMetrics({
     insight,
     widget,
     alertToEdit,
+    selectedFilters,
 }: IUseAlertSupportedMetricsProps): IAlertSupportedMetrics {
-    const { locale, separators, catalogDateDatasets, catalogAttributes } = useAutomationsContext();
+    const { locale, separators, catalogDateDatasets, catalogAttributes, availableFilters } =
+        useAutomationsContext();
 
-    const { executionResultByRef } = useAlertingDialogContext();
+    const { executionResultByRef, hiddenFilters, commonDateFilterId } = useAlertingDialogContext();
 
     const execResult = executionResultByRef(widget?.ref);
 
@@ -55,9 +69,29 @@ export function useAlertSupportedMetrics({
         return getMeasureFormatsFromExecution(execResult?.executionResult);
     }, [execResult?.executionResult]);
 
+    // the widget the alert is saved with: an edited alert keeps its own, found on the dashboard or not
+    const withoutWidget = !(alertToEdit ? alertToEdit.metadata?.widget : widget?.localIdentifier);
+
+    // the same merge the alert runs with: a dashboard date filter on the insight's date data set,
+    // All time included, replaces the insight's own period
+    const filteredByPeriod = getAlertExecutionFilters(
+        selectedFilters ?? availableFilters,
+        hiddenFilters,
+        widget,
+        insight,
+        commonDateFilterId,
+        withoutWidget,
+    ).some(isParameterizedDateFilter);
+
     const supportedMeasures = useMemo(
-        () => getSupportedInsightMeasuresByInsight(effectiveInsight, catalogDateDatasets, alertToEdit),
-        [effectiveInsight, catalogDateDatasets, alertToEdit],
+        () =>
+            getSupportedInsightMeasuresByInsight(
+                effectiveInsight,
+                catalogDateDatasets,
+                alertToEdit,
+                filteredByPeriod,
+            ),
+        [effectiveInsight, catalogDateDatasets, alertToEdit, filteredByPeriod],
     );
 
     const supportedAttributes = useMemo(

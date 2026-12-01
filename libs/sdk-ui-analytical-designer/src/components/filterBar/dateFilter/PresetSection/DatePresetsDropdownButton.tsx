@@ -11,6 +11,7 @@ import { DateFilterHelpers, type DateFilterOption } from "@gooddata/sdk-ui-filte
 import { DropdownButton, type IDropdownButtonRenderProps } from "@gooddata/sdk-ui-kit";
 
 import { DropdownButtonWrapper } from "../../../DropdownButtonWrapper.js";
+import { type IDateFilterOptionPeriod } from "../dateFilterOptionFactory.js";
 
 interface IPresetTitleProps {
     preset: DateFilterOption;
@@ -44,8 +45,8 @@ function ButtonTitle({ preset, dateFormat }: IPresetTitleProps) {
 
 export interface IDatePresetsDropdownButtonProps extends IDropdownButtonRenderProps {
     selectedPreset: DateFilterOption;
-    /** the title of the period the filter references, shown instead of the preset */
-    selectedPeriodTitle?: string;
+    /** the period the filter references, whose title is shown instead of the preset */
+    selectedPeriod?: IDateFilterOptionPeriod;
     buttonWrapperRef: Ref<HTMLDivElement>;
     dateFormat: string;
 }
@@ -54,7 +55,7 @@ export function DatePresetsDropdownButton({
     isOpen,
     toggleDropdown,
     selectedPreset,
-    selectedPeriodTitle,
+    selectedPeriod,
     buttonWrapperRef,
     dateFormat,
 }: IDatePresetsDropdownButtonProps) {
@@ -68,10 +69,10 @@ export function DatePresetsDropdownButton({
                 id="preset-dropdown"
                 className={buttonClassName}
                 value={
-                    selectedPeriodTitle === undefined ? (
-                        <ButtonTitle preset={selectedPreset} dateFormat={dateFormat} />
+                    selectedPeriod ? (
+                        selectedPeriod.title
                     ) : (
-                        selectedPeriodTitle
+                        <ButtonTitle preset={selectedPreset} dateFormat={dateFormat} />
                     )
                 }
                 onClick={toggleDropdown}

@@ -23,6 +23,8 @@ export class FullScreenOverlay extends Overlay<IOverlayState> {
     }
 
     override UNSAFE_componentWillMount(): void {
+        super.UNSAFE_componentWillMount();
+
         const { body } = document;
 
         const { overflow } = getComputedStyle(body);

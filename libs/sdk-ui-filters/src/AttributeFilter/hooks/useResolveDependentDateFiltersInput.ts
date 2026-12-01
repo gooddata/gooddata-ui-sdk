@@ -3,14 +3,20 @@
 import { useMemo } from "react";
 
 import {
+    type DashboardDateFilterOfAnyType,
     type IAbsoluteDateFilter,
-    type IDashboardDateFilter,
+    type IAbsoluteGranularityDateFilter,
+    type IParameterizedDateFilter,
     type IRelativeDateFilter,
+    dashboardAbsoluteGranularityDateFilterToDateFilterByWidget,
     isAllTimeDashboardDateFilter,
+    isDashboardAbsoluteGranularityDateFilter,
+    isDashboardParameterizedDateFilter,
     isNoopAllTimeDashboardDateFilter,
     isRelativeDashboardDateFilter,
     newAbsoluteDateFilter,
     newAllTimeFilter,
+    newParameterizedDateFilter,
     newRelativeDateFilter,
 } from "@gooddata/sdk-model";
 
@@ -18,8 +24,13 @@ import {
  * @internal
  */
 export const useResolveDependentDateFiltersInput = (
-    dependentDateFilters?: IDashboardDateFilter[],
-): (IRelativeDateFilter | IAbsoluteDateFilter)[] => {
+    dependentDateFilters?: DashboardDateFilterOfAnyType[],
+): (
+    | IRelativeDateFilter
+    | IAbsoluteDateFilter
+    | IAbsoluteGranularityDateFilter
+    | IParameterizedDateFilter
+)[] => {
     return useMemo(() => {
         if (!dependentDateFilters) {
             return [];
@@ -27,6 +38,21 @@ export const useResolveDependentDateFiltersInput = (
 
         return dependentDateFilters
             .map((dependentDateFilter) => {
+                if (isDashboardAbsoluteGranularityDateFilter(dependentDateFilter)) {
+                    return dashboardAbsoluteGranularityDateFilterToDateFilterByWidget(dependentDateFilter);
+                }
+                if (isDashboardParameterizedDateFilter(dependentDateFilter)) {
+                    const { dataSet, parameter, localIdentifier, emptyValueHandling } =
+                        dependentDateFilter.dashboardParameterizedDateFilter;
+                    if (!dataSet) {
+                        return undefined;
+                    }
+                    return newParameterizedDateFilter(dataSet, parameter, {
+                        localIdentifier,
+                        emptyValueHandling,
+                    });
+                }
+
                 const { dataSet, granularity, from, to, localIdentifier, boundedFilter, emptyValueHandling } =
                     dependentDateFilter.dateFilter;
                 if (isRelativeDashboardDateFilter(dependentDateFilter)) {
@@ -59,6 +85,14 @@ export const useResolveDependentDateFiltersInput = (
                     });
                 }
             })
-            .filter((f): f is IRelativeDateFilter | IAbsoluteDateFilter => f !== undefined);
+            .filter(
+                (
+                    f,
+                ): f is
+                    | IRelativeDateFilter
+                    | IAbsoluteDateFilter
+                    | IAbsoluteGranularityDateFilter
+                    | IParameterizedDateFilter => f !== undefined,
+            );
     }, [dependentDateFilters]);
 };

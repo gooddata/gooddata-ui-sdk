@@ -12,6 +12,7 @@ import {
     type IAutomationMetadataObject,
     type IAutomationRecipient,
     type IExportDefinitionMetadataObject,
+    isExportDefinitionVisualizationObjectRequestPayload,
 } from "@gooddata/sdk-model";
 import { ErrorCodes, buildAutomationUrl, convertError, navigate } from "@gooddata/sdk-ui";
 
@@ -68,32 +69,26 @@ export const getNextRunFromCron = (cron: string | undefined) => {
     return CronExpressionParser.parse(cron).next().toDate().toISOString();
 };
 
-export const getFirstAutomationExportDefinition = (
+const getWidgetExportDefinition = (
     automation: IAutomationMetadataObject,
-): IExportDefinitionMetadataObject | undefined => {
-    if (automation.exportDefinitions?.length) {
-        return automation.exportDefinitions[0];
-    }
-    return undefined;
-};
+): IExportDefinitionMetadataObject | undefined =>
+    automation.exportDefinitions?.find((definition) =>
+        isExportDefinitionVisualizationObjectRequestPayload(definition.requestPayload),
+    );
+
 export const getWidgetId = (automation: IAutomationMetadataObject, type: AutomationsType): string => {
     if (type === "schedule") {
-        const exportDefinition = getFirstAutomationExportDefinition(automation);
-        if (exportDefinition?.requestPayload?.type === "visualizationObject") {
-            return exportDefinition?.requestPayload?.content?.widget ?? "";
-        }
-        return "";
+        const payload = getWidgetExportDefinition(automation)?.requestPayload;
+        return isExportDefinitionVisualizationObjectRequestPayload(payload)
+            ? (payload.content.widget ?? "")
+            : "";
     }
     return automation?.metadata?.widget ?? "";
 };
 
 export const getWidgetName = (automation: IAutomationMetadataObject, type: AutomationsType): string => {
     if (type === "schedule") {
-        const exportDefinition = getFirstAutomationExportDefinition(automation);
-        if (exportDefinition?.requestPayload?.type === "visualizationObject") {
-            return exportDefinition?.title ?? "";
-        }
-        return "";
+        return getWidgetExportDefinition(automation)?.title ?? "";
     }
     return automation?.details?.widgetName ?? "";
 };

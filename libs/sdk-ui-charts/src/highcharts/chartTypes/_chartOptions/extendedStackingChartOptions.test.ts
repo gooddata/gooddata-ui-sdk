@@ -18,7 +18,7 @@ import { type ChartFillType } from "@gooddata/sdk-ui-vis-commons";
 import { recordedDataFacade } from "../../../testUtils/recordings.fixture.js";
 import { type IUnwrappedAttributeHeadersWithItems } from "../../typings/mess.js";
 import { MeasureColorStrategy } from "../_chartColoring/measure.js";
-import { getMVSForViewByTwoAttributes } from "../_util/helper.js";
+import { getMVSForViewByTwoAttributes } from "../_util/chartOptions.test.helpers.js";
 
 import { getDrillableSeries } from "./chartDrilling.js";
 import { getSeries } from "./chartSeries.js";

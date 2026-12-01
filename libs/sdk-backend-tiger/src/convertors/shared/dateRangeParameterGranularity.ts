@@ -27,8 +27,10 @@ const SDK_TO_TIGER_GRANULARITY = {
 
 export function toSdkDateRangeParameterGranularity(
     granularity: DateRangeParameterValueGranularityEnum,
-): DateRangeParameterGranularity {
-    return TIGER_TO_SDK_GRANULARITY[granularity];
+): DateRangeParameterGranularity | undefined {
+    return Object.hasOwn(TIGER_TO_SDK_GRANULARITY, granularity)
+        ? TIGER_TO_SDK_GRANULARITY[granularity]
+        : undefined;
 }
 
 export function toTigerDateRangeParameterGranularity(

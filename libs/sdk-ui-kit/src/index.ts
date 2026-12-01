@@ -836,6 +836,7 @@ export {
     type IRichTextEntity,
     type IRichTextEmphasisSpan,
     type IRichTextFormatsInRange,
+    type IRichTextListItem,
     type IRichTextRange,
 } from "./RichText/helpers/richTextFormats.js";
 export { RichTextWithTooltip, type IRichTextWithTooltipProps } from "./RichText/RichTextWithTooltip.js";
@@ -1259,6 +1260,11 @@ export {
     type IUseCloseOnOutsideClickOptions,
 } from "./@ui/hooks/useCloseOnOutsideClick.js";
 export { useCloseOnEscape } from "./@ui/hooks/useCloseOnEscape.js";
+export {
+    useCredentialReentry,
+    type ICredentialReentry,
+    type ICredentialReentryOptions,
+} from "./@ui/hooks/useCredentialReentry.js";
 export { useCloseOnParentScroll } from "./@ui/hooks/useCloseOnParentScroll.js";
 export { useCloseOnMouseDrag } from "./@ui/hooks/useCloseOnMouseDrag.js";
 

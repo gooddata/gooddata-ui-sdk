@@ -18,11 +18,12 @@ import {
     dashboardAttributeFilterItemDisplayForm,
     dashboardAttributeFilterItemLocalIdentifier,
     dashboardFilterLocalIdentifier,
+    dashboardFilterObjRef,
     isAllTimeDashboardDateFilter,
     isDashboardAbsoluteGranularityDateFilter,
     isDashboardAttributeFilter,
     isDashboardAttributeFilterItem,
-    isDashboardDateFilter,
+    isDashboardDateFilterOfAnyType,
     isDashboardMeasureValueFilter,
     isDashboardParameterizedDateFilter,
     objRefToString,
@@ -60,7 +61,7 @@ import { selectEffectiveAttributeFiltersModeMap } from "../../../model/store/tab
 import {
     selectEffectiveDateFilterAvailableGranularities,
     selectEffectiveDateFilterMode,
-    selectEffectiveDateFilterOptions,
+    selectEffectiveDateFilterOptionsWithPeriods,
 } from "../../../model/store/tabs/dateFilterConfig/dateFilterConfigSelectors.js";
 import { selectEffectiveDateFiltersModeMap } from "../../../model/store/tabs/dateFilterConfigs/dateFilterConfigsSelectors.js";
 import {
@@ -295,8 +296,8 @@ export const useFilterBarProps = (): IFilterBarProps => {
                     emptyValueHandling,
                 } = filter.dateFilter;
                 const filterIndex = filters
-                    .filter(isDashboardDateFilter)
-                    .findIndex((filter) => areObjRefsEqual(filter.dateFilter.dataSet, dataSet));
+                    .filter(isDashboardDateFilterOfAnyType)
+                    .findIndex((filter) => areObjRefsEqual(dashboardFilterObjRef(filter), dataSet));
                 const sanitizedFilterIndex = filterIndex < 0 ? 0 : filterIndex;
                 const newLocalIdentifier = generateDateFilterLocalIdentifier(sanitizedFilterIndex, dataSet);
                 dispatch(
@@ -371,7 +372,7 @@ export function DefaultFilterBar(props: IFilterBarProps): ReactElement {
 
     const isInEditMode = useDashboardSelector(selectIsInEditMode);
     const availableGranularities = useDashboardSelector(selectEffectiveDateFilterAvailableGranularities);
-    const dateFilterOptions = useDashboardSelector(selectEffectiveDateFilterOptions);
+    const dateFilterOptions = useDashboardSelector(selectEffectiveDateFilterOptionsWithPeriods);
     const commonDateFilterMode = useDashboardSelector(selectEffectiveDateFilterMode);
     const attributeFiltersModeMap = useDashboardSelector(selectEffectiveAttributeFiltersModeMap);
     const dateFiltersModeMap = useDashboardSelector(selectEffectiveDateFiltersModeMap);

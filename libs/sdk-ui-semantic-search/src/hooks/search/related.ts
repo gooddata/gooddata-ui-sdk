@@ -59,6 +59,8 @@ function convertGenAiTypeToObjectType(type: GenAIObjectType): ObjectType {
             return "insight";
         case "document":
             return "document";
+        case "parameter":
+            return "parameter";
         default:
             assertNever(type);
             throw new Error(`Unknown type: ${type}`);

@@ -1,6 +1,9 @@
 // (C) 2020-2026 GoodData Corporation
 
-import { type DateFilterItem } from "@gooddata/sdk-embedding";
+import {
+    type DateFilterItem,
+    type IParameterizedDateFilter as IEmbeddingParameterizedDateFilter,
+} from "@gooddata/sdk-embedding";
 import {
     type DateFilterOfAnyType,
     type IDashboardDateFilter,
@@ -17,6 +20,7 @@ import {
     isAbsoluteGranularityDateFilter,
     isAllTimeDateFilter,
     isDateFilterOfAnyType,
+    isIdentifierRef,
     isParameterizedDateFilter,
     isRelativeDateFilter,
     relativeDateFilterValues,
@@ -100,7 +104,9 @@ const sanitizeCorruptedAllTimeFilters = (appliedDateFilter: DateFilterOfAnyType)
     }
 };
 
-function getDateFilterContext(dateFilter: DateFilterOfAnyType): DateFilterItem | undefined {
+function getDateFilterContext(
+    dateFilter: DateFilterOfAnyType,
+): DateFilterItem | IEmbeddingParameterizedDateFilter | undefined {
     const includeDataSet = true;
     if (isAllTimeDateFilter(dateFilter)) {
         const { dataSet } = relativeDateFilterValues(dateFilter, includeDataSet);
@@ -126,7 +132,18 @@ function getDateFilterContext(dateFilter: DateFilterOfAnyType): DateFilterItem |
     } else if (isAbsoluteGranularityDateFilter(dateFilter)) {
         throw new Error(ABSOLUTE_GRANULARITY_DATE_FILTER_INSIGHT_EDITOR_NOT_SUPPORTED);
     } else if (isParameterizedDateFilter(dateFilter)) {
-        throw new Error("Parameterized date filters are not supported in the insight editor yet.");
+        const { dataSet, parameter, emptyValueHandling } = dateFilter.parameterizedDateFilter;
+        if (!isIdentifierRef(parameter)) {
+            return undefined;
+        }
+
+        return {
+            parameterizedDateFilter: {
+                dataSet,
+                parameter,
+                ...(emptyValueHandling ? { emptyValueHandling } : {}),
+            },
+        };
     } else if (isRelativeDateFilter(dateFilter)) {
         const { dataSet, from, to, granularity, boundedFilter } = relativeDateFilterValues(
             dateFilter,
@@ -148,7 +165,10 @@ function getDateFilterContext(dateFilter: DateFilterOfAnyType): DateFilterItem |
     return undefined;
 }
 
-export function getDateFilterItems(appliedFilters: IFilter[], insight: IInsight): DateFilterItem[] {
+export function getDateFilterItems(
+    appliedFilters: IFilter[],
+    insight: IInsight,
+): Array<DateFilterItem | IEmbeddingParameterizedDateFilter> {
     const sanitizedAppliedDateFilters = appliedFilters
         .filter(isDateFilterOfAnyType)
         .map(sanitizeCorruptedAllTimeFilters);
@@ -160,7 +180,7 @@ export function getDateFilterItems(appliedFilters: IFilter[], insight: IInsight)
 function getDateFilterItemsFromAppliedFilters(
     appliedFilters: DateFilterOfAnyType[],
     insightDateFilters: DateFilterOfAnyType[],
-): DateFilterItem[] {
+): Array<DateFilterItem | IEmbeddingParameterizedDateFilter> {
     const uniqueInsightDateFilters = insightDateFilters.filter((insightDateFilter) => {
         return !appliedFilters.some((appliedFilter) => {
             return areObjRefsEqual(filterObjRef(appliedFilter), filterObjRef(insightDateFilter));

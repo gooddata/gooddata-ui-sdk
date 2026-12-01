@@ -59,6 +59,12 @@ export type DateFilterOptionRelativePresetType = "relativePreset";
 export type DateFilterOptionEmptyValuesType = "emptyValues";
 
 /**
+ * Type that identifies the date filter option of a named period, held by a date range parameter
+ * @alpha
+ */
+export type DateFilterOptionPeriodPresetType = "periodPreset";
+
+/**
  * Type that identifies the date filter option
  * @alpha
  */
@@ -69,7 +75,8 @@ export type DateFilterOptionType =
     | DateFilterOptionRelativeFormType
     | DateFilterOptionAbsolutePresetType
     | DateFilterOptionRelativePresetType
-    | DateFilterOptionEmptyValuesType;
+    | DateFilterOptionEmptyValuesType
+    | DateFilterOptionPeriodPresetType;
 
 /**
  * Relative granularity offset

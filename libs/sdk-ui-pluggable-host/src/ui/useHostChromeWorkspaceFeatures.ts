@@ -2,12 +2,12 @@
 
 import { useMemo } from "react";
 
-import { type PluggableApplicationRegistryItem } from "@gooddata/sdk-model";
+import { type GenAIObjectType, type PluggableApplicationRegistryItem } from "@gooddata/sdk-model";
 import { type IEffectiveSettings, type IPlatformContext } from "@gooddata/sdk-pluggable-application-model";
 
 import { getActiveInternalApplication, getWorkspaceIdFromPath } from "../loader/routing.js";
 
-import { canSearchDocuments } from "./searchObjectTypes.js";
+import { canSearchDocuments, canSearchParameters, getSearchObjectTypes } from "./searchObjectTypes.js";
 
 export interface IHostChromeWorkspaceFeatures {
     isWorkspaceApp: boolean;
@@ -19,7 +19,8 @@ export interface IHostChromeWorkspaceFeatures {
     canAccessWorkbench: boolean;
     canFullControl: boolean;
     canCreateDocument: boolean;
-    canSearchDocuments: boolean;
+    /** The object types the header search and the chat search for. */
+    searchObjectTypes: GenAIObjectType[];
     showSearch: boolean;
     showChat: boolean;
 }
@@ -64,9 +65,13 @@ export function useHostChromeWorkspaceFeatures(
             canAccessWorkbench,
             canFullControl,
             canCreateDocument,
-            canSearchDocuments: canSearchDocuments(settings),
+            searchObjectTypes: getSearchObjectTypes({
+                canManage: canManageProject,
+                includeDocuments: canSearchDocuments(settings),
+                includeParameters: canSearchParameters(settings, resolvedApplications),
+            }),
             showSearch,
             showChat,
         };
-    }, [activeApp, ctx, pathname]);
+    }, [activeApp, ctx, pathname, resolvedApplications]);
 }

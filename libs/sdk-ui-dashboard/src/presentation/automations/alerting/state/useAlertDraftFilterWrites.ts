@@ -10,11 +10,13 @@ import {
     type IInsight,
     type IWidget,
     type WeekStart,
+    isParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
-import { getAppliedWidgetFilters, getVisibleFiltersByFilters } from "../../shared/filters/index.js";
+import { getVisibleFiltersByFilters } from "../../shared/filters/index.js";
 import { type AlertAttribute, type AlertMetric } from "../types.js";
+import { getAlertCommonDateFilter, getAlertExecutionFilters } from "../utils/convertors.js";
 import { type IMeasureFormatMap } from "../utils/getters.js";
 import { transformAlertByAttribute, transformAlertByMetric } from "../utils/transformation.js";
 
@@ -81,13 +83,12 @@ export function useAlertDraftFilterWrites({
                     return undefined;
                 }
 
-                const appliedFilters = getAppliedWidgetFilters(
+                const appliedFilters = getAlertExecutionFilters(
                     filters,
                     dashboardHiddenFilters,
                     widget,
                     insight,
                     commonDateFilterId,
-                    true,
                     !s.metadata?.widget,
                 );
                 const visibleFilters = getVisibleFiltersByFilters(
@@ -109,6 +110,7 @@ export function useAlertDraftFilterWrites({
                     metadata: {
                         ...s.metadata,
                         visibleFilters,
+                        commonDateFilter: getAlertCommonDateFilter(filters, dashboardHiddenFilters),
                     },
                 };
 
@@ -126,11 +128,14 @@ export function useAlertDraftFilterWrites({
                           },
                 );
 
+                // the supported measures still reflect the filters before this change
+                const filteredByPeriod = appliedFilters.some(isParameterizedDateFilter);
+
                 return selectedMeasure
                     ? transformAlertByMetric(
                           supportedMeasures,
                           updatedAutomationWithAttribute,
-                          selectedMeasure,
+                          { ...selectedMeasure, comparisonsOffered: !filteredByPeriod },
                           measureFormatMap,
                           weekStart,
                           timezone,

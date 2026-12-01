@@ -40,6 +40,7 @@ import {
     type DashboardFilter,
     type DashboardMatchAttributeFilter,
     type DashboardMeasureValueFilter,
+    type IdentifierRef,
 } from "../generated/metadata-json-api/index.js";
 
 //
@@ -855,7 +856,7 @@ export interface ITigerDashboardDateFilter {
  */
 export interface ITigerDashboardAbsoluteGranularityDateFilter {
     dashboardAbsoluteGranularityDateFilter: {
-        dataSet?: ObjRef;
+        dataSet?: IdentifierRef;
         localIdentifier?: string;
         emptyValueHandling?: TigerStoredEmptyValueHandling;
         granularity: DatePeriodGranularity;

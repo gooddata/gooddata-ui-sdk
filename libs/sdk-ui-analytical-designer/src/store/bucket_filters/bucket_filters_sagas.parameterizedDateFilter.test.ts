@@ -7,9 +7,10 @@ import { describe, expect, it } from "vitest";
 import { idRef } from "@gooddata/sdk-model";
 
 import { getIsEmbedded } from "../../selectors/meta_selector.js";
+import { activityDateDataset, setupAppStateWithDateDatasets } from "../../tests/constants.test.helpers.js";
 import { getInitializedState } from "../../tests/state.test.helpers.js";
 
-import { type IUpdateDateFilterActionPayload } from "./bucket_filters_actions.js";
+import { type IUpdateDateFilterActionPayload, storeUpdateDateFilter } from "./bucket_filters_actions.js";
 import {
     mapDateFilterIdToExternalDateFilter,
     postFilterContextChangedWithAvailableCommands,
@@ -20,7 +21,7 @@ describe("a date filter with a period in embedded Analytical Designer", () => {
     const payload: IUpdateDateFilterActionPayload = {
         localIdentifier: "period-filter",
         filterConfig: { type: "parameterized", parameterRef: idRef("lastQuarter", "parameter") },
-        dateDatasetRef: idRef("closed", "dataSet"),
+        dateDatasetRef: activityDateDataset.ref,
         emptyDateValuesFilter: "exclude",
     };
 
@@ -28,11 +29,12 @@ describe("a date filter with a period in embedded Analytical Designer", () => {
         expect(mapDateFilterIdToExternalDateFilter(payload)).toBeUndefined();
     });
 
-    it("does not post the filter context change", async () => {
+    it("stores the filter without posting the filter context change", async () => {
         await expectSaga(updateDateFilter, payload)
-            .withState(getInitializedState())
+            .withState(setupAppStateWithDateDatasets(getInitializedState()))
             .provide([[select(getIsEmbedded), true]])
             .not.call.fn(postFilterContextChangedWithAvailableCommands)
+            .put(storeUpdateDateFilter(payload))
             .run();
     });
 });

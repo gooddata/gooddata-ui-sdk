@@ -116,6 +116,36 @@ describe("InlineEditableValue", () => {
         expect(screen.getByText("This name already exists")).toBeDefined();
     });
 
+    it("describes an empty field by its placeholder, and stops once a value is typed", () => {
+        function TitleHarness() {
+            const [value, setValue] = useState("");
+            return (
+                <InlineEditableValue
+                    value={value}
+                    placeholder="Untitled metric"
+                    ariaLabel="Metric name"
+                    onChange={setValue}
+                />
+            );
+        }
+        render(<TitleHarness />);
+        const input = screen.getByLabelText<HTMLInputElement>("Metric name");
+        const description = () =>
+            (input.getAttribute("aria-describedby") ?? "")
+                .split(" ")
+                .filter(Boolean)
+                .map((id) => document.getElementById(id)?.textContent)
+                .join(" ");
+
+        expect(description()).toBe("Untitled metric");
+        expect(input.getAttribute("placeholder")).toBe("Untitled metric");
+
+        typeInto(input, "Name");
+
+        expect(input.value).toBe("Name");
+        expect(input.getAttribute("aria-describedby")).toBeNull();
+    });
+
     it("commits the transformed value on blur when it differs", () => {
         const onChange = vi.fn();
         render(

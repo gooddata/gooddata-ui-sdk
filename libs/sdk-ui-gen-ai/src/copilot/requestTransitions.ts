@@ -18,6 +18,7 @@ import {
     type ICopilotRegistration,
     type ICopilotRequest,
     type ICopilotSnapshot,
+    type ICopilotTarget,
 } from "./types.js";
 
 function finishedResponse(event: ChatEvent): boolean {
@@ -98,6 +99,49 @@ function waitsForReplyAfterResponse<TBuild extends string>(
     return Boolean(request.awaitingClarification || request.intent === "create");
 }
 
+function userInputRequests<TBuild extends string>(
+    state: ICopilotSnapshot<TBuild>,
+    event: Extract<ChatEvent, { type: "chatUserMessage" | "chatUserAnswers" }>,
+    index: number,
+): readonly ICopilotRequest<TBuild>[] {
+    const requests = state.requests;
+    const pending = requests[index];
+    // An old acknowledgement must not replace a newer request still applying a definition.
+    const retained = pending?.applicationIds.length ? [pending] : [];
+    const continuation = canContinueRequest(pending, event) ? pending : undefined;
+    const generation = continuation?.generation ?? requestedGeneration(state);
+    // The answer to a follow-up activates no skill again, so only the user message can claim the builder.
+    const builder =
+        continuation || generation !== undefined
+            ? undefined
+            : builderFollowUpTarget(state, conversationId(event));
+    const pendingClarificationIds =
+        event.type === "chatUserAnswers"
+            ? continuation?.pendingClarificationIds?.filter((id) => id !== event.interactionId)
+            : undefined;
+    return [
+        ...requests.filter((_, i) => i !== index),
+        ...retained,
+        {
+            revision: state.revision + 1,
+            conversationId: conversationId(event),
+            threadId: event.threadId,
+            type: continuation?.type ?? builder?.type,
+            generation,
+            intent: continuation?.intent ?? (builder ? "edit" : undefined),
+            objectId:
+                continuation?.objectId ??
+                builder?.objectId ??
+                (generation !== undefined && state.context.type === generation
+                    ? state.context.objectId
+                    : undefined),
+            pendingClarificationIds,
+            awaitingClarification: !!pendingClarificationIds?.length,
+            applicationIds: [],
+        },
+    ];
+}
+
 export function transitionRequests<TBuild extends string>(
     state: ICopilotSnapshot<TBuild>,
     event: ChatEvent,
@@ -107,34 +151,7 @@ export function transitionRequests<TBuild extends string>(
     const requests = state.requests;
     const pending = requests[index];
     if (isUserInputEvent(event)) {
-        // An old acknowledgement must not replace a newer request still applying a definition.
-        const retained = pending?.applicationIds.length ? [pending] : [];
-        const continuation = canContinueRequest(pending, event) ? pending : undefined;
-        const generation = continuation?.generation ?? requestedGeneration(state);
-        const pendingClarificationIds =
-            event.type === "chatUserAnswers"
-                ? continuation?.pendingClarificationIds?.filter((id) => id !== event.interactionId)
-                : undefined;
-        return [
-            ...requests.filter((_, i) => i !== index),
-            ...retained,
-            {
-                revision: state.revision + 1,
-                conversationId: conversationId(event),
-                threadId: event.threadId,
-                type: continuation?.type,
-                generation,
-                intent: continuation?.intent,
-                objectId:
-                    continuation?.objectId ??
-                    (generation !== undefined && state.context.type === generation
-                        ? state.context.objectId
-                        : undefined),
-                pendingClarificationIds,
-                awaitingClarification: !!pendingClarificationIds?.length,
-                applicationIds: [],
-            },
-        ];
+        return userInputRequests(state, event, index);
     }
     if (!pending || event.type === "chatReset") {
         return requests;
@@ -191,6 +208,14 @@ export function eventRequestIndex<TBuild extends string>(
     state: ICopilotSnapshot<TBuild>,
     event: ChatEvent,
 ): number {
+    if (event.type === "chatAssistantMessage" && failedResponse(event) && !event.threadId) {
+        // An early failure belongs only to its known origin, never to the currently selected chat.
+        if (!event.conversationId) {
+            return -1;
+        }
+        const index = matchingRequestIndex(state.requests, undefined, event.conversationId);
+        return state.requests[index]?.threadId ? -1 : index;
+    }
     const assignedThreadIndex =
         event.type === "chatConversationChanged" && event.threadId
             ? matchingRequestIndex(state.requests, event.threadId)
@@ -239,12 +264,20 @@ function builderRegistration<TBuild extends string>(
     pending: ICopilotRequest<TBuild> | undefined,
     configuration: ICopilotConfiguration<TBuild>,
 ): ICopilotRegistration<TBuild> | undefined {
+    const target =
+        pending && pending.type === undefined
+            ? builderFollowUpTarget(state, pending.conversationId)
+            : undefined;
+    return target ? configuration.registrations.find((entry) => entry.type === target.type) : undefined;
+}
+
+function builderFollowUpTarget<TBuild extends string>(
+    state: ICopilotSnapshot<TBuild>,
+    conversation: string | undefined,
+): ICopilotTarget<TBuild> | undefined {
     const target = state.context.builderTarget;
-    if (!target || !pending || pending.type !== undefined) {
-        return undefined;
-    }
-    const source = state.sources.find((entry) => sameTarget(entry.target, target))?.source;
-    return source?.conversationId === pending.conversationId
-        ? configuration.registrations.find((entry) => entry.type === target.type)
+    const source = target
+        ? state.sources.find((entry) => sameTarget(entry.target, target))?.source
         : undefined;
+    return target && conversation && source?.conversationId === conversation ? target : undefined;
 }

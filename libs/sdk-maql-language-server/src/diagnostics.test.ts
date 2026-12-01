@@ -183,6 +183,33 @@ describe("find non-existent objects", () => {
         });
     });
 
+    it("existing number parameter reference is accepted", () => {
+        const query = `select sum(${fact}) * {parameter/topN}`;
+        const result = validate(query, ldmObjects);
+        return result.then((diagnostics) => {
+            expect(diagnostics).toEqual([]);
+        });
+    });
+
+    it("date range parameter reference is rejected", () => {
+        const query = `select sum(${fact}) where ${label} = {parameter/lastHoldingMonth}`;
+        const result = validate(query, ldmObjects);
+        return result.then((diagnostics) => {
+            expect(diagnostics).toEqual([
+                expect.objectContaining({
+                    message:
+                        "parameter 'lastHoldingMonth' is a date range parameter, which MAQL cannot reference; use it in a date filter",
+                    range: {
+                        start: Position.create(0, `select sum(${fact}) where ${label} = `.length),
+                        end: Position.create(0, query.length),
+                    },
+                    severity: DiagnosticSeverity.Error,
+                    code: ErrorCodes.InvalidParameterType,
+                }),
+            ]);
+        });
+    });
+
     it("nonexistent parameter", () => {
         const query = `select sum(${fact}) where ${label} = {parameter/non-existent}`;
         const result = validate(query, ldmObjects);

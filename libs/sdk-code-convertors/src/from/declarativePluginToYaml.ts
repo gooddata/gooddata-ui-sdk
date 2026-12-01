@@ -7,7 +7,7 @@ import type { Plugin } from "@gooddata/sdk-code-schemas/v1";
 import { type IDashboardPluginDefinition } from "@gooddata/sdk-model";
 
 import { PLUGIN_COMMENT } from "../utils/texts.js";
-import { fillOptionalMetaFields } from "../utils/yamlUtils.js";
+import { fillOptionalMetaFields, pythonReadableYaml } from "../utils/yamlUtils.js";
 
 export type PluginDefinition = IDashboardPluginDefinition;
 
@@ -19,10 +19,13 @@ export function declarativePluginToYaml(plugin: DeclarativeDashboardPlugin): {
     const content = plugin.content as PluginDefinition;
 
     // Create new doc and add mandatory fields right away
-    const doc = new Document({
-        type: "plugin",
-        id: plugin.id,
-    });
+    const doc = new Document(
+        {
+            type: "plugin",
+            id: plugin.id,
+        },
+        pythonReadableYaml,
+    );
 
     // Add intro comment to the document
     doc.commentBefore = PLUGIN_COMMENT;

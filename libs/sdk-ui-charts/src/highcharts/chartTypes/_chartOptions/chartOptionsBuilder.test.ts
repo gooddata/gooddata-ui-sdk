@@ -68,10 +68,14 @@ import {
     type IUnsafeHighchartsTooltipPoint,
 } from "../../typings/unsafe.js";
 import { MeasureColorStrategy } from "../_chartColoring/measure.js";
+import {
+    generateChartOptions,
+    getMVS,
+    getMVSForViewByTwoAttributes,
+} from "../_util/chartOptions.test.helpers.js";
 import { GRAY } from "../_util/color.js";
 import { customEscape, isNegativeValueIncluded, isPerAxisCategories } from "../_util/common.js";
 import { findMeasureGroupInDimensions } from "../_util/executionResultHelper.js";
-import { generateChartOptions, getMVS, getMVSForViewByTwoAttributes } from "../_util/helper.js";
 import { BubbleChartColorStrategy } from "../bubbleChart/bubbleChartColoring.js";
 import { getHeatmapSeries } from "../heatmap/heatmapChartSeries.js";
 import { HeatmapColorStrategy } from "../heatmap/heatmapColoring.js";

@@ -1,4 +1,4 @@
-// (C) 2024-2025 GoodData Corporation
+// (C) 2024-2026 GoodData Corporation
 
 import {
     type ISemanticSearchRelationship,
@@ -66,6 +66,14 @@ export function SearchItemIcon({ item, icon }: Props) {
                         return (
                             <UiIcon
                                 type="filePptx"
+                                color="complementary-5"
+                                accessibilityConfig={{ ariaHidden: true }}
+                            />
+                        );
+                    case "parameter":
+                        return (
+                            <UiIcon
+                                type="parameter"
                                 color="complementary-5"
                                 accessibilityConfig={{ ariaHidden: true }}
                             />

@@ -192,7 +192,7 @@ describe("Messages", () => {
         const log = screen.getByRole("log");
         // The answer announcement is rendered only for the last message, so it is expected to go away.
         const nodesBefore = Array.from(log.querySelectorAll("*")).filter(
-            (node) => !node.matches("[aria-live]"),
+            (node) => !node.matches("[aria-live]:not([aria-live='off'])"),
         );
         expect(log).toHaveTextContent("How many orders have we delivered?");
         expect(log).toHaveTextContent("I couldn't find a measure.");
@@ -222,6 +222,11 @@ describe("Messages", () => {
 
         expect(screen.getByRole("log")).toBe(log);
         expect(log).toHaveTextContent("What products are shown?");
+        // The user's own new message is added to the log without being announced.
+        expect(screen.getByText("What products are shown?").closest("[aria-live]")).toHaveAttribute(
+            "aria-live",
+            "off",
+        );
         const nodesAfter = Array.from(log.querySelectorAll("*"));
         nodesBefore.forEach((node) => {
             expect(node.isConnected).toBe(true);

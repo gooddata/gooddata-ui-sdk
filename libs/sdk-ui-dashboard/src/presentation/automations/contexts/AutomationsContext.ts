@@ -16,6 +16,7 @@ import type {
     IDashboardDateFilterConfigItem,
     IDashboardMeasureValueFilterConfig,
     IDashboardParameter,
+    IDateRangeParameterMetadataObject,
     IScalarParameterMetadataObject,
     ISeparators,
     ISettings,
@@ -64,15 +65,26 @@ export interface IAutomationsDateFilterConfig {
 export interface IAutomationsParameters {
     /** Whether the parameters feature is enabled; from selectEnableParameters. */
     enabled: boolean;
-    /** Whether STRING-typed parameters are enabled; from selectEnableStringParameters. */
-    stringParametersEnabled: boolean;
     /** The workspace parameter catalog; from selectCatalogParameters. */
     catalog: IScalarParameterMetadataObject[];
+    /**
+     * The workspace date range parameter catalog, which names the period of a parameterized date
+     * filter; from selectCatalogDateRangeParameters.
+     */
+    dateRangeCatalog: IDateRangeParameterMetadataObject[];
     /**
      * Whether the parameter catalog has finished loading. Before it has, every stored parameter
      * ref looks removed, so staleness checks must treat loading as not-stale.
      */
     catalogIsLoaded: boolean;
+    /**
+     * Whether {@link IAutomationsParameters.dateRangeCatalog} has finished loading; from
+     * selectCatalogDateRangeParametersStatus. False while it loads, when it failed, and when the
+     * `enableDateRangeParameters` setting gates it off. In each of those a stored period's
+     * parameter is absent without having been deleted, so staleness checks must treat it as
+     * not-stale.
+     */
+    dateRangeCatalogIsLoaded: boolean;
     /** Effective dashboard parameter values keyed by tab; from selectSmartPersistedTabsParameters. */
     dashboardParametersByTab: Record<string, IDashboardParameter[]>;
 }
@@ -124,7 +136,7 @@ export interface IAutomationsContextValue {
     measureValueFilterConfigs: IDashboardMeasureValueFilterConfig[];
     /** Same as {@link IAutomationsContextValue.measureValueFilterConfigs}, keyed by tab identifier; from selectMeasureValueFilterConfigsOverridesByTab. */
     measureValueFilterConfigsByTab: Record<string, IDashboardMeasureValueFilterConfig[]>;
-    /** Local identifier of the dashboard's common date filter, when the automation-available filters include one; from selectAutomationCommonDateFilterId. */
+    /** Local identifier of the dashboard's common date filter, also when the dashboard hides it; from selectAutomationCommonDateFilterId. */
     commonDateFilterId: string | undefined;
     /** Dashboard filters configured as read-only (locked); from selectDashboardLockedFilters. */
     lockedFilters: FilterContextItem[];
@@ -229,6 +241,8 @@ export interface IAutomationsContextValue {
         enableSlideshowExports: boolean;
         /** Whether the automation evaluation-mode setting is enabled; from selectEnableAutomationEvaluationMode. */
         enableAutomationEvaluationMode: boolean;
+        /** Whether a scheduled export may send several attachments; from selectEnableScheduledExportMultipleAttachments. */
+        enableScheduledExportMultipleAttachments: boolean;
     };
     /** Workspace parameter catalog and effective dashboard parameter values for automations; see {@link IAutomationsParameters}. */
     parameters: IAutomationsParameters;

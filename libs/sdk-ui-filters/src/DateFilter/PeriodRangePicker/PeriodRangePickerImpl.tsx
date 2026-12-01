@@ -3,6 +3,7 @@
 import {
     type ComponentProps,
     type FocusEvent,
+    type MouseEvent,
     useCallback,
     useEffect,
     useMemo,
@@ -50,11 +51,14 @@ import { getWeekStartDateFnsLocale, resolveWeekStartLocale } from "../utils/week
 import { AccessibleFieldInput } from "./AccessibleFieldInput.js";
 import { DateFnsRangePicker } from "./dateFnsRangePicker.js";
 import { toDisplayDateFormat } from "./displayDateFormat.js";
+import { isNonexistentDate } from "./nonexistentDate.js";
 import {
     EMPTY_MESSAGE_IDS,
     INVALID_MESSAGE_IDS_WITHOUT_EXAMPLE,
     INVALID_MESSAGE_IDS_WITH_EXAMPLE,
     type IPeriodRangeAccessibility,
+    type IPeriodRangeFieldState,
+    NONEXISTENT_DATE_MESSAGE_IDS,
     ORDER_ERROR_MESSAGE_ID,
     PeriodRangeAccessibilityContext,
     type PeriodRangeFieldErrorKind,
@@ -362,20 +366,23 @@ export function PeriodRangePickerImpl({
     const inputIds = useMemo(() => ({ start: startInputId, end: endInputId }), [startInputId, endInputId]);
 
     const pickerMode = GRANULARITY_TO_PICKER_MODE[granularity];
+    // A new `value` makes rc-picker reload both fields from `range`; bumping this forces one while `range`
+    // stays the same.
+    const [valueReloadCount, setValueReloadCount] = useState(0);
     const value = useMemo(
         () => parseRangeValue({ from: range.from, to: range.to }, granularity, weekStart),
-        [range.from, range.to, granularity, weekStart],
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
+        [range.from, range.to, granularity, weekStart, valueReloadCount],
     );
 
     // Enter is handled in a DOM event handler several component layers down (AccessibleFieldInput),
     // and blur fires before the state from the last keystroke has been re-rendered here. Both need
     // the current values, so the two state pieces they read are mirrored into refs.
     const liveValueRef = useRef<[Date | null, Date | null]>(value);
-    const fieldRawStateRef = useRef<Record<PeriodRangeSide, { hasParseError: boolean; isBlank: boolean }>>({
-        start: { hasParseError: false, isBlank: !range.from },
-        end: { hasParseError: false, isBlank: !range.to },
+    const fieldRawStateRef = useRef<Record<PeriodRangeSide, IPeriodRangeFieldState>>({
+        start: { hasParseError: false, isNonexistentDate: false, isBlank: !range.from },
+        end: { hasParseError: false, isNonexistentDate: false, isBlank: !range.to },
     });
-    const enterCommitRef = useRef(false);
 
     const {
         pickerValue: yearPickerValue,
@@ -411,6 +418,14 @@ export function PeriodRangePickerImpl({
             setLiveValue(dates);
             if (info.range) {
                 setLastEditedSide(info.range);
+                // A picked date reaches the field's text one render after rc-picker moves focus to the other
+                // field, so the blur of that move would otherwise still see the field blank.
+                if (dates[info.range === "start" ? 0 : 1]) {
+                    fieldRawStateRef.current = {
+                        ...fieldRawStateRef.current,
+                        [info.range]: { hasParseError: false, isNonexistentDate: false, isBlank: false },
+                    };
+                }
             }
             followYearPageEdit(dates, info);
         },
@@ -434,40 +449,37 @@ export function PeriodRangePickerImpl({
         setOpen(true);
     }, [open, openYearPage]);
 
-    // An empty field is only flagged invalid once the user has actually left it. An untouched empty field
-    // on first render shouldn't read as an error.
-    const [touched, setTouched] = useState<Record<PeriodRangeSide, boolean>>({ start: false, end: false });
+    // Whether a field shows its empty or invalid error. As in the classic DateInput, a field is checked only
+    // when the user leaves it or presses Enter in it, never while it is being typed into, and the error goes
+    // away as soon as its text is valid again. Editing the field after that waits for the next check.
+    const [checkedFields, setCheckedFields] = useState<Record<PeriodRangeSide, boolean>>({
+        start: false,
+        end: false,
+    });
 
-    // Two raw, single-source facts only each field's own input can observe directly - whether rc-picker
-    // failed to parse its typed text, and whether its live displayed text is currently blank (which, unlike
-    // `liveValue`, also catches clearing a field that held a valid value, before it's blurred). Lazily
-    // initialized from the incoming range so the very first render/report already agrees.
-    const [fieldRawState, setFieldRawState] = useState<
-        Record<PeriodRangeSide, { hasParseError: boolean; isBlank: boolean }>
-    >(() => ({
-        start: { hasParseError: false, isBlank: !range.from },
-        end: { hasParseError: false, isBlank: !range.to },
-    }));
-
-    const handleFieldStateChange = useCallback(
-        (side: PeriodRangeSide, raw: { hasParseError: boolean; isBlank: boolean }) => {
-            fieldRawStateRef.current = { ...fieldRawStateRef.current, [side]: raw };
-            setFieldRawState((prev) => {
-                // A field going from non-blank to blank is the user actively clearing it - an interaction,
-                // so the empty-field error may show straight away rather than waiting for blur. A field
-                // that was never filled stays blur-gated, so a fresh render of an empty range shows no error.
-                if (raw.isBlank && !prev[side].isBlank) {
-                    setTouched((prevTouched) =>
-                        prevTouched[side] ? prevTouched : { ...prevTouched, [side]: true },
-                    );
-                }
-                return prev[side].hasParseError === raw.hasParseError && prev[side].isBlank === raw.isBlank
-                    ? prev
-                    : { ...prev, [side]: raw };
-            });
-        },
-        [],
+    // Raw facts only each field's own input can observe (see IPeriodRangeFieldState). Unlike `liveValue`,
+    // isBlank also catches clearing a field that held a valid value, before it's blurred. Lazily initialized
+    // from the incoming range so the very first render/report already agrees.
+    const [fieldRawState, setFieldRawState] = useState<Record<PeriodRangeSide, IPeriodRangeFieldState>>(
+        () => ({
+            start: { hasParseError: false, isNonexistentDate: false, isBlank: !range.from },
+            end: { hasParseError: false, isNonexistentDate: false, isBlank: !range.to },
+        }),
     );
+
+    const handleFieldStateChange = useCallback((side: PeriodRangeSide, raw: IPeriodRangeFieldState) => {
+        fieldRawStateRef.current = { ...fieldRawStateRef.current, [side]: raw };
+        setFieldRawState((prev) =>
+            prev[side].hasParseError === raw.hasParseError &&
+            prev[side].isNonexistentDate === raw.isNonexistentDate &&
+            prev[side].isBlank === raw.isBlank
+                ? prev
+                : { ...prev, [side]: raw },
+        );
+        if (!raw.hasParseError && !raw.isBlank) {
+            setCheckedFields((prev) => (prev[side] ? { ...prev, [side]: false } : prev));
+        }
+    }, []);
 
     // Shared by blur and Enter - both commit a single field's typed text the same way: an empty or
     // unparsable field resolves to `undefined`, mirroring the classic picker's DateInput.tsx.
@@ -482,23 +494,14 @@ export function PeriodRangePickerImpl({
         [granularity, weekStart],
     );
 
-    // rc-picker's `onChange` fires once per completed round, not per field (see `submitField` in its
-    // useRangeValueChange), so tabbing out of the start field would otherwise commit nothing. Blur is
-    // the per-field commit point, mirroring the classic DateRangePicker's onDateInputBlur.
-    const handleFieldBlur = useCallback(
-        (_event: FocusEvent<HTMLElement>, info: { range?: PeriodRangeSide }) => {
-            if (enterCommitRef.current) {
-                // rc-picker's own `useFocusEvents` also deactivates/blurs the field as part of confirming it
-                // via Enter. Letting this one through too would recompute using this closure's now-stale
-                // `range`, clobbering whichever side handleEnterCommit did (or deliberately didn't) commit.
-                return;
-            }
-            const side = info.range;
-            if (!side) {
-                return;
-            }
-            setTouched((prev) => (prev[side] ? prev : { ...prev, [side]: true }));
-            if (fieldRawStateRef.current[side].hasParseError) {
+    const commitField = useCallback(
+        (side: PeriodRangeSide) => {
+            // Only a field that has an error now is marked checked; a valid one would otherwise show the
+            // error of whatever is typed into it next, before the user leaves it again.
+            const raw = fieldRawStateRef.current[side];
+            const isChecked = raw.hasParseError || raw.isBlank;
+            setCheckedFields((prev) => (prev[side] === isChecked ? prev : { ...prev, [side]: isChecked }));
+            if (raw.hasParseError) {
                 // Leaving `range` untouched keeps rc-picker's own controlled `value` prop untouched too, so
                 // it never resyncs and overwrites the garbled text still sitting in the field - a Date-shaped
                 // `value` has no way to carry that text through anyway, only a real parsed date or blank.
@@ -510,30 +513,54 @@ export function PeriodRangePickerImpl({
         [range, onRangeChange, resolveSideValue],
     );
 
+    // rc-picker's `onChange` fires once per completed round, not per field (see `submitField` in its
+    // useRangeValueChange), so tabbing out of the start field would otherwise commit nothing. Blur is
+    // the per-field commit point, mirroring the classic DateRangePicker's onDateInputBlur.
+    const handleFieldBlur = useCallback(
+        (_event: FocusEvent<HTMLElement>, info: { range?: PeriodRangeSide }) => {
+            if (info.range) {
+                commitField(info.range);
+            }
+        },
+        [commitField],
+    );
+
+    // rc-picker keeps a field's date after its text is emptied, so picking that date again is no change and
+    // the text stays empty. Committing the emptied field and reloading rc-picker from `range` drops that date.
+    const handleFieldCleared = useCallback(
+        (side: PeriodRangeSide) => {
+            onRangeChange({ ...range, [side === "start" ? "from" : "to"]: undefined });
+            setValueReloadCount((count) => count + 1);
+        },
+        [range, onRangeChange],
+    );
+
     const isDateOrderError = Boolean(
         liveValue[0] &&
         liveValue[1] &&
         isPeriodOrderReversed(granularity, liveValue[0], liveValue[1], weekStart),
     );
 
-    // Plain render-time derivations, not state - the empty-field error message is gated on `touched` and
-    // sourced from `fieldRawState.isBlank` (see handleFieldStateChange above) so it agrees with the same
-    // isBlank signal isRangeValid/onValidityChange use, rather than `liveValue`, which only updates once a
-    // field has actually participated in a round. `liveValue` is still used below for the date-order check,
-    // which only applies to a field currently holding a parsed date. The date-order error is only ever
-    // flagged on the side most recently edited (mirroring the classic DateRangePicker's
-    // setStartAfterEndDateError), not on both sides at once.
+    // Plain render-time derivations, not state - the empty and invalid messages are gated on `checkedFields`
+    // and sourced from `fieldRawState` (see handleFieldStateChange above) so they agree with the same signals
+    // isRangeValid/onValidityChange use, rather than `liveValue`, which only updates once a field has actually
+    // participated in a round. `liveValue` is still used below for the date-order check, which only applies to
+    // a field currently holding a parsed date. The date-order error is only ever flagged on the side most
+    // recently edited (mirroring the classic DateRangePicker's setStartAfterEndDateError), not on both sides
+    // at once.
     const fieldErrorKind: Record<PeriodRangeSide, PeriodRangeFieldErrorKind> = {
         start: resolveFieldErrorKind({
             hasParseError: fieldRawState.start.hasParseError,
-            touched: touched.start,
+            isNonexistentDate: fieldRawState.start.isNonexistentDate,
             isEmpty: fieldRawState.start.isBlank,
+            isChecked: checkedFields.start,
             isDateOrderError: isDateOrderError && lastEditedSide === "start",
         }),
         end: resolveFieldErrorKind({
             hasParseError: fieldRawState.end.hasParseError,
-            touched: touched.end,
+            isNonexistentDate: fieldRawState.end.isNonexistentDate,
             isEmpty: fieldRawState.end.isBlank,
+            isChecked: checkedFields.end,
             isDateOrderError: isDateOrderError && lastEditedSide === "end",
         }),
     };
@@ -561,9 +588,10 @@ export function PeriodRangePickerImpl({
     // default, so the hint text always matches what the picker actually expects. Once time granularity is
     // supported, this fallback will need to switch too. Day shows the account's pattern in its display
     // spelling, the other granularities a fixed one.
+    const dayFieldFormat = dateFormat ?? DATE_FNS_PICKER_FORMATS.fieldDateFormat;
     const displayFormat: string =
         granularity === "GDC.time.date"
-            ? toDisplayDateFormat(dateFormat ?? DATE_FNS_PICKER_FORMATS.fieldDateFormat)
+            ? toDisplayDateFormat(dayFieldFormat)
             : GRANULARITY_TO_DISPLAY_FORMAT[granularity];
 
     // Day is left to the locale, which already carries the account's own date format.
@@ -575,6 +603,15 @@ export function PeriodRangePickerImpl({
     const weekStartLocaleKey = useMemo(
         () => getWeekStartDateFnsLocale(intl.locale, weekStart),
         [intl.locale, weekStart],
+    );
+
+    // Day fields only, as they hold calendar dates; same format and locale the field parses with.
+    const checkNonexistentDate = useMemo(
+        () =>
+            granularity === "GDC.time.date"
+                ? (text: string) => isNonexistentDate(text, dayFieldFormat, weekStartLocaleKey)
+                : undefined,
+        [granularity, dayFieldFormat, weekStartLocaleKey],
     );
 
     // A worked example alongside the display format (e.g. "M/YYYY (e.g. 3/2026)"), so a caller who
@@ -635,31 +672,41 @@ export function PeriodRangePickerImpl({
         );
     }, [showRangePreview, previewRange, intl, setPreviewAnnouncement]);
 
-    // Enter applies the whole range immediately in INDIVIDUAL mode, mirroring the classic picker's
-    // `onSubmitValue(true)`. It cannot hang off handleChange: rc-picker's onChange is a per-round event,
-    // so an Enter in the start field - before the end field has participated in the round - never
-    // reaches it. Reads the refs rather than state because it runs from a DOM handler.
-    //
-    // Both sides must be present, parsable and in order; otherwise Enter is a no-op - it neither applies
-    // nor commits, because the offending field already shows its own error and blur will commit it once
-    // the user leaves it.
-    const handleEnterCommit = useCallback(() => {
-        const from = resolveSideValue("start");
-        const to = resolveSideValue("end");
-        if (from === undefined || to === undefined) {
-            return;
-        }
+    // Enter applies the whole range immediately in INDIVIDUAL mode. While either side is empty or unparsable,
+    // or the periods are reversed, it applies nothing and commits only its own field, the way blur does.
+    // Reads the refs rather than state because it runs from a DOM handler.
+    const handleEnterCommit = useCallback(
+        (side: PeriodRangeSide) => {
+            const from = resolveSideValue("start");
+            const to = resolveSideValue("end");
+            const [start, end] = liveValueRef.current;
+            const orderKind: PeriodRangeFieldErrorKind =
+                start && end && isPeriodOrderReversed(granularity, start, end, weekStart)
+                    ? "order"
+                    : undefined;
+            if (from === undefined || to === undefined || isBlockingFieldError(orderKind)) {
+                commitField(side);
+                return;
+            }
 
-        const [start, end] = liveValueRef.current;
-        const orderKind: PeriodRangeFieldErrorKind =
-            start && end && isPeriodOrderReversed(granularity, start, end, weekStart) ? "order" : undefined;
-        if (isBlockingFieldError(orderKind)) {
-            return;
-        }
+            onRangeChange({ from, to });
+            debouncedSubmitForm();
+        },
+        [resolveSideValue, granularity, weekStart, commitField, onRangeChange, debouncedSubmitForm],
+    );
 
-        onRangeChange({ from, to });
-        debouncedSubmitForm();
-    }, [resolveSideValue, granularity, weekStart, onRangeChange, debouncedSubmitForm]);
+    // rc-picker resets every value not committed yet when Escape closes the calendar, so a valid typed value is
+    // committed first, as blur would. Unparsable text is not committed, as on blur.
+    const handleEscapeCommit = useCallback(
+        (side: PeriodRangeSide) => {
+            const rangeKey = side === "start" ? "from" : "to";
+            const sideValue = resolveSideValue(side);
+            if (sideValue !== undefined && sideValue !== range[rangeKey]) {
+                onRangeChange({ ...range, [rangeKey]: sideValue });
+            }
+        },
+        [range, onRangeChange, resolveSideValue],
+    );
 
     const accessibility = useMemo<IPeriodRangeAccessibility>(
         () => ({
@@ -676,10 +723,12 @@ export function PeriodRangePickerImpl({
                 hintId,
             },
             onFieldStateChange: handleFieldStateChange,
+            isNonexistentDate: checkNonexistentDate,
+            onFieldCleared: handleFieldCleared,
             isCalendarOpen: open,
             onRequestOpen: openCalendar,
-            enterCommitRef,
             onEnterCommit: handleEnterCommit,
+            onEscapeCommit: handleEscapeCommit,
             ignoreEnter: withoutApply,
         }),
         [
@@ -688,12 +737,15 @@ export function PeriodRangePickerImpl({
             fieldErrorKind.start,
             fieldErrorKind.end,
             handleFieldStateChange,
+            checkNonexistentDate,
+            handleFieldCleared,
             hintId,
             startErrorId,
             endErrorId,
             open,
             openCalendar,
             handleEnterCommit,
+            handleEscapeCommit,
             withoutApply,
         ],
     );
@@ -707,6 +759,8 @@ export function PeriodRangePickerImpl({
                 return intl.formatMessage({ id: ORDER_ERROR_MESSAGE_ID });
             case "empty":
                 return intl.formatMessage({ id: EMPTY_MESSAGE_IDS[granularity][side] });
+            case "nonexistent":
+                return intl.formatMessage({ id: NONEXISTENT_DATE_MESSAGE_IDS[side] });
             case "invalid":
                 return granularityHasHintExample(granularity)
                     ? intl.formatMessage(
@@ -734,17 +788,17 @@ export function PeriodRangePickerImpl({
 
     const handleChange = useCallback(
         (dates: [Date | null, Date | null] | null) => {
-            if (enterCommitRef.current) {
-                // Enter is owned by handleEnterCommit, which does not depend on this per-round event.
-                // Letting it through as well would commit the range a second time in INDIVIDUAL, and
-                // would commit at all in ALL_AT_ONCE, where Enter must stay inert.
-                return;
-            }
             if (!dates?.[0] || !dates[1]) {
                 // A partial range reaches onChange once `allowEmpty` lets it past rc-picker's
-                // validateEmptyDateRange. The blur handler owns per-field commits, including clearing a
-                // side to undefined, so there is nothing to do here - and wiping both sides, as this used
-                // to, would discard the value blur had just committed.
+                // validateEmptyDateRange. rc-picker then resets both fields to `range`, so a side filled
+                // without being left yet (End picked after Start was visited) is committed here, the way
+                // blur would. An empty side is left as it is: the blur handler owns clearing a side, and
+                // wiping it would discard the value blur had just committed.
+                const from = dates?.[0] ? resolveSideValue("start") : undefined;
+                const to = dates?.[1] ? resolveSideValue("end") : undefined;
+                if ((from !== undefined && from !== range.from) || (to !== undefined && to !== range.to)) {
+                    onRangeChange({ from: from ?? range.from, to: to ?? range.to });
+                }
                 return;
             }
             onRangeChange({
@@ -752,10 +806,19 @@ export function PeriodRangePickerImpl({
                 to: toRangeEdge(granularity, dates[1], "end", weekStart),
             });
         },
-        [granularity, weekStart, onRangeChange],
+        [granularity, weekStart, range, onRangeChange, resolveSideValue],
     );
 
     const getPopupContainer = useCallback(() => wrapperRef.current ?? document.body, []);
+
+    // The calendar can take focus. Pressing it would blur the field before the picked period reaches it, which
+    // commits the field's previous value, and the calendar's own blur would then be reported for the other field.
+    const handleMouseDown = useCallback((event: MouseEvent<HTMLDivElement>) => {
+        if ((event.target as Element).closest(".rc-picker-dropdown")) {
+            event.preventDefault();
+        }
+    }, []);
+
     const placeholder = intl.formatMessage(messages.placeholder);
 
     return (
@@ -766,6 +829,7 @@ export function PeriodRangePickerImpl({
                     : "gd-period-range-picker s-period-range-picker"
             }
             ref={wrapperRef}
+            onMouseDown={handleMouseDown}
         >
             <PeriodRangeAccessibilityContext.Provider value={accessibility}>
                 <YearPageAnchorContext.Provider value={isYear ? yearPageAnchorYear : undefined}>

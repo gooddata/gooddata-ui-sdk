@@ -10,6 +10,8 @@ import {
     idRef,
     localIdRef,
     newAbsoluteGranularityDateFilter,
+    newDashboardParameterizedDateFilter,
+    newParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 
 import {
@@ -304,6 +306,23 @@ describe("convertAutomationListToAutomations", () => {
             "Automation cannot be loaded, skipping it:",
             "invalid",
             expect.any(NotSupported),
+        );
+    });
+});
+
+describe("convertExecutionFilterToFilterContextItem — parameterized date filter", () => {
+    it("keeps the data set, the period and the empty value handling", () => {
+        const filter = newParameterizedDateFilter(idRef("date", "dataSet"), idRef("period", "parameter"), {
+            localIdentifier: "date1",
+            emptyValueHandling: "include",
+        });
+
+        expect(convertExecutionFilterToFilterContextItem(filter, "fallback")).toEqual(
+            newDashboardParameterizedDateFilter(idRef("period", "parameter"), {
+                dataSet: idRef("date", "dataSet"),
+                localIdentifier: "date1",
+                emptyValueHandling: "include",
+            }),
         );
     });
 });

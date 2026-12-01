@@ -7,27 +7,30 @@ import {
     type IAutomationMetadataObject,
     type IAutomationVisibleFilter,
     dashboardFilterLocalIdentifier,
+    dashboardFilterObjRef,
+    dashboardFilterWithObjRef,
     filterLocalIdentifier,
     isDashboardArbitraryAttributeFilter,
     isDashboardAttributeFilter,
     isDashboardDateFilter,
+    isDashboardDateFilterOfAnyType,
     isDashboardFilterOfAnyType,
     isDashboardMatchAttributeFilter,
     isDashboardMeasureValueFilter,
     newAllTimeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 
-import { type ExtendedDashboardWidget } from "../../../../../model/types/layoutTypes.js";
-import { removeIgnoredWidgetFilters } from "../../../../../model/utils/widgetFilters.js";
-import { type IDashboardFilter } from "../../../../../types.js";
-import { useAutomationsContext } from "../../../contexts/AutomationsContext.js";
-import { dashboardFilterToFilterContextItem } from "../../filters/index.js";
 import {
     getAutomationAlertFilters,
     getAutomationDashboardFilters,
     getAutomationDashboardFiltersByTab,
     getAutomationVisualizationFilters,
-} from "../../utils/automationUtils.js";
+} from "../../../../../_staging/automation/index.js";
+import { type ExtendedDashboardWidget } from "../../../../../model/types/layoutTypes.js";
+import { removeIgnoredWidgetFilters } from "../../../../../model/utils/widgetFilters.js";
+import { type IDashboardFilter } from "../../../../../types.js";
+import { useAutomationsContext } from "../../../contexts/AutomationsContext.js";
+import { dashboardFilterToFilterContextItem } from "../../filters/index.js";
 
 /**
  * Keeps the restricted filters the automation stores but the reconstruction above cannot find: one the
@@ -138,23 +141,20 @@ function getDefaultSelectedFiltersByVisibleFilters(
         } else if (
             commonDateFilterId &&
             visibleFilter.localIdentifier === commonDateFilterId &&
-            isDashboardDateFilter(savedFilter)
+            isDashboardDateFilterOfAnyType(savedFilter)
         ) {
             // If the visible filter is the common date filter and it's not all-time,
             // return the saved common date filter.
-            // Common date filter is recognized by missing dateDataSet, so we need to set it to undefined
-            return {
-                ...savedFilter,
-                dateFilter: {
-                    ...savedFilter.dateFilter,
-                    dataSet: undefined,
-                },
-            };
-        } else if (visibleFilter.isAllTimeDateFilter && isDashboardDateFilter(targetDashboardFilter)) {
+            // Common date filter is recognized by missing dateDataSet, so we need to strip it
+            return dashboardFilterWithObjRef(savedFilter, undefined);
+        } else if (
+            visibleFilter.isAllTimeDateFilter &&
+            isDashboardDateFilterOfAnyType(targetDashboardFilter)
+        ) {
             // If visible filter is all-time date filter, it's not saved, so we need to get it from the available widget filters.
             // As it is not common date filter, we need to set the proper dateDataSet to it.
             return newAllTimeDashboardDateFilter(
-                targetDashboardFilter.dateFilter.dataSet,
+                dashboardFilterObjRef(targetDashboardFilter),
                 visibleFilter.localIdentifier,
             );
         }

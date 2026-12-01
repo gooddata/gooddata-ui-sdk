@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-charts: Data labels of a line or an area no longer overlap the column labels in a combo chart. The label moves above the column label or below its point, or further up when both places are taken, and with automatic label visibility it is hidden when no position is free.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "nikola.cech@gooddata.com"
+}

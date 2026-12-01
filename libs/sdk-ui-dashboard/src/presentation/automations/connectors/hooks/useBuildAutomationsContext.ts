@@ -10,6 +10,8 @@ import {
     selectAllCatalogDisplayFormsMap,
     selectCatalogAttributesWithComputed,
     selectCatalogDateDatasets,
+    selectCatalogDateRangeParameters,
+    selectCatalogDateRangeParametersStatus,
     selectCatalogMeasures,
     selectCatalogParameters,
     selectCatalogParametersIsLoaded,
@@ -19,8 +21,8 @@ import {
     selectEnableAnomalyDetectionAlert,
     selectEnableAutomationEvaluationMode,
     selectEnableParameters,
+    selectEnableScheduledExportMultipleAttachments,
     selectEnableSlideshowExports,
-    selectEnableStringParameters,
     selectEnableTimezoneChange,
     selectExternalRecipient,
     selectIsApplyFiltersAllAtOnceEnabledAndSet,
@@ -178,6 +180,9 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
     const canManageWorkspace = useDashboardSelector(selectCanManageWorkspace);
     const enableSlideshowExports = useDashboardSelector(selectEnableSlideshowExports);
     const enableAutomationEvaluationMode = useDashboardSelector(selectEnableAutomationEvaluationMode);
+    const enableScheduledExportMultipleAttachments = useDashboardSelector(
+        selectEnableScheduledExportMultipleAttachments,
+    );
     const maxAutomationsRecipients = useDashboardSelector(selectMaxAutomationRecipients);
     const minimumRecurrenceMinutesEntitlement = useDashboardSelector(
         selectEntitlementMinimumRecurrenceMinutes,
@@ -191,9 +196,11 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
     const widgetsMap = useDashboardSelector(selectWidgetsMap);
 
     const parametersEnabled = useDashboardSelector(selectEnableParameters);
-    const stringParametersEnabled = useDashboardSelector(selectEnableStringParameters);
     const parameterCatalog = useDashboardSelector(selectCatalogParameters);
+    const dateRangeParameterCatalog = useDashboardSelector(selectCatalogDateRangeParameters);
     const parameterCatalogIsLoaded = useDashboardSelector(selectCatalogParametersIsLoaded);
+    const dateRangeParameterCatalogStatus = useDashboardSelector(selectCatalogDateRangeParametersStatus);
+    const dateRangeParameterCatalogIsLoaded = dateRangeParameterCatalogStatus === "loaded";
     const dashboardParametersByTab = useDashboardSelector(selectSmartPersistedTabsParameters);
     const tabs = useDashboardSelector(selectTabs);
     const widgetLocalIdToTabIdMap = useDashboardSelector(selectWidgetLocalIdToTabIdMap);
@@ -247,16 +254,18 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
     const parameters: IAutomationsParameters = useMemo(
         () => ({
             enabled: parametersEnabled,
-            stringParametersEnabled,
             catalog: parameterCatalog,
+            dateRangeCatalog: dateRangeParameterCatalog,
             catalogIsLoaded: parameterCatalogIsLoaded,
+            dateRangeCatalogIsLoaded: dateRangeParameterCatalogIsLoaded,
             dashboardParametersByTab,
         }),
         [
             parametersEnabled,
-            stringParametersEnabled,
             parameterCatalog,
+            dateRangeParameterCatalog,
             parameterCatalogIsLoaded,
+            dateRangeParameterCatalogIsLoaded,
             dashboardParametersByTab,
         ],
     );
@@ -270,6 +279,7 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
             canManageWorkspace,
             enableSlideshowExports,
             enableAutomationEvaluationMode,
+            enableScheduledExportMultipleAttachments,
         }),
         [
             canCreateAutomation,
@@ -279,6 +289,7 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
             canManageWorkspace,
             enableSlideshowExports,
             enableAutomationEvaluationMode,
+            enableScheduledExportMultipleAttachments,
         ],
     );
 

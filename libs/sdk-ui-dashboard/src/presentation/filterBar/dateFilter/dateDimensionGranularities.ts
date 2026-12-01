@@ -8,6 +8,7 @@ import {
     isDateFilterGranularity,
 } from "@gooddata/sdk-model";
 import { type IDateFilterOptionsByType } from "@gooddata/sdk-ui-filters";
+import { getPeriodPresetGroup } from "@gooddata/sdk-ui-filters/internal";
 
 /**
  * Date filter granularities exposed by the date dimension the filter is bound to.
@@ -31,7 +32,8 @@ export function getDateDimensionGranularities(
 }
 
 /**
- * Keeps only the relative presets and the relative/absolute form granularities supported by the dimension.
+ * Keeps only the relative presets and the relative/absolute form granularities supported by the dimension,
+ * and lists only the periods of those granularities.
  * A stored filter whose granularity is dropped is reconstructed as a form and the date filter body moves it
  * to the first available granularity once the form is opened.
  */
@@ -39,7 +41,7 @@ export function narrowDateFilterOptionsToGranularities(
     dateFilterOptions: IDateFilterOptionsByType,
     granularities: DateFilterGranularity[],
 ): IDateFilterOptionsByType {
-    const { relativePreset, absoluteForm } = dateFilterOptions;
+    const { relativePreset, absoluteForm, periodPreset } = dateFilterOptions;
 
     return {
         ...dateFilterOptions,
@@ -61,6 +63,14 @@ export function narrowDateFilterOptionsToGranularities(
                           granularities,
                       ),
                   },
+              }
+            : {}),
+        ...(periodPreset
+            ? {
+                  periodPreset: periodPreset.map((period) => {
+                      const group = getPeriodPresetGroup(period);
+                      return group && granularities.includes(group) ? period : { ...period, visible: false };
+                  }),
               }
             : {}),
     };

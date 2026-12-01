@@ -36,6 +36,7 @@ import {
     type IExtendedDateFilterErrors,
     type IUiRelativeDateFilterForm,
     isUiAbsoluteGranularityDateFilterForm,
+    isUiPeriodPreset,
 } from "../interfaces/index.js";
 import { getDateFilterOptionGranularity } from "../utils/OptionUtils.js";
 import {
@@ -45,6 +46,7 @@ import {
     filterStandardGranularities,
     getDefaultCalendarTab,
     getFilteredGranularities,
+    getFilteredPeriodPresets,
     getFilteredPresets,
     getFiscalTabsConfig,
 } from "../utils/presetFilterUtils.js";
@@ -161,6 +163,11 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
 
     const filteredRelativePreset = getFilteredPresets(
         props.filterOptions.relativePreset,
+        fiscalTabsConfig,
+        selectedTab,
+    );
+    const filteredPeriodPreset = getFilteredPeriodPresets(
+        props.filterOptions.periodPreset,
         fiscalTabsConfig,
         selectedTab,
     );
@@ -372,6 +379,8 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
     const isReadOnlyGranularityOption =
         !props.isAbsoluteDateFilterGranularityEnabled &&
         isUiAbsoluteGranularityDateFilterForm(selectedFilterOption);
+    // A period that is not offered can only be replaced by another option, its empty values cannot change.
+    const isReadOnlyPeriod = isUiPeriodPreset(selectedFilterOption) && !selectedFilterOption.visible;
 
     const hasFormOptions = !!(
         filterOptions.absoluteForm ||
@@ -506,6 +515,8 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
                             selectedTab={selectedTab}
                             onTabSelect={setSelectedTab}
                             filteredRelativePreset={filteredRelativePreset}
+                            filteredPeriodPreset={filteredPeriodPreset}
+                            weekStart={weekStart}
                             enableEmptyDateValues={props.enableEmptyDateValues}
                         />
                     ) : (
@@ -520,6 +531,8 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
                                 selectedTab={selectedTab}
                                 onTabSelect={setSelectedTab}
                                 filteredRelativePreset={filteredRelativePreset}
+                                filteredPeriodPreset={filteredPeriodPreset}
+                                weekStart={weekStart}
                                 enableEmptyDateValues={props.enableEmptyDateValues}
                             />
                         </VisibleScrollbar>
@@ -552,6 +565,7 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
                         ? {
                               mode: emptyValuesToggleMode,
                               checked: emptyValuesToggleChecked,
+                              disabled: isReadOnlyPeriod,
                               onChange: (checked) => {
                                   const emptyValueHandling = isAllTimeSelected
                                       ? checked
@@ -581,7 +595,11 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
                 }
             />
 
-            <div role="group" className={cx("gd-extended-date-filter-actions")}>
+            <div
+                role="group"
+                className={cx("gd-extended-date-filter-actions")}
+                aria-label={intl.formatMessage({ id: "dateFilterDropdown.actions.ariaLabel" })}
+            >
                 <div className="gd-extended-date-filter-actions-left-content">
                     {isConfigurationEnabled ? (
                         <DateFilterConfigurationButton onConfiguration={onConfigurationClick} />

@@ -2,7 +2,7 @@
 
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { idRef, uriRef } from "@gooddata/sdk-model";
+import { areObjRefsEqual, idRef, uriRef } from "@gooddata/sdk-model";
 import { OverTimeComparisonTypes } from "@gooddata/sdk-ui";
 
 import { selectDateDataset } from "../../actions/measure_date_datasets_actions.js";
@@ -35,6 +35,7 @@ import {
 } from "../../tests/date_datasets_meta.test.helpers.js";
 import {
     DATE_FILTER_DATASET_REF,
+    buildDateFilterMock,
     comparisonMeasureValueFilter,
     rangeMeasureValueFilter,
     rankingFilterWithAttributes,
@@ -55,6 +56,7 @@ import {
     getAttributeFilter,
     getAttributeFilterById,
     getAttributeFilterConfig,
+    getDateFilters,
     getFilterBarState,
     getFilterItems,
     getFirstDateFilter,
@@ -69,6 +71,7 @@ import {
     type IDateFilter,
     type IDateFilterConfig,
     type IFilter,
+    type IParameterizedDateFilterConfig,
     type IRankingFilter,
 } from "../filter_bar/filter_bar_types.js";
 import { getMeasureDateDatasetStatus } from "../measure_date_datasets/measure_date_datasets_selectors.js";
@@ -818,6 +821,71 @@ describe("Bucket Filters Reducer", () => {
                 granularity: GRANULARITY.DATE,
             });
             expect(updatedRankingFilter).toEqual(rankingFilter);
+        });
+
+        describe("the empty values mode of a period", () => {
+            const periodConfig: IParameterizedDateFilterConfig = {
+                type: "parameterized",
+                parameterRef: idRef("lastHoldingMonth", "parameter"),
+            };
+            const period: IUpdateDateFilterActionPayload = {
+                localIdentifier: "period",
+                filterConfig: periodConfig,
+                dateDatasetRef: DATE_FILTER_DATASET_REF,
+                emptyDateValuesFilter: "only",
+            };
+            const filterOnDataset = (state: IAppState) =>
+                getDateFilters(state).find((filter) =>
+                    areObjRefsEqual(filter.dateDatasetRef, DATE_FILTER_DATASET_REF),
+                );
+            const withDateFilters = (dateFilters: IDateFilter[]) =>
+                withData(getInitializedState(), {
+                    filterBar: {
+                        ...defaultFilterBarState,
+                        items: [globalAttributeFilter, ...dateFilters],
+                        isMultiline: false,
+                    },
+                });
+
+            it("should be kept when the period adds the only date filter", async () => {
+                const updatedState = await dispatchAction(
+                    withDateFilters([]),
+                    commandAddOrUpdateFilterItems({ dateFilter: period }),
+                );
+
+                expect(filterOnDataset(updatedState)).toMatchObject({
+                    filterConfig: periodConfig,
+                    emptyDateValuesFilter: "only",
+                });
+            });
+
+            it("should be kept when the period adds a date filter next to one on another data set", async () => {
+                const updatedState = await dispatchAction(
+                    withDateFilters([buildDateFilterMock({ dateDatasetRef: activityDateDatasetRef })]),
+                    commandAddOrUpdateFilterItems({ dateFilters: [period] }),
+                );
+
+                expect(getDateFilters(updatedState)).toHaveLength(2);
+                expect(filterOnDataset(updatedState)).toMatchObject({
+                    filterConfig: periodConfig,
+                    emptyDateValuesFilter: "only",
+                });
+            });
+
+            it("should be kept when the period updates the date filter of its data set", async () => {
+                const updatedState = await dispatchAction(
+                    withDateFilters([buildDateFilterMock({ localIdentifier: "stored" })]),
+                    commandAddOrUpdateFilterItems({
+                        dateFilters: [{ ...period, localIdentifier: "stored" }],
+                    }),
+                );
+
+                expect(getDateFilters(updatedState)).toHaveLength(1);
+                expect(filterOnDataset(updatedState)).toMatchObject({
+                    filterConfig: periodConfig,
+                    emptyDateValuesFilter: "only",
+                });
+            });
         });
     });
 

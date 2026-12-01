@@ -32,6 +32,7 @@ import {
     type IUiAbsoluteDateFilterForm,
     type IUiRelativeDateFilterForm,
     isUiAbsoluteGranularityDateFilterForm,
+    isUiPeriodPreset,
 } from "../../interfaces/index.js";
 import { convertPlatformDateStringToDate } from "../DateConversions.js";
 import { formatAbsoluteDateRange } from "../FormattingUtils.js";
@@ -257,6 +258,8 @@ const getDateFilterRepresentationByFilterType = (
         );
     } else if (isEmptyValuesDateFilterOption(filter)) {
         return filter.name || getEmptyValuesFilterRepresentation(translator);
+    } else if (isUiPeriodPreset(filter)) {
+        return filter.name;
     } else if (
         isAllTimeDateFilterOption(filter) ||
         isAbsoluteDateFilterPreset(filter) ||
@@ -355,6 +358,8 @@ const getDateFilterRepresentationUsingTranslator = (
         return getRelativeFormFilterRepresentation(filter, translator, labelMode);
     } else if (isRelativeDateFilterPreset(filter)) {
         return getRelativePresetFilterRepresentation(filter, translator, labelMode);
+    } else if (isUiPeriodPreset(filter)) {
+        return filter.name;
     } else {
         throw new Error("Unknown DateFilterOption type");
     }

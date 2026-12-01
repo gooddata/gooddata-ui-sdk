@@ -5,25 +5,20 @@ import type { GenAIObjectType } from "@gooddata/sdk-model";
 import type { ObjectType } from "./types.js";
 
 /**
- * Maps the catalog ObjectType to the GenAIObjectType.
+ * The semantic search types for each catalog ObjectType.
  */
-export function mapGenAIObjectType(
-    type: Exclude<ObjectType, "parameter" | "computedAttribute">,
-): GenAIObjectType {
-    if (type === "analyticalDashboard") {
-        return "dashboard";
-    }
-    if (type === "insight") {
-        return "visualization";
-    }
-    if (type === "measure") {
-        return "metric";
-    }
-    if (type === "dataSet") {
-        return "dataset";
-    }
-    return type;
-}
+export const GEN_AI_OBJECT_TYPES: Record<ObjectType, GenAIObjectType[]> = {
+    analyticalDashboard: ["dashboard"],
+    insight: ["visualization"],
+    measure: ["metric"],
+    parameter: ["parameter"],
+    // not indexed for semantic search
+    computedAttribute: [],
+    fact: ["fact"],
+    attribute: ["attribute"],
+    dataSet: ["dataset", "date"],
+    document: ["document"],
+};
 
 /**
  * Maps the GenAIObjectType to the catalog ObjectType.
