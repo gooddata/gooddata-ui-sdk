@@ -1226,11 +1226,6 @@ export interface IFeatureFlags {
     enableReportsSubsections?: boolean;
 
     /**
-     * Enable Publisher v2.
-     */
-    enablePublisherV2?: boolean;
-
-    /**
      * Save Publisher documents, document templates and page templates in stored version 3.
      */
     enablePublisherDocumentV3?: boolean;

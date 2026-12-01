@@ -1525,15 +1525,7 @@
     },
     "filters.staticPeriod.dateFormatLabel": {
         "text": "Date format: {format}",
-        "crowdinContext": "Short label under the period range picker's Day fields naming the accepted date pattern; {format} is a pattern such as 'M/d/YYYY' or 'dd/MM/YYYY'."
-    },
-    "filters.staticPeriod.dateFormatHintWithExample": {
-        "text": "Date format: {format} (e.g. {example})",
-        "crowdinContext": "Date input field hint for the period range picker's Week/Month/Quarter/Year granularities. The {format} placeholder shows the expected date format pattern (e.g., 'M/YYYY'), and {example} shows a worked example of a valid value in that format (e.g., '3/2026')."
-    },
-    "filters.staticPeriod.placeholder": {
-        "text": "Type or select",
-        "crowdinContext": "Placeholder shown in the empty start and end inputs of the static period range picker, telling users they can type a period or select it from the calendar."
+        "crowdinContext": "Short label under the period range picker's fields naming the format to type, on every tab; {format} is a pattern such as 'M/D/YYYY' or 'DD/MM/YYYY' (days), 'W/YYYY' (weeks), 'M/YYYY' (months), 'Q/YYYY' (quarters) or 'YYYY' (years)."
     },
     "filters.staticPeriod.rangePreview": {
         "text": "Preview: {range}",
@@ -1939,13 +1931,13 @@
         "text": "Error: End week is empty — enter a valid week to continue.",
         "crowdinContext": "Shown in the period range picker, under the 'End week' input, when the user left it empty."
     },
-    "filters.staticPeriod.errors.invalidStartWeekWithExample": {
-        "text": "Error: Invalid start week — use {format} format (e.g. {example}).",
-        "crowdinContext": "Shown in the period range picker, under the 'Start week' input, when the typed value is not a valid week. Placeholder '{format}' shows the expected format (e.g. 'W/YYYY'), and '{example}' shows a worked example of a valid value in that format (e.g. '13/2026')."
+    "filters.staticPeriod.errors.invalidStartWeek": {
+        "text": "Error: Invalid start week — use {format} format.",
+        "crowdinContext": "Shown in the period range picker, under the 'Start week' input, when the typed value is not a valid week. Placeholder '{format}' shows the expected format (e.g. 'W/YYYY')."
     },
-    "filters.staticPeriod.errors.invalidEndWeekWithExample": {
-        "text": "Error: Invalid end week — use {format} format (e.g. {example}).",
-        "crowdinContext": "Shown in the period range picker, under the 'End week' input, when the typed value is not a valid week. Placeholder '{format}' shows the expected format (e.g. 'W/YYYY'), and '{example}' shows a worked example of a valid value in that format (e.g. '13/2026')."
+    "filters.staticPeriod.errors.invalidEndWeek": {
+        "text": "Error: Invalid end week — use {format} format.",
+        "crowdinContext": "Shown in the period range picker, under the 'End week' input, when the typed value is not a valid week. Placeholder '{format}' shows the expected format (e.g. 'W/YYYY')."
     },
     "filters.staticPeriod.errors.emptyStartMonth": {
         "text": "Error: Start month is empty — enter a valid month to continue.",
@@ -1955,13 +1947,13 @@
         "text": "Error: End month is empty — enter a valid month to continue.",
         "crowdinContext": "Shown in the period range picker, under the 'End month' input, when the user left it empty."
     },
-    "filters.staticPeriod.errors.invalidStartMonthWithExample": {
-        "text": "Error: Invalid start month — use {format} format (e.g. {example}).",
-        "crowdinContext": "Shown in the period range picker, under the 'Start month' input, when the typed value is not a valid month. Placeholder '{format}' shows the expected format (e.g. 'M/YYYY'), and '{example}' shows a worked example of a valid value in that format (e.g. '3/2026')."
+    "filters.staticPeriod.errors.invalidStartMonth": {
+        "text": "Error: Invalid start month — use {format} format.",
+        "crowdinContext": "Shown in the period range picker, under the 'Start month' input, when the typed value is not a valid month. Placeholder '{format}' shows the expected format (e.g. 'M/YYYY')."
     },
-    "filters.staticPeriod.errors.invalidEndMonthWithExample": {
-        "text": "Error: Invalid end month — use {format} format (e.g. {example}).",
-        "crowdinContext": "Shown in the period range picker, under the 'End month' input, when the typed value is not a valid month. Placeholder '{format}' shows the expected format (e.g. 'M/YYYY'), and '{example}' shows a worked example of a valid value in that format (e.g. '3/2026')."
+    "filters.staticPeriod.errors.invalidEndMonth": {
+        "text": "Error: Invalid end month — use {format} format.",
+        "crowdinContext": "Shown in the period range picker, under the 'End month' input, when the typed value is not a valid month. Placeholder '{format}' shows the expected format (e.g. 'M/YYYY')."
     },
     "filters.staticPeriod.errors.emptyStartQuarter": {
         "text": "Error: Start quarter is empty — enter a valid quarter to continue.",
@@ -1971,13 +1963,13 @@
         "text": "Error: End quarter is empty — enter a valid quarter to continue.",
         "crowdinContext": "Shown in the period range picker, under the 'End quarter' input, when the user left it empty."
     },
-    "filters.staticPeriod.errors.invalidStartQuarterWithExample": {
-        "text": "Error: Invalid start quarter — use {format} format (e.g. {example}).",
-        "crowdinContext": "Shown in the period range picker, under the 'Start quarter' input, when the typed value is not a valid quarter. Placeholder '{format}' shows the expected format (e.g. 'Q/YYYY'), and '{example}' shows a worked example of a valid value in that format (e.g. 'Q1/2026')."
+    "filters.staticPeriod.errors.invalidStartQuarter": {
+        "text": "Error: Invalid start quarter — use {format} format.",
+        "crowdinContext": "Shown in the period range picker, under the 'Start quarter' input, when the typed value is not a valid quarter. Placeholder '{format}' shows the expected format (e.g. 'Q/YYYY')."
     },
-    "filters.staticPeriod.errors.invalidEndQuarterWithExample": {
-        "text": "Error: Invalid end quarter — use {format} format (e.g. {example}).",
-        "crowdinContext": "Shown in the period range picker, under the 'End quarter' input, when the typed value is not a valid quarter. Placeholder '{format}' shows the expected format (e.g. 'Q/YYYY'), and '{example}' shows a worked example of a valid value in that format (e.g. 'Q1/2026')."
+    "filters.staticPeriod.errors.invalidEndQuarter": {
+        "text": "Error: Invalid end quarter — use {format} format.",
+        "crowdinContext": "Shown in the period range picker, under the 'End quarter' input, when the typed value is not a valid quarter. Placeholder '{format}' shows the expected format (e.g. 'Q/YYYY')."
     },
     "filters.staticPeriod.errors.emptyStartYear": {
         "text": "Error: Start year is empty — enter a valid year to continue.",
@@ -1987,13 +1979,13 @@
         "text": "Error: End year is empty — enter a valid year to continue.",
         "crowdinContext": "Shown in the period range picker, under the 'End year' input, when the user left it empty."
     },
-    "filters.staticPeriod.errors.invalidStartYearWithExample": {
-        "text": "Error: Invalid start year — use {format} format (e.g. {example}).",
-        "crowdinContext": "Shown in the period range picker, under the 'Start year' input, when the typed value is not a valid year. Placeholder '{format}' shows the expected format (e.g. 'YYYY'), and '{example}' shows a worked example of a valid value in that format (e.g. '2026')."
+    "filters.staticPeriod.errors.invalidStartYear": {
+        "text": "Error: Invalid start year — use {format} format.",
+        "crowdinContext": "Shown in the period range picker, under the 'Start year' input, when the typed value is not a valid year. Placeholder '{format}' shows the expected format (e.g. 'YYYY')."
     },
-    "filters.staticPeriod.errors.invalidEndYearWithExample": {
-        "text": "Error: Invalid end year — use {format} format (e.g. {example}).",
-        "crowdinContext": "Shown in the period range picker, under the 'End year' input, when the typed value is not a valid year. Placeholder '{format}' shows the expected format (e.g. 'YYYY'), and '{example}' shows a worked example of a valid value in that format (e.g. '2026')."
+    "filters.staticPeriod.errors.invalidEndYear": {
+        "text": "Error: Invalid end year — use {format} format.",
+        "crowdinContext": "Shown in the period range picker, under the 'End year' input, when the typed value is not a valid year. Placeholder '{format}' shows the expected format (e.g. 'YYYY')."
     },
     "filters.locked.filter.tooltip": {
         "text": "This filter is locked",

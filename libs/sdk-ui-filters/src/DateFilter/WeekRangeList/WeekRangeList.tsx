@@ -492,9 +492,11 @@ export function WeekRangeList({
             </div>
             <InputErrorMessage descriptionId={errorId} errorText={errorMessage} />
             {customRangeHint ? <div className="gd-week-range-list__hint">{customRangeHint}</div> : null}
-            <div className="gd-week-range-list__preview s-week-range-list-preview">
-                {intl.formatMessage(messages.rangePreview, { range: previewRange ?? "–" })}
-            </div>
+            {previewRange === undefined ? null : (
+                <div className="gd-week-range-list__preview s-week-range-list-preview">
+                    {intl.formatMessage(messages.rangePreview, { range: previewRange })}
+                </div>
+            )}
             <PreviewAnnouncer message={previewAnnouncement} />
         </div>
     );

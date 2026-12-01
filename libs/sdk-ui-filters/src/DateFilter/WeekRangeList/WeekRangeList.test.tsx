@@ -401,7 +401,7 @@ describe("WeekRangeList", () => {
 
             fireEvent.blur(search());
 
-            expect(screen.getByText("Error: Invalid date — use MM/dd/YYYY format.")).toBeInTheDocument();
+            expect(screen.getByText("Error: Invalid date — use MM/DD/YYYY format.")).toBeInTheDocument();
             expect(search()).toHaveAttribute("aria-invalid", "true");
         });
 
@@ -493,7 +493,7 @@ describe("WeekRangeList", () => {
             const { onValidityChange } = renderList({ range: { from: "2026-31", to: "2026-30" } });
 
             expect(selectedStarts()).toEqual([]);
-            expect(screen.getByText("Preview: –")).toBeInTheDocument();
+            expect(screen.queryByText(/^Preview:/)).not.toBeInTheDocument();
             expect(onValidityChange).toHaveBeenLastCalledWith(false);
         });
 

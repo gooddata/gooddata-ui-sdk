@@ -32,38 +32,22 @@ const messages = defineMessages({
     nonexistentEndDate: { id: "filters.staticPeriod.errors.nonexistentEndDate" },
     emptyStartWeek: { id: "filters.staticPeriod.errors.emptyStartWeek" },
     emptyEndWeek: { id: "filters.staticPeriod.errors.emptyEndWeek" },
-    invalidStartWeekWithExample: { id: "filters.staticPeriod.errors.invalidStartWeekWithExample" },
-    invalidEndWeekWithExample: { id: "filters.staticPeriod.errors.invalidEndWeekWithExample" },
+    invalidStartWeek: { id: "filters.staticPeriod.errors.invalidStartWeek" },
+    invalidEndWeek: { id: "filters.staticPeriod.errors.invalidEndWeek" },
     emptyStartMonth: { id: "filters.staticPeriod.errors.emptyStartMonth" },
     emptyEndMonth: { id: "filters.staticPeriod.errors.emptyEndMonth" },
-    invalidStartMonthWithExample: { id: "filters.staticPeriod.errors.invalidStartMonthWithExample" },
-    invalidEndMonthWithExample: { id: "filters.staticPeriod.errors.invalidEndMonthWithExample" },
+    invalidStartMonth: { id: "filters.staticPeriod.errors.invalidStartMonth" },
+    invalidEndMonth: { id: "filters.staticPeriod.errors.invalidEndMonth" },
     emptyStartQuarter: { id: "filters.staticPeriod.errors.emptyStartQuarter" },
     emptyEndQuarter: { id: "filters.staticPeriod.errors.emptyEndQuarter" },
-    invalidStartQuarterWithExample: { id: "filters.staticPeriod.errors.invalidStartQuarterWithExample" },
-    invalidEndQuarterWithExample: { id: "filters.staticPeriod.errors.invalidEndQuarterWithExample" },
+    invalidStartQuarter: { id: "filters.staticPeriod.errors.invalidStartQuarter" },
+    invalidEndQuarter: { id: "filters.staticPeriod.errors.invalidEndQuarter" },
     emptyStartYear: { id: "filters.staticPeriod.errors.emptyStartYear" },
     emptyEndYear: { id: "filters.staticPeriod.errors.emptyEndYear" },
-    invalidStartYearWithExample: { id: "filters.staticPeriod.errors.invalidStartYearWithExample" },
-    invalidEndYearWithExample: { id: "filters.staticPeriod.errors.invalidEndYearWithExample" },
+    invalidStartYear: { id: "filters.staticPeriod.errors.invalidStartYear" },
+    invalidEndYear: { id: "filters.staticPeriod.errors.invalidEndYear" },
     endPeriodBeforeStartPeriod: { id: "filters.staticPeriod.errors.endPeriodBeforeStartPeriod" },
 });
-
-// Granularities whose format hint, and with it the invalid-format message, shows no worked example.
-const GRANULARITIES_WITHOUT_HINT_EXAMPLE = [
-    "GDC.time.date",
-] as const satisfies readonly PeriodRangePickerGranularity[];
-
-type GranularityWithoutHintExample = (typeof GRANULARITIES_WITHOUT_HINT_EXAMPLE)[number];
-type GranularityWithHintExample = Exclude<PeriodRangePickerGranularity, GranularityWithoutHintExample>;
-
-export function granularityHasHintExample(
-    granularity: PeriodRangePickerGranularity,
-): granularity is GranularityWithHintExample {
-    return !(GRANULARITIES_WITHOUT_HINT_EXAMPLE as readonly PeriodRangePickerGranularity[]).includes(
-        granularity,
-    );
-}
 
 type MessageIdPair = Record<PeriodRangeSide, string>;
 
@@ -81,31 +65,15 @@ export const EMPTY_MESSAGE_IDS: Record<PeriodRangePickerGranularity, MessageIdPa
 };
 
 /**
- * Maps each granularity to the start/end message id pair shown for its unparseable field. Split by whether the
- * granularity's format hint shows a worked example, so a granularity that gains or loses the example without
- * its messages following is a compile error.
+ * Maps each granularity to the start/end message id pair shown for its unparseable field, which names the
+ * format to type.
  */
-export const INVALID_MESSAGE_IDS_WITH_EXAMPLE: Record<GranularityWithHintExample, MessageIdPair> = {
-    "GDC.time.week": {
-        start: messages.invalidStartWeekWithExample.id,
-        end: messages.invalidEndWeekWithExample.id,
-    },
-    "GDC.time.month": {
-        start: messages.invalidStartMonthWithExample.id,
-        end: messages.invalidEndMonthWithExample.id,
-    },
-    "GDC.time.quarter": {
-        start: messages.invalidStartQuarterWithExample.id,
-        end: messages.invalidEndQuarterWithExample.id,
-    },
-    "GDC.time.year": {
-        start: messages.invalidStartYearWithExample.id,
-        end: messages.invalidEndYearWithExample.id,
-    },
-};
-
-export const INVALID_MESSAGE_IDS_WITHOUT_EXAMPLE: Record<GranularityWithoutHintExample, MessageIdPair> = {
+export const INVALID_MESSAGE_IDS: Record<PeriodRangePickerGranularity, MessageIdPair> = {
     "GDC.time.date": { start: messages.invalidStartDate.id, end: messages.invalidEndDate.id },
+    "GDC.time.week": { start: messages.invalidStartWeek.id, end: messages.invalidEndWeek.id },
+    "GDC.time.month": { start: messages.invalidStartMonth.id, end: messages.invalidEndMonth.id },
+    "GDC.time.quarter": { start: messages.invalidStartQuarter.id, end: messages.invalidEndQuarter.id },
+    "GDC.time.year": { start: messages.invalidStartYear.id, end: messages.invalidEndYear.id },
 };
 
 /** The start/end message id pair for a Day field holding a date that does not exist, such as 2/29/2026. */

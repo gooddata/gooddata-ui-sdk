@@ -250,11 +250,22 @@ describe("PeriodRangePicker", () => {
     });
 
     describe("placeholder", () => {
-        it.each(granularities)("shows the same placeholder in both empty fields for %s", (granularity) => {
+        it.each([
+            ["GDC.time.date", "YYYY-MM-DD"],
+            ["GDC.time.week", "W/YYYY"],
+            ["GDC.time.month", "M/YYYY"],
+            ["GDC.time.quarter", "Q/YYYY"],
+            ["GDC.time.year", "YYYY"],
+        ] as const)("shows the %s format as the placeholder of both empty fields", (granularity, format) => {
             renderPicker(granularity, {});
             const [startInput, endInput] = getFields();
-            expect(startInput).toHaveAttribute("placeholder", "Type or select");
-            expect(endInput).toHaveAttribute("placeholder", "Type or select");
+            expect(startInput).toHaveAttribute("placeholder", format);
+            expect(endInput).toHaveAttribute("placeholder", format);
+        });
+
+        it("shows the account's date format as the Day placeholder", () => {
+            renderPicker("GDC.time.date", {}, false, undefined, "M/d/y");
+            expect(getFields()[0]).toHaveAttribute("placeholder", "M/D/YYYY");
         });
     });
 
@@ -276,42 +287,28 @@ describe("PeriodRangePicker", () => {
         });
     });
 
-    describe("format hint worked example", () => {
+    describe("format hint", () => {
         const FIXED_RANGE: IPeriodRange = { from: "2026-03-01", to: "2026-05-31" };
 
-        it("shows the Day hint with no worked example", () => {
-            renderPicker("GDC.time.date", FIXED_RANGE);
-            expect(hintText()).toBe("Date format: YYYY-MM-dd");
-        });
-
-        it("adds a worked example to the Week hint", () => {
-            renderPicker("GDC.time.week", FIXED_RANGE);
-            expect(hintText()).toBe("Date format: W/YYYY (e.g. 13/2026)");
-        });
-
-        it("adds a worked example to the Month hint", () => {
-            renderPicker("GDC.time.month", FIXED_RANGE);
-            expect(hintText()).toBe("Date format: M/YYYY (e.g. 3/2026)");
-        });
-
-        it("adds a worked example to the Quarter hint", () => {
-            renderPicker("GDC.time.quarter", FIXED_RANGE);
-            expect(hintText()).toBe("Date format: Q/YYYY (e.g. Q1/2026)");
-        });
-
-        it("adds a worked example to the Year hint", () => {
-            renderPicker("GDC.time.year", FIXED_RANGE);
-            expect(hintText()).toBe("Date format: YYYY (e.g. 2026)");
+        it.each([
+            ["GDC.time.date", "YYYY-MM-DD"],
+            ["GDC.time.week", "W/YYYY"],
+            ["GDC.time.month", "M/YYYY"],
+            ["GDC.time.quarter", "Q/YYYY"],
+            ["GDC.time.year", "YYYY"],
+        ] as const)("shows only the format in the %s hint, with no worked example", (granularity, format) => {
+            renderPicker(granularity, FIXED_RANGE);
+            expect(hintText()).toBe(`Date format: ${format}`);
         });
 
         it("shows a Day hint given an ICU-style pattern with year rewritten for display", () => {
             renderPicker("GDC.time.date", FIXED_RANGE, false, undefined, "M/d/y");
-            expect(hintText()).toBe("Date format: M/d/YYYY");
+            expect(hintText()).toBe("Date format: M/D/YYYY");
         });
 
         it("shows a Day hint with a quoted literal as the text to type", () => {
             renderPicker("GDC.time.date", FIXED_RANGE, false, undefined, "yyyy-'test'-MM-dd");
-            expect(hintText()).toBe("Date format: YYYY-test-MM-dd");
+            expect(hintText()).toBe("Date format: YYYY-test-MM-DD");
         });
     });
 
@@ -348,9 +345,9 @@ describe("PeriodRangePicker", () => {
             ["an empty range", {}],
             ["a range with only the start set", { from: "2026-03" }],
             ["a range with only the end set", { to: "2026-05" }],
-        ])("keeps the row with a dash placeholder for %s", (_label, range) => {
+        ])("hides the row for %s", (_label, range) => {
             renderPicker("GDC.time.month", range, false, undefined, "M/d/yyyy");
-            expect(getPreview()).toHaveTextContent("Preview: –");
+            expect(getPreview()).not.toBeInTheDocument();
         });
 
         it("falls back to the default date format when none is given", () => {
@@ -358,7 +355,7 @@ describe("PeriodRangePicker", () => {
             expect(getPreview()).toHaveTextContent("Preview: 03/01/2026 – 05/31/2026");
         });
 
-        it("falls back to the placeholder while a field holds unparsable text", () => {
+        it("hides the row while a field holds unparsable text", () => {
             // `liveValue` keeps the last parsed dates, so an unguarded preview contradicts the error.
             renderPicker("GDC.time.month", { from: "2026-03", to: "2026-05" }, false, undefined, "M/d/yyyy");
             openPicker();
@@ -366,17 +363,17 @@ describe("PeriodRangePicker", () => {
             typeIntoField(startInput, "garbage");
             fireEvent.blur(startInput);
             expect(describedByText(startInput)).toContain("Invalid start month");
-            expect(getPreview()).toHaveTextContent("Preview: \u2013");
+            expect(getPreview()).not.toBeInTheDocument();
         });
 
-        it("falls back to the placeholder while the start is after the end", () => {
+        it("hides the row while the start is after the end", () => {
             // A backwards range can never be applied, so previewing it contradicts the error on the field.
             renderPicker("GDC.time.month", { from: "2026-03", to: "2026-05" }, false, undefined, "M/d/yyyy");
             openPicker();
             const [startInput] = getFields();
             typeIntoField(startInput, "9/2026");
             expect(describedByText(startInput)).toContain("end period can't be before the start period");
-            expect(getPreview()).toHaveTextContent("Preview: \u2013");
+            expect(getPreview()).not.toBeInTheDocument();
         });
 
         it("does not keep showing the previous range after the first calendar cell click", () => {
@@ -1111,7 +1108,7 @@ describe("PeriodRangePicker", () => {
             expect(startInput.value).toBe("2026-03-01");
             expect(endInput.value).toBe("2026-05-31");
             // The hint must agree with what the field itself actually accepts.
-            expect(describedByText(startInput)).toContain("YYYY-MM-dd");
+            expect(describedByText(startInput)).toContain("YYYY-MM-DD");
         });
 
         it("flags invalid typed input as aria-invalid once the field is left and clears it once corrected", () => {
@@ -1619,15 +1616,15 @@ describe("PeriodRangePicker", () => {
             expect(dayHint.id).toBeTruthy();
             expect(monthHint.id).toBeTruthy();
             expect(dayHint.id).not.toBe(monthHint.id);
-            expect(dayHint.textContent).toContain("YYYY-MM-dd");
-            expect(monthHint.textContent).not.toContain("YYYY-MM-dd");
+            expect(dayHint.textContent).toContain("YYYY-MM-DD");
+            expect(monthHint.textContent).not.toContain("YYYY-MM-DD");
 
             const [dayStartInput, dayEndInput] = fieldsIn(dayContainer);
             const [monthStartInput, monthEndInput] = fieldsIn(monthContainer);
             expect(dayStartInput.getAttribute("aria-describedby")).toBe(dayHint.id);
             expect(monthStartInput.getAttribute("aria-describedby")).toBe(monthHint.id);
-            expect(describedByText(dayStartInput)).toContain("YYYY-MM-dd");
-            expect(describedByText(monthStartInput)).not.toContain("YYYY-MM-dd");
+            expect(describedByText(dayStartInput)).toContain("YYYY-MM-DD");
+            expect(describedByText(monthStartInput)).not.toContain("YYYY-MM-DD");
 
             // Errors: blur each empty start field to trigger the "empty" error state, then confirm the
             // rendered error ids are likewise unique and each field resolves to a node inside its OWN
@@ -1753,7 +1750,7 @@ describe("PeriodRangePicker", () => {
             const [startInput] = getFields();
             typeIntoField(startInput, "not-a-date");
             fireEvent.blur(startInput);
-            expect(describedByText(startInput)).toBe("Error: Invalid start date — use dd/MM/YYYY format.");
+            expect(describedByText(startInput)).toBe("Error: Invalid start date — use DD/MM/YYYY format.");
         });
 
         it("shows the invalid-date message with the active format on an unparseable end field", () => {
@@ -1762,7 +1759,7 @@ describe("PeriodRangePicker", () => {
             const [, endInput] = getFields();
             typeIntoField(endInput, "not-a-date");
             fireEvent.blur(endInput);
-            expect(describedByText(endInput)).toBe("Error: Invalid end date — use dd/MM/YYYY format.");
+            expect(describedByText(endInput)).toBe("Error: Invalid end date — use DD/MM/YYYY format.");
         });
 
         it.each([
@@ -1791,7 +1788,7 @@ describe("PeriodRangePicker", () => {
             const [startInput] = getFields();
             typeIntoField(startInput, "2-29-2026");
             fireEvent.blur(startInput);
-            expect(describedByText(startInput)).toBe("Error: Invalid start date — use M/d/YYYY format.");
+            expect(describedByText(startInput)).toBe("Error: Invalid start date — use M/D/YYYY format.");
         });
 
         it("switches to the format message once a nonexistent date is retyped in the wrong format", () => {
@@ -1801,18 +1798,16 @@ describe("PeriodRangePicker", () => {
             typeIntoField(startInput, "2/29/2026");
             fireEvent.blur(startInput);
             typeIntoField(startInput, "2/29/26x");
-            expect(describedByText(startInput)).toBe("Error: Invalid start date — use M/d/YYYY format.");
+            expect(describedByText(startInput)).toBe("Error: Invalid start date — use M/D/YYYY format.");
         });
 
-        it("keeps naming the format for an out-of-range Month, which has its own worked example", () => {
+        it("keeps the format message for an out-of-range Month", () => {
             renderPicker("GDC.time.month", { from: undefined, to: undefined });
             openPicker();
             const [startInput] = getFields();
             typeIntoField(startInput, "13/2026");
             fireEvent.blur(startInput);
-            expect(describedByText(startInput)).toBe(
-                "Error: Invalid start month — use M/YYYY format (e.g. 3/2026).",
-            );
+            expect(describedByText(startInput)).toBe("Error: Invalid start month — use M/YYYY format.");
         });
 
         it("keeps the invalid-date message after blurring a still-garbled start field", () => {
@@ -1821,7 +1816,7 @@ describe("PeriodRangePicker", () => {
             const [startInput, endInput] = getFields();
             typeIntoField(startInput, "garbage");
             tabToNextField(startInput, endInput);
-            expect(describedByText(startInput)).toBe("Error: Invalid start date — use YYYY-MM-dd format.");
+            expect(describedByText(startInput)).toBe("Error: Invalid start date — use YYYY-MM-DD format.");
         });
 
         it("shows the order message on the start field when start is edited after the end date", () => {
@@ -1844,13 +1839,13 @@ describe("PeriodRangePicker", () => {
         });
 
         it.each([
-            ["GDC.time.week", "week", "W/YYYY", "13/2026"],
-            ["GDC.time.month", "month", "M/YYYY", "3/2026"],
-            ["GDC.time.quarter", "quarter", "Q/YYYY", "Q1/2026"],
-            ["GDC.time.year", "year", "YYYY", "2026"],
+            ["GDC.time.week", "week", "W/YYYY"],
+            ["GDC.time.month", "month", "M/YYYY"],
+            ["GDC.time.quarter", "quarter", "Q/YYYY"],
+            ["GDC.time.year", "year", "YYYY"],
         ] as const)(
             "names the %s fields by their unit in the empty and invalid messages",
-            (granularity, unit, displayFormat, example) => {
+            (granularity, unit, displayFormat) => {
                 renderPicker(granularity);
                 openPicker();
                 const [startInput, endInput] = getFields();
@@ -1869,33 +1864,11 @@ describe("PeriodRangePicker", () => {
                 typeIntoField(startInput, "garbage");
                 typeIntoField(endInput, "garbage");
                 expect(describedByText(startInput)).toBe(
-                    `Error: Invalid start ${unit} — use ${displayFormat} format (e.g. ${example}).`,
+                    `Error: Invalid start ${unit} — use ${displayFormat} format.`,
                 );
                 expect(describedByText(endInput)).toBe(
-                    `Error: Invalid end ${unit} — use ${displayFormat} format (e.g. ${example}).`,
+                    `Error: Invalid end ${unit} — use ${displayFormat} format.`,
                 );
-            },
-        );
-
-        it.each(granularities)(
-            "shows the worked example in the invalid messages exactly when the %s hint does",
-            (granularity) => {
-                const workedExample = (text: string | undefined) =>
-                    /\(e\.g\. (.+)\)\.?$/.exec(text ?? "")?.[1];
-                renderPicker(granularity, { from: undefined, to: undefined });
-                openPicker();
-                const [startInput, endInput] = getFields();
-                const hintExample = workedExample(hintText());
-
-                typeIntoField(startInput, "garbage");
-                typeIntoField(endInput, "garbage");
-                fireEvent.blur(startInput);
-                fireEvent.blur(endInput);
-                for (const message of [describedByText(startInput), describedByText(endInput)]) {
-                    expect(message).toContain("Invalid");
-                    expect(message).not.toContain("{");
-                    expect(workedExample(message)).toBe(hintExample);
-                }
             },
         );
     });

@@ -27,7 +27,7 @@ import {
     makeAssistantItem,
     makeErrorContent,
 } from "../../model.js";
-import { publisherDocumentFormatOf } from "../../publisherDocumentPart.js";
+import { PUBLISHER_DOCUMENT_FORMAT } from "../../publisherDocumentPart.js";
 import {
     allowedRelationshipTypesSelector,
     objectTypesSelector,
@@ -304,7 +304,7 @@ function* evaluateUserConversationMessage(
         .withSearchLimit(Number(settings?.["aiChatSearchLimit"]) || 10)
         .withObjectTypes(objectTypes)
         .withEffort(selectedEffort)
-        .withPublisherDocumentFormat(publisherDocumentFormatOf(settings));
+        .withPublisherDocumentFormat(PUBLISHER_DOCUMENT_FORMAT);
 
     if (excludeTags) {
         queryBuilder = queryBuilder.withExcludeTags(excludeTags);

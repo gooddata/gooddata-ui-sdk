@@ -3,15 +3,13 @@
 import { call, getContext, select } from "redux-saga/effects";
 
 import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
-import { type IUserWorkspaceSettings } from "@gooddata/sdk-model";
 
 import type { IChatConversationLocal, IChatConversationLocalItem } from "../../model.js";
 import {
+    PUBLISHER_DOCUMENT_FORMAT,
     findPublisherDocumentPart,
-    publisherDocumentFormatOf,
     publisherDocumentPartFormat,
 } from "../../publisherDocumentPart.js";
-import { settingsSelector } from "../chatWindow/chatWindowSelectors.js";
 import {
     conversationByIdOrLocalIdSelector,
     conversationMessagesByIdSelector,
@@ -40,9 +38,7 @@ export function* onPublisherDocumentSaved({ payload }: ReturnType<typeof publish
         content?.type === "multipart"
             ? findPublisherDocumentPart(content.parts, payload.documentRef)
             : undefined;
-    const settings: IUserWorkspaceSettings | undefined = yield select(settingsSelector);
-    const format =
-        payload.format ?? (part ? publisherDocumentPartFormat(part) : publisherDocumentFormatOf(settings));
+    const format = payload.format ?? (part ? publisherDocumentPartFormat(part) : PUBLISHER_DOCUMENT_FORMAT);
 
     const backend: IAnalyticalBackend = yield getContext("backend");
     const workspace: string = yield getContext("workspace");

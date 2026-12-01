@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-filters: The date format shown in the period range picker's Day hint and errors, and in the week list's date search error, spells the day in upper case like the year, for example M/D/YYYY instead of M/d/YYYY.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

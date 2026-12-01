@@ -50,11 +50,9 @@ const MESSAGE: IChatConversationLocalItem = {
 const settings = ({
     isPublisherAppEnabled,
     isContextSetupEnabled,
-    isPublisherV2Enabled,
 }: {
     isPublisherAppEnabled: boolean;
     isContextSetupEnabled: boolean;
-    isPublisherV2Enabled?: boolean;
 }): IUserWorkspaceSettings => ({
     userId: "user-1",
     workspace: "ws-1",
@@ -62,7 +60,6 @@ const settings = ({
     separators: { thousand: ",", decimal: "." },
     enableBusinessBriefingReportsApp: isPublisherAppEnabled,
     enableAiContextSetup: isContextSetupEnabled,
-    enablePublisherV2: isPublisherV2Enabled,
 });
 
 const PAGE: IPublisherDocumentPage = {
@@ -105,18 +102,14 @@ function documentV2Context(id: string | null) {
 function renderCard({
     saved,
     baseDocumentId,
-    publisherDocument = DOCUMENT,
-    documentV2,
+    part,
     isPublisherAppEnabled = true,
     isPreview = false,
     isContextSetupEnabled = true,
-    isPublisherV2Enabled,
     conversationId = "conv-1",
     conversationLocalId = "local-conversation-1",
     message = MESSAGE,
     allowNativeLinks,
-    openDocumentId,
-    openDraftRef,
     openDocumentV2Id,
     pinnedDocumentV2Id,
     linkHandler = vi.fn(),
@@ -125,21 +118,17 @@ function renderCard({
 }: {
     saved?: string | null;
     baseDocumentId?: string | null;
-    publisherDocument?: IPublisherDocumentDefinition | null;
-    documentV2?: IPublisherDocumentDefinitionV2 | null;
+    part?: PublisherDocumentPart;
     isPublisherAppEnabled?: boolean;
     isPreview?: boolean;
     isContextSetupEnabled?: boolean;
-    isPublisherV2Enabled?: boolean;
     conversationId?: string | null;
     conversationLocalId?: string;
     message?: IChatConversationLocalItem;
     allowNativeLinks?: boolean;
-    openDocumentId?: string;
-    openDraftRef?: string;
-    /** The document open in the Publisher v2 editor; `null` is one that was never saved. */
+    /** The document open in the editor; `null` is one that was never saved. */
     openDocumentV2Id?: string | null;
-    /** A Publisher v2 document the user pinned as the chat's context. */
+    /** A document the user pinned as the chat's context. */
     pinnedDocumentV2Id?: string;
     linkHandler?: (event: LinkHandlerEvent) => string | undefined;
     canManage?: boolean;
@@ -155,27 +144,9 @@ function renderCard({
             getDefaultMiddleware({ serializableCheck: false, immutableCheck: false }),
     });
     store.dispatch(
-        setSettingsAction({
-            settings: settings({ isPublisherAppEnabled, isContextSetupEnabled, isPublisherV2Enabled }),
-        }),
+        setSettingsAction({ settings: settings({ isPublisherAppEnabled, isContextSetupEnabled }) }),
     );
     store.dispatch(setIsPreviewAction({ isPreview }));
-    if (openDocumentId !== undefined || openDraftRef !== undefined) {
-        store.dispatch(
-            setAmbientUserContextAction({
-                userContext: {
-                    view: {
-                        publisherDocument: {
-                            ref: openDocumentId === undefined ? undefined : idRef(openDocumentId, "report"),
-                            title: "Open",
-                            definition: DOCUMENT,
-                            draftRef: openDraftRef,
-                        },
-                    },
-                },
-            }),
-        );
-    }
     if (openDocumentV2Id !== undefined) {
         store.dispatch(
             setAmbientUserContextAction({
@@ -202,10 +173,12 @@ function renderCard({
         );
     }
 
-    const part: PublisherDocumentPart =
-        documentV2 === undefined
-            ? { type: "publisherDocument", publisherDocument, saved, baseDocumentId }
-            : { type: "publisherDocumentV2", publisherDocument: documentV2, saved, baseDocumentId };
+    const shownPart: PublisherDocumentPart = part ?? {
+        type: "publisherDocumentV2",
+        publisherDocument: DOCUMENT_V2,
+        saved,
+        baseDocumentId,
+    };
 
     const view = render(
         <Provider store={store}>
@@ -217,7 +190,7 @@ function renderCard({
                         canManage={canManage}
                         canCreateDocument={canCreateDocument}
                     >
-                        <ConversationPublisherDocumentContent message={message} part={part} />
+                        <ConversationPublisherDocumentContent message={message} part={shownPart} />
                     </ConfigProvider>
                 </WorkspaceProvider>
             </IntlProvider>
@@ -245,29 +218,32 @@ afterEach(() => {
 
 describe("ConversationPublisherDocumentContent", () => {
     it("only ever offers to open, even a change to the document that is open", () => {
-        renderCard({ baseDocumentId: "base-1", openDocumentId: "base-1" });
+        renderCard({ baseDocumentId: "d1", openDocumentV2Id: "d1" });
 
         expect(openButton()).toBeTruthy();
         expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
     });
 
-    it("names the document, the period it covers and how many pages it has", () => {
+    it("names the document, its period and how many visible pages its sections hold", () => {
         renderCard();
 
-        expect(screen.getByText("Quarterly review")).toBeTruthy();
-        expect(screen.getByText(/^Jan 1\s*–\s*Mar 31, 2026 · 2 pages$/)).toBeTruthy();
+        expect(screen.getByText("Northwind H1")).toBeTruthy();
+        expect(screen.getByText(/^Jan 1\s*–\s*Jun 30, 2026 · 2 pages$/)).toBeTruthy();
     });
 
-    it("says page, not pages, for a one-page document", () => {
-        renderCard({ publisherDocument: { ...DOCUMENT, content: { version: "1", pages: [PAGE] } } });
+    it("shows only the page count for a period counted from today", () => {
+        renderCard({
+            part: {
+                type: "publisherDocumentV2",
+                publisherDocument: {
+                    ...DOCUMENT_V2,
+                    period: { type: "relative", granularity: "GDC.time.month", from: -6, to: -1 },
+                    content: { pages: [PAGE_V2] },
+                },
+            },
+        });
 
-        expect(screen.getByText(/ · 1 page$/)).toBeTruthy();
-    });
-
-    it("shows only the page count when the period is not a date", () => {
-        renderCard({ publisherDocument: { ...DOCUMENT, periodStart: "soon", periodEnd: "later" } });
-
-        expect(screen.getByText("2 pages")).toBeTruthy();
+        expect(screen.getByText("1 page")).toBeTruthy();
     });
 
     it("opens an unsaved document as a draft that names its conversation and message", () => {
@@ -287,60 +263,61 @@ describe("ConversationPublisherDocumentContent", () => {
         );
     });
 
-    it.each([false, true])(
-        "keeps local and backend IDs separate in delegated links (Publisher v2: %s)",
-        (isPublisherV2Enabled) => {
-            const { linkHandler } = renderCard({
-                isPublisherV2Enabled,
-                documentV2: isPublisherV2Enabled ? DOCUMENT_V2 : undefined,
-                conversationId: "backend-conversation",
-                conversationLocalId: "local-conversation",
-            });
+    it("keeps local and backend IDs separate in delegated links", () => {
+        const { linkHandler } = renderCard({
+            conversationId: "backend-conversation",
+            conversationLocalId: "local-conversation",
+        });
 
-            fireEvent.click(openButton());
+        fireEvent.click(openButton());
 
-            expect(linkHandler).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    conversationId: "local-conversation",
-                    threadId: "backend-conversation",
-                    itemUrl: "/workspace/ws-1/reports/new?conversation=backend-conversation&item=item-1",
-                }),
-            );
-        },
-    );
+        expect(linkHandler).toHaveBeenCalledWith(
+            expect.objectContaining({
+                conversationId: "local-conversation",
+                threadId: "backend-conversation",
+                itemUrl: "/workspace/ws-1/reports/new?conversation=backend-conversation&item=item-1",
+            }),
+        );
+    });
 
-    it("opens a saved document as that document, with the chat's version", () => {
-        const { linkHandler } = renderCard({ saved: "r/1" });
+    it("opens a saved document on the document route, with the chat's version", () => {
+        const { linkHandler } = renderCard({ saved: "d/1" });
 
         fireEvent.click(openButton());
 
         expect(linkHandler).toHaveBeenCalledWith(
             expect.objectContaining({
                 type: "report",
-                id: "r/1",
-                itemUrl: "/workspace/ws-1/reports/report/r%2F1?conversation=conv-1&item=item-1",
+                id: "d/1",
+                itemUrl: "/workspace/ws-1/reports/document/d%2F1?conversation=conv-1&item=item-1",
             }),
         );
     });
 
-    it("opens a saved document as that document, without the draft, while the conversation is not saved", () => {
-        const { linkHandler } = renderCard({ saved: "r/1", conversationId: "" });
+    it("opens a saved document on the document route while the conversation is not saved", () => {
+        const { linkHandler } = renderCard({ saved: "d/1", conversationId: "" });
 
         fireEvent.click(openButton());
 
         expect(linkHandler).toHaveBeenCalledWith(
-            expect.objectContaining({ itemUrl: "/workspace/ws-1/reports/report/r%2F1" }),
+            expect.objectContaining({ itemUrl: "/workspace/ws-1/reports/document/d%2F1" }),
         );
     });
 
-    it("says a draft that no longer resolves is unavailable whatever version its empty part names", () => {
-        renderCard({ publisherDocument: null, isPublisherV2Enabled: true });
+    it("says the document is unavailable when the part carries none", () => {
+        renderCard({ part: { type: "publisherDocumentV2", publisherDocument: null } });
 
         expect(screen.getByText("The document is unavailable.")).toBeTruthy();
     });
 
-    it("shows a notice instead of a v1 document when Publisher v2 is on", () => {
-        renderCard({ saved: "r/1", isPublisherV2Enabled: true });
+    it("says a draft in the previous document format that no longer resolves is unavailable", () => {
+        renderCard({ part: { type: "publisherDocument", publisherDocument: null } });
+
+        expect(screen.getByText("The document is unavailable.")).toBeTruthy();
+    });
+
+    it("shows a notice instead of a document in the previous document format", () => {
+        renderCard({ part: { type: "publisherDocument", publisherDocument: DOCUMENT, saved: "r/1" } });
 
         expect(
             screen.getByText(
@@ -350,92 +327,8 @@ describe("ConversationPublisherDocumentContent", () => {
         expect(screen.queryByRole("button", { name: "Open" })).toBeNull();
     });
 
-    describe("a v2 document", () => {
-        it("shows a notice instead of the document when Publisher v2 is off", () => {
-            renderCard({ documentV2: DOCUMENT_V2, isPublisherV2Enabled: false });
-
-            expect(
-                screen.getByText(
-                    "This document was made in a newer version of Reports and can't be opened here.",
-                ),
-            ).toBeTruthy();
-            expect(screen.queryByRole("button", { name: "Open" })).toBeNull();
-        });
-
-        it("names the document, its period and how many visible pages its sections hold", () => {
-            renderCard({ documentV2: DOCUMENT_V2, isPublisherV2Enabled: true });
-
-            expect(screen.getByText("Northwind H1")).toBeTruthy();
-            expect(screen.getByText(/^Jan 1\s*–\s*Jun 30, 2026 · 2 pages$/)).toBeTruthy();
-        });
-
-        it("shows only the page count for a period counted from today", () => {
-            renderCard({
-                documentV2: {
-                    ...DOCUMENT_V2,
-                    period: { type: "relative", granularity: "GDC.time.month", from: -6, to: -1 },
-                    content: { pages: [PAGE_V2] },
-                },
-                isPublisherV2Enabled: true,
-            });
-
-            expect(screen.getByText("1 page")).toBeTruthy();
-        });
-
-        it("says the document is unavailable when the part carries none", () => {
-            renderCard({ documentV2: null, isPublisherV2Enabled: true });
-
-            expect(screen.getByText("The document is unavailable.")).toBeTruthy();
-        });
-
-        it("opens a saved document on the document route, with the chat's version", () => {
-            const { linkHandler } = renderCard({
-                documentV2: DOCUMENT_V2,
-                saved: "d/1",
-                isPublisherV2Enabled: true,
-            });
-
-            fireEvent.click(openButton());
-
-            expect(linkHandler).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    type: "report",
-                    id: "d/1",
-                    itemUrl: "/workspace/ws-1/reports/document/d%2F1?conversation=conv-1&item=item-1",
-                }),
-            );
-        });
-
-        it("opens a saved document on the document route while the conversation is not saved", () => {
-            const { linkHandler } = renderCard({
-                documentV2: DOCUMENT_V2,
-                saved: "d/1",
-                conversationId: "",
-                isPublisherV2Enabled: true,
-            });
-
-            fireEvent.click(openButton());
-
-            expect(linkHandler).toHaveBeenCalledWith(
-                expect.objectContaining({ itemUrl: "/workspace/ws-1/reports/document/d%2F1" }),
-            );
-        });
-
-        it("opens a new draft that names its conversation and message", () => {
-            const { linkHandler } = renderCard({ documentV2: DOCUMENT_V2, isPublisherV2Enabled: true });
-
-            fireEvent.click(openButton());
-
-            expect(linkHandler).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    itemUrl: "/workspace/ws-1/reports/new?conversation=conv-1&item=item-1",
-                }),
-            );
-        });
-    });
-
     it("offers to open the saved document with the draft when that document is not the one open", () => {
-        const { linkHandler } = renderCard({ baseDocumentId: "base-1", openDocumentId: "other" });
+        const { linkHandler } = renderCard({ baseDocumentId: "d1", openDocumentV2Id: "other" });
 
         expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
         fireEvent.click(openButton());
@@ -444,83 +337,67 @@ describe("ConversationPublisherDocumentContent", () => {
             expect.objectContaining({
                 type: "report",
                 id: "item-1",
-                itemUrl: "/workspace/ws-1/reports/report/base-1?conversation=conv-1&item=item-1",
+                itemUrl: "/workspace/ws-1/reports/document/d1?conversation=conv-1&item=item-1",
             }),
         );
     });
 
     it("offers to open the saved document with the draft when no document is open", () => {
-        const { linkHandler } = renderCard({ baseDocumentId: "base-1" });
+        const { linkHandler } = renderCard({ baseDocumentId: "d1" });
 
         fireEvent.click(openButton());
 
         expect(linkHandler).toHaveBeenCalledWith(
             expect.objectContaining({
-                itemUrl: "/workspace/ws-1/reports/report/base-1?conversation=conv-1&item=item-1",
+                itemUrl: "/workspace/ws-1/reports/document/d1?conversation=conv-1&item=item-1",
             }),
         );
     });
 
     it("opens the changes when they modify the document that is open", () => {
-        const { linkHandler } = renderCard({ baseDocumentId: "base-1", openDocumentId: "base-1" });
+        const { linkHandler } = renderCard({ baseDocumentId: "d1", openDocumentV2Id: "d1" });
 
         fireEvent.click(openButton());
 
         expect(linkHandler).toHaveBeenCalledWith(
             expect.objectContaining({
-                itemUrl: "/workspace/ws-1/reports/report/base-1?conversation=conv-1&item=item-1",
+                itemUrl: "/workspace/ws-1/reports/document/d1?conversation=conv-1&item=item-1",
             }),
         );
     });
 
     it("offers to open the document when the app's open document is not known", () => {
-        renderCard({ baseDocumentId: "base-1", openDocumentId: "base-1", isContextSetupEnabled: false });
+        renderCard({ baseDocumentId: "d1", openDocumentV2Id: "d1", isContextSetupEnabled: false });
 
         expect(openButton()).toBeTruthy();
     });
 
     it("offers to open a new document even while another document is open", () => {
-        renderCard({ openDocumentId: "base-1" });
+        renderCard({ openDocumentV2Id: "d1" });
 
         expect(openButton()).toBeTruthy();
     });
 
     it("opens the chat's version of a document that was saved, while that document is open", () => {
-        const { linkHandler } = renderCard({
-            baseDocumentId: "base-1",
-            saved: "base-1",
-            openDocumentId: "base-1",
-        });
+        const { linkHandler } = renderCard({ baseDocumentId: "d1", saved: "d1", openDocumentV2Id: "d1" });
 
         fireEvent.click(openButton());
 
         expect(linkHandler).toHaveBeenCalledWith(
             expect.objectContaining({
-                itemUrl: "/workspace/ws-1/reports/report/base-1?conversation=conv-1&item=item-1",
+                itemUrl: "/workspace/ws-1/reports/document/d1?conversation=conv-1&item=item-1",
             }),
         );
     });
 
     it("offers to open a saved document that is not the open one", () => {
-        renderCard({ saved: "r1", openDocumentId: "other" });
+        renderCard({ saved: "d1", openDocumentV2Id: "other" });
 
         expect(openButton()).toBeTruthy();
     });
 
-    it("opens a rework of the unsaved document open in the editor", () => {
-        renderCard({ openDraftRef: "report_9" });
-
-        expect(openButton()).toBeTruthy();
-    });
-
-    it("offers to open a rework when no document is open", () => {
-        renderCard();
-
-        expect(openButton()).toBeTruthy();
-    });
-
-    it("opens a new version of the unsaved draft that is open", () => {
-        const { linkHandler } = renderCard({ openDraftRef: "report_1" });
+    it("opens a new version of the unsaved document open in the editor", () => {
+        const { linkHandler } = renderCard({ openDocumentV2Id: null });
 
         fireEvent.click(openButton());
 
@@ -531,47 +408,26 @@ describe("ConversationPublisherDocumentContent", () => {
         );
     });
 
-    it("offers to open a new version of a draft other than the one open", () => {
-        renderCard({ openDraftRef: "report_3" });
+    it("offers to open a new version of the open unsaved document once that version was saved", () => {
+        renderCard({ saved: "d9", openDocumentV2Id: null });
 
         expect(openButton()).toBeTruthy();
     });
 
-    it("offers to open a first draft while another unsaved draft is open", () => {
-        renderCard({ openDraftRef: "report_1" });
-
-        expect(openButton()).toBeTruthy();
-    });
-
-    it("offers to open a new version of a draft while a saved document is open", () => {
-        renderCard({ openDocumentId: "r9" });
-
-        expect(openButton()).toBeTruthy();
-    });
-
-    it("offers to open a new version of the open draft once that version was saved as a document", () => {
-        renderCard({ saved: "r9", openDraftRef: "report_1" });
-
-        expect(openButton()).toBeTruthy();
-    });
-
-    it("offers to open a new version of the open draft when it edits a saved document", () => {
-        renderCard({ baseDocumentId: "r5", openDraftRef: "report_1" });
+    it("offers to open a rework of a saved document while an unsaved document is open", () => {
+        renderCard({ baseDocumentId: "d5", openDocumentV2Id: null });
 
         expect(openButton()).toBeTruthy();
     });
 
     it("cannot open changes before the conversation is saved", () => {
         const { linkHandler } = renderCard({
-            baseDocumentId: "base-1",
-            openDocumentId: "base-1",
+            baseDocumentId: "d1",
+            openDocumentV2Id: "d1",
             conversationId: "",
         });
 
-        expect((openButton() as HTMLButtonElement).disabled).toBe(true);
-        fireEvent.click(openButton());
-
-        expect(linkHandler).not.toHaveBeenCalled();
+        expectDisabled(linkHandler);
     });
 
     it("asks for a new tab when the modifier key is held", () => {
@@ -582,23 +438,16 @@ describe("ConversationPublisherDocumentContent", () => {
         expect(linkHandler).toHaveBeenCalledWith(expect.objectContaining({ newTab: true }));
     });
 
-    it.each([false, true])(
-        "uses native links with the backend conversation ID (Publisher v2: %s)",
-        (isPublisherV2Enabled) => {
-            const location = { href: "" };
-            Object.defineProperty(window, "location", { configurable: true, value: location });
-            const { linkHandler } = renderCard({
-                allowNativeLinks: true,
-                isPublisherV2Enabled,
-                documentV2: isPublisherV2Enabled ? DOCUMENT_V2 : undefined,
-            });
+    it("uses native links with the backend conversation ID", () => {
+        const location = { href: "" };
+        Object.defineProperty(window, "location", { configurable: true, value: location });
+        const { linkHandler } = renderCard({ allowNativeLinks: true });
 
-            fireEvent.click(openButton());
+        fireEvent.click(openButton());
 
-            expect(location.href).toBe("/workspace/ws-1/reports/new?conversation=conv-1&item=item-1");
-            expect(linkHandler).not.toHaveBeenCalled();
-        },
-    );
+        expect(location.href).toBe("/workspace/ws-1/reports/new?conversation=conv-1&item=item-1");
+        expect(linkHandler).not.toHaveBeenCalled();
+    });
 
     it.each([
         ["there is no conversation", { conversationId: null }],
@@ -607,10 +456,7 @@ describe("ConversationPublisherDocumentContent", () => {
     ])("cannot open a draft while %s", (_description, options) => {
         const { linkHandler } = renderCard(options);
 
-        expect((openButton() as HTMLButtonElement).disabled).toBe(true);
-        fireEvent.click(openButton());
-
-        expect(linkHandler).not.toHaveBeenCalled();
+        expectDisabled(linkHandler);
     });
 
     it("opens a draft for a user who may create documents without managing the workspace", () => {
@@ -628,21 +474,18 @@ describe("ConversationPublisherDocumentContent", () => {
     it("cannot open a document without the create-document permission, even with workspace manage", () => {
         const { linkHandler } = renderCard({ canManage: true, canCreateDocument: false });
 
-        expect((openButton() as HTMLButtonElement).disabled).toBe(true);
-        fireEvent.click(openButton());
-
-        expect(linkHandler).not.toHaveBeenCalled();
+        expectDisabled(linkHandler);
     });
 
     describe("without the create-document permission", () => {
-        const v2Card = {
-            documentV2: DOCUMENT_V2,
-            isPublisherV2Enabled: true,
-            canCreateDocument: false,
-        };
+        const withoutCreate = { canCreateDocument: false };
 
         it("opens a draft written from the document open in the editor, with its conversation and message", () => {
-            const { linkHandler } = renderCard({ ...v2Card, baseDocumentId: "d1", openDocumentV2Id: "d1" });
+            const { linkHandler } = renderCard({
+                ...withoutCreate,
+                baseDocumentId: "d1",
+                openDocumentV2Id: "d1",
+            });
 
             fireEvent.click(openButton());
 
@@ -660,7 +503,7 @@ describe("ConversationPublisherDocumentContent", () => {
 
         it("opens a draft saved into the document open in the editor", () => {
             const { linkHandler } = renderCard({
-                ...v2Card,
+                ...withoutCreate,
                 baseDocumentId: "d0",
                 saved: "d1",
                 openDocumentV2Id: "d1",
@@ -689,7 +532,7 @@ describe("ConversationPublisherDocumentContent", () => {
                 { pinnedDocumentV2Id: "d1", openDocumentV2Id: "other" },
             ],
         ])("cannot open a draft of a document when %s", (_description, options) => {
-            const { linkHandler } = renderCard({ ...v2Card, baseDocumentId: "d1", ...options });
+            const { linkHandler } = renderCard({ ...withoutCreate, baseDocumentId: "d1", ...options });
 
             expectDisabled(linkHandler);
         });
@@ -698,17 +541,7 @@ describe("ConversationPublisherDocumentContent", () => {
             ["a saved document", "d1"],
             ["a document that was never saved", null],
         ])("cannot open a new draft while %s is open", (_description, openDocumentV2Id) => {
-            const { linkHandler } = renderCard({ ...v2Card, openDocumentV2Id });
-
-            expectDisabled(linkHandler);
-        });
-
-        it("cannot open a draft in the previous document format, even of the document that is open", () => {
-            const { linkHandler } = renderCard({
-                canCreateDocument: false,
-                baseDocumentId: "base-1",
-                openDocumentV2Id: "base-1",
-            });
+            const { linkHandler } = renderCard({ ...withoutCreate, openDocumentV2Id });
 
             expectDisabled(linkHandler);
         });
@@ -718,8 +551,6 @@ describe("ConversationPublisherDocumentContent", () => {
         "cannot open a draft of the open document from an agent preview (create-document permission: %s)",
         async (canCreateDocument) => {
             const { linkHandler } = renderCard({
-                documentV2: DOCUMENT_V2,
-                isPublisherV2Enabled: true,
                 canCreateDocument,
                 baseDocumentId: "d1",
                 openDocumentV2Id: "d1",
@@ -734,12 +565,6 @@ describe("ConversationPublisherDocumentContent", () => {
         },
     );
 
-    it("says the document is unavailable when it no longer resolves", () => {
-        renderCard({ publisherDocument: null });
-
-        expect(screen.getByText("The document is unavailable.")).toBeTruthy();
-    });
-
     it("shows nothing when the publisher app is off, since there is nowhere to open the document", () => {
         const { view } = renderCard({ isPublisherAppEnabled: false });
 
@@ -749,10 +574,8 @@ describe("ConversationPublisherDocumentContent", () => {
     it("shows the document in an agent preview, but cannot open it there", async () => {
         const { linkHandler } = renderCard({ isPreview: true });
 
-        expect(screen.getByText("Quarterly review")).toBeTruthy();
-        expect((openButton() as HTMLButtonElement).disabled).toBe(true);
-        fireEvent.click(openButton());
-        expect(linkHandler).not.toHaveBeenCalled();
+        expect(screen.getByText("Northwind H1")).toBeTruthy();
+        expectDisabled(linkHandler);
 
         fireEvent.mouseEnter(openButton().parentElement!);
         expect(await screen.findByRole("tooltip")).toHaveTextContent(

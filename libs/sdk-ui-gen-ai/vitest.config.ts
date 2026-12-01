@@ -2,6 +2,16 @@
 
 import { configDefaults, defineConfig } from "vitest/config";
 
+// Redux invariant checks measure wall-clock time, which varies with CI runner load.
+const reduxTimingWarning = new RegExp(
+    [
+        String.raw`(?:Serializable|Immutable)StateInvariantMiddleware took \d+ms, which is more than the warning threshold of \d+ms\.`,
+        String.raw`If your state or actions are very large, you may want to disable the middleware as it might cause too much of a slowdown in development mode\. See https://redux-toolkit\.js\.org/api/getDefaultMiddleware for instructions\.`,
+        String.raw`It is disabled in production builds, so you don't need to worry about that\.`,
+    ].join(String.raw`\s+`),
+    "g",
+);
+
 export default defineConfig({
     resolve: {
         preserveSymlinks: true,
@@ -10,6 +20,16 @@ export default defineConfig({
         // Use happy-dom for faster performance than jsdom
         environment: "happy-dom",
         reporters: ["default"],
+        onConsoleLog(log, type) {
+            if (type === "stderr") {
+                const remaining = log.replace(reduxTimingWarning, "");
+                // Vitest can batch messages: preserve the entire batch if it contains another diagnostic.
+                if (remaining !== log && remaining.trim() === "") {
+                    return false;
+                }
+            }
+            return true;
+        },
         setupFiles: "./vitest.setup.ts",
         pool: "threads",
         maxWorkers: 8, // Thread count for CI

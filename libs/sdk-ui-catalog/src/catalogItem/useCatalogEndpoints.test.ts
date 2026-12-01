@@ -35,10 +35,7 @@ function makeQueryOptions(overrides: Partial<ICatalogItemQueryOptions> = {}): IC
     };
 }
 
-const DOCUMENT_FLAGS: IFeatureFlags = {
-    enableBusinessBriefingReportsApp: true,
-    enablePublisherV2: true,
-};
+const DOCUMENT_FLAGS: IFeatureFlags = { enableBusinessBriefingReportsApp: true };
 
 function makeRow(type: ObjectType, extra: Partial<ICatalogEndpoint> = {}): ICatalogEndpoint {
     return { type, query: noopQuery, ...extra };
@@ -75,14 +72,13 @@ describe("useCatalogEndpoints", () => {
     it.each<[string, IFeatureFlags]>([
         ["all flags off", {}],
         ["the Reports app off", { ...DOCUMENT_FLAGS, enableBusinessBriefingReportsApp: false }],
-        ["Publisher v2 off", { ...DOCUMENT_FLAGS, enablePublisherV2: false }],
     ])("excludes the documents endpoint with %s", (_, flags) => {
         const { result } = renderHook(() => useCatalogEndpoints([], makeQueryOptions(), flags));
 
         expect(result.current.map((e) => e.type)).not.toContain(ObjectTypes.DOCUMENT);
     });
 
-    it("includes the documents endpoint when the Reports app and Publisher v2 flags are on", () => {
+    it("includes the documents endpoint when the Reports app is on", () => {
         const { result } = renderHook(() =>
             useCatalogEndpoints([ObjectTypes.DOCUMENT], makeQueryOptions(), DOCUMENT_FLAGS),
         );

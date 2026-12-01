@@ -7,19 +7,15 @@ import { DefaultApplicationId, type IEffectiveSettings } from "@gooddata/sdk-plu
 
 import { canSearchDocuments, canSearchParameters, getSearchObjectTypes } from "./searchObjectTypes.js";
 
-const DOCUMENT_FLAGS = {
-    enableBusinessBriefingReportsApp: true,
-    enablePublisherV2: true,
-};
+const DOCUMENT_FLAGS = { enableBusinessBriefingReportsApp: true };
 
 describe("canSearchDocuments", () => {
-    it("is true when all document flags are on", () => {
+    it("is true when the Reports app is on", () => {
         expect(canSearchDocuments(DOCUMENT_FLAGS as IEffectiveSettings)).toBe(true);
     });
 
     it.each([
         ["reports app off", { ...DOCUMENT_FLAGS, enableBusinessBriefingReportsApp: false }],
-        ["publisher v2 off", { ...DOCUMENT_FLAGS, enablePublisherV2: false }],
         ["no flags", {}],
     ])("is false when %s", (_, settings) => {
         expect(canSearchDocuments(settings as IEffectiveSettings)).toBe(false);

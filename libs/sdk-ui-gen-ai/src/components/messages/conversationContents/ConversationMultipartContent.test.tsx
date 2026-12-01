@@ -7,7 +7,13 @@ import { Provider } from "react-redux";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { IChatKdaDefinition, IUserWorkspaceSettings } from "@gooddata/sdk-backend-spi";
-import { type IInsight, idRef, newBucket, newMeasure } from "@gooddata/sdk-model";
+import {
+    type IInsight,
+    type IPublisherDocumentDefinitionV2,
+    idRef,
+    newBucket,
+    newMeasure,
+} from "@gooddata/sdk-model";
 import { WorkspaceProvider } from "@gooddata/sdk-ui";
 import type { ISlotProps } from "@gooddata/sdk-ui-kit";
 
@@ -68,6 +74,14 @@ function renderParts(parts: IChatConversationMultipartLocalPart[], slots?: IGenA
     );
 }
 
+const DOCUMENT: IPublisherDocumentDefinitionV2 = {
+    type: "document",
+    version: "2",
+    title: "Quarterly review",
+    period: { type: "absolute", granularity: "GDC.time.date", from: "2026-01-01", to: "2026-03-31" },
+    content: { pages: [] },
+};
+
 const UNSUPPORTED = "This chart type isn't supported in chat previews.";
 const UNAVAILABLE = "Visualization could not be displayed.";
 
@@ -78,14 +92,8 @@ describe("ConversationMultipartContent", () => {
         renderParts([
             { type: "text", text: "Here is the document." },
             {
-                type: "publisherDocument",
-                publisherDocument: {
-                    type: "report",
-                    title: "Quarterly review",
-                    periodStart: "2026-01-01",
-                    periodEnd: "2026-03-31",
-                    content: { version: "1", pages: [] },
-                },
+                type: "publisherDocumentV2",
+                publisherDocument: DOCUMENT,
             },
         ]);
 
@@ -96,15 +104,9 @@ describe("ConversationMultipartContent", () => {
     it("offers to open a document part that changes a saved document", () => {
         renderParts([
             {
-                type: "publisherDocument",
+                type: "publisherDocumentV2",
                 baseDocumentId: "base-1",
-                publisherDocument: {
-                    type: "report",
-                    title: "Quarterly review",
-                    periodStart: "2026-01-01",
-                    periodEnd: "2026-03-31",
-                    content: { version: "1", pages: [] },
-                },
+                publisherDocument: DOCUMENT,
             },
         ]);
 

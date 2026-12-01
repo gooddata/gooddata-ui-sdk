@@ -6,13 +6,14 @@ import { toDisplayDateFormat } from "./displayDateFormat.js";
 
 describe("toDisplayDateFormat", () => {
     it.each([
-        ["M/d/y", "M/d/YYYY"],
-        ["dd/MM/y", "dd/MM/YYYY"],
-        ["y.MM.dd", "YYYY.MM.dd"],
-        ["MM/dd/yyyy", "MM/dd/YYYY"],
-        ["d/M/yy", "d/M/YY"],
-        ["yyyy-'year'-MM-dd", "YYYY-year-MM-dd"],
-        ["yyyy-MM-dd'T'", "YYYY-MM-ddT"],
+        ["M/d/y", "M/D/YYYY"],
+        ["dd/MM/y", "DD/MM/YYYY"],
+        ["y.MM.dd", "YYYY.MM.DD"],
+        ["MM/dd/yyyy", "MM/DD/YYYY"],
+        ["d/M/yy", "D/M/YY"],
+        ["yyyy-'year'-MM-dd", "YYYY-year-MM-DD"],
+        ["yyyy-'day' d", "YYYY-day D"],
+        ["yyyy-MM-dd'T'", "YYYY-MM-DDT"],
     ])("rewrites %s to %s", (input, expected) => {
         expect(toDisplayDateFormat(input)).toBe(expected);
     });

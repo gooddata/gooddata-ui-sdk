@@ -11,8 +11,8 @@ import { UiButton, UiIcon, UiTooltip } from "@gooddata/sdk-ui-kit";
 
 import type { IChatConversationLocalItem } from "../../../model.js";
 import {
+    PUBLISHER_DOCUMENT_FORMAT,
     type PublisherDocumentPart,
-    publisherDocumentFormatOf,
     publisherDocumentPartFormat,
     summarizePublisherDocument,
 } from "../../../publisherDocumentPart.js";
@@ -63,12 +63,10 @@ export function ConversationPublisherDocumentContent({
         );
     }
     const format = publisherDocumentPartFormat(part);
-    if (format !== publisherDocumentFormatOf(settings)) {
+    if (format !== PUBLISHER_DOCUMENT_FORMAT) {
         return (
             <div className="gd-gen-ai-chat__conversation__item__content--error">
-                {format === "aac-v1"
-                    ? intl.formatMessage({ id: "gd.gen-ai.publisherDocument.previousVersion" })
-                    : intl.formatMessage({ id: "gd.gen-ai.publisherDocument.newerVersion" })}
+                {intl.formatMessage({ id: "gd.gen-ai.publisherDocument.previousVersion" })}
             </div>
         );
     }
@@ -78,8 +76,7 @@ export function ConversationPublisherDocumentContent({
     // Without the create-document permission, only a draft of the document open in the editor opens.
     // Publisher relays the open document only from its editor, which such a user gets only as its creator.
     const targetDocumentId = publisherDocumentTargetId({ saved, baseDocumentId });
-    const isDraftOfOpenDocument =
-        format === "aac-v2" && targetDocumentId !== undefined && targetDocumentId === openDocumentV2Id;
+    const isDraftOfOpenDocument = targetDocumentId !== undefined && targetDocumentId === openDocumentV2Id;
     // The publisher app cannot read an agent preview's conversation, so the document cannot open from there.
     const itemUrl =
         (config.canCreateDocument || isDraftOfOpenDocument) && !isPreview

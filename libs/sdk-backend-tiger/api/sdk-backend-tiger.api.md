@@ -1144,10 +1144,6 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
-    readonly enablePublisherV2: {
-        type: "BOOLEAN";
-        defaultValue: boolean;
-    };
     readonly enablePublisherDocumentV3: {
         type: "BOOLEAN";
         defaultValue: boolean;

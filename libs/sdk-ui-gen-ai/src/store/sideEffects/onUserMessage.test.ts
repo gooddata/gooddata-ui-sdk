@@ -34,7 +34,7 @@ import {
 
 import { onUserMessage } from "./onUserMessage.js";
 
-function sentPublisherDocumentFormats(settings: IUserWorkspaceSettings | undefined) {
+function sentPublisherDocumentFormats() {
     const formats: GenAIPublisherDocumentFormat[] = [];
     const queryBuilder: IChatConversationThreadQuery = {
         withSearchLimit: () => queryBuilder,
@@ -71,7 +71,7 @@ function sentPublisherDocumentFormats(settings: IUserWorkspaceSettings | undefin
                 updatedAt: new Date(1).toISOString(),
             },
         },
-        chatWindow: { ...chatWindowSliceReducer(undefined, { type: "test/init" }), settings },
+        chatWindow: { ...chatWindowSliceReducer(undefined, { type: "test/init" }), settings: SETTINGS },
     });
 
     return runSaga(
@@ -87,13 +87,12 @@ function sentPublisherDocumentFormats(settings: IUserWorkspaceSettings | undefin
         .then(() => formats);
 }
 
-const settingsWithPublisherV2 = (enablePublisherV2: boolean): IUserWorkspaceSettings => ({
+const SETTINGS: IUserWorkspaceSettings = {
     userId: "user_1",
     workspace: "workspace_1",
     locale: "en-US",
     separators: { thousand: ",", decimal: "." },
-    enablePublisherV2,
-});
+};
 
 const conversation: IChatConversationLocal = {
     id: "server-conversation",
@@ -497,13 +496,9 @@ describe("onUserMessage raw content", () => {
     });
 });
 
-describe("onUserMessage with different publisher settings", () => {
-    it.each<[string, IUserWorkspaceSettings | undefined, GenAIPublisherDocumentFormat]>([
-        ["aac-v2 with Publisher v2 on", settingsWithPublisherV2(true), "aac-v2"],
-        ["aac-v1 with Publisher v2 off", settingsWithPublisherV2(false), "aac-v1"],
-        ["aac-v1 without settings", undefined, "aac-v1"],
-    ])("asks for %s", async (_name, settings, expected) => {
-        expect(await sentPublisherDocumentFormats(settings)).toEqual([expected]);
+describe("onUserMessage publisher document format", () => {
+    it("asks for aac-v2", async () => {
+        expect(await sentPublisherDocumentFormats()).toEqual(["aac-v2"]);
     });
 });
 

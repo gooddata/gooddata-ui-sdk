@@ -145,27 +145,21 @@ describe("buildSeedActions", () => {
     });
 });
 
-const ALL_DOCUMENT_FLAGS = {
-    enableBusinessBriefingReportsApp: true,
-    enablePublisherV2: true,
-};
+const REPORTS_APP_ON = { enableBusinessBriefingReportsApp: true };
 
 describe("getChatObjectTypes", () => {
     it.each([
         [false, ["dashboard", "visualization", "document"]],
         [true, ["dashboard", "visualization", "metric", "document"]],
-    ])("with all document flags on and canManage=%s searches %j", (canManage, expected) => {
-        expect(getChatObjectTypes({ canManage, settings: ALL_DOCUMENT_FLAGS })).toEqual(expected);
+    ])("with the Reports app on and canManage=%s searches %j", (canManage, expected) => {
+        expect(getChatObjectTypes({ canManage, settings: REPORTS_APP_ON })).toEqual(expected);
     });
 
-    it.each(["enableBusinessBriefingReportsApp", "enablePublisherV2"] as const)(
-        "does not search documents while %s is off",
-        (flag) => {
-            expect(
-                getChatObjectTypes({ canManage: true, settings: { ...ALL_DOCUMENT_FLAGS, [flag]: false } }),
-            ).toEqual(["dashboard", "visualization", "metric"]);
-        },
-    );
+    it("does not search documents while the Reports app is off", () => {
+        expect(
+            getChatObjectTypes({ canManage: true, settings: { enableBusinessBriefingReportsApp: false } }),
+        ).toEqual(["dashboard", "visualization", "metric"]);
+    });
 
     it("does not search documents before the settings are loaded", () => {
         expect(getChatObjectTypes({ canManage: true, settings: undefined })).toEqual([
@@ -177,7 +171,7 @@ describe("getChatObjectTypes", () => {
 
     it("returns the host override as is", () => {
         expect(
-            getChatObjectTypes({ override: ["metric"], canManage: true, settings: ALL_DOCUMENT_FLAGS }),
+            getChatObjectTypes({ override: ["metric"], canManage: true, settings: REPORTS_APP_ON }),
         ).toEqual(["metric"]);
     });
 });

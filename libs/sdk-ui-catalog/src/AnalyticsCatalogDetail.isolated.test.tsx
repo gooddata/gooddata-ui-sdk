@@ -28,7 +28,6 @@ vi.mock("./permission/usePermissionsQuery.js", () => ({
                 enableAnalyticalCatalogMetricEditor: true,
                 enableParameters: true,
                 enableBusinessBriefingReportsApp: true,
-                enablePublisherV2: true,
             } as IUserWorkspaceSettings,
         },
     }),

@@ -15,6 +15,9 @@ import { GenAIAssistant } from "./GenAiAssistant.js";
 import { GenAIConversations } from "./GenAiConversations.js";
 import { GenAiProvider } from "./GenAiProvider.js";
 
+// Load the dashboard SDK during collection, outside test and hook timeouts.
+await import("./internal/DashboardLinkedAssistant.js");
+
 const { assistantRender, conversationsRender, storeRender } = vi.hoisted(() => ({
     assistantRender: vi.fn<(props: GenAIAssistantProps) => void>(),
     conversationsRender: vi.fn<(props: GenAIAssistantProps) => void>(),
@@ -59,10 +62,7 @@ function createAiElement(tag: string) {
 describe("AI web component object-link policy", () => {
     let previousActEnvironment: boolean | undefined;
 
-    beforeAll(async () => {
-        // Load the dashboard SDK during setup, outside the first test's act() and timeout.
-        await import("./internal/DashboardLinkedAssistant.js");
-
+    beforeAll(() => {
         class GenAIChat extends GenAIAssistant {}
 
         customElements.define("gd-ai-assistant", GenAIAssistant);
