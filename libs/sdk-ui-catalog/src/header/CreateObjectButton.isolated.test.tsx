@@ -224,10 +224,7 @@ describe("CreateObjectButton", () => {
     });
 
     describe("create document", () => {
-        const documentSettings = {
-            enableBusinessBriefingReportsApp: true,
-            enablePublisherV2: true,
-        } as Partial<IUserWorkspaceSettings>;
+        const documentSettings: Partial<IUserWorkspaceSettings> = { enableBusinessBriefingReportsApp: true };
         const documentWrapper =
             (permissions: Partial<IWorkspacePermissions>, settings: Partial<IUserWorkspaceSettings>) =>
             ({ children }: PropsWithChildren) =>
@@ -260,11 +257,6 @@ describe("CreateObjectButton", () => {
                 "the Reports app is off",
                 { canCreateDocument: true },
                 { ...documentSettings, enableBusinessBriefingReportsApp: false },
-            ],
-            [
-                "Publisher v2 is off",
-                { canCreateDocument: true },
-                { ...documentSettings, enablePublisherV2: false },
             ],
         ])("hides the Document item when %s", (_, permissions, settings) => {
             render(<CreateObjectButton onCreateObject={vi.fn()} />, {

@@ -46,7 +46,7 @@ import { InputErrorMessage } from "../DateRangePicker/InputErrorMessage.js";
 import { formatAbsoluteDateRange } from "../utils/FormattingUtils.js";
 import { dateToPeriodLiteral, periodLiteralToFirstDate } from "../utils/periodLiterals.js";
 import { type StaticPeriodGranularity, resolvePeriodBoundary } from "../utils/StaticPeriodConversions.js";
-import { getWeekStartDateFnsLocale, resolveWeekStartLocale } from "../utils/weekStartDateFnsLocale.js";
+import { getWeekStartDateFnsLocale } from "../utils/weekStartDateFnsLocale.js";
 
 import { AccessibleFieldInput } from "./AccessibleFieldInput.js";
 import { DateFnsRangePicker } from "./dateFnsRangePicker.js";
@@ -54,8 +54,7 @@ import { toDisplayDateFormat } from "./displayDateFormat.js";
 import { isNonexistentDate } from "./nonexistentDate.js";
 import {
     EMPTY_MESSAGE_IDS,
-    INVALID_MESSAGE_IDS_WITHOUT_EXAMPLE,
-    INVALID_MESSAGE_IDS_WITH_EXAMPLE,
+    INVALID_MESSAGE_IDS,
     type IPeriodRangeAccessibility,
     type IPeriodRangeFieldState,
     NONEXISTENT_DATE_MESSAGE_IDS,
@@ -63,7 +62,6 @@ import {
     PeriodRangeAccessibilityContext,
     type PeriodRangeFieldErrorKind,
     type PeriodRangeSide,
-    granularityHasHintExample,
     isBlockingFieldError,
     resolveFieldErrorKind,
 } from "./periodRangePickerAccessibility.js";
@@ -131,9 +129,9 @@ const GRANULARITY_TO_FIELD_FORMATS: Record<
     "GDC.time.year": [DATE_FNS_PICKER_FORMATS.fieldYearFormat],
 };
 
-// The format shown to the user, in the hint panel and in the "invalid" error message, for granularities
-// that have no user-configurable date format. These are the user-facing spellings from the MC-5452
-// design, not date-fns tokens - they must never reach `format`/`parse`. Some deliberately differ from
+// The format shown to the user, in the hint panel, the fields' placeholder and the "invalid" error message,
+// for granularities that have no user-configurable date format. These are the user-facing spellings from the
+// MC-5452 design, not date-fns tokens - they must never reach `format`/`parse`. Some deliberately differ from
 // what the field above actually parses: Quarter shows "Q" but the field spells "QQQ" (e.g. "Q1").
 const GRANULARITY_TO_DISPLAY_FORMAT: Record<
     Exclude<PeriodRangePickerGranularity, "GDC.time.date">,
@@ -145,16 +143,11 @@ const GRANULARITY_TO_DISPLAY_FORMAT: Record<
     "GDC.time.year": "YYYY",
 };
 
-// A fixed sample date for the format hint's worked example
-const HINT_EXAMPLE_DATE = new Date(2026, 2, 25);
-
 // How long typing has to stop before the resolved range is announced.
 export const PREVIEW_ANNOUNCEMENT_DELAY = 1000;
 
 const messages = defineMessages({
     dateFormatLabel: { id: "filters.staticPeriod.dateFormatLabel" },
-    dateFormatHintWithExample: { id: "filters.staticPeriod.dateFormatHintWithExample" },
-    placeholder: { id: "filters.staticPeriod.placeholder" },
 });
 
 // rc-picker's locale files carry the same ESM-`export default`-without-`"type": "module"` packaging quirk as
@@ -598,8 +591,7 @@ export function PeriodRangePickerImpl({
     const fieldFormats =
         granularity === "GDC.time.date" ? undefined : GRANULARITY_TO_FIELD_FORMATS[granularity];
 
-    // Independent of the `locale` useMemo below - also needed to render the format hint's worked example,
-    // which is computed for every non-Day granularity while `locale` only resolves this for Day/Week.
+    // Independent of the `locale` useMemo below - also needed for the nonexistent-date check below.
     const weekStartLocaleKey = useMemo(
         () => getWeekStartDateFnsLocale(intl.locale, weekStart),
         [intl.locale, weekStart],
@@ -614,21 +606,6 @@ export function PeriodRangePickerImpl({
         [granularity, dayFieldFormat, weekStartLocaleKey],
     );
 
-    // A worked example alongside the display format (e.g. "M/YYYY (e.g. 3/2026)"), so a caller who
-    // doesn't recognize the format string can still tell what to type. Built from the field's own real
-    // date-fns format - fieldFormats[0] - rather than the display string, so the example always matches
-    // what the field actually parses (in particular, Week's week-numbering year).
-    const hintExample = useMemo(
-        () =>
-            granularityHasHintExample(granularity) && fieldFormats
-                ? format(HINT_EXAMPLE_DATE, fieldFormats[0], {
-                      locale: resolveWeekStartLocale(weekStartLocaleKey),
-                      useAdditionalWeekYearTokens: true,
-                  })
-                : undefined,
-        [granularity, fieldFormats, weekStartLocaleKey],
-    );
-
     // Day fields already spell out exact days, so a preview there would just repeat the inputs. Every other
     // granularity shows a period token that hides which days the filter will actually cover.
     const showRangePreview = granularity !== "GDC.time.date";
@@ -638,8 +615,7 @@ export function PeriodRangePickerImpl({
     // sourced from it would contradict the fields on screen. It carries period anchors, hence the same
     // per-side boundary expansion the blur commit does.
     //
-    // Undefined when there is no range to show; the en dash the row falls back to keeps it - and so the
-    // dialog height - stable, and is the character a formatted range joins its ends with.
+    // Undefined when there is no valid range to show, which hides the preview row.
     //
     // `liveValue` only holds the last successfully parsed dates, so a blank or unparsable field leaves stale
     // ones behind. Without the validity guard the preview would contradict the error shown right above it;
@@ -762,15 +738,10 @@ export function PeriodRangePickerImpl({
             case "nonexistent":
                 return intl.formatMessage({ id: NONEXISTENT_DATE_MESSAGE_IDS[side] });
             case "invalid":
-                return granularityHasHintExample(granularity)
-                    ? intl.formatMessage(
-                          { id: INVALID_MESSAGE_IDS_WITH_EXAMPLE[granularity][side] },
-                          { format: displayFormat, example: hintExample },
-                      )
-                    : intl.formatMessage(
-                          { id: INVALID_MESSAGE_IDS_WITHOUT_EXAMPLE[granularity][side] },
-                          { format: displayFormat },
-                      );
+                return intl.formatMessage(
+                    { id: INVALID_MESSAGE_IDS[granularity][side] },
+                    { format: displayFormat },
+                );
         }
     };
 
@@ -819,7 +790,10 @@ export function PeriodRangePickerImpl({
         }
     }, []);
 
-    const placeholder = intl.formatMessage(messages.placeholder);
+    // The format to type, spelled as in the hint. The classic DateInput also shows its format as the
+    // placeholder, though as the raw date-fns pattern. A keyboard user cannot pick a period from the
+    // calendar, so a "Type or select" placeholder would mislead them.
+    const placeholder = displayFormat;
 
     return (
         <div
@@ -863,22 +837,14 @@ export function PeriodRangePickerImpl({
                 </YearPageAnchorContext.Provider>
             </PeriodRangeAccessibilityContext.Provider>
             <div id={hintId} className="gd-period-range-picker__hint">
-                {hintExample === undefined
-                    ? intl.formatMessage(messages.dateFormatLabel, { format: displayFormat })
-                    : intl.formatMessage(messages.dateFormatHintWithExample, {
-                          format: displayFormat,
-                          example: hintExample,
-                      })}
+                {intl.formatMessage(messages.dateFormatLabel, { format: displayFormat })}
                 {customRangeHint}
             </div>
             <InputErrorMessage descriptionId={startErrorId} errorText={getFieldErrorMessage("start")} />
             <InputErrorMessage descriptionId={endErrorId} errorText={getFieldErrorMessage("end")} />
-            {showRangePreview ? (
+            {showRangePreview && previewRange !== undefined ? (
                 <div className="gd-period-range-picker__preview s-period-range-picker-preview">
-                    {intl.formatMessage(
-                        { id: "filters.staticPeriod.rangePreview" },
-                        { range: previewRange ?? "\u2013" },
-                    )}
+                    {intl.formatMessage({ id: "filters.staticPeriod.rangePreview" }, { range: previewRange })}
                 </div>
             ) : null}
             <PreviewAnnouncer message={previewAnnouncement} />

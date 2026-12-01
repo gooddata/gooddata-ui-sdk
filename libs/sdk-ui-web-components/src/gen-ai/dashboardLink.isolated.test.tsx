@@ -22,6 +22,9 @@ import {
 import { GenAIAssistant } from "./GenAiAssistant.js";
 import { GenAiProvider } from "./GenAiProvider.js";
 
+// Load the dashboard SDK during collection, outside test and hook timeouts.
+await import("./internal/DashboardLinkedAssistant.js");
+
 type FakeState = {
     loading: { loading: boolean; result?: boolean };
     title: string;
@@ -110,10 +113,7 @@ describe("AI web component dashboard source", () => {
     const rendersOf = (workspace = "workspace") => renders[workspace] ?? [];
     const lastRender = (workspace = "workspace") => rendersOf(workspace).at(-1);
 
-    beforeAll(async () => {
-        // Load the dashboard SDK during setup, outside the first test's act() and timeout.
-        await import("./internal/DashboardLinkedAssistant.js");
-
+    beforeAll(() => {
         class GenAIChat extends GenAIAssistant {}
 
         customElements.define("fake-dashboard", FakeDashboard);

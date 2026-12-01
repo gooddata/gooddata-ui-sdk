@@ -8,12 +8,10 @@ import {
 import { DefaultApplicationId } from "@gooddata/sdk-pluggable-application-model";
 
 /**
- * Whether the header search may return Reports documents. Uses the same flags as the Analytics Catalog.
+ * Whether the header search may return Reports documents. Uses the same flag as the Analytics Catalog.
  */
-export function canSearchDocuments(
-    settings: Pick<ISettings, "enableBusinessBriefingReportsApp" | "enablePublisherV2">,
-): boolean {
-    return Boolean(settings.enableBusinessBriefingReportsApp && settings.enablePublisherV2);
+export function canSearchDocuments(settings: Pick<ISettings, "enableBusinessBriefingReportsApp">): boolean {
+    return Boolean(settings.enableBusinessBriefingReportsApp);
 }
 
 /**

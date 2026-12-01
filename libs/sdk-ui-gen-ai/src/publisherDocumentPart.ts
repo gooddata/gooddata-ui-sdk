@@ -8,11 +8,7 @@ import {
     isChatConversationPublisherDocumentContent,
     isChatConversationPublisherDocumentContentV2,
 } from "@gooddata/sdk-backend-spi";
-import {
-    type IUserWorkspaceSettings,
-    isPublisherAbsolutePeriodV2,
-    publisherDocumentContentSectionsV2,
-} from "@gooddata/sdk-model";
+import { isPublisherAbsolutePeriodV2, publisherDocumentContentSectionsV2 } from "@gooddata/sdk-model";
 
 export type PublisherDocumentPart =
     | IChatConversationPublisherDocumentContent
@@ -28,11 +24,7 @@ export function publisherDocumentPartFormat(part: PublisherDocumentPart): GenAIP
     return isChatConversationPublisherDocumentContentV2(part) ? "aac-v2" : "aac-v1";
 }
 
-export function publisherDocumentFormatOf(
-    settings: IUserWorkspaceSettings | undefined,
-): GenAIPublisherDocumentFormat {
-    return settings?.enablePublisherV2 ? "aac-v2" : "aac-v1";
-}
+export const PUBLISHER_DOCUMENT_FORMAT = "aac-v2" satisfies GenAIPublisherDocumentFormat;
 
 export interface IPublisherDocumentSummary {
     title: string;

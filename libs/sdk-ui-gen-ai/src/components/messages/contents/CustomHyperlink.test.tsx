@@ -28,7 +28,6 @@ type RenderCustomHyperlinkOptions = {
     canAnalyze?: boolean;
     canCreateDocument?: boolean;
     reportsAppEnabled?: boolean;
-    publisherV2Enabled?: boolean;
     linkHandler?: (event: LinkHandlerEvent) => string | undefined;
 };
 
@@ -40,7 +39,6 @@ function renderCustomHyperlinkComponent({
     canAnalyze = false,
     canCreateDocument = true,
     reportsAppEnabled = true,
-    publisherV2Enabled = true,
     linkHandler,
     isLinkEnabled,
 }: RenderCustomHyperlinkOptions = {}) {
@@ -53,12 +51,7 @@ function renderCustomHyperlinkComponent({
             linkHandler={linkHandler}
             isLinkEnabled={isLinkEnabled}
         >
-            <CustomHyperlinkComponent
-                href={href}
-                text={text}
-                reportsAppEnabled={reportsAppEnabled}
-                publisherV2Enabled={publisherV2Enabled}
-            />
+            <CustomHyperlinkComponent href={href} text={text} reportsAppEnabled={reportsAppEnabled} />
         </ConfigProvider>,
     );
 }
@@ -218,16 +211,6 @@ describe("CustomHyperlinkComponent", () => {
         ["report", "gooddata://report?ws=workspace_1&id=report_1"],
     ])("renders plain text for %s when the Reports app is off", (_description, href) => {
         renderCustomHyperlinkComponent({ href, reportsAppEnabled: false });
-
-        expect(screen.getByText(plainText)).toBeInTheDocument();
-        expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    });
-
-    it("renders plain text for document when Publisher v2 is off", () => {
-        renderCustomHyperlinkComponent({
-            href: "gooddata://document?ws=workspace_1&id=document_1",
-            publisherV2Enabled: false,
-        });
 
         expect(screen.getByText(plainText)).toBeInTheDocument();
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
@@ -424,8 +407,8 @@ describe("CustomHyperlink", () => {
         );
     }
 
-    it("renders a document link when the workspace settings enable the Reports app and Publisher v2", () => {
-        renderWithSettings({ enableBusinessBriefingReportsApp: true, enablePublisherV2: true });
+    it("renders a document link when the workspace settings enable the Reports app", () => {
+        renderWithSettings({ enableBusinessBriefingReportsApp: true });
 
         expect(screen.getByRole("link")).toHaveAttribute(
             "href",
@@ -433,11 +416,8 @@ describe("CustomHyperlink", () => {
         );
     });
 
-    it.each([
-        ["the Reports app", { enableBusinessBriefingReportsApp: false, enablePublisherV2: true }],
-        ["Publisher v2", { enableBusinessBriefingReportsApp: true, enablePublisherV2: false }],
-    ])("renders a document as plain text when the workspace settings turn off %s", (_d, settings) => {
-        renderWithSettings(settings);
+    it("renders a document as plain text when the workspace settings turn off the Reports app", () => {
+        renderWithSettings({ enableBusinessBriefingReportsApp: false });
 
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
     });

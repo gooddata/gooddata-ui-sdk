@@ -20,7 +20,6 @@ export type CustomHyperlinkOwnProps = {
 type CustomHyperlinkProps = CustomHyperlinkOwnProps & {
     conversation?: IChatConversationLocal;
     reportsAppEnabled?: boolean;
-    publisherV2Enabled?: boolean;
 };
 
 /**
@@ -32,7 +31,6 @@ export function CustomHyperlinkComponent({
     text,
     conversation,
     reportsAppEnabled,
-    publisherV2Enabled,
 }: CustomHyperlinkProps) {
     const { linkHandler, allowNativeLinks, isLinkEnabled, canManage, canAnalyze, canCreateDocument } =
         useConfig();
@@ -104,9 +102,6 @@ export function CustomHyperlinkComponent({
         return text;
     }
     if ((parsedRef.type === "report" || parsedRef.type === "document") && !reportsAppEnabled) {
-        return text;
-    }
-    if (parsedRef.type === "document" && !publisherV2Enabled) {
         return text;
     }
     if (parsedRef.type === "report" && !canCreateDocument) {
@@ -186,7 +181,6 @@ export function CustomHyperlink({ href, text }: CustomHyperlinkOwnProps) {
             text={text}
             conversation={conversation}
             reportsAppEnabled={!!settings?.enableBusinessBriefingReportsApp}
-            publisherV2Enabled={!!settings?.enablePublisherV2}
         />
     );
 }

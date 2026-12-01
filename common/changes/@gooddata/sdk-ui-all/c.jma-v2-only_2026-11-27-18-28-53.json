@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-model, sdk-backend-tiger, sdk-ui-gen-ai, sdk-ui-catalog, sdk-ui-pluggable-host: Remove the `enablePublisherV2` feature flag; Reports always use documents.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

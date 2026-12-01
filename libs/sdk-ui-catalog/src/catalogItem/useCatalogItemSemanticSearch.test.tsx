@@ -49,7 +49,6 @@ const smartSearchOn = createWrapper({ enableCatalogSmartSearchResults: true });
 const smartSearchWithDocuments = createWrapper({
     enableCatalogSmartSearchResults: true,
     enableBusinessBriefingReportsApp: true,
-    enablePublisherV2: true,
 });
 const smartSearchOff = createWrapper({ enableCatalogSmartSearchResults: false });
 const smartSearchWithParameters = createWrapper({

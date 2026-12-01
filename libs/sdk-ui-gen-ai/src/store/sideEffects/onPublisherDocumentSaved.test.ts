@@ -7,10 +7,8 @@ import {
     type GenAIPublisherDocumentFormat,
     type IChatConversationMultipartPart,
 } from "@gooddata/sdk-backend-spi";
-import { type IUserWorkspaceSettings } from "@gooddata/sdk-model";
 
 import { type IChatConversationLocalItem } from "../../model.js";
-import { chatWindowSliceReducer } from "../chatWindow/chatWindowSlice.js";
 import { messagesSliceReducer, publisherDocumentSavedAction } from "../messages/messagesSlice.js";
 
 import { onPublisherDocumentSaved } from "./onPublisherDocumentSaved.js";
@@ -34,16 +32,8 @@ const messageWith = (parts: IChatConversationMultipartPart[]): IChatConversation
     content: { type: "multipart", parts },
 });
 
-const settingsWithPublisherV2 = (enablePublisherV2: boolean): IUserWorkspaceSettings => ({
-    userId: "user_1",
-    workspace: "workspace_1",
-    locale: "en-US",
-    separators: { thousand: ",", decimal: "." },
-    enablePublisherV2,
-});
-
 const getState =
-    (parts: IChatConversationMultipartPart[] = [], settings?: IUserWorkspaceSettings) =>
+    (parts: IChatConversationMultipartPart[] = []) =>
     () => ({
         messages: {
             ...messagesSliceReducer(undefined, { type: "test/init" }),
@@ -61,14 +51,9 @@ const getState =
                 updatedAt: new Date(1).toISOString(),
             },
         },
-        chatWindow: { ...chatWindowSliceReducer(undefined, { type: "test/init" }), settings },
     });
 
-async function resaved(
-    parts: IChatConversationMultipartPart[],
-    settings?: IUserWorkspaceSettings,
-    format?: GenAIPublisherDocumentFormat,
-) {
+async function resaved(parts: IChatConversationMultipartPart[], format?: GenAIPublisherDocumentFormat) {
     const resavePublisherDocument = vi.fn(() => Promise.resolve());
     const getConversationThread = vi.fn(() => ({ resavePublisherDocument }));
     const getChatConversations = vi.fn(() => ({ getConversationThread }));
@@ -82,7 +67,7 @@ async function resaved(
                 workspace: "workspace_1",
                 isPreview: true,
             },
-            getState: getState(parts, settings),
+            getState: getState(parts),
         },
         onPublisherDocumentSaved,
         action("report_1", format),
@@ -115,29 +100,18 @@ describe("onPublisherDocumentSaved", () => {
         });
     });
 
-    it.each([
-        ["aac-v2 with Publisher v2 on", true, "aac-v2"],
-        ["aac-v1 with Publisher v2 off", false, "aac-v1"],
-    ])(
-        "records a document whose part the chat no longer holds as %s",
-        async (_name, enablePublisherV2, format) => {
-            const { resavePublisherDocument } = await resaved([], settingsWithPublisherV2(enablePublisherV2));
+    it("records a document whose part the chat no longer holds as aac-v2", async () => {
+        const { resavePublisherDocument } = await resaved([]);
 
-            expect(resavePublisherDocument).toHaveBeenCalledWith("report_1", "saved_report_1", { format });
-        },
-    );
+        expect(resavePublisherDocument).toHaveBeenCalledWith("report_1", "saved_report_1", {
+            format: "aac-v2",
+        });
+    });
 
-    it.each<[string, boolean, GenAIPublisherDocumentFormat]>([
-        ["aac-v1 with Publisher v2 on", true, "aac-v1"],
-        ["aac-v2 with Publisher v2 off", false, "aac-v2"],
-    ])(
+    it.each<GenAIPublisherDocumentFormat>(["aac-v1", "aac-v2"])(
         "records a document in the format the saved event names, %s, while the chat does not hold its part",
-        async (_name, enablePublisherV2, format) => {
-            const { resavePublisherDocument } = await resaved(
-                [],
-                settingsWithPublisherV2(enablePublisherV2),
-                format,
-            );
+        async (format) => {
+            const { resavePublisherDocument } = await resaved([], format);
 
             expect(resavePublisherDocument).toHaveBeenCalledWith("report_1", "saved_report_1", { format });
         },
@@ -146,7 +120,6 @@ describe("onPublisherDocumentSaved", () => {
     it("records a document in the format the saved event names over the format of its part", async () => {
         const { resavePublisherDocument } = await resaved(
             [{ type: "publisherDocument", publisherDocument: null, ref: "report_1" }],
-            undefined,
             "aac-v2",
         );
 

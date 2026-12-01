@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
 /**
- * The feature flags that must all be on for the catalog to list and edit documents.
+ * The feature flags the catalog needs on to list and edit documents.
  */
-export const CATALOG_DOCUMENT_FLAGS = ["enableBusinessBriefingReportsApp", "enablePublisherV2"] as const;
+export const CATALOG_DOCUMENT_FLAGS = ["enableBusinessBriefingReportsApp"] as const;

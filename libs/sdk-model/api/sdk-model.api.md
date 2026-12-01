@@ -4206,7 +4206,6 @@ export interface IFeatureFlags {
     enablePartialDataResults?: boolean;
     enablePreAggregationDatasets?: boolean;
     enablePublisherDocumentV3?: boolean;
-    enablePublisherV2?: boolean;
     enableQueryTags?: boolean;
     enableRadarChart?: boolean;
     enableRankingStrictLimit?: boolean;

@@ -59,7 +59,6 @@ describe("canEditCatalogItem", () => {
         const aliceDocument = buildItem({ type: "document", creatorLogin: "alice" });
         const documentFlags: ISettings = {
             enableBusinessBriefingReportsApp: true,
-            enablePublisherV2: true,
         };
 
         it.each(Object.keys(documentFlags))("keeps documents read-only for everyone without %s", (flag) => {
