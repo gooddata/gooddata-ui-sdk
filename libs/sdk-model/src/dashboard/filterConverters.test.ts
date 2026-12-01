@@ -2,7 +2,11 @@
 
 import { describe, expect, it } from "vitest";
 
-import { newAbsoluteGranularityDateFilter, newPositiveAttributeFilter } from "../execution/filter/factory.js";
+import {
+    newAbsoluteGranularityDateFilter,
+    newParameterizedDateFilter,
+    newPositiveAttributeFilter,
+} from "../execution/filter/factory.js";
 import { idRef, uriRef } from "../objRef/factory.js";
 
 import {
@@ -103,10 +107,15 @@ describe("filter context with an absolute date filter with granularity", () => {
 });
 
 describe("filter context with a parameterized date filter", () => {
-    const items: FilterContextItem[] = [
-        dashboardAttributeFilter,
-        newDashboardParameterizedDateFilter(idRef("period", "parameter"), { localIdentifier: "period" }),
-    ];
+    const parameter = idRef("period", "parameter");
+    const commonPeriod = newDashboardParameterizedDateFilter(parameter, {
+        localIdentifier: "period",
+        emptyValueHandling: "include",
+    });
+    const ownPeriod = newDashboardParameterizedDateFilter(parameter, {
+        dataSet: ownDataSet,
+        localIdentifier: "own",
+    });
 
     it.each([
         ["filterContextItemsToDashboardFiltersByWidget", filterContextItemsToDashboardFiltersByWidget],
@@ -114,11 +123,32 @@ describe("filter context with a parameterized date filter", () => {
             "filterContextItemsToDashboardFiltersByRichTextWidget",
             filterContextItemsToDashboardFiltersByRichTextWidget,
         ],
-    ])("%s should throw", (_name, convert) => {
-        expect(() => convert(items, { dateDataSet: widgetDataSet })).toThrow();
+    ])("%s should filter by the period on the date dataset of the widget or its own", (_name, convert) => {
+        expect(convert([commonPeriod, ownPeriod], { dateDataSet: widgetDataSet })).toEqual([
+            newParameterizedDateFilter(widgetDataSet, parameter, {
+                localIdentifier: "period",
+                emptyValueHandling: "include",
+            }),
+            newParameterizedDateFilter(ownDataSet, parameter, { localIdentifier: "own" }),
+        ]);
     });
 
-    it("filterContextItemsToDashboardFiltersByDateDataSet should throw", () => {
-        expect(() => filterContextItemsToDashboardFiltersByDateDataSet(items, requestedDataSet)).toThrow();
+    it("filterContextItemsToDashboardFiltersByWidget should leave the common period out for a widget without a date dataset", () => {
+        expect(
+            filterContextItemsToDashboardFiltersByWidget([dashboardAttributeFilter, commonPeriod], {}),
+        ).toHaveLength(1);
+    });
+
+    it("filterContextItemsToDashboardFiltersByWidget should throw on the common period without a widget", () => {
+        expect(() => filterContextItemsToDashboardFiltersByWidget([commonPeriod])).toThrow();
+    });
+
+    it("filterContextItemsToDashboardFiltersByDateDataSet should filter by the period on the requested date dataset", () => {
+        expect(filterContextItemsToDashboardFiltersByDateDataSet([commonPeriod], requestedDataSet)).toEqual([
+            newParameterizedDateFilter(requestedDataSet, parameter, {
+                localIdentifier: "period",
+                emptyValueHandling: "include",
+            }),
+        ]);
     });
 });

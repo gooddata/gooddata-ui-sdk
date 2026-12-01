@@ -741,7 +741,6 @@ describe("collectAppliedParameterEntriesForRoots", () => {
         },
         filterRoots,
         workspaceParameterByRef: new Map<string, IScalarParameterMetadataObject>(),
-        isStringEnabled: true,
     });
 
     it("includes an applied entry that a given root depends on", () => {
@@ -784,7 +783,6 @@ describe("resolveParameterDisplayValues", () => {
         workspaceParameterByRef: new Map(
             workspaceParameters.map((parameter) => [objRefToString(parameter.ref), parameter]),
         ),
-        isStringEnabled: true,
     });
 
     const topNParameter: IDashboardParameter = { ref: topNRef, parameterType: "NUMBER", mode: "active" };

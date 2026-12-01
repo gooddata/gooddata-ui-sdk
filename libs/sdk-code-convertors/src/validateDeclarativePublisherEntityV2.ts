@@ -14,6 +14,7 @@ import {
 } from "@gooddata/sdk-model";
 
 import { type DeclarativePublisherEntityKindV2 } from "./declarativePublisherTypesV2.js";
+import { readPublisherStoredEntity } from "./publisherStoredContent.js";
 
 type AuditKey = "createdAt" | "createdBy" | "modifiedAt" | "modifiedBy";
 
@@ -180,10 +181,13 @@ function issuesOfKind(
     kind: DeclarativePublisherEntityKindV2,
     knownKeys: ReadonlySet<string>,
 ): IPublisherValidationIssueV2[] {
+    const read = readPublisherStoredEntity(entity);
     return [
         ...unknownKeyIssues(entity, knownKeys),
         ...idIssues(entity["id"]),
-        ...validatePublisherEntityV2(asDefinition(entity, kind)).map(onStoredKeys),
+        ...(read.valid
+            ? validatePublisherEntityV2(asDefinition(read.value, kind)).map(onStoredKeys)
+            : read.issues),
     ];
 }
 
@@ -218,9 +222,10 @@ export function validateDeclarativePublisherEntityWithOptionalKindV2(
 }
 
 /**
- * Validates a stored v2 document, document template or page template, named by the bare `id` the
- * declarative API stores. It runs the sdk-model validator, and an issue on the reference is reported
- * on `id`.
+ * Validates a stored document, document template or page template of any stored version, named by
+ * the bare `id` the declarative API stores. It runs the sdk-model validator, and an issue on the
+ * reference is reported on `id`. Issues in version 3 content carry the model's paths: a reference's id
+ * is at `identifier`, not at `identifier.id`.
  *
  * @remarks
  * The declarative API stores no `type`, so the kind is passed next to the entity. Every key the

@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: The disabled options of the trend dropdown in the Key driver analysis dialog can be reached with the keyboard, so screen readers announce them as unavailable; they still can't be selected.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

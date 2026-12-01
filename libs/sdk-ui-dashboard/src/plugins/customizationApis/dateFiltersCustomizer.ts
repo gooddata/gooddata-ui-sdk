@@ -1,52 +1,44 @@
 // (C) 2021-2026 GoodData Corporation
 
-import { InvariantError } from "ts-invariant";
-
 import { type DashboardDateFilterOfAnyType } from "@gooddata/sdk-model";
 
 import {
-    type DateFilterOfAnyTypeComponentProvider,
     type OptionalDateFilterComponentProvider,
     type OptionalDateFilterOfAnyTypeComponentProvider,
 } from "../../presentation/dashboardContexts/types.js";
 import { toDateFilterOfAnyTypeProvider } from "../../presentation/filterBar/dateFilter/dateFilterOfAnyTypeProvider.js";
-import { DefaultDashboardDateFilter } from "../../presentation/filterBar/dateFilter/DefaultDashboardDateFilter.js";
 import { type CustomDashboardDateFilterOfAnyTypeComponent } from "../../presentation/filterBar/dateFilter/types.js";
 import { type IDateFiltersCustomizer } from "../customizer.js";
 
 import { type IDashboardCustomizationLogger } from "./customizationLogging.js";
 
-const DefaultDateFilterRendererProvider: DateFilterOfAnyTypeComponentProvider = () => {
-    return DefaultDashboardDateFilter;
-};
-
 interface IDateFiltersCustomizerState {
     addCustomProvider(provider: OptionalDateFilterOfAnyTypeComponentProvider): void;
-    resolve(filter: DashboardDateFilterOfAnyType): CustomDashboardDateFilterOfAnyTypeComponent;
+    /**
+     * Undefined means that no plugin customized the filter. The default component is not part of the state, so
+     * that the dashboard can tell it from a plugin that chose it and use a provider of its host first.
+     */
+    resolveCustom(
+        filter: DashboardDateFilterOfAnyType,
+    ): CustomDashboardDateFilterOfAnyTypeComponent | undefined;
 }
 
 class DefaultDateFiltersCustomizerState implements IDateFiltersCustomizerState {
     /*
-     * Chain of providers. Providers are evaluated from last to first. As soon as some provider returns
+     * Chain of custom providers. Providers are evaluated from last to first. As soon as some provider returns
      * a Component, then that component will be used for rendering. If provider returns undefined, the evaluation
      * continues to next provider in the chain.
-     *
-     * Note: the chain is 'primed' with a provider that always returns the default DateFilter renderer.
      */
-    private readonly providerChain: OptionalDateFilterOfAnyTypeComponentProvider[];
-
-    constructor(defaultProvider: DateFilterOfAnyTypeComponentProvider) {
-        this.providerChain = [defaultProvider];
-    }
+    private readonly providerChain: OptionalDateFilterOfAnyTypeComponentProvider[] = [];
 
     addCustomProvider(provider: OptionalDateFilterOfAnyTypeComponentProvider): void {
         this.providerChain.push(provider);
     }
 
-    resolve(filter: DashboardDateFilterOfAnyType): CustomDashboardDateFilterOfAnyTypeComponent {
-        const providerStack = [...this.providerChain].reverse();
-
-        for (const provider of providerStack) {
+    resolveCustom(
+        filter: DashboardDateFilterOfAnyType,
+    ): CustomDashboardDateFilterOfAnyTypeComponent | undefined {
+        for (const provider of [...this.providerChain].reverse()) {
             const Component = provider(filter);
 
             if (Component) {
@@ -54,9 +46,7 @@ class DefaultDateFiltersCustomizerState implements IDateFiltersCustomizerState {
             }
         }
 
-        // if this happens then the provider chain got messed up. by default the chain contains the default
-        // provider which never returns undefined
-        throw new InvariantError();
+        return undefined;
     }
 }
 
@@ -81,8 +71,10 @@ class SealedDateFiltersCustomizerState implements IDateFiltersCustomizerState {
         );
     };
 
-    public resolve = (filter: DashboardDateFilterOfAnyType): CustomDashboardDateFilterOfAnyTypeComponent => {
-        return this.state.resolve(filter);
+    public resolveCustom = (
+        filter: DashboardDateFilterOfAnyType,
+    ): CustomDashboardDateFilterOfAnyTypeComponent | undefined => {
+        return this.state.resolveCustom(filter);
     };
 }
 
@@ -101,12 +93,9 @@ export class DefaultDateFiltersCustomizer implements IDateFiltersCustomizer {
     private readonly logger: IDashboardCustomizationLogger;
     private state: IDateFiltersCustomizerState;
 
-    constructor(
-        logger: IDashboardCustomizationLogger,
-        defaultProvider: DateFilterOfAnyTypeComponentProvider = DefaultDateFilterRendererProvider,
-    ) {
+    constructor(logger: IDashboardCustomizationLogger) {
         this.logger = logger;
-        this.state = new DefaultDateFiltersCustomizerState(defaultProvider);
+        this.state = new DefaultDateFiltersCustomizerState();
     }
 
     public withCustomProvider = (provider: OptionalDateFilterComponentProvider): IDateFiltersCustomizer => {
@@ -123,8 +112,12 @@ export class DefaultDateFiltersCustomizer implements IDateFiltersCustomizer {
         return this;
     };
 
-    public getDateFilterOfAnyTypeProvider = (): DateFilterOfAnyTypeComponentProvider => {
-        return (filter) => this.state.resolve(filter);
+    /**
+     * Returns the provider of the registered customizations. It returns undefined for a filter that no plugin
+     * customized, so that the dashboard can still use a provider passed by its host before the default one.
+     */
+    public getDateFilterOfAnyTypeProvider = (): OptionalDateFilterOfAnyTypeComponentProvider => {
+        return (filter) => this.state.resolveCustom(filter);
     };
 
     public sealCustomizer = (): void => {

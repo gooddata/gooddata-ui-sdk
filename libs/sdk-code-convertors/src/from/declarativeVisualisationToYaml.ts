@@ -68,7 +68,13 @@ import { CoreErrorCode, type IErrorContext, newError, updateErrorContext } from 
 import { remapLocationAttribute } from "../utils/locationUtils.js";
 import { VISUALISATION_COMMENT } from "../utils/texts.js";
 import { visualizationUrlToYamlVisType } from "../utils/visualisationTypeMap.js";
-import { cleanUpItems, entryWithSpace, fillOptionalMetaFields, getIdentifier } from "../utils/yamlUtils.js";
+import {
+    cleanUpItems,
+    entryWithSpace,
+    fillOptionalMetaFields,
+    getIdentifier,
+    pythonReadableYaml,
+} from "../utils/yamlUtils.js";
 
 import { type YamlFilterMapEntry, declarativeFiltersToYaml } from "./filtersToYaml.js";
 
@@ -102,10 +108,13 @@ export function declarativeVisualisationToYaml(
     }
 
     // Create new doc and add mandatory fields right away
-    const doc = new Document({
-        type,
-        id: visualisation.id,
-    });
+    const doc = new Document(
+        {
+            type,
+            id: visualisation.id,
+        },
+        pythonReadableYaml,
+    );
 
     // Add intro comment to the document
     doc.commentBefore = VISUALISATION_COMMENT;

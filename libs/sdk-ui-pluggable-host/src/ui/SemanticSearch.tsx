@@ -1,10 +1,11 @@
 // (C) 2026 GoodData Corporation
 
-import { type ComponentProps, useCallback, useEffect, useMemo } from "react";
+import { type ComponentProps, useCallback, useEffect } from "react";
 
 import { useIntl } from "react-intl";
 
 import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
+import { type GenAIObjectType } from "@gooddata/sdk-model";
 import {
     FooterButtonAiAssistant,
     type ISearchMetrics,
@@ -12,8 +13,6 @@ import {
     SearchOverlay,
     useSearchMetrics,
 } from "@gooddata/sdk-ui-semantic-search/internal";
-
-import { getSearchObjectTypes } from "./searchObjectTypes.js";
 
 const RESULTS_LIMIT = 10;
 
@@ -28,8 +27,8 @@ export interface ISemanticSearchProps {
     canManage?: boolean;
     canAnalyze?: boolean;
     canFullControl?: boolean;
-    /** Whether the search also returns Reports documents. */
-    includeDocuments?: boolean;
+    /** The object types to search for. */
+    objectTypes: GenAIObjectType[];
     metadataTimeZone?: string;
     isTrial?: boolean;
     enableUseGenAIChat?: boolean;
@@ -44,18 +43,13 @@ export function SemanticSearch({
     canManage = false,
     canAnalyze = false,
     canFullControl = false,
-    includeDocuments = false,
+    objectTypes,
     isTrial = false,
     enableUseGenAIChat = false,
     onAskAiAssistant,
     onEvent,
 }: ISemanticSearchProps) {
     const intl = useIntl();
-
-    const objectTypes = useMemo(
-        () => getSearchObjectTypes({ canManage, includeDocuments }),
-        [canManage, includeDocuments],
-    );
 
     const reportSearchMetrics = useCallback(
         (metrics: ISearchMetrics) => {

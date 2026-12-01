@@ -50,8 +50,9 @@ export interface IUseDashboardCopilotResult {
     /**
      * Get props for Dashboard. Appends application event handlers after internal handlers and calls
      * the internal onStateChange before the application callback. Merges config while keeping aiMode
-     * controlled by the copilot. AI mode stays active until a successful save, cancellation, or dashboard
-     * disconnection; other props pass through unchanged. Call without arguments for defaults.
+     * controlled by the copilot. After a definition is applied, AI mode stays active until a successful
+     * save, cancellation, or dashboard disconnection. Work ending without an applied definition clears
+     * AI mode; other props pass through unchanged. Call without arguments for defaults.
      */
     dashboardProps: (props?: IDashboardProps) => IDashboardProps;
     /**
@@ -196,6 +197,7 @@ function createDashboardConnection(
     const type = CopilotBuildType.Dashboard;
     let active = true;
     let wasWorking = false;
+    let workAppliedDefinition = false;
     let dashboardDispatch: DashboardDispatch | undefined;
     let chatDispatch: EnhancedStore["dispatch"] | undefined;
     const applications = new Map<string, ICopilotTarget>();
@@ -251,7 +253,10 @@ function createDashboardConnection(
         const isWorking = copilot.getStatus({ ...context, type }) !== "idle";
         // After cancellation, ongoing work must not reactivate AI mode.
         if (active && isWorking && !wasWorking) {
+            workAppliedDefinition = false;
             onAiModeChange(true);
+        } else if (active && !isWorking && wasWorking && !workAppliedDefinition) {
+            onAiModeChange(false);
         }
         wasWorking = isWorking;
     });
@@ -344,6 +349,7 @@ function createDashboardConnection(
                     if (target && event.correlationId) {
                         if (isDashboardDefinitionChanged(event)) {
                             applications.delete(event.correlationId);
+                            workAppliedDefinition = true;
                             copilot.definitionApplied(event.correlationId, target);
                         } else if (isDashboardCommandFailed(event) || isDashboardCommandRejected(event)) {
                             applications.delete(event.correlationId);

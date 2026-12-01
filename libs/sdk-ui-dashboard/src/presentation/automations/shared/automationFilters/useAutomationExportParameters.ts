@@ -123,12 +123,7 @@ export function useAutomationExportParameters({
     effectiveParametersByTab,
 }: IUseAutomationExportParametersProps): IUseAutomationExportParameters {
     const {
-        parameters: {
-            enabled: parametersEnabled,
-            stringParametersEnabled,
-            catalog,
-            dashboardParametersByTab,
-        },
+        parameters: { enabled: parametersEnabled, catalog, dashboardParametersByTab },
         tabIds,
         widgetLocalIdToTabIdMap: widgetTabMap,
     } = useAutomationsContext();
@@ -145,7 +140,6 @@ export function useAutomationExportParameters({
             storedByTab ?? effectiveParametersByTab,
             dashboardParametersByTab,
             catalog,
-            stringParametersEnabled,
         );
     });
 
@@ -174,14 +168,13 @@ export function useAutomationExportParameters({
             // path; dashboard schedules have no widget context and fall back to dashboard/default
             // inside availableAutomationParameters.
             const widgetParameterValues = widget
-                ? exportParametersToValues(effectiveParametersByTab[tabId] ?? [], stringParametersEnabled)
+                ? exportParametersToValues(effectiveParametersByTab[tabId] ?? [])
                 : [];
             result[tabId] = availableAutomationParameters(
                 catalog,
                 editedParametersByTab[tabId] ?? [],
                 dashboardParametersByTab[tabId] ?? [],
                 widgetParameterValues,
-                stringParametersEnabled,
             );
         }
         return result;
@@ -194,27 +187,15 @@ export function useAutomationExportParameters({
         catalog,
         dashboardParametersByTab,
         effectiveParametersByTab,
-        stringParametersEnabled,
     ]);
 
     // The fresh per-tab execution set reconstructed from the current dashboard's effective values.
     const parametersForNewAutomation = useMemo(
         () =>
             parametersEnabled
-                ? reconstructParametersByTab(
-                      effectiveParametersByTab,
-                      dashboardParametersByTab,
-                      catalog,
-                      stringParametersEnabled,
-                  )
+                ? reconstructParametersByTab(effectiveParametersByTab, dashboardParametersByTab, catalog)
                 : {},
-        [
-            parametersEnabled,
-            effectiveParametersByTab,
-            dashboardParametersByTab,
-            catalog,
-            stringParametersEnabled,
-        ],
+        [parametersEnabled, effectiveParametersByTab, dashboardParametersByTab, catalog],
     );
 
     const applyLatest = useCallback(() => {
@@ -338,14 +319,12 @@ function reconstructParametersByTab(
     byTab: Record<string, IDashboardExportParameter[]>,
     dashboardParametersByTab: Record<string, IDashboardParameter[]>,
     catalog: IScalarParameterMetadataObject[],
-    isStringParametersEnabled: boolean,
 ): EditedParametersByTab {
     return mapValues(byTab, (exportParameters, tabId) =>
         reconstructAutomationParametersFromExportParameters(
             exportParameters,
             dashboardParametersByTab[tabId] ?? [],
             catalog,
-            isStringParametersEnabled,
         ),
     );
 }

@@ -6,6 +6,14 @@
         "outDir": "./esm",
         "ignoreDeprecations": "5.0"
     },
-    "exclude": ["src/antlr4/maql/**", "**/*.test.ts"],
+    "exclude": [
+        "src/antlr4/maql/**",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.test.utils.ts",
+        "**/*.test.utils.tsx",
+        "**/*.test.helpers.ts",
+        "**/*.test.helpers.tsx"
+    ],
     "include": ["src/**/*"]
 }

@@ -23,6 +23,7 @@ import {
     PUBLISHER_DOCUMENT_TEMPLATE_COMMENT,
     PUBLISHER_PAGE_LAYOUT_COMMENT,
 } from "../utils/texts.js";
+import { pythonReadableYaml } from "../utils/yamlUtils.js";
 
 import {
     declarativePublisherDocumentPageToYaml,
@@ -82,7 +83,7 @@ function toDocument<TDocument>(
     entries: Array<[string, unknown]>,
     comment: string = PUBLISHER_DOCUMENT_COMMENT,
 ): { content: string; json: TDocument } {
-    const doc = new Document(mapOf(entries));
+    const doc = new Document(mapOf(entries), pythonReadableYaml);
     doc.commentBefore = comment;
     return {
         content: doc.toString({ lineWidth: 0 }),

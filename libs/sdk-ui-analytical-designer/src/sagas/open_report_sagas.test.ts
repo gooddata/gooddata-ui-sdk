@@ -42,7 +42,6 @@ import {
     enableAnalyticalDesignerCatalogSideload,
     enableDateRangeParameters,
     enableParameters,
-    enableStringParameters,
 } from "../selectors/feature_flag_selector.js";
 import { workspacePermissions } from "../selectors/permissions_selector.js";
 import { getTagsConfiguration } from "../selectors/route_selector.js";
@@ -995,14 +994,12 @@ describe("Open report sagas", () => {
         function runWithParameters(
             parameters: IInsightParameterValue[],
             parametersEnabled = true,
-            stringParametersEnabled = true,
             catalogLoaded = true,
         ) {
             const insight: IInsight = { ...dummyInsight, insight: { ...dummyInsight.insight, parameters } };
             return expectSaga(restoreInsightParameterFilters, insight)
                 .provide([
                     [select(enableParameters), parametersEnabled],
-                    [select(enableStringParameters), stringParametersEnabled],
                     [select(hasCatalogFirstLoaded), catalogLoaded],
                     [select(getCatalogParameters), catalogParameters],
                 ])
@@ -1019,31 +1016,9 @@ describe("Open report sagas", () => {
         });
 
         it("returns no filters and no warning when the catalog did not load", async () => {
-            const { returnValue } = await runWithParameters(
-                [{ ref: threshold.ref, value: 50 }],
-                true,
-                true,
-                false,
-            );
+            const { returnValue } = await runWithParameters([{ ref: threshold.ref, value: 50 }], true, false);
 
             expect(returnValue).toEqual({ filters: [], warnings: [] });
-        });
-
-        it("skips string values without a warning when string parameters are disabled", async () => {
-            const { returnValue } = await runWithParameters(
-                [
-                    { ref: scenario.ref, value: "Optimistic" },
-                    { ref: idRef("deleted_param", "parameter"), value: "Budget" },
-                    { ref: threshold.ref, value: 50 },
-                ],
-                true,
-                false,
-            );
-
-            expect(returnValue).toMatchObject({
-                filters: [{ parameterRef: threshold.ref, value: 50 }],
-                warnings: [],
-            });
         });
 
         it("drops removed and incompatible values and returns one warning per parameter", async () => {

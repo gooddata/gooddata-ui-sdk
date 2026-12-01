@@ -76,6 +76,62 @@ describe("useAutofocus", () => {
         expect(focus).not.toHaveBeenCalled();
     });
 
+    function addModal(): HTMLDivElement {
+        const modal = document.createElement("div");
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.appendChild(document.createElement("button"));
+        document.body.appendChild(modal);
+        return modal;
+    }
+
+    it("does not take the focus from a modal dialog that was focused before the editor asked for it", () => {
+        // the unsaved changes dialog mounts with the editor when it is closed from the minimized chip,
+        // and it can take the focus before the editor asks for it
+        const modal = addModal();
+        const confirmButton = modal.querySelector("button")!;
+        confirmButton.focus();
+        renderHook(() => useAutofocus(element, editor, true));
+
+        height = 100;
+        vi.advanceTimersByTime(1000);
+        expect(focus).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(confirmButton);
+    });
+
+    it("does not take the focus while a modal dialog over the editor has not focused yet", () => {
+        addModal();
+        renderHook(() => useAutofocus(element, editor, true));
+
+        height = 100;
+        vi.advanceTimersByTime(1000);
+        expect(focus).not.toHaveBeenCalled();
+    });
+
+    it("takes the focus once the modal dialog over the editor closes and leaves it on the page", () => {
+        const modal = addModal();
+        modal.querySelector("button")!.focus();
+        renderHook(() => useAutofocus(element, editor, true));
+
+        height = 100;
+        vi.advanceTimersByTime(100);
+        expect(focus).not.toHaveBeenCalled();
+
+        modal.remove();
+        vi.advanceTimersByTime(100);
+        expect(focus).toHaveBeenCalledTimes(1);
+    });
+
+    it("focuses the editor inside its own modal dialog", () => {
+        const modal = addModal();
+        modal.appendChild(element);
+        renderHook(() => useAutofocus(element, editor, true));
+
+        height = 100;
+        vi.advanceTimersByTime(100);
+        expect(focus).toHaveBeenCalledTimes(1);
+    });
+
     it("does nothing without autofocus", () => {
         height = 100;
         renderHook(() => useAutofocus(element, editor, false));

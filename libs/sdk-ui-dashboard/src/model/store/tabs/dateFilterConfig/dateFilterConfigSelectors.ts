@@ -12,8 +12,10 @@ import {
 import { type IDateFilterOptionsByType } from "@gooddata/sdk-ui-filters";
 
 import { convertDateFilterConfigToDateFilterOptions } from "../../../../_staging/dateFilterConfig/dateFilterConfigConverters.js";
+import { periodPresetsForDateFilter } from "../../../../_staging/dateFilterConfig/periodPresets.js";
 import { type DateFilterValidationResult } from "../../../../types.js";
 import { createMemoizedSelector } from "../../_infra/selectors.js";
+import { selectCatalogDateRangeParameters } from "../../catalog/catalogSelectors.js";
 import { selectIsInEditMode } from "../../renderMode/renderModeSelectors.js";
 import { type DashboardSelector } from "../../types.js";
 import { selectActiveTabLocalIdentifier, selectTabs } from "../tabsSelectors.js";
@@ -135,6 +137,27 @@ const effectiveDateFilterConfigIsUsingOverrides = createSelector(
         return activeTab.dateFilterConfig.isUsingDashboardOverrides;
     },
 );
+
+/**
+ * Returns the effective date filter options with the periods of the catalog. The periods of the granularities
+ * the dashboard hides are not listed, the same as their presets.
+ *
+ * @internal
+ */
+export const selectEffectiveDateFilterOptionsWithPeriods: DashboardSelector<IDateFilterOptionsByType> =
+    createSelector(
+        selectEffectiveDateFilterOptions,
+        selectCatalogDateRangeParameters,
+        effectiveDateFilterConfigIsUsingOverrides,
+        selectDateFilterConfigOverrides,
+        (options, parameters, isUsingOverrides, overrides) => ({
+            ...options,
+            periodPreset: periodPresetsForDateFilter(
+                parameters,
+                isUsingOverrides ? (overrides?.hideGranularities ?? []) : [],
+            ),
+        }),
+    );
 
 /**
  * Returns custom title to use for the date filter. Custom title comes from the dashboard-level date filter config overrides. If no overrides

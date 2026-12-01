@@ -22,16 +22,11 @@ export function useIsDateRangeParametersEnabled(): boolean {
     return useFeatureFlag("enableDateRangeParameters");
 }
 
-/** Parameter types authorable in the catalog, each behind its feature flag. */
+/** Parameter types authorable in the catalog; DATE_RANGE is behind its feature flag. */
 export function useEnabledParameterTypes(): ParameterType[] {
-    const enableStringParameters = useFeatureFlag("enableStringParameters");
     const enableDateRangeParameters = useIsDateRangeParametersEnabled();
     return useMemo<ParameterType[]>(
-        () => [
-            "NUMBER",
-            ...(enableStringParameters ? ["STRING" as const] : []),
-            ...(enableDateRangeParameters ? ["DATE_RANGE" as const] : []),
-        ],
-        [enableStringParameters, enableDateRangeParameters],
+        () => ["NUMBER", "STRING", ...(enableDateRangeParameters ? ["DATE_RANGE" as const] : [])],
+        [enableDateRangeParameters],
     );
 }

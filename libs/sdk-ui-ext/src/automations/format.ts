@@ -6,7 +6,6 @@ import { type IntlShape } from "react-intl";
 import {
     type IAutomationAlert,
     type IAutomationMetadataObject,
-    type IExportDefinitionMetadataObject,
     type IOrganizationUser,
     type IUser,
     type IWorkspaceUser,
@@ -73,10 +72,6 @@ export const formatAlertSubtitle = (intl: IntlShape, alert?: IAutomationAlert) =
         );
     }
     return "";
-};
-
-export const formatAttachments = (attachments?: IExportDefinitionMetadataObject[]) => {
-    return attachments?.map((attachment) => attachment.requestPayload?.format).join(", ");
 };
 
 export const formatAutomationUser = (user?: IUser) => {

@@ -11,6 +11,7 @@ import {
 import {
     type AccessGranteeDetail,
     type CatalogItem,
+    type IAbsoluteGranularityDateFilter,
     type IAttributeDisplayFormMetadataObject,
     type IAttributeElement,
     type IAttributeFilter,
@@ -29,6 +30,7 @@ import {
     type IExecutionDefinition,
     type IInsight,
     type IMeasure,
+    type IParameterizedDateFilter,
     type ISettings,
     type ITheme,
     type IUser,
@@ -309,6 +311,11 @@ export type AttributeElementsFilteringPredicate<T> = (
  */
 export type AttributeElementsFiltering = {
     attributeFilters?: Record<Identifier, AttributeElementsFilteringPredicate<IAttributeFilter>>;
-    dateFilters?: Record<Identifier, AttributeElementsFilteringPredicate<IDateFilter>>;
+    dateFilters?: Record<
+        Identifier,
+        AttributeElementsFilteringPredicate<
+            IDateFilter | IAbsoluteGranularityDateFilter | IParameterizedDateFilter
+        >
+    >;
     measures?: Record<Identifier, AttributeElementsFilteringPredicate<IMeasure>>;
 };

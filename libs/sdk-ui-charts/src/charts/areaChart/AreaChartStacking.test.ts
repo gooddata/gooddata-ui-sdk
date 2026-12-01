@@ -8,7 +8,7 @@ import { ReferenceMd } from "@gooddata/reference-workspace";
 import { dummyBackend } from "@gooddata/sdk-backend-mockingbird";
 import { type IAttribute, type IAttributeOrMeasure } from "@gooddata/sdk-model";
 
-import { generateChartOptions } from "../../highcharts/chartTypes/_util/helper.js";
+import { generateChartOptions } from "../../highcharts/chartTypes/_util/chartOptions.test.helpers.js";
 import { type IChartConfig } from "../../interfaces/chartConfig.js";
 import { areaChartWithTwoMeasuresAndViewBy } from "../../testUtils/charts.fixtures.js";
 

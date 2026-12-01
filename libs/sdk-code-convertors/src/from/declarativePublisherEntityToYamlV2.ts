@@ -29,6 +29,7 @@ import {
     type DeclarativePublisherDocumentV2,
     type DeclarativePublisherPageTemplateV2,
 } from "../declarativePublisherTypesV2.js";
+import { type PublisherStoredEntity, readPublisherStoredEntityAsCode } from "../publisherStoredContent.js";
 import {
     type AacPublisherDocumentTemplateV2,
     type AacPublisherDocumentV2,
@@ -270,41 +271,50 @@ function refToId(ref: ObjRef | undefined, errorContext: IErrorContext | undefine
 }
 
 /**
- * Converts a stored v2 document to its as-code YAML.
+ * Converts a stored v2 document, in any stored version, to its as-code YAML.
  *
  * @alpha
  */
 export function declarativePublisherDocumentToYamlV2(
-    document: DeclarativePublisherDocumentV2,
+    document: PublisherStoredEntity<DeclarativePublisherDocumentV2>,
     errorContext?: IErrorContext,
 ): { content: string; json: AacPublisherDocumentV2 } {
-    const json = withId(documentToYaml(document, errorContext), document.id);
+    const json = withId(
+        documentToYaml(readPublisherStoredEntityAsCode(document, errorContext), errorContext),
+        document.id,
+    );
     return { content: toYaml(json, PUBLISHER_DOCUMENT_COMMENT), json };
 }
 
 /**
- * Converts a stored v2 document template to its as-code YAML.
+ * Converts a stored v2 document template, in any stored version, to its as-code YAML.
  *
  * @alpha
  */
 export function declarativePublisherDocumentTemplateToYamlV2(
-    template: DeclarativePublisherDocumentTemplateV2,
+    template: PublisherStoredEntity<DeclarativePublisherDocumentTemplateV2>,
     errorContext?: IErrorContext,
 ): { content: string; json: AacPublisherDocumentTemplateV2 } {
-    const json = withId(documentTemplateToYaml(template, errorContext), template.id);
+    const json = withId(
+        documentTemplateToYaml(readPublisherStoredEntityAsCode(template, errorContext), errorContext),
+        template.id,
+    );
     return { content: toYaml(json, PUBLISHER_DOCUMENT_TEMPLATE_COMMENT), json };
 }
 
 /**
- * Converts a stored v2 page template to its as-code YAML.
+ * Converts a stored v2 page template, in any stored version, to its as-code YAML.
  *
  * @alpha
  */
 export function declarativePublisherPageTemplateToYamlV2(
-    template: DeclarativePublisherPageTemplateV2,
+    template: PublisherStoredEntity<DeclarativePublisherPageTemplateV2>,
     errorContext?: IErrorContext,
 ): { content: string; json: AacPublisherPageTemplateV2 } {
-    const json = withId(pageTemplateToYaml(template, errorContext), template.id);
+    const json = withId(
+        pageTemplateToYaml(readPublisherStoredEntityAsCode(template, errorContext), errorContext),
+        template.id,
+    );
     return { content: toYaml(json, PUBLISHER_PAGE_TEMPLATE_COMMENT_V2), json };
 }
 

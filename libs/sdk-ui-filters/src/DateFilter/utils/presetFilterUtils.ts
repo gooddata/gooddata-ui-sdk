@@ -14,8 +14,12 @@ import { type AbsoluteFormOption, switchAbsoluteFormTab } from "../AbsoluteDateF
 import {
     type DateFilterOption,
     type DateFilterRelativeOptionGroup,
+    type IUiPeriodPreset,
     isUiAbsoluteGranularityDateFilterForm,
+    isUiPeriodPreset,
 } from "../interfaces/index.js";
+
+import { getPeriodPresetGroup } from "./OptionUtils.js";
 
 // Granularity sets derived from the shared sdk-model registry (single source of truth).
 const STANDARD_GRANULARITIES = getDateFilterGranularities({ calendars: [{ type: "standard" }] });
@@ -99,7 +103,7 @@ export function getDefaultCalendarTab(
     activeCalendars?: IActiveCalendars,
     currentPreset?: DateFilterOption,
 ): CalendarTabType {
-    if (isUiAbsoluteGranularityDateFilterForm(currentPreset)) {
+    if (isUiAbsoluteGranularityDateFilterForm(currentPreset) || isUiPeriodPreset(currentPreset)) {
         return "standard";
     }
 
@@ -274,6 +278,23 @@ export function getFilteredPresets(
     }
     const activeType = getEffectiveCalendarType(config, selectedTab);
     return activeType === "standard" ? filterStandardPresets(presets) : filterFiscalPresets(presets);
+}
+
+/**
+ * Filter named periods to the listed ones: periods are standard-calendar, so the fiscal tab lists only those in
+ * the groups it shares with the standard tab, and periods shorter than a day are not listed at all.
+ * @internal
+ */
+export function getFilteredPeriodPresets(
+    periods: readonly IUiPeriodPreset[] | undefined,
+    config: IFiscalTabsConfig,
+    selectedTab: CalendarTabType,
+): IUiPeriodPreset[] {
+    const isFiscalTab = getEffectiveCalendarType(config, selectedTab) === "fiscal";
+    return (periods ?? []).filter((period) => {
+        const group = getPeriodPresetGroup(period);
+        return group !== undefined && (!isFiscalTab || FISCAL_TAB_GRANULARITIES.includes(group));
+    });
 }
 
 /**

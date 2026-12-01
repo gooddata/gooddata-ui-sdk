@@ -30,8 +30,10 @@ import {
     type IPublisherDocumentsQueryV2,
     type IWorkspacePublisherServiceV2,
     type PublisherDocumentListItemV2,
+    assertPublisherEntitySupportedV2,
     isPublisherContentNotSupportedError,
 } from "@gooddata/sdk-backend-spi";
+import { type PublisherStoredVersion } from "@gooddata/sdk-code-convertors";
 import {
     type IPublisherDocumentDefinitionV2,
     type IPublisherDocumentTemplateDefinitionV2,
@@ -50,6 +52,7 @@ import {
     convertPublisherPageTemplateV2,
 } from "../../convertors/fromBackend/PublisherConverterV2.js";
 import {
+    type PublisherEntityDefinitionV2,
     convertPublisherDocumentTemplateToBackendV2,
     convertPublisherDocumentToBackendV2,
     convertPublisherPageTemplateToBackendV2,
@@ -59,6 +62,7 @@ import { objRefToIdentifier } from "../../utils/api.js";
 import { handleExportResultPolling } from "../../utils/exportPolling.js";
 
 import { PublisherDocumentsQueryV2 } from "./publisherDocumentsQueryV2.js";
+import { getSettingsForCurrentUser } from "./settings/index.js";
 
 const auditInclude = ["createdBy" as const, "modifiedBy" as const];
 
@@ -79,6 +83,17 @@ function readableOnly<T>(convert: () => T): T[] {
         }
         throw error;
     }
+}
+
+// The entity is checked first, so an invalid one is refused without waiting for the settings.
+async function storedVersion(
+    authCall: TigerAuthenticatedCallGuard,
+    workspace: string,
+    entity: PublisherEntityDefinitionV2,
+): Promise<PublisherStoredVersion> {
+    assertPublisherEntitySupportedV2(entity);
+    const settings = await getSettingsForCurrentUser(authCall, workspace);
+    return settings.enablePublisherDocumentV3 ? "3" : "2";
 }
 
 export class TigerWorkspacePublisherServiceV2 implements IWorkspacePublisherServiceV2 {
@@ -122,7 +137,10 @@ export class TigerWorkspacePublisherServiceV2 implements IWorkspacePublisherServ
     public createPageTemplate = async (
         template: IPublisherPageTemplateDefinitionV2,
     ): Promise<IPublisherPageTemplateV2> => {
-        const attributes = convertPublisherPageTemplateToBackendV2(template);
+        const attributes = convertPublisherPageTemplateToBackendV2(
+            template,
+            await storedVersion(this.authCall, this.workspace, template),
+        );
         const id = this.newObjectId(template.ref);
         return this.authCall(async (client) => {
             const response = await EntitiesApi_CreateEntityPageTemplates(client.axios, client.basePath, {
@@ -139,7 +157,10 @@ export class TigerWorkspacePublisherServiceV2 implements IWorkspacePublisherServ
     public updatePageTemplate = async (
         template: IPublisherPageTemplateV2,
     ): Promise<IPublisherPageTemplateV2> => {
-        const attributes = convertPublisherPageTemplateToBackendV2(template);
+        const attributes = convertPublisherPageTemplateToBackendV2(
+            template,
+            await storedVersion(this.authCall, this.workspace, template),
+        );
         const objectId = objRefToIdentifier(template.ref, this.authCall);
         return this.authCall(async (client) => {
             const response = await EntitiesApi_UpdateEntityPageTemplates(client.axios, client.basePath, {
@@ -202,7 +223,10 @@ export class TigerWorkspacePublisherServiceV2 implements IWorkspacePublisherServ
     public createDocumentTemplate = async (
         template: IPublisherDocumentTemplateDefinitionV2,
     ): Promise<IPublisherDocumentTemplateV2> => {
-        const attributes = convertPublisherDocumentTemplateToBackendV2(template);
+        const attributes = convertPublisherDocumentTemplateToBackendV2(
+            template,
+            await storedVersion(this.authCall, this.workspace, template),
+        );
         const id = this.newObjectId(template.ref);
         return this.authCall(async (client) => {
             const response = await EntitiesApi_CreateEntityDocumentTemplates(client.axios, client.basePath, {
@@ -219,7 +243,10 @@ export class TigerWorkspacePublisherServiceV2 implements IWorkspacePublisherServ
     public updateDocumentTemplate = async (
         template: IPublisherDocumentTemplateV2,
     ): Promise<IPublisherDocumentTemplateV2> => {
-        const attributes = convertPublisherDocumentTemplateToBackendV2(template);
+        const attributes = convertPublisherDocumentTemplateToBackendV2(
+            template,
+            await storedVersion(this.authCall, this.workspace, template),
+        );
         const objectId = objRefToIdentifier(template.ref, this.authCall);
         return this.authCall(async (client) => {
             const response = await EntitiesApi_UpdateEntityDocumentTemplates(client.axios, client.basePath, {
@@ -287,7 +314,10 @@ export class TigerWorkspacePublisherServiceV2 implements IWorkspacePublisherServ
     public createDocument = async (
         publisherDocument: IPublisherDocumentDefinitionV2,
     ): Promise<IPublisherDocumentV2> => {
-        const attributes = convertPublisherDocumentToBackendV2(publisherDocument);
+        const attributes = convertPublisherDocumentToBackendV2(
+            publisherDocument,
+            await storedVersion(this.authCall, this.workspace, publisherDocument),
+        );
         const id = this.newObjectId(publisherDocument.ref);
         return this.authCall(async (client) => {
             const response = await EntitiesApi_CreateEntityDocuments(client.axios, client.basePath, {
@@ -308,7 +338,10 @@ export class TigerWorkspacePublisherServiceV2 implements IWorkspacePublisherServ
     public updateDocument = async (
         publisherDocument: IPublisherDocumentV2,
     ): Promise<IPublisherDocumentV2> => {
-        const attributes = convertPublisherDocumentToBackendV2(publisherDocument);
+        const attributes = convertPublisherDocumentToBackendV2(
+            publisherDocument,
+            await storedVersion(this.authCall, this.workspace, publisherDocument),
+        );
         const objectId = objRefToIdentifier(publisherDocument.ref, this.authCall);
         return this.authCall(async (client) => {
             const response = await EntitiesApi_UpdateEntityDocuments(client.axios, client.basePath, {

@@ -13,15 +13,12 @@ import { CatalogFeedProvider } from "../catalogItem/CatalogFeedContext.js";
 import { type ICatalogItemRef } from "../catalogItem/types.js";
 import { CreateObjectButton } from "../header/CreateObjectButton.js";
 import { Header } from "../header/Header.js";
-import { useCatalogItemOpen } from "../main/hooks/useCatalogItemOpen.js";
 import { Main } from "../main/Main.js";
 import type { CatalogCreateObjectType } from "../objectType/types.js";
 import { PermissionsGate } from "../permission/PermissionsGate.js";
 import { useIsCatalogQualityEnabled } from "../quality/gate.js";
 import { QualityScoreCard } from "../quality/QualityScoreCard.js";
 import { FullTextSearchInput } from "../search/FullTextSearchInput.js";
-import { CatalogTabs } from "../tabs/CatalogTabs.js";
-import { useIsCatalogTrendingObjectsEnabled } from "../tabs/gate.js";
 
 import { Layout } from "./Layout.js";
 
@@ -47,16 +44,7 @@ export function Catalog({
     onCreateObject,
 }: Props) {
     const intl = useIntl();
-    const isTrendingEnabled = useIsCatalogTrendingObjectsEnabled();
     const isQualityEnabled = useIsCatalogQualityEnabled();
-
-    const { open, openedItem, setItemOpened, updateOpenedItem, onOpenDetail, onCloseDetail, onOpenClick } =
-        useCatalogItemOpen(
-            onCatalogItemOpenClick,
-            onCatalogDetailOpened,
-            onCatalogDetailClosed,
-            openCatalogItemRef,
-        );
 
     return (
         <Layout>
@@ -86,22 +74,15 @@ export function Catalog({
                             onCreateObject ? <CreateObjectButton onCreateObject={onCreateObject} /> : null
                         }
                     />
-                    {isTrendingEnabled ? (
-                        <CatalogTabs onItemClick={onOpenDetail} />
-                    ) : isQualityEnabled ? (
-                        <QualityScoreCard />
-                    ) : null}
+                    {isQualityEnabled ? <QualityScoreCard /> : null}
                     <Main
                         workspace={workspace}
                         backend={backend}
-                        open={open}
-                        openedItem={openedItem}
-                        setItemOpened={setItemOpened}
-                        updateOpenedItem={updateOpenedItem}
-                        onOpenDetail={onOpenDetail}
-                        onCloseDetail={onCloseDetail}
-                        onOpenClick={onOpenClick}
+                        openCatalogItemRef={openCatalogItemRef}
+                        onCatalogItemOpenClick={onCatalogItemOpenClick}
                         onCatalogItemNavigation={onCatalogItemNavigation}
+                        onCatalogDetailOpened={onCatalogDetailOpened}
+                        onCatalogDetailClosed={onCatalogDetailClosed}
                     />
                 </CatalogFeedProvider>
             </PermissionsGate>

@@ -103,6 +103,28 @@ describe("getVisibleFiltersByFilters", () => {
         expect(result![1].isAllTimeDateFilter).toBe(false);
     });
 
+    it("should clear the all-time flag of a date filter changed to whole periods", () => {
+        const wholePeriodDateFilter: FilterContextItem = {
+            dashboardAbsoluteGranularityDateFilter: {
+                dataSet: { identifier: "ds" },
+                localIdentifier: "allTimeDate",
+                granularity: "GDC.time.month",
+                from: "2026-01",
+                to: "2026-03",
+            },
+        };
+
+        const result = getVisibleFiltersByFilters(
+            [wholePeriodDateFilter],
+            [{ localIdentifier: "allTimeDate", title: "All Time Date", isAllTimeDateFilter: true }],
+            true,
+        );
+
+        expect(result).toEqual([
+            { localIdentifier: "allTimeDate", title: "All Time Date", isAllTimeDateFilter: false },
+        ]);
+    });
+
     it("should return only non-all-values filters when mixed with date filters", () => {
         const result = getVisibleFiltersByFilters(
             [allValuesAttributeFilter, selectedAttributeFilter, relativeDateFilter],

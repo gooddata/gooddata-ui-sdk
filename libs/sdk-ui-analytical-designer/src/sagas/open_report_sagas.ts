@@ -47,7 +47,6 @@ import {
     enableDateRangeParameters,
     enableImprovedMetricDateFilter,
     enableParameters,
-    enableStringParameters,
     enableVisualizationPermissions,
 } from "../selectors/feature_flag_selector.js";
 import { workspacePermissions } from "../selectors/permissions_selector.js";
@@ -666,12 +665,8 @@ export function* restoreInsightParameterFilters(insight: IInsight) {
     if (overrides.length === 0 || !parametersEnabled || !catalogLoaded) {
         return noParameters;
     }
-    const stringParametersEnabled: boolean = yield select(enableStringParameters);
-    const enabledOverrides = stringParametersEnabled
-        ? overrides
-        : overrides.filter((override) => typeof override.value !== "string");
     const catalogParameters: ReturnType<typeof getCatalogParameters> = yield select(getCatalogParameters);
-    return restoreParameterFilters(enabledOverrides, catalogParameters);
+    return restoreParameterFilters(overrides, catalogParameters);
 }
 
 /** The periods (DATE_RANGE parameters) the date filters of the insight and of its metrics reference, each once. */

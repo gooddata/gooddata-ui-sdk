@@ -14,6 +14,7 @@ import {
     newInsightDefinition,
 } from "@gooddata/sdk-model";
 
+import { createLabel } from "./catalogItem.test.helpers.js";
 import {
     convertAttributeToCatalogItem,
     convertComputedAttributeToCatalogItem,
@@ -23,7 +24,6 @@ import {
     convertMeasureToCatalogItem,
     convertParameterToCatalogItem,
 } from "./converter.js";
-import { createLabel } from "./testFixtures.js";
 
 function createMeasure(overrides: Partial<IMeasureMetadataObject> = {}): IMeasureMetadataObject {
     const base: IMeasureMetadataObject = {

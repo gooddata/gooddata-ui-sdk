@@ -4,6 +4,7 @@ import {
     ActionsApi_OrganizationLocalizationIssueWorkspaces,
     ActionsApi_OrganizationLocalizationIssues,
     ActionsApi_OrganizationLocalizationStatistics,
+    ActionsApi_OrganizationLocalizationStatisticsIncompleteWorkspaces,
     ActionsApi_OrganizationLocalizationUsage,
     ActionsApi_OrganizationLocalizationUsageUsers,
     ActionsApi_OrganizationLocalizationUsageWorkspaces,
@@ -22,6 +23,7 @@ import {
     type ILocalizationMissingObject,
     type ILocalizationPageQuery,
     type ILocalizationStatistics,
+    type ILocalizationStatisticsWithWorkspaceCoverage,
     type ILocalizationStatisticsWorkspacesPage,
     type ILocalizationUsage,
     type ILocalizationUsageListQuery,
@@ -52,7 +54,10 @@ import {
 } from "./fromBackend.js";
 import { missingTranslationsFromXliff } from "./xliff.js";
 
-const ISSUE_TYPE_OF_TRANSLATION: Record<LocalizationTranslationState, LocalizationIssueType> = {
+const ISSUE_TYPE_OF_TRANSLATION: Record<
+    Exclude<LocalizationTranslationState, "incomplete">,
+    LocalizationIssueType
+> = {
     available: "METADATA_LANGUAGE_MISMATCH",
     variant: "METADATA_MISSING_TRANSLATION",
     missing: "METADATA_MISSING_TRANSLATION",
@@ -92,7 +97,7 @@ export class TigerOrganizationLocalizationService implements IOrganizationLocali
 
     public async getStatistics(): Promise<ILocalizationStatistics> {
         return this.authCall((client) =>
-            ActionsApi_OrganizationLocalizationStatistics(client.axios, client.basePath),
+            ActionsApi_OrganizationLocalizationStatistics(client.axios, client.basePath, {}),
         ).then((result) => convertLocalizationStatistics(result.data));
     }
 
@@ -100,6 +105,19 @@ export class TigerOrganizationLocalizationService implements IOrganizationLocali
         return this.authCall((client) =>
             ActionsApi_OrganizationLocalizationIssues(client.axios, client.basePath),
         ).then((result) => convertLocalizationIssues(result.data));
+    }
+
+    public async getStatisticsWithWorkspaceCoverage(): Promise<ILocalizationStatisticsWithWorkspaceCoverage> {
+        return this.authCall((client) =>
+            ActionsApi_OrganizationLocalizationStatistics(client.axios, client.basePath, {
+                includeCoverage: true,
+            }),
+        ).then((result) => ({
+            ...convertLocalizationStatistics(result.data),
+            workspaceCoverage: (result.data.metadata.workspaceCoverage ?? []).map(
+                ({ locale, total, incomplete }) => ({ locale, total, incomplete }),
+            ),
+        }));
     }
 
     private async getIssueWorkspaces(
@@ -110,6 +128,15 @@ export class TigerOrganizationLocalizationService implements IOrganizationLocali
             return { workspaces: [], totalCount: 0 };
         }
         const { value: locale, name, page, size } = query;
+        if (translation === "incomplete") {
+            return this.authCall((client) =>
+                ActionsApi_OrganizationLocalizationStatisticsIncompleteWorkspaces(
+                    client.axios,
+                    client.basePath,
+                    { locale, name, page, size },
+                ),
+            ).then((result) => convertLocalizationIssueWorkspaces(result.data));
+        }
         return this.authCall((client) =>
             ActionsApi_OrganizationLocalizationIssueWorkspaces(client.axios, client.basePath, {
                 type: ISSUE_TYPE_OF_TRANSLATION[translation],

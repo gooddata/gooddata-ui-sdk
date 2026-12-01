@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-analytical-designer: The date filter on the filter bar and the metric date filter offer named periods (DATE_RANGE parameters) after the presets of their granularity, for the date data sets that have that granularity. With a period, the comparison over time is disabled and Apply is blocked while one is selected, as with All time.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

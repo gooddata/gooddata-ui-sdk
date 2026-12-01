@@ -16,7 +16,7 @@ import {
     type IRemoveRankingFilterItem,
     type RemoveFilterItem,
 } from "@gooddata/sdk-embedding";
-import { idRef, uriRef } from "@gooddata/sdk-model";
+import { type IDateRangeParameterMetadataObject, idRef, uriRef } from "@gooddata/sdk-model";
 
 import { ATTRIBUTE, MEASURES, STACK, VIEW } from "../../constants/bucket.js";
 import { GRANULARITY } from "../../models/granularity.js";
@@ -46,6 +46,7 @@ import {
     type IUpdateAttributeFilterActionPayload,
     type IUpdateMatchFilterActionPayload,
 } from "../../store/bucket_filters/bucket_filters_actions.js";
+import { getCatalogDateRangeParameters } from "../../store/catalog/catalog_selector.js";
 import {
     dateFilterExists,
     getFilterItems,
@@ -56,12 +57,17 @@ import { type IFilterBarState } from "../../store/filter_bar/filter_bar_state.js
 import {
     type IAttributeElement,
     type IAttributeFilter,
+    type IDateFilter,
     type IFilter,
     type IRankingFilter,
 } from "../../store/filter_bar/filter_bar_types.js";
 import { type IAppState } from "../../store/types.js";
 import { buildBucketItemMock } from "../../tests/bucket_item.test.helpers.js";
-import { dateFilterBarItem, setupAppStateWithDateDatasetMeta } from "../../tests/constants.test.helpers.js";
+import {
+    activityDateDataset,
+    dateFilterBarItem,
+    setupAppStateWithDateDatasetMeta,
+} from "../../tests/constants.test.helpers.js";
 import { getInitializedState } from "../../tests/state.test.helpers.js";
 import { withData, withRoot } from "../../tests/state_builder.test.helpers.js";
 import { type IRawBucketItem, type IRawBucketItems } from "../../typings/buckets.js";
@@ -547,6 +553,213 @@ describe("control filtering saga", () => {
 
             expect(saga.effects.put).toEqual([
                 put(setFilterContextFailedAction(CONTROL_FILTERING_ERRORS.noDateDatasetInProject, contextId)),
+            ]);
+        });
+
+        it("should apply a period to the date filter of its data set", async () => {
+            const lastHoldingMonth: IDateRangeParameterMetadataObject = {
+                type: "parameter",
+                id: "lastHoldingMonth",
+                uri: "/lastHoldingMonth",
+                ref: idRef("lastHoldingMonth", "parameter"),
+                title: "Last holding month",
+                description: "",
+                production: true,
+                deprecated: false,
+                unlisted: false,
+                definition: {
+                    type: "DATE_RANGE",
+                    defaultValue: { granularity: "GDC.time.month", from: "2025-08" },
+                },
+            };
+            const action: ISetFilterContextRequestedAction = {
+                type: PostEventActionTypeKeys.SET_FILTER_CONTEXT_REQUESTED,
+                payload: {
+                    filters: [
+                        {
+                            parameterizedDateFilter: {
+                                dataSet: { identifier: activityDateDataset.identifier },
+                                parameter: { identifier: "lastHoldingMonth" },
+                            },
+                        },
+                    ],
+                    postMessageContext: { contextId },
+                },
+            };
+
+            const saga: RunResult = await expectSaga(handleSetFilterContextRequested, action)
+                .withState(withData(setupAppStateWithDateDatasetMeta(appState), { buckets }))
+                .provide([
+                    [select(isReportSaving), false],
+                    [select(isReportOpening), false],
+                    [select(enableSecondGranularities), false],
+                    [select(supportsTimeGranularities), false],
+                    [select(selectSupportsMultipleDateFilters), true],
+                    [select(getCatalogDateRangeParameters), [lastHoldingMonth]],
+                ])
+                .run();
+
+            const filterUpdate = (saga.effects.put ?? []).find(
+                (effect) => effect?.payload?.action?.type === "STORE/ADD_OR_UPDATE_FILTER_ITEMS",
+            );
+            expect(filterUpdate?.payload?.action?.payload?.dateFilters).toEqual([
+                expect.objectContaining({
+                    dateDatasetRef: activityDateDataset.ref,
+                    filterConfig: {
+                        type: "parameterized",
+                        parameterRef: idRef("lastHoldingMonth", "parameter"),
+                        granularity: "GDC.time.month",
+                    },
+                }),
+            ]);
+        });
+
+        it("should keep the local identifier of a stored period when a period replaces it", async () => {
+            const storedPeriod: IDateFilter = {
+                ...dateFilterBarItem,
+                dateDatasetRef: activityDateDataset.ref,
+                filterConfig: {
+                    type: "parameterized",
+                    parameterRef: idRef("lastQuarter", "parameter"),
+                    localIdentifier: "storedId",
+                },
+            };
+            const state = withData(setupAppStateWithDateDatasetMeta(appState), { buckets });
+            const action: ISetFilterContextRequestedAction = {
+                type: PostEventActionTypeKeys.SET_FILTER_CONTEXT_REQUESTED,
+                payload: {
+                    filters: [
+                        {
+                            parameterizedDateFilter: {
+                                dataSet: { identifier: activityDateDataset.identifier },
+                                parameter: { identifier: "lastHoldingMonth" },
+                            },
+                        },
+                    ],
+                    postMessageContext: { contextId },
+                },
+            };
+
+            const saga: RunResult = await expectSaga(handleSetFilterContextRequested, action)
+                .withState(setFilterBarState(state, { ...state.data.filterBar, items: [storedPeriod] }))
+                .provide([
+                    [select(isReportSaving), false],
+                    [select(isReportOpening), false],
+                    [select(enableSecondGranularities), false],
+                    [select(supportsTimeGranularities), false],
+                    [select(selectSupportsMultipleDateFilters), true],
+                    [select(getCatalogDateRangeParameters), []],
+                ])
+                .run();
+
+            const filterUpdate = (saga.effects.put ?? []).find(
+                (effect) => effect?.payload?.action?.type === "STORE/ADD_OR_UPDATE_FILTER_ITEMS",
+            );
+            expect(filterUpdate?.payload?.action?.payload?.dateFilters).toEqual([
+                expect.objectContaining({
+                    localIdentifier: storedPeriod.localIdentifier,
+                    filterConfig: {
+                        type: "parameterized",
+                        parameterRef: idRef("lastHoldingMonth", "parameter"),
+                        localIdentifier: "storedId",
+                    },
+                }),
+            ]);
+        });
+
+        it("should keep the empty values mode of a stored period that the same period replaces", async () => {
+            const storedPeriod: IDateFilter = {
+                ...dateFilterBarItem,
+                dateDatasetRef: activityDateDataset.ref,
+                filterConfig: {
+                    type: "parameterized",
+                    parameterRef: idRef("lastQuarter", "parameter"),
+                    localIdentifier: "storedId",
+                },
+                emptyDateValuesFilter: "include",
+            };
+            const state = withData(setupAppStateWithDateDatasetMeta(appState), { buckets });
+            const action: ISetFilterContextRequestedAction = {
+                type: PostEventActionTypeKeys.SET_FILTER_CONTEXT_REQUESTED,
+                payload: {
+                    filters: [
+                        {
+                            parameterizedDateFilter: {
+                                dataSet: { identifier: activityDateDataset.identifier },
+                                parameter: { identifier: "lastQuarter" },
+                                emptyValueHandling: "include",
+                            },
+                        },
+                    ],
+                    postMessageContext: { contextId },
+                },
+            };
+
+            const saga: RunResult = await expectSaga(handleSetFilterContextRequested, action)
+                .withState(setFilterBarState(state, { ...state.data.filterBar, items: [storedPeriod] }))
+                .provide([
+                    [select(isReportSaving), false],
+                    [select(isReportOpening), false],
+                    [select(enableSecondGranularities), false],
+                    [select(supportsTimeGranularities), false],
+                    [select(selectSupportsMultipleDateFilters), true],
+                    [select(getCatalogDateRangeParameters), []],
+                ])
+                .run();
+
+            const filterUpdate = (saga.effects.put ?? []).find(
+                (effect) => effect?.payload?.action?.type === "STORE/ADD_OR_UPDATE_FILTER_ITEMS",
+            );
+            expect(filterUpdate?.payload?.action?.payload?.dateFilters).toEqual([
+                expect.objectContaining({
+                    localIdentifier: storedPeriod.localIdentifier,
+                    filterConfig: {
+                        type: "parameterized",
+                        parameterRef: idRef("lastQuarter", "parameter"),
+                        localIdentifier: "storedId",
+                    },
+                    emptyDateValuesFilter: "include",
+                }),
+            ]);
+        });
+
+        it("should apply the empty values mode of a period", async () => {
+            const action: ISetFilterContextRequestedAction = {
+                type: PostEventActionTypeKeys.SET_FILTER_CONTEXT_REQUESTED,
+                payload: {
+                    filters: [
+                        {
+                            parameterizedDateFilter: {
+                                dataSet: { identifier: activityDateDataset.identifier },
+                                parameter: { identifier: "lastHoldingMonth" },
+                                emptyValueHandling: "only",
+                            },
+                        },
+                    ],
+                    postMessageContext: { contextId },
+                },
+            };
+
+            const saga: RunResult = await expectSaga(handleSetFilterContextRequested, action)
+                .withState(withData(setupAppStateWithDateDatasetMeta(appState), { buckets }))
+                .provide([
+                    [select(isReportSaving), false],
+                    [select(isReportOpening), false],
+                    [select(enableSecondGranularities), false],
+                    [select(supportsTimeGranularities), false],
+                    [select(selectSupportsMultipleDateFilters), true],
+                    [select(getCatalogDateRangeParameters), []],
+                ])
+                .run();
+
+            const filterUpdate = (saga.effects.put ?? []).find(
+                (effect) => effect?.payload?.action?.type === "STORE/ADD_OR_UPDATE_FILTER_ITEMS",
+            );
+            expect(filterUpdate?.payload?.action?.payload?.dateFilters).toEqual([
+                expect.objectContaining({
+                    dateDatasetRef: activityDateDataset.ref,
+                    emptyDateValuesFilter: "only",
+                }),
             ]);
         });
 

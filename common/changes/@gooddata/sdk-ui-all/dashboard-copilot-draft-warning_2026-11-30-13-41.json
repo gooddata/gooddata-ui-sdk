@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "gdc-dashboards-runtime: Warn before opening a Copilot draft that would replace manual changes to the loaded dashboard draft, including changes already saved. Untouched drafts open without confirmation.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

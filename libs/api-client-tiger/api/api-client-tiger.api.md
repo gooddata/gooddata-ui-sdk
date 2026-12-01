@@ -135,7 +135,8 @@ export class ActionsApi extends MetadataBaseApi implements ActionsApiInterface {
     metricPermissions(requestParameters: ActionsApiMetricPermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<MetricPermissions>;
     organizationLocalizationIssues(options?: AxiosRequestConfig): AxiosPromise<LocalizationIssues>;
     organizationLocalizationIssueWorkspaces(requestParameters: ActionsApiOrganizationLocalizationIssueWorkspacesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationIssueWorkspaces>;
-    organizationLocalizationStatistics(options?: AxiosRequestConfig): AxiosPromise<LocalizationStatistics>;
+    organizationLocalizationStatistics(requestParameters?: ActionsApiOrganizationLocalizationStatisticsRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationStatistics>;
+    organizationLocalizationStatisticsIncompleteWorkspaces(requestParameters: ActionsApiOrganizationLocalizationStatisticsIncompleteWorkspacesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationIssueWorkspaces>;
     organizationLocalizationUsage(options?: AxiosRequestConfig): AxiosPromise<LocalizationUsage>;
     organizationLocalizationUsageUsers(requestParameters?: ActionsApiOrganizationLocalizationUsageUsersRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationUsageUsers>;
     organizationLocalizationUsageWorkspaces(requestParameters?: ActionsApiOrganizationLocalizationUsageWorkspacesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationUsageWorkspaces>;
@@ -169,6 +170,7 @@ export class ActionsApi extends MetadataBaseApi implements ActionsApiInterface {
     visualizationPermissions(requestParameters: ActionsApiVisualizationPermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<VisualizationPermissions>;
     workspaceLocalizationIssues(requestParameters: ActionsApiWorkspaceLocalizationIssuesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationIssues>;
     workspaceLocalizationStatistics(requestParameters: ActionsApiWorkspaceLocalizationStatisticsRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationStatistics>;
+    workspaceLocalizationStatisticsIncompleteChildWorkspaces(requestParameters: ActionsApiWorkspaceLocalizationStatisticsIncompleteChildWorkspacesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationIssueWorkspaces>;
     workspaceLocalizationUsage(requestParameters: ActionsApiWorkspaceLocalizationUsageRequest, options?: AxiosRequestConfig): AxiosPromise<WorkspaceLocalizationUsage>;
     workspaceLocalizationUsageChildWorkspaces(requestParameters: ActionsApiWorkspaceLocalizationUsageChildWorkspacesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationUsageWorkspaces>;
     workspaceLocalizationUsageUsers(requestParameters: ActionsApiWorkspaceLocalizationUsageUsersRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationUsageUsers>;
@@ -804,7 +806,8 @@ export interface ActionsApiInterface {
     metricPermissions(requestParameters: ActionsApiMetricPermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<MetricPermissions>;
     organizationLocalizationIssues(options?: AxiosRequestConfig): AxiosPromise<LocalizationIssues>;
     organizationLocalizationIssueWorkspaces(requestParameters: ActionsApiOrganizationLocalizationIssueWorkspacesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationIssueWorkspaces>;
-    organizationLocalizationStatistics(options?: AxiosRequestConfig): AxiosPromise<LocalizationStatistics>;
+    organizationLocalizationStatistics(requestParameters: ActionsApiOrganizationLocalizationStatisticsRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationStatistics>;
+    organizationLocalizationStatisticsIncompleteWorkspaces(requestParameters: ActionsApiOrganizationLocalizationStatisticsIncompleteWorkspacesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationIssueWorkspaces>;
     organizationLocalizationUsage(options?: AxiosRequestConfig): AxiosPromise<LocalizationUsage>;
     organizationLocalizationUsageUsers(requestParameters: ActionsApiOrganizationLocalizationUsageUsersRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationUsageUsers>;
     organizationLocalizationUsageWorkspaces(requestParameters: ActionsApiOrganizationLocalizationUsageWorkspacesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationUsageWorkspaces>;
@@ -838,6 +841,7 @@ export interface ActionsApiInterface {
     visualizationPermissions(requestParameters: ActionsApiVisualizationPermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<VisualizationPermissions>;
     workspaceLocalizationIssues(requestParameters: ActionsApiWorkspaceLocalizationIssuesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationIssues>;
     workspaceLocalizationStatistics(requestParameters: ActionsApiWorkspaceLocalizationStatisticsRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationStatistics>;
+    workspaceLocalizationStatisticsIncompleteChildWorkspaces(requestParameters: ActionsApiWorkspaceLocalizationStatisticsIncompleteChildWorkspacesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationIssueWorkspaces>;
     workspaceLocalizationUsage(requestParameters: ActionsApiWorkspaceLocalizationUsageRequest, options?: AxiosRequestConfig): AxiosPromise<WorkspaceLocalizationUsage>;
     workspaceLocalizationUsageChildWorkspaces(requestParameters: ActionsApiWorkspaceLocalizationUsageChildWorkspacesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationUsageWorkspaces>;
     workspaceLocalizationUsageUsers(requestParameters: ActionsApiWorkspaceLocalizationUsageUsersRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationUsageUsers>;
@@ -988,6 +992,19 @@ export interface ActionsApiOrganizationLocalizationIssueWorkspacesRequest {
     readonly page?: number;
     readonly size?: number;
     readonly type: 'METADATA_MISSING_TRANSLATION' | 'METADATA_LANGUAGE_MISMATCH' | 'METADATA_UNUSED_TRANSLATION';
+}
+
+// @public
+export interface ActionsApiOrganizationLocalizationStatisticsIncompleteWorkspacesRequest {
+    readonly locale: string;
+    readonly name?: string;
+    readonly page?: number;
+    readonly size?: number;
+}
+
+// @public
+export interface ActionsApiOrganizationLocalizationStatisticsRequest {
+    readonly includeCoverage?: boolean;
 }
 
 // @public
@@ -1295,6 +1312,15 @@ export interface ActionsApiVisualizationPermissionsRequest {
 
 // @public
 export interface ActionsApiWorkspaceLocalizationIssuesRequest {
+    readonly workspaceId: string;
+}
+
+// @public
+export interface ActionsApiWorkspaceLocalizationStatisticsIncompleteChildWorkspacesRequest {
+    readonly locale: string;
+    readonly name?: string;
+    readonly page?: number;
+    readonly size?: number;
     readonly workspaceId: string;
 }
 
@@ -3182,6 +3208,30 @@ export interface AiAbsoluteDateFilterBody {
     'localIdentifier'?: string | null;
     // (undocumented)
     'to': string;
+}
+
+// @public (undocumented)
+export interface AiAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'absoluteGranularityDateFilter': AiAbsoluteGranularityDateFilterBody;
+}
+
+// @public
+export interface AiAbsoluteGranularityDateFilterBody {
+    // (undocumented)
+    'applyOnResult'?: boolean | null;
+    // (undocumented)
+    'dataset': AiAfmObjectIdentifier;
+    // (undocumented)
+    'emptyValueHandling'?: AiEmptyValueHandling | null;
+    // (undocumented)
+    'from'?: string | null;
+    // (undocumented)
+    'granularity': AiDateGranularity;
+    // (undocumented)
+    'localIdentifier'?: string | null;
+    // (undocumented)
+    'to'?: string | null;
 }
 
 // @public (undocumented)
@@ -6088,6 +6138,26 @@ export const AiOperator1: {
 // @public (undocumented)
 export type AiOperator1 = typeof AiOperator1[keyof typeof AiOperator1];
 
+// @public (undocumented)
+export interface AiParameterizedDateFilter {
+    // (undocumented)
+    'parameterizedDateFilter': AiParameterizedDateFilterBody;
+}
+
+// @public
+export interface AiParameterizedDateFilterBody {
+    // (undocumented)
+    'applyOnResult'?: boolean | null;
+    // (undocumented)
+    'dataset': AiAfmObjectIdentifier;
+    // (undocumented)
+    'emptyValueHandling'?: AiEmptyValueHandling | null;
+    // (undocumented)
+    'localIdentifier'?: string | null;
+    // (undocumented)
+    'parameter': AiAfmObjectIdentifier;
+}
+
 // @public
 export interface AiParameters {
 }
@@ -6240,6 +6310,8 @@ export interface AiPublisherDocumentPart {
     // (undocumented)
     'patch'?: AiDocumentPatch | null;
     // (undocumented)
+    'references'?: AiPublisherDocumentReferences | null;
+    // (undocumented)
     'refines_ref'?: string | null;
     'reworks_open_document'?: boolean;
     // (undocumented)
@@ -6253,12 +6325,24 @@ export type AiPublisherDocumentPartFormatEnum = 'aac-v2';
 // @public (undocumented)
 export type AiPublisherDocumentPartTypeEnum = 'document';
 
+// @public
+export interface AiPublisherDocumentReferences {
+    // (undocumented)
+    [key: string]: any;
+    'datasets'?: Array<object>;
+    'datedatasets'?: Array<object>;
+    'metrics'?: Array<object>;
+    'new_visualizations'?: Array<object>;
+}
+
 // @public (undocumented)
 export interface AiQuery {
     // (undocumented)
     'fields': object;
     // (undocumented)
     'filter_by'?: object;
+    // (undocumented)
+    'parameters'?: Array<AiQueryParameter>;
     // (undocumented)
     'sort_by'?: Array<AiQuerySort>;
 }
@@ -6567,6 +6651,13 @@ export interface AiQueryMetricValueFilter4 {
 
 // @public (undocumented)
 export interface AiQueryMetricValueFilter4DimensionalityInner {
+}
+
+// @public (undocumented)
+export interface AiQueryParameter {
+    'id': string;
+    // (undocumented)
+    'value': AiValue2;
 }
 
 // @public (undocumented)
@@ -6983,10 +7074,10 @@ export interface AiSearchAllowedRelationshipType {
 }
 
 // @public (undocumented)
-export type AiSearchAllowedRelationshipTypeSourceTypeEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document';
+export type AiSearchAllowedRelationshipTypeSourceTypeEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document' | 'parameter';
 
 // @public (undocumented)
-export type AiSearchAllowedRelationshipTypeTargetTypeEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document';
+export type AiSearchAllowedRelationshipTypeTargetTypeEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document' | 'parameter';
 
 // @public
 export class AISearchDataAi extends AiBaseAPI implements AISearchDataAiInterface {
@@ -7095,7 +7186,7 @@ export { AiSearchRequest }
 export { AiSearchRequest as SearchRequest }
 
 // @public (undocumented)
-type AiSearchRequestObjectTypesEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document';
+type AiSearchRequestObjectTypesEnum = 'attribute' | 'metric' | 'fact' | 'label' | 'date' | 'dataset' | 'visualization' | 'dashboard' | 'document' | 'parameter';
 export { AiSearchRequestObjectTypesEnum }
 export { AiSearchRequestObjectTypesEnum as SearchRequestObjectTypesEnum }
 
@@ -7507,7 +7598,7 @@ export { AiSummarizeRequest }
 export { AiSummarizeRequest as GenAiApiSummarizeRequest }
 
 // @public
-export type AiSummarizeRequestFilterContextInner = AiAbsoluteDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+export type AiSummarizeRequestFilterContextInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
 
 // @public (undocumented)
 interface AiSummarizeResponse {
@@ -7528,7 +7619,7 @@ export { AiSummarizeResponse }
 export { AiSummarizeResponse as GenAiApiSummarizeResponse }
 
 // @public
-export type AiSummarizeResponseFilterContextInner = AiAbsoluteDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterOutput | AiNegativeAttributeFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+export type AiSummarizeResponseFilterContextInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterOutput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
 
 // @public
 interface AiSummarizeVisualizationsRequest {
@@ -7541,7 +7632,7 @@ export { AiSummarizeVisualizationsRequest }
 export { AiSummarizeVisualizationsRequest as GenAiApiSummarizeVisualizationsRequest }
 
 // @public
-export type AiSummarizeVisualizationsRequestFilterContextInner = AiAbsoluteDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+export type AiSummarizeVisualizationsRequestFilterContextInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
 
 // @public
 export type AiSummarizeVisualizationsRequestVisualizationsInner = AiVisualizationPlacementRequest | string;
@@ -7595,7 +7686,7 @@ export interface AiTakeawayDataRequest {
 }
 
 // @public
-export type AiTakeawayDataRequestFilterContextInner = AiAbsoluteDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+export type AiTakeawayDataRequestFilterContextInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
 
 // @public (undocumented)
 export interface AiTakeawayDataRequestVisualizationsInner {
@@ -8113,7 +8204,7 @@ export interface AiUserContextDashboard {
     // (undocumented)
     'filters'?: Array<AiVisualizationFilter> | null;
     // (undocumented)
-    'id': string;
+    'id'?: string | null;
     // (undocumented)
     'title'?: string | null;
     // (undocumented)
@@ -8168,6 +8259,8 @@ export interface AiUserContextPublisherDocument {
     'definition'?: object | null;
     // (undocumented)
     'id'?: string | null;
+    // (undocumented)
+    'saveAsNewReason'?: string | null;
     // (undocumented)
     'title'?: string | null;
 }
@@ -8395,14 +8488,18 @@ export interface AiValue1 {
 export interface AiValue2 {
 }
 
-// @public (undocumented)
+// @public
 export interface AiValue3 {
+}
+
+// @public (undocumented)
+export interface AiValue4 {
 }
 
 // @public
 export interface AiValueOperand {
     // (undocumented)
-    'value': AiValue2 | null;
+    'value': AiValue3 | null;
 }
 
 // @public (undocumented)
@@ -9207,7 +9304,7 @@ export interface AiVisualizationMetricValueComparisonFilter {
     // (undocumented)
     'using': string;
     // (undocumented)
-    'value': AiValue3;
+    'value': AiValue4;
 }
 
 // @public (undocumented)
@@ -9256,7 +9353,7 @@ export interface AiVisualizationPlacementRequest {
 }
 
 // @public
-export type AiVisualizationPlacementRequestFiltersInner = AiAbsoluteDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+export type AiVisualizationPlacementRequestFiltersInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
 
 // @public
 export interface AiVisualizationReferences {
@@ -11825,29 +11922,29 @@ export function AutomationControllerApi_SearchEntitiesAutomations(axios: AxiosIn
 export function AutomationControllerApi_UpdateEntityAutomations(axios: AxiosInstance, basePath: string, requestParameters: AutomationControllerApiUpdateEntityAutomationsRequest, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): AxiosPromise<JsonApiAutomationOutDocument>;
 
 // @public
-export function AutomationControllerApiAxiosParamCreator_CreateEntityAutomations(workspaceId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function AutomationControllerApiAxiosParamCreator_CreateEntityAutomations(workspaceId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function AutomationControllerApiAxiosParamCreator_DeleteEntityAutomations(workspaceId: string, objectId: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function AutomationControllerApiAxiosParamCreator_GetAllEntitiesAutomations(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function AutomationControllerApiAxiosParamCreator_GetAllEntitiesAutomations(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function AutomationControllerApiAxiosParamCreator_GetEntityAutomations(workspaceId: string, objectId: string, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function AutomationControllerApiAxiosParamCreator_GetEntityAutomations(workspaceId: string, objectId: string, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function AutomationControllerApiAxiosParamCreator_PatchEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationPatchDocument: JsonApiAutomationPatchDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function AutomationControllerApiAxiosParamCreator_PatchEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationPatchDocument: JsonApiAutomationPatchDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function AutomationControllerApiAxiosParamCreator_SearchEntitiesAutomations(workspaceId: string, entitySearchBody: EntitySearchBody, origin?: 'ALL' | 'PARENTS' | 'NATIVE', xGDCVALIDATERELATIONS?: boolean, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function AutomationControllerApiAxiosParamCreator_UpdateEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function AutomationControllerApiAxiosParamCreator_UpdateEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export interface AutomationControllerApiCreateEntityAutomationsRequest {
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly jsonApiAutomationInDocument: JsonApiAutomationInDocument;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly workspaceId: string;
@@ -11862,7 +11959,7 @@ export interface AutomationControllerApiDeleteEntityAutomationsRequest {
 // @public
 export interface AutomationControllerApiGetAllEntitiesAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>;
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE';
     readonly page?: number;
@@ -11875,7 +11972,7 @@ export interface AutomationControllerApiGetAllEntitiesAutomationsRequest {
 // @public
 export interface AutomationControllerApiGetEntityAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -11896,7 +11993,7 @@ export interface AutomationControllerApiInterface {
 // @public
 export interface AutomationControllerApiPatchEntityAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly jsonApiAutomationPatchDocument: JsonApiAutomationPatchDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -11913,7 +12010,7 @@ export interface AutomationControllerApiSearchEntitiesAutomationsRequest {
 // @public
 export interface AutomationControllerApiUpdateEntityAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly jsonApiAutomationInDocument: JsonApiAutomationInDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -11939,6 +12036,32 @@ export interface AutomationCustomOverride {
         [key: string]: AutomationCustomMetric;
     };
 }
+
+// @public (undocumented)
+export interface AutomationDashboardAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'dashboardAbsoluteGranularityDateFilter': AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter;
+}
+
+// @public (undocumented)
+export interface AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'dataSet'?: AutomationIdentifierRef;
+    // (undocumented)
+    'emptyValueHandling'?: AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum;
+    'from'?: string;
+    // (undocumented)
+    'granularity': AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum;
+    // (undocumented)
+    'localIdentifier'?: string;
+    'to'?: string;
+}
+
+// @public (undocumented)
+export type AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum = 'include' | 'exclude' | 'only';
+
+// @public (undocumented)
+export type AutomationDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
 
 // @public (undocumented)
 export interface AutomationDashboardArbitraryAttributeFilter {
@@ -12098,7 +12221,7 @@ export type AutomationDashboardExportSettingsPageOrientationEnum = 'PORTRAIT' | 
 export type AutomationDashboardExportSettingsPageSizeEnum = 'A3' | 'A4' | 'LETTER';
 
 // @public
-export type AutomationDashboardFilter = AutomationDashboardArbitraryAttributeFilter | AutomationDashboardAttributeFilter | AutomationDashboardDateFilter | AutomationDashboardMatchAttributeFilter | AutomationDashboardMeasureValueFilter | AutomationDashboardParameterizedDateFilter;
+export type AutomationDashboardFilter = AutomationDashboardAbsoluteGranularityDateFilter | AutomationDashboardArbitraryAttributeFilter | AutomationDashboardAttributeFilter | AutomationDashboardDateFilter | AutomationDashboardMatchAttributeFilter | AutomationDashboardMeasureValueFilter | AutomationDashboardParameterizedDateFilter;
 
 // @public (undocumented)
 export interface AutomationDashboardMatchAttributeFilter {
@@ -12982,7 +13105,7 @@ export function AutomationsApi_UnsubscribeWorkspaceAutomations(axios: AxiosInsta
 export function AutomationsApi_UpdateEntityAutomations(axios: AxiosInstance, basePath: string, requestParameters: AutomationsApiUpdateEntityAutomationsRequest, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): AxiosPromise<JsonApiAutomationOutDocument>;
 
 // @public
-export function AutomationsApiAxiosParamCreator_CreateEntityAutomations(workspaceId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function AutomationsApiAxiosParamCreator_CreateEntityAutomations(workspaceId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function AutomationsApiAxiosParamCreator_DeleteEntityAutomations(workspaceId: string, objectId: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -12997,16 +13120,16 @@ export function AutomationsApiAxiosParamCreator_DeleteWorkspaceAutomations(works
 export function AutomationsApiAxiosParamCreator_GetAllAutomationsWorkspaceAutomations(filter?: string, include?: Array<'workspaces' | 'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'automationResults' | 'workspace' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function AutomationsApiAxiosParamCreator_GetAllEntitiesAutomations(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function AutomationsApiAxiosParamCreator_GetAllEntitiesAutomations(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function AutomationsApiAxiosParamCreator_GetAutomations(workspaceId: string, exclude?: Array<'ACTIVITY_INFO'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function AutomationsApiAxiosParamCreator_GetEntityAutomations(workspaceId: string, objectId: string, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function AutomationsApiAxiosParamCreator_GetEntityAutomations(workspaceId: string, objectId: string, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function AutomationsApiAxiosParamCreator_PatchEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationPatchDocument: JsonApiAutomationPatchDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function AutomationsApiAxiosParamCreator_PatchEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationPatchDocument: JsonApiAutomationPatchDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function AutomationsApiAxiosParamCreator_PauseOrganizationAutomations(organizationAutomationManagementBulkRequest: OrganizationAutomationManagementBulkRequest, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -13045,11 +13168,11 @@ export function AutomationsApiAxiosParamCreator_UnsubscribeSelectedWorkspaceAuto
 export function AutomationsApiAxiosParamCreator_UnsubscribeWorkspaceAutomations(workspaceId: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function AutomationsApiAxiosParamCreator_UpdateEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function AutomationsApiAxiosParamCreator_UpdateEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export interface AutomationsApiCreateEntityAutomationsRequest {
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly jsonApiAutomationInDocument: JsonApiAutomationInDocument;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly workspaceId: string;
@@ -13085,7 +13208,7 @@ export interface AutomationsApiGetAllAutomationsWorkspaceAutomationsRequest {
 // @public
 export interface AutomationsApiGetAllEntitiesAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>;
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE';
     readonly page?: number;
@@ -13104,7 +13227,7 @@ export interface AutomationsApiGetAutomationsRequest {
 // @public
 export interface AutomationsApiGetEntityAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -13140,7 +13263,7 @@ export interface AutomationsApiInterface {
 // @public
 export interface AutomationsApiPatchEntityAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly jsonApiAutomationPatchDocument: JsonApiAutomationPatchDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -13215,7 +13338,7 @@ export interface AutomationsApiUnsubscribeWorkspaceAutomationsRequest {
 // @public
 export interface AutomationsApiUpdateEntityAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly jsonApiAutomationInDocument: JsonApiAutomationInDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -15115,6 +15238,32 @@ export interface CustomOverride {
 }
 
 // @public (undocumented)
+export interface DashboardAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'dashboardAbsoluteGranularityDateFilter': DashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter;
+}
+
+// @public (undocumented)
+export interface DashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'dataSet'?: IdentifierRef;
+    // (undocumented)
+    'emptyValueHandling'?: DashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum;
+    'from'?: string;
+    // (undocumented)
+    'granularity': DashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum;
+    // (undocumented)
+    'localIdentifier'?: string;
+    'to'?: string;
+}
+
+// @public (undocumented)
+export type DashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum = 'include' | 'exclude' | 'only';
+
+// @public (undocumented)
+export type DashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
+
+// @public (undocumented)
 export interface DashboardArbitraryAttributeFilter {
     // (undocumented)
     'arbitraryAttributeFilter': DashboardArbitraryAttributeFilterArbitraryAttributeFilter;
@@ -15272,7 +15421,7 @@ export type DashboardExportSettingsPageOrientationEnum = 'PORTRAIT' | 'LANDSCAPE
 export type DashboardExportSettingsPageSizeEnum = 'A3' | 'A4' | 'LETTER';
 
 // @public
-export type DashboardFilter = DashboardArbitraryAttributeFilter | DashboardAttributeFilter | DashboardDateFilter | DashboardMatchAttributeFilter | DashboardMeasureValueFilter | DashboardParameterizedDateFilter;
+export type DashboardFilter = DashboardAbsoluteGranularityDateFilter | DashboardArbitraryAttributeFilter | DashboardAttributeFilter | DashboardDateFilter | DashboardMatchAttributeFilter | DashboardMeasureValueFilter | DashboardParameterizedDateFilter;
 
 // @public (undocumented)
 export interface DashboardMatchAttributeFilter {
@@ -19461,7 +19610,7 @@ export function EntitiesApiAxiosParamCreator_CreateEntityApiTokens(userId: strin
 export function EntitiesApiAxiosParamCreator_CreateEntityAttributeHierarchies(workspaceId: string, jsonApiAttributeHierarchyInDocument: JsonApiAttributeHierarchyInDocument, include?: Array<'userIdentifiers' | 'attributes' | 'createdBy' | 'modifiedBy' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function EntitiesApiAxiosParamCreator_CreateEntityAutomations(workspaceId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function EntitiesApiAxiosParamCreator_CreateEntityAutomations(workspaceId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function EntitiesApiAxiosParamCreator_CreateEntityColorPalettes(jsonApiColorPaletteInDocument: JsonApiColorPaletteInDocument, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -19488,7 +19637,7 @@ export function EntitiesApiAxiosParamCreator_CreateEntityExportDefinitions(works
 export function EntitiesApiAxiosParamCreator_CreateEntityExportTemplates(jsonApiExportTemplatePostOptionalIdDocument: JsonApiExportTemplatePostOptionalIdDocument, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function EntitiesApiAxiosParamCreator_CreateEntityFilterContexts(workspaceId: string, jsonApiFilterContextPostOptionalIdDocument: JsonApiFilterContextPostOptionalIdDocument, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function EntitiesApiAxiosParamCreator_CreateEntityFilterContexts(workspaceId: string, jsonApiFilterContextPostOptionalIdDocument: JsonApiFilterContextPostOptionalIdDocument, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function EntitiesApiAxiosParamCreator_CreateEntityFilterViews(workspaceId: string, jsonApiFilterViewInDocument: JsonApiFilterViewInDocument, include?: Array<'analyticalDashboards' | 'users' | 'analyticalDashboard' | 'user' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -19686,7 +19835,7 @@ export function EntitiesApiAxiosParamCreator_GetAllEntitiesAttributeHierarchies(
 export function EntitiesApiAxiosParamCreator_GetAllEntitiesAttributes(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'datasets' | 'labels' | 'attributeHierarchies' | 'dataset' | 'defaultView' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'permissions' | 'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function EntitiesApiAxiosParamCreator_GetAllEntitiesAutomations(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function EntitiesApiAxiosParamCreator_GetAllEntitiesAutomations(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function EntitiesApiAxiosParamCreator_GetAllEntitiesColorPalettes(filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -19725,7 +19874,7 @@ export function EntitiesApiAxiosParamCreator_GetAllEntitiesExportTemplates(filte
 export function EntitiesApiAxiosParamCreator_GetAllEntitiesFacts(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'datasets' | 'dataset' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'permissions' | 'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function EntitiesApiAxiosParamCreator_GetAllEntitiesFilterContexts(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function EntitiesApiAxiosParamCreator_GetAllEntitiesFilterContexts(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function EntitiesApiAxiosParamCreator_GetAllEntitiesFilterViews(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'analyticalDashboards' | 'users' | 'analyticalDashboard' | 'user' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -19827,7 +19976,7 @@ export function EntitiesApiAxiosParamCreator_GetEntityAttributeHierarchies(works
 export function EntitiesApiAxiosParamCreator_GetEntityAttributes(workspaceId: string, objectId: string, filter?: string, include?: Array<'datasets' | 'labels' | 'attributeHierarchies' | 'dataset' | 'defaultView' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'permissions' | 'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function EntitiesApiAxiosParamCreator_GetEntityAutomations(workspaceId: string, objectId: string, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function EntitiesApiAxiosParamCreator_GetEntityAutomations(workspaceId: string, objectId: string, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function EntitiesApiAxiosParamCreator_GetEntityColorPalettes(id: string, filter?: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -19869,7 +20018,7 @@ export function EntitiesApiAxiosParamCreator_GetEntityExportTemplates(id: string
 export function EntitiesApiAxiosParamCreator_GetEntityFacts(workspaceId: string, objectId: string, filter?: string, include?: Array<'datasets' | 'dataset' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'permissions' | 'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function EntitiesApiAxiosParamCreator_GetEntityFilterContexts(workspaceId: string, objectId: string, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function EntitiesApiAxiosParamCreator_GetEntityFilterContexts(workspaceId: string, objectId: string, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function EntitiesApiAxiosParamCreator_GetEntityFilterViews(workspaceId: string, objectId: string, filter?: string, include?: Array<'analyticalDashboards' | 'users' | 'analyticalDashboard' | 'user' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -19965,7 +20114,7 @@ export function EntitiesApiAxiosParamCreator_PatchEntityAttributeHierarchies(wor
 export function EntitiesApiAxiosParamCreator_PatchEntityAttributes(workspaceId: string, objectId: string, jsonApiAttributePatchDocument: JsonApiAttributePatchDocument, filter?: string, include?: Array<'datasets' | 'labels' | 'attributeHierarchies' | 'dataset' | 'defaultView' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function EntitiesApiAxiosParamCreator_PatchEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationPatchDocument: JsonApiAutomationPatchDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function EntitiesApiAxiosParamCreator_PatchEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationPatchDocument: JsonApiAutomationPatchDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function EntitiesApiAxiosParamCreator_PatchEntityColorPalettes(id: string, jsonApiColorPalettePatchDocument: JsonApiColorPalettePatchDocument, filter?: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -20001,7 +20150,7 @@ export function EntitiesApiAxiosParamCreator_PatchEntityExportTemplates(id: stri
 export function EntitiesApiAxiosParamCreator_PatchEntityFacts(workspaceId: string, objectId: string, jsonApiFactPatchDocument: JsonApiFactPatchDocument, filter?: string, include?: Array<'datasets' | 'dataset' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function EntitiesApiAxiosParamCreator_PatchEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextPatchDocument: JsonApiFilterContextPatchDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function EntitiesApiAxiosParamCreator_PatchEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextPatchDocument: JsonApiFilterContextPatchDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function EntitiesApiAxiosParamCreator_PatchEntityFilterViews(workspaceId: string, objectId: string, jsonApiFilterViewPatchDocument: JsonApiFilterViewPatchDocument, filter?: string, include?: Array<'analyticalDashboards' | 'users' | 'analyticalDashboard' | 'user' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -20151,7 +20300,7 @@ export function EntitiesApiAxiosParamCreator_UpdateEntityAnalyticalDashboards(wo
 export function EntitiesApiAxiosParamCreator_UpdateEntityAttributeHierarchies(workspaceId: string, objectId: string, jsonApiAttributeHierarchyInDocument: JsonApiAttributeHierarchyInDocument, filter?: string, include?: Array<'userIdentifiers' | 'attributes' | 'createdBy' | 'modifiedBy' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function EntitiesApiAxiosParamCreator_UpdateEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function EntitiesApiAxiosParamCreator_UpdateEntityAutomations(workspaceId: string, objectId: string, jsonApiAutomationInDocument: JsonApiAutomationInDocument, filter?: string, include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function EntitiesApiAxiosParamCreator_UpdateEntityColorPalettes(id: string, jsonApiColorPaletteInDocument: JsonApiColorPaletteInDocument, filter?: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -20181,7 +20330,7 @@ export function EntitiesApiAxiosParamCreator_UpdateEntityExportDefinitions(works
 export function EntitiesApiAxiosParamCreator_UpdateEntityExportTemplates(id: string, jsonApiExportTemplateInDocument: JsonApiExportTemplateInDocument, filter?: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function EntitiesApiAxiosParamCreator_UpdateEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextInDocument: JsonApiFilterContextInDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function EntitiesApiAxiosParamCreator_UpdateEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextInDocument: JsonApiFilterContextInDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function EntitiesApiAxiosParamCreator_UpdateEntityFilterViews(workspaceId: string, objectId: string, jsonApiFilterViewInDocument: JsonApiFilterViewInDocument, filter?: string, include?: Array<'analyticalDashboards' | 'users' | 'analyticalDashboard' | 'user' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -20282,7 +20431,7 @@ export interface EntitiesApiCreateEntityAttributeHierarchiesRequest {
 
 // @public
 export interface EntitiesApiCreateEntityAutomationsRequest {
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly jsonApiAutomationInDocument: JsonApiAutomationInDocument;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly workspaceId: string;
@@ -20340,7 +20489,7 @@ export interface EntitiesApiCreateEntityDataSourcesRequest {
 
 // @public
 export interface EntitiesApiCreateEntityDocumentsRequest {
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly jsonApiPublisherDocumentPostOptionalIdDocument: JsonApiPublisherDocumentPostOptionalIdDocument;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly workspaceId: string;
@@ -20348,7 +20497,7 @@ export interface EntitiesApiCreateEntityDocumentsRequest {
 
 // @public
 export interface EntitiesApiCreateEntityDocumentTemplatesRequest {
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly jsonApiPublisherDocumentTemplatePostOptionalIdDocument: JsonApiPublisherDocumentTemplatePostOptionalIdDocument;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly workspaceId: string;
@@ -20369,7 +20518,7 @@ export interface EntitiesApiCreateEntityExportTemplatesRequest {
 
 // @public
 export interface EntitiesApiCreateEntityFilterContextsRequest {
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly jsonApiFilterContextPostOptionalIdDocument: JsonApiFilterContextPostOptionalIdDocument;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly workspaceId: string;
@@ -20445,7 +20594,7 @@ export interface EntitiesApiCreateEntityOrgMemoryItemsRequest {
 
 // @public
 export interface EntitiesApiCreateEntityPageTemplatesRequest {
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly jsonApiPublisherDocumentPageTemplatePostOptionalIdDocument: JsonApiPublisherDocumentPageTemplatePostOptionalIdDocument;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly workspaceId: string;
@@ -20928,7 +21077,7 @@ export interface EntitiesApiGetAllEntitiesAttributesRequest {
 // @public
 export interface EntitiesApiGetAllEntitiesAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>;
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE';
     readonly page?: number;
@@ -21047,7 +21196,7 @@ export interface EntitiesApiGetAllEntitiesDataSourcesRequest {
 // @public
 export interface EntitiesApiGetAllEntitiesDocumentsRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>;
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE';
     readonly page?: number;
@@ -21060,7 +21209,7 @@ export interface EntitiesApiGetAllEntitiesDocumentsRequest {
 // @public
 export interface EntitiesApiGetAllEntitiesDocumentTemplatesRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>;
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE';
     readonly page?: number;
@@ -21117,7 +21266,7 @@ export interface EntitiesApiGetAllEntitiesFactsRequest {
 // @public
 export interface EntitiesApiGetAllEntitiesFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>;
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE';
     readonly page?: number;
@@ -21281,7 +21430,7 @@ export interface EntitiesApiGetAllEntitiesOrgMemoryItemsRequest {
 // @public
 export interface EntitiesApiGetAllEntitiesPageTemplatesRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>;
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE';
     readonly page?: number;
@@ -21558,7 +21707,7 @@ export interface EntitiesApiGetEntityAttributesRequest {
 // @public
 export interface EntitiesApiGetEntityAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -21652,7 +21801,7 @@ export interface EntitiesApiGetEntityDataSourcesRequest {
 // @public
 export interface EntitiesApiGetEntityDocumentsRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -21662,7 +21811,7 @@ export interface EntitiesApiGetEntityDocumentsRequest {
 // @public
 export interface EntitiesApiGetEntityDocumentTemplatesRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -21704,7 +21853,7 @@ export interface EntitiesApiGetEntityFactsRequest {
 // @public
 export interface EntitiesApiGetEntityFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -21829,7 +21978,7 @@ export interface EntitiesApiGetEntityOrgMemoryItemsRequest {
 // @public
 export interface EntitiesApiGetEntityPageTemplatesRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -22395,7 +22544,7 @@ export interface EntitiesApiPatchEntityAttributesRequest {
 // @public
 export interface EntitiesApiPatchEntityAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly jsonApiAutomationPatchDocument: JsonApiAutomationPatchDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -22474,7 +22623,7 @@ export interface EntitiesApiPatchEntityDataSourcesRequest {
 // @public
 export interface EntitiesApiPatchEntityDocumentsRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly jsonApiPublisherDocumentPatchDocument: JsonApiPublisherDocumentPatchDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -22483,7 +22632,7 @@ export interface EntitiesApiPatchEntityDocumentsRequest {
 // @public
 export interface EntitiesApiPatchEntityDocumentTemplatesRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly jsonApiPublisherDocumentTemplatePatchDocument: JsonApiPublisherDocumentTemplatePatchDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -22517,7 +22666,7 @@ export interface EntitiesApiPatchEntityFactsRequest {
 // @public
 export interface EntitiesApiPatchEntityFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly jsonApiFilterContextPatchDocument: JsonApiFilterContextPatchDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -22622,7 +22771,7 @@ export interface EntitiesApiPatchEntityOrgMemoryItemsRequest {
 // @public
 export interface EntitiesApiPatchEntityPageTemplatesRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly jsonApiPublisherDocumentPageTemplatePatchDocument: JsonApiPublisherDocumentPageTemplatePatchDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -22997,7 +23146,7 @@ export interface EntitiesApiUpdateEntityAttributeHierarchiesRequest {
 // @public
 export interface EntitiesApiUpdateEntityAutomationsRequest {
     readonly filter?: string;
-    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
+    readonly include?: Array<'notificationChannels' | 'analyticalDashboards' | 'userIdentifiers' | 'exportDefinitions' | 'users' | 'visualizationObjects' | 'metrics' | 'attributes' | 'labels' | 'facts' | 'computedAttributes' | 'parameters' | 'automationResults' | 'notificationChannel' | 'analyticalDashboard' | 'createdBy' | 'modifiedBy' | 'recipients' | 'ALL'>;
     readonly jsonApiAutomationInDocument: JsonApiAutomationInDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -23075,7 +23224,7 @@ export interface EntitiesApiUpdateEntityDataSourcesRequest {
 // @public
 export interface EntitiesApiUpdateEntityDocumentsRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly jsonApiPublisherDocumentInDocument: JsonApiPublisherDocumentInDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -23084,7 +23233,7 @@ export interface EntitiesApiUpdateEntityDocumentsRequest {
 // @public
 export interface EntitiesApiUpdateEntityDocumentTemplatesRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly jsonApiPublisherDocumentTemplateInDocument: JsonApiPublisherDocumentTemplateInDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -23109,7 +23258,7 @@ export interface EntitiesApiUpdateEntityExportTemplatesRequest {
 // @public
 export interface EntitiesApiUpdateEntityFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly jsonApiFilterContextInDocument: JsonApiFilterContextInDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -23213,7 +23362,7 @@ export interface EntitiesApiUpdateEntityOrgMemoryItemsRequest {
 // @public
 export interface EntitiesApiUpdateEntityPageTemplatesRequest {
     readonly filter?: string;
-    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'createdBy' | 'modifiedBy' | 'ALL'>;
+    readonly include?: Array<'userIdentifiers' | 'visualizationObjects' | 'labels' | 'datasets' | 'metrics' | 'computedAttributes' | 'createdBy' | 'modifiedBy' | 'ALL'>;
     readonly jsonApiPublisherDocumentPageTemplateInDocument: JsonApiPublisherDocumentPageTemplateInDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -24094,6 +24243,32 @@ export interface ExportCustomOverride {
 }
 
 // @public (undocumented)
+export interface ExportDashboardAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'dashboardAbsoluteGranularityDateFilter': ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter;
+}
+
+// @public (undocumented)
+export interface ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'dataSet'?: ExportIdentifierRef;
+    // (undocumented)
+    'emptyValueHandling'?: ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum;
+    'from'?: string;
+    // (undocumented)
+    'granularity': ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum;
+    // (undocumented)
+    'localIdentifier'?: string;
+    'to'?: string;
+}
+
+// @public (undocumented)
+export type ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum = 'include' | 'exclude' | 'only';
+
+// @public (undocumented)
+export type ExportDashboardAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
+
+// @public (undocumented)
 export interface ExportDashboardArbitraryAttributeFilter {
     // (undocumented)
     'arbitraryAttributeFilter': ExportDashboardArbitraryAttributeFilterArbitraryAttributeFilter;
@@ -24251,7 +24426,7 @@ export type ExportDashboardExportSettingsPageOrientationEnum = 'PORTRAIT' | 'LAN
 export type ExportDashboardExportSettingsPageSizeEnum = 'A3' | 'A4' | 'LETTER';
 
 // @public
-export type ExportDashboardFilter = ExportDashboardArbitraryAttributeFilter | ExportDashboardAttributeFilter | ExportDashboardDateFilter | ExportDashboardMatchAttributeFilter | ExportDashboardMeasureValueFilter | ExportDashboardParameterizedDateFilter;
+export type ExportDashboardFilter = ExportDashboardAbsoluteGranularityDateFilter | ExportDashboardArbitraryAttributeFilter | ExportDashboardAttributeFilter | ExportDashboardDateFilter | ExportDashboardMatchAttributeFilter | ExportDashboardMeasureValueFilter | ExportDashboardParameterizedDateFilter;
 
 // @public (undocumented)
 export interface ExportDashboardMatchAttributeFilter {
@@ -25798,29 +25973,29 @@ export function FilterContextApi_SearchEntitiesFilterContexts(axios: AxiosInstan
 export function FilterContextApi_UpdateEntityFilterContexts(axios: AxiosInstance, basePath: string, requestParameters: FilterContextApiUpdateEntityFilterContextsRequest, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): AxiosPromise<JsonApiFilterContextOutDocument>;
 
 // @public
-export function FilterContextApiAxiosParamCreator_CreateEntityFilterContexts(workspaceId: string, jsonApiFilterContextPostOptionalIdDocument: JsonApiFilterContextPostOptionalIdDocument, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function FilterContextApiAxiosParamCreator_CreateEntityFilterContexts(workspaceId: string, jsonApiFilterContextPostOptionalIdDocument: JsonApiFilterContextPostOptionalIdDocument, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function FilterContextApiAxiosParamCreator_DeleteEntityFilterContexts(workspaceId: string, objectId: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function FilterContextApiAxiosParamCreator_GetAllEntitiesFilterContexts(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function FilterContextApiAxiosParamCreator_GetAllEntitiesFilterContexts(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function FilterContextApiAxiosParamCreator_GetEntityFilterContexts(workspaceId: string, objectId: string, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function FilterContextApiAxiosParamCreator_GetEntityFilterContexts(workspaceId: string, objectId: string, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function FilterContextApiAxiosParamCreator_PatchEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextPatchDocument: JsonApiFilterContextPatchDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function FilterContextApiAxiosParamCreator_PatchEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextPatchDocument: JsonApiFilterContextPatchDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function FilterContextApiAxiosParamCreator_SearchEntitiesFilterContexts(workspaceId: string, entitySearchBody: EntitySearchBody, origin?: 'ALL' | 'PARENTS' | 'NATIVE', xGDCVALIDATERELATIONS?: boolean, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function FilterContextApiAxiosParamCreator_UpdateEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextInDocument: JsonApiFilterContextInDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function FilterContextApiAxiosParamCreator_UpdateEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextInDocument: JsonApiFilterContextInDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export interface FilterContextApiCreateEntityFilterContextsRequest {
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly jsonApiFilterContextPostOptionalIdDocument: JsonApiFilterContextPostOptionalIdDocument;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly workspaceId: string;
@@ -25835,7 +26010,7 @@ export interface FilterContextApiDeleteEntityFilterContextsRequest {
 // @public
 export interface FilterContextApiGetAllEntitiesFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>;
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE';
     readonly page?: number;
@@ -25848,7 +26023,7 @@ export interface FilterContextApiGetAllEntitiesFilterContextsRequest {
 // @public
 export interface FilterContextApiGetEntityFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -25869,7 +26044,7 @@ export interface FilterContextApiInterface {
 // @public
 export interface FilterContextApiPatchEntityFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly jsonApiFilterContextPatchDocument: JsonApiFilterContextPatchDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -25886,7 +26061,7 @@ export interface FilterContextApiSearchEntitiesFilterContextsRequest {
 // @public
 export interface FilterContextApiUpdateEntityFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly jsonApiFilterContextInDocument: JsonApiFilterContextInDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -25925,29 +26100,29 @@ export function FilterContextControllerApi_SearchEntitiesFilterContexts(axios: A
 export function FilterContextControllerApi_UpdateEntityFilterContexts(axios: AxiosInstance, basePath: string, requestParameters: FilterContextControllerApiUpdateEntityFilterContextsRequest, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): AxiosPromise<JsonApiFilterContextOutDocument>;
 
 // @public
-export function FilterContextControllerApiAxiosParamCreator_CreateEntityFilterContexts(workspaceId: string, jsonApiFilterContextPostOptionalIdDocument: JsonApiFilterContextPostOptionalIdDocument, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function FilterContextControllerApiAxiosParamCreator_CreateEntityFilterContexts(workspaceId: string, jsonApiFilterContextPostOptionalIdDocument: JsonApiFilterContextPostOptionalIdDocument, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function FilterContextControllerApiAxiosParamCreator_DeleteEntityFilterContexts(workspaceId: string, objectId: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function FilterContextControllerApiAxiosParamCreator_GetAllEntitiesFilterContexts(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function FilterContextControllerApiAxiosParamCreator_GetAllEntitiesFilterContexts(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function FilterContextControllerApiAxiosParamCreator_GetEntityFilterContexts(workspaceId: string, objectId: string, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function FilterContextControllerApiAxiosParamCreator_GetEntityFilterContexts(workspaceId: string, objectId: string, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function FilterContextControllerApiAxiosParamCreator_PatchEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextPatchDocument: JsonApiFilterContextPatchDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function FilterContextControllerApiAxiosParamCreator_PatchEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextPatchDocument: JsonApiFilterContextPatchDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function FilterContextControllerApiAxiosParamCreator_SearchEntitiesFilterContexts(workspaceId: string, entitySearchBody: EntitySearchBody, origin?: 'ALL' | 'PARENTS' | 'NATIVE', xGDCVALIDATERELATIONS?: boolean, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function FilterContextControllerApiAxiosParamCreator_UpdateEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextInDocument: JsonApiFilterContextInDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function FilterContextControllerApiAxiosParamCreator_UpdateEntityFilterContexts(workspaceId: string, objectId: string, jsonApiFilterContextInDocument: JsonApiFilterContextInDocument, filter?: string, include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export interface FilterContextControllerApiCreateEntityFilterContextsRequest {
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly jsonApiFilterContextPostOptionalIdDocument: JsonApiFilterContextPostOptionalIdDocument;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly workspaceId: string;
@@ -25962,7 +26137,7 @@ export interface FilterContextControllerApiDeleteEntityFilterContextsRequest {
 // @public
 export interface FilterContextControllerApiGetAllEntitiesFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>;
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE';
     readonly page?: number;
@@ -25975,7 +26150,7 @@ export interface FilterContextControllerApiGetAllEntitiesFilterContextsRequest {
 // @public
 export interface FilterContextControllerApiGetEntityFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -25996,7 +26171,7 @@ export interface FilterContextControllerApiInterface {
 // @public
 export interface FilterContextControllerApiPatchEntityFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly jsonApiFilterContextPatchDocument: JsonApiFilterContextPatchDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -26013,7 +26188,7 @@ export interface FilterContextControllerApiSearchEntitiesFilterContextsRequest {
 // @public
 export interface FilterContextControllerApiUpdateEntityFilterContextsRequest {
     readonly filter?: string;
-    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'ALL'>;
+    readonly include?: Array<'attributes' | 'datasets' | 'labels' | 'computedAttributes' | 'metrics' | 'facts' | 'parameters' | 'ALL'>;
     readonly jsonApiFilterContextInDocument: JsonApiFilterContextInDocument;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -26488,9 +26663,6 @@ export function GenAiApi_TestLlmProvider(axios: AxiosInstance, basePath: string,
 // @public
 export function GenAiApi_TestLlmProviderById(axios: AxiosInstance, basePath: string, requestParameters: ActionsApiTestLlmProviderByIdRequest, options?: AxiosRequestConfig, configuration?: LabelElementsConfiguration): AxiosPromise<TestLlmProviderResponse>;
 
-// @public (undocumented)
-export function GenAiApi_TrendingObjects(axios: AxiosInstance, basePath: string, requestParameters: GenAiApiTrendingObjectsRequest, options?: AxiosRequestConfig): Promise<AxiosPromise<TrendingObjectsResult>>;
-
 // @public
 export function GenAiApi_TriggerQualityIssuesCalculation(axios: AxiosInstance, basePath: string, requestParameters: ActionsApiTriggerQualityIssuesCalculationRequest, options?: AxiosRequestConfig, configuration?: LabelElementsConfiguration): AxiosPromise<AfmTriggerQualityIssuesCalculationResponse>;
 
@@ -26501,18 +26673,13 @@ export function GenAiApi_ValidateLLMEndpoint(axios: AxiosInstance, basePath: str
 export function GenAiApi_ValidateLLMEndpointById(axios: AxiosInstance, basePath: string, requestParameters: ActionsApiValidateLLMEndpointByIdRequest, options?: AxiosRequestConfig, configuration?: LabelElementsConfiguration): AxiosPromise<void>;
 
 // @public (undocumented)
-export type GenAiApiTrendingObjectsRequest = {
-    readonly workspaceId: string;
-};
-
-// @public (undocumented)
 export interface GenerateDescriptionRequest {
     'objectId': string;
     'objectType': GenerateDescriptionRequestObjectTypeEnum;
 }
 
 // @public (undocumented)
-export type GenerateDescriptionRequestObjectTypeEnum = 'Visualization' | 'Dashboard' | 'Metric' | 'Fact' | 'Attribute';
+export type GenerateDescriptionRequestObjectTypeEnum = 'Visualization' | 'Dashboard' | 'Metric' | 'Fact' | 'Attribute' | 'Document';
 
 // @public (undocumented)
 export interface GenerateDescriptionResponse {
@@ -26576,7 +26743,7 @@ export interface GenerateTitleRequest {
 }
 
 // @public (undocumented)
-export type GenerateTitleRequestObjectTypeEnum = 'Visualization' | 'Dashboard' | 'Metric' | 'Fact' | 'Attribute';
+export type GenerateTitleRequestObjectTypeEnum = 'Visualization' | 'Dashboard' | 'Metric' | 'Fact' | 'Attribute' | 'Document';
 
 // @public (undocumented)
 export interface GenerateTitleResponse {
@@ -27936,7 +28103,7 @@ export interface ITigerCompoundCondition {
 export interface ITigerDashboardAbsoluteGranularityDateFilter {
     // (undocumented)
     dashboardAbsoluteGranularityDateFilter: {
-        dataSet?: ObjRef;
+        dataSet?: IdentifierRef;
         localIdentifier?: string;
         emptyValueHandling?: TigerStoredEmptyValueHandling;
         granularity: DatePeriodGranularity;
@@ -30094,7 +30261,7 @@ export interface JsonApiAutomationOutDocumentMeta {
 }
 
 // @public
-export type JsonApiAutomationOutIncludes = JsonApiAnalyticalDashboardOutWithLinks | JsonApiAttributeOutWithLinks | JsonApiAutomationResultOutWithLinks | JsonApiComputedAttributeOutWithLinks | JsonApiExportDefinitionOutWithLinks | JsonApiFactOutWithLinks | JsonApiLabelOutWithLinks | JsonApiMetricOutWithLinks | JsonApiNotificationChannelOutWithLinks | JsonApiUserIdentifierOutWithLinks | JsonApiUserOutWithLinks | JsonApiVisualizationObjectOutWithLinks;
+export type JsonApiAutomationOutIncludes = JsonApiAnalyticalDashboardOutWithLinks | JsonApiAttributeOutWithLinks | JsonApiAutomationResultOutWithLinks | JsonApiComputedAttributeOutWithLinks | JsonApiExportDefinitionOutWithLinks | JsonApiFactOutWithLinks | JsonApiLabelOutWithLinks | JsonApiMetricOutWithLinks | JsonApiNotificationChannelOutWithLinks | JsonApiParameterOutWithLinks | JsonApiUserIdentifierOutWithLinks | JsonApiUserOutWithLinks | JsonApiVisualizationObjectOutWithLinks;
 
 // @public
 export interface JsonApiAutomationOutList {
@@ -30155,6 +30322,8 @@ export interface JsonApiAutomationOutRelationships {
     'modifiedBy'?: JsonApiAutomationOutRelationshipsModifiedBy;
     // (undocumented)
     'notificationChannel'?: JsonApiAutomationOutRelationshipsNotificationChannel;
+    // (undocumented)
+    'parameters'?: JsonApiAutomationOutRelationshipsParameters;
     // (undocumented)
     'recipients'?: JsonApiAutomationOutRelationshipsRecipients;
     // (undocumented)
@@ -30223,6 +30392,11 @@ export interface JsonApiAutomationOutRelationshipsModifiedBy {
 export interface JsonApiAutomationOutRelationshipsNotificationChannel {
     // (undocumented)
     'data': JsonApiNotificationChannelLinkage | null;
+}
+
+// @public (undocumented)
+export interface JsonApiAutomationOutRelationshipsParameters {
+    'data': Array<JsonApiParameterLinkage>;
 }
 
 // @public (undocumented)
@@ -33196,7 +33370,7 @@ export interface JsonApiFilterContextOutDocumentMeta {
 }
 
 // @public
-export type JsonApiFilterContextOutIncludes = JsonApiAttributeOutWithLinks | JsonApiComputedAttributeOutWithLinks | JsonApiDatasetOutWithLinks | JsonApiFactOutWithLinks | JsonApiLabelOutWithLinks | JsonApiMetricOutWithLinks;
+export type JsonApiFilterContextOutIncludes = JsonApiAttributeOutWithLinks | JsonApiComputedAttributeOutWithLinks | JsonApiDatasetOutWithLinks | JsonApiFactOutWithLinks | JsonApiLabelOutWithLinks | JsonApiMetricOutWithLinks | JsonApiParameterOutWithLinks;
 
 // @public
 export interface JsonApiFilterContextOutList {
@@ -33245,6 +33419,8 @@ export interface JsonApiFilterContextOutRelationships {
     'labels'?: JsonApiFilterContextOutRelationshipsLabels;
     // (undocumented)
     'metrics'?: JsonApiFilterContextOutRelationshipsMetrics;
+    // (undocumented)
+    'parameters'?: JsonApiFilterContextOutRelationshipsParameters;
 }
 
 // @public (undocumented)
@@ -33275,6 +33451,11 @@ export interface JsonApiFilterContextOutRelationshipsLabels {
 // @public (undocumented)
 export interface JsonApiFilterContextOutRelationshipsMetrics {
     'data': Array<JsonApiMetricLinkage>;
+}
+
+// @public (undocumented)
+export interface JsonApiFilterContextOutRelationshipsParameters {
+    'data': Array<JsonApiParameterLinkage>;
 }
 
 // @public (undocumented)
@@ -36467,7 +36648,7 @@ export interface JsonApiPublisherDocumentOutDocumentMeta {
 }
 
 // @public
-export type JsonApiPublisherDocumentOutIncludes = JsonApiDatasetOutWithLinks | JsonApiLabelOutWithLinks | JsonApiMetricOutWithLinks | JsonApiUserIdentifierOutWithLinks | JsonApiVisualizationObjectOutWithLinks;
+export type JsonApiPublisherDocumentOutIncludes = JsonApiComputedAttributeOutWithLinks | JsonApiDatasetOutWithLinks | JsonApiLabelOutWithLinks | JsonApiMetricOutWithLinks | JsonApiUserIdentifierOutWithLinks | JsonApiVisualizationObjectOutWithLinks;
 
 // @public
 export interface JsonApiPublisherDocumentOutList {
@@ -36505,6 +36686,8 @@ export type JsonApiPublisherDocumentOutMetaOriginOriginTypeEnum = 'NATIVE' | 'PA
 // @public (undocumented)
 export interface JsonApiPublisherDocumentOutRelationships {
     // (undocumented)
+    'computedAttributes'?: JsonApiPublisherDocumentOutRelationshipsComputedAttributes;
+    // (undocumented)
     'createdBy'?: JsonApiPublisherDocumentOutRelationshipsCreatedBy;
     // (undocumented)
     'datasets'?: JsonApiPublisherDocumentOutRelationshipsDatasets;
@@ -36516,6 +36699,11 @@ export interface JsonApiPublisherDocumentOutRelationships {
     'modifiedBy'?: JsonApiPublisherDocumentOutRelationshipsModifiedBy;
     // (undocumented)
     'visualizationObjects'?: JsonApiPublisherDocumentOutRelationshipsVisualizationObjects;
+}
+
+// @public (undocumented)
+export interface JsonApiPublisherDocumentOutRelationshipsComputedAttributes {
+    'data': Array<JsonApiComputedAttributeLinkage>;
 }
 
 // @public (undocumented)
@@ -36722,6 +36910,8 @@ export type JsonApiPublisherDocumentPageTemplateOutMetaOriginOriginTypeEnum = 'N
 // @public (undocumented)
 export interface JsonApiPublisherDocumentPageTemplateOutRelationships {
     // (undocumented)
+    'computedAttributes'?: JsonApiPublisherDocumentPageTemplateOutRelationshipsComputedAttributes;
+    // (undocumented)
     'createdBy'?: JsonApiPublisherDocumentPageTemplateOutRelationshipsCreatedBy;
     // (undocumented)
     'datasets'?: JsonApiPublisherDocumentPageTemplateOutRelationshipsDatasets;
@@ -36733,6 +36923,11 @@ export interface JsonApiPublisherDocumentPageTemplateOutRelationships {
     'modifiedBy'?: JsonApiPublisherDocumentPageTemplateOutRelationshipsModifiedBy;
     // (undocumented)
     'visualizationObjects'?: JsonApiPublisherDocumentPageTemplateOutRelationshipsVisualizationObjects;
+}
+
+// @public (undocumented)
+export interface JsonApiPublisherDocumentPageTemplateOutRelationshipsComputedAttributes {
+    'data': Array<JsonApiComputedAttributeLinkage>;
 }
 
 // @public (undocumented)
@@ -37144,6 +37339,8 @@ export type JsonApiPublisherDocumentTemplateOutMetaOriginOriginTypeEnum = 'NATIV
 // @public (undocumented)
 export interface JsonApiPublisherDocumentTemplateOutRelationships {
     // (undocumented)
+    'computedAttributes'?: JsonApiPublisherDocumentTemplateOutRelationshipsComputedAttributes;
+    // (undocumented)
     'createdBy'?: JsonApiPublisherDocumentTemplateOutRelationshipsCreatedBy;
     // (undocumented)
     'datasets'?: JsonApiPublisherDocumentTemplateOutRelationshipsDatasets;
@@ -37155,6 +37352,11 @@ export interface JsonApiPublisherDocumentTemplateOutRelationships {
     'modifiedBy'?: JsonApiPublisherDocumentTemplateOutRelationshipsModifiedBy;
     // (undocumented)
     'visualizationObjects'?: JsonApiPublisherDocumentTemplateOutRelationshipsVisualizationObjects;
+}
+
+// @public (undocumented)
+export interface JsonApiPublisherDocumentTemplateOutRelationshipsComputedAttributes {
+    'data': Array<JsonApiComputedAttributeLinkage>;
 }
 
 // @public (undocumented)
@@ -42647,6 +42849,7 @@ export interface LocalizationIssueWorkspaces {
 export interface LocalizationMetadataStatistics {
     // (undocumented)
     'locales': Array<LocalizationStatisticsLocale>;
+    'workspaceCoverage'?: Array<LocalizationWorkspaceCoverage>;
     'workspaces'?: Array<LocalizationStatisticsWorkspace>;
 }
 
@@ -42821,6 +43024,13 @@ export interface LocalizationUserValues {
 
 // @public (undocumented)
 export type LocalizationUserValueSourceEnum = 'USER' | 'WORKSPACE' | 'PARENT' | 'ORGANIZATION' | 'ENVIRONMENT' | 'DEFAULT';
+
+// @public
+export interface LocalizationWorkspaceCoverage {
+    'incomplete': number;
+    'locale': string;
+    'total': number;
+}
 
 // @public
 export type LocationStyleApiInterface = {
@@ -46431,7 +46641,7 @@ export interface PublisherDocumentObjRef {
 }
 
 // @public (undocumented)
-export type PublisherDocumentObjRefTypeEnum = 'insight' | 'displayForm' | 'dataSet' | 'measure' | 'attribute';
+export type PublisherDocumentObjRefTypeEnum = 'insight' | 'displayForm' | 'dataSet' | 'measure' | 'attribute' | 'computedAttribute';
 
 // @public
 export interface PublisherDocumentPage {

@@ -316,6 +316,83 @@ describe("a page's filters", () => {
             },
         ]);
     });
+
+    it("quote a day and a time with seconds, which PyYAML would read as a date and a datetime", () => {
+        const publisherDocument: IPublisherDocumentDefinitionV1 = {
+            type: "report",
+            title: "Report with seconds",
+            periodStart: "2026-01-01",
+            periodEnd: "2026-12-31",
+            content: {
+                version: "1",
+                pages: [],
+                filters: [
+                    {
+                        dateFilter: {
+                            localIdentifier: "date",
+                            type: "absolute",
+                            granularity: "GDC.time.second",
+                            from: "2025-08-14 09:30:15",
+                            to: "2025-08-14 17:45:00",
+                            dataSet: idRef("date", "dataSet"),
+                        },
+                    },
+                ],
+            },
+        };
+
+        const { content } = publisherDocumentDefinitionToYaml(publisherDocument);
+
+        expect(content).toContain(`from: "2025-08-14 09:30:15"`);
+        expect(content).toContain(`to: "2025-08-14 17:45:00"`);
+    });
+});
+
+describe("a date filter set to a period", () => {
+    const content = page({ layout: row(), slots: [] });
+
+    const codeOf = (convert: () => unknown) => {
+        try {
+            convert();
+        } catch (error) {
+            return (error as ICoreError).code;
+        }
+        return undefined;
+    };
+
+    it("is refused when written, rather than converted", () => {
+        const period = {
+            dashboardParameterizedDateFilter: {
+                dataSet: idRef("date", "dataSet"),
+                parameter: idRef("last_13_months", "parameter"),
+                localIdentifier: "period",
+            },
+        } as unknown as FilterContextItem;
+
+        expect(codeOf(() => pageDocument({ ...content, filters: [period] }))).toBe(
+            CoreErrorCode.PeriodFilterNotSupported,
+        );
+    });
+
+    it.each([
+        ["on its own", { period: { type: "date_filter", date: "date", parameter: "last_13_months" } }],
+        [
+            "in a filter group",
+            {
+                group: {
+                    type: "filter_group",
+                    title: "Group",
+                    filters: { period: { type: "date_filter", parameter: "last_13_months" } },
+                },
+            },
+        ],
+    ])("is refused when read %s, rather than converted", (_, filters) => {
+        const written = { ...pageDocument(content), filters };
+
+        expect(codeOf(() => yamlPublisherPageLayoutToDefinition(written))).toBe(
+            CoreErrorCode.PeriodFilterNotSupported,
+        );
+    });
 });
 
 describe("a document", () => {

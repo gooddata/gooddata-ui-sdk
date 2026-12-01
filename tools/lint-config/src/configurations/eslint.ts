@@ -4,7 +4,7 @@
 // Maps import name(s) to the recommended alternative
 import { IOverride, Rules } from "../types.js";
 
-import { typescriptOverrideFiles } from "./typescript.js";
+import { isolatedTestFiles, testFiles, typescriptOverrideFiles } from "./typescript.js";
 
 const lodashEsBans: Record<string, string> = {
     "get,getOr": "the ?. and ?? operators",
@@ -107,6 +107,32 @@ const restrictedImportPaths = [
         message: "Use 'it' instead of 'test' for consistency.",
     },
 ];
+
+const reactNamespaceRestriction = {
+    selector:
+        "MemberExpression[object.name='React'], " +
+        "TSTypeReference[typeName.type='TSQualifiedName'][typeName.left.name='React']",
+    message: "Do not use `React.*`. Use named imports instead.",
+};
+
+const exportAllRestriction = {
+    selector: "ExportAllDeclaration",
+    message: "Usage of `export * from` is forbidden.",
+};
+
+const resetModulesRestriction = {
+    selector: "MemberExpression[object.name='vi'][property.name='resetModules']",
+    message:
+        "Do not use `vi.resetModules()`. " +
+        "A test that needs a fresh module graph belongs in a `*.isolated.test.*` file.",
+};
+
+const doUnmockRestriction = {
+    selector: "MemberExpression[object.name='vi'][property.name='doUnmock']",
+    message:
+        "Do not use `vi.doUnmock()`. " +
+        "Mocks belong in `*.isolated.test.*` files, whose mocks never reach another file.",
+};
 
 const eslintRulesCommon: Rules = {
     "constructor-super": "error",
@@ -223,14 +249,13 @@ export const eslintRulesNativeNotSupported: Rules = {
 
     "no-restricted-syntax": [
         "error",
-        {
-            selector: "MemberExpression[object.name='React']",
-            message: "Do not use `React.*`. Use named imports instead.",
-        },
+        reactNamespaceRestriction,
         {
             selector: "MemberExpression[object.name='ReactDOM']",
             message: "Do not use `ReactDOM.*`. Use named imports instead.",
         },
+        resetModulesRestriction,
+        doUnmockRestriction,
     ],
 
     // security rules
@@ -270,12 +295,7 @@ export const eslintOverridesNativeSupported: IOverride[] = [
             "**/vitest.*.config.ts",
             "**/vitest.setup.ts",
             "**/vitest.setup.tsx",
-            "**/*.test.ts",
-            "**/*.test.tsx",
-            "**/*.test.utils.ts",
-            "**/*.test.utils.tsx",
-            "**/*.test.helpers.ts",
-            "**/*.test.helpers.tsx",
+            ...testFiles,
         ],
         rules: {
             "no-restricted-imports": [
@@ -311,34 +331,49 @@ export const eslintOverridesNativeSupported: IOverride[] = [
     },
 ];
 
+const typescriptSyntaxRestrictions = [
+    reactNamespaceRestriction,
+    {
+        selector: "ExportNamespaceSpecifier",
+        message: "Usage of 'export * as …' is forbidden.",
+    },
+    exportAllRestriction,
+    {
+        selector: "ImportDeclaration[source.value=/^(?!.*reference_workspace)\\./] ImportNamespaceSpecifier",
+        message: "Do not use `import * as ...` from relative paths.",
+    },
+    resetModulesRestriction,
+    doUnmockRestriction,
+];
+
 export const eslintOverridesNativeNotSupported: IOverride[] = [
     {
         files: typescriptOverrideFiles,
         rules: {
+            "no-restricted-syntax": ["error", ...typescriptSyntaxRestrictions],
+        },
+    },
+    {
+        files: testFiles,
+        rules: {
             "no-restricted-syntax": [
                 "error",
+                ...typescriptSyntaxRestrictions,
                 {
-                    selector: "MemberExpression[object.name='React']",
-                    message: "Do not use `React.*`. Use named imports instead.",
-                },
-                {
-                    selector: "TSTypeReference[typeName.type='TSQualifiedName'][typeName.left.name='React']",
-                    message: "Do not use `React.*` types. Use named imports instead.",
-                },
-                {
-                    selector: "ExportNamespaceSpecifier",
-                    message: "Usage of 'export * as …' is forbidden.",
-                },
-                {
-                    selector: "ExportAllDeclaration",
-                    message: "Usage of `export * from` is forbidden.",
-                },
-                {
-                    selector:
-                        "ImportDeclaration[source.value=/^(?!.*reference_workspace)\\./] ImportNamespaceSpecifier",
-                    message: "Do not use `import * as ...` from relative paths.",
+                    selector: "MemberExpression[object.name='vi'][property.name=/^(mock|doMock)$/]",
+                    message:
+                        "`vi.mock` and `vi.doMock` only work in isolation. " +
+                        "Rename the file to `*.isolated.test.*` so it runs in the isolated project.",
                 },
             ],
+        },
+    },
+    {
+        // Lifts the vi.mock ban above: these run in the isolated project. Overrides cannot exclude files
+        // in both linters, so a later override with the same rule takes its place instead.
+        files: isolatedTestFiles,
+        rules: {
+            "no-restricted-syntax": ["error", ...typescriptSyntaxRestrictions],
         },
     },
 ];

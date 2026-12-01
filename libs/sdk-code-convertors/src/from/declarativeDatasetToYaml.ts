@@ -21,6 +21,7 @@ import {
     fillOptionalMetaFields,
     findSourceColumnDataType,
     findTable,
+    pythonReadableYaml,
 } from "../utils/yamlUtils.js";
 
 function processDeclarativeLabel(
@@ -317,10 +318,13 @@ export function declarativeDatasetToYaml(
     content: string;
     json: Dataset;
 } {
-    const doc = new Document({
-        type: "dataset",
-        id: dataset.id,
-    });
+    const doc = new Document(
+        {
+            type: "dataset",
+            id: dataset.id,
+        },
+        pythonReadableYaml,
+    );
 
     const { path } = findTable(tablesMap, profile, dataset);
     if (path) {

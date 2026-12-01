@@ -32,5 +32,6 @@ export {
     type ITransformedDateFilterItem,
     type ITransformedFilterItem,
     type ITransformedMatchAttributeFilter,
+    type ITransformedParameterizedDateFilterItem,
     type ITransformedRankingFilter,
 } from "./filterConverters.js";

@@ -31,8 +31,9 @@ import {
     type IWidget,
     type ObjRef,
     areObjRefsEqual,
+    dashboardFilterObjRef,
     isDashboardAttributeFilter,
-    isDashboardDateFilterWithDimension,
+    isDashboardDateFilterOfAnyType,
     isIdentifierRef,
     isInsightWidget,
     isObjRef,
@@ -486,6 +487,10 @@ function* actionsToInitializeOrFillNewDashboard(
     };
 }
 
+// the date dataset of a date filter of any type, undefined for the common date filter
+const dateFilterDataSet = (filter: FilterContextItem) =>
+    isDashboardDateFilterOfAnyType(filter) ? dashboardFilterObjRef(filter) : undefined;
+
 const keepOnlyFiltersWithValidRef = (
     filter: FilterContextItem,
     availableDfRefs: ObjRef[],
@@ -496,11 +501,9 @@ const keepOnlyFiltersWithValidRef = (
         return true;
     }
     if (!isDashboardAttributeFilter(filter)) {
-        if (isDashboardDateFilterWithDimension(filter)) {
-            return (
-                isIdentifierRef(filter.dateFilter.dataSet!) &&
-                validDataSetIds.includes(filter.dateFilter.dataSet?.identifier)
-            );
+        const dataSet = dateFilterDataSet(filter);
+        if (dataSet) {
+            return isIdentifierRef(dataSet) && validDataSetIds.includes(dataSet.identifier);
         }
         return true; // common date filter is kept always
     }
@@ -572,10 +575,7 @@ function* sanitizeFilterContext(
     // -- find out if some datasets are still missing and if needed, fetch them
 
     // additional date filters, let them validate
-    const additionalDateFilters = filterContext.filters
-        .filter((filter) => !isDashboardAttributeFilter(filter))
-        .filter(isDashboardDateFilterWithDimension)
-        .map((filter) => filter.dateFilter.dataSet!);
+    const additionalDateFilters = filterContext.filters.map(dateFilterDataSet).filter(isObjRef);
 
     // check which are missing and load them
     const missingDataSets = additionalDateFilters

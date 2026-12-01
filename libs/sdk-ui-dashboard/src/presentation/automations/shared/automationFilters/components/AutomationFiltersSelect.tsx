@@ -24,8 +24,8 @@ import {
     isCatalogMeasure,
     isDashboardAttributeFilter,
     isDashboardAttributeFilterItem,
-    isDashboardCommonDateFilter,
-    isDashboardDateFilter,
+    isDashboardCommonDateFilterOfAnyType,
+    isDashboardDateFilterOfAnyType,
     isDashboardMeasureValueFilter,
 } from "@gooddata/sdk-model";
 import {
@@ -286,10 +286,10 @@ export function AutomationFiltersSelect({
         filterAnnouncement,
         filterGroupRef,
         makeFilterGroupUnfocusable,
-        setAddFilterButtonRefs,
     } = shouldRenderByTab && tabFiltersData.processedFiltersByTab ? tabFiltersData : flatFiltersData;
 
-    const { focusAddFilterButton } = flatFiltersData;
+    const { focusAddFilterButton, setAddFilterButtonRefs } = flatFiltersData;
+    const { setTabAddFilterButtonRefs, focusTabAddFilterButton } = tabFiltersData;
 
     const filters = shouldRenderByTab ? [] : flatFiltersData.visibleFilters;
     const restrictedFilterCount = shouldRenderByTab ? 0 : flatFiltersData.restrictedFilterCount;
@@ -476,6 +476,7 @@ export function AutomationFiltersSelect({
                                                 onParameterSelect={(ref) => {
                                                     announceParameterAdded(tabAvailableParameters, ref);
                                                     onParameterAddByTab?.(tab.tabId, ref);
+                                                    focusTabAddFilterButton(tab.tabId);
                                                 }}
                                                 attributes={tab.attributes}
                                                 dateDatasets={tab.dateDatasets}
@@ -504,7 +505,11 @@ export function AutomationFiltersSelect({
                                                                 isDisabled={isTabAddButtonDisabled}
                                                                 ariaLabel={tabTooltipText}
                                                                 onRefSet={(element) =>
-                                                                    setAddFilterButtonRefs(element, buttonRef)
+                                                                    setTabAddFilterButtonRefs(
+                                                                        tab.tabId,
+                                                                        element,
+                                                                        buttonRef,
+                                                                    )
                                                                 }
                                                             >
                                                                 <UiIconButton
@@ -515,7 +520,8 @@ export function AutomationFiltersSelect({
                                                                     isDisabled={isTabAddButtonDisabled}
                                                                     ref={(element) => {
                                                                         if (!isTabAddButtonDisabled) {
-                                                                            setAddFilterButtonRefs(
+                                                                            setTabAddFilterButtonRefs(
+                                                                                tab.tabId,
                                                                                 element,
                                                                                 buttonRef,
                                                                             );
@@ -579,9 +585,9 @@ export function AutomationFiltersSelect({
                                     : []),
                                 ...filters.map((filter) => {
                                     const isCommonDateFilter =
-                                        isDashboardCommonDateFilter(filter) ||
-                                        (isDashboardDateFilter(filter) &&
-                                            commonDateFilterId === filter.dateFilter.localIdentifier);
+                                        isDashboardCommonDateFilterOfAnyType(filter) ||
+                                        (isDashboardDateFilterOfAnyType(filter) &&
+                                            commonDateFilterId === dashboardFilterLocalIdentifier(filter));
 
                                     return (
                                         <AutomationFilter
@@ -782,14 +788,14 @@ function AutomationFilter({
                 tabId={tabId}
             />
         );
-    } else if (isDashboardDateFilter(filter)) {
+    } else if (isDashboardDateFilterOfAnyType(filter)) {
         const isLocked = lockedFilters.some(
             (f) => dashboardFilterLocalIdentifier(f) === dashboardFilterLocalIdentifier(filter),
         );
 
         return (
             <AutomationDateFilter
-                key={filter.dateFilter.localIdentifier}
+                key={dashboardFilterLocalIdentifier(filter)}
                 filter={filter}
                 onChange={onChange}
                 onDelete={onDelete}
@@ -920,9 +926,9 @@ function AutomationFiltersTabSection({
                     ) : null}
                     {filters.map((filter) => {
                         const isCommonDateFilter =
-                            isDashboardCommonDateFilter(filter) ||
-                            (isDashboardDateFilter(filter) &&
-                                commonDateFilterId === filter.dateFilter.localIdentifier);
+                            isDashboardCommonDateFilterOfAnyType(filter) ||
+                            (isDashboardDateFilterOfAnyType(filter) &&
+                                commonDateFilterId === dashboardFilterLocalIdentifier(filter));
 
                         return (
                             <AutomationFilter

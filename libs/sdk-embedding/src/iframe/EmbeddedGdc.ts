@@ -5,6 +5,7 @@ import {
     type DashboardDateFilterConfigMode,
     type DatePeriodGranularity,
     type DatePeriodRange,
+    type EmptyValues,
     type ILowerBoundedFilter,
     type IUpperBoundedFilter,
 } from "@gooddata/sdk-model";
@@ -120,6 +121,40 @@ export interface IAbsoluteGranularityDateFilter {
 }
 
 /**
+ * Date filter that references a period, a date range parameter. The backend resolves the range of the
+ * period at every execution.
+ *
+ * @remarks
+ * Analytical Designer accepts it in the `setFilterContext` command. Dashboards do not accept it yet and
+ * reject it with an error.
+ *
+ * @public
+ */
+export interface IParameterizedDateFilter {
+    parameterizedDateFilter: {
+        /**
+         * Date data set of the filter. Analytical Designer requires it.
+         */
+        dataSet?: ObjQualifier;
+        /**
+         * The date range parameter that holds the period, referenced by its identifier. URI references
+         * are not supported.
+         */
+        parameter: IObjIdentifierQualifier;
+        /**
+         * How to treat empty date values.
+         */
+        emptyValueHandling?: EmptyValues;
+    };
+    /**
+     * Local identifier of the date filter.
+     *
+     * @alpha
+     */
+    localIdentifier?: string;
+}
+
+/**
  * @public
  */
 export interface IRelativeDateFilter {
@@ -223,19 +258,23 @@ export type AttributeFilterItem =
 
 /**
  * @remarks
- * Does not cover the absolute date filter with granularity. {@link DateFilterItemOfAnyType} covers all date
- * filters.
+ * Does not cover the absolute date filter with granularity and the date filter with a period.
+ * {@link DateFilterItemOfAnyType} covers all date filters.
  *
  * @public
  */
 export type DateFilterItem = IAbsoluteDateFilter | IRelativeDateFilter;
 
 /**
- * Date filter item of any type, including the absolute date filter with granularity.
+ * Date filter item of any type, including the absolute date filter with granularity and the date filter
+ * with a period.
  *
  * @alpha
  */
-export type DateFilterItemOfAnyType = DateFilterItem | IAbsoluteGranularityDateFilter;
+export type DateFilterItemOfAnyType =
+    | DateFilterItem
+    | IAbsoluteGranularityDateFilter
+    | IParameterizedDateFilter;
 
 /**
  * @public
@@ -243,6 +282,7 @@ export type DateFilterItemOfAnyType = DateFilterItem | IAbsoluteGranularityDateF
 export type FilterItem =
     | DateFilterItem
     | IAbsoluteGranularityDateFilter
+    | IParameterizedDateFilter
     | AttributeFilterItem
     | IRankingFilter
     | IMeasureValueFilter;
@@ -298,7 +338,8 @@ export type RemoveFilterItem =
 
 /**
  * @remarks
- * Does not cover the absolute date filter with granularity, {@link isDateFilterOfAnyType} does.
+ * Does not cover the absolute date filter with granularity and the date filter with a period,
+ * {@link isDateFilterOfAnyType} does.
  *
  * @public
  */
@@ -312,7 +353,24 @@ export function isDateFilter(filter: unknown): filter is DateFilterItem {
  * @alpha
  */
 export function isDateFilterOfAnyType(filter: unknown): filter is DateFilterItemOfAnyType {
-    return isDateFilter(filter) || isAbsoluteGranularityDateFilter(filter);
+    return (
+        isDateFilter(filter) || isAbsoluteGranularityDateFilter(filter) || isParameterizedDateFilter(filter)
+    );
+}
+
+/**
+ * Type guard checking whether the provided object is a date filter item with a period.
+ *
+ * @alpha
+ */
+export function isParameterizedDateFilter(filter: unknown): filter is IParameterizedDateFilter {
+    return (
+        typeof filter === "object" &&
+        filter !== null &&
+        "parameterizedDateFilter" in filter &&
+        typeof filter.parameterizedDateFilter === "object" &&
+        filter.parameterizedDateFilter !== null
+    );
 }
 
 /**

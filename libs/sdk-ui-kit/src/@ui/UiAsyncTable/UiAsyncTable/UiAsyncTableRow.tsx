@@ -81,6 +81,11 @@ export function UiAsyncTableRow<T extends { id: string } | { ref: ObjRef }>({
             if (target.closest('[data-id="menu-button"]')) {
                 return;
             }
+            // A control that opens a popup opens it instead of activating the row, for the same reason.
+            const popupTrigger = target.closest("[aria-haspopup]:not([aria-haspopup='false'])");
+            if (popupTrigger && e.currentTarget.contains(popupTrigger)) {
+                return;
+            }
             if (isKeyboardActivationRef.current) {
                 return;
             }

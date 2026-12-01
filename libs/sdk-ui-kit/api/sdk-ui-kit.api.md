@@ -1293,6 +1293,7 @@ export interface IBucketItemDescriptors {
 
 // @internal (undocumented)
 export interface IButtonAccessibilityConfig extends IAccessibilityConfigBase, IDropdownButtonAccessibilityConfig {
+    ariaDisabled?: AriaAttributes["aria-disabled"];
 }
 
 // @internal (undocumented)
@@ -1969,6 +1970,25 @@ export function IconWebsite(input: IIconProps): JSX.Element;
 
 // @internal (undocumented)
 export function IconWidget(input: IIconProps): JSX.Element;
+
+// @internal
+export interface ICredentialReentry {
+    commit: () => void;
+    isRequired: boolean;
+    isSecretMissing: (name: string) => boolean;
+    isTargetChanged: boolean;
+    validate: () => boolean;
+}
+
+// @internal
+export interface ICredentialReentryOptions {
+    editMode: boolean;
+    hasTargetChanged?: boolean;
+    initialTarget: string | undefined;
+    onTargetChange?: () => void;
+    secrets: Record<string, string | undefined>;
+    target: string;
+}
 
 // @internal (undocumented)
 export interface ICsvDelimiterPickerProps {
@@ -4977,6 +4997,8 @@ export interface IRichTextCharacters {
     // (undocumented)
     entities: IRichTextEntity[];
     // (undocumented)
+    listItems: IRichTextListItem[];
+    // (undocumented)
     spans: IRichTextEmphasisSpan[];
 }
 
@@ -5028,6 +5050,14 @@ export interface IRichTextFormatsInRange {
     orderedList: boolean;
     // (undocumented)
     strong: boolean;
+}
+
+// @internal
+export interface IRichTextListItem {
+    // (undocumented)
+    number: number;
+    // (undocumented)
+    start: number;
 }
 
 // @internal (undocumented)
@@ -10544,6 +10574,9 @@ export function useComboboxState(): IUiComboboxState;
 
 // @internal
 export const useContainingOverlayZIndex: () => number | undefined;
+
+// @internal
+export function useCredentialReentry(input: ICredentialReentryOptions): ICredentialReentry;
 
 // @internal
 export function useCurrencyFormatDefaults(input: UseCurrencyFormatDefaultsConfig): void;

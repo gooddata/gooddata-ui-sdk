@@ -4,7 +4,6 @@ import {
     type IDashboardExportParameter,
     type IInsightParameterValue,
     type IScalarParameterMetadataObject,
-    isStringParameterDefinition,
     objRefToString,
 } from "@gooddata/sdk-model";
 
@@ -27,7 +26,6 @@ import { buildWorkspaceParametersByRef } from "../../store/tabs/parameters/param
  */
 export function extractAutomationParameterChanges({
     enableParameters,
-    enableStringParameters,
     alertParameters,
     exportParametersByTab,
     catalog,
@@ -35,7 +33,6 @@ export function extractAutomationParameterChanges({
     correlationId,
 }: {
     enableParameters: boolean;
-    enableStringParameters: boolean;
     alertParameters: IInsightParameterValue[] | undefined;
     exportParametersByTab: Record<string, IDashboardExportParameter[]> | undefined;
     catalog: IScalarParameterMetadataObject[];
@@ -50,7 +47,7 @@ export function extractAutomationParameterChanges({
         const catalogByRef = buildWorkspaceParametersByRef(catalog);
         const parameters = alertParameters.flatMap((row) => {
             const definition = catalogByRef.get(objRefToString(row.ref))?.definition;
-            if (!definition || (isStringParameterDefinition(definition) && !enableStringParameters)) {
+            if (!definition) {
                 return [];
             }
             const value = decodeParameterWireValue(definition, row.value);
@@ -61,7 +58,7 @@ export function extractAutomationParameterChanges({
         }
     }
     for (const [tabLocalIdentifier, exportParameters] of Object.entries(exportParametersByTab ?? {})) {
-        const parameters = exportParametersToValues(exportParameters, enableStringParameters);
+        const parameters = exportParametersToValues(exportParameters);
         if (parameters.length) {
             changes.push({ parameters, tabLocalIdentifier, correlationId });
         }

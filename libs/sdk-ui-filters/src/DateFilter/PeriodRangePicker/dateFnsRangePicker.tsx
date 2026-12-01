@@ -53,7 +53,7 @@ function parse(text: string, format: string, locale: string): Date {
 // text doesn't actually match the format. Formatting that Date back out and comparing it against the
 // original text catches this: a genuinely well-formed date round-trips unchanged, while a partial or
 // malformed one comes back different (or fails isValid() outright) and gets rejected here.
-function parseStrict(text: string, format: string, locale: string): Date | null {
+export function parseStrict(text: string, format: string, locale: string): Date | null {
     const date = parse(text, format, locale);
     if (!isValid(date)) {
         return null;

@@ -17,6 +17,7 @@ export function AutomationsCore(props: IAutomationsCoreProps) {
         isFiltersOrSearchActive,
         skeletonItemsCount,
         columns,
+        areColumnsKnown,
         bulkActions,
         selectedIds,
         containerRef,
@@ -42,6 +43,10 @@ export function AutomationsCore(props: IAutomationsCoreProps) {
         pendingAction,
         isFiltersTooLarge,
     } = state;
+
+    if (!areColumnsKnown) {
+        return <div ref={containerRef} />;
+    }
 
     return (
         <div ref={containerRef}>

@@ -8,21 +8,26 @@ import {
     type FilterContextItem,
     type IAttributeElement,
     type ICatalogMeasure,
+    type IDateRangeParameterMetadataObject,
     type ISeparators,
     type ObjRef,
     areObjRefsEqual,
     dashboardAttributeFilterItemLocalIdentifier,
     dashboardAttributeFilterItemTitle,
+    dashboardFilterLocalIdentifier,
+    dashboardFilterObjRef,
     getAttributeElementsItems,
+    getParameterTitle,
     isAllTimeDashboardDateFilter,
     isAllValuesDashboardAttributeFilter,
     isDashboardArbitraryAttributeFilter,
     isDashboardAttributeFilter,
-    isDashboardCommonDateFilter,
     isDashboardDateFilter,
-    isDashboardDateFilterWithDimension,
+    isDashboardDateFilterOfAnyType,
+    isDashboardDateFilterWithDimensionOfAnyType,
     isDashboardMatchAttributeFilter,
     isDashboardMeasureValueFilter,
+    isDashboardParameterizedDateFilter,
     objRefToString,
     serializeObjRef,
 } from "@gooddata/sdk-model";
@@ -66,6 +71,7 @@ type FilterNamingDependencies = {
     separators: ISeparators;
     commonDateFilterTitle: string | undefined;
     allDateFiltersTitlesObj: Record<string, string>;
+    dateRangeParameters: IDateRangeParameterMetadataObject[];
 };
 
 const PERCENT_FORMAT_REGEX = /%/;
@@ -89,13 +95,14 @@ function useFilterNamingDependencies(filtersForTitles: FilterContextItem[]): Fil
         catalogMeasures: measures,
         separators,
         getCatalogAttributeByRef,
+        parameters: { dateRangeCatalog: dateRangeParameters },
     } = useAutomationsContext();
     const dateFormat = settings?.formatLocale
         ? getLocalizedIcuDateFormatPattern(settings.formatLocale)
         : settings?.responsiveUiDateFormat;
     const getAttributeFilterDisplayFormFromMap = useAttributeFilterDisplayFormFromMap();
     const dateFiltersForTitles = useMemo(
-        () => filtersForTitles.filter(isDashboardDateFilterWithDimension),
+        () => filtersForTitles.filter(isDashboardDateFilterWithDimensionOfAnyType),
         [filtersForTitles],
     );
     const commonDateFilterTitle = useCommonDateFilterTitle(intl);
@@ -112,6 +119,7 @@ function useFilterNamingDependencies(filtersForTitles: FilterContextItem[]): Fil
             separators,
             commonDateFilterTitle,
             allDateFiltersTitlesObj,
+            dateRangeParameters,
         }),
         [
             intl,
@@ -123,6 +131,7 @@ function useFilterNamingDependencies(filtersForTitles: FilterContextItem[]): Fil
             separators,
             commonDateFilterTitle,
             allDateFiltersTitlesObj,
+            dateRangeParameters,
         ],
     );
 }
@@ -144,6 +153,7 @@ function transformFiltersToNamings(
         separators,
         commonDateFilterTitle,
         allDateFiltersTitlesObj,
+        dateRangeParameters,
     } = deps;
 
     // we want to show all time filter in the list of filters even if it is not stored
@@ -180,53 +190,62 @@ function transformFiltersToNamings(
                 title: filter.attributeFilter.title ?? attribute.attribute.title,
                 subtitle,
             };
-        } else if (isDashboardDateFilter(filter)) {
-            /**
-             * Shenanigans inspired by core date filter and dashboard date filter implementation
-             * to get the date filter option for its subtitle.
-             */
-            const dateFilterOptionInfo = matchDateFilterToDateFilterOptionWithPreference(
-                filter,
-                convertDateFilterConfigToDateFilterOptions(defaultDateFilterConfig),
-                undefined,
-            );
-            const dateFilterOption = DateFilterHelpers.applyExcludeCurrentPeriod(
-                dateFilterOptionInfo.dateFilterOption,
-                dateFilterOptionInfo.excludeCurrentPeriod,
-            );
-            const subtitle = DateFilterHelpers.getDateFilterTitleUsingTranslator(
-                dateFilterOption!,
-                intl,
-                "full",
-                dateFormat,
-            );
+        } else if (isDashboardDateFilterOfAnyType(filter)) {
+            let subtitle: string;
+            if (isDashboardParameterizedDateFilter(filter)) {
+                // The period, not a range, is what the author picked, so the parameter's title is the
+                // subtitle. The date filter option the other kinds match cannot represent one.
+                const { parameter } = filter.dashboardParameterizedDateFilter;
+                subtitle = getParameterTitle(
+                    parameter,
+                    dateRangeParameters.find((candidate) => areObjRefsEqual(candidate.ref, parameter)),
+                );
+            } else {
+                /**
+                 * Shenanigans inspired by core date filter and dashboard date filter implementation
+                 * to get the date filter option for its subtitle.
+                 */
+                const dateFilterOptionInfo = matchDateFilterToDateFilterOptionWithPreference(
+                    filter,
+                    convertDateFilterConfigToDateFilterOptions(defaultDateFilterConfig),
+                    undefined,
+                );
+                const dateFilterOption = DateFilterHelpers.applyExcludeCurrentPeriod(
+                    dateFilterOptionInfo.dateFilterOption,
+                    dateFilterOptionInfo.excludeCurrentPeriod,
+                );
+                subtitle = DateFilterHelpers.getDateFilterTitleUsingTranslator(
+                    dateFilterOption!,
+                    intl,
+                    "full",
+                    dateFormat,
+                );
+            }
+            const dataSet = dashboardFilterObjRef(filter);
+            const localIdentifier = dashboardFilterLocalIdentifier(filter);
+            // only the old date filter type can select all time
+            const all = isDashboardDateFilter(filter) && isAllTimeDashboardDateFilter(filter);
 
-            const a = filter;
-            if (isDashboardDateFilterWithDimension(a)) {
-                const key = serializeObjRef(a.dateFilter.dataSet!);
+            if (dataSet) {
+                const key = serializeObjRef(dataSet);
                 return {
                     type: "dateFilter",
-                    all: isAllTimeDashboardDateFilter(a),
-                    id: a.dateFilter.localIdentifier ?? `dateFilter:${key}`,
+                    all,
+                    id: localIdentifier ?? `dateFilter:${key}`,
                     title: allDateFiltersTitlesObj[key],
                     subtitle,
-                    dataSet: a.dateFilter.dataSet,
+                    dataSet,
                 };
             }
 
-            const b = filter;
-            if (isDashboardCommonDateFilter(b)) {
-                return {
-                    type: "dateFilter",
-                    common: true,
-                    all: isAllTimeDashboardDateFilter(b),
-                    id: b.dateFilter.localIdentifier ?? "dateFilter:common",
-                    title: commonDateFilterTitle || intl.formatMessage({ id: "dateFilterDropdown.title" }),
-                    subtitle,
-                };
-            }
-
-            return undefined;
+            return {
+                type: "dateFilter",
+                common: true,
+                all,
+                id: localIdentifier ?? "dateFilter:common",
+                title: commonDateFilterTitle || intl.formatMessage({ id: "dateFilterDropdown.title" }),
+                subtitle,
+            };
         } else if (isDashboardArbitraryAttributeFilter(filter)) {
             const { values, negativeSelection, displayForm } = filter.arbitraryAttributeFilter;
             const filterDisplayForm = getAttributeFilterDisplayFormFromMap(displayForm);

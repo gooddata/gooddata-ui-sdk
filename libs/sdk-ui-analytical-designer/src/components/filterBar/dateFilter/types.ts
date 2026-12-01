@@ -2,7 +2,11 @@
 
 import { type IActiveCalendars, type ObjRef, type WeekStart } from "@gooddata/sdk-model";
 import { type OverTimeComparisonType } from "@gooddata/sdk-ui";
-import { type DateFilterOption, type DateFilterRelativeOptionGroup } from "@gooddata/sdk-ui-filters";
+import {
+    type DateFilterOption,
+    type DateFilterRelativeOptionGroup,
+    type IUiPeriodPreset,
+} from "@gooddata/sdk-ui-filters";
 
 import { type IDecoratedDateDataset } from "../../../models/decorated_date_dataset.js";
 import { type IDecoratedDateDatasets } from "../../../models/decorated_date_datasets.js";
@@ -48,6 +52,8 @@ export interface IDateFilterProps {
 export interface IDateFilterStateProps {
     filter: IDateFilterOption;
     relativeDateFilterPresets: DateFilterRelativeOptionGroup;
+    /** the periods (DATE_RANGE parameters) the period select lists; none with the setting off */
+    periodPresets: readonly IUiPeriodPreset[];
     dateDataset: IDecoratedDateDataset;
     dateDatasets: IDecoratedDateDatasets;
     dateDatasetRefsWithGranularities: IDateDatasetRefWithGranularities[];

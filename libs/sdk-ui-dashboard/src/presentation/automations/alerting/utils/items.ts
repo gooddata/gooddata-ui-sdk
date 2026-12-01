@@ -105,11 +105,13 @@ const ValidGranularities: DateAttributeGranularity[] = [
  * @param insight - insight to get supported measures for
  * @param dateDatasets - date datasets to filter out date attributes
  * @param alert - alert to get supported measures for
+ * @param isFilteredByPeriod - whether the widget's data is restricted to a date range parameter's period
  */
 export function getSupportedInsightMeasuresByInsight(
     insight: IInsight | null | undefined,
     dateDatasets: ICatalogDateDataset[] = [],
     alert?: IAutomationMetadataObject,
+    isFilteredByPeriod?: boolean,
 ): AlertMetric[] {
     const insightType = insight ? (insightVisualizationType(insight) as InsightType) : null;
 
@@ -143,6 +145,10 @@ export function getSupportedInsightMeasuresByInsight(
             dateDatasets,
             !insight,
         );
+    }
+
+    if (isFilteredByPeriod) {
+        return simpleMetrics.map((metric) => ({ ...metric, comparisonsOffered: false }));
     }
 
     return simpleMetrics;

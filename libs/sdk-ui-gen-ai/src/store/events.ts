@@ -307,6 +307,10 @@ export const isChatUserAnswersEvent = (event: ChatEvent): event is ChatUserAnswe
  */
 export type ChatAssistantMessageEvent = BaseEvent & {
     type: "chatAssistantMessage";
+    /**
+     * The originating conversation ID, when known, including before a backend thread is assigned.
+     */
+    conversationId?: string;
     interactionId?: string;
     useCase: string;
     /**

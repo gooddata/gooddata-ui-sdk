@@ -2,6 +2,8 @@
 
 import { describe, expect, it } from "vitest";
 
+import { idRef } from "@gooddata/sdk-model";
+
 import {
     type FilterItem,
     type IAbsoluteDateFilter,
@@ -10,6 +12,7 @@ import {
     type IMatchAttributeFilterItem,
     type IMeasureValueFilter,
     type INegativeAttributeFilter,
+    type IParameterizedDateFilter,
     type IPositiveAttributeFilter,
     type IRankingFilter,
     type IRelativeDateFilter,
@@ -300,6 +303,97 @@ describe("filter convertors", () => {
 
             expect(isValidFiltersFormat([filter], true)).toBe(false);
             expect(isValidFiltersFormat([filter], false)).toBe(true);
+        });
+    });
+
+    describe("parameterized date filter", () => {
+        const periodFilter: IParameterizedDateFilter = {
+            parameterizedDateFilter: {
+                dataSet: { identifier: "date.closed" },
+                parameter: { identifier: "lastQuarter" },
+            },
+        };
+
+        it("should accept a period on a data set", () => {
+            expect(isValidFiltersFormat([periodFilter])).toBe(true);
+        });
+
+        it("should reject a filter without the period", () => {
+            const withoutPeriod = { parameterizedDateFilter: { dataSet: { identifier: "date.closed" } } };
+
+            expect(isValidFiltersFormat([withoutPeriod])).toBe(false);
+        });
+
+        it("should reject a period that is not referenced by its identifier", () => {
+            const periodByUri = {
+                parameterizedDateFilter: {
+                    dataSet: { identifier: "date.closed" },
+                    parameter: { uri: "/parameters/lastYear" },
+                },
+            };
+            const periodByNumber = {
+                parameterizedDateFilter: {
+                    dataSet: { identifier: "date.closed" },
+                    parameter: { identifier: 1 },
+                },
+            };
+
+            expect(isValidFiltersFormat([periodByUri])).toBe(false);
+            expect(isValidFiltersFormat([periodByNumber])).toBe(false);
+        });
+
+        it("should reject a period whose body is not an object", () => {
+            expect(isValidFiltersFormat([{ parameterizedDateFilter: null }])).toBe(false);
+            expect(isValidFiltersFormat([{ parameterizedDateFilter: "lastYear" }])).toBe(false);
+        });
+
+        it("should accept the empty values modes and reject an unknown one", () => {
+            const withMode = (emptyValueHandling: unknown) => ({
+                parameterizedDateFilter: { ...periodFilter.parameterizedDateFilter, emptyValueHandling },
+            });
+
+            expect(isValidFiltersFormat([withMode("include"), withMode("exclude"), withMode("only")])).toBe(
+                true,
+            );
+            expect(isValidFiltersFormat([withMode("all")])).toBe(false);
+        });
+
+        it("should validate the data set only when asked to", () => {
+            const withoutDataSet = { parameterizedDateFilter: { parameter: { identifier: "lastQuarter" } } };
+
+            expect(isValidFiltersFormat([withoutDataSet], true)).toBe(false);
+            expect(isValidFiltersFormat([withoutDataSet], false)).toBe(true);
+        });
+
+        it("should be covered by isDateFilterOfAnyType but not by isDateFilter", () => {
+            expect(isDateFilterOfAnyType(periodFilter)).toBe(true);
+            expect(isDateFilter(periodFilter)).toBe(false);
+        });
+
+        it("should transform to a date filter that references the period", () => {
+            const periodOnDataSetUri: IParameterizedDateFilter = {
+                parameterizedDateFilter: {
+                    dataSet: { uri: "/dataSets/created" },
+                    parameter: { identifier: "lastYear" },
+                    emptyValueHandling: "include",
+                },
+                localIdentifier: "createdPeriod",
+            };
+
+            expect(transformFilterContext([periodFilter, periodOnDataSetUri]).dateFilters).toEqual([
+                {
+                    parameterRef: idRef("lastQuarter", "parameter"),
+                    datasetIdentifier: "date.closed",
+                    datasetUri: undefined,
+                },
+                {
+                    parameterRef: idRef("lastYear", "parameter"),
+                    datasetIdentifier: undefined,
+                    datasetUri: "/dataSets/created",
+                    emptyValueHandling: "include",
+                    localIdentifier: "createdPeriod",
+                },
+            ]);
         });
     });
 

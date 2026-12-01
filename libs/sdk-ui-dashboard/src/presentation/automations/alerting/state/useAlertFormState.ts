@@ -30,7 +30,6 @@ import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { setAlertExecutionParameters } from "../../shared/automationFilters/automationParameters.js";
 import { useAutomationAlertParameters } from "../../shared/automationFilters/useAutomationAlertParameters.js";
 import {
-    getAppliedWidgetFilters,
     getVisibleFiltersByFilters,
     resolveFilterDimensionalityLocalRefs,
 } from "../../shared/filters/index.js";
@@ -40,7 +39,11 @@ import {
     convertUserToAutomationRecipient,
 } from "../../shared/utils/automationUtils.js";
 import { type AlertAttribute, type AlertMetric, type AlertMetricComparatorType } from "../types.js";
-import { createDefaultAlert } from "../utils/convertors.js";
+import {
+    createDefaultAlert,
+    getAlertCommonDateFilter,
+    getAlertExecutionFilters,
+} from "../utils/convertors.js";
 import { type IMeasureFormatMap } from "../utils/getters.js";
 import {
     transformAlertByAnomalyDetection,
@@ -161,14 +164,13 @@ export function useAlertFormState({
                 return resolvedAlertToEdit;
             }
             const defaultNewAlert = createDefaultAlert(
-                getAppliedWidgetFilters(
+                getAlertExecutionFilters(
                     editedAutomationFilters ?? [],
                     dashboardHiddenFilters,
                     widget,
                     insight,
                     commonDateFilterId,
-                    true,
-                    false,
+                    !widget?.localIdentifier,
                 ),
                 supportedMeasures,
                 defaultMeasure,
@@ -183,6 +185,7 @@ export function useAlertFormState({
                       }
                     : undefined,
                 getVisibleFiltersByFilters(editedAutomationFilters, availableFiltersAsVisibleFilters, true),
+                getAlertCommonDateFilter(editedAutomationFilters ?? [], dashboardHiddenFilters),
                 widget?.localIdentifier,
                 dashboardId,
                 (widget as IInsightWidget)?.title,

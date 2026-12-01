@@ -9,7 +9,7 @@ import type { IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
 import { type IInsight, idRef, newInsightDefinition } from "@gooddata/sdk-model";
 import { BackendProvider, WorkspaceProvider, isNotFound } from "@gooddata/sdk-ui";
 
-import { createLabel } from "../../catalogItem/testFixtures.js";
+import { createLabel } from "../../catalogItem/catalogItem.test.helpers.js";
 import type { ICatalogItemAttribute, ICatalogItemInsight } from "../../catalogItem/types.js";
 import { PermissionsProvider } from "../../permission/PermissionsContext.js";
 import type { PermissionsState } from "../../permission/types.js";

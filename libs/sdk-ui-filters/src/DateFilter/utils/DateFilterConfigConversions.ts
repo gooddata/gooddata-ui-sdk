@@ -8,9 +8,11 @@ import {
     type IAbsoluteDateFilterPreset,
     type IAllTimeDateFilterOption,
     type IDateFilterConfig,
+    type IDateRangeParameterMetadataObject,
     type IEmptyValuesDateFilterOption,
     type IRelativeDateFilterForm,
     type IRelativeDateFilterPreset,
+    getParameterTitle,
 } from "@gooddata/sdk-model";
 import { _groupBy } from "@gooddata/util";
 
@@ -19,6 +21,7 @@ import {
     type DateFilterRelativeOptionGroup,
     type IDateFilterOptionsByType,
     type IUiAbsoluteDateFilterForm,
+    type IUiPeriodPreset,
     type IUiRelativeDateFilterForm,
     type RelativeDateFilterOption,
 } from "../interfaces/index.js";
@@ -57,6 +60,25 @@ export function convertDateFilterConfigToDateFilterOptions(
         relativeForm,
         relativePreset,
     });
+}
+
+/**
+ * Converts date range parameters into the named periods of the date filter options (their `periodPreset`).
+ *
+ * @param parameters - date range parameters that hold the periods
+ * @alpha
+ */
+export function convertDateRangeParametersToPeriodPresets(
+    parameters: readonly IDateRangeParameterMetadataObject[],
+): IUiPeriodPreset[] {
+    return parameters.map((parameter) => ({
+        type: "periodPreset",
+        localIdentifier: `period_${parameter.id}`,
+        name: getParameterTitle(parameter.ref, parameter),
+        visible: true,
+        parameter: parameter.ref,
+        period: parameter.definition.defaultValue,
+    }));
 }
 
 function convertAllTime(filter: IAllTimeDateFilterOption | undefined): IAllTimeDateFilterOption | undefined {

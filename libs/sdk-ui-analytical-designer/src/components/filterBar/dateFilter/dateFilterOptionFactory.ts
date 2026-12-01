@@ -9,11 +9,13 @@ import {
 import {
     type DateFilterOption,
     type IUiAbsoluteDateFilterForm,
+    type IUiPeriodPreset,
     type IUiRelativeDateFilterForm,
     isUiRelativeDateFilterForm,
 } from "@gooddata/sdk-ui-filters";
 
 import { ALL_TIME } from "../../../constants/presets.js";
+import { periodGranularityToGranularity } from "../../../models/granularity.js";
 import {
     type IDateFilterConfig,
     type IParameterizedDateFilterConfig,
@@ -52,6 +54,31 @@ export const buildPeriodDateFilterOption = (
     excludeCurrentPeriod: false,
     period: { config, title },
 });
+
+/** The option of a period picked from the list of periods, in the filter with the given local identifier. */
+export const buildPeriodDateFilterOptionFromPreset = (
+    { parameter, period, name }: IUiPeriodPreset,
+    localIdentifier?: string,
+): IDateFilterOption =>
+    buildPeriodDateFilterOption(
+        {
+            type: "parameterized",
+            parameterRef: parameter,
+            ...(period ? { granularity: periodGranularityToGranularity(period.granularity) } : {}),
+            ...(localIdentifier ? { localIdentifier } : {}),
+        },
+        name,
+    );
+
+/** A date filter the comparison over time does not work with: it has no previous period to compare to. */
+export type UncomparableDateFilter = "allTime" | "period";
+
+export const getUncomparableDateFilter = (option: IDateFilterOption): UncomparableDateFilter | undefined => {
+    if (option.period) {
+        return "period";
+    }
+    return isAllTimeOption(option) ? "allTime" : undefined;
+};
 
 const virtualPresetBase = {
     name: "",

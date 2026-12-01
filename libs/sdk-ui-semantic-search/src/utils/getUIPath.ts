@@ -14,7 +14,8 @@ export type UIPathObjectTypes =
     | "fact"
     | "attribute"
     | "label"
-    | "document";
+    | "document"
+    | "parameter";
 
 export type UIPathOptions = {
     useHostedMetricEditor?: boolean;
@@ -59,6 +60,8 @@ export const getUIPath = (
             return `/modeler/#/${workspaceId}`;
         case "document":
             return `/workspace/${workspaceId}/reports/document/${encodeURIComponent(objectId)}`;
+        case "parameter":
+            return `/workspace/${workspaceId}/catalog/objects?identifier=${encodeURIComponent(objectId)}&type=parameter`;
         default:
             return exhaustiveCheck(objectType);
     }

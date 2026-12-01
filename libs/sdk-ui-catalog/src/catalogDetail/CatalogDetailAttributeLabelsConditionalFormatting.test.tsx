@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { type ISemanticConditionalFormatting, idRef } from "@gooddata/sdk-model";
 
-import { createLabel } from "../catalogItem/testFixtures.js";
+import { createLabel } from "../catalogItem/catalogItem.test.helpers.js";
 import { TestIntlProvider } from "../localization/TestIntlProvider.js";
 
 import { CatalogDetailAttributeLabelsConditionalFormatting } from "./CatalogDetailAttributeLabelsConditionalFormatting.js";

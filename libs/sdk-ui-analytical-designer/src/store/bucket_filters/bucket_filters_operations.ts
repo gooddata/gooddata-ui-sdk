@@ -49,6 +49,7 @@ import {
 import { type IFilterBarState } from "../filter_bar/filter_bar_state.js";
 import {
     type IAttributeFilter,
+    type IDateFilter,
     type IFilter,
     type IMeasureValueFilter,
     type IRankingFilter,
@@ -428,6 +429,18 @@ function addFilterToBar(
     return { ...current, filterBar: addFilter(current.filterBar, filterItem) };
 }
 
+function createCommandDateFilter({
+    dateDatasetRef,
+    filterConfig,
+    emptyDateValuesFilter,
+}: IUpdateDateFilterActionPayload): IDateFilter {
+    return {
+        ...createDateFilter(dateDatasetRef),
+        filterConfig,
+        ...(emptyDateValuesFilter ? { emptyDateValuesFilter } : {}),
+    };
+}
+
 /**
  * The embedded `COMMAND/*` path. Its payload shapes are external contract, so there is one branch
  * per shape: the deprecated single `dateFilter`, the `dateFilters` list (only the FIRST created one
@@ -469,10 +482,7 @@ export function applyCommandFilterItemsUpdate(
         if (findFirstDateFilter(value.filterBar)) {
             value = updateDateFilterValues(value, dateFilter, deps);
         } else {
-            value = addFilterToBar(value, {
-                ...createDateFilter(dateFilter.dateDatasetRef),
-                filterConfig: dateFilter.filterConfig,
-            });
+            value = addFilterToBar(value, createCommandDateFilter(dateFilter));
         }
     }
 
@@ -484,10 +494,7 @@ export function applyCommandFilterItemsUpdate(
             if (existingFilter) {
                 value = updateDateFilterValues(value, currentDateFilter, deps);
             } else {
-                value = addFilterToBar(value, {
-                    ...createDateFilter(currentDateFilter.dateDatasetRef),
-                    filterConfig: currentDateFilter.filterConfig,
-                });
+                value = addFilterToBar(value, createCommandDateFilter(currentDateFilter));
                 // only the first date filter affects the over-time comparison — and only when the
                 // external payload carries a comparison type at all (see updateDateFilterValues)
                 if (index === 0 && currentDateFilter.overTimeComparisonType !== undefined) {

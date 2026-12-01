@@ -13,12 +13,13 @@ import {
     type IFilterContext,
     type ITempFilterContext,
     type MeasureValueFilterCondition,
+    type ObjRef,
     exportOverrideFilterContextIdentifier,
     idRef,
+    newAllTimeDashboardDateFilter,
     newDashboardParameterizedDateFilter,
+    newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
-
-import { ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED } from "../../../../_staging/dashboard/absoluteGranularityDateFilters.js";
 
 import {
     applyDefaultFilterView,
@@ -328,6 +329,51 @@ describe("filterViews", () => {
                 expect(tabFilters(updated, 1)?.[0]).toEqual(granularityDate("b_date"));
             });
 
+            it("writes a period of a date dataset filter to the same dataset filter of another tab", () => {
+                const closed = idRef("closed", "dataSet");
+                const closedPreset = (localIdentifier: string): FilterContextItem => ({
+                    dateFilter: {
+                        type: "relative",
+                        granularity: "GDC.time.year",
+                        from: -1,
+                        to: -1,
+                        dataSet: closed,
+                        localIdentifier,
+                    },
+                });
+                const period = (localIdentifier: string) =>
+                    newDashboardParameterizedDateFilter(idRef("fy26", "parameter"), {
+                        dataSet: closed,
+                        localIdentifier,
+                    });
+                const dashboard = buildDashboard({
+                    tabs: [
+                        {
+                            localIdentifier: "tab-A",
+                            title: "Tab A",
+                            filterContext: buildFilterContext([closedPreset("a_closed")]),
+                        },
+                        {
+                            localIdentifier: "tab-B",
+                            title: "Tab B",
+                            filterContext: buildFilterContext([closedPreset("b_closed")]),
+                        },
+                    ],
+                });
+                const viewA = buildFilterView({
+                    tabLocalIdentifier: "tab-A",
+                    filterContext: { title: "", description: "", filters: [period("a_closed")] },
+                });
+
+                const updated = applyDefaultFilterView(dashboard, [viewA], undefined, [], {
+                    persistFiltersAcrossTabs: true,
+                    activeTabLocalIdentifier: "tab-A",
+                });
+
+                expect(tabFilters(updated, 0)).toEqual([period("a_closed")]);
+                expect(tabFilters(updated, 1)).toEqual([period("b_closed")]);
+            });
+
             it("writes the common date filter of the old type over the new type on another tab", () => {
                 const granularityDate: FilterContextItem = {
                     dashboardAbsoluteGranularityDateFilter: {
@@ -478,7 +524,7 @@ describe("filterViews", () => {
             });
         });
 
-        describe("default view with an absolute date filter with granularity for a date dataset", () => {
+        describe("default view with an absolute date filter with granularity", () => {
             const regionFilter = (uris: string[]): FilterContextItem => ({
                 attributeFilter: {
                     displayForm: idRef("region", "displayForm"),
@@ -507,30 +553,8 @@ describe("filterViews", () => {
                 description: "",
                 filters,
             });
-            const tabbedDashboard = buildDashboard({
-                tabs: [
-                    {
-                        localIdentifier: "tab-A",
-                        title: "Tab A",
-                        filterContext: buildFilterContext([regionFilter(["stored-a"])]),
-                    },
-                    {
-                        localIdentifier: "tab-B",
-                        title: "Tab B",
-                        filterContext: buildFilterContext([regionFilter(["stored-b"])]),
-                    },
-                ],
-            });
-            const unsupportedTabView = buildFilterView({
-                tabLocalIdentifier: "tab-A",
-                filterContext: viewFilterContext([granularityDateFilter, regionFilter(["view"])]),
-            });
-            const legacyView = buildFilterView({
-                ref: idRef("filter-view-2", "filterView"),
-                filterContext: viewFilterContext([regionFilter(["legacy-view"])]),
-            });
-
-            const skippedViewWarning = `The default filter view "Default view" was not applied. ${ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED}`;
+            const closedDateFilter = (localIdentifier: string): FilterContextItem =>
+                newAllTimeDashboardDateFilter(idRef("closed", "dataSet"), localIdentifier);
 
             let warn: MockInstance<typeof console.warn>;
             beforeEach(() => {
@@ -540,45 +564,100 @@ describe("filterViews", () => {
                 warn.mockRestore();
             });
 
-            it("skips the view of a tab without falling back to the view saved without a tab", () => {
-                const updated = applyDefaultFilterView(
-                    tabbedDashboard,
-                    [unsupportedTabView, legacyView],
-                    undefined,
-                    [],
-                );
-
-                expect(updated.tabs).toEqual(tabbedDashboard.tabs);
-                expect(warn).toHaveBeenCalledWith(skippedViewWarning);
-            });
-
-            it("skips the view when filters persist across tabs", () => {
-                const updated = applyDefaultFilterView(tabbedDashboard, [unsupportedTabView], undefined, [], {
-                    persistFiltersAcrossTabs: true,
-                    activeTabLocalIdentifier: "tab-A",
-                });
-
-                expect(updated).toBe(tabbedDashboard);
-                expect(warn).toHaveBeenCalledWith(skippedViewWarning);
-            });
-
-            it("finds no default view for a tab whose view it cannot apply", () => {
-                expect(
-                    findTabDefaultFilterView([unsupportedTabView, legacyView], "tab-A", true),
-                ).toBeUndefined();
-                expect(warn).toHaveBeenCalledWith(skippedViewWarning);
-            });
-
-            it("skips the view saved without a tab on a dashboard without tabs", () => {
-                const dashboard = buildDashboard({
-                    filterContext: buildFilterContext([regionFilter(["stored"])]),
+            it("applies the view of a tab with the filter for a date dataset by its date dataset", () => {
+                const tabbedDashboard = buildDashboard({
+                    tabs: [
+                        {
+                            localIdentifier: "tab-A",
+                            title: "Tab A",
+                            filterContext: buildFilterContext([
+                                closedDateFilter("closed-a"),
+                                regionFilter(["stored-a"]),
+                            ]),
+                        },
+                    ],
                 });
                 const view = buildFilterView({
+                    tabLocalIdentifier: "tab-A",
                     filterContext: viewFilterContext([granularityDateFilter, regionFilter(["view"])]),
                 });
 
-                expect(applyDefaultFilterView(dashboard, [view], undefined, [])).toBe(dashboard);
-                expect(warn).toHaveBeenCalledWith(skippedViewWarning);
+                const updated = applyDefaultFilterView(tabbedDashboard, [view], undefined, []);
+
+                expect(updated.tabs?.[0].filterContext?.filters).toEqual([
+                    {
+                        dashboardAbsoluteGranularityDateFilter: {
+                            granularity: "GDC.time.month",
+                            from: "2026-01",
+                            to: "2026-03",
+                            dataSet: idRef("closed", "dataSet"),
+                            localIdentifier: "closed-a",
+                        },
+                    },
+                    regionFilter(["view"]),
+                ]);
+                expect(warn).not.toHaveBeenCalled();
+            });
+
+            it("finds the default view of a tab with the filter for a date dataset", () => {
+                const view = buildFilterView({
+                    tabLocalIdentifier: "tab-A",
+                    filterContext: viewFilterContext([granularityDateFilter]),
+                });
+
+                expect(findTabDefaultFilterView([view], "tab-A", true)).toBe(view);
+            });
+
+            it("replaces the filter for a date dataset with the value of the view keeping its identity", () => {
+                const dashboard = buildDashboard({
+                    filterContext: buildFilterContext([
+                        {
+                            dashboardAbsoluteGranularityDateFilter: {
+                                granularity: "GDC.time.year",
+                                from: "2025",
+                                dataSet: idRef("closed", "dataSet"),
+                                localIdentifier: "closed-a",
+                            },
+                        },
+                    ]),
+                });
+                const view = buildFilterView({
+                    filterContext: viewFilterContext([
+                        newRelativeDashboardDateFilter("GDC.time.month", -3, -1, idRef("closed", "dataSet")),
+                    ]),
+                });
+
+                const updated = applyDefaultFilterView(dashboard, [view], undefined, []);
+
+                expect(updated.filterContext?.filters).toEqual([
+                    newRelativeDashboardDateFilter(
+                        "GDC.time.month",
+                        -3,
+                        -1,
+                        idRef("closed", "dataSet"),
+                        "closed-a",
+                    ),
+                ]);
+            });
+
+            it("resets the filter for a date dataset that the view does not have to All time", () => {
+                const dashboard = buildDashboard({
+                    filterContext: buildFilterContext([
+                        {
+                            dashboardAbsoluteGranularityDateFilter: {
+                                granularity: "GDC.time.year",
+                                from: "2025",
+                                dataSet: idRef("closed", "dataSet"),
+                                localIdentifier: "closed-a",
+                            },
+                        },
+                    ]),
+                });
+                const view = buildFilterView({ filterContext: viewFilterContext([]) });
+
+                const updated = applyDefaultFilterView(dashboard, [view], undefined, []);
+
+                expect(updated.filterContext?.filters).toEqual([closedDateFilter("closed-a")]);
             });
 
             it("applies the view with the common filter", () => {
@@ -608,19 +687,102 @@ describe("filterViews", () => {
             });
         });
 
-        it("skips a default view with a parameterized date filter", () => {
-            const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-            const dashboard = buildDashboard({ filterContext: buildFilterContext([]) });
-            const view = buildFilterView({
-                filterContext: {
-                    title: "",
-                    description: "",
-                    filters: [newDashboardParameterizedDateFilter(idRef("period", "parameter"))],
+        describe("default view with a period", () => {
+            const parameter = idRef("period", "parameter");
+            const dataSet = idRef("closed", "dataSet");
+            const presetDate = (localIdentifier: string, dateDataSet?: ObjRef): FilterContextItem => ({
+                dateFilter: {
+                    type: "relative",
+                    granularity: "GDC.time.month",
+                    from: -3,
+                    to: 0,
+                    localIdentifier,
+                    ...(dateDataSet ? { dataSet: dateDataSet } : {}),
                 },
             });
+            const viewWith = (filters: FilterContextItem[]) =>
+                buildFilterView({ filterContext: { title: "", description: "", filters } });
+            const appliedFilters = (
+                dashboardFilters: FilterContextItem[],
+                viewFilters: FilterContextItem[],
+            ) =>
+                applyDefaultFilterView(
+                    buildDashboard({ filterContext: buildFilterContext(dashboardFilters) }),
+                    [viewWith(viewFilters)],
+                    undefined,
+                    [],
+                ).filterContext?.filters;
 
-            expect(applyDefaultFilterView(dashboard, [view], undefined, [])).toBe(dashboard);
-            expect(warn).toHaveBeenCalled();
+            it("applies the period of the common date filter with the local identifier of the dashboard", () => {
+                expect(
+                    appliedFilters(
+                        [presetDate("common")],
+                        [newDashboardParameterizedDateFilter(parameter, { localIdentifier: "view" })],
+                    ),
+                ).toEqual([newDashboardParameterizedDateFilter(parameter, { localIdentifier: "common" })]);
+            });
+
+            it("applies the period of the common date filter to a dashboard on all time", () => {
+                const period = newDashboardParameterizedDateFilter(parameter, { localIdentifier: "view" });
+
+                expect(appliedFilters([], [period])).toEqual([period]);
+            });
+
+            it("replaces the common period with the preset of the view", () => {
+                expect(
+                    appliedFilters(
+                        [newDashboardParameterizedDateFilter(parameter, { localIdentifier: "common" })],
+                        [presetDate("view")],
+                    ),
+                ).toEqual([presetDate("common")]);
+            });
+
+            it("applies the period of a date dataset", () => {
+                expect(
+                    appliedFilters(
+                        [presetDate("closed_date", dataSet)],
+                        [
+                            newDashboardParameterizedDateFilter(parameter, {
+                                dataSet,
+                                localIdentifier: "view",
+                            }),
+                        ],
+                    ),
+                ).toEqual([
+                    newDashboardParameterizedDateFilter(parameter, {
+                        dataSet,
+                        localIdentifier: "closed_date",
+                    }),
+                ]);
+            });
+
+            it("replaces the period of a date dataset with the preset of the view", () => {
+                expect(
+                    appliedFilters(
+                        [
+                            newDashboardParameterizedDateFilter(parameter, {
+                                dataSet,
+                                localIdentifier: "closed_date",
+                            }),
+                        ],
+                        [presetDate("view", dataSet)],
+                    ),
+                ).toEqual([presetDate("closed_date", dataSet)]);
+            });
+
+            it("resets the period of a date dataset missing in the view to all time", () => {
+                expect(
+                    appliedFilters(
+                        [
+                            newDashboardParameterizedDateFilter(parameter, {
+                                dataSet,
+                                localIdentifier: "closed_date",
+                            }),
+                        ],
+                        [],
+                    ),
+                ).toEqual([newAllTimeDashboardDateFilter(dataSet, "closed_date")]);
+            });
         });
 
         describe("export override filter context", () => {

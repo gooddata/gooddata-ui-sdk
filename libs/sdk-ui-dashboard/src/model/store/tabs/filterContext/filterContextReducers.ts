@@ -37,18 +37,18 @@ import {
     dashboardFilterLocalIdentifier,
     dashboardFilterObjRef,
     isAttributeElementsByRef,
-    isDashboardAbsoluteGranularityDateFilter,
     isDashboardArbitraryAttributeFilter,
     isDashboardAttributeFilter,
     isDashboardAttributeFilterItem,
     isDashboardCommonDateFilterOfAnyType,
     isDashboardDateFilter,
     isDashboardDateFilterOfAnyType,
-    isDashboardDateFilterWithDimension,
+    isDashboardDateFilterWithDimensionOfAnyType,
     isDashboardMatchAttributeFilter,
     isDashboardMeasureValueFilter,
     isIdentifierRef,
     newAllTimeDashboardDateFilter,
+    newDashboardParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 import { _cloneDeep } from "@gooddata/util";
 
@@ -331,15 +331,42 @@ export interface IUpsertDateFilterNonAllTimePayload {
 }
 
 /**
- * Whole periods of the common date filter.
+ * Whole periods of the common date filter or of a date filter with a dimension.
  *
  * @internal
  */
 export interface IUpsertDateFilterAbsoluteGranularityPayload {
     readonly type: "absoluteGranularity";
     readonly granularity: DatePeriodGranularity;
+    /**
+     * Date dataset of a date filter with a dimension, undefined for the common date filter.
+     */
+    readonly dataSet?: ObjRef;
     readonly from?: DatePeriodLiteral;
     readonly to?: DatePeriodLiteral;
+    readonly isWorkingSelectionChange?: boolean;
+    readonly localIdentifier?: string;
+    readonly emptyValueHandling?: EmptyValues;
+    /**
+     * Optional tab local identifier to target a specific tab.
+     * If not provided, the active tab will be used.
+     */
+    readonly tabLocalIdentifier?: string;
+    /**
+     * When true, tabs this change is synced to restore their own saved initial date filter instead of this payload.
+     */
+    readonly restoreTargetOriginal?: boolean;
+}
+
+/**
+ * Period of a date range parameter, in the common date filter or in the date filter of a date dataset.
+ *
+ * @internal
+ */
+export interface IUpsertDateFilterParameterizedPayload {
+    readonly type: "parameterized";
+    readonly parameter: ObjRef;
+    readonly dataSet?: ObjRef;
     readonly isWorkingSelectionChange?: boolean;
     readonly localIdentifier?: string;
     readonly emptyValueHandling?: EmptyValues;
@@ -360,7 +387,8 @@ export interface IUpsertDateFilterAbsoluteGranularityPayload {
 export type IUpsertDateFilterPayload =
     | IUpsertDateFilterAllTimePayload
     | IUpsertDateFilterNonAllTimePayload
-    | IUpsertDateFilterAbsoluteGranularityPayload;
+    | IUpsertDateFilterAbsoluteGranularityPayload
+    | IUpsertDateFilterParameterizedPayload;
 
 /**
  * The date data set of the upserted date filter, undefined for the common date filter.
@@ -368,17 +396,18 @@ export type IUpsertDateFilterPayload =
  * @internal
  */
 export function upsertDateFilterPayloadDataSet(payload: IUpsertDateFilterPayload): ObjRef | undefined {
-    return payload.type === "absoluteGranularity" ? undefined : payload.dataSet;
+    return payload.dataSet;
 }
 
 function newDashboardAbsoluteGranularityDateFilter(
     payload: IUpsertDateFilterAbsoluteGranularityPayload,
     localIdentifier: string | undefined,
 ): IDashboardAbsoluteGranularityDateFilter {
-    const { granularity, from, to, emptyValueHandling } = payload;
+    const { granularity, from, to, emptyValueHandling, dataSet } = payload;
     return {
         dashboardAbsoluteGranularityDateFilter: {
             granularity,
+            ...(dataSet ? { dataSet } : {}),
             ...((from === undefined
                 ? { to }
                 : to === undefined
@@ -388,6 +417,14 @@ function newDashboardAbsoluteGranularityDateFilter(
             ...(emptyValueHandling ? { emptyValueHandling } : {}),
         },
     };
+}
+
+function newDashboardParameterizedDateFilterFromPayload(
+    payload: IUpsertDateFilterParameterizedPayload,
+    localIdentifier: string | undefined,
+) {
+    const { parameter, dataSet, emptyValueHandling } = payload;
+    return newDashboardParameterizedDateFilter(parameter, { dataSet, localIdentifier, emptyValueHandling });
 }
 
 const upsertDateFilter: FilterContextReducer<PayloadAction<IUpsertDateFilterPayload>> = (state, action) => {
@@ -414,7 +451,9 @@ function upsertDateFilterOnTab(targetTab: ITabState, payload: IUpsertDateFilterP
 
     if (dateDataSet) {
         existingFilterIndex = filterContextDefinition.filters.findIndex(
-            (item) => isDashboardDateFilter(item) && areObjRefsEqual(item.dateFilter.dataSet, dateDataSet),
+            (item) =>
+                isDashboardDateFilterWithDimensionOfAnyType(item) &&
+                areObjRefsEqual(dashboardFilterObjRef(item), dateDataSet),
         );
     } else {
         existingFilterIndex = filterContextDefinition.filters.findIndex((item) =>
@@ -422,18 +461,18 @@ function upsertDateFilterOnTab(targetTab: ITabState, payload: IUpsertDateFilterP
         );
     }
 
-    // A change of the type of the common date filter keeps its local identifier.
+    // A change of the type of a date filter keeps its local identifier.
     const existingFilter = filterContextDefinition.filters[existingFilterIndex];
-    const existingLocalIdentifier =
-        isDashboardAbsoluteGranularityDateFilter(existingFilter) || isDashboardDateFilter(existingFilter)
-            ? dashboardFilterLocalIdentifier(existingFilter)
-            : undefined;
+    const existingLocalIdentifier = isDashboardDateFilterOfAnyType(existingFilter)
+        ? dashboardFilterLocalIdentifier(existingFilter)
+        : undefined;
 
-    if (payload.type === "absoluteGranularity") {
-        const dateFilter = newDashboardAbsoluteGranularityDateFilter(
-            payload,
-            payload.localIdentifier ?? existingLocalIdentifier,
-        );
+    if (payload.type === "absoluteGranularity" || payload.type === "parameterized") {
+        const localIdentifier = payload.localIdentifier ?? existingLocalIdentifier;
+        const dateFilter =
+            payload.type === "absoluteGranularity"
+                ? newDashboardAbsoluteGranularityDateFilter(payload, localIdentifier)
+                : newDashboardParameterizedDateFilterFromPayload(payload, localIdentifier);
         if (existingFilterIndex >= 0) {
             filterContextDefinition.filters[existingFilterIndex] = dateFilter;
         } else {
@@ -449,9 +488,9 @@ function upsertDateFilterOnTab(targetTab: ITabState, payload: IUpsertDateFilterP
                     dateFilter.dateFilter.localIdentifier,
                     payload.emptyValueHandling,
                 );
-            } else if (isDashboardAbsoluteGranularityDateFilter(dateFilter)) {
+            } else if (isDashboardDateFilterOfAnyType(dateFilter)) {
                 filterContextDefinition.filters[existingFilterIndex] = newAllTimeDashboardDateFilter(
-                    undefined,
+                    dashboardFilterObjRef(dateFilter),
                     existingLocalIdentifier,
                     payload.emptyValueHandling,
                 );
@@ -470,10 +509,10 @@ function upsertDateFilterOnTab(targetTab: ITabState, payload: IUpsertDateFilterP
             if (dateDataSet) {
                 const dateFilter = filterContextDefinition.filters[existingFilterIndex];
 
-                if (isDashboardDateFilter(dateFilter)) {
+                if (isDashboardDateFilterOfAnyType(dateFilter)) {
                     filterContextDefinition.filters[existingFilterIndex] = newAllTimeDashboardDateFilter(
-                        dateFilter.dateFilter.dataSet,
-                        dateFilter.dateFilter.localIdentifier,
+                        dateDataSet,
+                        existingLocalIdentifier,
                         payload.emptyValueHandling,
                     );
                 }
@@ -521,7 +560,7 @@ function upsertDateFilterOnTab(targetTab: ITabState, payload: IUpsertDateFilterP
             } else {
                 delete dateFilter.dateFilter.emptyValueHandling;
             }
-        } else if (isDashboardAbsoluteGranularityDateFilter(dateFilter)) {
+        } else if (isDashboardDateFilterOfAnyType(dateFilter)) {
             const filterLocalIdentifier = localIdentifier ?? existingLocalIdentifier;
             filterContextDefinition.filters[existingFilterIndex] = {
                 dateFilter: {
@@ -529,6 +568,7 @@ function upsertDateFilterOnTab(targetTab: ITabState, payload: IUpsertDateFilterP
                     type,
                     from,
                     to,
+                    ...(dateDataSet ? { dataSet: dateDataSet } : {}),
                     ...(filterLocalIdentifier ? { localIdentifier: filterLocalIdentifier } : {}),
                     ...(boundedFilter ? { boundedFilter } : {}),
                     ...(emptyValueHandling ? { emptyValueHandling } : {}),
@@ -818,11 +858,11 @@ const addAttributeFilter: FilterContextReducer<PayloadAction<IAddAttributeFilter
     const { definition } = target;
 
     // Filters are indexed just for attribute filters, if DateFilter is present should be always first item
-    const isDateFilterPresent = definition.filters.findIndex(isDashboardDateFilter) >= 0;
+    const isCommonDateFilterPresent = definition.filters.findIndex(isDashboardCommonDateFilterOfAnyType) >= 0;
     const hasSelection = initialSelection && !attributeElementsIsEmpty(initialSelection);
     const isNegative = selectionMode !== "single" && (initialIsNegativeSelection || !hasSelection);
     // If DateFilter is present we have to move index by 1 because index of filter is calculated just for AttributeFilers array
-    const attributeFilterIndex = isDateFilterPresent ? index + 1 : index;
+    const attributeFilterIndex = isCommonDateFilterPresent ? index + 1 : index;
 
     const filter: IDashboardAttributeFilter = {
         attributeFilter: {
@@ -878,8 +918,8 @@ const addTextAttributeFilter: FilterContextReducer<PayloadAction<IAddTextAttribu
     const { definition } = target;
 
     // Filters are indexed just for attribute filters, if DateFilter is present should be always first item
-    const isDateFilterPresent = definition.filters.findIndex(isDashboardDateFilter) >= 0;
-    const attributeFilterIndex = isDateFilterPresent ? index + 1 : index;
+    const isCommonDateFilterPresent = definition.filters.findIndex(isDashboardCommonDateFilterOfAnyType) >= 0;
+    const attributeFilterIndex = isCommonDateFilterPresent ? index + 1 : index;
     const filterWithLocalIdentifier = withAttributeFilterLocalIdentifier(
         filter,
         resolveAttributeFilterLocalIdentifier(
@@ -1074,12 +1114,12 @@ const moveAttributeFilter: FilterContextReducer<PayloadAction<IMoveAttributeFilt
     filters.splice(currentFilterIndex, 1);
 
     // Filters are indexed just for attribute filters, if DateFilter is present should be always first item
-    const isDateFilterPresent = filters.findIndex(isDashboardDateFilter) >= 0;
+    const isCommonDateFilterPresent = filters.findIndex(isDashboardCommonDateFilterOfAnyType) >= 0;
     if (index === -1) {
         filters.push(filter);
     } else {
         // If DateFilter is present we have to move index by 1 because index of filter is calculated just for AttributeFilers array
-        const attributeFilterIndex = isDateFilterPresent ? index + 1 : index;
+        const attributeFilterIndex = isCommonDateFilterPresent ? index + 1 : index;
         filters.splice(attributeFilterIndex, 0, filter);
     }
 };
@@ -1629,19 +1669,15 @@ const removeDateFilter: FilterContextReducer<PayloadAction<IRemoveDateFilterPayl
 
     const { dataSet } = action.payload;
     const { filterContext, definition } = target;
-    const removed = definition.filters.find(
-        (item) =>
-            isDashboardDateFilterWithDimension(item) && areObjRefsEqual(item.dateFilter.dataSet, dataSet),
-    );
-    const removedLocalIdentifier = isDashboardDateFilter(removed)
-        ? removed.dateFilter.localIdentifier
-        : undefined;
+    const isRemovedFilter = (item: FilterContextItem) =>
+        isDashboardDateFilterWithDimensionOfAnyType(item) &&
+        areObjRefsEqual(dashboardFilterObjRef(item), dataSet);
+    const removed = definition.filters.find(isRemovedFilter);
+    const removedLocalIdentifier = removed ? dashboardFilterLocalIdentifier(removed) : undefined;
 
     filterContext.filterContextDefinition = {
         ...definition,
-        filters: definition.filters.filter(
-            (item) => !isDashboardDateFilter(item) || !areObjRefsEqual(item.dateFilter.dataSet!, dataSet),
-        ),
+        filters: definition.filters.filter((item) => !isRemovedFilter(item)),
     };
     removeDimensionDateFilterDependencies(
         filterContext.filterContextDefinition,
@@ -1731,7 +1767,9 @@ const moveDateFilter: FilterContextReducer<PayloadAction<IMoveDateFilterPayload>
     const { dataSet, index } = action.payload;
     const filters = target.definition.filters;
     const currentFilterIndex = filters.findIndex(
-        (item) => isDashboardDateFilter(item) && areObjRefsEqual(item.dateFilter.dataSet!, dataSet),
+        (item) =>
+            isDashboardDateFilterWithDimensionOfAnyType(item) &&
+            areObjRefsEqual(dashboardFilterObjRef(item), dataSet),
     );
     invariant(currentFilterIndex >= 0, "Attempt to move non-existing filter");
 

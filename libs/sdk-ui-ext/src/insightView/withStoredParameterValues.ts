@@ -22,13 +22,11 @@ export function withStoredParameterValues(
     if (!insight || settings?.enableParameters !== true) {
         return execConfig;
     }
-    const isStringEnabled = settings.enableStringParameters ?? true;
     const callerValues = execConfig?.parameterValues ?? [];
     const storedValues: IInsightParameterValue[] = [];
     for (const stored of insightValidParameters(insight)) {
-        const isAllowed = isStringEnabled || typeof stored.value !== "string";
         const isReplaced = callerValues.some((callerValue) => areObjRefsEqual(callerValue.ref, stored.ref));
-        if (isAllowed && !isReplaced) {
+        if (!isReplaced) {
             storedValues.push(stored);
         }
     }

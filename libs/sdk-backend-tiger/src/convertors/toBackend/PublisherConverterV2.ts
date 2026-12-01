@@ -5,19 +5,27 @@ import {
     type JsonApiPublisherDocumentPageTemplateInAttributes,
     type JsonApiPublisherDocumentTemplateInAttributes,
 } from "@gooddata/api-client-tiger";
-import { assertPublisherEntitySupportedV2 } from "@gooddata/sdk-backend-spi";
+import {
+    PublisherContentNotSupportedError,
+    assertPublisherEntitySupportedV2,
+} from "@gooddata/sdk-backend-spi";
+import { type PublisherStoredVersion, writePublisherStoredEntity } from "@gooddata/sdk-code-convertors";
 import {
     type IPublisherDocumentDefinitionV2,
     type IPublisherDocumentTemplateDefinitionV2,
-    type IPublisherPageBodyV2,
     type IPublisherPageTemplateDefinitionV2,
-    type PublisherDocumentContentV2,
 } from "@gooddata/sdk-model";
 
-type PublisherEntityDefinitionV2 =
+export type PublisherEntityDefinitionV2 =
     | IPublisherDocumentDefinitionV2
     | IPublisherDocumentTemplateDefinitionV2
     | IPublisherPageTemplateDefinitionV2;
+
+type StoredAttributes<T extends { content: unknown }> = Pick<
+    JsonApiPublisherDocumentInAttributes,
+    "title" | "description" | "tags" | "version"
+> &
+    Pick<T, "content">;
 
 function descriptiveAttributes({
     description,
@@ -32,44 +40,50 @@ function descriptiveAttributes({
     };
 }
 
-function entityAttributes(
+function storedAttributes<T extends { content: unknown }>(
     entity: PublisherEntityDefinitionV2,
-): Pick<JsonApiPublisherDocumentInAttributes, "title" | "description" | "tags" | "version"> {
+    version: PublisherStoredVersion,
+): StoredAttributes<T> {
+    assertPublisherEntitySupportedV2(entity);
+    const written = writePublisherStoredEntity(entity, version);
+    if (!written.valid) {
+        throw new PublisherContentNotSupportedError(`The content cannot be stored in version ${version}.`, {
+            ref: entity.ref,
+            title: entity.title,
+            version,
+            issues: written.issues,
+        });
+    }
     return {
         title: entity.title,
         ...descriptiveAttributes(entity),
-        version: entity.version,
+        version: written.value.version,
+        // The generated client types the content as version 2, which assertPublisherEntitySupportedV2
+        // has checked. Version 3 differs only in the references, wrapped by writePublisherStoredEntity.
+        content: written.value.content as T["content"],
     };
-}
-
-// The api client types the stored content after the backend's schema, and sdk-model after its own
-// definition of the same JSON. Sound: assertPublisherEntitySupportedV2 has checked the content against
-// the sdk-model definition, and the backend stores what passes it.
-function storedContent<T>(content: PublisherDocumentContentV2 | IPublisherPageBodyV2): T {
-    return content as unknown as T;
 }
 
 export function convertPublisherPageTemplateToBackendV2(
     template: IPublisherPageTemplateDefinitionV2,
+    version: PublisherStoredVersion,
 ): JsonApiPublisherDocumentPageTemplateInAttributes {
-    assertPublisherEntitySupportedV2(template);
-    return { ...entityAttributes(template), content: storedContent(template.content) };
+    return storedAttributes<JsonApiPublisherDocumentPageTemplateInAttributes>(template, version);
 }
 
 export function convertPublisherDocumentTemplateToBackendV2(
     template: IPublisherDocumentTemplateDefinitionV2,
+    version: PublisherStoredVersion,
 ): JsonApiPublisherDocumentTemplateInAttributes {
-    assertPublisherEntitySupportedV2(template);
-    return { ...entityAttributes(template), content: storedContent(template.content) };
+    return storedAttributes<JsonApiPublisherDocumentTemplateInAttributes>(template, version);
 }
 
 export function convertPublisherDocumentToBackendV2(
     publisherDocument: IPublisherDocumentDefinitionV2,
+    version: PublisherStoredVersion,
 ): JsonApiPublisherDocumentInAttributes {
-    assertPublisherEntitySupportedV2(publisherDocument);
     return {
-        ...entityAttributes(publisherDocument),
+        ...storedAttributes<JsonApiPublisherDocumentInAttributes>(publisherDocument, version),
         period: publisherDocument.period,
-        content: storedContent(publisherDocument.content),
     };
 }

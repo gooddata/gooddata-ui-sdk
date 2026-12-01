@@ -46,7 +46,12 @@ jobs:
                   jobs: ${{ toJSON(needs) }}
 
     notify-failed-to-slack:
-        if: ${{ !cancelled() && (needs.check-sync-label.result == 'failure' || needs.build-validate-stage.result == 'failure') && contains(github.event.pull_request.labels.*.name, 'sync') }}
+        # gh pr create adds labels after opening the PR, so the event can lack the sync label.
+        if: >-
+            ${{ !cancelled() && (needs.check-sync-label.result == 'failure' || needs.build-validate-stage.result == 'failure') &&
+                (contains(github.event.pull_request.labels.*.name, 'sync') ||
+                 (github.event.pull_request.head.repo.full_name == github.repository &&
+                  startsWith(github.event.pull_request.head.ref, 'sync-from-gdc-ui-'))) }}
         needs:
             - check-sync-label
             - build-validate-stage

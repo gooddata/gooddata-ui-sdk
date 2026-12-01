@@ -728,15 +728,23 @@ function convertPublisherDocumentViewOfFormat(
     return view?.publisherDocument ? { report: convertPublisherDocumentView(view.publisherDocument) } : {};
 }
 
+// The generated API client does not know `saveAsNewReason` yet: the regeneration of the client that brings
+// it removes this widening.
+type AiUserContextPublisherDocumentWithReason = AiUserContextPublisherDocument & {
+    saveAsNewReason?: string;
+};
+
 function convertPublisherDocumentViewV2({
     ref,
     title,
     definition,
-}: IGenAIPublisherDocumentContextV2): AiUserContextPublisherDocument {
+    saveAsNewReason,
+}: IGenAIPublisherDocumentContextV2): AiUserContextPublisherDocumentWithReason {
     return {
         id: ref ? objRefToString(ref) : null,
         ...(title ? { title } : {}),
         ...(definition ? convertPublisherDocumentDefinitionV2({ ...definition, ref }) : {}),
+        ...(saveAsNewReason ? { saveAsNewReason } : {}),
     };
 }
 
@@ -894,7 +902,7 @@ function convertReferencedObjects(userContext: IGenAIUserContext) {
 function convertDashboardView(dashboard: IGenAIDashboardContext) {
     const { definition, viewFilters } = convertDashboardDefinitionAndViewFilters(dashboard);
     return {
-        id: objRefToString(dashboard.ref),
+        ...(dashboard.isNew ? {} : { id: objRefToString(dashboard.ref) }),
         ...(dashboard.title ? { title: dashboard.title } : {}),
         ...(dashboard.activeTabId ? { activeTabId: dashboard.activeTabId } : {}),
         ...(dashboard.filters?.length

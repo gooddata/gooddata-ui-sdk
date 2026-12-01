@@ -59,8 +59,8 @@ export interface IAutomationParameter {
 
 /**
  * Stored {@link IInsightParameterValue} overrides carry only `{ref, value}`; title, mode and
- * definition are re-derived from the current dashboard and workspace catalog. Rows without a
- * resolvable definition (see {@link resolveParameterDefinition}) are dropped; a value whose kind
+ * definition are re-derived from the current dashboard and workspace catalog (see
+ * {@link resolveParameterDefinition}). Rows whose value does not decode are dropped; a value whose kind
  * arrives as an untyped wire string is decoded against the definition (see
  * {@link decodeParameterWireValue}) so the chip still renders. Pass `valuesAreUntypedWire` for
  * alert overrides, whose loaded values are untyped strings; export overrides are decoded by their
@@ -72,7 +72,6 @@ export function reconstructAutomationParametersFromValues(
     stored: IInsightParameterValue[],
     dashboardParameters: IDashboardParameter[],
     catalog: IScalarParameterMetadataObject[],
-    isStringParametersEnabled: boolean,
     valuesAreUntypedWire = false,
 ): IAutomationParameter[] {
     const dashboardByRef = new Map(
@@ -83,15 +82,7 @@ export function reconstructAutomationParametersFromValues(
         const refKey = objRefToString(row.ref);
         const dashboardParameter = dashboardByRef.get(refKey);
         const workspaceParameter = workspaceByRef.get(refKey);
-        const definition = resolveParameterDefinition(
-            workspaceParameter,
-            row.value,
-            isStringParametersEnabled,
-            valuesAreUntypedWire,
-        );
-        if (!definition) {
-            return [];
-        }
+        const definition = resolveParameterDefinition(workspaceParameter, row.value, valuesAreUntypedWire);
         const value = decodeParameterWireValue(definition, row.value);
         if (value === undefined) {
             return [];
@@ -118,13 +109,11 @@ export function reconstructAutomationParametersFromExportParameters(
     stored: IDashboardExportParameter[],
     dashboardParameters: IDashboardParameter[],
     catalog: IScalarParameterMetadataObject[],
-    isStringParametersEnabled: boolean,
 ): IAutomationParameter[] {
     return reconstructAutomationParametersFromValues(
-        exportParametersToValues(stored, isStringParametersEnabled),
+        exportParametersToValues(stored),
         dashboardParameters,
         catalog,
-        isStringParametersEnabled,
     );
 }
 
@@ -141,8 +130,7 @@ export interface IAvailableAutomationParameter extends IAutomationParameter {
 
 /**
  * Dashboard-`hidden` and `readonly` parameters are dropped — once added they would derive back to
- * an invisible or locked (undeletable) parameter. Catalog STRING parameters are dropped too while
- * `isStringParametersEnabled` is off.
+ * an invisible or locked (undeletable) parameter.
  *
  * @internal
  */
@@ -151,7 +139,6 @@ export function availableAutomationParameters(
     selected: IAutomationParameter[],
     dashboardParameters: IDashboardParameter[] = [],
     widgetParameterValues: IInsightParameterValue[] = [],
-    isStringParametersEnabled: boolean,
 ): IAvailableAutomationParameter[] {
     const selectedRefKeys = new Set(selected.map((parameter) => objRefToString(parameter.ref)));
     const dashboardByRef = new Map(
@@ -163,7 +150,7 @@ export function availableAutomationParameters(
     const result: IAvailableAutomationParameter[] = [];
     for (const workspaceParameter of catalog) {
         const { ref, definition } = workspaceParameter;
-        if (!isIdentifierRef(ref) || (definition.type === "STRING" && !isStringParametersEnabled)) {
+        if (!isIdentifierRef(ref)) {
             continue;
         }
         const refKey = objRefToString(ref);
@@ -315,20 +302,14 @@ function alertParameterMatchesCatalog(
 function resolveParameterDefinition(
     workspaceParameter: IScalarParameterMetadataObject | undefined,
     value: ParameterValue,
-    isStringParametersEnabled: boolean,
     valueIsUntypedWire: boolean,
-): IScalarParameterDefinition | undefined {
-    const definition = workspaceParameter?.definition;
-    if (definition) {
-        if (definition.type === "STRING" && !isStringParametersEnabled) {
-            return undefined;
-        }
-        return definition;
+): IScalarParameterDefinition {
+    if (workspaceParameter) {
+        return workspaceParameter.definition;
     }
     // Deleted workspace parameter: synthesize a definition from the value so the parameter stays
     // editable (the constraint-less M1 fallback). Its `defaultValue` is a shape-filling
-    // placeholder — rely only on `type`. STRING synthesis is gated the same way as the catalog
-    // branch above.
+    // placeholder — rely only on `type`.
     if (typeof value === "number") {
         return { type: "NUMBER", defaultValue: value };
     }
@@ -340,5 +321,5 @@ function resolveParameterDefinition(
             return { type: "NUMBER", defaultValue: numeric };
         }
     }
-    return isStringParametersEnabled ? { type: "STRING", defaultValue: value } : undefined;
+    return { type: "STRING", defaultValue: value };
 }

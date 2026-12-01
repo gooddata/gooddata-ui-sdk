@@ -8,13 +8,10 @@ import { type IAutomationMetadataObject } from "@gooddata/sdk-model";
 import { useWorkspace } from "@gooddata/sdk-ui";
 import { type IUiAsyncTableColumn, useAsyncTableResponsiveColumns } from "@gooddata/sdk-ui-kit";
 
+import { AutomationAttachments } from "../attachments/AutomationAttachments.js";
+import { useAttachmentsDashboardLayoutLoader } from "../attachments/useAttachmentsDashboardLayoutLoader.js";
 import { DEFAULT_COLUMN_WIDTHS } from "../constants.js";
-import {
-    formatAttachments,
-    formatAutomationSubtitle,
-    formatAutomationUser,
-    formatCellValue,
-} from "../format.js";
+import { formatAutomationSubtitle, formatAutomationUser, formatCellValue } from "../format.js";
 import { messages } from "../messages.js";
 import { type AutomationsColumnName, type IUseAutomationColumnsProps } from "../types.js";
 import { useUser } from "../UserContext.js";
@@ -60,6 +57,7 @@ export const useAutomationColumns = ({
         canTriggerAutomation,
     } = useUser();
     const isSmall = tableVariant === "small";
+    const loadDashboardLayout = useAttachmentsDashboardLayoutLoader();
 
     const allColumns = useMemo(
         (): Partial<Record<AutomationsColumnName, IUiAsyncTableColumn<IAutomationMetadataObject>>> => ({
@@ -120,7 +118,9 @@ export const useAutomationColumns = ({
             },
             ["attachments"]: {
                 label: intl.formatMessage(messages.columnAttachments),
-                getTextContent: (item) => formatCellValue(formatAttachments(item.exportDefinitions)),
+                renderButton: (item) => (
+                    <AutomationAttachments automation={item} loadDashboardLayout={loadDashboardLayout} />
+                ),
                 width: DEFAULT_COLUMN_WIDTHS.ATTACHMENTS,
             },
             ["nextRun"]: {
@@ -234,6 +234,7 @@ export const useAutomationColumns = ({
             canTriggerAutomation,
             automationsType,
             isSmall,
+            loadDashboardLayout,
         ],
     );
 

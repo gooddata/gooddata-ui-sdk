@@ -5,19 +5,22 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {
+    type DashboardDateFilterOfAnyType,
     type DateFilterGranularity,
+    type DateRangeParameterGranularity,
     type IDashboardAbsoluteGranularityDateFilter,
+    type IDateRangeParameterMetadataObject,
+    type IdentifierRef,
     idRef,
     newDashboardParameterizedDateFilter,
     newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 
-import { ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED } from "../../../../_staging/dashboard/absoluteGranularityDateFilters.js";
-import { PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED } from "../../../../_staging/dashboard/parameterizedDateFilters.js";
 import { TestCorrelation } from "../../../../tests/Dashboard.test.helpers.js";
 import { SimpleDashboardIdentifier } from "../../../../tests/SimpleDashboard.test.helpers.js";
 import { initializeDashboard } from "../../../commands/dashboard.js";
 import {
+    applyFilterContextWorkingSelection,
     changeDateFilterSelection,
     changeDateFilterSelectionOfAnyType,
     clearDateFilterSelection,
@@ -25,6 +28,8 @@ import {
 import { type DashboardTester, preloadedTesterFactory } from "../../../DashboardTester.js";
 import { type DashboardDateFilterOfAnyTypeSelectionChanged } from "../../../events/filters.js";
 import { type IDashboardCommandFailed } from "../../../events/general.js";
+import { type CatalogParametersStatus } from "../../../store/catalog/catalogState.js";
+import { catalogActions } from "../../../store/catalog/index.js";
 import { selectConfig } from "../../../store/config/configSelectors.js";
 import { configActions } from "../../../store/config/index.js";
 import { metaActions } from "../../../store/meta/index.js";
@@ -35,6 +40,8 @@ import {
 import {
     selectFilterContextDateFilter,
     selectFilterContextDateFilterOfAnyType,
+    selectFilterContextDateFilterOfAnyTypeByDataSet,
+    selectWorkingFilterContextDateFilterOfAnyType,
 } from "../../../store/tabs/filterContext/filterContextSelectors.js";
 import { tabsActions } from "../../../store/tabs/index.js";
 
@@ -63,7 +70,7 @@ describe("changeDateFilterSelectionHandler", () => {
         );
     };
 
-    const expectRejected = async (filter: IDashboardAbsoluteGranularityDateFilter) => {
+    const expectRejected = async (filter: DashboardDateFilterOfAnyType) => {
         const before = selectFilterContextDateFilterOfAnyType(Tester.state());
 
         const event: IDashboardCommandFailed<any> = await Tester.dispatchAndWaitFor(
@@ -289,22 +296,71 @@ describe("changeDateFilterSelectionHandler", () => {
             });
         });
 
-        it("rejects the new type for a date dataset", async () => {
-            const before = selectFilterContextDateFilterOfAnyType(Tester.state());
+        describe("for a date dataset", () => {
+            const dataSet = idRef("closed", "dataSet");
+            const weekFilterWithDataSet: IDashboardAbsoluteGranularityDateFilter = {
+                dashboardAbsoluteGranularityDateFilter: {
+                    ...weekFilter.dashboardAbsoluteGranularityDateFilter,
+                    dataSet,
+                },
+            };
 
-            const event: IDashboardCommandFailed<any> = await Tester.dispatchAndWaitFor(
-                changeDateFilterSelectionOfAnyType({
-                    dashboardAbsoluteGranularityDateFilter: {
-                        ...weekFilter.dashboardAbsoluteGranularityDateFilter,
-                        dataSet: idRef("closed", "dataSet"),
-                    },
-                }),
-                "GDC.DASH/EVT.COMMAND.FAILED",
-            );
+            beforeEach(async () => {
+                Tester.dispatch(tabsActions.addDateFilter({ index: -1, dateDataset: dataSet }));
+                Tester.resetMonitors();
+            });
 
-            expect(event.payload.reason).toBe("USER_ERROR");
-            expect(event.payload.message).toBe(ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED);
-            expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(before);
+            it("sets the date filter for the date dataset to the new type and keeps the common one", async () => {
+                const commonBefore = selectFilterContextDateFilterOfAnyType(Tester.state());
+
+                await Tester.dispatchAndWaitFor(
+                    changeDateFilterSelectionOfAnyType(weekFilterWithDataSet, {
+                        dateFilterOptionLocalId: "ABSOLUTE_FORM",
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextDateFilterOfAnyTypeByDataSet(dataSet)(Tester.state())).toEqual(
+                    weekFilterWithDataSet,
+                );
+                expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(commonBefore);
+            });
+
+            it("emits only the event of any type with the filter", async () => {
+                await Tester.dispatchAndWaitFor(
+                    changeDateFilterSelectionOfAnyType(weekFilterWithDataSet, {
+                        dateFilterOptionLocalId: "ABSOLUTE_FORM",
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                const event = Tester.emittedEvents().find(
+                    (e) => e.type === "GDC.DASH/EVT.FILTER_CONTEXT.DATE_FILTER_OF_ANY_TYPE.SELECTION_CHANGED",
+                ) as DashboardDateFilterOfAnyTypeSelectionChanged;
+                expect(event.payload.filter).toEqual(weekFilterWithDataSet);
+                expect(eventTypes()).not.toContain(
+                    "GDC.DASH/EVT.FILTER_CONTEXT.DATE_FILTER.SELECTION_CHANGED",
+                );
+            });
+
+            it("changes the new type back to the old type keeping the date dataset", async () => {
+                await Tester.dispatchAndWaitFor(
+                    changeDateFilterSelectionOfAnyType(weekFilterWithDataSet),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+                await Tester.dispatchAndWaitFor(
+                    changeDateFilterSelectionOfAnyType(
+                        newRelativeDashboardDateFilter("GDC.time.year", -1, -1, dataSet),
+                    ),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(
+                    selectFilterContextDateFilterOfAnyTypeByDataSet(dataSet)(Tester.state()),
+                ).toMatchObject({
+                    dateFilter: { type: "relative", granularity: "GDC.time.year", from: -1, to: -1, dataSet },
+                });
+            });
         });
 
         it("rejects the new type with a granularity the date filter config does not offer", async () => {
@@ -313,19 +369,150 @@ describe("changeDateFilterSelectionHandler", () => {
             await expectRejected(weekFilter);
         });
 
-        it("rejects a period", async () => {
-            const before = selectFilterContextDateFilterOfAnyType(Tester.state());
+        describe("for a period", () => {
+            const month = idRef("last_month", "parameter");
+            const week = idRef("last_week", "parameter");
+            const dataSet = idRef("closed", "dataSet");
+            const period = (
+                ref: IdentifierRef,
+                granularity: DateRangeParameterGranularity,
+            ): IDateRangeParameterMetadataObject => ({
+                type: "parameter",
+                ref,
+                id: ref.identifier,
+                uri: `/${ref.identifier}`,
+                title: ref.identifier,
+                description: "",
+                production: true,
+                deprecated: false,
+                unlisted: false,
+                definition: { type: "DATE_RANGE", defaultValue: { granularity, from: "2026-01" } },
+            });
+            const loadPeriods = (
+                dateRangeParameters: IDateRangeParameterMetadataObject[],
+                dateRangeParametersStatus: CatalogParametersStatus = "loaded",
+            ) =>
+                Tester.dispatch(
+                    catalogActions.setCatalogParameters({
+                        status: "gated-off",
+                        parameters: [],
+                        dateRangeParametersStatus,
+                        dateRangeParameters,
+                    }),
+                );
+            const hideGranularities = (granularities: DateFilterGranularity[]) =>
+                Tester.dispatch(
+                    tabsActions.setDateFilterConfig({
+                        dateFilterConfig: {
+                            filterName: "",
+                            mode: "active",
+                            hideGranularities: granularities,
+                        },
+                        effectiveDateFilterConfig: selectEffectiveDateFilterConfig(Tester.state()),
+                        isUsingDashboardOverrides: true,
+                    }),
+                );
 
-            const event: IDashboardCommandFailed = await Tester.dispatchAndWaitFor(
-                changeDateFilterSelectionOfAnyType(
-                    newDashboardParameterizedDateFilter(idRef("fiscal_year", "parameter")),
-                ),
-                "GDC.DASH/EVT.COMMAND.FAILED",
-            );
+            beforeEach(() => {
+                loadPeriods([period(month, "GDC.time.month"), period(week, "GDC.time.week")]);
+            });
 
-            expect(event.payload.reason).toBe("USER_ERROR");
-            expect(event.payload.message).toBe(PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED);
-            expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(before);
+            it("sets the common period and emits only the event of any type", async () => {
+                const commonPeriod = newDashboardParameterizedDateFilter(month);
+
+                await Tester.dispatchAndWaitFor(
+                    changeDateFilterSelectionOfAnyType(commonPeriod, {
+                        dateFilterOptionLocalId: "period_last_month",
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(commonPeriod);
+                expect(eventTypes()).toContain(
+                    "GDC.DASH/EVT.FILTER_CONTEXT.DATE_FILTER_OF_ANY_TYPE.SELECTION_CHANGED",
+                );
+                expect(eventTypes()).not.toContain(
+                    "GDC.DASH/EVT.FILTER_CONTEXT.DATE_FILTER.SELECTION_CHANGED",
+                );
+            });
+
+            it("sets the period of a date dataset with the date dataset", async () => {
+                Tester.dispatch(tabsActions.addDateFilter({ index: -1, dateDataset: dataSet }));
+                const commonBefore = selectFilterContextDateFilterOfAnyType(Tester.state());
+
+                await Tester.dispatchAndWaitFor(
+                    changeDateFilterSelectionOfAnyType(
+                        newDashboardParameterizedDateFilter(week, { dataSet }),
+                    ),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(
+                    selectFilterContextDateFilterOfAnyTypeByDataSet(dataSet)(Tester.state()),
+                ).toMatchObject({
+                    dashboardParameterizedDateFilter: { parameter: week, dataSet },
+                });
+                expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(commonBefore);
+            });
+
+            it("keeps the local identifier of the replaced filter", async () => {
+                await setOldTypeWithLocalIdentifier();
+
+                await Tester.dispatchAndWaitFor(
+                    changeDateFilterSelectionOfAnyType(newDashboardParameterizedDateFilter(month)),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(
+                    newDashboardParameterizedDateFilter(month, { localIdentifier: "dateLocalId" }),
+                );
+            });
+
+            it("rejects a period missing from the catalog", async () => {
+                await expectRejected(newDashboardParameterizedDateFilter(idRef("deleted", "parameter")));
+            });
+
+            it("rejects a period when the periods are not loaded", async () => {
+                loadPeriods([], "gated-off");
+
+                await expectRejected(newDashboardParameterizedDateFilter(month));
+            });
+
+            it("rejects a period of a granularity the dashboard hides", async () => {
+                hideGranularities(["GDC.time.week_us"]);
+
+                await expectRejected(newDashboardParameterizedDateFilter(week));
+            });
+
+            it("rejects a period shorter than a day", async () => {
+                const hour = idRef("last_hour", "parameter");
+                loadPeriods([period(hour, "GDC.time.hour")]);
+
+                await expectRejected(newDashboardParameterizedDateFilter(hour));
+            });
+
+            it("accepts a period of a hidden granularity when the dashboard overrides are not used", async () => {
+                Tester.dispatch(
+                    tabsActions.setDateFilterConfig({
+                        dateFilterConfig: {
+                            filterName: "",
+                            mode: "active",
+                            hideGranularities: ["GDC.time.week_us"],
+                        },
+                        effectiveDateFilterConfig: selectEffectiveDateFilterConfig(Tester.state()),
+                        isUsingDashboardOverrides: false,
+                    }),
+                );
+
+                await Tester.dispatchAndWaitFor(
+                    changeDateFilterSelectionOfAnyType(newDashboardParameterizedDateFilter(week)),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(
+                    newDashboardParameterizedDateFilter(week),
+                );
+            });
         });
 
         it("keeps the local identifier and sets the empty value handling when the old type changes to the new type", async () => {
@@ -399,5 +586,68 @@ describe("changeDateFilterSelectionHandler", () => {
 
             expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toBeUndefined();
         });
+    });
+});
+
+describe("changeDateFilterSelectionHandler with filters applied all at once", () => {
+    let Tester: DashboardTester;
+    const month = idRef("last_month", "parameter");
+
+    beforeEach(async () => {
+        await preloadedTesterFactory(
+            (tester) => {
+                Tester = tester;
+            },
+            SimpleDashboardIdentifier,
+            {
+                initCommand: initializeDashboard({
+                    settings: {
+                        dashboardFiltersApplyMode: { mode: "ALL_AT_ONCE" },
+                        enableAbsoluteDateFilterGranularity: true,
+                    },
+                }),
+            },
+        );
+        Tester.dispatch(
+            catalogActions.setCatalogParameters({
+                status: "gated-off",
+                parameters: [],
+                dateRangeParametersStatus: "loaded",
+                dateRangeParameters: [
+                    {
+                        type: "parameter",
+                        ref: month,
+                        id: "last_month",
+                        uri: "/last_month",
+                        title: "Last month",
+                        description: "",
+                        production: true,
+                        deprecated: false,
+                        unlisted: false,
+                        definition: { type: "DATE_RANGE", defaultValue: { granularity: "GDC.time.month" } },
+                    },
+                ],
+            }),
+        );
+    });
+
+    it("stages a period and applies it", async () => {
+        const before = selectFilterContextDateFilterOfAnyType(Tester.state());
+        const commonPeriod = newDashboardParameterizedDateFilter(month);
+
+        await Tester.dispatchAndWaitFor(
+            changeDateFilterSelectionOfAnyType(commonPeriod, { isWorkingSelectionChange: true }),
+            "GDC.DASH/EVT.FILTER_CONTEXT.DATE_FILTER_OF_ANY_TYPE.SELECTION_CHANGED",
+        );
+
+        expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(before);
+        expect(selectWorkingFilterContextDateFilterOfAnyType(Tester.state())).toEqual(commonPeriod);
+
+        await Tester.dispatchAndWaitFor(
+            applyFilterContextWorkingSelection(),
+            "GDC.DASH/EVT.FILTER_CONTEXT.WORKING_SELECTION.APPLIED",
+        );
+
+        expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(commonPeriod);
     });
 });

@@ -4,9 +4,9 @@
 
 import { describe, expect, it } from "vitest";
 
-import { type IRelativeDateFilterPreset } from "@gooddata/sdk-model";
+import { type IRelativeDateFilterPreset, idRef } from "@gooddata/sdk-model";
 
-import { type DateFilterOption } from "../interfaces/index.js";
+import { type DateFilterOption, type IUiPeriodPreset } from "../interfaces/index.js";
 
 import {
     applyExcludeCurrentPeriod,
@@ -281,6 +281,19 @@ describe("applyExcludeCurrentPeriod", () => {
             expect(actual).toEqual(expected);
         },
     );
+
+    it("should keep a named period, which cannot exclude the current period", () => {
+        const period: IUiPeriodPreset = {
+            localIdentifier: "period_fy",
+            type: "periodPreset",
+            name: "FY 2026",
+            visible: true,
+            parameter: idRef("fy", "parameter"),
+            period: { granularity: "GDC.time.year", from: "2026", to: "2026" },
+        };
+        expect(applyExcludeCurrentPeriod(period, true)).toBe(period);
+        expect(canExcludeCurrentPeriod(period)).toBe(false);
+    });
 });
 
 describe("excludeCurrentPeriodFromRange", () => {

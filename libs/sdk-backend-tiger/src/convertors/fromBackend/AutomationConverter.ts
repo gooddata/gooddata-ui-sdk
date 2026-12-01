@@ -58,6 +58,7 @@ import {
     isMeasureValueFilter,
     isNegativeAttributeFilter,
     isObjRef,
+    isParameterizedDateFilter,
     isRelativeBoundedDateFilter,
     isRelativeDateFilter,
     measureValueFilterConditions,
@@ -65,6 +66,7 @@ import {
     measureValueFilterMeasure,
     newAbsoluteDashboardDateFilter,
     newAllTimeDashboardDateFilter,
+    newDashboardParameterizedDateFilter,
     newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 import { _compact } from "@gooddata/util";
@@ -592,6 +594,15 @@ export function convertExecutionFilterToFilterContextItem(
             isRelativeBoundedDateFilter(filter) ? filter.relativeDateFilter.boundedFilter : undefined,
             filter.relativeDateFilter.emptyValueHandling,
         );
+    }
+
+    if (isParameterizedDateFilter(filter)) {
+        const { dataSet, parameter, localIdentifier, emptyValueHandling } = filter.parameterizedDateFilter;
+        return newDashboardParameterizedDateFilter(parameter, {
+            dataSet,
+            localIdentifier,
+            emptyValueHandling,
+        });
     }
 
     if (isMeasureValueFilter(filter)) {

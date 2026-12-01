@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { configureStore } from "@reduxjs/toolkit";
 import { act, renderHook } from "@testing-library/react";
 import { Provider } from "react-redux";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { type IUserWorkspaceSettings } from "@gooddata/sdk-backend-spi";
 import { idRef } from "@gooddata/sdk-model";
@@ -13,6 +13,7 @@ import {
     type DashboardSelectorEvaluator,
     selectDashboardAiDefinition,
     selectDashboardAiLiveFilters,
+    selectDashboardTitle,
     selectFilterContextFilters,
 } from "@gooddata/sdk-ui-dashboard";
 
@@ -20,6 +21,7 @@ import {
     chatWindowSliceName,
     chatWindowSliceReducer,
     getInitialChatWindowState,
+    setAmbientUserContextAction,
     setSettingsAction,
 } from "../../store/chatWindow/chatWindowSlice.js";
 
@@ -224,5 +226,70 @@ describe("useDashboardAmbientContext", () => {
         const dashboard = store.getState().chatWindow.context.ambient?.view?.dashboard;
         expect(dashboard?.definition).toBe(saved);
         expect(dashboard?.liveFilters).toBe(live);
+    });
+
+    describe("with a new evaluator on every dashboard state notification", () => {
+        const evaluatorWithTitle =
+            (title: string): DashboardSelectorEvaluator =>
+            (selector) =>
+                selector === selectDashboardTitle ? (title as never) : dashboardSelector(selector);
+
+        const renderWithEnabledContext = (selector: DashboardSelectorEvaluator) => {
+            const store = makeStore();
+            store.dispatch(
+                setSettingsAction({ settings: { enableAiContextSetup: true } as IUserWorkspaceSettings }),
+            );
+            const dispatch = vi.spyOn(store, "dispatch");
+            const hook = renderDashboardAmbientContext(store, selector);
+            const ambientDispatches = () =>
+                dispatch.mock.calls.filter(([action]) => setAmbientUserContextAction.match(action)).length;
+
+            return { store, hook, ambientDispatches };
+        };
+
+        it("does not dispatch when the new evaluator gives the same context", () => {
+            const { store, hook, ambientDispatches } = renderWithEnabledContext(evaluatorWithTitle("Sales"));
+            const ambientContext = store.getState().chatWindow.context.ambient;
+
+            hook.rerender({ selector: evaluatorWithTitle("Sales") });
+
+            expect(ambientDispatches()).toBe(1);
+            expect(store.getState().chatWindow.context.ambient).toBe(ambientContext);
+        });
+
+        it("dispatches when the new evaluator gives a different context", () => {
+            const { store, hook, ambientDispatches } = renderWithEnabledContext(evaluatorWithTitle("Sales"));
+
+            hook.rerender({ selector: evaluatorWithTitle("Fraud") });
+
+            expect(ambientDispatches()).toBe(2);
+            expect(store.getState().chatWindow.context.ambient?.view?.dashboard?.title).toBe("Fraud");
+        });
+
+        it("dispatches the unchanged context when settings enable context setup", () => {
+            const store = makeStore();
+            const { rerender } = renderDashboardAmbientContext(store, evaluatorWithTitle("Sales"));
+            rerender({ selector: evaluatorWithTitle("Sales") });
+
+            act(() => {
+                store.dispatch(
+                    setSettingsAction({ settings: { enableAiContextSetup: true } as IUserWorkspaceSettings }),
+                );
+            });
+
+            expect(store.getState().chatWindow.context.ambient?.view?.dashboard?.title).toBe("Sales");
+        });
+
+        it("dispatches the same context again after the dashboard went away", () => {
+            const { store, hook, ambientDispatches } = renderWithEnabledContext(evaluatorWithTitle("Sales"));
+
+            hook.rerender({ selector: null });
+            expect(store.getState().chatWindow.context.ambient).toBeUndefined();
+
+            hook.rerender({ selector: evaluatorWithTitle("Sales") });
+
+            expect(ambientDispatches()).toBe(3);
+            expect(store.getState().chatWindow.context.ambient?.view?.dashboard?.title).toBe("Sales");
+        });
     });
 });

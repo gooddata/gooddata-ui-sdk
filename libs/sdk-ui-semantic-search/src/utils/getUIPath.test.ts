@@ -53,4 +53,10 @@ describe("getUIPath", () => {
             "/workspace/workspace-id/reports/document/doc%20id",
         );
     });
+
+    it("returns the catalog detail path for parameters", () => {
+        expect(getUIPath("parameter", "last 13 months", "workspace-id")).toBe(
+            "/workspace/workspace-id/catalog/objects?identifier=last%2013%20months&type=parameter",
+        );
+    });
 });

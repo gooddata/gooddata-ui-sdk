@@ -29,6 +29,7 @@ import {
     isMeasureValueFilter,
     isNegativeAttributeFilter,
     isObjRef,
+    isParameterizedDateFilter,
     isRelativeBoundedDateFilter,
     isRelativeDateFilter,
     isTempFilterContext,
@@ -36,6 +37,7 @@ import {
     measureValueFilterMeasure,
     newAbsoluteDashboardDateFilter,
     newAllTimeDashboardDateFilter,
+    newDashboardParameterizedDateFilter,
     newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 
@@ -251,6 +253,13 @@ export function dashboardFilterToFilterContextItem(
                 ...(localIdentifier ? { localIdentifier } : {}),
             },
         };
+    } else if (isParameterizedDateFilter(filter)) {
+        const { dataSet, parameter, localIdentifier, emptyValueHandling } = filter.parameterizedDateFilter;
+        return newDashboardParameterizedDateFilter(parameter, {
+            ...(keepDatasets ? { dataSet } : {}),
+            localIdentifier,
+            emptyValueHandling,
+        });
     } else if (isMeasureValueFilter(filter)) {
         const measure = measureValueFilterMeasure(filter);
         // Dashboard MVFs always reference the measure by ObjRef. Insight MVFs use LocalIdRef

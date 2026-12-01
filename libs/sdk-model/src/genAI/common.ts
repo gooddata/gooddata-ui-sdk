@@ -13,4 +13,5 @@ export type GenAIObjectType =
     | "metric"
     | "visualization"
     | "dashboard"
-    | "document";
+    | "document"
+    | "parameter";

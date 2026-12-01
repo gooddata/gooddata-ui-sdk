@@ -2,7 +2,7 @@
 
 // @vitest-environment node
 
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ReferenceMd } from "@gooddata/reference-workspace";
 import {
@@ -13,7 +13,9 @@ import {
     type IDashboardAbsoluteGranularityDateFilter,
     type IDashboardAttributeFilter,
     type IDashboardAttributeFilterConfig,
+    type IDashboardDateFilter,
     type IDashboardMeasureValueFilter,
+    type IDateRangeParameterMetadataObject,
     type ObjRef,
     dashboardAttributeFilterItemFilterElementsBy,
     dashboardAttributeFilterItemLocalIdentifier,
@@ -22,12 +24,13 @@ import {
     isDashboardArbitraryAttributeFilter,
     isDashboardAttributeFilter,
     newAbsoluteGranularityDateFilter,
+    newAllTimeDashboardDateFilter,
     newDashboardParameterizedDateFilter,
+    newParameterizedDateFilter,
     newPositiveAttributeFilter,
     newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 
-import { ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED } from "../../../_staging/dashboard/absoluteGranularityDateFilters.js";
 import { createDefaultFilterContext } from "../../../_staging/dashboard/defaultFilterContext.js";
 import { defaultDateFilterConfig } from "../../../_staging/dateFilterConfig/defaultConfig.js";
 import {
@@ -43,7 +46,7 @@ import {
     removeAttributeFilter,
 } from "../../commands/filters.js";
 import { type DashboardTester, preloadedTesterFactory } from "../../DashboardTester.js";
-import { type IDashboardCommandFailed, isDashboardCommandFailed } from "../../events/general.js";
+import { catalogActions } from "../../store/catalog/index.js";
 import { selectRestrictedDashboardFilterLocalIdentifiers } from "../../store/filtering/dashboardFilterSelectors.js";
 import {
     selectFilterContextAttributeFilterByDisplayForm,
@@ -52,6 +55,7 @@ import {
     selectFilterContextAttributeFilters,
     selectFilterContextDateFilter,
     selectFilterContextDateFilterOfAnyType,
+    selectFilterContextDateFiltersWithDimensionOfAnyType,
     selectFilterContextFilters,
     selectFilterContextMeasureValueFilters,
 } from "../../store/tabs/filterContext/filterContextSelectors.js";
@@ -165,24 +169,17 @@ describe("change filter context selection handler", () => {
                 );
             });
 
-            it("should reject the whole command with the filter for a date dataset as a filter context item", async () => {
-                const filtersBefore = selectFilterContextFilters(Tester.state());
+            it("should apply the filter for a date dataset as a filter context item without changing the common date filter", async () => {
+                const dateFilterBefore = selectFilterContextDateFilterOfAnyType(Tester.state());
 
-                const event: IDashboardCommandFailed<any> = await Tester.dispatchAndWaitFor(
+                await Tester.dispatchAndWaitFor(
                     changeFilterContextSelectionByParams({
-                        filters: [
-                            newRelativeDashboardDateFilter("GDC.time.year", -1, -1),
-                            granularityDateFilterItemWithDataSet,
-                        ],
+                        filters: [granularityDateFilterItemWithDataSet],
                     }),
-                    "GDC.DASH/EVT.COMMAND.FAILED",
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
                 );
 
-                expect(event.payload.reason).toEqual("USER_ERROR");
-                expect(event.payload.message).toEqual(
-                    ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED,
-                );
-                expect(selectFilterContextFilters(Tester.state())).toEqual(filtersBefore);
+                expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(dateFilterBefore);
             });
 
             it.each([
@@ -291,61 +288,394 @@ describe("change filter context selection handler", () => {
                     {
                         customizationFns: customizationFnsWithPreload,
                         customCapabilities: { supportsMultipleDateFilters: true },
+                        initCommand: initializeDashboard({
+                            settings: { enableAbsoluteDateFilterGranularity: true },
+                        }),
                     },
                 );
             });
 
-            it("should reject the whole command with the filter as an execution filter", async () => {
-                const filtersBefore = selectFilterContextFilters(Tester.state());
+            it.each([
+                ["a filter context item", granularityDateFilterItemWithDataSet],
+                ["an execution filter", granularityExecutionFilter],
+            ])("should set the date filter for a date dataset from %s", async (_desc, filter) => {
+                Tester.dispatch(
+                    tabsActions.addDateFilter({ index: -1, dateDataset: idRef("closed", "dataSet") }),
+                );
 
-                const event: IDashboardCommandFailed<any> = await Tester.dispatchAndWaitFor(
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({
+                        filters: [newRelativeDashboardDateFilter("GDC.time.year", -1, -1), filter],
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextDateFiltersWithDimensionOfAnyType(Tester.state())).toEqual([
+                    granularityDateFilterItemWithDataSet,
+                ]);
+                expect(selectFilterContextDateFilter(Tester.state())?.dateFilter).toMatchObject({
+                    type: "relative",
+                    granularity: "GDC.time.year",
+                });
+            });
+        });
+
+        describe("with multiple date filters and the absolute date filter granularity off", () => {
+            let Tester: DashboardTester;
+            const dataSet = idRef("closed", "dataSet");
+            beforeEach(async () => {
+                await preloadedTesterFactory(
+                    (tester) => {
+                        Tester = tester;
+                    },
+                    EmptyDashboardIdentifier,
+                    {
+                        customizationFns: customizationFnsWithPreload,
+                        customCapabilities: { supportsMultipleDateFilters: true },
+                    },
+                );
+                Tester.dispatch(tabsActions.addDateFilter({ index: -1, dateDataset: dataSet }));
+            });
+
+            it("should skip the date filter for a date dataset and apply the other filters", async () => {
+                const dateFiltersBefore = selectFilterContextDateFiltersWithDimensionOfAnyType(
+                    Tester.state(),
+                );
+
+                await Tester.dispatchAndWaitFor(
                     changeFilterContextSelectionByParams({
                         filters: [
                             newRelativeDashboardDateFilter("GDC.time.year", -1, -1),
-                            granularityExecutionFilter,
+                            granularityDateFilterItemWithDataSet,
                         ],
+                        resetOthers: true,
                     }),
-                    "GDC.DASH/EVT.COMMAND.FAILED",
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
                 );
 
-                expect(event.payload.reason).toEqual("USER_ERROR");
-                expect(event.payload.message).toEqual(
-                    ABSOLUTE_GRANULARITY_DATE_FILTER_WITH_DATA_SET_NOT_SUPPORTED,
+                expect(selectFilterContextDateFiltersWithDimensionOfAnyType(Tester.state())).toEqual(
+                    dateFiltersBefore,
                 );
-                expect(selectFilterContextFilters(Tester.state())).toEqual(filtersBefore);
+                expect(selectFilterContextDateFilter(Tester.state())?.dateFilter).toMatchObject({
+                    type: "relative",
+                    granularity: "GDC.time.year",
+                });
+            });
+
+            it("should restore the date filter for a date dataset on reset", async () => {
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({
+                        filters: [granularityDateFilterItemWithDataSet],
+                        restorePerTabOriginals: true,
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextDateFiltersWithDimensionOfAnyType(Tester.state())).toEqual([
+                    granularityDateFilterItemWithDataSet,
+                ]);
             });
         });
     });
 
-    describe("parameterized date filter", () => {
+    describe("period", () => {
+        const parameter = idRef("period", "parameter");
+        const closed = ReferenceMd.DateDatasets.Closed.ref;
+        const commonPeriod = newDashboardParameterizedDateFilter(parameter, {
+            localIdentifier: "common_date",
+        });
+        const closedPreset = (localIdentifier: string): IDashboardDateFilter => ({
+            dateFilter: {
+                type: "relative",
+                granularity: "GDC.time.year",
+                from: -1,
+                to: -1,
+                dataSet: closed,
+                localIdentifier,
+            },
+        });
+        const closedPeriod = (localIdentifier?: string) =>
+            newDashboardParameterizedDateFilter(parameter, { dataSet: closed, localIdentifier });
+        const dashboardWith = (filters: FilterContextItem[]): PrivateDashboardContext => ({
+            preloadedDashboard: {
+                ...dashboardWithDefaults,
+                filterContext: dashboardWithDefaults.filterContext
+                    ? { ...dashboardWithDefaults.filterContext, filters }
+                    : undefined,
+            },
+        });
+
         let Tester: DashboardTester;
-        beforeEach(async () => {
+        const load = async (filters: FilterContextItem[]) => {
             await preloadedTesterFactory(
                 (tester) => {
                     Tester = tester;
                 },
                 EmptyDashboardIdentifier,
                 {
-                    customizationFns: customizationFnsWithPreload,
+                    customizationFns: dashboardWith(filters),
+                    customCapabilities: { supportsMultipleDateFilters: true },
                 },
+            );
+        };
+
+        it("should apply a period to the common date filter with its local identifier", async () => {
+            await load([newRelativeDashboardDateFilter("GDC.time.year", -1, -1, undefined, "common_date")]);
+
+            await Tester.dispatchAndWaitFor(
+                changeFilterContextSelectionByParams({
+                    filters: [newDashboardParameterizedDateFilter(parameter)],
+                }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+
+            expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(commonPeriod);
+        });
+
+        it("should apply a period to the date filter of a date dataset with its local identifier", async () => {
+            await load([closedPreset("closed_date")]);
+
+            await Tester.dispatchAndWaitFor(
+                changeFilterContextSelectionByParams({ filters: [closedPeriod()] }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+
+            expect(selectFilterContextFilters(Tester.state())).toContainEqual(closedPeriod("closed_date"));
+        });
+
+        it.each([
+            ["a period", closedPeriod("source_date"), closedPeriod("target_date")],
+            ["a preset", closedPreset("source_date"), closedPreset("target_date")],
+        ])(
+            "should keep the local identifier of the date filter of a date dataset given %s with another one",
+            async (_desc, filter, expected) => {
+                await load([closedPreset("target_date")]);
+
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({ filters: [filter] }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextFilters(Tester.state())).toEqual([expected]);
+            },
+        );
+
+        it("should apply a period given as an execution filter", async () => {
+            await load([closedPreset("closed_date")]);
+
+            await Tester.dispatchAndWaitFor(
+                changeFilterContextSelectionByParams({
+                    filters: [newParameterizedDateFilter(closed, parameter)],
+                }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+
+            expect(selectFilterContextFilters(Tester.state())).toContainEqual(closedPeriod("closed_date"));
+        });
+
+        it("should reset a period of a date dataset left out of the command", async () => {
+            await load([closedPeriod("closed_date")]);
+
+            await Tester.dispatchAndWaitFor(
+                changeFilterContextSelectionByParams({ filters: [], resetOthers: true }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+
+            expect(selectFilterContextFilters(Tester.state())).toContainEqual(
+                newAllTimeDashboardDateFilter(closed, "closed_date"),
             );
         });
 
-        it("should reject the whole command with the filter as a filter context item", async () => {
-            const filtersBefore = selectFilterContextFilters(Tester.state());
-
-            const event: unknown = await Tester.dispatchAndWaitFor(
+        it("should restore the default periods after the user chose presets", async () => {
+            await load([commonPeriod, closedPeriod("closed_date")]);
+            await Tester.dispatchAndWaitFor(
                 changeFilterContextSelectionByParams({
                     filters: [
-                        newRelativeDashboardDateFilter("GDC.time.year", -1, -1),
-                        newDashboardParameterizedDateFilter(idRef("period", "parameter")),
+                        newRelativeDashboardDateFilter("GDC.time.year", -1, -1, undefined, "common_date"),
+                        closedPreset("closed_date"),
                     ],
                 }),
-                "GDC.DASH/EVT.COMMAND.FAILED",
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+            expect(selectFilterContextFilters(Tester.state())).toContainEqual(closedPreset("closed_date"));
+
+            await Tester.dispatchAndWaitFor(
+                changeFilterContextSelectionByParams({
+                    filters: [commonPeriod, closedPeriod("closed_date")],
+                    matchByLocalIdentifier: true,
+                    restorePerTabOriginals: true,
+                }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
             );
 
-            expect(isDashboardCommandFailed(event) && event.payload.reason).toEqual("USER_ERROR");
-            expect(selectFilterContextFilters(Tester.state())).toEqual(filtersBefore);
+            expect(selectFilterContextFilters(Tester.state())).toEqual([
+                commonPeriod,
+                closedPeriod("closed_date"),
+            ]);
+        });
+
+        describe("with the periods of the workspace loaded", () => {
+            const loadedPeriod: IDateRangeParameterMetadataObject = {
+                type: "parameter",
+                id: "period",
+                uri: "/parameters/period",
+                ref: parameter,
+                title: "Period",
+                description: "",
+                production: true,
+                deprecated: false,
+                unlisted: false,
+                definition: { type: "DATE_RANGE", defaultValue: { granularity: "GDC.time.year" } },
+            };
+            const deletedParameter = idRef("deleted_period", "parameter");
+            const commonPreset = newRelativeDashboardDateFilter(
+                "GDC.time.year",
+                -1,
+                -1,
+                undefined,
+                "common_date",
+            );
+
+            const setLoadedPeriods = (dateRangeParameters: IDateRangeParameterMetadataObject[]) =>
+                Tester.dispatch(
+                    catalogActions.setCatalogParameters({
+                        status: "gated-off",
+                        parameters: [],
+                        dateRangeParametersStatus: "loaded",
+                        dateRangeParameters,
+                    }),
+                );
+
+            it("should apply a loaded period", async () => {
+                await load([commonPreset, closedPreset("closed_date")]);
+                setLoadedPeriods([loadedPeriod]);
+
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({ filters: [commonPeriod, closedPeriod()] }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextFilters(Tester.state())).toEqual([
+                    commonPeriod,
+                    closedPeriod("closed_date"),
+                ]);
+            });
+
+            it("should ignore a period that is not loaded and apply the rest of the command", async () => {
+                const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+                await load([commonPreset, closedPreset("closed_date")]);
+                setLoadedPeriods([loadedPeriod]);
+                const deletedCommonPeriod = newDashboardParameterizedDateFilter(deletedParameter);
+                const deletedClosedPeriod = newParameterizedDateFilter(closed, deletedParameter);
+
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({
+                        filters: [deletedCommonPeriod, deletedClosedPeriod, commonPeriod],
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextFilters(Tester.state())).toEqual([
+                    commonPeriod,
+                    closedPreset("closed_date"),
+                ]);
+                expect(warn).toHaveBeenCalledTimes(2);
+                expect(warn).toHaveBeenCalledWith(
+                    "changeFilterContextSelection: ignoring a date filter set to a period that is not available.",
+                    deletedCommonPeriod,
+                );
+            });
+
+            it("should keep a date filter whose period is not loaded when it resets the others", async () => {
+                vi.spyOn(console, "warn").mockImplementation(() => {});
+                await load([commonPreset, closedPreset("closed_date")]);
+                setLoadedPeriods([loadedPeriod]);
+
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({
+                        filters: [newDashboardParameterizedDateFilter(deletedParameter), closedPeriod()],
+                        resetOthers: true,
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+                expect(selectFilterContextFilters(Tester.state())).toEqual([
+                    commonPreset,
+                    closedPeriod("closed_date"),
+                ]);
+
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({
+                        filters: [commonPeriod, newParameterizedDateFilter(closed, deletedParameter)],
+                        resetOthers: true,
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+                expect(selectFilterContextFilters(Tester.state())).toEqual([
+                    commonPeriod,
+                    closedPeriod("closed_date"),
+                ]);
+            });
+
+            it("should keep a date filter whose period is not loaded when its date dataset ref has no type", async () => {
+                vi.spyOn(console, "warn").mockImplementation(() => {});
+                await load([commonPreset, closedPreset("closed_date")]);
+                setLoadedPeriods([loadedPeriod]);
+
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({
+                        filters: [
+                            commonPreset,
+                            newParameterizedDateFilter(
+                                idRef(ReferenceMd.DateDatasets.Closed.identifier),
+                                deletedParameter,
+                            ),
+                        ],
+                        resetOthers: true,
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextFilters(Tester.state())).toEqual([
+                    commonPreset,
+                    closedPreset("closed_date"),
+                ]);
+            });
+
+            it("should restore a period the dashboard stores although it is not loaded", async () => {
+                const storedCommonPeriod = newDashboardParameterizedDateFilter(deletedParameter, {
+                    localIdentifier: "common_date",
+                });
+                const storedClosedPeriod = newDashboardParameterizedDateFilter(deletedParameter, {
+                    dataSet: closed,
+                    localIdentifier: "closed_date",
+                });
+                await load([storedCommonPeriod, storedClosedPeriod]);
+                setLoadedPeriods([loadedPeriod]);
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({
+                        filters: [commonPreset, closedPreset("closed_date")],
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+                expect(selectFilterContextFilters(Tester.state())).toEqual([
+                    commonPreset,
+                    closedPreset("closed_date"),
+                ]);
+
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({
+                        filters: [storedCommonPeriod, storedClosedPeriod],
+                        matchByLocalIdentifier: true,
+                        restorePerTabOriginals: true,
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextFilters(Tester.state())).toEqual([
+                    storedCommonPeriod,
+                    storedClosedPeriod,
+                ]);
+            });
         });
     });
 

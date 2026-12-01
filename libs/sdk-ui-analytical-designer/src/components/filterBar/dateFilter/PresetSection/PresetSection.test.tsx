@@ -1,15 +1,23 @@
 // (C) 2022-2026 GoodData Corporation
 
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { type DateFilterOption, type IUiRelativeDateFilterForm } from "@gooddata/sdk-ui-filters";
-
+import { type IDateRangeParameterPeriod, idRef } from "@gooddata/sdk-model";
 import {
+    type DateFilterOption,
+    type IUiPeriodPreset,
+    type IUiRelativeDateFilterForm,
+} from "@gooddata/sdk-ui-filters";
+
+import { type Granularity } from "../../../../models/granularity.js";
+import {
+    dateDataset1,
     dateDataset3,
     dateDatasetRefsWithGranularities,
 } from "../../../../tests/DateDatasetWithGranularities.test.helpers.js";
 import { withIntl } from "../../../../utils/with_intl.js";
+import { buildPeriodDateFilterOption } from "../dateFilterOptionFactory.js";
 import {
     ALL_TIME_FILTER_OPTION,
     RELATIVE_PERIOD_FILTER_OPTION,
@@ -23,6 +31,7 @@ const defaultProps: IPresetsSectionProps = {
     dateDataset: dateDataset3,
     dateDatasetRefsWithGranularities: dateDatasetRefsWithGranularities,
     relativeDateFilterPresets: RELATIVE_DATE_FILTER_PRESETS,
+    periodPresets: [],
     dateFormat: "MM/dd/yyyy",
     filter: {
         filterOption: ALL_TIME_FILTER_OPTION,
@@ -288,6 +297,167 @@ describe("PresetSection", () => {
 
             expect(onChange).toHaveBeenCalled();
             expect(onEdit).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("Named periods", () => {
+        const namedPeriod = (
+            id: string,
+            name: string,
+            period?: IDateRangeParameterPeriod,
+        ): IUiPeriodPreset => ({
+            type: "periodPreset",
+            localIdentifier: `period_${id}`,
+            name,
+            visible: true,
+            parameter: idRef(id, "parameter"),
+            period,
+        });
+        const lastQuarter = namedPeriod("lastQuarter", "Most recent quarter", {
+            granularity: "GDC.time.quarter",
+            from: "2026-3",
+        });
+        const sprint = namedPeriod("sprint", "Sprint", {
+            granularity: "GDC.time.week",
+            from: "2026-10",
+            to: "2026-11",
+        });
+        const fiscalYear = namedPeriod("fiscalYear", "Budget year", {
+            granularity: "GDC.time.year",
+            from: "2026",
+        });
+        const shift = namedPeriod("shift", "Shift", { granularity: "GDC.time.hour", from: "2026-03-01 09" });
+        // the catalog does not have the period's definition
+        const undefinedPeriod = namedPeriod("undefinedPeriod", "No definition");
+        const periodPresets = [lastQuarter, sprint, fiscalYear, shift, undefinedPeriod];
+
+        const option = (name: string) =>
+            within(document.querySelector<HTMLElement>(".s-date-presets-list")).queryByText(name, {
+                selector: "[role='option']",
+            });
+        const openPeriodSelect = () => fireEvent.click(document.querySelector(".s-date-preset-button"));
+        const selectedPeriod = (preset: IUiPeriodPreset) =>
+            buildPeriodDateFilterOption(
+                { type: "parameterized", parameterRef: preset.parameter },
+                preset.name,
+            );
+
+        it("lists the periods of the granularities the date dataset has", () => {
+            // Date3 has no year
+            renderPresetSection({ periodPresets, dateDataset: dateDataset3 });
+            openPeriodSelect();
+
+            expect(option("Most recent quarter")).toBeInTheDocument();
+            expect(option("Sprint")).toBeInTheDocument();
+            expect(option("Budget year")).not.toBeInTheDocument();
+            // shorter than a day, and without a definition
+            expect(option("Shift")).not.toBeInTheDocument();
+            expect(option("No definition")).not.toBeInTheDocument();
+        });
+
+        it("lists a period whose granularity the date dataset has", () => {
+            renderPresetSection({ periodPresets, dateDataset: dateDataset1 });
+            openPeriodSelect();
+
+            expect(option("Budget year")).toBeInTheDocument();
+        });
+
+        it("lists no period when there are none, as with the setting off", () => {
+            renderPresetSection({ periodPresets: [] });
+            openPeriodSelect();
+
+            expect(document.querySelector("[class*='s-period-preset-']")).toBeNull();
+        });
+
+        it.each([
+            ["quarter", lastQuarter, "GDC.time.quarter"],
+            ["week, named by the week attribute it filters", sprint, "GDC.time.week_us"],
+        ])("picks a period of %s", (_case, preset, granularity) => {
+            const onChange = vi.fn();
+            renderPresetSection({ periodPresets, onChange });
+            openPeriodSelect();
+            fireEvent.click(option(preset.name));
+
+            expect(onChange).toHaveBeenCalledWith({
+                filterOption: ALL_TIME_FILTER_OPTION,
+                excludeCurrentPeriod: false,
+                period: {
+                    config: { type: "parameterized", parameterRef: preset.parameter, granularity },
+                    title: preset.name,
+                },
+            });
+        });
+
+        it("replaces a selected period with another one", () => {
+            const onChange = vi.fn();
+            renderPresetSection({ periodPresets, filter: selectedPeriod(lastQuarter), onChange });
+            openPeriodSelect();
+            fireEvent.click(option("Sprint"));
+
+            expect(onChange).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    period: expect.objectContaining({ title: "Sprint" }),
+                }),
+            );
+        });
+
+        it("shows the selected period on the button and marks it in the list", () => {
+            renderPresetSection({ periodPresets, filter: selectedPeriod(lastQuarter) });
+
+            expect(document.querySelector(".s-date-preset-button").textContent).toBe("Most recent quarter");
+            openPeriodSelect();
+            expect(option("Most recent quarter")).toHaveAttribute("aria-selected", "true");
+            expect(option("All time")).toHaveAttribute("aria-selected", "false");
+        });
+
+        it("does not change anything when the selected period is picked again", () => {
+            const onChange = vi.fn();
+            renderPresetSection({ periodPresets, filter: selectedPeriod(lastQuarter), onChange });
+            openPeriodSelect();
+            fireEvent.click(option("Most recent quarter"));
+
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
+        it("opens on the standard calendar tab, where the selected period is listed, when fiscal is the default", () => {
+            const fiscalDateDataset = { identifier: "FISCAL", ref: idRef("FISCAL"), title: "Fiscal date" };
+            const granularity = (dateType: Granularity) => ({
+                ref: idRef(`FISCAL.${dateType}`, "attribute"),
+                dfRef: idRef(`FISCAL.${dateType}`, "displayForm"),
+                cacheIdentifier: `FISCAL.${dateType}`,
+                dateType,
+                label: dateType,
+            });
+            renderPresetSection({
+                periodPresets,
+                filter: selectedPeriod(lastQuarter),
+                dateDataset: fiscalDateDataset,
+                dateDatasetRefsWithGranularities: [
+                    {
+                        ref: idRef("FISCAL", "dataSet"),
+                        attributes: [granularity("GDC.time.quarter"), granularity("GDC.time.fiscal_quarter")],
+                    },
+                ],
+                activeCalendars: { default: "FISCAL", standard: true, fiscal: true },
+            });
+            openPeriodSelect();
+
+            expect(option("Most recent quarter")).toHaveAttribute("aria-selected", "true");
+        });
+
+        it("marks nothing when the selected period is not listed", () => {
+            // the period was deleted or the setting is off: the button shows its id
+            renderPresetSection({
+                periodPresets: [],
+                filter: buildPeriodDateFilterOption(
+                    { type: "parameterized", parameterRef: idRef("deleted", "parameter") },
+                    "deleted",
+                ),
+            });
+
+            expect(document.querySelector(".s-date-preset-button").textContent).toBe("deleted");
+            openPeriodSelect();
+            expect(document.querySelector(".s-date-presets-list .is-selected")).toBeNull();
         });
     });
 

@@ -31,7 +31,7 @@ import {
     selectAttributeFilterConfigsOverrides,
     selectAttributeFilterConfigsOverridesByTab,
 } from "../../store/tabs/attributeFilterConfigs/attributeFilterConfigsSelectors.js";
-import { selectEffectiveDateFilterOptions } from "../../store/tabs/dateFilterConfig/dateFilterConfigSelectors.js";
+import { selectEffectiveDateFilterOptionsWithPeriods } from "../../store/tabs/dateFilterConfig/dateFilterConfigSelectors.js";
 import {
     selectFilterContextDefinition,
     selectFilterContextDefinitionsByTab,
@@ -144,9 +144,8 @@ export function* dispatchFilterContextChanged(
 }
 
 export function* canApplyDateFilter(dateFilter: DashboardDateFilterOfAnyType): SagaIterator<boolean> {
-    const effectiveDateFilterOptions: ReturnType<typeof selectEffectiveDateFilterOptions> = yield select(
-        selectEffectiveDateFilterOptions,
-    );
+    const effectiveDateFilterOptions: ReturnType<typeof selectEffectiveDateFilterOptionsWithPeriods> =
+        yield select(selectEffectiveDateFilterOptionsWithPeriods);
 
     if (isDashboardAbsoluteGranularityDateFilter(dateFilter)) {
         const settings: ReturnType<typeof selectSettings> = yield select(selectSettings);
@@ -161,9 +160,8 @@ export function* canApplyDateFilter(dateFilter: DashboardDateFilterOfAnyType): S
             !!absoluteForm.availableGranularities?.includes(tab)
         );
     }
-    // periods are not among the date filter options yet
     if (isDashboardParameterizedDateFilter(dateFilter)) {
-        return false;
+        return !!findDateFilterOptionByValue(dateFilter, effectiveDateFilterOptions)?.visible;
     }
 
     const targetOption = findDateFilterOptionByValue(dateFilter, effectiveDateFilterOptions);

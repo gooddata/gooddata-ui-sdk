@@ -8,7 +8,6 @@ import {
     newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 
-import { type DateFilterOfAnyTypeComponentProvider } from "../../presentation/dashboardContexts/types.js";
 import {
     type CustomDashboardDateFilterOfAnyTypeComponent,
     type IDashboardDateFilterOfAnyTypeProps,
@@ -27,9 +26,8 @@ const newTypeFilter: IDashboardAbsoluteGranularityDateFilter = {
     },
 };
 
-const DefaultComponent = (() => null) as CustomDashboardDateFilterOfAnyTypeComponent;
+const OtherComponent = (() => null) as CustomDashboardDateFilterOfAnyTypeComponent;
 const AnyTypeComponent = (() => null) as CustomDashboardDateFilterOfAnyTypeComponent;
-const defaultProvider: DateFilterOfAnyTypeComponentProvider = () => DefaultComponent;
 
 const oldKindComponentProps = vi.fn();
 function OldKindComponent(props: IDashboardDateFilterProps) {
@@ -61,22 +59,22 @@ describe("date filters customizer", () => {
         mockWarn = vi.fn();
         Customizer = new DefaultDateFiltersCustomizer(
             new TestingDashboardCustomizationLogger({ warn: mockWarn }),
-            defaultProvider,
         );
         oldKindComponentProps.mockClear();
     });
 
     const resolve = (filter: typeof oldTypeFilter | typeof newTypeFilter) =>
         Customizer.getDateFilterOfAnyTypeProvider()(filter);
+    const resolveRequired = (filter: typeof oldTypeFilter | typeof newTypeFilter) => resolve(filter)!;
 
-    it("renders both types by the default component", () => {
-        expect(resolve(oldTypeFilter)).toBe(DefaultComponent);
-        expect(resolve(newTypeFilter)).toBe(DefaultComponent);
+    it("provides no component when nothing is customized, so that the default can be told from a customization", () => {
+        expect(resolve(oldTypeFilter)).toBeUndefined();
+        expect(resolve(newTypeFilter)).toBeUndefined();
     });
 
     it("renders the old type by a component of a provider of the old kind", () => {
         Customizer.withCustomProvider(() => OldKindComponent);
-        const Component = resolve(oldTypeFilter);
+        const Component = resolveRequired(oldTypeFilter);
 
         render(<Component {...anyTypeProps()} />);
 
@@ -87,7 +85,7 @@ describe("date filters customizer", () => {
 
     it("calls the callback when the component of a provider of the old kind changes the filter", () => {
         Customizer.withCustomProvider(() => OldKindComponent);
-        const Component = resolve(oldTypeFilter);
+        const Component = resolveRequired(oldTypeFilter);
         const onFilterChanged = vi.fn();
 
         render(<Component {...anyTypeProps({ onFilterChanged })} />);
@@ -99,12 +97,12 @@ describe("date filters customizer", () => {
     it("returns the same component of a provider of the old kind on every resolution", () => {
         Customizer.withCustomProvider(() => OldKindComponent);
 
-        expect(resolve(oldTypeFilter)).toBe(resolve(oldTypeFilter));
+        expect(resolveRequired(oldTypeFilter)).toBe(resolveRequired(oldTypeFilter));
     });
 
     it("passes neither whole periods nor a working filter with granularity to a component of the old kind", () => {
         Customizer.withCustomProvider(() => OldKindComponent);
-        const Component = resolve(oldTypeFilter);
+        const Component = resolveRequired(oldTypeFilter);
 
         render(
             <Component
@@ -124,7 +122,7 @@ describe("date filters customizer", () => {
         const provider = vi.fn(() => OldKindComponent);
         Customizer.withCustomProvider(provider);
 
-        expect(resolve(newTypeFilter)).toBe(DefaultComponent);
+        expect(resolve(newTypeFilter)).toBeUndefined();
         expect(provider).not.toHaveBeenCalled();
     });
 
@@ -144,9 +142,9 @@ describe("date filters customizer", () => {
         expect(resolve(oldTypeFilter)).not.toBe(AnyTypeComponent);
         expect(resolve(newTypeFilter)).toBe(AnyTypeComponent);
 
-        Customizer.withCustomProviderOfAnyType(() => DefaultComponent);
+        Customizer.withCustomProviderOfAnyType(() => OtherComponent);
 
-        expect(resolve(oldTypeFilter)).toBe(DefaultComponent);
+        expect(resolve(oldTypeFilter)).toBe(OtherComponent);
     });
 
     it("falls back to an earlier provider when the later one returns undefined", () => {
@@ -162,6 +160,6 @@ describe("date filters customizer", () => {
         Customizer.withCustomProvider(() => OldKindComponent);
 
         expect(mockWarn).toHaveBeenCalledTimes(2);
-        expect(resolve(oldTypeFilter)).toBe(DefaultComponent);
+        expect(resolve(oldTypeFilter)).toBeUndefined();
     });
 });

@@ -4,11 +4,18 @@ import { type MutableRefObject, useEffect, useRef } from "react";
 
 import { type EditorView } from "@codemirror/view";
 
+import { isCoveredByModal } from "../../../shared/isCoveredByModal.js";
+
 /**
  * Focuses the editor once it is visible. The editor may mount inside a dialog that is still
  * animating in (an overlay stays hidden until it is aligned), so the focus waits until the element
  * has a size. The wait ends as soon as something else takes the focus, such as a confirmation
  * dialog opened over the editor, or the user moving on: the editor never takes it back from them.
+ *
+ * While a modal dialog is open on top of the editor (such as the unsaved changes confirmation shown
+ * together with the editor when closing it from its minimized chip), the editor does not take the
+ * focus: the dialog owns it. The editor waits instead and takes the focus once the dialog closes and
+ * leaves it on the page, so the user lands back in the editor.
  */
 export function useAutofocus(
     element: HTMLElement | null,
@@ -25,6 +32,7 @@ export function useAutofocus(
 
             createInterval(
                 timer,
+                () => isCoveredByModal(element),
                 () => isFocusTakenElsewhere(element, focusedBefore),
                 () => isVisible(element),
                 () => editor.focus(),
@@ -68,11 +76,15 @@ function clearInterval(timer: MutableRefObject<number>) {
 
 function createInterval(
     timer: MutableRefObject<number>,
+    wait: () => boolean,
     cancel: () => boolean,
     check: () => boolean,
     done: () => void,
 ) {
     timer.current = window.setInterval(() => {
+        if (wait()) {
+            return;
+        }
         if (cancel()) {
             clearInterval(timer);
         } else if (check()) {

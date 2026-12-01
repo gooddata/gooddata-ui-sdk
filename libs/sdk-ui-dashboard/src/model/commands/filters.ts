@@ -20,6 +20,7 @@ import {
     type IDashboardAttributeFilterParent,
     type IDateFilter,
     type ILowerBoundedFilter,
+    type IParameterizedDateFilter,
     type IUpperBoundedFilter,
     type MeasureValueFilterCondition,
     type ObjRef,
@@ -39,6 +40,7 @@ import {
     isPositiveAttributeFilter,
     isRelativeBoundedDateFilter,
     isRelativeDateFilter,
+    newDashboardParameterizedDateFilter,
     relativeDateFilterValues,
     throwUnexpected,
 } from "@gooddata/sdk-model";
@@ -202,12 +204,13 @@ export function changeDateFilterSelection(
 }
 
 /**
- * Creates the ChangeDateFilterSelectionOfAnyType command for an absolute date filter with granularity.
+ * Creates the ChangeDateFilterSelectionOfAnyType command for an absolute date filter with granularity or a
+ * parameterized date filter.
  *
  * @remarks
- * Dispatching this command will result in change of dashboard's common date filter, or error in case of invalid
- * update (e.g. hidden date filter option by dateFilterConfig). The filter must not have a date dataset, the
- * dashboard does not support absolute date filters with granularity for a date dataset yet.
+ * Dispatching this command will result in change of dashboard's date filter, or error in case of invalid
+ * update (e.g. hidden date filter option by dateFilterConfig, or a period the dashboard's date filter config
+ * does not offer).
  *
  * See {@link ChangeDateFilterSelectionOfAnyType} for a more complete description of the different parameters
  *
@@ -218,7 +221,7 @@ export function changeDateFilterSelection(
  * @public
  */
 export function applyDateFilter(
-    filter: IAbsoluteGranularityDateFilter,
+    filter: IAbsoluteGranularityDateFilter | IParameterizedDateFilter,
     correlationId?: string,
 ): ChangeDateFilterSelectionOfAnyType;
 /**
@@ -229,7 +232,6 @@ export function applyDateFilter(
  * update (e.g. hidden date filter option by dateFilterConfig).
  *
  * All parameters for {@link ChangeDateFilterSelection} command is derived from the provided date filter.
- * A parameterized date filter is not supported yet and throws an error.
  *
  * See {@link ChangeDateFilterSelection} for a more complete description of the different parameters
  *
@@ -300,7 +302,11 @@ export function applyDateFilter(
             { correlationId },
         );
     } else if (isParameterizedDateFilter(filter)) {
-        throw new Error("Parameterized date filters are not supported yet.");
+        const { parameter, dataSet, localIdentifier, emptyValueHandling } = filter.parameterizedDateFilter;
+        return changeDateFilterSelectionOfAnyType(
+            newDashboardParameterizedDateFilter(parameter, { dataSet, localIdentifier, emptyValueHandling }),
+            { correlationId },
+        );
     } else if (isAbsoluteDateFilter(filter)) {
         const values = absoluteDateFilterValues(filter, true);
         const emptyValueHandling = filter.absoluteDateFilter.emptyValueHandling;
@@ -365,8 +371,7 @@ export type DateFilterOfAnyTypeSelection = {
      * The date filter to set, undefined for the common date filter set to All time.
      *
      * @remarks
-     * An absolute date filter with granularity must not have a date dataset, the dashboard does not support
-     * it yet.
+     * A filter with a date dataset sets the date filter with that dimension.
      */
     readonly filter: DashboardDateFilterOfAnyType | undefined;
 

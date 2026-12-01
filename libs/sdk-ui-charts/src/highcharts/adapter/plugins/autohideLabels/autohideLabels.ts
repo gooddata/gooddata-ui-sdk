@@ -22,6 +22,7 @@ import {
 } from "./autohideColumnLabels.js";
 import { autohideLabelsOverlappingItsShape } from "./autohideLabelsOverlappingItsShape.js";
 import { autohidePieLabels } from "./autohidePieLabels.js";
+import { separateComboLabels } from "./separateComboLabels.js";
 
 export const autohideLabels = (Highcharts: any): void => {
     Highcharts.wrap(
@@ -50,6 +51,8 @@ export const autohideLabels = (Highcharts: any): void => {
                     case VisualizationTypes.COLUMN:
                     case VisualizationTypes.WATERFALL:
                         autohideColumnLabels(chart);
+                        // the column rule does not compare the labels of line and area series
+                        separateComboLabels(chart, true);
                         return;
                     case VisualizationTypes.BAR:
                         autohideBarLabels(chart);
@@ -77,6 +80,7 @@ export const autohideLabels = (Highcharts: any): void => {
                 switch (chartType) {
                     case VisualizationTypes.COLUMN:
                         handleColumnLabelsOutsideChart(chart);
+                        separateComboLabels(chart);
                         return;
                     case VisualizationTypes.BAR:
                         handleBarLabelsOutsideChart(chart);

@@ -4,11 +4,13 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { idRef } from "@gooddata/sdk-model";
+import { type OverTimeComparisonType, OverTimeComparisonTypes } from "@gooddata/sdk-ui";
 
 import { type EmptyDateValuesFilterMode } from "../../../../store/filter_bar/filter_bar_types.js";
+import { withIntl } from "../../../../utils/with_intl.js";
 import { type IDateFilterOption } from "../dateFilterOptionFactory.js";
 
-import { useApplyButtonEnabled } from "./applyButtonHook.js";
+import { useApplyButtonEnabled, useDisabledApplyButtonTooltip } from "./applyButtonHook.js";
 
 const dateDataset = { identifier: "created", title: "Created", ref: idRef("created", "dataSet") };
 const allTime: IDateFilterOption = {
@@ -86,5 +88,81 @@ describe("useApplyButtonEnabled empty date values mode", () => {
 
     it("sees the same mode as no change", () => {
         expect(isApplyEnabled(lastYear, "include", "include")).toBe(false);
+    });
+});
+
+describe("comparison over time with a date filter that has no previous period", () => {
+    const comparedOption = (selectedFilter: IDateFilterOption, comparison: OverTimeComparisonType) => {
+        const { result } = renderHook(
+            () => ({
+                isEnabled: useApplyButtonEnabled(
+                    selectedFilter,
+                    lastYear,
+                    dateDataset,
+                    dateDataset,
+                    comparison,
+                    OverTimeComparisonTypes.NOTHING,
+                    [],
+                    [],
+                    [],
+                    [],
+                    true,
+                ),
+                tooltip: useDisabledApplyButtonTooltip(selectedFilter, comparison, true),
+            }),
+            { wrapper: withIntl(({ children }) => children) },
+        );
+        return result.current;
+    };
+
+    it.each<[string, IDateFilterOption, OverTimeComparisonType, string]>([
+        [
+            "All time",
+            allTime,
+            OverTimeComparisonTypes.PREVIOUS_PERIOD,
+            "You can't compare All time to previous period.",
+        ],
+        [
+            "All time",
+            allTime,
+            OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
+            "You can't compare All time to same period previous year.",
+        ],
+        [
+            "a named period",
+            namedPeriod,
+            OverTimeComparisonTypes.PREVIOUS_PERIOD,
+            "You can't compare a named period to previous period.",
+        ],
+        [
+            "a named period",
+            namedPeriod,
+            OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
+            "You can't compare a named period to same period previous year.",
+        ],
+    ])("blocks Apply for %s compared to %s and says why", (_filter, selectedFilter, comparison, tooltip) => {
+        expect(comparedOption(selectedFilter, comparison)).toEqual({ isEnabled: false, tooltip });
+    });
+
+    it.each([
+        ["All time", allTime],
+        ["a named period", namedPeriod],
+    ])("allows Apply for %s without a comparison", (_filter, selectedFilter) => {
+        expect(comparedOption(selectedFilter, OverTimeComparisonTypes.NOTHING)).toEqual({
+            isEnabled: true,
+            tooltip: undefined,
+        });
+    });
+
+    it("allows Apply for a preset with a comparison", () => {
+        const lastQuarter: IDateFilterOption = {
+            ...lastYear,
+            filterOption: { ...lastYear.filterOption, localIdentifier: "LAST_QUARTER" },
+        };
+
+        expect(comparedOption(lastQuarter, OverTimeComparisonTypes.PREVIOUS_PERIOD)).toEqual({
+            isEnabled: true,
+            tooltip: undefined,
+        });
     });
 });

@@ -416,11 +416,6 @@ export interface IAnalyticsCatalogService {
      * Returns information about users who created objects in the workspace Analytics Catalog.
      */
     getCreatedBy(): Promise<IAnalyticsCatalogCreatedBy>;
-
-    /**
-     * Returns trending objects in the workspace Analytics Catalog.
-     */
-    getTrendingObjects(): Promise<IAnalyticsCatalogTrendingObjects>;
 }
 
 /**
@@ -429,7 +424,7 @@ export interface IAnalyticsCatalogService {
  */
 export type AnalyticsCatalogGenerateDescriptionObjectType = Extract<
     ObjectType,
-    "insight" | "analyticalDashboard" | "measure" | "fact" | "attribute"
+    "insight" | "analyticalDashboard" | "measure" | "fact" | "attribute" | "document"
 >;
 
 /**
@@ -489,32 +484,6 @@ export interface IAnalyticsCatalogTags {
 export interface IAnalyticsCatalogCreatedBy {
     reasoning: string;
     users: IUser[];
-}
-
-/**
- * Analytics Catalog trending object.
- * @internal
- */
-export interface IAnalyticsCatalogTrendingObject {
-    id: string;
-    type: string;
-    title: string;
-    tags: string[];
-    createdAt?: string;
-    modifiedAt?: string;
-    createdBy?: string;
-    modifiedBy?: string;
-    isHidden?: boolean;
-    isHiddenFromKda?: boolean;
-    visualizationUrl?: string;
-}
-
-/**
- * Analytics Catalog trending objects response.
- * @internal
- */
-export interface IAnalyticsCatalogTrendingObjects {
-    objects: IAnalyticsCatalogTrendingObject[];
 }
 
 /**

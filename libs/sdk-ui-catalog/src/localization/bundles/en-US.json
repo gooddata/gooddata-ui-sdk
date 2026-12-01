@@ -671,18 +671,6 @@
         "text": "Number format",
         "crowdinContext": "Analytics Catalog detail drawer: Heading for the number format editor that defines how metric values are rendered."
     },
-    "analyticsCatalog.tabs.recommended": {
-        "text": "Recommended",
-        "crowdinContext": "Analytics Catalog: Tab label for the Recommended section that shows AI-recommended catalog items."
-    },
-    "analyticsCatalog.tabs.trending": {
-        "text": "Trending",
-        "crowdinContext": "Analytics Catalog: Tab label for the Trending section that shows popular and frequently used catalog items."
-    },
-    "analyticsCatalog.tabs.quality": {
-        "text": "Quality",
-        "crowdinContext": "Analytics Catalog: Tab label for the Quality section that shows quality validation results for catalog items."
-    },
     "analyticsCatalog.create": {
         "text": "Create",
         "crowdinContext": "Analytics Catalog header: Label for the Create dropdown button that opens a menu to create new objects."

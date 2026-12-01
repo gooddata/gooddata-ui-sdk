@@ -1,5 +1,6 @@
 // (C) 2026 GoodData Corporation
 
+import "@module-federation/runtime";
 import { describe, expect, it } from "vitest";
 
 import { GLOBAL_LOADING_REMOTE_ENTRY, createHostFederationPlugin } from "./federationRuntimePlugin.js";
@@ -20,8 +21,6 @@ import { GLOBAL_LOADING_REMOTE_ENTRY, createHostFederationPlugin } from "./feder
  */
 describe("module federation runtime globals", () => {
     it("keeps the remote-entry load cache on the global root, not under __FEDERATION__", async () => {
-        await import("@module-federation/runtime");
-
         const globals = globalThis as unknown as Record<string, Record<string, unknown> | undefined>;
 
         expect(globals[GLOBAL_LOADING_REMOTE_ENTRY]).toBeTypeOf("object");
@@ -30,8 +29,6 @@ describe("module federation runtime globals", () => {
     });
 
     it("evicts a rejected entry from the map the runtime really uses", async () => {
-        await import("@module-federation/runtime");
-
         const cache = (globalThis as unknown as Record<string, Record<string, unknown>>)[
             GLOBAL_LOADING_REMOTE_ENTRY
         ];

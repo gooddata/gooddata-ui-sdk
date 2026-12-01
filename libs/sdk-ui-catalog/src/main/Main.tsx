@@ -10,7 +10,7 @@ import { useToastMessage } from "@gooddata/sdk-ui-kit";
 import { CatalogDetail } from "../catalogDetail/CatalogDetail.js";
 import type { OpenHandlerEvent } from "../catalogDetail/types.js";
 import { useCatalogFeedActions, useCatalogFeedState } from "../catalogItem/CatalogFeedContext.js";
-import type { ICatalogItem, ICatalogItemRef } from "../catalogItem/types.js";
+import type { ICatalogItemRef } from "../catalogItem/types.js";
 import { FilterCertificationMemo } from "../filter/FilterCertification.js";
 import { useFilterActions } from "../filter/FilterContext.js";
 import { FilterCreatedByMemo } from "../filter/FilterCreatedBy.js";
@@ -24,19 +24,17 @@ import { FilterVisibilityMemo } from "../filter/FilterVisibility.js";
 import { useIsCatalogQualityEnabled } from "../quality/gate.js";
 import { Table } from "../table/Table.js";
 
+import { useCatalogItemOpen } from "./hooks/useCatalogItemOpen.js";
 import { getUpdateErrorMessage } from "./updateErrorMessage.js";
 
 type Props = {
     backend: IAnalyticalBackend;
     workspace: string;
-    open: boolean;
-    openedItem: ICatalogItemRef | ICatalogItem | null;
-    setItemOpened: (item: ICatalogItemRef | ICatalogItem | null) => void;
-    updateOpenedItem: (item: ICatalogItem) => void;
-    onOpenDetail: (item: ICatalogItemRef) => void;
-    onCloseDetail: () => void;
-    onOpenClick: (event: MouseEvent, linkClickEvent: OpenHandlerEvent) => void;
+    openCatalogItemRef?: ICatalogItemRef;
+    onCatalogItemOpenClick?: (event: MouseEvent, linkClickEvent: OpenHandlerEvent) => void;
     onCatalogItemNavigation?: (event: MouseEvent, ref: ICatalogItemRef) => void;
+    onCatalogDetailOpened?: (ref: ICatalogItemRef) => void;
+    onCatalogDetailClosed?: () => void;
 };
 
 const messages = defineMessages({
@@ -47,14 +45,11 @@ const messages = defineMessages({
 export function Main({
     backend,
     workspace,
-    open,
-    openedItem,
-    setItemOpened,
-    updateOpenedItem,
-    onOpenDetail,
-    onCloseDetail,
-    onOpenClick,
+    openCatalogItemRef,
+    onCatalogItemOpenClick,
     onCatalogItemNavigation,
+    onCatalogDetailOpened,
+    onCatalogDetailClosed,
 }: Props) {
     const intl = useIntl();
     const { addError } = useToastMessage();
@@ -62,6 +57,13 @@ export function Main({
     const { items, status, hasNext, totalCount, relatedItems, relatedItemsStatus } = useCatalogFeedState();
     const { next, updateItem, removeItem, refetchObjectType } = useCatalogFeedActions();
     const isQualityEnabled = useIsCatalogQualityEnabled();
+    const { open, openedItem, setItemOpened, updateOpenedItem, onOpenDetail, onCloseDetail, onOpenClick } =
+        useCatalogItemOpen(
+            onCatalogItemOpenClick,
+            onCatalogDetailOpened,
+            onCatalogDetailClosed,
+            openCatalogItemRef,
+        );
 
     return (
         <section className="gd-analytics-catalog__main">

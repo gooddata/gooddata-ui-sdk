@@ -688,11 +688,6 @@ export interface IFeatureFlags {
     enableGenAiRightPanel?: boolean;
 
     /**
-     * Enable trending and recommended object tabs in Analytics Catalog.
-     */
-    enableCatalogTrendingObjects?: boolean;
-
-    /**
      * Enable certification indicators in Analytics Catalog.
      */
     enableCertification?: boolean;
@@ -1055,13 +1050,6 @@ export interface IFeatureFlags {
     enableVisualizationFilteringByTags?: boolean;
 
     /**
-     * Enable reading logical model dataset extensions (WDF references) directly from the
-     * includeParents=true /logicalModel response, instead of collecting them via additional
-     * recursive includeParents=false calls up the parent-workspace chain.
-     */
-    enableLogicalModelExtensionsFromParentsCall?: boolean;
-
-    /**
      * Enable dashboard density setting.
      *
      * When enabled, users can switch between "comfortable" and "compact" information density
@@ -1091,6 +1079,11 @@ export interface IFeatureFlags {
      * Enable ad-hoc triggering of existing automations from the manage dialog.
      */
     enableAutomationTrigger?: boolean;
+
+    /**
+     * Enable several attachments (the dashboard and its widgets) in one scheduled export.
+     */
+    enableScheduledExportMultipleAttachments?: boolean;
 
     /**
      * Enable User Data Filters UI.
@@ -1127,11 +1120,6 @@ export interface IFeatureFlags {
     enableAnalyticalCatalogVisualizationEditor?: boolean;
 
     /**
-     * Enable authoring of string (textual) what-if parameters.
-     */
-    enableStringParameters?: boolean;
-
-    /**
      * Enable date range parameters, which hold a named period that date filters can reference.
      */
     enableDateRangeParameters?: boolean;
@@ -1165,11 +1153,6 @@ export interface IFeatureFlags {
      * Enable the reasoning-effort selector in the AI Assistant chat input.
      */
     enableGenAiReasoningEffort?: boolean;
-
-    /**
-     * Enable observability in AI Assistant.
-     */
-    enableGenAiObservability?: boolean;
 
     /**
      * Enable interaction intelligence in AI Assistant.
@@ -1246,6 +1229,11 @@ export interface IFeatureFlags {
      * Enable Publisher v2.
      */
     enablePublisherV2?: boolean;
+
+    /**
+     * Save Publisher documents, document templates and page templates in stored version 3.
+     */
+    enablePublisherDocumentV3?: boolean;
 
     /**
      * Enable AI takeaways in the Business Briefing reports application: generating them and their instructions.

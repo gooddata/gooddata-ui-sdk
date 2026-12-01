@@ -1,8 +1,9 @@
 // (C) 2022-2026 GoodData Corporation
 
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import cx from "classnames";
+import { defineMessages, useIntl } from "react-intl";
 
 import {
     OverlayController,
@@ -38,7 +39,7 @@ import { DashboardHeader } from "../DashboardHeader/DashboardHeader.js";
 import { DashboardSidebar } from "../DashboardSidebar/DashboardSidebar.js";
 import { RenderModeAwareDashboardSidebar } from "../DashboardSidebar/RenderModeAwareDashboardSidebar.js";
 import { useResizableSidebarState } from "../DashboardSidebar/useResizableSidebarState.js";
-import { type IDashboardProps } from "../types.js";
+import { type IDashboardProps, type IKeyboardNavigationConfigItem } from "../types.js";
 
 import { DashboardContentScrollContainer } from "./DashboardContentScrollContainer.js";
 import { DashboardInteractionLock } from "./DashboardInteractionLock.js";
@@ -46,6 +47,40 @@ import { DashboardScreenSizeProvider } from "./DashboardScreenSizeContext.js";
 
 const overlayController = OverlayController.getInstance(DASHBOARD_HEADER_OVERLAYS_Z_INDEX);
 const toastsOverlayController = OverlayController.getInstance(DASHBOARD_TOASTS_OVERLAY_Z_INDEX);
+
+const messages = defineMessages({
+    contentRegionLabel: { id: "dashboard.content.region" },
+});
+
+interface IDashboardContentRegionProps {
+    className: string;
+    navigationConfig?: IKeyboardNavigationConfigItem;
+    children?: ReactNode;
+}
+
+/**
+ * The dashboard is embedded in host applications that may already provide the page's `main` landmark,
+ * so the content area is exposed as a named region (a labelled `section`) to avoid nested `main` landmarks.
+ * It is always labelled, so it stays a landmark even when the embedder does not configure keyboard navigation.
+ */
+function DashboardContentRegion({ className, navigationConfig, children }: IDashboardContentRegionProps) {
+    const intl = useIntl();
+    // A blank label would leave the section unnamed, and an unnamed section is not a region landmark.
+    const ariaLabel = navigationConfig?.ariaLabel?.trim()
+        ? navigationConfig.ariaLabel
+        : intl.formatMessage(messages.contentRegionLabel);
+
+    return (
+        <section
+            className={className}
+            id={navigationConfig?.targetElementId}
+            tabIndex={navigationConfig?.tabIndex}
+            aria-label={ariaLabel}
+        >
+            {children}
+        </section>
+    );
+}
 
 export function DashboardInner(props: IDashboardProps) {
     const locale = useDashboardSelector(selectLocale);
@@ -84,17 +119,6 @@ export function DashboardInner(props: IDashboardProps) {
     }, [initializeAutomations]);
 
     const DragLayerComponent = FlexibleDragLayerComponent;
-
-    const mainContentNavigationConfig = props.keyboardNavigation?.mainContent;
-
-    const mainContentNavigationProps = mainContentNavigationConfig
-        ? {
-              tabIndex: mainContentNavigationConfig.tabIndex,
-              id: mainContentNavigationConfig.targetElementId,
-              role: "main",
-              ["aria-label"]: mainContentNavigationConfig.ariaLabel,
-          }
-        : {};
 
     const dashboardContentClassNames = cx("gd-dash-content", {
         "gd-dash-content--density-standard": density === "comfortable",
@@ -165,7 +189,10 @@ export function DashboardInner(props: IDashboardProps) {
                                     WrapCreatePanelItemWithDragComponent={WrapCreatePanelItemWithDrag}
                                     WrapInsightListItemWithDragComponent={WrapInsightListItemWithDrag}
                                 />
-                                <main className={dashboardContentClassNames} {...mainContentNavigationProps}>
+                                <DashboardContentRegion
+                                    className={dashboardContentClassNames}
+                                    navigationConfig={props.keyboardNavigation?.mainContent}
+                                >
                                     {/* gd-dash-header-wrapper-sdk-8-12 style is added because we should keep old styles unchanged to not brake plugins */}
                                     <div
                                         className="gd-dash-header-wrapper gd-dash-header-wrapper-sdk-8-12"
@@ -194,7 +221,7 @@ export function DashboardInner(props: IDashboardProps) {
                                     ) : (
                                         dashboardContent
                                     )}
-                                </main>
+                                </DashboardContentRegion>
                             </div>
                             <Toolbar />
                         </div>

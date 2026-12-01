@@ -12,7 +12,7 @@ import {
 } from "../../../testUtils/charts.fixtures.js";
 import { type HighchartsOptions } from "../../lib/index.js";
 import { type IUnsafeHighchartsTooltipPoint } from "../../typings/unsafe.js";
-import { generateChartOptions } from "../_util/helper.js";
+import { generateChartOptions } from "../_util/chartOptions.test.helpers.js";
 
 interface IHoveredLeaf {
     name: string;

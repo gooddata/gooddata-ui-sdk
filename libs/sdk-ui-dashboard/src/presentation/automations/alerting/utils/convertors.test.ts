@@ -43,6 +43,7 @@ function createAlert(executionTimezone?: string) {
         undefined,
         undefined,
         undefined,
+        undefined,
         executionTimezone,
     );
 }

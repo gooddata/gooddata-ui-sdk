@@ -569,6 +569,7 @@ function DrillState({ containerRef, filters, children, drillState, setDrillState
     return (
         <Dropdown
             enableAutoToggle={false}
+            fullscreenOnMobile={false}
             isOpen={Boolean(drillState)}
             onToggle={(state) => {
                 if (!state) {

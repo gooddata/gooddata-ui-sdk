@@ -1,8 +1,7 @@
 // (C) 2025-2026 GoodData Corporation
 
-import type { IAnalyticsCatalogTrendingObject, IPublisherDocumentSummaryV2 } from "@gooddata/sdk-backend-spi";
+import type { IPublisherDocumentSummaryV2 } from "@gooddata/sdk-backend-spi";
 import {
-    type GenAIObjectType,
     type IAttributeMetadataObject,
     type IComputedAttributeMetadataObject,
     type IDashboard,
@@ -26,7 +25,6 @@ import {
     isParameterMetadataObject,
 } from "@gooddata/sdk-model";
 
-import { mapObjectType } from "../objectType/mapping.js";
 import { parseBackendDate } from "../utils/date.js";
 
 import type {
@@ -294,29 +292,4 @@ function convertCertification(certification: IObjectCertification | undefined) {
         };
     }
     return undefined;
-}
-
-export function convertTrendingObjectToCatalogItem(obj: IAnalyticsCatalogTrendingObject): ICatalogItem {
-    const type = mapObjectType(obj.type as GenAIObjectType);
-    const createdAt = obj.createdAt ? parseBackendDate(obj.createdAt) : null;
-    const updatedAtRaw = obj.modifiedAt ?? obj.createdAt;
-
-    return {
-        identifier: obj.id,
-        type,
-        title: obj.title ?? "",
-        description: "",
-        tags: obj.tags ?? [],
-        createdBy: obj.createdBy ?? "",
-        updatedBy: obj.modifiedBy ?? "",
-        createdAt,
-        updatedAt: updatedAtRaw ? parseBackendDate(updatedAtRaw) : null,
-        isLocked: false,
-        isEditable: false,
-        isHidden: obj.isHidden ?? false,
-        isHiddenFromKda: obj.isHiddenFromKda,
-        visualizationType: obj.visualizationUrl
-            ? (obj.visualizationUrl.replace("local:", "") as VisualizationType)
-            : undefined,
-    } as ICatalogItem;
 }

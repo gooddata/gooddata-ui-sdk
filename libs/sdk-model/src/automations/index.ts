@@ -168,6 +168,10 @@ export interface IAutomationMetadataObjectBase {
          */
         visibleFiltersByTab?: Record<string, IAutomationVisibleFilter[]>;
         /**
+         * The dashboard's common date filter as the alert was saved with it.
+         */
+        commonDateFilter?: IAutomationCommonDateFilter;
+        /**
          * Original schedule of the automation before transformation by alert
          * anomaly detection, that uses different granularity.
          */
@@ -190,6 +194,27 @@ export type AutomationEvaluationMode = "SHARED" | "PER_RECIPIENT";
 export interface IAutomationVisibleFilter {
     localIdentifier?: string;
     title?: string;
+    isAllTimeDateFilter?: boolean;
+}
+
+/**
+ * The dashboard's common date filter as an alert was saved with it.
+ *
+ * @remarks
+ * The alert stores the common date filter on the widget's date data set, like a date filter of that date
+ * data set, and stores none when it is All time. Opening the alert restores the dashboard filters from what
+ * it stores, so this tells which stored date filter, if any, is the common date filter.
+ *
+ * @alpha
+ */
+export interface IAutomationCommonDateFilter {
+    /**
+     * Local identifier of the common date filter, the same as on the date filter the alert stores for it.
+     */
+    localIdentifier?: string;
+    /**
+     * Whether the common date filter was All time, so the alert stores no date filter for it.
+     */
     isAllTimeDateFilter?: boolean;
 }
 
