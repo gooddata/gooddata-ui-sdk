@@ -90,7 +90,16 @@ export interface IAbsoluteDateFilter {
  * Absolute date filter that selects whole weeks, months, quarters or years.
  *
  * @remarks
- * Dashboards and Analytical Designer do not accept this filter yet and reject it with an error.
+ * 'from' is the first and 'to' the last period of the range, both included, in the format of the
+ * granularity: 'YYYY-WW' for a week, 'YYYY-MM' for a month, 'YYYY-Q' for a quarter and 'YYYY' for a year.
+ *
+ * The type allows a range with one of them only, but a range open on one side is not supported yet:
+ * a command with such a filter fails as a command with an invalid filter format does.
+ *
+ * The `enableAbsoluteDateFilterGranularity` setting allows creating the filter and setting it by a command.
+ * A command that sets it without the setting fails as a command with an invalid date filter granularity
+ * does. An event has the filter whenever the insight or dashboard has it, so an application that never
+ * creates the filter never receives it.
  *
  * @public
  */
@@ -102,9 +111,15 @@ export interface IAbsoluteGranularityDateFilter {
          */
         dataSet?: ObjQualifier;
         /**
-         * Granularity of the periods in 'from' and 'to'.
+         * Granularity of the periods in 'from' and 'to': `GDC.time.week`, `GDC.time.month`,
+         * `GDC.time.quarter` or `GDC.time.year`.
          */
         granularity: DatePeriodGranularity;
+        /**
+         * How the filter treats empty date values. Present in an event only when the filter says so.
+         * A command without it sets a filter that does not say.
+         */
+        emptyValueHandling?: EmptyValues;
     } & DatePeriodRange;
     /**
      * Configures the visibility mode of the date filter.
@@ -388,12 +403,18 @@ export function isAbsoluteDateFilter(filter: unknown): filter is IAbsoluteDateFi
 }
 
 /**
- * @alpha
+ * Type guard checking whether the provided object is an absolute date filter with granularity.
+ *
+ * @remarks
+ * An object whose `absoluteGranularityDateFilter` is null or empty is not the filter.
+ *
+ * @public
  */
 export function isAbsoluteGranularityDateFilter(filter: unknown): filter is IAbsoluteGranularityDateFilter {
+    // a null or empty body is no filter: the body is read right after the guard
     return (
         !_isEmpty(filter) &&
-        (filter as IAbsoluteGranularityDateFilter).absoluteGranularityDateFilter !== undefined
+        !_isEmpty((filter as IAbsoluteGranularityDateFilter).absoluteGranularityDateFilter)
     );
 }
 

@@ -66,6 +66,10 @@ export type StoredConversation = {
      */
     asyncProcess?: "loading" | "restoring" | "clearing" | "evaluating";
     /**
+     * The assistant segment that owns the current local evaluation.
+     */
+    activeAssistantMessageId?: string;
+    /**
      * An agent switch selected by the user that has not yet been sent to the backend.
      * It is flushed (switchAgent API + optimistic item) just before the next message is sent.
      */

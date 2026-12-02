@@ -73,6 +73,7 @@ import {
     enableImprovedMetricDateFilter,
     getActiveCalendars,
     getFeatureFlags,
+    getWeekStart,
 } from "./feature_flag_selector.js";
 import { getIntl } from "./intl_selector.js";
 import { getItemCache } from "./item_cache_selector.js";
@@ -149,6 +150,7 @@ export const getDecoratedBuckets = createSelector(
     getIntl,
     isLocationIconEnabled,
     getActiveGeoLabelType,
+    getWeekStart,
     (
         buckets,
         bucketsMeta,
@@ -159,6 +161,7 @@ export const getDecoratedBuckets = createSelector(
         intl,
         isLocationIconEnabled,
         geoLabelType,
+        weekStart,
     ) =>
         decoratedBuckets(
             buckets,
@@ -171,6 +174,7 @@ export const getDecoratedBuckets = createSelector(
             isLocationIconEnabled,
             undefined,
             geoLabelType,
+            weekStart,
         ),
 );
 
@@ -193,6 +197,7 @@ export const getDecoratedBucketsExtended = createSelector(
     isLocationIconEnabled,
     getActiveGeoLabelType,
     getFormatLocale,
+    getWeekStart,
     (
         buckets,
         bucketsExtended,
@@ -205,6 +210,7 @@ export const getDecoratedBucketsExtended = createSelector(
         isLocationIconEnabled,
         geoLabelType,
         formatLocale,
+        weekStart,
     ) =>
         decoratedBuckets(
             // `bucketsExtended` is UNDEFINED until a pluggable visualization answers, and that is
@@ -220,6 +226,7 @@ export const getDecoratedBucketsExtended = createSelector(
             isLocationIconEnabled,
             formatLocale,
             geoLabelType,
+            weekStart,
         ),
 );
 

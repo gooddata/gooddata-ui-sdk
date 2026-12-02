@@ -1090,6 +1090,8 @@ export function dummyBackendEmptyData(): IAnalyticalBackend;
 // @internal
 export class DummyChatConversations implements IChatConversations {
     // (undocumented)
+    cancel(_conversationId: string): Promise<void>;
+    // (undocumented)
     create(): Promise<IChatConversation>;
     // (undocumented)
     delete(_conversationId: string): Promise<void>;

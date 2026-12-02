@@ -7,12 +7,19 @@ import {
     type AttributeFilterItem,
     type DateFilterItem,
     type FilterItem,
+    type IAbsoluteGranularityDateFilter,
     type IRankingFilter as IRankingFilterEmbed,
 } from "@gooddata/sdk-embedding";
 import { filterConverters } from "@gooddata/sdk-embedding/internal";
-import { type IAttributeFilterConfig, areObjRefsEqual, localIdRef } from "@gooddata/sdk-model";
+import {
+    type IAttributeFilterConfig,
+    areObjRefsEqual,
+    localIdRef,
+    toDatePeriodRange,
+} from "@gooddata/sdk-model";
 
 import { optionToMeasureDateFilterInterval } from "../../components/buckets/measureDateFilterOption.js";
+import { withStoredLocalIdentifier } from "../../components/filterBar/dateFilter/dateFilterOptionFactory.js";
 import { ALL_TIME } from "../../constants/presets.js";
 import { findAttributeCacheItemByRef } from "../../models/item_cache_lookup.js";
 import { postFilterContextChanged } from "../../postMessageApi/outgoing/control_filtering_events.js";
@@ -37,6 +44,7 @@ import {
 import {
     type IAttributeElement,
     type IRankingFilter,
+    isAbsoluteGranularityDateFilterConfig,
     isParameterizedDateFilterConfig,
 } from "../filter_bar/filter_bar_types.js";
 import {
@@ -228,7 +236,10 @@ export function* setBucketItemApplyMetricDateFilter(
     yield put(
         storeSetBucketItemApplyMetricDateFilter(item, {
             ...payload,
-            interval: optionToMeasureDateFilterInterval(dateFilterOption),
+            interval: withStoredLocalIdentifier(
+                optionToMeasureDateFilterInterval(dateFilterOption),
+                payload.dateFilter?.interval,
+            ),
         }),
     );
 }
@@ -327,9 +338,27 @@ export function mapDateFilterIdToExternalDateFilter({
     dateDatasetRef,
     filterConfig,
     localIdentifier,
-}: IUpdateDateFilterActionPayload): DateFilterItem | undefined {
+    emptyDateValuesFilter,
+}: IUpdateDateFilterActionPayload): DateFilterItem | IAbsoluteGranularityDateFilter | undefined {
     if (isParameterizedDateFilterConfig(filterConfig)) {
         return undefined;
+    }
+    if (isAbsoluteGranularityDateFilterConfig(filterConfig)) {
+        const { granularity, from, to } = filterConfig;
+        if (from === undefined && to === undefined) {
+            // no filter has a range without both ends; such a config is left out rather than told
+            console.warn("Skipping a date filter on whole periods that has no range.", filterConfig);
+            return undefined;
+        }
+        return {
+            absoluteGranularityDateFilter: {
+                dataSet: dateDatasetRef,
+                granularity,
+                ...toDatePeriodRange(from, to),
+                ...(emptyDateValuesFilter ? { emptyValueHandling: emptyDateValuesFilter } : {}),
+            },
+            localIdentifier,
+        };
     }
     const { type, name, interval, granularity, boundedFilter } = filterConfig;
     if (name === ALL_TIME) {

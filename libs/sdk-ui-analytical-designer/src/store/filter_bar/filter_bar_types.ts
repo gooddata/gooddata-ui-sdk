@@ -1,6 +1,8 @@
 // (C) 2019-2026 GoodData Corporation
 
 import {
+    type DatePeriodGranularity,
+    type DatePeriodLiteral,
     type ILowerBoundedFilter,
     type IUpperBoundedFilter,
     type MatchFilterOperator,
@@ -9,7 +11,7 @@ import {
 import { type OverTimeComparisonType } from "@gooddata/sdk-ui";
 import { _isEmpty } from "@gooddata/util";
 
-import { type Granularity } from "../../models/granularity.js";
+import { type Granularity, periodGranularityToGranularity } from "../../models/granularity.js";
 
 import { type IParameterFilter } from "./parameter_filter_types.js";
 
@@ -120,11 +122,72 @@ export function isParameterizedDateFilterConfig(
     return (filterConfig as Partial<IParameterizedDateFilterConfig> | undefined)?.type === "parameterized";
 }
 
+/**
+ * A date filter on a range of whole weeks, months, quarters or years, from one fixed period to another (the
+ * absolute date filter with granularity). Days are filtered by the `"absolute"` {@link IDateFilterConfig}.
+ */
+export interface IAbsoluteGranularityDateFilterConfig {
+    readonly type: "absoluteGranularity";
+    /** The granularity of the periods in `from` and `to`, as the stored filter names it. */
+    readonly granularity: DatePeriodGranularity;
+    /** The first period of the range; a range without it is open at the start. */
+    readonly from?: DatePeriodLiteral;
+    /** The last period of the range; a range without it is open at the end. */
+    readonly to?: DatePeriodLiteral;
+    /** The local identifier the stored filter has, written back on save. */
+    readonly localIdentifier?: string;
+}
+
+/**
+ * The filter bar's date filter config, or the interval of a metric's date filter, is a range of whole
+ * periods of a granularity.
+ */
+export function isAbsoluteGranularityDateFilterConfig(
+    filterConfig: unknown,
+): filterConfig is IAbsoluteGranularityDateFilterConfig {
+    return (
+        (filterConfig as Partial<IAbsoluteGranularityDateFilterConfig> | undefined)?.type ===
+        "absoluteGranularity"
+    );
+}
+
+/**
+ * The config has no range of days or relative periods to read: it references a period, or it is a range of
+ * whole periods of a granularity. Such a filter is new, so it always stores its empty date values mode
+ * itself, never as the legacy `""` attribute filter.
+ */
+export function isDateFilterConfigWithoutInterval(
+    filterConfig: unknown,
+): filterConfig is IParameterizedDateFilterConfig | IAbsoluteGranularityDateFilterConfig {
+    return (
+        isParameterizedDateFilterConfig(filterConfig) || isAbsoluteGranularityDateFilterConfig(filterConfig)
+    );
+}
+
+/**
+ * The granularity of a date filter config in Analytical Designer's terms, when the config has one. A range
+ * of whole weeks names the week `GDC.time.week`, which AD names by the week attribute it filters.
+ */
+export function getDateFilterConfigGranularity(
+    filterConfig:
+        | IDateFilterConfig
+        | IParameterizedDateFilterConfig
+        | IAbsoluteGranularityDateFilterConfig
+        | undefined,
+): Granularity | undefined {
+    return isAbsoluteGranularityDateFilterConfig(filterConfig)
+        ? periodGranularityToGranularity(filterConfig.granularity)
+        : filterConfig?.granularity;
+}
+
 export interface IDateFilter extends IFilterBase {
     readonly type: "date";
     readonly cacheItemIdentifier: string;
     readonly overTimeComparisonType: OverTimeComparisonType;
-    readonly filterConfig?: IDateFilterConfig | IParameterizedDateFilterConfig;
+    readonly filterConfig?:
+        | IDateFilterConfig
+        | IParameterizedDateFilterConfig
+        | IAbsoluteGranularityDateFilterConfig;
     readonly dateDatasetRef: ObjRef;
     readonly emptyDateValuesFilter?: EmptyDateValuesFilterMode;
 }

@@ -2,11 +2,15 @@
 
 import { type IntlShape } from "react-intl";
 
-import { type IDateRangeParameterMetadataObject } from "@gooddata/sdk-model";
+import { type IDateRangeParameterMetadataObject, type WeekStart } from "@gooddata/sdk-model";
+import { DateFilterHelpers, getLocalizedIcuDateFormatPattern } from "@gooddata/sdk-ui-filters";
 
 import { ALL_TIME } from "../constants/presets.js";
 import { type IBucketsMetaState } from "../store/buckets/buckets_meta_state.js";
-import { isParameterizedDateFilterConfig } from "../store/filter_bar/filter_bar_types.js";
+import {
+    isAbsoluteGranularityDateFilterConfig,
+    isParameterizedDateFilterConfig,
+} from "../store/filter_bar/filter_bar_types.js";
 import { type IBucketItemMetricFilter } from "../typings/bucket_item_filter.js";
 
 import { type IDecoratedDateDatasetMeta } from "./date_dataset.js";
@@ -38,10 +42,38 @@ function getAttributeTitle(filter: IDecoratedDateFilter) {
     return filter.dateDataset?.attributeTitle;
 }
 
-function getIntervalTitle(filter: IDecoratedDateFilter, intl: IntlShape, formatLocale?: string) {
+/**
+ * The title of whole weeks, months, quarters or years, worded as the date filter words them: weeks by their
+ * days, which depend on the week start, the others by their names.
+ */
+function getWholePeriodsTitle(
+    filter: IDecoratedDateFilter,
+    intl: IntlShape,
+    formatLocale?: string,
+    weekStart?: WeekStart,
+): string | undefined {
+    const wholePeriods = filter.interval?.original;
+    if (!isAbsoluteGranularityDateFilterConfig(wholePeriods)) {
+        return undefined;
+    }
+    return DateFilterHelpers.formatDateRangeParameterPeriod(
+        wholePeriods,
+        intl,
+        formatLocale ? getLocalizedIcuDateFormatPattern(formatLocale) : undefined,
+        weekStart,
+    );
+}
+
+function getIntervalTitle(
+    filter: IDecoratedDateFilter,
+    intl: IntlShape,
+    formatLocale?: string,
+    weekStart?: WeekStart,
+) {
     // a period (DATE_RANGE parameter) is titled by the catalog, then worded like any other period
     const periodTitle =
         filter.periodTitle ??
+        getWholePeriodsTitle(filter, intl, formatLocale, weekStart) ??
         DecoratedPresetItem.getTitle(filter.interval, intl, 0, LOCAL_TIMEZONE_OFFSET, formatLocale);
     return getPeriodTitleWithEmptyValues(
         periodTitle,
@@ -51,8 +83,13 @@ function getIntervalTitle(filter: IDecoratedDateFilter, intl: IntlShape, formatL
     );
 }
 
-function getTitle(filter: IDecoratedDateFilter, intl: IntlShape, formatLocale?: string) {
-    return `${getAttributeTitle(filter)}: ${getIntervalTitle(filter, intl, formatLocale)}`;
+function getTitle(
+    filter: IDecoratedDateFilter,
+    intl: IntlShape,
+    formatLocale?: string,
+    weekStart?: WeekStart,
+) {
+    return `${getAttributeTitle(filter)}: ${getIntervalTitle(filter, intl, formatLocale, weekStart)}`;
 }
 
 function isAllTime(filter: IDecoratedDateFilter) {

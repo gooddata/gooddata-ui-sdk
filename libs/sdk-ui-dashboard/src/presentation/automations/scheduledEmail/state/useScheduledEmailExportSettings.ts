@@ -13,7 +13,6 @@ import {
     type IWidget,
     type WidgetAttachmentType,
     isExportDefinitionDashboardRequestPayload,
-    isExportDefinitionVisualizationObjectRequestPayload,
 } from "@gooddata/sdk-model";
 
 import {
@@ -24,9 +23,10 @@ import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDia
 import { useExportTimezones } from "../hooks/useExportTimezones.js";
 
 import {
+    isExportDefinitionOfDialogObject,
     newDashboardExportDefinitionMetadataObjectDefinition,
     newWidgetExportDefinitionMetadataObjectDefinition,
-    withRebuiltExportDefinitions,
+    withObjectExportFormats,
 } from "./exportDefinitions.js";
 import { type IScheduledEmailExportSettings } from "./types.js";
 
@@ -52,6 +52,9 @@ export interface IUseScheduledEmailExportSettingsProps {
  * Owns the scheduled export's attachment write path: the per-tab export-parameter wire, which is
  * held outside the automation so it survives an export-definition rebuild, and every handler that
  * rebuilds or patches export definitions and therefore captures that wire.
+ *
+ * The handlers change only the export definitions of the object the dialog is opened for (the widget,
+ * or the dashboard without one). A schedule can hold more objects; their definitions are left as they are.
  *
  * The wire must exist once per dialog, so this hook is called once, by the state provider, and its
  * handlers are published on the actions context. What the attachment section *displays* is a pure
@@ -102,48 +105,30 @@ export function useScheduledEmailExportSettings({
     // `widget`/`insight` via TS's aliased-condition control-flow analysis — this requires the boolean
     // to be declared from those exact variables in this same scope, same as in the parent.
     const isWidget = !!widget && !!insight;
+    const widgetId = widget?.identifier;
 
     const onDashboardAttachmentsChange = useCallback(
         (formats: DashboardAttachmentType[]): void => {
-            setEditedAutomation((s) => {
-                const currentExportDefinitions = s.exportDefinitions || [];
-
-                const currentDashboardExportDefinitions = currentExportDefinitions.filter(
+            setEditedAutomation((s) =>
+                withObjectExportFormats(
+                    s,
                     (exportDefinition) =>
                         isExportDefinitionDashboardRequestPayload(exportDefinition.requestPayload),
-                );
-
-                const currentFormats = currentDashboardExportDefinitions.map(
-                    (exportDefinition) => exportDefinition.requestPayload.format,
-                );
-
-                const formatsToKeep = currentFormats.filter((format) =>
-                    formats.includes(format as DashboardAttachmentType),
-                );
-                const formatsToAdd = formats.filter((format) => !currentFormats.includes(format));
-
-                const keptExportDefinitions = currentDashboardExportDefinitions.filter((exportDefinition) =>
-                    formatsToKeep.includes(exportDefinition.requestPayload.format),
-                );
-
-                const newExportDefinitions = formatsToAdd.map((format) =>
-                    newDashboardExportDefinitionMetadataObjectDefinition({
-                        dashboardId: dashboardId!,
-                        dashboardTitle,
-                        dashboardFilters: storeFilters ? effectiveDashboardFilters : undefined,
-                        filtersByTab: storeFilters ? effectiveDashboardFiltersByTab : undefined,
-                        format,
-                        timezoneId: exportTimezoneId,
-                    }),
-                );
-
-                const updatedExportDefinitions = [...keptExportDefinitions, ...newExportDefinitions];
-                return withRebuiltExportDefinitions(
-                    s,
-                    updatedExportDefinitions,
+                    formats,
+                    (formatsToAdd) =>
+                        formatsToAdd.map((format) =>
+                            newDashboardExportDefinitionMetadataObjectDefinition({
+                                dashboardId: dashboardId!,
+                                dashboardTitle,
+                                dashboardFilters: storeFilters ? effectiveDashboardFilters : undefined,
+                                filtersByTab: storeFilters ? effectiveDashboardFiltersByTab : undefined,
+                                format,
+                                timezoneId: exportTimezoneId,
+                            }),
+                        ),
                     latestParametersWireRef.current,
-                );
-            });
+                ),
+            );
         },
         [
             setEditedAutomation,
@@ -158,52 +143,37 @@ export function useScheduledEmailExportSettings({
 
     const onWidgetAttachmentsChange = useCallback(
         (formats: WidgetAttachmentType[]): void => {
-            setEditedAutomation((s) => {
-                const currentExportDefinitions = s.exportDefinitions || [];
-
-                const currentWidgetExportDefinitions = currentExportDefinitions.filter((exportDefinition) =>
-                    isExportDefinitionVisualizationObjectRequestPayload(exportDefinition.requestPayload),
-                );
-
-                const currentFormats = currentWidgetExportDefinitions.map(
-                    (exportDefinition) => exportDefinition.requestPayload.format,
-                );
-
-                const formatsToKeep = currentFormats.filter((format) =>
-                    formats.includes(format as WidgetAttachmentType),
-                );
-                const formatsToAdd = formats.filter((format) => !currentFormats.includes(format));
-
-                const keptExportDefinitions = currentWidgetExportDefinitions.filter((exportDefinition) =>
-                    formatsToKeep.includes(exportDefinition.requestPayload.format),
-                );
-
-                const newExportDefinitions = isWidget
-                    ? formatsToAdd.map((format) =>
-                          newWidgetExportDefinitionMetadataObjectDefinition({
-                              insight,
-                              widget,
-                              dashboardId: dashboardId!,
-                              format,
-                              widgetFilters: effectiveWidgetFilters,
-                              widgetFiltersWithInsight: effectiveWidgetFiltersWithInsight,
-                              dashboardFilters: effectiveDashboardFilters,
-                              defaultPdfPageSize,
-                              timezoneId: exportTimezoneId,
-                          }),
-                      )
-                    : [];
-
-                const updatedExportDefinitions = [...keptExportDefinitions, ...newExportDefinitions];
-                return withRebuiltExportDefinitions(
+            if (!widgetId) {
+                return;
+            }
+            setEditedAutomation((s) =>
+                withObjectExportFormats(
                     s,
-                    updatedExportDefinitions,
+                    (exportDefinition) => isExportDefinitionOfDialogObject(exportDefinition, widgetId),
+                    formats,
+                    (formatsToAdd) =>
+                        isWidget
+                            ? formatsToAdd.map((format) =>
+                                  newWidgetExportDefinitionMetadataObjectDefinition({
+                                      insight,
+                                      widget,
+                                      dashboardId: dashboardId!,
+                                      format,
+                                      widgetFilters: effectiveWidgetFilters,
+                                      widgetFiltersWithInsight: effectiveWidgetFiltersWithInsight,
+                                      dashboardFilters: effectiveDashboardFilters,
+                                      defaultPdfPageSize,
+                                      timezoneId: exportTimezoneId,
+                                  }),
+                              )
+                            : [],
                     latestParametersWireRef.current,
-                );
-            });
+                ),
+            );
         },
         [
             setEditedAutomation,
+            widgetId,
             isWidget,
             insight,
             widget,
@@ -221,7 +191,10 @@ export function useScheduledEmailExportSettings({
             setEditedAutomation((s) => ({
                 ...s,
                 exportDefinitions: s.exportDefinitions?.map((exportDefinition) => {
-                    if (exportDefinition.requestPayload.format !== "XLSX") {
+                    if (
+                        exportDefinition.requestPayload.format !== "XLSX" ||
+                        !isExportDefinitionOfDialogObject(exportDefinition, widgetId)
+                    ) {
                         return exportDefinition;
                     }
 
@@ -241,7 +214,7 @@ export function useScheduledEmailExportSettings({
                 }),
             }));
         },
-        [setEditedAutomation],
+        [setEditedAutomation, widgetId],
     );
 
     const onPdfSettingsChange = useCallback(
@@ -249,7 +222,10 @@ export function useScheduledEmailExportSettings({
             setEditedAutomation((s) => ({
                 ...s,
                 exportDefinitions: s.exportDefinitions?.map((exportDefinition) => {
-                    if (exportDefinition.requestPayload.format !== "PDF_TABULAR") {
+                    if (
+                        exportDefinition.requestPayload.format !== "PDF_TABULAR" ||
+                        !isExportDefinitionOfDialogObject(exportDefinition, widgetId)
+                    ) {
                         return exportDefinition;
                     }
 
@@ -270,7 +246,7 @@ export function useScheduledEmailExportSettings({
                 }),
             }));
         },
-        [setEditedAutomation],
+        [setEditedAutomation, widgetId],
     );
 
     const onCsvSettingsChange = useCallback(
@@ -278,7 +254,10 @@ export function useScheduledEmailExportSettings({
             setEditedAutomation((s) => ({
                 ...s,
                 exportDefinitions: s.exportDefinitions?.map((exportDefinition) => {
-                    if (exportDefinition.requestPayload.format !== "CSV") {
+                    if (
+                        exportDefinition.requestPayload.format !== "CSV" ||
+                        !isExportDefinitionOfDialogObject(exportDefinition, widgetId)
+                    ) {
                         return exportDefinition;
                     }
 
@@ -299,7 +278,7 @@ export function useScheduledEmailExportSettings({
                 }),
             }));
         },
-        [setEditedAutomation],
+        [setEditedAutomation, widgetId],
     );
 
     const onCsvRawSettingsChange = useCallback(
@@ -307,7 +286,10 @@ export function useScheduledEmailExportSettings({
             setEditedAutomation((s) => ({
                 ...s,
                 exportDefinitions: s.exportDefinitions?.map((exportDefinition) => {
-                    if (exportDefinition.requestPayload.format !== "CSV_RAW") {
+                    if (
+                        exportDefinition.requestPayload.format !== "CSV_RAW" ||
+                        !isExportDefinitionOfDialogObject(exportDefinition, widgetId)
+                    ) {
                         return exportDefinition;
                     }
 
@@ -328,7 +310,7 @@ export function useScheduledEmailExportSettings({
                 }),
             }));
         },
-        [setEditedAutomation],
+        [setEditedAutomation, widgetId],
     );
 
     const onSlidesTemplateIdChange = useCallback(
@@ -336,12 +318,10 @@ export function useScheduledEmailExportSettings({
             setEditedAutomation((s) => ({
                 ...s,
                 exportDefinitions: s.exportDefinitions?.map((exportDefinition) => {
-                    const matchesFormat = exportDefinition.requestPayload.format === format;
-                    const matchesType = isWidget
-                        ? isExportDefinitionVisualizationObjectRequestPayload(exportDefinition.requestPayload)
-                        : isExportDefinitionDashboardRequestPayload(exportDefinition.requestPayload);
-
-                    if (!matchesFormat || !matchesType) {
+                    if (
+                        exportDefinition.requestPayload.format !== format ||
+                        !isExportDefinitionOfDialogObject(exportDefinition, widgetId)
+                    ) {
                         return exportDefinition;
                     }
 
@@ -355,7 +335,7 @@ export function useScheduledEmailExportSettings({
                 }),
             }));
         },
-        [setEditedAutomation, isWidget],
+        [setEditedAutomation, widgetId],
     );
 
     return {

@@ -145,6 +145,56 @@ describe("GlobalDateFilterLabel", () => {
             expect(document.querySelector(".adi-filter-all-selected")).toBeNull();
         });
 
+        it("should render whole months by their names, with empty values included", () => {
+            renderComponent({
+                filter: {
+                    filterOption: {
+                        localIdentifier: STATIC_PERIOD_FILTER_OPTION.localIdentifier,
+                        type: "absoluteGranularityForm",
+                        name: "",
+                        visible: true,
+                        granularity: "GDC.time.month",
+                        from: "2026-01",
+                        to: "2026-03",
+                    },
+                    excludeCurrentPeriod: false,
+                },
+                emptyDateValuesFilterMode: "include",
+            });
+
+            expect(document.querySelector(".s-global-filter-label-bottom").textContent).toBe(
+                "January 2026 \u2013 March 2026, empty values",
+            );
+            expect(document.querySelector(".adi-filter-all-selected")).toBeNull();
+        });
+
+        it.each([
+            ["Sunday", "01/04/2026 \u2013 01/10/2026"],
+            ["Monday", "01/05/2026 \u2013 01/11/2026"],
+        ] as const)(
+            "should render whole weeks by their days from %s, without the time",
+            (weekStart, expected) => {
+                renderComponent({
+                    filter: {
+                        filterOption: {
+                            localIdentifier: STATIC_PERIOD_FILTER_OPTION.localIdentifier,
+                            type: "absoluteGranularityForm",
+                            name: "",
+                            visible: true,
+                            granularity: "GDC.time.week",
+                            from: "2026-02",
+                            to: "2026-02",
+                        },
+                        excludeCurrentPeriod: false,
+                    },
+                    isTimeForAbsoluteRangeEnabled: true,
+                    weekStart,
+                });
+
+                expect(document.querySelector(".s-global-filter-label-bottom").textContent).toBe(expected);
+            },
+        );
+
         it("should render preset name", () => {
             renderComponent({
                 filter: {

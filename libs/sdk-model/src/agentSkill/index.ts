@@ -16,6 +16,7 @@ export type AgentCustomSkill =
     | "dashboard_editor"
     | "dashboard_summary"
     | "document_builder"
+    | "document_editor"
     | "forecasting"
     | "key_driver_analysis"
     | "metric"

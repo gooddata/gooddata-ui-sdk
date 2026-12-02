@@ -260,4 +260,12 @@ export interface IDataSourceConnectionTestResult {
      * Reason of the failure, when the test is not successful.
      */
     error?: string;
+    /**
+     * Error code of the rejected test request, when the backend gives one.
+     *
+     * @remarks
+     * For example, `SECRET_REQUIRED_FOR_DESTINATION_CHANGE` when the request changes the connection
+     * target without the stored secrets.
+     */
+    errorCode?: string;
 }

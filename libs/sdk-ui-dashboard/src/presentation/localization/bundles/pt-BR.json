@@ -909,7 +909,7 @@
     "kdaDialog.floatingStatus.minimize": "Minimizar",
     "kdaDialog.replaceConfirmation.headline": "Substituir a análise de principais fatores atual?",
     "kdaDialog.replaceConfirmation.message": "Uma análise de principais fatores já está em andamento ou exibida. Iniciar outra descartará os resultados atuais.",
-    "kdaDialog.replaceConfirmation.stay": "Manter",
+    "kdaDialog.replaceConfirmation.stay": "Ficar",
     "kdaDialog.replaceConfirmation.runAnyway": "Executar mesmo assim",
     "kdaDialog.dialog.bars.metric.title": "Métrica",
     "kdaDialog.dialog.bars.filters.restricted.reason": "{count, plural, one {Você não tem acesso a # filtro, portanto a análise não o utiliza. Entre em contato com o administrador para solicitar acesso.} other {Você não tem acesso a # filtros, portanto a análise não os utiliza. Entre em contato com o administrador para solicitar acesso.}}",

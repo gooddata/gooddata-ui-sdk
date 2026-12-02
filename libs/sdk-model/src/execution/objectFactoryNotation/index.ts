@@ -20,6 +20,7 @@ import {
 import { type ITotal, isTotal } from "../base/totals.js";
 import {
     type IAbsoluteDateFilter,
+    type IAbsoluteGranularityDateFilter,
     type IFilter,
     type IMeasureValueFilter,
     type INegativeAttributeFilter,
@@ -27,6 +28,7 @@ import {
     type IRankingFilter,
     type IRelativeDateFilter,
     isAbsoluteDateFilter,
+    isAbsoluteGranularityDateFilter,
     isComparisonCondition,
     isMeasureValueFilter,
     isNegativeAttributeFilter,
@@ -224,6 +226,27 @@ const convertAbsoluteDateFilter: Converter<IAbsoluteDateFilter> = ({
     return `newAbsoluteDateFilter(${[stringifyObjRef(dataSet), ...requiredArgs, ...optionalArgs].join(ARRAY_JOINER)})`;
 };
 
+const convertAbsoluteGranularityDateFilter: Converter<IAbsoluteGranularityDateFilter> = ({
+    absoluteGranularityDateFilter: { dataSet, granularity, from, to, localIdentifier, emptyValueHandling },
+}) => {
+    // The factory takes the range positionally: a range without a start needs a placeholder for it, a range
+    // without an end needs one only when the options follow.
+    const options = {
+        ...(localIdentifier ? { localIdentifier } : {}),
+        ...(emptyValueHandling ? { emptyValueHandling } : {}),
+    };
+    const hasOptions = Object.keys(options).length > 0;
+    const range = dropRightWhile([from, to], (edge) => !hasOptions && (edge === undefined || edge === null));
+    const args = [
+        stringifyObjRef(dataSet),
+        stringify(granularity),
+        ...range.map((edge) => (edge === undefined || edge === null ? "undefined" : stringify(edge))),
+        ...(hasOptions ? [stringify(options)] : []),
+    ];
+
+    return `newAbsoluteGranularityDateFilter(${args.join(ARRAY_JOINER)})`;
+};
+
 const convertRelativeDateFilter: Converter<IRelativeDateFilter> = ({ relativeDateFilter }) => {
     const { dataSet, granularity, from, to, localIdentifier } = relativeDateFilter;
     const boundedFilter = isRelativeBoundedDateFilterBody(relativeDateFilter)
@@ -345,6 +368,8 @@ const factoryNotationForCore = (
         return convertMeasureSortItem(obj);
     } else if (isAbsoluteDateFilter(obj)) {
         return convertAbsoluteDateFilter(obj);
+    } else if (isAbsoluteGranularityDateFilter(obj)) {
+        return convertAbsoluteGranularityDateFilter(obj);
     } else if (isRelativeDateFilter(obj)) {
         return convertRelativeDateFilter(obj);
     } else if (isPositiveAttributeFilter(obj)) {

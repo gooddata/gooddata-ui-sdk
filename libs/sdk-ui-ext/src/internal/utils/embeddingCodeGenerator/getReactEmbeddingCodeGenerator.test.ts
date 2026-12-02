@@ -3,7 +3,15 @@
 import { describe, expect, it } from "vitest";
 
 import { ReferenceMd } from "@gooddata/reference-workspace";
-import { idRef, newInsightDefinition, newMeasureValueFilterWithOptions } from "@gooddata/sdk-model";
+import {
+    type IFilter,
+    idRef,
+    insightFilters,
+    newAbsoluteDateFilter,
+    newAbsoluteGranularityDateFilter,
+    newInsightDefinition,
+    newMeasureValueFilterWithOptions,
+} from "@gooddata/sdk-model";
 
 import { getReactEmbeddingCodeGenerator } from "./getReactEmbeddingCodeGenerator.js";
 
@@ -105,6 +113,51 @@ describe("getReactEmbeddingCodeGenerator", () => {
             expect(importStatement).toContain("newMeasureValueFilterWithOptions");
             // Should NOT have "newMeasureValueFilter, newMeasureValueFilterWithOptions" pattern
             expect(importStatement).not.toMatch(/newMeasureValueFilter,\s*newMeasureValueFilterWithOptions/);
+        });
+
+        it("should generate and import the factory of an absolute date filter with granularity of the insight", () => {
+            const insight = newInsightDefinition("foo", (b) =>
+                b.filters([
+                    newAbsoluteGranularityDateFilter(
+                        idRef("date", "dataSet"),
+                        "GDC.time.month",
+                        "2026-01",
+                        "2026-03",
+                    ),
+                    newAbsoluteDateFilter(idRef("date", "dataSet"), "2026-01-01", "2026-03-31"),
+                ]),
+            );
+            const generatorWithInsightFilters = getReactEmbeddingCodeGenerator<{ filters: IFilter[] }>({
+                component: {
+                    importType: "named",
+                    name: "TestComponent",
+                    package: "@gooddata/test",
+                },
+                insightToProps(insightDefinition) {
+                    return {
+                        filters: {
+                            value: insightFilters(insightDefinition),
+                            meta: {
+                                typeImport: {
+                                    name: "IFilter",
+                                    package: "@gooddata/sdk-model",
+                                    importType: "named",
+                                },
+                                cardinality: "array",
+                            },
+                        },
+                    };
+                },
+            });
+
+            const code = generatorWithInsightFilters(insight);
+
+            expect(code).toContain(
+                'newAbsoluteGranularityDateFilter(idRef("date", "dataSet"), "GDC.time.month", "2026-01", "2026-03")',
+            );
+            expect(code).toMatch(
+                /import \{[^}]*\bnewAbsoluteDateFilter, newAbsoluteGranularityDateFilter\b[^}]*\} from "@gooddata\/sdk-model";/,
+            );
         });
     });
 });

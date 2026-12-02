@@ -17,21 +17,23 @@ import {
     EntitiesApi_UpdateEntityAutomations,
 } from "@gooddata/api-client-tiger/endpoints/entitiesObjects";
 import {
+    type AutomationRawExportExecutions,
     type IAutomationsQuery,
     type IGetAutomationOptions,
     type IGetAutomationsOptions,
     type IGetAutomationsQueryOptions,
-    type IRawExportCustomOverrides,
     type IWorkspaceAutomationService,
 } from "@gooddata/sdk-backend-spi";
 import {
     type IAutomationMetadataObject,
     type IAutomationMetadataObjectDefinition,
-    type IExecutionDefinition,
 } from "@gooddata/sdk-model";
 
 import { convertAutomation as convertAutomationFromBackend } from "../../../convertors/fromBackend/AutomationConverter.js";
-import { convertAutomation as convertAutomationToBackend } from "../../../convertors/toBackend/AutomationConverter.js";
+import {
+    convertAutomation as convertAutomationToBackend,
+    hasRawExportWithoutExecution,
+} from "../../../convertors/toBackend/AutomationConverter.js";
 import { type TigerAuthenticatedCallGuard } from "../../../types/index.js";
 
 import { AutomationsQuery } from "./automationsQuery.js";
@@ -94,13 +96,12 @@ export class TigerWorkspaceAutomationService implements IWorkspaceAutomationServ
     public createAutomation = async (
         automation: IAutomationMetadataObjectDefinition,
         options?: IGetAutomationOptions,
-        widgetExecution?: IExecutionDefinition,
-        overrides?: IRawExportCustomOverrides,
+        rawExportExecutions?: AutomationRawExportExecutions,
     ): Promise<IAutomationMetadataObject> => {
         const { loadUserData = false } = options ?? {};
 
         return this.authCall(async (client: ITigerClientBase) => {
-            const convertedAutomation = convertAutomationToBackend(automation, widgetExecution, overrides);
+            const convertedAutomation = convertAutomationToBackend(automation, rawExportExecutions);
             const result = await EntitiesApi_CreateEntityAutomations(client.axios, client.basePath, {
                 workspaceId: this.workspaceId,
                 jsonApiAutomationInDocument: {
@@ -122,13 +123,20 @@ export class TigerWorkspaceAutomationService implements IWorkspaceAutomationServ
     public updateAutomation = async (
         automation: IAutomationMetadataObject,
         options?: IGetAutomationOptions,
-        widgetExecution?: IExecutionDefinition,
-        overrides?: IRawExportCustomOverrides,
+        rawExportExecutions?: AutomationRawExportExecutions,
     ): Promise<IAutomationMetadataObject> => {
         const { loadUserData = false } = options ?? {};
 
         return this.authCall(async (client: ITigerClientBase) => {
-            const convertedAutomation = convertAutomationToBackend(automation, widgetExecution, overrides);
+            // The SDK model does not hold the execution of a raw export, so it is read again to keep it.
+            const storedRawExports = hasRawExportWithoutExecution(automation, rawExportExecutions)
+                ? await this.getStoredRawExports(client, automation.id)
+                : undefined;
+            const convertedAutomation = convertAutomationToBackend(
+                automation,
+                rawExportExecutions,
+                storedRawExports,
+            );
             const result = await EntitiesApi_UpdateEntityAutomations(client.axios, client.basePath, {
                 objectId: automation.id,
                 workspaceId: this.workspaceId,
@@ -145,6 +153,14 @@ export class TigerWorkspaceAutomationService implements IWorkspaceAutomationServ
             });
             return convertAutomationFromBackend(result.data.data, result.data.included ?? []);
         });
+    };
+
+    private getStoredRawExports = async (client: ITigerClientBase, id: string) => {
+        const result = await EntitiesApi_GetEntityAutomations(client.axios, client.basePath, {
+            objectId: id,
+            workspaceId: this.workspaceId,
+        });
+        return result.data.data.attributes?.rawExports ?? [];
     };
 
     public deleteAutomation(id: string): Promise<void> {

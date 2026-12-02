@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 import { type UnknownAction, configureStore } from "@reduxjs/toolkit";
-import { type Task, runSaga } from "redux-saga";
+import { type Task, runSaga, stdChannel } from "redux-saga";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -12,12 +12,14 @@ import {
 } from "@gooddata/sdk-backend-spi";
 
 import { type IChatConversationLocal, makeUserItem } from "../../model.js";
-import { chatWindowSliceReducer } from "../chatWindow/chatWindowSlice.js";
+import { chatWindowSliceReducer, setOpenAction } from "../chatWindow/chatWindowSlice.js";
 import { type EventDispatcher } from "../events.js";
 import { conversationMessagesByIdSelector } from "../messages/messagesSelectors.js";
 import {
     activateConversationAction,
     applyPendingAgentSwitchAction,
+    cancelAsyncAction,
+    clearThreadAction,
     evaluateMessageAction,
     evaluateMessageCompleteAction,
     evaluateMessageErrorAction,
@@ -30,10 +32,12 @@ import {
     setCurrentConversationAction,
     setSelectedAgentAction,
     startNewConversationAction,
+    stopResponseAction,
     upsertConversationAction,
 } from "../messages/messagesSlice.js";
 
 import { onUserMessage } from "./onUserMessage.js";
+import { watchConversationEvaluations } from "./watchConversationEvaluations.js";
 
 const conversation: IChatConversationLocal = {
     id: "server-conversation",
@@ -57,10 +61,12 @@ afterEach(async () => {
 
 function deferred<T>() {
     let resolve!: (value: T) => void;
-    const promise = new Promise<T>((done) => {
+    let reject!: (reason: unknown) => void;
+    const promise = new Promise<T>((done, fail) => {
         resolve = done;
+        reject = fail;
     });
-    return { promise, resolve };
+    return { promise, resolve, reject };
 }
 
 function setup({
@@ -131,6 +137,7 @@ function setup({
         return queryBuilder;
     });
     const api = {
+        cancel: vi.fn(async (_id: string): Promise<void> => {}),
         create: vi.fn(async (_options?: { agentId?: string }): Promise<IChatConversation> => {
             trace.push("create");
             return created;
@@ -151,6 +158,7 @@ function setup({
         trace.push(event.type === "chatReasoning" ? "reasoning" : event.type);
     });
     const actions: UnknownAction[] = [];
+    const channel = stdChannel();
 
     return {
         store,
@@ -163,6 +171,36 @@ function setup({
         actions,
         trace,
         action,
+        send(action: UnknownAction) {
+            store.dispatch(action);
+            channel.put(action);
+        },
+        startWatching(onComplete?: () => void) {
+            const task = runSaga(
+                {
+                    channel,
+                    context: {
+                        backend: { workspace },
+                        workspace: "workspace-1",
+                        isPreview,
+                        eventDispatcher: { dispatch: dispatchEvent },
+                    },
+                    getState: store.getState,
+                    dispatch(action: UnknownAction) {
+                        actions.push(action);
+                        const result = store.dispatch(action);
+                        if (evaluateMessageCompleteAction.match(action)) {
+                            onComplete?.();
+                        }
+                        return result;
+                    },
+                },
+                watchConversationEvaluations,
+            );
+            tasks.push(task);
+            channel.put(action);
+            return task;
+        },
         start(messageAction = action) {
             const task = runSaga(
                 {
@@ -188,6 +226,613 @@ function setup({
         messages: () => conversationMessagesByIdSelector(store.getState(), current.localId),
     };
 }
+
+describe("conversation-scoped Stop orchestration", () => {
+    const stop = stopResponseAction({ conversationLocalId: conversation.localId });
+
+    it.each(["create", "update"] as const)(
+        "retains the created conversation when Stop arrives during %s",
+        async (stage) => {
+            const run = setup({ current: draft });
+            const pending = deferred<IChatConversation>();
+            run.api[stage].mockReturnValueOnce(pending.promise);
+            run.startWatching();
+            await vi.waitFor(() => expect(run.api[stage]).toHaveBeenCalledOnce());
+
+            run.send(stop);
+            run.send(stop);
+            pending.resolve({ ...created, title: "Server title" });
+
+            await vi.waitFor(() =>
+                expect(run.store.getState().messages.currentConversation).toMatchObject({
+                    id: created.id,
+                    localId: draft.localId,
+                    title: "Server title",
+                    inProgress: false,
+                }),
+            );
+            expect(run.messages().at(-1)).toMatchObject({ complete: true, cancelled: true });
+            expect(run.stream).not.toHaveBeenCalled();
+            expect(run.api.cancel).toHaveBeenCalledExactlyOnceWith(created.id);
+
+            run.send(newMessageAction(makeUserItem({ type: "text", text: "Continue" })));
+            await vi.waitFor(() => expect(run.stream).toHaveBeenCalledOnce());
+            expect(run.api.create).toHaveBeenCalledOnce();
+            expect(run.api.getConversationThread).toHaveBeenCalledExactlyOnceWith(created.id);
+        },
+    );
+
+    it("keeps a pending Stop scoped when another conversation starts evaluating", async () => {
+        const run = setup({ current: draft });
+        const pending = deferred<IChatConversation>();
+        run.api.create.mockReturnValueOnce(pending.promise);
+        run.stream.mockReturnValueOnce(new ReadableStream<IChatConversationItem>());
+        run.startWatching();
+        run.send(stop);
+
+        const other = { ...conversation, id: "other-backend", localId: "other-local" };
+        run.send(setCurrentConversationAction({ conversation: other }));
+        run.send(newMessageAction(makeUserItem({ type: "text", text: "Other prompt" })));
+        const selected = run.store.getState().messages.currentConversation;
+        const otherData = run.store.getState().messages.conversationsData[other.localId];
+        pending.resolve(created);
+
+        await vi.waitFor(() => expect(run.messages().at(-1)?.cancelled).toBe(true));
+        expect(run.store.getState().messages.currentConversation).toEqual(selected);
+        expect(run.store.getState().messages.conversationsData[other.localId]).toEqual(otherData);
+        expect(otherData.asyncProcess).toBe("evaluating");
+        expect(run.api.cancel).toHaveBeenCalledExactlyOnceWith(created.id);
+        expect(run.api.getConversationThread).toHaveBeenCalledExactlyOnceWith(other.id);
+    });
+
+    it("retains the created ID and reports a title update failure after Stop", async () => {
+        const run = setup({ current: draft });
+        const pending = deferred<IChatConversation>();
+        run.api.update.mockReturnValueOnce(pending.promise);
+        run.startWatching();
+        await vi.waitFor(() => expect(run.api.update).toHaveBeenCalledOnce());
+        expect(run.store.getState().messages.currentConversation?.id).toBe(created.id);
+
+        run.send(stop);
+        pending.reject(new Error("Title update failed"));
+
+        await vi.waitFor(() => expect(run.messages().at(-1)?.complete).toBe(true));
+        expect(run.messages().at(-1)?.content).toMatchObject({
+            type: "error",
+            message: "Error: Title update failed",
+        });
+        expect(run.api.cancel).not.toHaveBeenCalled();
+        expect(run.stream).not.toHaveBeenCalled();
+        run.send(newMessageAction(makeUserItem({ type: "text", text: "Continue" })));
+        await vi.waitFor(() => expect(run.stream).toHaveBeenCalledOnce());
+        expect(run.api.create).toHaveBeenCalledOnce();
+        expect(run.api.getConversationThread).toHaveBeenCalledExactlyOnceWith(created.id);
+    });
+
+    it.each([
+        { name: "starting a new conversation", actions: [clearThreadAction(), startNewConversationAction()] },
+        {
+            name: "switching conversations",
+            actions: [
+                setCurrentConversationAction({
+                    conversation: { ...conversation, id: "other-backend", localId: "other-local" },
+                }),
+            ],
+        },
+        {
+            name: "closing and reopening the dialog",
+            actions: [setOpenAction({ isOpen: false }), cancelAsyncAction(), setOpenAction({ isOpen: true })],
+        },
+    ])("keeps generating without cancellation when $name", async ({ actions }) => {
+        const run = setup();
+        let controller!: ReadableStreamDefaultController<IChatConversationItem>;
+        const cancel = vi.fn();
+        run.stream.mockReturnValueOnce(
+            new ReadableStream<IChatConversationItem>({
+                start(value) {
+                    controller = value;
+                },
+                cancel,
+            }),
+        );
+        run.startWatching();
+
+        for (const action of actions) {
+            run.send(action);
+        }
+
+        expect(run.store.getState().messages.conversationsData[conversation.localId].asyncProcess).toBe(
+            "evaluating",
+        );
+        expect(run.messages().at(-1)?.complete).not.toBe(true);
+        expect(run.messages().at(-1)?.cancelled).not.toBe(true);
+        expect(cancel).not.toHaveBeenCalled();
+        expect(run.api.cancel).not.toHaveBeenCalled();
+
+        controller.enqueue({
+            type: "item",
+            id: "background-answer",
+            responseId: "background-response",
+            role: "assistant",
+            content: { type: "text", text: "Still generating" },
+            createdAt: 1,
+        });
+        await vi.waitFor(() =>
+            expect(run.messages().at(-1)?.content).toEqual({ type: "text", text: "Still generating" }),
+        );
+        controller.close();
+        await vi.waitFor(() => expect(run.messages().at(-1)?.complete).toBe(true));
+        expect(run.messages().at(-1)?.cancelled).toBe(false);
+        expect(cancel).not.toHaveBeenCalled();
+        expect(run.api.cancel).not.toHaveBeenCalled();
+    });
+
+    it("finishes a background reply without changing a newer conversation's evaluation", async () => {
+        const run = setup();
+        const other = { ...conversation, id: "other-backend", localId: "other-local" };
+        let controller!: ReadableStreamDefaultController<IChatConversationItem>;
+        const cancel = vi.fn();
+        run.stream
+            .mockReturnValueOnce(
+                new ReadableStream<IChatConversationItem>({
+                    start(value) {
+                        controller = value;
+                    },
+                    cancel,
+                }),
+            )
+            .mockReturnValueOnce(new ReadableStream<IChatConversationItem>());
+        run.startWatching();
+        run.send(setCurrentConversationAction({ conversation: other }));
+        run.send(newMessageAction(makeUserItem({ type: "text", text: "Another question" })));
+        const selected = run.store.getState().messages.currentConversation;
+        const otherData = run.store.getState().messages.conversationsData[other.localId];
+
+        controller.enqueue({
+            type: "item",
+            id: "background-answer",
+            responseId: "background-response",
+            role: "assistant",
+            content: { type: "text", text: "Background answer" },
+            createdAt: 1,
+        });
+        controller.close();
+        await vi.waitFor(() => expect(run.messages().at(-1)?.complete).toBe(true));
+
+        expect(run.messages().at(-1)?.content).toEqual({ type: "text", text: "Background answer" });
+        expect(run.messages().at(-1)?.cancelled).toBe(false);
+        expect(run.store.getState().messages.currentConversation).toEqual(selected);
+        expect(run.store.getState().messages.conversationsData[other.localId]).toEqual(otherData);
+        expect(otherData.asyncProcess).toBe("evaluating");
+        expect(cancel).not.toHaveBeenCalled();
+        expect(run.api.cancel).not.toHaveBeenCalled();
+
+        run.send(stopResponseAction({ conversationLocalId: other.localId }));
+        expect(run.api.cancel).toHaveBeenCalledExactlyOnceWith(other.id);
+    });
+
+    it("finishes preparation before honoring Stop when creation is pending", async () => {
+        const run = setup({ current: draft });
+        const pending = deferred<IChatConversation>();
+        run.api.create.mockReturnValueOnce(pending.promise);
+        run.startWatching();
+
+        run.send(stop);
+        run.send(stop);
+
+        expect(run.store.getState().messages.conversationsData[draft.localId].asyncProcess).toBe(
+            "evaluating",
+        );
+        expect(run.api.cancel).not.toHaveBeenCalled();
+        pending.resolve(created);
+        await vi.waitFor(() => expect(run.messages().at(-1)?.cancelled).toBe(true));
+        expect(run.messages().at(-1)).toMatchObject({ complete: true, cancelled: true, streaming: false });
+        expect(run.store.getState().messages.conversationsData[draft.localId].asyncProcess).toBeUndefined();
+        expect(run.store.getState().messages.currentConversation?.id).toBe(created.id);
+        expect(run.api.update).toHaveBeenCalledExactlyOnceWith(created.id, { title: "How are sales?" });
+        expect(run.api.cancel).toHaveBeenCalledExactlyOnceWith(created.id);
+        expect(run.stream).not.toHaveBeenCalled();
+    });
+
+    it("captures the created backend ID before title preparation completes", async () => {
+        const run = setup({ current: draft });
+        const pending = deferred<IChatConversation>();
+        run.api.update.mockReturnValueOnce(pending.promise);
+        run.startWatching();
+        await vi.waitFor(() => expect(run.api.update).toHaveBeenCalledOnce());
+
+        run.send(stop);
+        expect(run.api.cancel).not.toHaveBeenCalled();
+        pending.resolve(created);
+        await vi.waitFor(() => expect(run.messages().at(-1)?.cancelled).toBe(true));
+        expect(run.api.cancel).toHaveBeenCalledExactlyOnceWith(created.id);
+        expect(run.stream).not.toHaveBeenCalled();
+        expect(run.store.getState().messages.currentConversation?.id).toBe(created.id);
+    });
+
+    it("stops a pending agent switch without applying its late result or starting a stream", async () => {
+        const run = setup({ pendingAgentId: "next-agent" });
+        const pending = deferred<IChatConversation>();
+        run.api.switchAgent.mockReturnValueOnce(pending.promise);
+        run.startWatching();
+        run.send(stop);
+        run.send(stop);
+
+        expect(run.api.cancel).toHaveBeenCalledExactlyOnceWith(conversation.id);
+        pending.resolve({ ...conversation, id: "late-id", agentId: "next-agent" });
+        await Promise.resolve();
+        expect(run.query).not.toHaveBeenCalled();
+        expect(run.actions.some(revertAgentSwitchAction.match)).toBe(false);
+        expect(run.store.getState().messages.currentConversation?.id).toBe(conversation.id);
+        expect(run.messages().at(-1)).toMatchObject({ complete: true, cancelled: true });
+    });
+
+    it.each([
+        undefined,
+        { type: "text", text: "Partial answer" },
+        { type: "reasoning", summary: "Thinking" },
+    ] as const)(
+        "retains interrupted content and releases evaluation without waiting for the hook: %j",
+        async (content) => {
+            const run = setup();
+            let controller!: ReadableStreamDefaultController<IChatConversationItem>;
+            const pendingCleanup = deferred<void>();
+            const cancelReader = vi.fn(() => pendingCleanup.promise);
+            run.stream.mockReturnValueOnce(
+                new ReadableStream<IChatConversationItem>({
+                    start(value) {
+                        controller = value;
+                    },
+                    cancel: cancelReader,
+                }),
+            );
+            const pendingHook = deferred<void>();
+            run.api.cancel.mockReturnValueOnce(pendingHook.promise);
+            run.startWatching();
+            if (content) {
+                controller.enqueue({
+                    type: "item",
+                    id: "partial",
+                    responseId: "response",
+                    role: "assistant",
+                    content,
+                    createdAt: 1,
+                });
+            }
+            await vi.waitFor(() =>
+                expect(run.messages().at(-1)?.content).toEqual(content ?? { type: "reasoning", summary: "" }),
+            );
+            const interrupted = run.messages().at(-1)!;
+
+            run.send(stop);
+            run.send(stop);
+
+            expect(run.messages().at(-1)).toMatchObject({
+                localId: interrupted.localId,
+                content: interrupted.content,
+                complete: true,
+                cancelled: true,
+                streaming: false,
+            });
+            expect(cancelReader).toHaveBeenCalledOnce();
+            expect(run.api.cancel).toHaveBeenCalledExactlyOnceWith(conversation.id);
+            expect(run.store.getState().messages.currentConversation?.inProgress).toBe(false);
+            expect(
+                run.store.getState().messages.conversationsData[conversation.localId].asyncProcess,
+            ).toBeUndefined();
+
+            run.send(newMessageAction(makeUserItem({ type: "text", text: "Follow up" })));
+            await vi.waitFor(() => expect(run.messages().at(-1)?.complete).toBe(true));
+            expect(run.stream).toHaveBeenCalledTimes(2);
+            expect(run.messages().find((item) => item.localId === interrupted.localId)?.cancelled).toBe(true);
+            pendingCleanup.resolve();
+            pendingHook.resolve();
+        },
+    );
+
+    it.each([false, true])(
+        "isolates late cleanup settlement from an active immediate follow-up (reject: %s)",
+        async (reject) => {
+            const run = setup();
+            const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+            const pendingCleanup = deferred<void>();
+            const pendingHook = deferred<void>();
+            const controllers: ReadableStreamDefaultController<IChatConversationItem>[] = [];
+            const cancelReader = vi.fn(() => pendingCleanup.promise);
+            run.stream.mockImplementation(
+                () =>
+                    new ReadableStream<IChatConversationItem>({
+                        start(controller) {
+                            controllers.push(controller);
+                        },
+                        cancel: cancelReader,
+                    }),
+            );
+            run.api.cancel.mockReturnValueOnce(pendingHook.promise);
+            run.startWatching();
+            controllers[0].enqueue({
+                type: "item",
+                id: "partial",
+                responseId: "response",
+                role: "assistant",
+                content: { type: "text", text: "Keep this partial answer" },
+                createdAt: 1,
+            });
+            await vi.waitFor(() =>
+                expect(run.messages().at(-1)?.content).toEqual({
+                    type: "text",
+                    text: "Keep this partial answer",
+                }),
+            );
+
+            run.send(stop);
+            const stopped = run.messages().at(-1)!;
+            expect(stopped).toMatchObject({ complete: true, cancelled: true, streaming: false });
+            run.send(newMessageAction(makeUserItem({ type: "text", text: "Immediate follow-up" })));
+            expect(run.stream).toHaveBeenCalledTimes(2);
+            expect(cancelReader).toHaveBeenCalledOnce();
+            expect(run.api.cancel).toHaveBeenCalledExactlyOnceWith(conversation.id);
+            const active = run.messages().at(-1)!;
+            const selected = run.store.getState().messages.currentConversation;
+            const beforeSettlement = run.store.getState().messages.conversationsData[conversation.localId];
+            expect(beforeSettlement.asyncProcess).toBe("evaluating");
+            expect(active.localId).not.toBe(stopped.localId);
+            expect(active.complete).not.toBe(true);
+
+            const error = new Error("Late cancellation failure");
+            if (reject) {
+                pendingCleanup.reject(error);
+                pendingHook.reject(error);
+            } else {
+                pendingCleanup.resolve();
+                pendingHook.resolve();
+            }
+            await Promise.allSettled([pendingCleanup.promise, pendingHook.promise]);
+            expect(logged.mock.calls).toEqual(
+                reject ? [["Failed to cancel backend conversation", error]] : [],
+            );
+
+            expect(run.store.getState().messages.currentConversation).toEqual(selected);
+            expect(run.store.getState().messages.conversationsData[conversation.localId]).toEqual(
+                beforeSettlement,
+            );
+            expect(run.messages().find((item) => item.localId === stopped.localId)).toEqual({
+                ...stopped,
+                filled: true,
+            });
+            expect(run.actions.some(evaluateMessageErrorAction.match)).toBe(false);
+            controllers[1].enqueue({
+                type: "item",
+                id: "follow-up",
+                responseId: "next-response",
+                role: "assistant",
+                content: { type: "text", text: "Follow-up answer" },
+                createdAt: 2,
+            });
+            controllers[1].close();
+            await vi.waitFor(() => expect(run.messages().at(-1)?.complete).toBe(true));
+            expect(run.messages().at(-1)).toMatchObject({
+                localId: active.localId,
+                cancelled: false,
+                content: { type: "text", text: "Follow-up answer" },
+            });
+            expect(run.messages().find((item) => item.localId === stopped.localId)).toEqual({
+                ...stopped,
+                filled: true,
+            });
+        },
+    );
+
+    it("stops only the specified conversation and uses its backend ID after selection changes", async () => {
+        const run = setup();
+        run.stream.mockImplementation(() => new ReadableStream<IChatConversationItem>());
+        run.startWatching();
+        const other = { ...conversation, id: "other-backend", localId: "other-local" };
+        run.send(setCurrentConversationAction({ conversation: other }));
+        run.send(newMessageAction(makeUserItem({ type: "text", text: "Other prompt" })));
+        const selected = run.store.getState().messages.currentConversation;
+
+        run.send(stop);
+        run.send(stop);
+
+        expect(run.api.cancel).toHaveBeenCalledExactlyOnceWith(conversation.id);
+        expect(run.store.getState().messages.currentConversation).toEqual(selected);
+        expect(selected?.inProgress).toBe(true);
+        expect(run.store.getState().messages.conversationsData[other.localId].asyncProcess).toBe(
+            "evaluating",
+        );
+        expect(run.messages().at(-1)?.cancelled).toBe(true);
+    });
+
+    it("handles hook rejection without changing the stopped message or a newer evaluation", async () => {
+        const run = setup();
+        const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+        const error = new Error("Cancellation unavailable");
+        run.api.cancel.mockRejectedValueOnce(error);
+        run.stream.mockImplementation(() => new ReadableStream<IChatConversationItem>());
+        run.startWatching();
+        run.send(stop);
+        const stopped = run.messages().at(-1)!;
+        run.send(newMessageAction(makeUserItem({ type: "text", text: "Continue" })));
+
+        await vi.waitFor(() =>
+            expect(logged).toHaveBeenCalledWith("Failed to cancel backend conversation", error),
+        );
+        expect(run.messages().find((item) => item.localId === stopped.localId)).toEqual({
+            ...stopped,
+            filled: true,
+        });
+        expect(run.store.getState().messages.conversationsData[conversation.localId].asyncProcess).toBe(
+            "evaluating",
+        );
+        expect(run.actions.some(evaluateMessageErrorAction.match)).toBe(false);
+    });
+
+    it("does not invoke the hook for an idle or normally completed evaluation", async () => {
+        const run = setup();
+        run.startWatching();
+        run.send(stopResponseAction({ conversationLocalId: "idle" }));
+        await vi.waitFor(() => expect(run.messages().at(-1)?.complete).toBe(true));
+        run.send(stop);
+
+        expect(run.api.cancel).not.toHaveBeenCalled();
+        expect(run.messages().at(-1)?.cancelled).toBe(false);
+    });
+
+    it("does not invoke the hook when normal completion wins the Stop race", async () => {
+        const run = setup();
+        run.startWatching(() => run.send(stop));
+        await vi.waitFor(() => expect(run.messages().at(-1)?.complete).toBe(true));
+
+        expect(run.api.cancel).not.toHaveBeenCalled();
+        expect(run.messages().at(-1)?.cancelled).toBe(false);
+    });
+
+    it("uses the backend-returned ID after a successful agent switch", async () => {
+        const run = setup({ pendingAgentId: "next-agent" });
+        run.api.switchAgent.mockResolvedValueOnce({
+            ...conversation,
+            id: "switched-backend",
+            agentId: "next-agent",
+        });
+        run.stream.mockReturnValueOnce(new ReadableStream<IChatConversationItem>());
+        run.startWatching();
+        await vi.waitFor(() => expect(run.stream).toHaveBeenCalledOnce());
+
+        run.send(stop);
+
+        expect(run.api.cancel).toHaveBeenCalledExactlyOnceWith("switched-backend");
+        expect(run.api.getConversationThread).toHaveBeenCalledExactlyOnceWith("switched-backend");
+    });
+
+    it("does not invoke the cancellation hook for an ordinary generation failure", async () => {
+        const run = setup();
+        run.stream.mockReturnValueOnce(
+            new ReadableStream<IChatConversationItem>({
+                start(controller) {
+                    controller.error(new Error("Stream failed"));
+                },
+            }),
+        );
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        run.startWatching();
+        await vi.waitFor(() => expect(run.messages().at(-1)?.complete).toBe(true));
+        run.send(stop);
+
+        expect(run.messages().at(-1)?.content.type).toBe("error");
+        expect(run.api.cancel).not.toHaveBeenCalled();
+    });
+
+    it("does not invoke the backend hook when the saga is cancelled without deliberate Stop", async () => {
+        const run = setup();
+        run.stream.mockReturnValueOnce(new ReadableStream<IChatConversationItem>());
+        const task = run.startWatching();
+
+        task.cancel();
+        await task.toPromise();
+
+        expect(run.messages().at(-1)).toMatchObject({ complete: true, cancelled: true });
+        expect(run.api.cancel).not.toHaveBeenCalled();
+    });
+
+    it("does not let an older normally completed segment clear a newer evaluation", async () => {
+        const run = setup();
+        run.startWatching();
+        await vi.waitFor(() => expect(run.messages().at(-1)?.complete).toBe(true));
+        const completed = run.messages().at(-1)!;
+        run.stream.mockReturnValueOnce(new ReadableStream<IChatConversationItem>());
+        run.send(newMessageAction(makeUserItem({ type: "text", text: "Continue" })));
+        run.send(
+            evaluateMessageErrorAction({
+                conversationId: conversation.localId,
+                assistantMessageId: completed.localId,
+                error: { type: "error", message: "Stale error" },
+            }),
+        );
+        run.send(
+            evaluateMessageCompleteAction({
+                conversationId: conversation.localId,
+                assistantMessageId: completed.localId,
+                cancelled: false,
+            }),
+        );
+
+        expect(run.messages().find((item) => item.localId === completed.localId)).toEqual({
+            ...completed,
+            filled: true,
+        });
+        expect(run.store.getState().messages.conversationsData[conversation.localId].asyncProcess).toBe(
+            "evaluating",
+        );
+        expect(run.store.getState().messages.currentConversation?.inProgress).toBe(true);
+        expect(run.api.cancel).not.toHaveBeenCalled();
+    });
+
+    it("ignores a final chunk already queued when Stop wins the race", async () => {
+        const run = setup();
+        let controller!: ReadableStreamDefaultController<IChatConversationItem>;
+        run.stream.mockReturnValueOnce(
+            new ReadableStream<IChatConversationItem>({
+                start(value) {
+                    controller = value;
+                },
+            }),
+        );
+        run.startWatching();
+        controller.enqueue({
+            type: "item",
+            id: "late",
+            responseId: "response",
+            role: "assistant",
+            content: { type: "text", text: "Too late" },
+            createdAt: 1,
+        });
+        controller.close();
+        run.send(stop);
+        await Promise.resolve();
+
+        expect(run.messages().at(-1)).toMatchObject({
+            content: { type: "reasoning", summary: "" },
+            complete: true,
+            cancelled: true,
+        });
+        expect(run.actions.some(evaluateMessageStreamingAction.match)).toBe(false);
+        expect(run.actions.filter(evaluateMessageCompleteAction.match)).toHaveLength(1);
+        expect(run.api.cancel).toHaveBeenCalledExactlyOnceWith(conversation.id);
+    });
+
+    it("does not let stale finalization or streaming clear a newer evaluation", () => {
+        const run = setup();
+        run.stream.mockImplementation(() => new ReadableStream<IChatConversationItem>());
+        run.startWatching();
+        run.send(stop);
+        const stopped = run.messages().at(-1)!;
+        run.send(newMessageAction(makeUserItem({ type: "text", text: "Continue" })));
+        run.send(
+            evaluateMessageCompleteAction({
+                conversationId: conversation.localId,
+                assistantMessageId: stopped.localId,
+                cancelled: false,
+            }),
+        );
+        run.send(
+            evaluateMessageStreamingAction({
+                conversationId: conversation.localId,
+                assistantMessageId: stopped.localId,
+                content: { type: "text", text: "Late content" },
+            }),
+        );
+
+        expect(run.messages().find((item) => item.localId === stopped.localId)).toEqual({
+            ...stopped,
+            filled: true,
+        });
+        expect(run.store.getState().messages.conversationsData[conversation.localId].asyncProcess).toBe(
+            "evaluating",
+        );
+        expect(run.store.getState().messages.currentConversation?.inProgress).toBe(true);
+    });
+});
 
 describe("onUserMessage conversation preparation", () => {
     it.each([
@@ -376,7 +1021,9 @@ describe("onUserMessage conversation preparation", () => {
                 title: "Server title",
                 agentId: expected?.agentId,
             });
-            expect(run.actions.filter(upsertConversationAction.match)[0].payload.conversation).toStrictEqual({
+            expect(
+                run.actions.filter(upsertConversationAction.match).at(-1)?.payload.conversation,
+            ).toStrictEqual({
                 ...created,
                 localId: draft.localId,
                 title: "Server title",
@@ -385,6 +1032,7 @@ describe("onUserMessage conversation preparation", () => {
             expect(run.trace).toEqual([
                 evaluateMessageAction.type,
                 "create",
+                upsertConversationAction.type,
                 "update",
                 upsertConversationAction.type,
                 "chatConversationChanged",
@@ -435,7 +1083,7 @@ describe("onUserMessage conversation preparation", () => {
     });
 
     it.each(["create", "update"] as const)(
-        "keeps %s failures on the draft without starting a stream",
+        "keeps %s failures on the local conversation without starting a stream",
         async (stage) => {
             const run = setup({ current: draft });
             run.api[stage].mockRejectedValueOnce(new Error("Preparation failed"));
@@ -444,6 +1092,7 @@ describe("onUserMessage conversation preparation", () => {
 
             expect(run.actions.map((action) => action.type)).toEqual([
                 evaluateMessageAction.type,
+                ...(stage === "update" ? [upsertConversationAction.type] : []),
                 evaluateMessageErrorAction.type,
                 evaluateMessageCompleteAction.type,
             ]);
@@ -451,7 +1100,9 @@ describe("onUserMessage conversation preparation", () => {
                 type: "error",
                 message: "Error: Preparation failed",
             });
-            expect(run.store.getState().messages.currentConversation?.id).toBe("");
+            expect(run.store.getState().messages.currentConversation?.id).toBe(
+                stage === "update" ? created.id : "",
+            );
             expect(run.store.getState().messages.currentConversation?.inProgress).toBe(false);
             expect(run.messages().at(-1)).toMatchObject({ complete: true, streaming: false });
             expect(run.query).not.toHaveBeenCalled();
@@ -579,7 +1230,7 @@ describe("onUserMessage deferred agent switching", () => {
         expect(state.threadId).toBe(navigateAway ? selected.threadId : switched.id);
         expect(state.selectedAgentId).toBe(navigateAway ? "other-agent" : switched.agentId);
         expect(run.api.switchAgent).toHaveBeenCalledExactlyOnceWith(conversation.id, "next-agent");
-        expect(run.api.getConversationThread).toHaveBeenCalledExactlyOnceWith(conversation.id);
+        expect(run.api.getConversationThread).toHaveBeenCalledExactlyOnceWith(switched.id);
         expect(run.messages().at(-1)?.complete).toBe(true);
     });
 

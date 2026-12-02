@@ -1,6 +1,8 @@
 // (C) 2020-2026 GoodData Corporation
 
 import {
+    type DatePeriodGranularity,
+    type DatePeriodLiteral,
     type EmptyValues,
     type ILowerBoundedFilter,
     type IUpperBoundedFilter,
@@ -89,7 +91,11 @@ export interface ITransformedMatchAttributeFilter {
 
 export interface IExternalFiltersObject {
     attributeFilters: ITransformedAttributeFilterItem[];
-    dateFilters: Array<ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem>;
+    dateFilters: Array<
+        | ITransformedDateFilterItem
+        | ITransformedParameterizedDateFilterItem
+        | ITransformedAbsoluteGranularityDateFilterItem
+    >;
     rankingFilter?: ITransformedRankingFilter;
     arbitraryAttributeFilters?: ITransformedArbitraryAttributeFilter[];
     matchAttributeFilters?: ITransformedMatchAttributeFilter[];
@@ -133,9 +139,27 @@ export interface ITransformedParameterizedDateFilterItem {
 }
 
 function isTransformedParameterizedDateFilterItem(
-    dateFilter: ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem,
+    dateFilter:
+        | ITransformedDateFilterItem
+        | ITransformedParameterizedDateFilterItem
+        | ITransformedAbsoluteGranularityDateFilterItem,
 ): dateFilter is ITransformedParameterizedDateFilterItem {
     return "parameterRef" in dateFilter;
+}
+
+/**
+ * An absolute date filter with granularity: a range of whole weeks, months, quarters or years. Unlike
+ * {@link ITransformedDateFilterItem}, the range may be open on one side.
+ */
+export interface ITransformedAbsoluteGranularityDateFilterItem {
+    type: "absoluteGranularity";
+    granularity: DatePeriodGranularity;
+    from?: DatePeriodLiteral;
+    to?: DatePeriodLiteral;
+    emptyValueHandling?: EmptyValues;
+    datasetUri?: string;
+    datasetIdentifier?: string;
+    localIdentifier?: string;
 }
 
 export interface ITransformedAttributeFilterItem {
@@ -156,6 +180,7 @@ const DATE_FORMAT_REGEX_TIME_SUPPORT = /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/;
 // When second granularities are enabled, absolute date filters may carry second precision - (YYYY-MM-DD HH:mm:ss)
 const DATE_FORMAT_REGEX_TIME_SUPPORT_WITH_SECONDS = /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}(:\d{2})?)?$/;
 export const ALL_TIME_GRANULARITY = "ALL_TIME_GRANULARITY";
+const EMPTY_VALUES: readonly EmptyValues[] = ["include", "exclude", "only"];
 
 export type ITransformedFilterItem = ITransformedDateFilterItem | ITransformedAttributeFilterItem;
 
@@ -197,12 +222,16 @@ function isValidDateFilterFormat(
         );
     } else if (isAbsoluteGranularityDateFilter(filterItem)) {
         const {
-            absoluteGranularityDateFilter: { from, to, dataSet, granularity },
+            absoluteGranularityDateFilter: { from, to, dataSet, granularity, emptyValueHandling },
         } = filterItem;
 
         const isValidDataSet = shouldValidateDataSet ? validateDataSet(dataSet) : true;
+        // a range open on one side is not supported in embedding yet
         return (
             isValidDataSet &&
+            from !== undefined &&
+            to !== undefined &&
+            (emptyValueHandling === undefined || EMPTY_VALUES.includes(emptyValueHandling)) &&
             isDatePeriodGranularity(granularity) &&
             isValidDatePeriodRange(granularity, from, to)
         );
@@ -496,7 +525,11 @@ function getDfType(
 
 function transformDateFilterItem(
     dateFilterItem: DateFilterItemOfAnyType,
-): ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem | undefined {
+):
+    | ITransformedDateFilterItem
+    | ITransformedParameterizedDateFilterItem
+    | ITransformedAbsoluteGranularityDateFilterItem
+    | undefined {
     if (isAbsoluteDateFilter(dateFilterItem)) {
         const {
             absoluteDateFilter: { dataSet, from, to },
@@ -511,7 +544,21 @@ function transformDateFilterItem(
             ...(localIdentifier ? { localIdentifier } : {}),
         };
     } else if (isAbsoluteGranularityDateFilter(dateFilterItem)) {
-        throw new Error("Absolute date filters with granularity are not supported.");
+        const {
+            absoluteGranularityDateFilter: { dataSet, granularity, from, to, emptyValueHandling },
+            localIdentifier,
+        } = dateFilterItem;
+        const { uri: datasetUri, identifier: datasetIdentifier } = getObjectUriIdentifier(dataSet);
+        return {
+            type: "absoluteGranularity",
+            granularity,
+            ...(from === undefined ? {} : { from }),
+            ...(to === undefined ? {} : { to }),
+            ...(emptyValueHandling === undefined ? {} : { emptyValueHandling }),
+            datasetUri,
+            datasetIdentifier,
+            ...(localIdentifier ? { localIdentifier } : {}),
+        };
     } else if (isRelativeDateFilter(dateFilterItem)) {
         const {
             relativeDateFilter: { granularity, dataSet, from, to, boundedFilter },
@@ -699,6 +746,18 @@ export function transformFilterContext(filters: FilterItem[]): IExternalFiltersO
             return externalFilters;
         },
         defaultFiltersObject,
+    );
+}
+
+/**
+ * Tells whether the transformed date filter is an absolute date filter with granularity.
+ */
+export function isTransformedAbsoluteGranularityDateFilterItem(
+    filterItem: unknown,
+): filterItem is ITransformedAbsoluteGranularityDateFilterItem {
+    return (
+        (filterItem as Partial<ITransformedAbsoluteGranularityDateFilterItem> | undefined)?.type ===
+        "absoluteGranularity"
     );
 }
 

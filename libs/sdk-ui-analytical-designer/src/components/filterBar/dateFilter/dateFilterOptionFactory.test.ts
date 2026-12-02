@@ -8,7 +8,9 @@ import { ALL_TIME } from "../../../constants/presets.js";
 
 import {
     buildDateFilterValueFromDateFilterOption,
+    isOptionStoringEmptyValuesMode,
     matchDateFilterValueToDateFilterOption,
+    withStoredLocalIdentifier,
 } from "./dateFilterOptionFactory.js";
 import {
     ALL_TIME_FILTER_OPTION,
@@ -123,6 +125,86 @@ describe("Date filter option factory", () => {
                 ),
             );
             expect(result).toMatchSnapshot();
+        });
+    });
+
+    describe("whole periods of a granularity", () => {
+        const months = {
+            type: "absoluteGranularity",
+            granularity: "GDC.time.month",
+            from: "2026-01",
+            to: "2026-03",
+        } as const;
+
+        it("should build the static period option of whole periods", () => {
+            expect(matchDateFilterValueToDateFilterOption(months)).toEqual({
+                filterOption: {
+                    localIdentifier: "ABSOLUTE_FORM",
+                    type: "absoluteGranularityForm",
+                    name: "",
+                    visible: true,
+                    granularity: "GDC.time.month",
+                    from: "2026-01",
+                    to: "2026-03",
+                },
+                excludeCurrentPeriod: false,
+            });
+        });
+
+        it("should share the identifier with the static period of days, so the picker selects it", () => {
+            expect(matchDateFilterValueToDateFilterOption(months)?.filterOption.localIdentifier).toBe(
+                STATIC_PERIOD_FILTER_OPTION.localIdentifier,
+            );
+        });
+
+        it.each([
+            ["the start", { type: "absoluteGranularity", granularity: "GDC.time.week", to: "2026-05" }],
+            ["the end", { type: "absoluteGranularity", granularity: "GDC.time.year", from: "2026" }],
+        ] as const)("should come back unchanged with a range open at %s", (_, config) => {
+            const option = matchDateFilterValueToDateFilterOption(config);
+
+            expect(buildDateFilterValueFromDateFilterOption(option!.filterOption)).toEqual(config);
+        });
+
+        it("should build the value of whole periods from their option", () => {
+            const option = matchDateFilterValueToDateFilterOption(months);
+
+            expect(buildDateFilterValueFromDateFilterOption(option!.filterOption)).toEqual(months);
+        });
+
+        it("should keep the stored local identifier when whole periods replace whole periods", () => {
+            const picked = { ...months, to: "2026-06" };
+
+            expect(withStoredLocalIdentifier(picked, { ...months, localIdentifier: "stored" })).toEqual({
+                ...picked,
+                localIdentifier: "stored",
+            });
+        });
+
+        it.each([
+            ["the stored filter has none", months],
+            ["the stored filter is not on whole periods", { type: "absolute", interval: ["a", "b"] }],
+            ["there is no stored filter", undefined],
+        ])("should add no local identifier when %s", (_, stored) => {
+            expect(withStoredLocalIdentifier(months, stored)).toBe(months);
+        });
+
+        it("should add no local identifier to a period that is not whole periods", () => {
+            const days = { type: "absolute", granularity: "GDC.time.date", interval: ["a", "b"] };
+
+            expect(withStoredLocalIdentifier(days, { ...months, localIdentifier: "stored" })).toBe(days);
+        });
+
+        it("should store its empty values mode itself, as a filter with a period does", () => {
+            expect(isOptionStoringEmptyValuesMode(matchDateFilterValueToDateFilterOption(months)!)).toBe(
+                true,
+            );
+            expect(
+                isOptionStoringEmptyValuesMode({
+                    filterOption: STATIC_PERIOD_FILTER_OPTION,
+                    excludeCurrentPeriod: false,
+                }),
+            ).toBe(false);
         });
     });
 });

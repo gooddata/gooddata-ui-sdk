@@ -33735,11 +33735,44 @@
                 ],
                 "type": "object",
                 "properties": {
+                    "dataSet": {
+                        "$ref": "#/components/schemas/IdentifierRef"
+                    },
                     "filterLocalIdentifier": {
                         "type": "string"
                     },
                     "isCommonDate": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "AttributeFilterConfig": {
+                "required": [
+                    "localIdentifier"
+                ],
+                "type": "object",
+                "properties": {
+                    "displayAsLabel": {
+                        "$ref": "#/components/schemas/IdentifierRef"
+                    },
+                    "localIdentifier": {
+                        "type": "string"
+                    },
+                    "mode": {
+                        "type": "string",
+                        "enum": [
+                            "readonly",
+                            "hidden",
+                            "active"
+                        ]
+                    },
+                    "selectionType": {
+                        "type": "string",
+                        "enum": [
+                            "list",
+                            "text",
+                            "listOrText"
+                        ]
                     }
                 }
             },
@@ -33777,6 +33810,24 @@
                     },
                     "over": {
                         "$ref": "#/components/schemas/Over"
+                    }
+                }
+            },
+            "AttributeFilterReference": {
+                "required": [
+                    "displayForm",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "displayForm": {
+                        "$ref": "#/components/schemas/IdentifierRef"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "attributeFilterReference"
+                        ]
                     }
                 }
             },
@@ -35730,16 +35781,15 @@
                 "properties": {
                     "matchAttributeFilter": {
                         "required": [
-                            "caseSensitive",
                             "displayForm",
                             "literal",
-                            "negativeSelection",
                             "operator"
                         ],
                         "type": "object",
                         "properties": {
                             "caseSensitive": {
-                                "type": "boolean"
+                                "type": "boolean",
+                                "default": false
                             },
                             "displayForm": {
                                 "$ref": "#/components/schemas/IdentifierRef"
@@ -35751,7 +35801,8 @@
                                 "type": "string"
                             },
                             "negativeSelection": {
-                                "type": "boolean"
+                                "type": "boolean",
+                                "default": false
                             },
                             "operator": {
                                 "type": "string",
@@ -36188,6 +36239,24 @@
                     }
                 ]
             },
+            "DateFilterReference": {
+                "required": [
+                    "dataSet",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "dataSet": {
+                        "$ref": "#/components/schemas/IdentifierRef"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "dateFilterReference"
+                        ]
+                    }
+                }
+            },
             "DateRangeParameterDefinition": {
                 "required": [
                     "defaultValue",
@@ -36296,7 +36365,8 @@
                                 "dashboard_builder",
                                 "dashboard_editor",
                                 "report_builder",
-                                "document_builder"
+                                "document_builder",
+                                "document_editor"
                             ]
                         }
                     },
@@ -42133,6 +42203,29 @@
                     }
                 }
             },
+            "IgnoreDashboardFilter": {
+                "type": "object",
+                "description": "A reference to a dashboard filter, selected by `type`.",
+                "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                        "attributeFilterReference": "#/components/schemas/AttributeFilterReference",
+                        "dateFilterReference": "#/components/schemas/DateFilterReference",
+                        "measureValueFilterReference": "#/components/schemas/MeasureValueFilterReference"
+                    }
+                },
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/AttributeFilterReference"
+                    },
+                    {
+                        "$ref": "#/components/schemas/DateFilterReference"
+                    },
+                    {
+                        "$ref": "#/components/schemas/MeasureValueFilterReference"
+                    }
+                ]
+            },
             "ImageExportRequest": {
                 "required": [
                     "dashboardId",
@@ -42410,7 +42503,8 @@
                                         "dashboard_builder",
                                         "dashboard_editor",
                                         "report_builder",
-                                        "document_builder"
+                                        "document_builder",
+                                        "document_editor"
                                     ]
                                 }
                             },
@@ -42568,7 +42662,8 @@
                                         "dashboard_builder",
                                         "dashboard_editor",
                                         "report_builder",
-                                        "document_builder"
+                                        "document_builder",
+                                        "document_editor"
                                     ]
                                 }
                             },
@@ -42835,7 +42930,8 @@
                                         "dashboard_builder",
                                         "dashboard_editor",
                                         "report_builder",
-                                        "document_builder"
+                                        "document_builder",
+                                        "document_editor"
                                     ]
                                 }
                             },
@@ -58578,192 +58674,15 @@
                             },
                             "content": {
                                 "type": "object",
-                                "properties": {
-                                    "attributeFilterConfigs": {
-                                        "type": "array",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentAttributeFilterConfig"
-                                        }
-                                    },
-                                    "defaults": {
-                                        "$ref": "#/components/schemas/PublisherDocumentDefaults"
-                                    },
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Document filters, at most one per attribute display form or date dataset.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "formatLocale": {
-                                        "type": "string",
-                                        "description": "Locale for formatting dates in variables, charts and tables."
-                                    },
-                                    "locale": {
-                                        "type": "string",
-                                        "description": "Locale of the text the product writes, such as `de-DE`."
-                                    },
-                                    "pages": {
-                                        "type": "array",
-                                        "description": "The document's pages, when it has no sections.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentPage"
-                                        }
-                                    },
-                                    "sections": {
-                                        "type": "array",
-                                        "description": "Groups of pages, when the document has no top-level pages.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentSection"
-                                        }
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentAreaStyle"
-                                    }
-                                },
                                 "description": "Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "defaults": {
-                                        "pageSize": "widescreen",
-                                        "takeaway": {
-                                            "generation": {
-                                                "instructions": "Write for executives. Lead with the change."
-                                            }
-                                        }
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
                                     },
-                                    "style": {
-                                        "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                        "gap": 28
-                                    },
-                                    "filters": [
-                                        {
-                                            "attributeFilter": {
-                                                "displayForm": {
-                                                    "identifier": "brand.name",
-                                                    "type": "displayForm"
-                                                },
-                                                "negativeSelection": true,
-                                                "attributeElements": {
-                                                    "uris": []
-                                                },
-                                                "localIdentifier": "document_filter_brand_name",
-                                                "title": "Brand"
-                                            }
-                                        }
-                                    ],
-                                    "pages": [
-                                        {
-                                            "id": "page_7f3a91c4",
-                                            "kind": "cover",
-                                            "style": {
-                                                "backgroundImage": "{theme.coverImage}",
-                                                "backgroundImageOpacity": 0.35,
-                                                "backgroundColor": "{theme.colors.backgrounds.inverse}"
-                                            },
-                                            "layout": {
-                                                "type": "column",
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "coverTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "{documentName}",
-                                                        "style": {
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "coverSubtitle",
-                                                        "markdown": "{documentDateRange}",
-                                                        "style": {
-                                                            "textStyle": "h3",
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_c41d9a07",
-                                            "kind": "content",
-                                            "notes": "Mention the EMEA promotion.",
-                                            "layout": {
-                                                "type": "column",
-                                                "style": {
-                                                    "gap": "{theme.spacing.gap.normal}"
-                                                },
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "pageTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "Revenue grew **12 %** in {documentDateRange}"
-                                                    },
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 9,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "proportion": 2,
-                                                                "visualization": {
-                                                                    "identifier": "revenue_by_month",
-                                                                    "type": "insight"
-                                                                },
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "dateDataSet": {
-                                                                    "identifier": "date",
-                                                                    "type": "dataSet"
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                                                    "padding": 24,
-                                                                    "borderRadius": "{theme.corners.medium}"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "takeaway",
-                                                                "id": "takeaway",
-                                                                "title": {
-                                                                    "text": "Key takeaway"
-                                                                },
-                                                                "markdown": "Revenue grew in every region, led by EMEA at +18 %.",
-                                                                "generation": {
-                                                                    "context": {
-                                                                        "widgets": [
-                                                                            "widget1"
-                                                                        ]
-                                                                    }
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.accent}",
-                                                                    "backgroundOpacity": 0.08,
-                                                                    "borderLeftWidth": 8,
-                                                                    "borderLeftColor": "{theme.colors.lines.accent}",
-                                                                    "padding": 32
-                                                                }
-                                                            }
-                                                        ]
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_3c19e0b7",
-                                            "visible": false,
-                                            "kind": "content",
-                                            "layout": {
-                                                "type": "text",
-                                                "id": "appendix",
-                                                "markdown": "Methodology notes for reviewers."
-                                            }
-                                        }
-                                    ]
-                                }
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV3"
+                                    }
+                                ]
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -58855,192 +58774,15 @@
                             },
                             "content": {
                                 "type": "object",
-                                "properties": {
-                                    "attributeFilterConfigs": {
-                                        "type": "array",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentAttributeFilterConfig"
-                                        }
-                                    },
-                                    "defaults": {
-                                        "$ref": "#/components/schemas/PublisherDocumentDefaults"
-                                    },
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Document filters, at most one per attribute display form or date dataset.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "formatLocale": {
-                                        "type": "string",
-                                        "description": "Locale for formatting dates in variables, charts and tables."
-                                    },
-                                    "locale": {
-                                        "type": "string",
-                                        "description": "Locale of the text the product writes, such as `de-DE`."
-                                    },
-                                    "pages": {
-                                        "type": "array",
-                                        "description": "The document's pages, when it has no sections.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentPage"
-                                        }
-                                    },
-                                    "sections": {
-                                        "type": "array",
-                                        "description": "Groups of pages, when the document has no top-level pages.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentSection"
-                                        }
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentAreaStyle"
-                                    }
-                                },
                                 "description": "Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "defaults": {
-                                        "pageSize": "widescreen",
-                                        "takeaway": {
-                                            "generation": {
-                                                "instructions": "Write for executives. Lead with the change."
-                                            }
-                                        }
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
                                     },
-                                    "style": {
-                                        "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                        "gap": 28
-                                    },
-                                    "filters": [
-                                        {
-                                            "attributeFilter": {
-                                                "displayForm": {
-                                                    "identifier": "brand.name",
-                                                    "type": "displayForm"
-                                                },
-                                                "negativeSelection": true,
-                                                "attributeElements": {
-                                                    "uris": []
-                                                },
-                                                "localIdentifier": "document_filter_brand_name",
-                                                "title": "Brand"
-                                            }
-                                        }
-                                    ],
-                                    "pages": [
-                                        {
-                                            "id": "page_7f3a91c4",
-                                            "kind": "cover",
-                                            "style": {
-                                                "backgroundImage": "{theme.coverImage}",
-                                                "backgroundImageOpacity": 0.35,
-                                                "backgroundColor": "{theme.colors.backgrounds.inverse}"
-                                            },
-                                            "layout": {
-                                                "type": "column",
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "coverTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "{documentName}",
-                                                        "style": {
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "coverSubtitle",
-                                                        "markdown": "{documentDateRange}",
-                                                        "style": {
-                                                            "textStyle": "h3",
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_c41d9a07",
-                                            "kind": "content",
-                                            "notes": "Mention the EMEA promotion.",
-                                            "layout": {
-                                                "type": "column",
-                                                "style": {
-                                                    "gap": "{theme.spacing.gap.normal}"
-                                                },
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "pageTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "Revenue grew **12 %** in {documentDateRange}"
-                                                    },
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 9,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "proportion": 2,
-                                                                "visualization": {
-                                                                    "identifier": "revenue_by_month",
-                                                                    "type": "insight"
-                                                                },
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "dateDataSet": {
-                                                                    "identifier": "date",
-                                                                    "type": "dataSet"
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                                                    "padding": 24,
-                                                                    "borderRadius": "{theme.corners.medium}"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "takeaway",
-                                                                "id": "takeaway",
-                                                                "title": {
-                                                                    "text": "Key takeaway"
-                                                                },
-                                                                "markdown": "Revenue grew in every region, led by EMEA at +18 %.",
-                                                                "generation": {
-                                                                    "context": {
-                                                                        "widgets": [
-                                                                            "widget1"
-                                                                        ]
-                                                                    }
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.accent}",
-                                                                    "backgroundOpacity": 0.08,
-                                                                    "borderLeftWidth": 8,
-                                                                    "borderLeftColor": "{theme.colors.lines.accent}",
-                                                                    "padding": 32
-                                                                }
-                                                            }
-                                                        ]
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_3c19e0b7",
-                                            "visible": false,
-                                            "kind": "content",
-                                            "layout": {
-                                                "type": "text",
-                                                "id": "appendix",
-                                                "markdown": "Methodology notes for reviewers."
-                                            }
-                                        }
-                                    ]
-                                }
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV3"
+                                    }
+                                ]
                             },
                             "createdAt": {
                                 "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}",
@@ -59353,137 +59095,16 @@
                                 "type": "boolean"
                             },
                             "content": {
-                                "required": [
-                                    "layout"
-                                ],
                                 "type": "object",
-                                "properties": {
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Page filters; stored, not applied.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "kind": {
-                                        "type": "string",
-                                        "description": "Editor hint.",
-                                        "enum": [
-                                            "cover",
-                                            "section",
-                                            "content"
-                                        ]
-                                    },
-                                    "layout": {
-                                        "$ref": "#/components/schemas/PublisherDocumentLayoutNode"
-                                    },
-                                    "notes": {
-                                        "type": "string",
-                                        "description": "Speaker notes in markdown, never drawn."
-                                    },
-                                    "pageSize": {
-                                        "type": "string",
-                                        "enum": [
-                                            "widescreen"
-                                        ]
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentPageStyle"
-                                    }
-                                },
                                 "description": "One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "kind": "content",
-                                    "layout": {
-                                        "type": "column",
-                                        "children": [
-                                            {
-                                                "type": "title",
-                                                "id": "pageTitle",
-                                                "proportion": 2,
-                                                "placeholder": {
-                                                    "hint": "Page title"
-                                                },
-                                                "style": {
-                                                    "textStyle": "title"
-                                                }
-                                            },
-                                            {
-                                                "type": "row",
-                                                "proportion": 9,
-                                                "children": [
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 2,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "placeholder": {
-                                                                    "hint": "Add a visualization"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget2",
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "placeholder": {
-                                                                    "hint": "Add a visualization"
-                                                                }
-                                                            }
-                                                        ]
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "summary",
-                                                        "proportion": 1,
-                                                        "placeholder": {
-                                                            "hint": "Add a summary"
-                                                        },
-                                                        "style": {
-                                                            "textStyle": "normalText"
-                                                        }
-                                                    }
-                                                ]
-                                            },
-                                            {
-                                                "type": "row",
-                                                "proportion": 1,
-                                                "children": [
-                                                    {
-                                                        "type": "image",
-                                                        "id": "footerLogo",
-                                                        "proportion": 1,
-                                                        "source": "{theme.logo}",
-                                                        "decorative": true,
-                                                        "style": {
-                                                            "fit": "contain",
-                                                            "horizontalAlign": "left",
-                                                            "verticalAlign": "bottom"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "footerPageNumber",
-                                                        "proportion": 8,
-                                                        "markdown": "{currentPageNumber} / {totalPages}",
-                                                        "decorative": true,
-                                                        "style": {
-                                                            "textStyle": "largeText",
-                                                            "horizontalAlign": "right",
-                                                            "verticalAlign": "bottom"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        ]
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV2"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV3"
                                     }
-                                }
+                                ]
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -59555,137 +59176,16 @@
                                 "type": "boolean"
                             },
                             "content": {
-                                "required": [
-                                    "layout"
-                                ],
                                 "type": "object",
-                                "properties": {
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Page filters; stored, not applied.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "kind": {
-                                        "type": "string",
-                                        "description": "Editor hint.",
-                                        "enum": [
-                                            "cover",
-                                            "section",
-                                            "content"
-                                        ]
-                                    },
-                                    "layout": {
-                                        "$ref": "#/components/schemas/PublisherDocumentLayoutNode"
-                                    },
-                                    "notes": {
-                                        "type": "string",
-                                        "description": "Speaker notes in markdown, never drawn."
-                                    },
-                                    "pageSize": {
-                                        "type": "string",
-                                        "enum": [
-                                            "widescreen"
-                                        ]
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentPageStyle"
-                                    }
-                                },
                                 "description": "One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "kind": "content",
-                                    "layout": {
-                                        "type": "column",
-                                        "children": [
-                                            {
-                                                "type": "title",
-                                                "id": "pageTitle",
-                                                "proportion": 2,
-                                                "placeholder": {
-                                                    "hint": "Page title"
-                                                },
-                                                "style": {
-                                                    "textStyle": "title"
-                                                }
-                                            },
-                                            {
-                                                "type": "row",
-                                                "proportion": 9,
-                                                "children": [
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 2,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "placeholder": {
-                                                                    "hint": "Add a visualization"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget2",
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "placeholder": {
-                                                                    "hint": "Add a visualization"
-                                                                }
-                                                            }
-                                                        ]
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "summary",
-                                                        "proportion": 1,
-                                                        "placeholder": {
-                                                            "hint": "Add a summary"
-                                                        },
-                                                        "style": {
-                                                            "textStyle": "normalText"
-                                                        }
-                                                    }
-                                                ]
-                                            },
-                                            {
-                                                "type": "row",
-                                                "proportion": 1,
-                                                "children": [
-                                                    {
-                                                        "type": "image",
-                                                        "id": "footerLogo",
-                                                        "proportion": 1,
-                                                        "source": "{theme.logo}",
-                                                        "decorative": true,
-                                                        "style": {
-                                                            "fit": "contain",
-                                                            "horizontalAlign": "left",
-                                                            "verticalAlign": "bottom"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "footerPageNumber",
-                                                        "proportion": 8,
-                                                        "markdown": "{currentPageNumber} / {totalPages}",
-                                                        "decorative": true,
-                                                        "style": {
-                                                            "textStyle": "largeText",
-                                                            "horizontalAlign": "right",
-                                                            "verticalAlign": "bottom"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        ]
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV2"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV3"
                                     }
-                                }
+                                ]
                             },
                             "createdAt": {
                                 "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}",
@@ -59957,137 +59457,16 @@
                                 "type": "boolean"
                             },
                             "content": {
-                                "required": [
-                                    "layout"
-                                ],
                                 "type": "object",
-                                "properties": {
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Page filters; stored, not applied.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "kind": {
-                                        "type": "string",
-                                        "description": "Editor hint.",
-                                        "enum": [
-                                            "cover",
-                                            "section",
-                                            "content"
-                                        ]
-                                    },
-                                    "layout": {
-                                        "$ref": "#/components/schemas/PublisherDocumentLayoutNode"
-                                    },
-                                    "notes": {
-                                        "type": "string",
-                                        "description": "Speaker notes in markdown, never drawn."
-                                    },
-                                    "pageSize": {
-                                        "type": "string",
-                                        "enum": [
-                                            "widescreen"
-                                        ]
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentPageStyle"
-                                    }
-                                },
                                 "description": "One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "kind": "content",
-                                    "layout": {
-                                        "type": "column",
-                                        "children": [
-                                            {
-                                                "type": "title",
-                                                "id": "pageTitle",
-                                                "proportion": 2,
-                                                "placeholder": {
-                                                    "hint": "Page title"
-                                                },
-                                                "style": {
-                                                    "textStyle": "title"
-                                                }
-                                            },
-                                            {
-                                                "type": "row",
-                                                "proportion": 9,
-                                                "children": [
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 2,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "placeholder": {
-                                                                    "hint": "Add a visualization"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget2",
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "placeholder": {
-                                                                    "hint": "Add a visualization"
-                                                                }
-                                                            }
-                                                        ]
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "summary",
-                                                        "proportion": 1,
-                                                        "placeholder": {
-                                                            "hint": "Add a summary"
-                                                        },
-                                                        "style": {
-                                                            "textStyle": "normalText"
-                                                        }
-                                                    }
-                                                ]
-                                            },
-                                            {
-                                                "type": "row",
-                                                "proportion": 1,
-                                                "children": [
-                                                    {
-                                                        "type": "image",
-                                                        "id": "footerLogo",
-                                                        "proportion": 1,
-                                                        "source": "{theme.logo}",
-                                                        "decorative": true,
-                                                        "style": {
-                                                            "fit": "contain",
-                                                            "horizontalAlign": "left",
-                                                            "verticalAlign": "bottom"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "footerPageNumber",
-                                                        "proportion": 8,
-                                                        "markdown": "{currentPageNumber} / {totalPages}",
-                                                        "decorative": true,
-                                                        "style": {
-                                                            "textStyle": "largeText",
-                                                            "horizontalAlign": "right",
-                                                            "verticalAlign": "bottom"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        ]
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV2"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV3"
                                     }
-                                }
+                                ]
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -60157,137 +59536,16 @@
                                 "type": "boolean"
                             },
                             "content": {
-                                "required": [
-                                    "layout"
-                                ],
                                 "type": "object",
-                                "properties": {
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Page filters; stored, not applied.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "kind": {
-                                        "type": "string",
-                                        "description": "Editor hint.",
-                                        "enum": [
-                                            "cover",
-                                            "section",
-                                            "content"
-                                        ]
-                                    },
-                                    "layout": {
-                                        "$ref": "#/components/schemas/PublisherDocumentLayoutNode"
-                                    },
-                                    "notes": {
-                                        "type": "string",
-                                        "description": "Speaker notes in markdown, never drawn."
-                                    },
-                                    "pageSize": {
-                                        "type": "string",
-                                        "enum": [
-                                            "widescreen"
-                                        ]
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentPageStyle"
-                                    }
-                                },
                                 "description": "One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "kind": "content",
-                                    "layout": {
-                                        "type": "column",
-                                        "children": [
-                                            {
-                                                "type": "title",
-                                                "id": "pageTitle",
-                                                "proportion": 2,
-                                                "placeholder": {
-                                                    "hint": "Page title"
-                                                },
-                                                "style": {
-                                                    "textStyle": "title"
-                                                }
-                                            },
-                                            {
-                                                "type": "row",
-                                                "proportion": 9,
-                                                "children": [
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 2,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "placeholder": {
-                                                                    "hint": "Add a visualization"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget2",
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "placeholder": {
-                                                                    "hint": "Add a visualization"
-                                                                }
-                                                            }
-                                                        ]
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "summary",
-                                                        "proportion": 1,
-                                                        "placeholder": {
-                                                            "hint": "Add a summary"
-                                                        },
-                                                        "style": {
-                                                            "textStyle": "normalText"
-                                                        }
-                                                    }
-                                                ]
-                                            },
-                                            {
-                                                "type": "row",
-                                                "proportion": 1,
-                                                "children": [
-                                                    {
-                                                        "type": "image",
-                                                        "id": "footerLogo",
-                                                        "proportion": 1,
-                                                        "source": "{theme.logo}",
-                                                        "decorative": true,
-                                                        "style": {
-                                                            "fit": "contain",
-                                                            "horizontalAlign": "left",
-                                                            "verticalAlign": "bottom"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "footerPageNumber",
-                                                        "proportion": 8,
-                                                        "markdown": "{currentPageNumber} / {totalPages}",
-                                                        "decorative": true,
-                                                        "style": {
-                                                            "textStyle": "largeText",
-                                                            "horizontalAlign": "right",
-                                                            "verticalAlign": "bottom"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        ]
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV2"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV3"
                                     }
-                                }
+                                ]
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -60354,192 +59612,15 @@
                             },
                             "content": {
                                 "type": "object",
-                                "properties": {
-                                    "attributeFilterConfigs": {
-                                        "type": "array",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentAttributeFilterConfig"
-                                        }
-                                    },
-                                    "defaults": {
-                                        "$ref": "#/components/schemas/PublisherDocumentDefaults"
-                                    },
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Document filters, at most one per attribute display form or date dataset.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "formatLocale": {
-                                        "type": "string",
-                                        "description": "Locale for formatting dates in variables, charts and tables."
-                                    },
-                                    "locale": {
-                                        "type": "string",
-                                        "description": "Locale of the text the product writes, such as `de-DE`."
-                                    },
-                                    "pages": {
-                                        "type": "array",
-                                        "description": "The document's pages, when it has no sections.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentPage"
-                                        }
-                                    },
-                                    "sections": {
-                                        "type": "array",
-                                        "description": "Groups of pages, when the document has no top-level pages.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentSection"
-                                        }
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentAreaStyle"
-                                    }
-                                },
                                 "description": "Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "defaults": {
-                                        "pageSize": "widescreen",
-                                        "takeaway": {
-                                            "generation": {
-                                                "instructions": "Write for executives. Lead with the change."
-                                            }
-                                        }
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
                                     },
-                                    "style": {
-                                        "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                        "gap": 28
-                                    },
-                                    "filters": [
-                                        {
-                                            "attributeFilter": {
-                                                "displayForm": {
-                                                    "identifier": "brand.name",
-                                                    "type": "displayForm"
-                                                },
-                                                "negativeSelection": true,
-                                                "attributeElements": {
-                                                    "uris": []
-                                                },
-                                                "localIdentifier": "document_filter_brand_name",
-                                                "title": "Brand"
-                                            }
-                                        }
-                                    ],
-                                    "pages": [
-                                        {
-                                            "id": "page_7f3a91c4",
-                                            "kind": "cover",
-                                            "style": {
-                                                "backgroundImage": "{theme.coverImage}",
-                                                "backgroundImageOpacity": 0.35,
-                                                "backgroundColor": "{theme.colors.backgrounds.inverse}"
-                                            },
-                                            "layout": {
-                                                "type": "column",
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "coverTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "{documentName}",
-                                                        "style": {
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "coverSubtitle",
-                                                        "markdown": "{documentDateRange}",
-                                                        "style": {
-                                                            "textStyle": "h3",
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_c41d9a07",
-                                            "kind": "content",
-                                            "notes": "Mention the EMEA promotion.",
-                                            "layout": {
-                                                "type": "column",
-                                                "style": {
-                                                    "gap": "{theme.spacing.gap.normal}"
-                                                },
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "pageTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "Revenue grew **12 %** in {documentDateRange}"
-                                                    },
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 9,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "proportion": 2,
-                                                                "visualization": {
-                                                                    "identifier": "revenue_by_month",
-                                                                    "type": "insight"
-                                                                },
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "dateDataSet": {
-                                                                    "identifier": "date",
-                                                                    "type": "dataSet"
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                                                    "padding": 24,
-                                                                    "borderRadius": "{theme.corners.medium}"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "takeaway",
-                                                                "id": "takeaway",
-                                                                "title": {
-                                                                    "text": "Key takeaway"
-                                                                },
-                                                                "markdown": "Revenue grew in every region, led by EMEA at +18 %.",
-                                                                "generation": {
-                                                                    "context": {
-                                                                        "widgets": [
-                                                                            "widget1"
-                                                                        ]
-                                                                    }
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.accent}",
-                                                                    "backgroundOpacity": 0.08,
-                                                                    "borderLeftWidth": 8,
-                                                                    "borderLeftColor": "{theme.colors.lines.accent}",
-                                                                    "padding": 32
-                                                                }
-                                                            }
-                                                        ]
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_3c19e0b7",
-                                            "visible": false,
-                                            "kind": "content",
-                                            "layout": {
-                                                "type": "text",
-                                                "id": "appendix",
-                                                "markdown": "Methodology notes for reviewers."
-                                            }
-                                        }
-                                    ]
-                                }
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV3"
+                                    }
+                                ]
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -60630,192 +59711,15 @@
                             },
                             "content": {
                                 "type": "object",
-                                "properties": {
-                                    "attributeFilterConfigs": {
-                                        "type": "array",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentAttributeFilterConfig"
-                                        }
-                                    },
-                                    "defaults": {
-                                        "$ref": "#/components/schemas/PublisherDocumentDefaults"
-                                    },
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Document filters, at most one per attribute display form or date dataset.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "formatLocale": {
-                                        "type": "string",
-                                        "description": "Locale for formatting dates in variables, charts and tables."
-                                    },
-                                    "locale": {
-                                        "type": "string",
-                                        "description": "Locale of the text the product writes, such as `de-DE`."
-                                    },
-                                    "pages": {
-                                        "type": "array",
-                                        "description": "The document's pages, when it has no sections.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentPage"
-                                        }
-                                    },
-                                    "sections": {
-                                        "type": "array",
-                                        "description": "Groups of pages, when the document has no top-level pages.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentSection"
-                                        }
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentAreaStyle"
-                                    }
-                                },
                                 "description": "Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "defaults": {
-                                        "pageSize": "widescreen",
-                                        "takeaway": {
-                                            "generation": {
-                                                "instructions": "Write for executives. Lead with the change."
-                                            }
-                                        }
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
                                     },
-                                    "style": {
-                                        "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                        "gap": 28
-                                    },
-                                    "filters": [
-                                        {
-                                            "attributeFilter": {
-                                                "displayForm": {
-                                                    "identifier": "brand.name",
-                                                    "type": "displayForm"
-                                                },
-                                                "negativeSelection": true,
-                                                "attributeElements": {
-                                                    "uris": []
-                                                },
-                                                "localIdentifier": "document_filter_brand_name",
-                                                "title": "Brand"
-                                            }
-                                        }
-                                    ],
-                                    "pages": [
-                                        {
-                                            "id": "page_7f3a91c4",
-                                            "kind": "cover",
-                                            "style": {
-                                                "backgroundImage": "{theme.coverImage}",
-                                                "backgroundImageOpacity": 0.35,
-                                                "backgroundColor": "{theme.colors.backgrounds.inverse}"
-                                            },
-                                            "layout": {
-                                                "type": "column",
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "coverTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "{documentName}",
-                                                        "style": {
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "coverSubtitle",
-                                                        "markdown": "{documentDateRange}",
-                                                        "style": {
-                                                            "textStyle": "h3",
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_c41d9a07",
-                                            "kind": "content",
-                                            "notes": "Mention the EMEA promotion.",
-                                            "layout": {
-                                                "type": "column",
-                                                "style": {
-                                                    "gap": "{theme.spacing.gap.normal}"
-                                                },
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "pageTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "Revenue grew **12 %** in {documentDateRange}"
-                                                    },
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 9,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "proportion": 2,
-                                                                "visualization": {
-                                                                    "identifier": "revenue_by_month",
-                                                                    "type": "insight"
-                                                                },
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "dateDataSet": {
-                                                                    "identifier": "date",
-                                                                    "type": "dataSet"
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                                                    "padding": 24,
-                                                                    "borderRadius": "{theme.corners.medium}"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "takeaway",
-                                                                "id": "takeaway",
-                                                                "title": {
-                                                                    "text": "Key takeaway"
-                                                                },
-                                                                "markdown": "Revenue grew in every region, led by EMEA at +18 %.",
-                                                                "generation": {
-                                                                    "context": {
-                                                                        "widgets": [
-                                                                            "widget1"
-                                                                        ]
-                                                                    }
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.accent}",
-                                                                    "backgroundOpacity": 0.08,
-                                                                    "borderLeftWidth": 8,
-                                                                    "borderLeftColor": "{theme.colors.lines.accent}",
-                                                                    "padding": 32
-                                                                }
-                                                            }
-                                                        ]
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_3c19e0b7",
-                                            "visible": false,
-                                            "kind": "content",
-                                            "layout": {
-                                                "type": "text",
-                                                "id": "appendix",
-                                                "markdown": "Methodology notes for reviewers."
-                                            }
-                                        }
-                                    ]
-                                }
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV3"
+                                    }
+                                ]
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -60906,192 +59810,15 @@
                             },
                             "content": {
                                 "type": "object",
-                                "properties": {
-                                    "attributeFilterConfigs": {
-                                        "type": "array",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentAttributeFilterConfig"
-                                        }
-                                    },
-                                    "defaults": {
-                                        "$ref": "#/components/schemas/PublisherDocumentDefaults"
-                                    },
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Document filters, at most one per attribute display form or date dataset.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "formatLocale": {
-                                        "type": "string",
-                                        "description": "Locale for formatting dates in variables, charts and tables."
-                                    },
-                                    "locale": {
-                                        "type": "string",
-                                        "description": "Locale of the text the product writes, such as `de-DE`."
-                                    },
-                                    "pages": {
-                                        "type": "array",
-                                        "description": "The document's pages, when it has no sections.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentPage"
-                                        }
-                                    },
-                                    "sections": {
-                                        "type": "array",
-                                        "description": "Groups of pages, when the document has no top-level pages.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentSection"
-                                        }
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentAreaStyle"
-                                    }
-                                },
                                 "description": "Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "defaults": {
-                                        "pageSize": "widescreen",
-                                        "takeaway": {
-                                            "generation": {
-                                                "instructions": "Write for executives. Lead with the change."
-                                            }
-                                        }
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
                                     },
-                                    "style": {
-                                        "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                        "gap": 28
-                                    },
-                                    "filters": [
-                                        {
-                                            "attributeFilter": {
-                                                "displayForm": {
-                                                    "identifier": "brand.name",
-                                                    "type": "displayForm"
-                                                },
-                                                "negativeSelection": true,
-                                                "attributeElements": {
-                                                    "uris": []
-                                                },
-                                                "localIdentifier": "document_filter_brand_name",
-                                                "title": "Brand"
-                                            }
-                                        }
-                                    ],
-                                    "pages": [
-                                        {
-                                            "id": "page_7f3a91c4",
-                                            "kind": "cover",
-                                            "style": {
-                                                "backgroundImage": "{theme.coverImage}",
-                                                "backgroundImageOpacity": 0.35,
-                                                "backgroundColor": "{theme.colors.backgrounds.inverse}"
-                                            },
-                                            "layout": {
-                                                "type": "column",
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "coverTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "{documentName}",
-                                                        "style": {
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "coverSubtitle",
-                                                        "markdown": "{documentDateRange}",
-                                                        "style": {
-                                                            "textStyle": "h3",
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_c41d9a07",
-                                            "kind": "content",
-                                            "notes": "Mention the EMEA promotion.",
-                                            "layout": {
-                                                "type": "column",
-                                                "style": {
-                                                    "gap": "{theme.spacing.gap.normal}"
-                                                },
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "pageTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "Revenue grew **12 %** in {documentDateRange}"
-                                                    },
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 9,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "proportion": 2,
-                                                                "visualization": {
-                                                                    "identifier": "revenue_by_month",
-                                                                    "type": "insight"
-                                                                },
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "dateDataSet": {
-                                                                    "identifier": "date",
-                                                                    "type": "dataSet"
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                                                    "padding": 24,
-                                                                    "borderRadius": "{theme.corners.medium}"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "takeaway",
-                                                                "id": "takeaway",
-                                                                "title": {
-                                                                    "text": "Key takeaway"
-                                                                },
-                                                                "markdown": "Revenue grew in every region, led by EMEA at +18 %.",
-                                                                "generation": {
-                                                                    "context": {
-                                                                        "widgets": [
-                                                                            "widget1"
-                                                                        ]
-                                                                    }
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.accent}",
-                                                                    "backgroundOpacity": 0.08,
-                                                                    "borderLeftWidth": 8,
-                                                                    "borderLeftColor": "{theme.colors.lines.accent}",
-                                                                    "padding": 32
-                                                                }
-                                                            }
-                                                        ]
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_3c19e0b7",
-                                            "visible": false,
-                                            "kind": "content",
-                                            "layout": {
-                                                "type": "text",
-                                                "id": "appendix",
-                                                "markdown": "Methodology notes for reviewers."
-                                            }
-                                        }
-                                    ]
-                                }
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV3"
+                                    }
+                                ]
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -61163,192 +59890,15 @@
                             },
                             "content": {
                                 "type": "object",
-                                "properties": {
-                                    "attributeFilterConfigs": {
-                                        "type": "array",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentAttributeFilterConfig"
-                                        }
-                                    },
-                                    "defaults": {
-                                        "$ref": "#/components/schemas/PublisherDocumentDefaults"
-                                    },
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Document filters, at most one per attribute display form or date dataset.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "formatLocale": {
-                                        "type": "string",
-                                        "description": "Locale for formatting dates in variables, charts and tables."
-                                    },
-                                    "locale": {
-                                        "type": "string",
-                                        "description": "Locale of the text the product writes, such as `de-DE`."
-                                    },
-                                    "pages": {
-                                        "type": "array",
-                                        "description": "The document's pages, when it has no sections.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentPage"
-                                        }
-                                    },
-                                    "sections": {
-                                        "type": "array",
-                                        "description": "Groups of pages, when the document has no top-level pages.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentSection"
-                                        }
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentAreaStyle"
-                                    }
-                                },
                                 "description": "Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "defaults": {
-                                        "pageSize": "widescreen",
-                                        "takeaway": {
-                                            "generation": {
-                                                "instructions": "Write for executives. Lead with the change."
-                                            }
-                                        }
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
                                     },
-                                    "style": {
-                                        "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                        "gap": 28
-                                    },
-                                    "filters": [
-                                        {
-                                            "attributeFilter": {
-                                                "displayForm": {
-                                                    "identifier": "brand.name",
-                                                    "type": "displayForm"
-                                                },
-                                                "negativeSelection": true,
-                                                "attributeElements": {
-                                                    "uris": []
-                                                },
-                                                "localIdentifier": "document_filter_brand_name",
-                                                "title": "Brand"
-                                            }
-                                        }
-                                    ],
-                                    "pages": [
-                                        {
-                                            "id": "page_7f3a91c4",
-                                            "kind": "cover",
-                                            "style": {
-                                                "backgroundImage": "{theme.coverImage}",
-                                                "backgroundImageOpacity": 0.35,
-                                                "backgroundColor": "{theme.colors.backgrounds.inverse}"
-                                            },
-                                            "layout": {
-                                                "type": "column",
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "coverTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "{documentName}",
-                                                        "style": {
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "coverSubtitle",
-                                                        "markdown": "{documentDateRange}",
-                                                        "style": {
-                                                            "textStyle": "h3",
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_c41d9a07",
-                                            "kind": "content",
-                                            "notes": "Mention the EMEA promotion.",
-                                            "layout": {
-                                                "type": "column",
-                                                "style": {
-                                                    "gap": "{theme.spacing.gap.normal}"
-                                                },
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "pageTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "Revenue grew **12 %** in {documentDateRange}"
-                                                    },
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 9,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "proportion": 2,
-                                                                "visualization": {
-                                                                    "identifier": "revenue_by_month",
-                                                                    "type": "insight"
-                                                                },
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "dateDataSet": {
-                                                                    "identifier": "date",
-                                                                    "type": "dataSet"
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                                                    "padding": 24,
-                                                                    "borderRadius": "{theme.corners.medium}"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "takeaway",
-                                                                "id": "takeaway",
-                                                                "title": {
-                                                                    "text": "Key takeaway"
-                                                                },
-                                                                "markdown": "Revenue grew in every region, led by EMEA at +18 %.",
-                                                                "generation": {
-                                                                    "context": {
-                                                                        "widgets": [
-                                                                            "widget1"
-                                                                        ]
-                                                                    }
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.accent}",
-                                                                    "backgroundOpacity": 0.08,
-                                                                    "borderLeftWidth": 8,
-                                                                    "borderLeftColor": "{theme.colors.lines.accent}",
-                                                                    "padding": 32
-                                                                }
-                                                            }
-                                                        ]
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_3c19e0b7",
-                                            "visible": false,
-                                            "kind": "content",
-                                            "layout": {
-                                                "type": "text",
-                                                "id": "appendix",
-                                                "markdown": "Methodology notes for reviewers."
-                                            }
-                                        }
-                                    ]
-                                }
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV3"
+                                    }
+                                ]
                             },
                             "createdAt": {
                                 "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}",
@@ -61616,192 +60166,15 @@
                             },
                             "content": {
                                 "type": "object",
-                                "properties": {
-                                    "attributeFilterConfigs": {
-                                        "type": "array",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentAttributeFilterConfig"
-                                        }
-                                    },
-                                    "defaults": {
-                                        "$ref": "#/components/schemas/PublisherDocumentDefaults"
-                                    },
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Document filters, at most one per attribute display form or date dataset.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "formatLocale": {
-                                        "type": "string",
-                                        "description": "Locale for formatting dates in variables, charts and tables."
-                                    },
-                                    "locale": {
-                                        "type": "string",
-                                        "description": "Locale of the text the product writes, such as `de-DE`."
-                                    },
-                                    "pages": {
-                                        "type": "array",
-                                        "description": "The document's pages, when it has no sections.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentPage"
-                                        }
-                                    },
-                                    "sections": {
-                                        "type": "array",
-                                        "description": "Groups of pages, when the document has no top-level pages.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentSection"
-                                        }
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentAreaStyle"
-                                    }
-                                },
                                 "description": "Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "defaults": {
-                                        "pageSize": "widescreen",
-                                        "takeaway": {
-                                            "generation": {
-                                                "instructions": "Write for executives. Lead with the change."
-                                            }
-                                        }
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
                                     },
-                                    "style": {
-                                        "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                        "gap": 28
-                                    },
-                                    "filters": [
-                                        {
-                                            "attributeFilter": {
-                                                "displayForm": {
-                                                    "identifier": "brand.name",
-                                                    "type": "displayForm"
-                                                },
-                                                "negativeSelection": true,
-                                                "attributeElements": {
-                                                    "uris": []
-                                                },
-                                                "localIdentifier": "document_filter_brand_name",
-                                                "title": "Brand"
-                                            }
-                                        }
-                                    ],
-                                    "pages": [
-                                        {
-                                            "id": "page_7f3a91c4",
-                                            "kind": "cover",
-                                            "style": {
-                                                "backgroundImage": "{theme.coverImage}",
-                                                "backgroundImageOpacity": 0.35,
-                                                "backgroundColor": "{theme.colors.backgrounds.inverse}"
-                                            },
-                                            "layout": {
-                                                "type": "column",
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "coverTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "{documentName}",
-                                                        "style": {
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "coverSubtitle",
-                                                        "markdown": "{documentDateRange}",
-                                                        "style": {
-                                                            "textStyle": "h3",
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_c41d9a07",
-                                            "kind": "content",
-                                            "notes": "Mention the EMEA promotion.",
-                                            "layout": {
-                                                "type": "column",
-                                                "style": {
-                                                    "gap": "{theme.spacing.gap.normal}"
-                                                },
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "pageTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "Revenue grew **12 %** in {documentDateRange}"
-                                                    },
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 9,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "proportion": 2,
-                                                                "visualization": {
-                                                                    "identifier": "revenue_by_month",
-                                                                    "type": "insight"
-                                                                },
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "dateDataSet": {
-                                                                    "identifier": "date",
-                                                                    "type": "dataSet"
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                                                    "padding": 24,
-                                                                    "borderRadius": "{theme.corners.medium}"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "takeaway",
-                                                                "id": "takeaway",
-                                                                "title": {
-                                                                    "text": "Key takeaway"
-                                                                },
-                                                                "markdown": "Revenue grew in every region, led by EMEA at +18 %.",
-                                                                "generation": {
-                                                                    "context": {
-                                                                        "widgets": [
-                                                                            "widget1"
-                                                                        ]
-                                                                    }
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.accent}",
-                                                                    "backgroundOpacity": 0.08,
-                                                                    "borderLeftWidth": 8,
-                                                                    "borderLeftColor": "{theme.colors.lines.accent}",
-                                                                    "padding": 32
-                                                                }
-                                                            }
-                                                        ]
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_3c19e0b7",
-                                            "visible": false,
-                                            "kind": "content",
-                                            "layout": {
-                                                "type": "text",
-                                                "id": "appendix",
-                                                "markdown": "Methodology notes for reviewers."
-                                            }
-                                        }
-                                    ]
-                                }
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV3"
+                                    }
+                                ]
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -61872,192 +60245,15 @@
                             },
                             "content": {
                                 "type": "object",
-                                "properties": {
-                                    "attributeFilterConfigs": {
-                                        "type": "array",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentAttributeFilterConfig"
-                                        }
-                                    },
-                                    "defaults": {
-                                        "$ref": "#/components/schemas/PublisherDocumentDefaults"
-                                    },
-                                    "filters": {
-                                        "type": "array",
-                                        "description": "Document filters, at most one per attribute display form or date dataset.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                                        }
-                                    },
-                                    "formatLocale": {
-                                        "type": "string",
-                                        "description": "Locale for formatting dates in variables, charts and tables."
-                                    },
-                                    "locale": {
-                                        "type": "string",
-                                        "description": "Locale of the text the product writes, such as `de-DE`."
-                                    },
-                                    "pages": {
-                                        "type": "array",
-                                        "description": "The document's pages, when it has no sections.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentPage"
-                                        }
-                                    },
-                                    "sections": {
-                                        "type": "array",
-                                        "description": "Groups of pages, when the document has no top-level pages.",
-                                        "items": {
-                                            "$ref": "#/components/schemas/PublisherDocumentSection"
-                                        }
-                                    },
-                                    "style": {
-                                        "$ref": "#/components/schemas/PublisherDocumentAreaStyle"
-                                    }
-                                },
                                 "description": "Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
-                                "example": {
-                                    "defaults": {
-                                        "pageSize": "widescreen",
-                                        "takeaway": {
-                                            "generation": {
-                                                "instructions": "Write for executives. Lead with the change."
-                                            }
-                                        }
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
                                     },
-                                    "style": {
-                                        "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                        "gap": 28
-                                    },
-                                    "filters": [
-                                        {
-                                            "attributeFilter": {
-                                                "displayForm": {
-                                                    "identifier": "brand.name",
-                                                    "type": "displayForm"
-                                                },
-                                                "negativeSelection": true,
-                                                "attributeElements": {
-                                                    "uris": []
-                                                },
-                                                "localIdentifier": "document_filter_brand_name",
-                                                "title": "Brand"
-                                            }
-                                        }
-                                    ],
-                                    "pages": [
-                                        {
-                                            "id": "page_7f3a91c4",
-                                            "kind": "cover",
-                                            "style": {
-                                                "backgroundImage": "{theme.coverImage}",
-                                                "backgroundImageOpacity": 0.35,
-                                                "backgroundColor": "{theme.colors.backgrounds.inverse}"
-                                            },
-                                            "layout": {
-                                                "type": "column",
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "coverTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "{documentName}",
-                                                        "style": {
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": "text",
-                                                        "id": "coverSubtitle",
-                                                        "markdown": "{documentDateRange}",
-                                                        "style": {
-                                                            "textStyle": "h3",
-                                                            "textColor": "{theme.colors.texts.inverse}"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_c41d9a07",
-                                            "kind": "content",
-                                            "notes": "Mention the EMEA promotion.",
-                                            "layout": {
-                                                "type": "column",
-                                                "style": {
-                                                    "gap": "{theme.spacing.gap.normal}"
-                                                },
-                                                "children": [
-                                                    {
-                                                        "type": "title",
-                                                        "id": "pageTitle",
-                                                        "proportion": 2,
-                                                        "markdown": "Revenue grew **12 %** in {documentDateRange}"
-                                                    },
-                                                    {
-                                                        "type": "row",
-                                                        "proportion": 9,
-                                                        "children": [
-                                                            {
-                                                                "type": "visualization",
-                                                                "id": "widget1",
-                                                                "proportion": 2,
-                                                                "visualization": {
-                                                                    "identifier": "revenue_by_month",
-                                                                    "type": "insight"
-                                                                },
-                                                                "title": {
-                                                                    "visible": true
-                                                                },
-                                                                "dateDataSet": {
-                                                                    "identifier": "date",
-                                                                    "type": "dataSet"
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.surface}",
-                                                                    "padding": 24,
-                                                                    "borderRadius": "{theme.corners.medium}"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "takeaway",
-                                                                "id": "takeaway",
-                                                                "title": {
-                                                                    "text": "Key takeaway"
-                                                                },
-                                                                "markdown": "Revenue grew in every region, led by EMEA at +18 %.",
-                                                                "generation": {
-                                                                    "context": {
-                                                                        "widgets": [
-                                                                            "widget1"
-                                                                        ]
-                                                                    }
-                                                                },
-                                                                "style": {
-                                                                    "backgroundColor": "{theme.colors.backgrounds.accent}",
-                                                                    "backgroundOpacity": 0.08,
-                                                                    "borderLeftWidth": 8,
-                                                                    "borderLeftColor": "{theme.colors.lines.accent}",
-                                                                    "padding": 32
-                                                                }
-                                                            }
-                                                        ]
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        {
-                                            "id": "page_3c19e0b7",
-                                            "visible": false,
-                                            "kind": "content",
-                                            "layout": {
-                                                "type": "text",
-                                                "id": "appendix",
-                                                "markdown": "Methodology notes for reviewers."
-                                            }
-                                        }
-                                    ]
-                                }
+                                    {
+                                        "$ref": "#/components/schemas/PublisherDocumentContentV3"
+                                    }
+                                ]
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -72495,6 +70691,24 @@
                     }
                 ]
             },
+            "MeasureValueFilterReference": {
+                "required": [
+                    "measure",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "measure": {
+                        "$ref": "#/components/schemas/IdentifierRef"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "measureValueFilterReference"
+                        ]
+                    }
+                }
+            },
             "MetricDefinitionOverride": {
                 "required": [
                     "definition",
@@ -74079,6 +72293,47 @@
                 },
                 "description": "Lays its children out top to bottom."
             },
+            "PublisherDocumentColumnV3": {
+                "required": [
+                    "children",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "children": {
+                        "type": "array",
+                        "description": "Child nodes from top to bottom, in reading order; an empty list is a spacer.",
+                        "items": {
+                            "$ref": "#/components/schemas/PublisherDocumentLayoutNodeV3"
+                        }
+                    },
+                    "id": {
+                        "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                        "type": "string"
+                    },
+                    "locked": {
+                        "type": "boolean",
+                        "description": "Locks the container in the document editor; never checked on write."
+                    },
+                    "proportion": {
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "type": "number",
+                        "description": "Share of the parent's main axis, greater than 0. Default 1.",
+                        "format": "double"
+                    },
+                    "style": {
+                        "$ref": "#/components/schemas/PublisherDocumentContainerStyle"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "column"
+                        ]
+                    }
+                },
+                "description": "Lays its children out top to bottom."
+            },
             "PublisherDocumentComparisonCondition": {
                 "required": [
                     "comparison"
@@ -74521,6 +72776,18 @@
             },
             "PublisherDocumentContent": {
                 "type": "object",
+                "description": "Content of a document or a document template, in the shape its `version` names.",
+                "anyOf": [
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
+                    },
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentContentV3"
+                    }
+                ]
+            },
+            "PublisherDocumentContentV2": {
+                "type": "object",
                 "properties": {
                     "attributeFilterConfigs": {
                         "type": "array",
@@ -74707,6 +72974,53 @@
                         }
                     ]
                 }
+            },
+            "PublisherDocumentContentV3": {
+                "type": "object",
+                "properties": {
+                    "attributeFilterConfigs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AttributeFilterConfig"
+                        }
+                    },
+                    "defaults": {
+                        "$ref": "#/components/schemas/PublisherDocumentDefaults"
+                    },
+                    "filters": {
+                        "type": "array",
+                        "description": "Document filters, at most one per attribute display form or date dataset.",
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardFilter"
+                        }
+                    },
+                    "formatLocale": {
+                        "type": "string",
+                        "description": "Locale for formatting dates in variables, charts and tables."
+                    },
+                    "locale": {
+                        "type": "string",
+                        "description": "Locale of the text the product writes, such as `de-DE`."
+                    },
+                    "pages": {
+                        "type": "array",
+                        "description": "The document's pages, when it has no sections.",
+                        "items": {
+                            "$ref": "#/components/schemas/PublisherDocumentPageV3"
+                        }
+                    },
+                    "sections": {
+                        "type": "array",
+                        "description": "Groups of pages, when the document has no top-level pages.",
+                        "items": {
+                            "$ref": "#/components/schemas/PublisherDocumentSectionV3"
+                        }
+                    },
+                    "style": {
+                        "$ref": "#/components/schemas/PublisherDocumentAreaStyle"
+                    }
+                },
+                "description": "Content of a document or a document template at version 3, with tiger references. Holds `pages` or `sections`, never both."
             },
             "PublisherDocumentDataSetRef": {
                 "required": [
@@ -75407,6 +73721,49 @@
                     }
                 ]
             },
+            "PublisherDocumentLayoutNodeV3": {
+                "type": "object",
+                "description": "A layout node: a row or column container, or a widget. The shape is selected by `type`.",
+                "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                        "row": "#/components/schemas/PublisherDocumentRowV3",
+                        "column": "#/components/schemas/PublisherDocumentColumnV3",
+                        "title": "#/components/schemas/PublisherDocumentTitleWidget",
+                        "heading": "#/components/schemas/PublisherDocumentHeadingWidget",
+                        "text": "#/components/schemas/PublisherDocumentTextWidget",
+                        "image": "#/components/schemas/PublisherDocumentImageWidget",
+                        "visualization": "#/components/schemas/PublisherDocumentVisualizationWidgetV3",
+                        "takeaway": "#/components/schemas/PublisherDocumentTakeawayWidget"
+                    }
+                },
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentRowV3"
+                    },
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentColumnV3"
+                    },
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentTitleWidget"
+                    },
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentHeadingWidget"
+                    },
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentTextWidget"
+                    },
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentImageWidget"
+                    },
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentVisualizationWidgetV3"
+                    },
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentTakeawayWidget"
+                    }
+                ]
+            },
             "PublisherDocumentLegendDisplay": {
                 "type": "object",
                 "properties": {
@@ -75843,6 +74200,18 @@
                 "description": "Style of a page; containers inherit its gap and text keys. Lengths are in canvas px."
             },
             "PublisherDocumentPageTemplateContent": {
+                "type": "object",
+                "description": "Content of a page template, in the shape its `version` names.",
+                "anyOf": [
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV2"
+                    },
+                    {
+                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV3"
+                    }
+                ]
+            },
+            "PublisherDocumentPageTemplateContentV2": {
                 "required": [
                     "layout"
                 ],
@@ -75975,6 +74344,97 @@
                     }
                 }
             },
+            "PublisherDocumentPageTemplateContentV3": {
+                "required": [
+                    "layout"
+                ],
+                "type": "object",
+                "properties": {
+                    "filters": {
+                        "type": "array",
+                        "description": "Page filters; stored, not applied.",
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardFilter"
+                        }
+                    },
+                    "kind": {
+                        "type": "string",
+                        "description": "Editor hint.",
+                        "enum": [
+                            "cover",
+                            "section",
+                            "content"
+                        ]
+                    },
+                    "layout": {
+                        "$ref": "#/components/schemas/PublisherDocumentLayoutNodeV3"
+                    },
+                    "notes": {
+                        "type": "string",
+                        "description": "Speaker notes in markdown, never drawn."
+                    },
+                    "pageSize": {
+                        "type": "string",
+                        "enum": [
+                            "widescreen"
+                        ]
+                    },
+                    "style": {
+                        "$ref": "#/components/schemas/PublisherDocumentPageStyle"
+                    }
+                },
+                "description": "Content of a page template at version 3: one page without `id` and `visible`."
+            },
+            "PublisherDocumentPageV3": {
+                "required": [
+                    "layout"
+                ],
+                "type": "object",
+                "properties": {
+                    "filters": {
+                        "type": "array",
+                        "description": "Page filters; stored, not applied.",
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardFilter"
+                        }
+                    },
+                    "id": {
+                        "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                        "type": "string",
+                        "description": "Unique within the document. Required in the declarative layout. A REST write can omit it. The server then generates it."
+                    },
+                    "kind": {
+                        "type": "string",
+                        "description": "Editor hint.",
+                        "enum": [
+                            "cover",
+                            "section",
+                            "content"
+                        ]
+                    },
+                    "layout": {
+                        "$ref": "#/components/schemas/PublisherDocumentLayoutNodeV3"
+                    },
+                    "notes": {
+                        "type": "string",
+                        "description": "Speaker notes in markdown, never drawn."
+                    },
+                    "pageSize": {
+                        "type": "string",
+                        "enum": [
+                            "widescreen"
+                        ]
+                    },
+                    "style": {
+                        "$ref": "#/components/schemas/PublisherDocumentPageStyle"
+                    },
+                    "visible": {
+                        "type": "boolean",
+                        "description": "`false` keeps the page out of the viewer, exports and page numbering. Default `true`."
+                    }
+                },
+                "description": "A page of a document."
+            },
             "PublisherDocumentPeriod": {
                 "type": "object",
                 "description": "The period the document covers, absolute or relative to today.",
@@ -76072,6 +74532,47 @@
                 },
                 "description": "Lays its children out left to right."
             },
+            "PublisherDocumentRowV3": {
+                "required": [
+                    "children",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "children": {
+                        "type": "array",
+                        "description": "Child nodes from left to right, in reading order; an empty list is a spacer.",
+                        "items": {
+                            "$ref": "#/components/schemas/PublisherDocumentLayoutNodeV3"
+                        }
+                    },
+                    "id": {
+                        "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                        "type": "string"
+                    },
+                    "locked": {
+                        "type": "boolean",
+                        "description": "Locks the container in the document editor; never checked on write."
+                    },
+                    "proportion": {
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "type": "number",
+                        "description": "Share of the parent's main axis, greater than 0. Default 1.",
+                        "format": "double"
+                    },
+                    "style": {
+                        "$ref": "#/components/schemas/PublisherDocumentContainerStyle"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "row"
+                        ]
+                    }
+                },
+                "description": "Lays its children out left to right."
+            },
             "PublisherDocumentSection": {
                 "required": [
                     "pages"
@@ -76090,6 +74591,32 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/PublisherDocumentPage"
+                        }
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "description": "A group of pages, like a dashboard tab."
+            },
+            "PublisherDocumentSectionV3": {
+                "required": [
+                    "pages"
+                ],
+                "type": "object",
+                "properties": {
+                    "description": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                        "type": "string",
+                        "description": "Unique within the document. Required in the declarative layout. A REST write can omit it. The server then generates it."
+                    },
+                    "pages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublisherDocumentPageV3"
                         }
                     },
                     "title": {
@@ -77237,6 +75764,76 @@
                     }
                 },
                 "description": "A saved visualization."
+            },
+            "PublisherDocumentVisualizationWidgetV3": {
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "altText": {
+                        "type": "string",
+                        "description": "Defaults to the visualization's description."
+                    },
+                    "dateDataSet": {
+                        "$ref": "#/components/schemas/IdentifierRef"
+                    },
+                    "display": {
+                        "$ref": "#/components/schemas/PublisherDocumentVisualizationDisplay"
+                    },
+                    "filters": {
+                        "type": "array",
+                        "description": "Widget filters; stored, not applied.",
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardFilter"
+                        }
+                    },
+                    "id": {
+                        "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                        "type": "string",
+                        "description": "Unique within the page."
+                    },
+                    "ignoreDocumentFilters": {
+                        "type": "array",
+                        "description": "Document filters this widget ignores.",
+                        "items": {
+                            "$ref": "#/components/schemas/IgnoreDashboardFilter"
+                        }
+                    },
+                    "ignoreDocumentPeriod": {
+                        "type": "boolean"
+                    },
+                    "locked": {
+                        "type": "boolean",
+                        "description": "Locks the widget in the document editor; never checked on write."
+                    },
+                    "placeholder": {
+                        "$ref": "#/components/schemas/PublisherDocumentWidgetPlaceholder"
+                    },
+                    "proportion": {
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "style": {
+                        "$ref": "#/components/schemas/PublisherDocumentVisualizationStyle"
+                    },
+                    "title": {
+                        "$ref": "#/components/schemas/PublisherDocumentWidgetTitle"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "visualization"
+                        ]
+                    },
+                    "visualization": {
+                        "$ref": "#/components/schemas/IdentifierRef"
+                    }
+                },
+                "description": "A saved visualization. `visualization` is a `visualizationObject` reference; `dateDataSet` is the date dataset the document period filters, a `dataset` reference."
             },
             "PublisherDocumentWidgetPlaceholder": {
                 "type": "object",

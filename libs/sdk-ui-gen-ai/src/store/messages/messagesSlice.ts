@@ -278,6 +278,13 @@ const getMessageExists = (
     return !!data?.items[assistantMessageId];
 };
 
+const shouldIgnoreAssistantMessageUpdate = (
+    data: StoredConversation | undefined,
+    assistantMessageId: string,
+): boolean =>
+    (!!data?.activeAssistantMessageId && data.activeAssistantMessageId !== assistantMessageId) ||
+    !!data?.items[assistantMessageId]?.cancelled;
+
 /**
  * Get the user message before the assistant message, or undefined if there isn't one.
  * This is useful for dynamically created assistant messages that don't have a preceding user message.
@@ -401,6 +408,7 @@ const messagesSlice = createSlice({
             }
             state.loaded = true;
         },
+        stopResponseAction: (state, _action: PayloadAction<{ conversationLocalId: string }>) => state,
         evaluateMessageAction: (
             state,
             {
@@ -418,6 +426,7 @@ const messagesSlice = createSlice({
                 data.items[message.localId] = message;
                 data.order.push(message.localId);
                 data.asyncProcess = "evaluating";
+                data.activeAssistantMessageId = message.localId;
             }
             setConversationInProgress(state, true, conversationId);
         },
@@ -431,8 +440,10 @@ const messagesSlice = createSlice({
                 conversationId?: string;
             }>,
         ) => {
-            // Always clear the async process first to avoid stranding the UI
             const data = getConversationData(state.conversationsData, payload.conversationId);
+            if (shouldIgnoreAssistantMessageUpdate(data, payload.assistantMessageId)) {
+                return;
+            }
             if (data) {
                 delete data.asyncProcess;
             }
@@ -477,6 +488,9 @@ const messagesSlice = createSlice({
                 payload.assistantMessageId,
                 payload.conversationId,
             );
+            if (assistantMessage.complete || assistantMessage.cancelled) {
+                return;
+            }
             assistantMessage.id = payload.interactionId ?? assistantMessage.id;
             assistantMessage.content = payload.content ?? {
                 type: "text",
@@ -565,11 +579,14 @@ const messagesSlice = createSlice({
                 responseCompleted?: boolean;
             }>,
         ) => {
-            // Always clear the async process first to avoid stranding the UI
-            setConversationInProgress(state, false, payload.conversationId);
             const data = getConversationData(state.conversationsData, payload.conversationId);
+            if (shouldIgnoreAssistantMessageUpdate(data, payload.assistantMessageId)) {
+                return;
+            }
+            setConversationInProgress(state, false, payload.conversationId);
             if (data) {
                 delete data.asyncProcess;
+                delete data.activeAssistantMessageId;
             }
 
             if (!getMessageExists(state, payload.assistantMessageId, payload.conversationId)) {
@@ -896,10 +913,11 @@ const messagesSlice = createSlice({
                     delete data.asyncProcess;
                 }
             }
-            // Preserve the original behaviour for the current conversation's non-load
-            // async states (e.g. "evaluating"/"clearing").
+            // Loading cleanup must not make a still-running reply appear idle.
             const data = getConversationData(state.conversationsData, state.currentConversation?.localId);
-            delete data?.asyncProcess;
+            if (data?.asyncProcess !== "evaluating") {
+                delete data?.asyncProcess;
+            }
         },
         /**
          * Clear the "loading"/"restoring" flag for a specific conversation.
@@ -1357,6 +1375,7 @@ export const {
     evaluateMessageStreamingAction,
     evaluateMessageUpdateAction,
     evaluateMessageCompleteAction,
+    stopResponseAction,
     setMessagesAction,
     setVerboseAction,
     setGlobalErrorAction,

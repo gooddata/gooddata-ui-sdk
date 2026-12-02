@@ -12,9 +12,6 @@ import {
 export const ABSOLUTE_GRANULARITY_DATE_FILTER_DRILL_TO_DASHBOARD_NOT_SUPPORTED =
     "Drill to a dashboard does not support absolute date filters with granularity yet.";
 
-export const ABSOLUTE_GRANULARITY_DATE_FILTER_INSIGHT_EDITOR_NOT_SUPPORTED =
-    "The insight editor does not support absolute date filters with granularity yet.";
-
 export function dashboardFilterContextFilters(dashboard: IDashboard | undefined): FilterContextItem[] {
     return [dashboard?.filterContext, ...(dashboard?.tabs ?? []).map((tab) => tab.filterContext)].flatMap(
         (filterContext) => filterContext?.filters ?? [],

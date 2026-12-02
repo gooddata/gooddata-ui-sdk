@@ -8,6 +8,8 @@
 
 /* eslint-disable */
 // @ts-nocheck
+import { layoutGroupedLabels } from "./groupedLabelsLayout.js";
+
 export function groupedCategories(HC) {
     "use strict";
     /**
@@ -32,6 +34,7 @@ export function groupedCategories(HC) {
         // cache original methods
         protoAxisInit = axisProto.init,
         protoAxisRender = axisProto.render,
+        protoAxisRenderUnsquish = axisProto.renderUnsquish,
         protoAxisSetCategories = axisProto.setCategories,
         protoTickGetLabelSize = tickProto.getLabelSize,
         protoTickAddLabel = tickProto.addLabel,
@@ -328,6 +331,10 @@ export function groupedCategories(HC) {
             } else if (Object.keys(tick.renderedChildren).length === 0) {
                 setLabelVisibility(tick.label, false);
                 /* end of GoodData change #2 */
+                /* GoodData change - added following lines #4 */
+            } else if (tick.hiddenByLayout) {
+                setLabelVisibility(tick.label, false);
+                /* end of GoodData change #4 */
             } else {
                 setLabelVisibility(tick.label, visible);
             }
@@ -335,6 +342,99 @@ export function groupedCategories(HC) {
         });
         return true;
     };
+
+    /* GoodData change - added following lines #4 */
+    /* Parent labels were always rendered horizontally, so on a narrow chart they ran into each other. */
+    /* With automatic rotation, rotate a level whose labels do not fit their groups and reserve its height. */
+    axisProto.renderUnsquish = function () {
+        protoAxisRenderUnsquish.call(this);
+        this.layoutGroupedLabels();
+    };
+
+    axisProto.layoutGroupedLabels = function () {
+        var axis = this,
+            labelOptions = axis.options.labels,
+            autoRotation = labelOptions.autoRotation,
+            levels = [];
+
+        if (
+            !axis.isGrouped ||
+            !axis.horiz ||
+            HC.isNumber(labelOptions.rotation) ||
+            !autoRotation ||
+            !autoRotation.length
+        ) {
+            return;
+        }
+
+        // returns level of the group counted from the leaves and collects group ticks by level
+        function collect(categories) {
+            var level = 0;
+            categories.forEach(function (category) {
+                if (!category.categories) {
+                    return;
+                }
+                var groupLevel = collect(category.categories) + 1;
+                level = mathMax(level, groupLevel);
+                if (category.tick && category.tick.label) {
+                    (levels[groupLevel] = levels[groupLevel] || []).push(category.tick);
+                }
+            });
+            return level;
+        }
+        collect(axis.categoriesTree);
+
+        levels.forEach(function (ticks, level) {
+            var levelOptions = labelOptions.groupedOptions && labelOptions.groupedOptions[level - 1];
+            if (!ticks || (levelOptions && HC.isNumber(levelOptions.rotation))) {
+                return;
+            }
+            var boxes = [];
+            ticks = ticks.filter(function (tick) {
+                var from = mathMax(tick.startAt - 0.5, axis.min - 0.5),
+                    to = mathMin(tick.startAt + tick.leaves - 0.5, axis.max + 0.5);
+                if (to <= from) {
+                    return false;
+                }
+                boxes.push({
+                    width: tick.labelNaturalSize.width,
+                    height: tick.labelNaturalSize.height,
+                    span: (to - from) * axis.transA,
+                    center: ((from + to) / 2) * axis.transA,
+                });
+                return true;
+            });
+            if (!ticks.length) {
+                return;
+            }
+
+            var layout = layoutGroupedLabels(boxes, {
+                autoRotation: autoRotation[0],
+                chartHeight: axis.chart.chartHeight,
+            });
+
+            ticks.forEach(function (tick, index) {
+                tick.hiddenByLayout = layout.hidden[index];
+                if ((tick.labelRotation || 0) === layout.rotation && tick.labelMaxWidth === layout.maxWidth) {
+                    return;
+                }
+                tick.labelRotation = layout.rotation;
+                tick.labelMaxWidth = layout.maxWidth;
+                tick.label.attr({
+                    rotation: layout.rotation,
+                    align: layout.rotation ? (layout.rotation < 0 ? "right" : "left") : "center",
+                });
+                tick.label.css({
+                    width: layout.maxWidth === UNDEFINED ? "auto" : layout.maxWidth + "px",
+                    lineClamp: 1,
+                });
+            });
+
+            axis.labelsSizes[level] = 0;
+            axis.groupSize(level, layout.size);
+        });
+    };
+    /* end of GoodData change #4 */
 
     axisProto.setCategories = function (newCategories, doRedraw) {
         if (this.categories) {
@@ -516,6 +616,10 @@ export function groupedCategories(HC) {
                     x: mergedAttrs.x,
                     y: mergedAttrs.y,
                 };
+                /* GoodData change - added following lines #4 */
+                var naturalBBox = label.getBBox();
+                tick.labelNaturalSize = { width: naturalBBox.width, height: naturalBBox.height };
+                /* end of GoodData change #4 */
 
                 // link tick with category
                 category.tick = tick;
@@ -634,6 +738,13 @@ export function groupedCategories(HC) {
                       x: size + lvlSize / 2 + userX,
                       y: (minPos.y + maxPos.y - bBox.height) / 2 + baseLine + userY,
                   };
+
+            /* GoodData change - added following lines #4 */
+            /* A rotated label hangs from the top of its level instead of being centered in it */
+            if (horiz && group.labelRotation) {
+                attrs.y = size + baseLine + 5 + userY / 2;
+            }
+            /* end of GoodData change #4 */
 
             if (!isNaN(attrs.x) && !isNaN(attrs.y)) {
                 group.label.attr(attrs);

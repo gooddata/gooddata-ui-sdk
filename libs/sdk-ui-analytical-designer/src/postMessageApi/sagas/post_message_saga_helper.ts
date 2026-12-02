@@ -5,14 +5,19 @@ import moment from "moment";
 import { type AdCommandData } from "@gooddata/sdk-embedding";
 import {
     type DisplayFormRefType,
+    type ITransformedAbsoluteGranularityDateFilterItem,
     type ITransformedDateFilterItem,
     filterConverters,
+    isTransformedAbsoluteGranularityDateFilterItem,
 } from "@gooddata/sdk-embedding/internal";
 import { _omit } from "@gooddata/util";
 
 import { ALL_TIME } from "../../constants/presets.js";
 import { GRANULARITY, type Granularity } from "../../models/granularity.js";
-import { type IDateFilterConfig } from "../../store/filter_bar/filter_bar_types.js";
+import {
+    type IAbsoluteGranularityDateFilterConfig,
+    type IDateFilterConfig,
+} from "../../store/filter_bar/filter_bar_types.js";
 import { type ICatalogEntries, type ICatalogEntry } from "../../typings/state_objects.js";
 import {
     DEFAULT_POST_MESSAGE_CONTEXT_ID,
@@ -64,12 +69,22 @@ export function isWriteCommand(commandType: string): boolean {
     return (WRITE_COMMANDS as string[]).includes(commandType);
 }
 
-export function buildDateFilterConfig({
-    from,
-    to,
-    granularity,
-    boundedFilter,
-}: ITransformedDateFilterItem): IDateFilterConfig {
+export function buildDateFilterConfig(
+    dateFilter: ITransformedDateFilterItem | ITransformedAbsoluteGranularityDateFilterItem,
+): IDateFilterConfig | IAbsoluteGranularityDateFilterConfig {
+    if (isTransformedAbsoluteGranularityDateFilterItem(dateFilter)) {
+        return {
+            type: "absoluteGranularity",
+            granularity: dateFilter.granularity,
+            ...(dateFilter.from === undefined ? {} : { from: dateFilter.from }),
+            ...(dateFilter.to === undefined ? {} : { to: dateFilter.to }),
+            ...(dateFilter.localIdentifier === undefined
+                ? {}
+                : { localIdentifier: dateFilter.localIdentifier }),
+        };
+    }
+
+    const { from, to, granularity, boundedFilter } = dateFilter;
     if (!granularity) {
         return buildAbsoluteDateFilterConfig(from as string, to as string);
     }

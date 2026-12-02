@@ -819,6 +819,67 @@ describe("view mode tab sync", () => {
         });
     });
 
+    it("mirrors a date filter by data set and keeps the target data set ref", () => {
+        const untypedDataSet = idRef("created");
+        const period = idRef("period", "parameter");
+        const initial = makeState([
+            {
+                localIdentifier: "tab-a",
+                filterContext: filterContext([
+                    { dateFilter: { ...dateFilter("date_0", -7).dateFilter, dataSet: untypedDataSet } },
+                ]),
+            },
+            {
+                localIdentifier: "tab-b",
+                filterContext: filterContext([dateFilter("date_b", -7)]),
+            },
+        ]);
+
+        const next = sync(
+            initial,
+            tabsActions.upsertDateFilter({
+                type: "parameterized",
+                parameter: period,
+                dataSet: untypedDataSet,
+                localIdentifier: "date_0",
+            }),
+        );
+
+        expect(next.tabs?.[1]?.filterContext?.filterContextDefinition?.filters[0]).toEqual({
+            dashboardParameterizedDateFilter: { parameter: period, dataSet, localIdentifier: "date_b" },
+        });
+    });
+
+    it("mirrors the common date filter onto a tab on all time with the target's saved local identifier", () => {
+        const period = idRef("period", "parameter");
+        const common = (localIdentifier: string): IDashboardDateFilter => ({
+            dateFilter: { type: "relative", granularity: "GDC.time.year", from: -1, to: 0, localIdentifier },
+        });
+        const initial = makeState([
+            {
+                localIdentifier: "tab-a",
+                filterContext: filterContext([common("common_a")]),
+            },
+            {
+                localIdentifier: "tab-b",
+                filterContext: filterContext([], [], [common("common_b")]),
+            },
+        ]);
+
+        const next = sync(
+            initial,
+            tabsActions.upsertDateFilter({
+                type: "parameterized",
+                parameter: period,
+                localIdentifier: "common_a",
+            }),
+        );
+
+        expect(next.tabs?.[1]?.filterContext?.filterContextDefinition?.filters).toEqual([
+            { dashboardParameterizedDateFilter: { parameter: period, localIdentifier: "common_b" } },
+        ]);
+    });
+
     it("mirrors the common date filter", () => {
         const common = (from: number): IDashboardDateFilter => ({
             dateFilter: {

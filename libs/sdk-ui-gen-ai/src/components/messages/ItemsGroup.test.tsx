@@ -2,7 +2,7 @@
 
 import { type ReactElement } from "react";
 
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -28,6 +28,7 @@ describe("ItemsGroup", () => {
                     "gd.gen-ai.routing.thinking-process": "Thinking process",
                     "gd.gen-ai.state.seconds": "s",
                     "gd.gen-ai.state.minutes": "m",
+                    "gd.gen-ai.state.stopped": "Stopped",
                 }}
             >
                 {ui}
@@ -47,6 +48,54 @@ describe("ItemsGroup", () => {
         );
 
         expect(screen.getByTestId("system-content")).toBeDefined();
+    });
+
+    it("shows Stopped outside the collapsed partial reasoning", () => {
+        const summary = "Partial reasoning";
+        const group: IChatMessagesGroup = {
+            type: "reasoning",
+            messages: [{ ...makeAssistantItem({ type: "reasoning", summary }), cancelled: true }],
+        };
+        renderWithIntl(
+            <ItemsGroup group={group}>
+                <div>Partial reasoning</div>
+            </ItemsGroup>,
+        );
+
+        expect(screen.getByRole("status")).toHaveTextContent("Stopped");
+        expect(screen.queryByTestId("gen-ai-reasoning-group-content")).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Thinking process" }));
+        expect(screen.getByTestId("gen-ai-reasoning-group-content")).toHaveTextContent(summary);
+        expect(screen.getAllByRole("status")).toHaveLength(1);
+    });
+
+    it("shows Stopped for empty reasoning without an expand control", () => {
+        const group: IChatMessagesGroup = {
+            type: "reasoning",
+            messages: [{ ...makeAssistantItem({ type: "reasoning", summary: "" }), cancelled: true }],
+        };
+        renderWithIntl(
+            <ItemsGroup group={group}>
+                <div>Partial reasoning</div>
+            </ItemsGroup>,
+        );
+
+        expect(screen.getByRole("status")).toHaveTextContent("Stopped");
+        expect(screen.queryByTestId("gen-ai-reasoning-group-content")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    });
+
+    it("keeps normally completed empty reasoning hidden", () => {
+        const group: IChatMessagesGroup = {
+            type: "reasoning",
+            messages: [{ ...makeAssistantItem(), complete: true }],
+        };
+        const { container } = renderWithIntl(
+            <ItemsGroup group={group}>
+                <div>Reasoning</div>
+            </ItemsGroup>,
+        );
+        expect(container).toBeEmptyDOMElement();
     });
 
     it("keeps the user's own message out of the log announcements, but readable", () => {

@@ -2,6 +2,8 @@
 
 import {
     type AccessGranularPermission,
+    type DatePeriodGranularity,
+    type DatePeriodLiteral,
     type EmptyValues,
     type IAttributeFilterConfigs,
     type IInsightLayerDefinition,
@@ -510,6 +512,23 @@ export interface IVisualizationObjectParameterizedDateFilter {
     };
 }
 
+/**
+ * A date filter on a range of whole weeks, months, quarters or years (the absolute date filter with
+ * granularity). `from` and `to` are periods of the granularity, such as `2026-03` for a month.
+ *
+ * It is not a {@link VisualizationObjectDateFilter}: the readers of those expect days or All time.
+ */
+export interface IVisualizationObjectAbsoluteGranularityDateFilter {
+    absoluteGranularityDateFilter: {
+        localIdentifier?: string;
+        dataSet: ObjQualifier;
+        granularity: DatePeriodGranularity;
+        from?: DatePeriodLiteral;
+        to?: DatePeriodLiteral;
+        emptyValueHandling?: EmptyValues;
+    };
+}
+
 export interface IVisualizationObjectPositiveAttributeFilter {
     positiveAttributeFilter: {
         localIdentifier?: string;
@@ -562,6 +581,7 @@ export type VisualizationObjectDateFilter =
 export type VisualizationObjectFilter =
     | VisualizationObjectDateFilter
     | IVisualizationObjectParameterizedDateFilter
+    | IVisualizationObjectAbsoluteGranularityDateFilter
     | VisualizationObjectAttributeFilter;
 
 export interface IVisualizationObjectMeasureDefinition {
@@ -773,6 +793,22 @@ export interface IAbsoluteDateFilter {
     };
 }
 
+/**
+ * A date filter on a range of whole weeks, months, quarters or years in the execution of the `drill` event.
+ * `from` and `to` are periods of the granularity; a range without one of them is open on that side.
+ * `emptyValueHandling` and `localIdentifier` are there only when the filter has them.
+ */
+export interface IAbsoluteGranularityDateFilter {
+    absoluteGranularityDateFilter: {
+        dataSet: ObjQualifier;
+        granularity: DatePeriodGranularity;
+        from?: DatePeriodLiteral;
+        to?: DatePeriodLiteral;
+        emptyValueHandling?: EmptyValues;
+        localIdentifier?: string;
+    };
+}
+
 export interface IRelativeDateFilter {
     relativeDateFilter: {
         dataSet: ObjQualifier;
@@ -817,7 +853,7 @@ export interface IRankingFilter {
     };
 }
 
-export type DateFilterItem = IAbsoluteDateFilter | IRelativeDateFilter;
+export type DateFilterItem = IAbsoluteDateFilter | IRelativeDateFilter | IAbsoluteGranularityDateFilter;
 
 export type AttributeFilterItem = IPositiveAttributeFilter | INegativeAttributeFilter;
 
@@ -986,6 +1022,16 @@ export function isVisualizationObjectParameterizedDateFilter(
     return (
         !_isEmpty(filter) &&
         (filter as IVisualizationObjectParameterizedDateFilter).parameterizedDateFilter !== undefined
+    );
+}
+
+export function isVisualizationObjectAbsoluteGranularityDateFilter(
+    filter: VisualizationObjectExtendedFilter,
+): filter is IVisualizationObjectAbsoluteGranularityDateFilter {
+    // a null or empty body is no filter: the body is read right after the guard
+    return (
+        !_isEmpty(filter) &&
+        !_isEmpty((filter as IVisualizationObjectAbsoluteGranularityDateFilter).absoluteGranularityDateFilter)
     );
 }
 

@@ -54,4 +54,9 @@ export interface IPeriodRangePickerProps {
      * callback (e.g. a `useState` setter), not one that changes identity every render.
      */
     onValidityChange?: (isValid: boolean) => void;
+    /**
+     * Renders the calendar in a layer of the document body, not inside the picker, so that a scrolling or
+     * clipping ancestor of the picker does not cut it off. Defaults to false.
+     */
+    shouldOverlayDatePicker?: boolean;
 }

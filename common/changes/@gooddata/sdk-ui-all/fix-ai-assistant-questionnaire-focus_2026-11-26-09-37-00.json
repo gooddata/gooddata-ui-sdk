@@ -2,7 +2,7 @@
     "changes": [
         {
             "packageName": "@gooddata/sdk-ui-all",
-            "comment": "sdk-ui-gen-ai: Fix keyboard accessibility of newly received AI Assistant questionnaires by moving focus from the reply box to the questionnaire, while preserving focus when loading conversation history.",
+            "comment": "sdk-ui-gen-ai: Fix keyboard focus for newly received AI Assistant questionnaires, including replies that finish before autofocus, without interrupting reply drafts or focusing restored history. Return focus to the reply editor after the final answer or skip. Add labelled listbox and option semantics for screen readers, and show active-option styling only while the listbox has focus.",
             "type": "none"
         }
     ],

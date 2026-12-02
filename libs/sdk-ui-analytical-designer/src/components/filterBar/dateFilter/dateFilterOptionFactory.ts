@@ -9,16 +9,20 @@ import {
 import {
     type DateFilterOption,
     type IUiAbsoluteDateFilterForm,
+    type IUiAbsoluteGranularityDateFilterForm,
     type IUiPeriodPreset,
     type IUiRelativeDateFilterForm,
+    isUiAbsoluteGranularityDateFilterForm,
     isUiRelativeDateFilterForm,
 } from "@gooddata/sdk-ui-filters";
 
 import { ALL_TIME } from "../../../constants/presets.js";
 import { periodGranularityToGranularity } from "../../../models/granularity.js";
 import {
+    type IAbsoluteGranularityDateFilterConfig,
     type IDateFilterConfig,
     type IParameterizedDateFilterConfig,
+    isAbsoluteGranularityDateFilterConfig,
 } from "../../../store/filter_bar/filter_bar_types.js";
 
 import { ALL_TIME_FILTER_OPTION } from "./defaultFilterOptions.js";
@@ -44,6 +48,14 @@ export interface IDateFilterOptionPeriod {
 /** The option is All time, not a period, which is All time underneath. */
 export const isAllTimeOption = ({ filterOption, period }: IDateFilterOption): boolean =>
     !period && isAllTimeDateFilterOption(filterOption);
+
+/**
+ * The option's filter always stores its empty date values mode itself: a filter with a period and a filter
+ * on whole periods of a granularity are new and have no legacy shape of the mode. Such a filter keeps
+ * "include" with the `enableImprovedMetricDateFilter` setting on or off.
+ */
+export const isOptionStoringEmptyValuesMode = ({ filterOption, period }: IDateFilterOption): boolean =>
+    !!period || isUiAbsoluteGranularityDateFilterForm(filterOption);
 
 /** The option of a filter with a period. */
 export const buildPeriodDateFilterOption = (
@@ -96,6 +108,23 @@ const isRelativeFilter = (dateFilterValue: IDateFilterConfig) =>
     dateFilterValue.type === "relative" ||
     (typeof dateFilterValue.interval[0] === "number" && typeof dateFilterValue.interval[1] === "number");
 
+// whole periods are a second shape of the static period, so their option has the static period's identifier
+const buildAbsoluteGranularityOption = ({
+    granularity,
+    from,
+    to,
+}: IAbsoluteGranularityDateFilterConfig): IDateFilterOption => {
+    const filterOption: IUiAbsoluteGranularityDateFilterForm = {
+        ...virtualPresetBase,
+        localIdentifier: "ABSOLUTE_FORM",
+        type: "absoluteGranularityForm",
+        granularity,
+        ...(from === undefined ? {} : { from }),
+        ...(to === undefined ? {} : { to }),
+    };
+    return { filterOption, excludeCurrentPeriod: false };
+};
+
 const reconstructFormForStoredFilter = (
     dateFilterValue: IDateFilterConfig,
 ): IDateFilterOption | undefined => {
@@ -133,8 +162,11 @@ const reconstructFormForStoredFilter = (
  * @param dateFilterValue - Value to match against.
  */
 export const matchDateFilterValueToDateFilterOption = (
-    dateFilterValue: IDateFilterConfig,
+    dateFilterValue: IDateFilterConfig | IAbsoluteGranularityDateFilterConfig,
 ): IDateFilterOption | undefined => {
+    if (isAbsoluteGranularityDateFilterConfig(dateFilterValue)) {
+        return buildAbsoluteGranularityOption(dateFilterValue);
+    }
     // no value means All Time, create virtual preset for it
     if (!dateFilterValue || dateFilterValue.name === ALL_TIME) {
         return buildAllTimeOption();
@@ -161,9 +193,32 @@ export const matchDateFilterValueToDateFilterOption = (
     return reconstructFormForStoredFilter(dateFilterValue);
 };
 
+/**
+ * Whole periods picked for a filter that is stored with whole periods are still that stored filter, so they
+ * keep its local identifier. The picker's option has no place for it.
+ *
+ * @param picked - the config or metric interval built from the picked option
+ * @param stored - the config or metric interval the filter had before
+ */
+export const withStoredLocalIdentifier = <T>(picked: T, stored: unknown): T =>
+    isAbsoluteGranularityDateFilterConfig(picked) &&
+    isAbsoluteGranularityDateFilterConfig(stored) &&
+    stored.localIdentifier
+        ? { ...picked, localIdentifier: stored.localIdentifier }
+        : picked;
+
 export const buildDateFilterValueFromDateFilterOption = (
     option: DateFilterOption,
-): IDateFilterConfig | undefined => {
+): IDateFilterConfig | IAbsoluteGranularityDateFilterConfig | undefined => {
+    if (isUiAbsoluteGranularityDateFilterForm(option)) {
+        const { granularity, from, to } = option;
+        return {
+            type: "absoluteGranularity",
+            granularity,
+            ...(from === undefined ? {} : { from }),
+            ...(to === undefined ? {} : { to }),
+        };
+    }
     if (isAllTimeDateFilterOption(option)) {
         return {
             name: ALL_TIME,

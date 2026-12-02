@@ -39,7 +39,6 @@ import {
     useScheduledEmailDialogHeaderProps,
 } from "../state/useScheduledEmailDialogRegionProps.js";
 import { useScheduledEmailSubmitOnEnter } from "../state/useScheduledEmailSubmitOnEnter.js";
-import { useScheduledExportAttachments } from "../state/useScheduledExportAttachments.js";
 import { useScheduledExportDialogValidity } from "../state/useScheduledExportDialogValidity.js";
 import { type IScheduledEmailDialogShellProps } from "../types.js";
 
@@ -152,14 +151,13 @@ function LoadedScheduledEmailDialogShell({
         setScheduledEmailToDelete(null);
     };
 
-    const { scheduleTimezoneIsStale } = useScheduledExportDraft();
+    const { editedAutomation, scheduleTimezoneIsStale } = useScheduledExportDraft();
     const { applyCurrentScheduleTimezone } = useScheduledExportActions();
     const {
         onApplyCurrentFilters,
         automationIsValid,
         applyLatest: applyLatestParameters,
     } = useScheduledExportFilters();
-    const { selectedAttachments } = useScheduledExportAttachments();
     const { validationErrorMessage } = useScheduledExportDialogValidity();
 
     // a stale schedule timezone repairs through the same consent dialog as stale filters
@@ -169,8 +167,9 @@ function LoadedScheduledEmailDialogShell({
 
     const { returnFocusTo } = useScheduleEmailDialogAccessibility();
 
+    // the whole schedule counts: the attachments section shows the formats of one of its objects only
     const missingAttachmentsErrorMessage =
-        selectedAttachments.length === 0 &&
+        !editedAutomation.exportDefinitions?.length &&
         intl.formatMessage({ id: "scheduledEmail.attachments.error.noAttachmentsSelected" });
 
     const validationContextValue = useValidationContextValue(

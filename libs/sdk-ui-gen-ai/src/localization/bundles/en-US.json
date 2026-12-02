@@ -755,6 +755,14 @@
         "text": "Send message",
         "crowdinContext": "Button label to send a message to the AI chatbot"
     },
+    "gd.gen-ai.button.stop": {
+        "text": "Stop response",
+        "crowdinContext": "Accessible label and tooltip for the button that stops receiving the current AI response locally. Does not confirm that server work has stopped."
+    },
+    "gd.gen-ai.state.stopped": {
+        "text": "Stopped",
+        "crowdinContext": "Status shown on an AI response interrupted locally by the user, including when no text was received. Does not confirm that server work has stopped."
+    },
     "gd.gen-ai.button.save": {
         "text": "Save",
         "crowdinContext": "Button label to save a visualization created by the AI"

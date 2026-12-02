@@ -2,14 +2,19 @@
 
 import { type KeyboardEvent, useCallback, useMemo, useState } from "react";
 
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import { type IGenAiClarifyingQuestion } from "@gooddata/sdk-model";
-import { makeLinearKeyboardNavigation, useUiAutofocusConnectors } from "@gooddata/sdk-ui-kit";
+import {
+    getFocusableElements,
+    makeLinearKeyboardNavigation,
+    useUiAutofocusConnectors,
+} from "@gooddata/sdk-ui-kit";
 
 import { type IChatConversationLocalItem, type TextContentObject, makeUserItem } from "../../../model.js";
+import { inputValueSelector } from "../../../store/chatWindow/chatWindowSelectors.js";
 import { filledFormAction, newMessageAction } from "../../../store/messages/messagesSlice.js";
-import { REPLY_BOX_FOCUS_SOURCES } from "../../constants.js";
+import { REPLY_BOX_FOCUS_SOURCES, REPLY_BOX_ID } from "../../constants.js";
 
 export const SKIP_BUTTON_ID = "skip-button";
 
@@ -30,14 +35,24 @@ export function useConversationClarifyingQuestions(props: IUseConversationClarif
     >([]);
     const [index, setIndex] = useState(0);
 
-    const shouldAutofocus = Boolean(isLast && !message.complete && !message.filled);
+    const inputValue = useSelector(inputValueSelector);
+    // Keep the live arrival eligible after completion, but never autofocus restored questions
+    // or interrupt a draft. Clearing the draft must not restart a cancelled focus attempt.
+    const [shouldAutofocus, setShouldAutofocus] = useState(
+        () => Boolean(isLast && !message.complete && !message.filled) && !inputValue,
+    );
+    if (shouldAutofocus && inputValue) {
+        setShouldAutofocus(false);
+    }
+
     const ref = useUiAutofocusConnectors<HTMLDivElement>({
-        active: shouldAutofocus,
+        active: shouldAutofocus && !!isLast && !message.filled && !inputValue,
         stealFocusFrom: REPLY_BOX_FOCUS_SOURCES,
     });
 
     const onFinishAnswers = useCallback(
         (newAnswers: { question: string; answer: string; optionIndex: number; questionIndex: number }[]) => {
+            setShouldAutofocus(false);
             dispatch(
                 filledFormAction({
                     assistantMessageId: message.localId,
@@ -70,6 +85,8 @@ export function useConversationClarifyingQuestions(props: IUseConversationClarif
                     }),
                 ),
             );
+            const { firstElement } = getFocusableElements(document.getElementById(REPLY_BOX_ID), true);
+            firstElement?.focus();
         },
         [objects, dispatch, message.localId, message.id],
     );
@@ -119,11 +136,7 @@ export function useConversationClarifyingQuestions(props: IUseConversationClarif
             onFocusLast: () => {
                 setIndex(question.control.options.length - 1);
             },
-            onSelect: (e) => {
-                if ((e.target as HTMLElement).getAttribute("data-id") === SKIP_BUTTON_ID) {
-                    onSelectOption(question, -1);
-                    return;
-                }
+            onSelect: () => {
                 onSelectOption(question, index);
             },
         });

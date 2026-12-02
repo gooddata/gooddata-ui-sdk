@@ -1,6 +1,13 @@
 // (C) 2020-2026 GoodData Corporation
 
-import { type ILowerBoundedFilter, type IUpperBoundedFilter, type ObjectType } from "@gooddata/sdk-model";
+import {
+    type DatePeriodGranularity,
+    type DatePeriodLiteral,
+    type EmptyValues,
+    type ILowerBoundedFilter,
+    type IUpperBoundedFilter,
+    type ObjectType,
+} from "@gooddata/sdk-model";
 import { type ChartType, type VisElementType, type VisType } from "@gooddata/sdk-ui";
 import { _isEmpty } from "@gooddata/util";
 
@@ -168,7 +175,7 @@ export type ExtendedFilter = FilterItem | IMeasureValueFilter | IRankingFilter;
 export type CompatibilityFilter = IExpressionFilter | ExtendedFilter;
 export type FilterItem = DateFilterItem | AttributeFilterItem;
 export type AttributeFilterItem = IPositiveAttributeFilter | INegativeAttributeFilter;
-export type DateFilterItem = IAbsoluteDateFilter | IRelativeDateFilter;
+export type DateFilterItem = IAbsoluteDateFilter | IRelativeDateFilter | IAbsoluteGranularityDateFilter;
 
 export interface IPositiveAttributeFilter {
     positiveAttributeFilter: {
@@ -201,6 +208,22 @@ export interface IRelativeDateFilter {
         from: number;
         to: number;
         boundedFilter?: IUpperBoundedFilter | ILowerBoundedFilter;
+    };
+}
+
+/**
+ * A date filter on a range of whole weeks, months, quarters or years. `from` and `to` are periods of the
+ * granularity; a range without one of them is open on that side. `emptyValueHandling` and `localIdentifier`
+ * are there only when the filter has them.
+ */
+export interface IAbsoluteGranularityDateFilter {
+    absoluteGranularityDateFilter: {
+        dataSet: ObjQualifier;
+        granularity: DatePeriodGranularity;
+        from?: DatePeriodLiteral;
+        to?: DatePeriodLiteral;
+        emptyValueHandling?: EmptyValues;
+        localIdentifier?: string;
     };
 }
 
@@ -344,7 +367,22 @@ export function isPreviousPeriodMeasureDefinition(
 }
 
 export function isDateFilter(filter: CompatibilityFilter): filter is DateFilterItem {
-    return !_isEmpty(filter) && (isRelativeDateFilter(filter) || isAbsoluteDateFilter(filter));
+    return (
+        !_isEmpty(filter) &&
+        (isRelativeDateFilter(filter) ||
+            isAbsoluteDateFilter(filter) ||
+            isAbsoluteGranularityDateFilter(filter))
+    );
+}
+
+export function isAbsoluteGranularityDateFilter(
+    filter: CompatibilityFilter,
+): filter is IAbsoluteGranularityDateFilter {
+    // a null or empty body is no filter: the body is read right after the guard
+    return (
+        !_isEmpty(filter) &&
+        !_isEmpty((filter as IAbsoluteGranularityDateFilter).absoluteGranularityDateFilter)
+    );
 }
 
 export function isRelativeDateFilter(filter: CompatibilityFilter): filter is IRelativeDateFilter {

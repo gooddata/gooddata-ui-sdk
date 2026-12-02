@@ -52,7 +52,7 @@ function prepare(
     options: Partial<Parameters<typeof prepareCsvRawExecutionDefinition>[0]> & {
         csvRawRequest: IExportDefinitionVisualizationObjectRequestPayload;
     },
-): IExecutionDefinition | undefined {
+): IExecutionDefinition {
     return prepareCsvRawExecutionDefinition({
         executionDefinition,
         insight: undefined,
@@ -166,18 +166,6 @@ describe("prepareCsvRawExecutionDefinition", () => {
         const result = prepare({ csvRawRequest: rawRequest() });
 
         expect(result).toBe(executionDefinition);
-    });
-
-    it("returns undefined when there is no execution definition", () => {
-        const result = prepare({
-            executionDefinition: undefined,
-            csvRawRequest: rawRequest({
-                tabOwning: [{ id: "topN", value: "5", title: "Top N", parameterType: "NUMBER" }],
-            }),
-            insightParameterValues: [{ ref: topN, value: 5 }],
-        });
-
-        expect(result).toBeUndefined();
     });
 });
 

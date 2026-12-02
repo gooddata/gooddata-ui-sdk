@@ -496,7 +496,7 @@ describe("ExtendedDateFilterBody", () => {
                     isAbsoluteDateFilterGranularityEnabled,
                 });
 
-                expect(document.querySelector(".s-date-filter-apply")).toHaveAttribute(
+                expect(screen.getByRole("button", { name: "Apply" })).toHaveAttribute(
                     "aria-disabled",
                     disabled,
                 );
@@ -982,11 +982,7 @@ describe("ExtendedDateFilterBody", () => {
             // the description copy is always there, the bubble adds a second one
             expect(screen.getAllByText("August 2025 – August 2026")).toHaveLength(1);
 
-            const trigger = option.querySelector(".gd-bubble-trigger");
-            expect(trigger).not.toBeNull();
-            if (trigger) {
-                fireEvent.mouseEnter(trigger);
-            }
+            fireEvent.mouseEnter(within(option).getByTestId("list-item-tooltip-icon"));
 
             await waitFor(() => expect(screen.getAllByText("August 2025 – August 2026")).toHaveLength(2));
         });
@@ -1004,7 +1000,7 @@ describe("ExtendedDateFilterBody", () => {
             renderDateFilterBody({ filterOptions: { ...filterOptions, periodPreset: [unbounded] } });
 
             const option = screen.getByRole("option", { name: "Unbounded" });
-            expect(option.querySelector(".gd-list-item-tooltip")).toBeNull();
+            expect(within(option).queryByTestId("list-item-tooltip-icon")).toBeNull();
             expect(option).not.toHaveAttribute("aria-describedby");
         });
 

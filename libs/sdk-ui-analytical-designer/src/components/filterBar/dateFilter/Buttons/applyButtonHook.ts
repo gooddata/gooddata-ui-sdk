@@ -6,11 +6,13 @@ import { type MessageDescriptor, defineMessage, useIntl } from "react-intl";
 import { areObjRefsEqual } from "@gooddata/sdk-model";
 import { type OverTimeComparisonType, OverTimeComparisonTypes } from "@gooddata/sdk-ui";
 import {
+    DateFilterHelpers,
     type DateFilterOption,
     isAbsoluteDateFilterOption,
     isRelativeDateFilterOption,
+    isUiAbsoluteGranularityDateFilterForm,
 } from "@gooddata/sdk-ui-filters";
-import { _isEqual } from "@gooddata/util";
+import { _isEmpty, _isEqual } from "@gooddata/util";
 
 import { type IDecoratedDateDataset } from "../../../../models/decorated_date_dataset.js";
 import {
@@ -80,6 +82,17 @@ const isValidAbsoluteDateRange = (selectedFilter: DateFilterOption) =>
     (selectedFilter.from !== undefined &&
         selectedFilter.to !== undefined &&
         isEndTimeAfterOrAtStartTime(selectedFilter.from, selectedFilter.to));
+
+/**
+ * Whole weeks, months, quarters or years need both ends, in the right order, as the shared date filter
+ * requires of them. That holds also for the range the filter was stored with: a stored range open at one end
+ * has to be completed before any other change to the filter can be applied. Any other option passes.
+ *
+ * @param selectedFilter - the option picked in the open picker
+ */
+export const isApplicableAbsoluteGranularityRange = (selectedFilter: DateFilterOption) =>
+    !isUiAbsoluteGranularityDateFilterForm(selectedFilter) ||
+    _isEmpty(DateFilterHelpers.validateFilterOption(selectedFilter));
 
 const isValidFloatingDateRange = (selectedFilter: DateFilterOption) =>
     !isRelativeDateFilterOption(selectedFilter) ||
@@ -174,6 +187,7 @@ export const useApplyButtonEnabled = (
     return (
         isSelectionDifferent &&
         isValidAbsoluteDateRange(filterOption) &&
+        isApplicableAbsoluteGranularityRange(filterOption) &&
         isValidFloatingDateRange(filterOption) &&
         (ignoreTimeComparison || isValidDateDataset) &&
         !isUncomparableDateFilterCompared &&

@@ -67,14 +67,53 @@ function renderAttachments(
 }
 
 describe("useScheduledExportAttachments", () => {
-    it("selectedAttachments lists the formats of every export definition", () => {
+    const mixedSchedule = makeAutomation({
+        exportDefinitions: [
+            makeDashboardExportDefinition("PDF"),
+            makeWidgetExportDefinition("XLSX"),
+            makeWidgetExportDefinition("CSV_RAW"),
+            makeWidgetExportDefinition("PNG", {
+                content: { visualizationObject: "insight-2", widget: "widget-2", dashboard: "dashboard-1" },
+            }),
+        ],
+    });
+
+    it("selectedAttachments lists the formats of the dashboard in a dialog without a widget", () => {
+        const { result } = renderAttachments(mixedSchedule);
+
+        expect(result.current.selectedAttachments).toEqual(["PDF"]);
+    });
+
+    it("selectedAttachments lists the formats of the dialog's widget only", () => {
+        const { result } = renderAttachments(mixedSchedule, {
+            widget: SENTINEL_WIDGET,
+            insight: SENTINEL_INSIGHT,
+        });
+
+        expect(result.current.selectedAttachments).toEqual(["XLSX", "CSV_RAW"]);
+    });
+
+    it("reads the settings of the dialog's widget when another widget has the same format", () => {
         const { result } = renderAttachments(
             makeAutomation({
-                exportDefinitions: [makeDashboardExportDefinition("PDF"), makeWidgetExportDefinition("XLSX")],
+                exportDefinitions: [
+                    makeWidgetExportDefinition("XLSX", {
+                        content: {
+                            visualizationObject: "insight-2",
+                            widget: "widget-2",
+                            dashboard: "dashboard-1",
+                        },
+                        settings: { mergeHeaders: false, exportInfo: false },
+                    }),
+                    makeWidgetExportDefinition("XLSX", {
+                        settings: { mergeHeaders: true, exportInfo: false },
+                    }),
+                ],
             }),
+            { widget: SENTINEL_WIDGET, insight: SENTINEL_INSIGHT },
         );
 
-        expect(result.current.selectedAttachments).toEqual(["PDF", "XLSX"]);
+        expect(result.current.xlsxSettings).toEqual({ mergeHeaders: true, exportInfo: false });
     });
 
     it("selectedAttachments is [] when exportDefinitions is undefined", () => {
@@ -113,6 +152,7 @@ describe("useScheduledExportAttachments", () => {
                     }),
                 ],
             }),
+            { widget: SENTINEL_WIDGET, insight: SENTINEL_INSIGHT },
         );
 
         expect(result.current.xlsxSettings).toEqual({ mergeHeaders: false, exportInfo: false });
@@ -131,6 +171,7 @@ describe("useScheduledExportAttachments", () => {
             makeAutomation({
                 exportDefinitions: [makeWidgetExportDefinition("CSV", { settings: { delimiter: ";" } })],
             }),
+            { widget: SENTINEL_WIDGET, insight: SENTINEL_INSIGHT },
         );
 
         expect(result.current.csvSettings).toEqual({ delimiter: ";" });

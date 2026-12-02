@@ -157,6 +157,33 @@ export const convertToRawExportRequest = (
     };
 };
 
+/**
+ * Keeps a raw export as it is stored. Only the time zone and the delimiter follow the export definition.
+ */
+export const convertToStoredRawExportRequest = (
+    exportRequest: IExportDefinitionVisualizationObjectRequestPayload,
+    stored: AutomationRawExportAutomationRequest,
+): AutomationRawExportAutomationRequest => {
+    const timezone = exportRequest.timezoneId;
+    const delimiter = exportRequest.settings?.delimiter || undefined;
+    if (
+        (stored.executionSettings?.timezone ?? undefined) === timezone &&
+        (stored.delimiter || undefined) === delimiter
+    ) {
+        return stored;
+    }
+
+    const { timezone: _timezone, ...settings } = stored.executionSettings ?? {};
+    const executionSettings = { ...settings, ...(timezone ? { timezone } : {}) };
+    const { delimiter: _delimiter, ...storedWithoutDelimiter } = stored;
+
+    return {
+        ...storedWithoutDelimiter,
+        executionSettings: _isEmpty(executionSettings) ? undefined : executionSettings,
+        ...(delimiter ? { delimiter } : {}),
+    };
+};
+
 export const convertToImageExportRequest = (
     exportRequest: IExportDefinitionVisualizationObjectRequestPayload,
     title?: string,

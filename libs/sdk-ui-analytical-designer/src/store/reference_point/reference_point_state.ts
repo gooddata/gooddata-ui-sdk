@@ -7,6 +7,7 @@ import { type IRawBuckets } from "../../typings/buckets.js";
 import { type IStoredVisualizationProperties } from "../../typings/properties.js";
 import {
     type EmptyDateValuesFilterMode,
+    type IAbsoluteGranularityDateFilterConfig,
     type IAttributeElement,
     type IDateFilterConfig,
     type IParameterizedDateFilterConfig,
@@ -43,7 +44,11 @@ export type IRefPointFilterDetail =
 export interface IRefPointDateFilterDetail {
     attribute: string;
     /** the date filter's configuration, or the `all_time` marker when there is none */
-    interval: IDateFilterConfig | IParameterizedDateFilterConfig | { name: string };
+    interval:
+        | IDateFilterConfig
+        | IParameterizedDateFilterConfig
+        | IAbsoluteGranularityDateFilterConfig
+        | { name: string };
     overTimeComparisonType?: string;
     emptyDateValuesFilter?: EmptyDateValuesFilterMode;
     boundedFilter?: IUpperBoundedFilter | ILowerBoundedFilter;

@@ -8,6 +8,7 @@ import {
     type IRemoveFilterContextContent,
     type ObjQualifier,
     isAbsoluteDateFilter,
+    isAbsoluteGranularityDateFilter,
     isArbitraryAttributeFilterItem,
     isMatchAttributeFilterItem,
     isNegativeAttributeFilter,
@@ -39,6 +40,11 @@ export function sanitizeSetFilterContext(
         if (isAbsoluteDateFilter(filter)) {
             const updatedFilter = _cloneDeep(filter);
             update(updatedFilter, ["absoluteDateFilter", "dataSet"], sanitizeQualifier);
+            return updatedFilter;
+        }
+        if (isAbsoluteGranularityDateFilter(filter)) {
+            const updatedFilter = _cloneDeep(filter);
+            update(updatedFilter, ["absoluteGranularityDateFilter", "dataSet"], sanitizeQualifier);
             return updatedFilter;
         }
         if (isRelativeDateFilter(filter)) {

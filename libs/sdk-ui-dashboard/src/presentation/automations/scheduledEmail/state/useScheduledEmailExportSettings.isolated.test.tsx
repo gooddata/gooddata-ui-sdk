@@ -8,10 +8,7 @@ import {
     type IAutomationMetadataObjectDefinition,
     type IExportDefinitionMetadataObjectDefinition,
     type IExportDefinitionVisualizationObjectSettings,
-    type IInsight,
-    type IWidget,
     type WidgetAttachmentType,
-    idRef,
 } from "@gooddata/sdk-model";
 
 // ---------------------------------------------------------------------------
@@ -33,8 +30,9 @@ vi.mock("../../contexts/ScheduledEmailDialogContext.js", () => ({
     useScheduledEmailDialogContext: mockUseScheduledEmailDialogContext,
 }));
 
-vi.mock("./exportDefinitions.js", () => ({
-    withRebuiltExportDefinitions: vi.fn(),
+// Only the factories of new definitions are mocked; which definitions are kept, dropped or patched is real.
+vi.mock("./exportDefinitions.js", async (importOriginal) => ({
+    ...(await importOriginal<object>()),
     newDashboardExportDefinitionMetadataObjectDefinition: vi.fn(),
     newWidgetExportDefinitionMetadataObjectDefinition: vi.fn(),
 }));
@@ -53,6 +51,8 @@ import {
     setExportParametersByTab,
 } from "../../../../_staging/automation/index.js";
 import {
+    SENTINEL_INSIGHT as insight,
+    SENTINEL_WIDGET as widget,
     makeAutomation,
     makeDashboardExportDefinition,
     makeWidgetExportDefinition,
@@ -61,7 +61,6 @@ import {
 import {
     newDashboardExportDefinitionMetadataObjectDefinition,
     newWidgetExportDefinitionMetadataObjectDefinition,
-    withRebuiltExportDefinitions,
 } from "./exportDefinitions.js";
 import {
     type IUseScheduledEmailExportSettingsProps,
@@ -72,7 +71,6 @@ import {
 // Typed spy references (resolved after import)
 // ---------------------------------------------------------------------------
 
-const withRebuiltExportDefinitionsSpy = vi.mocked(withRebuiltExportDefinitions);
 const newDashboardExportDefinitionMetadataObjectDefinitionSpy = vi.mocked(
     newDashboardExportDefinitionMetadataObjectDefinition,
 );
@@ -85,33 +83,6 @@ const setExportParametersByTabSpy = vi.mocked(setExportParametersByTab);
 // ---------------------------------------------------------------------------
 // Fixtures
 // ---------------------------------------------------------------------------
-
-const widget: IWidget = {
-    type: "insight",
-    insight: idRef("insight-1", "insight"),
-    ignoreDashboardFilters: [],
-    drills: [],
-    title: "Widget",
-    description: "",
-    ref: idRef("w1"),
-    uri: "/w1",
-    identifier: "w1",
-    localIdentifier: "w1",
-};
-
-const insight: IInsight = {
-    insight: {
-        identifier: "insight-1",
-        uri: "/insight-1",
-        ref: idRef("insight-1", "insight"),
-        title: "Insight",
-        visualizationUrl: "local:table",
-        buckets: [],
-        filters: [],
-        sorts: [],
-        properties: {},
-    },
-};
 
 const BASE_PROPS: IUseScheduledEmailExportSettingsProps = {
     editedAutomation: makeAutomation(),
@@ -150,9 +121,21 @@ const generatedWidgetExportDefinition = (
         type: "visualizationObject",
         fileName: "generated-widget",
         format,
-        content: { visualizationObject: "insight-1", widget: "w1", dashboard: "dashboard-1" },
+        content: { visualizationObject: "insight-1", widget: widget.identifier, dashboard: "dashboard-1" },
     },
 });
+
+// An export of another widget of the same schedule; the dialog is never opened for it in these tests.
+const makeOtherWidgetExportDefinition = (
+    format: WidgetAttachmentType,
+    requestPayloadOverrides: Parameters<typeof makeWidgetExportDefinition>[1] = {},
+) =>
+    makeWidgetExportDefinition(format, {
+        content: { visualizationObject: "insight-2", widget: "widget-2", dashboard: "dashboard-1" },
+        ...requestPayloadOverrides,
+    });
+
+type AutomationUpdater = (s: IAutomationMetadataObjectDefinition) => IAutomationMetadataObjectDefinition;
 
 // ---------------------------------------------------------------------------
 // Reset mocks between tests
@@ -172,6 +155,7 @@ beforeEach(() => {
         generatedWidgetExportDefinition(format),
     );
     getAutomationExportParametersByTabSpy.mockReturnValue(undefined);
+    setExportParametersByTabSpy.mockImplementation((automation) => automation);
 });
 
 // ---------------------------------------------------------------------------
@@ -186,28 +170,30 @@ function renderExportSettingsHook(overrides: Partial<IUseScheduledEmailExportSet
         ...overrides,
     };
     const { result } = renderHook(() => useScheduledEmailExportSettings(props));
-    return { result, setEditedAutomation, props };
+    const applyLastUpdate = (stateBefore: IAutomationMetadataObjectDefinition) => {
+        const updater = setEditedAutomation.mock.calls.at(-1)?.[0] as AutomationUpdater;
+        return updater(stateBefore);
+    };
+    return { result, setEditedAutomation, applyLastUpdate, props };
 }
 
-// ---------------------------------------------------------------------------
-// Case 1: derivations read the right thing from exportDefinitions
-// ---------------------------------------------------------------------------
+// The definitions the parameter wire was applied to, in call order.
+const definitionsGivenTheWire = () =>
+    setExportParametersByTabSpy.mock.calls.flatMap(([automation]) => automation.exportDefinitions ?? []);
 
 // ---------------------------------------------------------------------------
-// Case 2: attachment setters call withRebuiltExportDefinitions with correct rebuilt defs
+// Attachment setters rebuild the definitions of the object the dialog is opened for
 // ---------------------------------------------------------------------------
 
 describe("useScheduledEmailExportSettings — onDashboardAttachmentsChange", () => {
     it("keeps definitions for formats still selected and adds new ones via the factory", () => {
         const wire = { tab1: [{ id: "topN", value: "5", title: "Top N" }] };
         getAutomationExportParametersByTabSpy.mockReturnValue(wire);
-        const sentinel = makeAutomation({ title: "rebuilt" });
-        withRebuiltExportDefinitionsSpy.mockReturnValue(sentinel);
 
         const existingXlsx = makeDashboardExportDefinition("XLSX");
         const existingPdf = makeDashboardExportDefinition("PDF");
 
-        const { result, setEditedAutomation } = renderExportSettingsHook({
+        const { result, setEditedAutomation, applyLastUpdate } = renderExportSettingsHook({
             storeFilters: true,
             effectiveDashboardFilters: [],
             effectiveDashboardFiltersByTab: { tab1: [] },
@@ -216,12 +202,7 @@ describe("useScheduledEmailExportSettings — onDashboardAttachmentsChange", () 
         result.current.onDashboardAttachmentsChange(["XLSX", "PPTX"]);
 
         expect(setEditedAutomation).toHaveBeenCalledTimes(1);
-        const updater = setEditedAutomation.mock.calls[0][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
-
-        const stateBefore = makeAutomation({ exportDefinitions: [existingXlsx, existingPdf] });
-        const returned = updater(stateBefore);
+        const returned = applyLastUpdate(makeAutomation({ exportDefinitions: [existingXlsx, existingPdf] }));
 
         expect(newDashboardExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith({
             dashboardId: "dashboard-1",
@@ -230,45 +211,59 @@ describe("useScheduledEmailExportSettings — onDashboardAttachmentsChange", () 
             filtersByTab: { tab1: [] },
             format: "PPTX",
         });
-        expect(withRebuiltExportDefinitionsSpy).toHaveBeenCalledWith(
-            stateBefore,
-            [existingXlsx, generatedDashboardExportDefinition("PPTX")],
-            wire,
-        );
-        expect(returned).toBe(sentinel);
+        expect(returned.exportDefinitions).toEqual([
+            existingXlsx,
+            generatedDashboardExportDefinition("PPTX"),
+        ]);
+        expect(setExportParametersByTabSpy).toHaveBeenCalledWith(expect.anything(), wire);
+        expect(definitionsGivenTheWire()).toEqual([existingXlsx, generatedDashboardExportDefinition("PPTX")]);
     });
 
     it("passes undefined filters to the factory when storeFilters is false", () => {
-        withRebuiltExportDefinitionsSpy.mockReturnValue(makeAutomation());
-
-        const { result, setEditedAutomation } = renderExportSettingsHook({
+        const { result, applyLastUpdate } = renderExportSettingsHook({
             storeFilters: false,
             effectiveDashboardFilters: [],
             effectiveDashboardFiltersByTab: { tab1: [] },
         });
 
         result.current.onDashboardAttachmentsChange(["PDF"]);
-        const updater = setEditedAutomation.mock.calls[0][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
-        updater(makeAutomation({ exportDefinitions: [] }));
+        applyLastUpdate(makeAutomation({ exportDefinitions: [] }));
 
         expect(newDashboardExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
             expect.objectContaining({ dashboardFilters: undefined, filtersByTab: undefined }),
         );
     });
+
+    it("leaves the widget definitions of the same schedule as they are", () => {
+        getAutomationExportParametersByTabSpy.mockReturnValue({ tab1: [] });
+        const dashboardPdf = makeDashboardExportDefinition("PDF");
+        const widgetXlsx = makeWidgetExportDefinition("XLSX");
+        const widgetCsvRaw = makeWidgetExportDefinition("CSV_RAW");
+
+        const { result, applyLastUpdate } = renderExportSettingsHook();
+
+        result.current.onDashboardAttachmentsChange(["PPTX"]);
+        const returned = applyLastUpdate(
+            makeAutomation({ exportDefinitions: [widgetXlsx, dashboardPdf, widgetCsvRaw] }),
+        );
+
+        expect(returned.exportDefinitions).toEqual([
+            widgetXlsx,
+            widgetCsvRaw,
+            generatedDashboardExportDefinition("PPTX"),
+        ]);
+        expect(returned.exportDefinitions?.[0]).toBe(widgetXlsx);
+        expect(returned.exportDefinitions?.[1]).toBe(widgetCsvRaw);
+        expect(definitionsGivenTheWire()).toEqual([generatedDashboardExportDefinition("PPTX")]);
+    });
 });
 
 describe("useScheduledEmailExportSettings — onWidgetAttachmentsChange", () => {
     it("keeps definitions for formats still selected and adds new ones via the widget factory", () => {
-        getAutomationExportParametersByTabSpy.mockReturnValue(undefined);
-        const sentinel = makeAutomation({ title: "rebuilt-widget" });
-        withRebuiltExportDefinitionsSpy.mockReturnValue(sentinel);
-
         const existingCsv = makeWidgetExportDefinition("CSV");
         const existingXlsx = makeWidgetExportDefinition("XLSX");
 
-        const { result, setEditedAutomation } = renderExportSettingsHook({
+        const { result, setEditedAutomation, applyLastUpdate } = renderExportSettingsHook({
             widget,
             insight,
             effectiveWidgetFilters: [],
@@ -280,12 +275,7 @@ describe("useScheduledEmailExportSettings — onWidgetAttachmentsChange", () => 
         result.current.onWidgetAttachmentsChange(["CSV", "PNG"]);
 
         expect(setEditedAutomation).toHaveBeenCalledTimes(1);
-        const updater = setEditedAutomation.mock.calls[0][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
-
-        const stateBefore = makeAutomation({ exportDefinitions: [existingCsv, existingXlsx] });
-        const returned = updater(stateBefore);
+        const returned = applyLastUpdate(makeAutomation({ exportDefinitions: [existingCsv, existingXlsx] }));
 
         expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith({
             insight,
@@ -297,36 +287,82 @@ describe("useScheduledEmailExportSettings — onWidgetAttachmentsChange", () => 
             dashboardFilters: [],
             defaultPdfPageSize: "A3",
         });
-        expect(withRebuiltExportDefinitionsSpy).toHaveBeenCalledWith(
-            stateBefore,
-            [existingCsv, generatedWidgetExportDefinition("PNG")],
-            undefined,
-        );
-        expect(returned).toBe(sentinel);
+        expect(returned.exportDefinitions).toEqual([existingCsv, generatedWidgetExportDefinition("PNG")]);
+        expect(returned.exportDefinitions?.[0]).toBe(existingCsv);
+        expect(setExportParametersByTabSpy).not.toHaveBeenCalled();
     });
 
     it("removes deselected formats but adds none when the widget's insight is unavailable", () => {
-        withRebuiltExportDefinitionsSpy.mockReturnValue(makeAutomation());
         const existingCsv = makeWidgetExportDefinition("CSV");
         const existingXlsx = makeWidgetExportDefinition("XLSX");
 
-        const { result, setEditedAutomation } = renderExportSettingsHook({ widget, insight: undefined });
+        const { result, applyLastUpdate } = renderExportSettingsHook({ widget, insight: undefined });
 
         result.current.onWidgetAttachmentsChange(["CSV", "PNG"]);
-        const updater = setEditedAutomation.mock.calls[0][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
-        const stateBefore = makeAutomation({ exportDefinitions: [existingCsv, existingXlsx] });
-        updater(stateBefore);
+        const returned = applyLastUpdate(makeAutomation({ exportDefinitions: [existingCsv, existingXlsx] }));
 
         expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).not.toHaveBeenCalled();
-        expect(withRebuiltExportDefinitionsSpy).toHaveBeenCalledWith(stateBefore, [existingCsv], undefined);
+        expect(returned.exportDefinitions).toEqual([existingCsv]);
+    });
+
+    it("leaves the dashboard and the other widgets of the same schedule as they are", () => {
+        getAutomationExportParametersByTabSpy.mockReturnValue({ tab1: [] });
+        const dashboardPdf = makeDashboardExportDefinition("PDF");
+        const xlsx = makeWidgetExportDefinition("XLSX");
+        const csvRaw = makeWidgetExportDefinition("CSV_RAW");
+        const otherXlsx = makeOtherWidgetExportDefinition("XLSX");
+        const otherCsvRaw = makeOtherWidgetExportDefinition("CSV_RAW");
+
+        const { result, applyLastUpdate } = renderExportSettingsHook({ widget, insight });
+
+        result.current.onWidgetAttachmentsChange(["XLSX", "PNG"]);
+        const returned = applyLastUpdate(
+            makeAutomation({ exportDefinitions: [dashboardPdf, xlsx, csvRaw, otherXlsx, otherCsvRaw] }),
+        );
+
+        expect(returned.exportDefinitions).toEqual([
+            dashboardPdf,
+            xlsx,
+            otherXlsx,
+            otherCsvRaw,
+            generatedWidgetExportDefinition("PNG"),
+        ]);
+        expect(returned.exportDefinitions?.[0]).toBe(dashboardPdf);
+        expect(returned.exportDefinitions?.[2]).toBe(otherXlsx);
+        expect(returned.exportDefinitions?.[3]).toBe(otherCsvRaw);
+        expect(definitionsGivenTheWire()).toEqual([xlsx, generatedWidgetExportDefinition("PNG")]);
+    });
+
+    it("does not add a format that only another widget of the schedule has", () => {
+        const xlsx = makeWidgetExportDefinition("XLSX");
+        const otherCsv = makeOtherWidgetExportDefinition("CSV");
+
+        const { result, applyLastUpdate } = renderExportSettingsHook({ widget, insight });
+
+        result.current.onWidgetAttachmentsChange(["XLSX", "CSV"]);
+        const returned = applyLastUpdate(makeAutomation({ exportDefinitions: [xlsx, otherCsv] }));
+
+        expect(returned.exportDefinitions).toEqual([xlsx, otherCsv, generatedWidgetExportDefinition("CSV")]);
+    });
+
+    it("changes nothing when the dialog has no widget", () => {
+        const { result, setEditedAutomation } = renderExportSettingsHook();
+
+        result.current.onWidgetAttachmentsChange(["CSV"]);
+
+        expect(setEditedAutomation).not.toHaveBeenCalled();
     });
 });
 
 // ---------------------------------------------------------------------------
-// Case 3: each per-format settings setter patches only its own format
+// Each per-format settings setter patches only its own format, on the object of the dialog
 // ---------------------------------------------------------------------------
+
+type SettingsSetterName =
+    | "onXlsxSettingsChange"
+    | "onPdfSettingsChange"
+    | "onCsvSettingsChange"
+    | "onCsvRawSettingsChange";
 
 describe("useScheduledEmailExportSettings — per-format settings setters", () => {
     const xlsxDef = makeWidgetExportDefinition("XLSX", { settings: { mergeHeaders: false } });
@@ -335,20 +371,14 @@ describe("useScheduledEmailExportSettings — per-format settings setters", () =
     const csvRawDef = makeWidgetExportDefinition("CSV_RAW", { settings: { delimiter: ";" } });
 
     function applySetter(
-        setterName:
-            | "onXlsxSettingsChange"
-            | "onPdfSettingsChange"
-            | "onCsvSettingsChange"
-            | "onCsvRawSettingsChange",
+        setterName: SettingsSetterName,
         settings: IExportDefinitionVisualizationObjectSettings,
         stateBefore: IAutomationMetadataObjectDefinition,
+        dialogObject: Partial<IUseScheduledEmailExportSettingsProps> = { widget, insight },
     ): IAutomationMetadataObjectDefinition {
-        const { result, setEditedAutomation } = renderExportSettingsHook();
+        const { result, applyLastUpdate } = renderExportSettingsHook(dialogObject);
         result.current[setterName](settings);
-        const updater = setEditedAutomation.mock.calls[0][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
-        return updater(stateBefore);
+        return applyLastUpdate(stateBefore);
     }
 
     it("onXlsxSettingsChange patches only the XLSX definition", () => {
@@ -418,48 +448,82 @@ describe("useScheduledEmailExportSettings — per-format settings setters", () =
         expect(settings).toEqual({});
         expect(settings).not.toHaveProperty("delimiter");
     });
+
+    it.each([
+        ["onXlsxSettingsChange", "XLSX", { mergeHeaders: true, exportInfo: true }],
+        ["onPdfSettingsChange", "PDF_TABULAR", { pageSize: "LETTER", exportInfo: false }],
+        ["onCsvSettingsChange", "CSV", { delimiter: "|" }],
+        ["onCsvRawSettingsChange", "CSV_RAW", { delimiter: "|" }],
+    ] as const)(
+        "%s leaves the %s definition of another widget of the schedule as it is",
+        (setterName, format, settings) => {
+            const own = makeWidgetExportDefinition(format, { settings: { delimiter: ";" } });
+            const other = makeOtherWidgetExportDefinition(format, { settings: { delimiter: ";" } });
+
+            const returned = applySetter(
+                setterName,
+                settings,
+                makeAutomation({ exportDefinitions: [other, own] }),
+            );
+
+            expect(returned.exportDefinitions?.[0]).toBe(other);
+            expect(returned.exportDefinitions?.[1]).not.toBe(own);
+        },
+    );
+
+    it("onXlsxSettingsChange keeps the XLSX of the dashboard and of the widget apart", () => {
+        const dashboardXlsx = makeDashboardExportDefinition("XLSX", { settings: { mergeHeaders: false } });
+        const stateBefore = makeAutomation({ exportDefinitions: [dashboardXlsx, xlsxDef] });
+        const settings = { mergeHeaders: true, exportInfo: true };
+
+        const inWidgetDialog = applySetter("onXlsxSettingsChange", settings, stateBefore);
+        const inDashboardDialog = applySetter("onXlsxSettingsChange", settings, stateBefore, {});
+
+        expect(inWidgetDialog.exportDefinitions?.[0]).toBe(dashboardXlsx);
+        expect(inWidgetDialog.exportDefinitions?.[1].requestPayload.settings).toEqual(settings);
+        expect(inDashboardDialog.exportDefinitions?.[0].requestPayload.settings).toEqual(settings);
+        expect(inDashboardDialog.exportDefinitions?.[1]).toBe(xlsxDef);
+    });
 });
 
 // ---------------------------------------------------------------------------
-// Case 4: onSlidesTemplateIdChange sets the template id for the right format
+// onSlidesTemplateIdChange sets the template id for the right format
 // ---------------------------------------------------------------------------
 
 describe("useScheduledEmailExportSettings — onSlidesTemplateIdChange", () => {
-    it("sets templateId on the matching widget-mode definition only", () => {
+    it("sets templateId on the matching definition of the dialog's widget only", () => {
         const pptxDef = makeWidgetExportDefinition("PPTX");
         const otherDef = makeWidgetExportDefinition("PDF_TABULAR");
         const dashboardModePptx = makeDashboardExportDefinition("PPTX");
+        const otherWidgetPptx = makeOtherWidgetExportDefinition("PPTX");
 
-        const { result, setEditedAutomation } = renderExportSettingsHook({ widget, insight });
+        const { result, applyLastUpdate } = renderExportSettingsHook({ widget, insight });
         result.current.onSlidesTemplateIdChange("tpl-1", "PPTX");
 
-        const updater = setEditedAutomation.mock.calls[0][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
-        const returned = updater(
-            makeAutomation({ exportDefinitions: [pptxDef, otherDef, dashboardModePptx] }),
+        const returned = applyLastUpdate(
+            makeAutomation({ exportDefinitions: [pptxDef, otherDef, dashboardModePptx, otherWidgetPptx] }),
         );
 
         expect(returned.exportDefinitions?.[0].requestPayload.templateId).toBe("tpl-1");
         expect(returned.exportDefinitions?.[1]).toBe(otherDef);
         // Dashboard-shaped payload is not matched in widget mode, even with the same format.
         expect(returned.exportDefinitions?.[2]).toBe(dashboardModePptx);
+        expect(returned.exportDefinitions?.[3]).toBe(otherWidgetPptx);
     });
 
     it("sets templateId on the matching dashboard-mode definition only", () => {
         const dashboardPptx = makeDashboardExportDefinition("PPTX");
         const widgetModePptx = makeWidgetExportDefinition("PPTX");
 
-        const { result, setEditedAutomation } = renderExportSettingsHook({
+        const { result, applyLastUpdate } = renderExportSettingsHook({
             widget: undefined,
             insight: undefined,
         });
         result.current.onSlidesTemplateIdChange("tpl-2", "PPTX");
 
-        const updater = setEditedAutomation.mock.calls[0][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
-        const returned = updater(makeAutomation({ exportDefinitions: [dashboardPptx, widgetModePptx] }));
+        const returned = applyLastUpdate(
+            makeAutomation({ exportDefinitions: [dashboardPptx, widgetModePptx] }),
+        );
 
         expect(returned.exportDefinitions?.[0].requestPayload.templateId).toBe("tpl-2");
         expect(returned.exportDefinitions?.[1]).toBe(widgetModePptx);
@@ -476,16 +540,13 @@ describe("useScheduledEmailExportSettings — setParametersWire (F1-2594)", () =
         const rebuiltAutomation = makeAutomation({ title: "rebuilt-with-wire" });
         setExportParametersByTabSpy.mockReturnValue(rebuiltAutomation);
 
-        const { result, setEditedAutomation } = renderExportSettingsHook();
+        const { result, setEditedAutomation, applyLastUpdate } = renderExportSettingsHook();
 
         result.current.setParametersWire(wire);
 
         expect(setEditedAutomation).toHaveBeenCalledTimes(1);
-        const updater = setEditedAutomation.mock.calls[0][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
         const stateBefore = makeAutomation({ exportDefinitions: [] });
-        const returned = updater(stateBefore);
+        const returned = applyLastUpdate(stateBefore);
 
         expect(setExportParametersByTabSpy).toHaveBeenCalledWith(stateBefore, wire);
         expect(returned).toBe(rebuiltAutomation);
@@ -495,64 +556,43 @@ describe("useScheduledEmailExportSettings — setParametersWire (F1-2594)", () =
         // Step 1: write the wire while exportDefinitions is empty (no attachment selected). The wire
         // must land in the ref-backed store, not just in the (currently attachment-less) draft.
         const wire = { tab1: [{ id: "topN", value: "5", title: "Top N" }] };
-        setExportParametersByTabSpy.mockReturnValue(
-            makeAutomation({ title: "rebuilt-with-wire", exportDefinitions: [] }),
-        );
 
-        const { result, setEditedAutomation } = renderExportSettingsHook({
+        const { result, applyLastUpdate } = renderExportSettingsHook({
             effectiveDashboardFilters: [],
             effectiveDashboardFiltersByTab: {},
         });
 
         result.current.setParametersWire(wire);
-        const setWireUpdater = setEditedAutomation.mock.calls[0][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
-        setWireUpdater(makeAutomation({ exportDefinitions: [] }));
+        applyLastUpdate(makeAutomation({ exportDefinitions: [] }));
+        setExportParametersByTabSpy.mockClear();
 
-        // Step 2: a format is selected afterwards. withRebuiltExportDefinitions must be handed the
-        // ref-backed wire from step 1 (latestParametersWireRef.current), which the intervening draft
-        // rebuild does not carry.
-        withRebuiltExportDefinitionsSpy.mockReturnValue(makeAutomation({ title: "rebuilt-after-format" }));
-
+        // Step 2: a format is selected afterwards. The new definition must be handed the ref-backed
+        // wire from step 1 (latestParametersWireRef.current), which the intervening draft does not carry.
         result.current.onDashboardAttachmentsChange(["PDF"]);
-        const attachmentsUpdater = setEditedAutomation.mock.calls[1][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
-        attachmentsUpdater(makeAutomation({ exportDefinitions: [] }));
+        applyLastUpdate(makeAutomation({ exportDefinitions: [] }));
 
-        expect(withRebuiltExportDefinitionsSpy).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            wire,
-        );
+        expect(setExportParametersByTabSpy).toHaveBeenCalledWith(expect.anything(), wire);
+        expect(definitionsGivenTheWire()).toEqual([generatedDashboardExportDefinition("PDF")]);
     });
 });
 
 // ---------------------------------------------------------------------------
-// Case 5: undefined/empty exportDefinitions guards — no throw
+// undefined/empty exportDefinitions guards — no throw
 // ---------------------------------------------------------------------------
 
 describe("useScheduledEmailExportSettings — undefined/empty exportDefinitions guards", () => {
     it("settings setters do not throw when exportDefinitions is undefined", () => {
-        const { result, setEditedAutomation } = renderExportSettingsHook();
+        const { result, applyLastUpdate } = renderExportSettingsHook();
 
         expect(() => result.current.onXlsxSettingsChange({ mergeHeaders: true })).not.toThrow();
-        const updater = setEditedAutomation.mock.calls[0][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
-        expect(() => updater(makeAutomation({ exportDefinitions: undefined }))).not.toThrow();
+        expect(() => applyLastUpdate(makeAutomation({ exportDefinitions: undefined }))).not.toThrow();
     });
 
     it("onDashboardAttachmentsChange does not throw when s.exportDefinitions is undefined", () => {
-        withRebuiltExportDefinitionsSpy.mockReturnValue(makeAutomation());
-        const { result, setEditedAutomation } = renderExportSettingsHook();
+        const { result, applyLastUpdate } = renderExportSettingsHook();
 
         result.current.onDashboardAttachmentsChange(["PDF"]);
-        const updater = setEditedAutomation.mock.calls[0][0] as (
-            s: IAutomationMetadataObjectDefinition,
-        ) => IAutomationMetadataObjectDefinition;
 
-        expect(() => updater(makeAutomation({ exportDefinitions: undefined }))).not.toThrow();
+        expect(() => applyLastUpdate(makeAutomation({ exportDefinitions: undefined }))).not.toThrow();
     });
 });

@@ -909,7 +909,7 @@
     "kdaDialog.floatingStatus.minimize": "Minimalkan",
     "kdaDialog.replaceConfirmation.headline": "Ganti analisis pendorong utama saat ini?",
     "kdaDialog.replaceConfirmation.message": "Analisis pendorong utama sudah sedang berlangsung atau ditampilkan. Memulai yang baru akan membuang hasil saat ini.",
-    "kdaDialog.replaceConfirmation.stay": "Tetap",
+    "kdaDialog.replaceConfirmation.stay": "Tetap di sini",
     "kdaDialog.replaceConfirmation.runAnyway": "Tetap jalankan",
     "kdaDialog.dialog.bars.metric.title": "Metrik",
     "kdaDialog.dialog.bars.filters.restricted.reason": "{count, plural, other {Anda tidak memiliki akses ke # filter, sehingga analisis tidak menggunakannya. Hubungi administrator Anda untuk meminta akses.}}",

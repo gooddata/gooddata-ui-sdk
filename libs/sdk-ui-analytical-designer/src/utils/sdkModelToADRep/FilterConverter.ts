@@ -2,6 +2,7 @@
 
 import {
     type IAbsoluteDateFilter,
+    type IAbsoluteGranularityDateFilter,
     type IArbitraryAttributeFilter,
     type IFilter,
     type IMatchAttributeFilter,
@@ -13,6 +14,7 @@ import {
     type IRankingFilter,
     type IRelativeDateFilter,
     absoluteDateFilterValues,
+    absoluteGranularityDateFilterValues,
     filterAttributeElements,
     filterLocalIdentifier,
     filterObjRef,
@@ -37,6 +39,7 @@ import {
 import { generateBucketItemIdentifier } from "../../models/bucket_item_identifier.js";
 import {
     type IVisualizationObjectAbsoluteDateFilter,
+    type IVisualizationObjectAbsoluteGranularityDateFilter,
     type IVisualizationObjectArbitraryAttributeFilter,
     type IVisualizationObjectMatchAttributeFilter,
     type IVisualizationObjectMeasureValueFilter,
@@ -104,6 +107,19 @@ const convertAbsoluteDateFilter = (filter: IAbsoluteDateFilter): IVisualizationO
         absoluteDateFilter: {
             dataSet: toBearRef(filterObjRef(filter)),
             ...absoluteDateFilterValues(filter),
+        },
+    };
+};
+
+const convertAbsoluteGranularityDateFilter = (
+    filter: IAbsoluteGranularityDateFilter,
+): IVisualizationObjectAbsoluteGranularityDateFilter => {
+    const localIdentifier = filterLocalIdentifier(filter);
+    return {
+        absoluteGranularityDateFilter: {
+            ...(localIdentifier ? { localIdentifier } : {}),
+            dataSet: toBearRef(filterObjRef(filter)),
+            ...absoluteGranularityDateFilterValues(filter),
         },
     };
 };
@@ -244,7 +260,7 @@ export const convertFilter = (
     } else if (isAbsoluteDateFilter(filter)) {
         return convertAbsoluteDateFilter(filter);
     } else if (isAbsoluteGranularityDateFilter(filter)) {
-        throw new Error("Absolute date filters with granularity are not supported in insights yet.");
+        return convertAbsoluteGranularityDateFilter(filter);
     } else if (isParameterizedDateFilter(filter)) {
         return convertParameterizedDateFilter(filter);
     } else if (isRelativeDateFilter(filter)) {

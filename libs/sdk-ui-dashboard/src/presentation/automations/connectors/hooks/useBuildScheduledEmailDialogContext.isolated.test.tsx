@@ -7,6 +7,7 @@ import {
     type FilterContextItem,
     type IAutomationMetadataObject,
     type IAutomationMetadataObjectDefinition,
+    type IInsightWidget,
     type INotificationChannelMetadataObject,
     idRef,
 } from "@gooddata/sdk-model";
@@ -35,7 +36,7 @@ vi.mock("../../../../model/react/useDashboardCommandProcessing.js", () => ({
             onSuccess,
             onError,
         }: {
-            commandCreator: (input: unknown) => unknown;
+            commandCreator: (...args: unknown[]) => unknown;
             successEvent: string;
             onSuccess: (event: unknown) => void;
             onError: (event: unknown) => void;
@@ -43,7 +44,7 @@ vi.mock("../../../../model/react/useDashboardCommandProcessing.js", () => ({
             const run = successEvent === "GDC.DASH/EVT.SCHEDULED_EMAIL.CREATED" ? runCreateMock : runSaveMock;
             // Simulate the real useDashboardCommandProcessing: invoke commandCreator when run is called
             // so that sanitizeAutomationForSave (called inside commandCreator) fires.
-            run.mockImplementation((input: unknown) => commandCreator(input));
+            run.mockImplementation((...args: unknown[]) => commandCreator(...args));
             (run as any).__onSuccess = onSuccess;
             (run as any).__onError = onError;
             return { run };
@@ -216,7 +217,11 @@ describe("useBuildScheduledEmailDialogContext", () => {
         });
 
         expect(sanitizeAutomationForSave).toHaveBeenCalledWith(existing);
-        expect(saveScheduledEmailCmd).toHaveBeenCalledWith(expect.objectContaining({ __sanitized: true }));
+        expect(saveScheduledEmailCmd).toHaveBeenCalledWith(
+            expect.objectContaining({ __sanitized: true }),
+            undefined,
+            [],
+        );
 
         // Simulate SAVED event — no payload on the SE saved event, so resolve with input
         act(() => {
@@ -224,6 +229,27 @@ describe("useBuildScheduledEmailDialogContext", () => {
         });
 
         await expect(promise!).resolves.toEqual(existing);
+    });
+
+    it("saveScheduledEmail asks for a new raw export execution only for the widget of the dialog", () => {
+        const widget: IInsightWidget = {
+            type: "insight",
+            insight: idRef("insight-1", "insight"),
+            ref: idRef("widget-1"),
+            uri: "/widget-1",
+            identifier: "widget-1",
+            title: "Widget",
+            description: "",
+            ignoreDashboardFilters: [],
+            drills: [],
+        };
+        const { result } = renderHook(() => useBuildScheduledEmailDialogContext({ ...BASE_OPTS, widget }));
+
+        act(() => {
+            void result.current.saveScheduledEmail({ id: "se-3" } as IAutomationMetadataObject);
+        });
+
+        expect(saveScheduledEmailCmd).toHaveBeenLastCalledWith(expect.anything(), undefined, ["widget-1"]);
     });
 
     it("createScheduledEmail rejects with error when the command fails", async () => {

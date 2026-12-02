@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { type IDateRangeParameterPeriod, idRef } from "@gooddata/sdk-model";
 import {
     type DateFilterOption,
+    type IUiAbsoluteGranularityDateFilterForm,
     type IUiPeriodPreset,
     type IUiRelativeDateFilterForm,
 } from "@gooddata/sdk-ui-filters";
@@ -499,6 +500,71 @@ describe("PresetSection", () => {
                     to: 0,
                 }),
                 excludeCurrentPeriod: true,
+            });
+        });
+    });
+
+    // The period picker of the shared date filter loads lazily and cannot load in this package's tests, so the
+    // static period is rendered here without the setting only. Its tabs are covered by getAbsoluteGranularities.
+    describe("Static period of whole weeks, months, quarters and years", () => {
+        const tabs = () => document.querySelector(".s-absolute-filter-form-granularity-tabs");
+        const wholeMonths: IUiAbsoluteGranularityDateFilterForm = {
+            localIdentifier: STATIC_PERIOD_FILTER_OPTION.localIdentifier,
+            type: "absoluteGranularityForm",
+            name: "",
+            visible: true,
+            granularity: "GDC.time.month",
+            from: "2026-01",
+            to: "2026-03",
+        };
+
+        it("is not offered without the setting", () => {
+            renderPresetSection({ filter: buildSelectedFilter(STATIC_PERIOD_FILTER_OPTION) });
+
+            expect(tabs()).not.toBeInTheDocument();
+        });
+
+        it("names whole months of a filter that already has them a static period and keeps them", () => {
+            const onChange = vi.fn();
+            const { getByLabelText } = renderPresetSection({
+                filter: buildSelectedFilter(wholeMonths),
+                dateDataset: dateDataset1,
+                onChange,
+            });
+
+            expect(getByLabelText("Period")).toHaveTextContent("Static period");
+            expect(tabs()).not.toBeInTheDocument();
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
+        it("keeps whole months when the static period is picked again", () => {
+            const onChange = vi.fn();
+            const { getByLabelText } = renderPresetSection({
+                filter: buildSelectedFilter(wholeMonths),
+                dateDataset: dateDataset1,
+                onChange,
+            });
+
+            fireEvent.click(getByLabelText("Period"));
+            fireEvent.click(document.querySelector(".s-preset-absolute-form")!);
+
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
+        it("replaces whole months when another period is picked", () => {
+            const onChange = vi.fn();
+            const { getByLabelText } = renderPresetSection({
+                filter: buildSelectedFilter(wholeMonths),
+                dateDataset: dateDataset1,
+                onChange,
+            });
+
+            fireEvent.click(getByLabelText("Period"));
+            fireEvent.click(document.querySelector(".s-preset-all-time")!);
+
+            expect(onChange).toHaveBeenCalledWith({
+                filterOption: ALL_TIME_FILTER_OPTION,
+                excludeCurrentPeriod: false,
             });
         });
     });

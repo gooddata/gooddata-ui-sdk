@@ -1,6 +1,6 @@
 // (C) 2024-2026 GoodData Corporation
 
-import { call, cancel, cancelled, getContext, put, select } from "redux-saga/effects";
+import { call, cancel, cancelled, getContext, put, select, spawn } from "redux-saga/effects";
 
 import {
     type IAnalyticalBackend,
@@ -57,6 +57,7 @@ import {
 
 import { convertToLocalContent } from "./converters/toLocalContent.js";
 import { notifyDefinitionReceived } from "./onDefinitionReceivedTrigger.js";
+import { type ConversationEvaluation, onStopResponse } from "./onStopResponse.js";
 import { ensureUserMessageConversation, flushPendingAgentSwitch } from "./userMessageConversation.js";
 import { extractErrorContent } from "./utils.js";
 
@@ -64,7 +65,10 @@ import { extractErrorContent } from "./utils.js";
  * Load thread history and put it to the store.
  * @internal
  */
-export function* onUserMessage({ payload }: ReturnType<typeof newMessageAction>) {
+export function* onUserMessage(
+    { payload }: ReturnType<typeof newMessageAction>,
+    evaluation?: ConversationEvaluation,
+) {
     const conversation: IChatConversationLocal | undefined = yield select(conversationSelector);
     const message = payload;
 
@@ -72,12 +76,12 @@ export function* onUserMessage({ payload }: ReturnType<typeof newMessageAction>)
         throw new Error("Thread mode is turned on, but conversation message was provided.");
     }
 
-    yield conversationUserMessage(message);
+    yield conversationUserMessage(message, evaluation);
 }
 
 //CONVERSATIONS API
 
-function* conversationUserMessage(message: IChatConversationLocalItem) {
+function* conversationUserMessage(message: IChatConversationLocalItem, evaluation?: ConversationEvaluation) {
     let initialAssistantMessage: IChatConversationLocalItem | undefined = undefined;
     let lastAssistantMessage: IChatConversationLocalItem | undefined = undefined;
     let responseCompleted = false;
@@ -123,7 +127,16 @@ function* conversationUserMessage(message: IChatConversationLocalItem) {
         );
 
         // If we are in the transient new-conversation state, create the conversation first
-        const conversationContext = { backend, workspace, isPreview };
+        const conversationContext = {
+            backend,
+            workspace,
+            isPreview,
+            onBackendConversationId: (id: string) => {
+                if (evaluation) {
+                    evaluation.backendConversationId = id;
+                }
+            },
+        };
         const preparedConversation: IChatConversationLocal = yield call(
             ensureUserMessageConversation,
             conversationContext,
@@ -142,6 +155,15 @@ function* conversationUserMessage(message: IChatConversationLocalItem) {
             });
         }
 
+        if (evaluation) {
+            evaluation.preparingConversation = false;
+            if (evaluation.stopRequested) {
+                // Stop must run outside the task it cancels, including its independent backend hook.
+                yield spawn(onStopResponse, evaluation);
+                return;
+            }
+        }
+
         if (!conversation) {
             throw new Error("Conversation is not available.");
         }
@@ -153,7 +175,7 @@ function* conversationUserMessage(message: IChatConversationLocalItem) {
         // the first message sent to the new agent. evaluateMessageAction above is
         // local-only state — the message stream does not start until after the
         // switch is confirmed by the backend.
-        const switchSucceeded: boolean = yield call(
+        const switchSucceeded: string | false = yield call(
             flushPendingAgentSwitch,
             conversationContext,
             conversation,
@@ -163,6 +185,7 @@ function* conversationUserMessage(message: IChatConversationLocalItem) {
         if (!switchSucceeded) {
             return;
         }
+        conversation = { ...conversation, id: switchSucceeded };
 
         // Make the request to start the evaluation
         const chatThreadQuery = backend

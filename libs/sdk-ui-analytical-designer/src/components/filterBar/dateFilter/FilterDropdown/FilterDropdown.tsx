@@ -2,6 +2,7 @@
 
 import { type ReactNode, useCallback, useRef } from "react";
 
+import { type WeekStart } from "@gooddata/sdk-model";
 import { Bubble, BubbleHoverTrigger } from "@gooddata/sdk-ui-kit";
 
 import { type IAdditionalDateFilterLabel } from "../../../../selectors/additional_date_filter_selector.js";
@@ -29,6 +30,8 @@ export interface IFilterDropdownProps {
     isDragged?: boolean;
     isTimeForAbsoluteRangeEnabled: boolean;
     isSecondsForAbsoluteRangeEnabled?: boolean;
+    /** the first day of a week; the button words whole weeks by their days */
+    weekStart?: WeekStart;
     children?: ReactNode;
 }
 

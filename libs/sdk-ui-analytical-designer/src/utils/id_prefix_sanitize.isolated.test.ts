@@ -124,6 +124,30 @@ describe("Id prefix sanitize:", () => {
         ]);
     });
 
+    it("sanitizeSetFilterContext: date filter on whole periods with prefix", () => {
+        expect(
+            sanitizeSetFilterContext([
+                {
+                    absoluteGranularityDateFilter: {
+                        dataSet: { identifier: "namespace:test" },
+                        granularity: "GDC.time.month",
+                        from: "2026-01",
+                        to: "2026-03",
+                    },
+                },
+            ]),
+        ).toEqual([
+            {
+                absoluteGranularityDateFilter: {
+                    dataSet: { identifier: "test" },
+                    granularity: "GDC.time.month",
+                    from: "2026-01",
+                    to: "2026-03",
+                },
+            },
+        ]);
+    });
+
     it("sanitizeSetFilterContext: with prefix", () => {
         expect(
             sanitizeSetFilterContext([

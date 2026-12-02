@@ -49,14 +49,20 @@ import {
     areGenericDateAttributeElementsSupported,
     supportsTimeGranularities,
 } from "../../selectors/backend_capabilities_selector.js";
-import { enableImprovedMetricDateFilter, getWeekStart } from "../../selectors/feature_flag_selector.js";
+import {
+    enableAbsoluteDateFilterGranularity,
+    enableImprovedMetricDateFilter,
+    getWeekStart,
+} from "../../selectors/feature_flag_selector.js";
 import { measureDateFilterSelector } from "../../selectors/measure_date_filter_selector.js";
 import { type IMetricDateFilterApplyPayload } from "../../store/bucket_filters/bucket_filters_actions.js";
 import { metricFilterToAttributeFilter } from "../../store/bucket_filters/metric_additional_date_filters.js";
 import { getDateAttributes } from "../../store/date_datasets_meta/date_datasets_meta_selectors.js";
 import {
     type EmptyDateValuesFilterMode,
+    type IAbsoluteGranularityDateFilterConfig,
     type IAttributeFilter,
+    isAbsoluteGranularityDateFilterConfig,
 } from "../../store/filter_bar/filter_bar_types.js";
 import { type IAppState } from "../../store/types.js";
 import { type IBucketItemMetricFilter } from "../../typings/bucket_item_filter.js";
@@ -106,6 +112,9 @@ const NO_PERIOD_PRESETS: readonly IUiPeriodPreset[] = [];
 const DROPDOWN_HEADER_HEIGHT = 43;
 const DROPDOWN_ITEM_HEIGHT = 23;
 
+/** The interval a metric date filter stores: a preset, or whole periods of a granularity. */
+type StoredInterval = IPresetItem | IAbsoluteGranularityDateFilterConfig;
+
 // A filter/preset value is "unset" while it is still the {} default; once selected it carries
 // the decorated model fields (original, interval, ...).
 const isEmptyFilter = (value: unknown): boolean => _isEmpty(value);
@@ -129,6 +138,8 @@ export interface IMeasureDateFilterStateProps {
     activeCalendars?: IActiveCalendars;
     dateDatasetRefsWithGranularities: IDateDatasetRefWithGranularities[];
     isImprovedMetricDateFilterEnabled?: boolean;
+    /** the shared picker offers whole weeks, months, quarters and years in the static period */
+    isAbsoluteGranularityEnabled?: boolean;
     relativeDateFilterPresets?: DateFilterRelativeOptionGroup;
     /** the periods (DATE_RANGE parameters) the period select lists; none with the setting off */
     periodPresets?: readonly IUiPeriodPreset[];
@@ -234,6 +245,7 @@ export function MeasureDateFilterBase({
     activeCalendars,
     dateDatasetRefsWithGranularities,
     isImprovedMetricDateFilterEnabled = false,
+    isAbsoluteGranularityEnabled = false,
     relativeDateFilterPresets,
     periodPresets = NO_PERIOD_PRESETS,
     isTimeForAbsoluteRangeEnabled = false,
@@ -279,7 +291,7 @@ export function MeasureDateFilterBase({
         [getPeriodDate],
     );
 
-    const getOriginalDateFilter = useCallback((dateFilter: IDecoratedDateFilter): IPresetItem | null => {
+    const getOriginalDateFilter = useCallback((dateFilter: IDecoratedDateFilter): StoredInterval | null => {
         if (!dateFilter || isEmptyFilter(dateFilter)) {
             return null;
         }
@@ -287,9 +299,13 @@ export function MeasureDateFilterBase({
         return dateFilter.interval?.original;
     }, []);
 
-    const getDecoratedDateFilter = useCallback((dateFilter: IPresetItem): IDecoratedPresetItem | null => {
+    const getDecoratedDateFilter = useCallback((dateFilter: StoredInterval): IDecoratedPresetItem | null => {
         if (!dateFilter || isEmptyFilter(dateFilter)) {
             return null;
+        }
+        // whole periods of a granularity are no preset; the legacy picker keeps them as they are
+        if (isAbsoluteGranularityDateFilterConfig(dateFilter)) {
+            return createDecoratedPresetItem(dateFilter);
         }
 
         const presetDateFilter = MEASURE_DATE_FILTER_PRESETS.find((preset) => {
@@ -344,7 +360,7 @@ export function MeasureDateFilterBase({
     }, []);
 
     const updateDateFilter = useCallback(
-        (dateFilter?: IPresetItem): void => {
+        (dateFilter?: StoredInterval): void => {
             let decoratedDateFilter = getDecoratedDateFilter(dateFilter);
             let selectedDecoratedDateFilter: IDecoratedPresetItem = {};
             let activeContentId = ContentId.PRESETS_CONTENT_ID;
@@ -998,6 +1014,7 @@ export function MeasureDateFilterBase({
                     isSecondsGranularityEnabled={isSecondsGranularityEnabled}
                     weekStart={weekStart}
                     activeCalendars={activeCalendars}
+                    isAbsoluteGranularityEnabled={isAbsoluteGranularityEnabled}
                     additionalDateAttributeFilters={storedAdditionalDateFilters}
                     areAdditionalDateFiltersSupported={areAdditionalDateFiltersSupported}
                     emptyDateValuesFilter={filter?.original?.emptyDateValuesFilter}
@@ -1095,6 +1112,7 @@ export function MeasureDateFilterBase({
                         dateFormat={dateFormat}
                         additionalDateFilterLabels={additionalDateFilterLabels}
                         emptyDateValuesFilterMode={filter?.original?.emptyDateValuesFilter}
+                        weekStart={weekStart}
                     />
                 </div>
             );
@@ -1103,7 +1121,7 @@ export function MeasureDateFilterBase({
         return (
             <div className="adi-date-filter-label">
                 <ShortenedText className={"shortened-text"} tooltipAlignPoints={tooltipAlignPoints}>
-                    {DecoratedDateFilter.getTitle(filter, intl, formatLocale)}
+                    {DecoratedDateFilter.getTitle(filter, intl, formatLocale, weekStart)}
                 </ShortenedText>
             </div>
         );
@@ -1155,6 +1173,7 @@ const mapStateToProps = (
 ): IMeasureDateFilterStateProps => ({
     ...measureDateFilterSelector(state, ownProps),
     isImprovedMetricDateFilterEnabled: enableImprovedMetricDateFilter(state),
+    isAbsoluteGranularityEnabled: enableAbsoluteDateFilterGranularity(state),
     relativeDateFilterPresets: selectRelativeDateFilterPresets(state),
     periodPresets: selectPeriodPresets(state),
     isTimeForAbsoluteRangeEnabled: supportsTimeGranularities(),

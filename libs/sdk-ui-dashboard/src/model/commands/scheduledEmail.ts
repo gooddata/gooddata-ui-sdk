@@ -71,6 +71,15 @@ export interface ISaveScheduledEmailPayload {
      * The scheduled email to save.
      */
     readonly scheduledEmail: IAutomationMetadataObject;
+
+    /**
+     * Identifiers of the widgets whose raw CSV exports are saved with a newly prepared execution.
+     *
+     * @remarks
+     * The raw CSV exports of the other widgets are saved with the execution they are stored with. When not
+     * specified, a new execution is prepared for every widget on the open dashboard tab.
+     */
+    readonly rawExportWidgetIds?: string[];
 }
 
 /**
@@ -79,18 +88,23 @@ export interface ISaveScheduledEmailPayload {
  * @param scheduledEmail - specify scheduled email to save.
  * @param correlationId - optionally specify correlation id to use for this command. this will be included in all
  *  events that will be emitted during the command processing
+ * @param rawExportWidgetIds - optionally specify the widgets whose raw CSV exports get a newly prepared execution;
+ *  the raw CSV exports of the other widgets keep the stored one. By default, every widget on the open dashboard
+ *  tab gets a new one.
 
  * @beta
  */
 export function saveScheduledEmail(
     scheduledEmail: IAutomationMetadataObject,
     correlationId?: string,
+    rawExportWidgetIds?: string[],
 ): ISaveScheduledEmail {
     return {
         type: "GDC.DASH/CMD.SCHEDULED_EMAIL.SAVE",
         correlationId,
         payload: {
             scheduledEmail,
+            rawExportWidgetIds,
         },
     };
 }

@@ -10,6 +10,7 @@ import {
     isDatePeriodGranularity,
     isValidDatePeriodLiteral,
     isValidDatePeriodRange,
+    toDatePeriodRange,
 } from "./datePeriodLiterals.js";
 
 describe("isDatePeriodGranularity", () => {
@@ -166,5 +167,20 @@ describe("isValidDatePeriodRange", () => {
     it("should reject a range with an invalid edge", () => {
         expect(isValidDatePeriodRange("GDC.time.month", "2026-01", "2026-13")).toBe(false);
         expect(isValidDatePeriodRange("GDC.time.month", "2026-01-01", undefined)).toBe(false);
+    });
+});
+
+describe("toDatePeriodRange", () => {
+    it("should keep both ends of a range", () => {
+        expect(toDatePeriodRange("2026-01", "2026-03")).toEqual({ from: "2026-01", to: "2026-03" });
+    });
+
+    it("should leave out the end a range lacks", () => {
+        expect(Object.keys(toDatePeriodRange("2026-01", undefined))).toEqual(["from"]);
+        expect(Object.keys(toDatePeriodRange(undefined, "2026-03"))).toEqual(["to"]);
+    });
+
+    it("should throw for a range without both ends", () => {
+        expect(() => toDatePeriodRange(undefined, undefined)).toThrow();
     });
 });

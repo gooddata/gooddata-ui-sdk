@@ -13,6 +13,7 @@ import {
 import {
     type DashboardDateFilter,
     type DashboardTextAttributeFilter,
+    type IAbsoluteGranularityDateFilter,
     type IDashboardAttributeFilter,
     type IFilterContextContent,
     type IRemoveFilterContextContent,
@@ -1074,10 +1075,22 @@ export type KdFilterContextChangedData = IGdcKdMessageEnvelope<
 >;
 
 /**
+ * Filters of the dashboard sent with a drill to URL.
+ *
+ * @remarks
+ * A date filter on whole weeks, months, quarters or years comes as {@link IAbsoluteGranularityDateFilter},
+ * without a date data set, as the other date filters here. Its 'from' and 'to' are periods of the
+ * granularity, not days, so it is not a {@link DashboardDateFilter}; tell it by
+ * {@link isAbsoluteGranularityDateFilter}. It is sent whenever the dashboard has it, also where the
+ * `enableAbsoluteDateFilterGranularity` setting that allows creating it is off.
+ *
  * @public
  */
 export type KdDrillToUrlFilters = Array<
-    DashboardDateFilter | IDashboardAttributeFilter | DashboardTextAttributeFilter
+    | DashboardDateFilter
+    | IAbsoluteGranularityDateFilter
+    | IDashboardAttributeFilter
+    | DashboardTextAttributeFilter
 >;
 
 /**
@@ -1098,7 +1111,8 @@ export interface IKdDrillToUrlResolvedDataBody {
      * Contains date filter and attribute filters set in the dashboard.
      *
      * Note: You can use the type guards defined in EmbeddedGdc.js to test the type of the filter.
-     * For instance, you can call data.filters.find(isDashboardDateFilter) to get the date filter.
+     * For instance, you can call data.filters.find(isDashboardDateFilter) to get the date filter. A date
+     * filter on whole weeks, months, quarters or years is found by isAbsoluteGranularityDateFilter instead.
      */
     filters: KdDrillToUrlFilters;
     resolvedFilterValues?: IResolvedFilterValues;

@@ -80,6 +80,15 @@ export {
     type DashboardTextAttributeFilter,
 } from "./iframe/EmbeddedGdc.js";
 
+export {
+    dateFilterDataSet,
+    dateFilterEmptyValueHandling,
+    dateFilterFrom,
+    dateFilterGranularity,
+    dateFilterLocalIdentifier,
+    dateFilterTo,
+} from "./iframe/dateFilterAccessors.js";
+
 // EmbeddedAnalyticalDesigner
 export {
     type IInsightExportConfig,
@@ -323,6 +332,7 @@ export {
     type ILegacyBaseExportConfig,
     type IVisualizationObjectRelativeDateFilter,
     type IVisualizationObjectAbsoluteDateFilter,
+    type IVisualizationObjectAbsoluteGranularityDateFilter,
     type IVisualizationObjectPositiveAttributeFilter,
     type IVisualizationObjectNegativeAttributeFilter,
     type VisualizationObjectAttributeFilter,

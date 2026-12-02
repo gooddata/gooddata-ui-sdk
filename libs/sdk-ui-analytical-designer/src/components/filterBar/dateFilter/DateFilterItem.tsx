@@ -13,7 +13,10 @@ import { type AppDispatch } from "../../../store/types.js";
 import { FilterItem } from "../FilterItem.js";
 
 import { DateFilter } from "./DateFilter.js";
-import { buildDateFilterValueFromDateFilterOption } from "./dateFilterOptionFactory.js";
+import {
+    buildDateFilterValueFromDateFilterOption,
+    withStoredLocalIdentifier,
+} from "./dateFilterOptionFactory.js";
 import { type IUpdateDateFilterPayload } from "./types.js";
 
 export interface IDateFilterItemOwnProps {
@@ -39,7 +42,7 @@ export function DateFilterItem({
     const filterItemClassName = classNames("adi-date-filter", "s-date-filter", {
         highlight: isHighlighted,
     });
-    const { localIdentifier } = filter;
+    const { localIdentifier, filterConfig: storedFilterConfig } = filter;
     const onApply = useMemo(
         () =>
             ({
@@ -57,7 +60,12 @@ export function DateFilterItem({
                         localIdentifier: localIdentifier,
                         overTimeComparisonType,
                         overTimeComparisonMeasures,
-                        filterConfig: period ?? buildDateFilterValueFromDateFilterOption(filter),
+                        filterConfig:
+                            period ??
+                            withStoredLocalIdentifier(
+                                buildDateFilterValueFromDateFilterOption(filter),
+                                storedFilterConfig,
+                            ),
                         dateDatasetRef,
                         additionalDateAttributeFilters,
                         isCurrentPeriodExcluded,
@@ -66,7 +74,7 @@ export function DateFilterItem({
                 );
                 dispatch(logUpdateCompareFilter(overTimeComparisonType));
             },
-        [dispatch, localIdentifier],
+        [dispatch, localIdentifier, storedFilterConfig],
     );
 
     const onClose = useCallback(() => {

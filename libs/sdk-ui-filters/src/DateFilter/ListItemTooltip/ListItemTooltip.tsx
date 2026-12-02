@@ -19,7 +19,10 @@ export function ListItemTooltip({
     return (
         <span className={cx("gd-list-item-tooltip", className)} {...restProps}>
             <BubbleHoverTrigger className="gd-list-item-tooltip-trigger">
-                <span className="gd-icon-circle-question gd-list-item-tooltip-icon" />
+                <span
+                    className="gd-icon-circle-question gd-list-item-tooltip-icon"
+                    data-testid="list-item-tooltip-icon"
+                />
                 <Bubble alignPoints={bubbleAlignPoints}>{children}</Bubble>
             </BubbleHoverTrigger>
         </span>

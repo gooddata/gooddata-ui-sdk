@@ -2,7 +2,11 @@
 
 import { type DateRangeParameterGranularity } from "../ldm/metadata/parameter/index.js";
 
-import { type DatePeriodGranularity, type DatePeriodLiteral } from "./dateGranularities.js";
+import {
+    type DatePeriodGranularity,
+    type DatePeriodLiteral,
+    type DatePeriodRange,
+} from "./dateGranularities.js";
 
 const DATE_PERIOD_GRANULARITIES: readonly DatePeriodGranularity[] = [
     "GDC.time.week",
@@ -151,4 +155,30 @@ export function isValidDatePeriodRange(
     }
 
     return !first || !last || comparePeriods(first, last) <= 0;
+}
+
+/**
+ * Makes the range of periods of a filter from its ends.
+ *
+ * @remarks
+ * A range has at least one end; the one it lacks is left out, so the range is open on that side. The function
+ * does not check the literals, see {@link isValidDatePeriodRange}.
+ *
+ * @param from - first period of the range; undefined for a range open at the start
+ * @param to - last period of the range; undefined for a range open at the end
+ * @returns the range
+ * @throws Error when neither end is set
+ * @alpha
+ */
+export function toDatePeriodRange(
+    from: DatePeriodLiteral | undefined,
+    to: DatePeriodLiteral | undefined,
+): DatePeriodRange {
+    if (from !== undefined) {
+        return to === undefined ? { from } : { from, to };
+    }
+    if (to === undefined) {
+        throw new Error("A range of periods needs at least one of 'from' and 'to'.");
+    }
+    return { to };
 }

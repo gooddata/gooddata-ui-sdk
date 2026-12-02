@@ -32,6 +32,7 @@ import { GenAIChatContextIndicator } from "./GenAIChatContextIndicator.js";
 import { useHighlight } from "./highlight/useHighlight.js";
 import { useFullscreenCheck } from "./hooks/useFullscreenCheck.js";
 import { useInputAutofocus } from "./hooks/useInputAutofocus.js";
+import { useStopResponse } from "./hooks/useStopResponse.js";
 
 export type InputOwnProps = {
     autofocus?: boolean;
@@ -89,6 +90,8 @@ function InputComponent({ autofocus = false, canManage, canAnalyze, targetRef }:
     // Force focus when autofocus is enables on the first mount, right after the initial state is loaded
     // When last item is a multipart message with clarifying questions, do not autofocus
     const ref = useInputAutofocus(editorApi, autofocus && allowed, { isBusy, refocusKey });
+
+    const { stopResponse } = useStopResponse(() => editorApi?.focus());
 
     const handleSubmit = () => {
         const item = makeUserItem({
@@ -191,6 +194,7 @@ function InputComponent({ autofocus = false, canManage, canAnalyze, targetRef }:
                         isInProgress={isEvaluating}
                         agentDropdownDisabled={agentDropdownDisabled}
                         handleSubmit={handleSubmit}
+                        handleStop={stopResponse}
                         handleOnFocus={handleOnFocus}
                         onMouseDown={handleActionsMouseDown}
                         setBusy={setAreAgentsBusy}

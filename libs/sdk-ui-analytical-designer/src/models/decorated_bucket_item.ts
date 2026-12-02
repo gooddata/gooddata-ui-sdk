@@ -3,7 +3,12 @@
 import invariant from "invariant";
 import { type IntlShape } from "react-intl";
 
-import { type IAttributeFilterConfigs, type ObjRef, areObjRefsEqual } from "@gooddata/sdk-model";
+import {
+    type IAttributeFilterConfigs,
+    type ObjRef,
+    type WeekStart,
+    areObjRefsEqual,
+} from "@gooddata/sdk-model";
 import { _isEmpty } from "@gooddata/util";
 
 import { hasAreaDisplayForm, hasLocationDisplayForm } from "../components/catalog/utils/locationAttribute.js";
@@ -110,6 +115,7 @@ function getMeasureAxisLabel(
     filters: IDecoratedMetricFilters,
     intl: IntlShape,
     formatLocale?: string,
+    weekStart?: WeekStart,
 ) {
     const joinFilterTitles = (filters: IDecoratedMetricAttributeFilter[]) =>
         filters.map((filter) => DecoratedMetricAttributeFilter.getTitle(filter, intl)).join("; ");
@@ -160,7 +166,7 @@ function getMeasureAxisLabel(
         // TODO: switch to the SDK date filter title and drop the legacy preset title strings once
         // enableImprovedMetricDateFilter is removed
         const dateFilterTitles = dateFilters.map((dateFilter) =>
-            DecoratedDateFilter.getTitle(dateFilter, intl, formatLocale),
+            DecoratedDateFilter.getTitle(dateFilter, intl, formatLocale, weekStart),
         );
         return `, ${dateFilterTitles.join("; ")}`;
     };
@@ -446,6 +452,7 @@ export function decoratedBucketItem(
     isLocationIconEnabled = false,
     formatLocale?: string,
     geoLabelType?: GeoLabelType,
+    weekStart?: WeekStart,
 ): IDecoratedBucketItem {
     const localIdentifier = item?.localIdentifier;
     const attribute = getAttribute(item, itemCache, isLocationIconEnabled, geoLabelType);
@@ -503,6 +510,7 @@ export function decoratedBucketItem(
                 filters,
                 intl,
                 formatLocale,
+                weekStart,
             );
             decorated.label = measureDescriptions.alias || measureDescriptions.title;
         }

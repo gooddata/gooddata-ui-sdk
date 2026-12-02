@@ -87,6 +87,72 @@ const appendQueryParams = (url: string, queryParams: IDashboardUrlQueryParams | 
 };
 
 /**
+ * Mirrors QUERY_PARAM_WHITELIST of gdc-dashboards-runtime without aiBuilder and conversationId.
+ * The runtime reads these from the route, so they must survive cross-dashboard navigation.
+ */
+const EMBED_QUERY_PARAMS = new Set([
+    "initialcontent",
+    "hidecontrol",
+    "redirect-drill-url-to-message",
+    "shownavigation",
+    "sidebarcollapsed",
+    "sidebarwidth",
+    "exportid",
+    "includeobjectswithtags",
+    "excludeobjectswithtags",
+    "preventdefault",
+    "disableadexploremode",
+    "disableadeditmode",
+    "hidefilters",
+    "showembedbutton",
+    "crossfiltering",
+    "filtersreset",
+    "filterssave",
+    "showassistant",
+    "hideassistanttrigger",
+    "apitokenauthentication",
+    "externalproviderid",
+]);
+
+function getEmbedQueryString(hash: string): string {
+    const queryStart = hash.indexOf("?");
+    if (queryStart < 0) {
+        return "";
+    }
+    return hash
+        .slice(queryStart + 1)
+        .split("&")
+        .filter((part) => {
+            if (!part) {
+                return false;
+            }
+            const rawKey = part.split("=")[0];
+            let key = rawKey;
+            try {
+                key = decodeURIComponent(rawKey);
+            } catch {
+                // keep the raw key
+            }
+            return EMBED_QUERY_PARAMS.has(key.toLowerCase());
+        })
+        .join("&");
+}
+
+const appendEmbedQueryParams = (url: string, isEmbedded: boolean | undefined): string => {
+    if (!isEmbedded || typeof window === "undefined") {
+        return url;
+    }
+    const embedQuery = getEmbedQueryString(window.location.hash);
+    if (!embedQuery) {
+        return url;
+    }
+    return `${url}${url.includes("?") ? "&" : "?"}${embedQuery}`;
+};
+
+/**
+ * @remarks
+ * In embedded mode, the allowlisted embed params of the current route (e.g. hideControl) are carried over.
+ *
  * @internal
  */
 export const buildDashboardUrl: IDashboardUrlBuilder = ({
@@ -105,7 +171,7 @@ export const buildDashboardUrl: IDashboardUrlBuilder = ({
     const basePath = isEmbedded
         ? `/embedded/workspace/${workspaceId}/dashboards/#`
         : `/workspace/${workspaceId}/dashboards/#`;
-    return appendQueryParams(`${basePath}${route}`, queryParams);
+    return appendEmbedQueryParams(appendQueryParams(`${basePath}${route}`, queryParams), isEmbedded);
 };
 
 /**
@@ -123,24 +189,16 @@ export const buildWidgetUrl: IWidgetUrlBuilder = ({
         return undefined;
     }
 
-    const dashboardUrl = buildDashboardUrl({
+    return buildDashboardUrl({
         workspaceId,
         dashboardId,
+        tabId,
         isEmbedded,
         queryParams: {
             ...queryParams,
             widgetId,
         },
     });
-    if (!dashboardUrl) {
-        return undefined;
-    }
-
-    if (tabId) {
-        return `${dashboardUrl}/tab/${tabId}/`;
-    }
-
-    return dashboardUrl;
 };
 
 /**

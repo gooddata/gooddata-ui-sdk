@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: In an embedded dashboard, the dashboard links in the Scheduled exports and Alerts lists now keep the embed parameters of the current URL, such as hideControl.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

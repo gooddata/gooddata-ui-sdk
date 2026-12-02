@@ -698,7 +698,7 @@
     "insight.usages.overlay.group.dashboards": "ダッシュボード（{count}）",
     "insight.usages.overlay.group.documents": "ドキュメント（{count}）",
     "dashboard.editing.now": "編集中",
-    "adAlertDialog.unsaved.changes.leave.anyway": "とにかく終了",
+    "adAlertDialog.unsaved.changes.leave.anyway": "移動する",
     "adAlertDialog.unsaved.changes.headline": "変更は保存されません",
     "adAlertDialog.unsaved.changes.message": "ここで終了すると、すべての変更は失われます。",
     "dataSampler.checkbox.label": "データサンプリング",

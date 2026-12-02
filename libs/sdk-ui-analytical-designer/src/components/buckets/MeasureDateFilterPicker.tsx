@@ -61,6 +61,11 @@ export interface IMeasureDateFilterPickerProps {
     weekStart?: WeekStart;
     activeCalendars?: IActiveCalendars;
     /**
+     * Offers whole weeks, months, quarters and years in the static period (the
+     * `enableAbsoluteDateFilterGranularity` setting). A filter that already has them keeps them without it.
+     */
+    isAbsoluteGranularityEnabled?: boolean;
+    /**
      * The metric's stored additional date filters: its attribute filters on the date dataset's own
      * attributes, in the shape the filter bar's additional-filter components edit.
      */
@@ -110,6 +115,7 @@ export function MeasureDateFilterPicker({
     isSecondsGranularityEnabled,
     weekStart,
     activeCalendars,
+    isAbsoluteGranularityEnabled = false,
     additionalDateAttributeFilters = NO_ADDITIONAL_FILTERS,
     areAdditionalDateFiltersSupported = false,
     emptyDateValuesFilter,
@@ -118,6 +124,8 @@ export function MeasureDateFilterPicker({
 }: IMeasureDateFilterPickerProps) {
     const originalFilter = filter ?? NO_PERIOD;
     const [selectedFilter, setSelectedFilter] = useState(originalFilter);
+    // the static period's period picker keeps an incomplete or unreadable range to itself and only says so
+    const [isPeriodRangeValid, setIsPeriodRangeValid] = useState(true);
     const {
         selectedAdditionalDateFilters,
         setSelectedAdditionalDateFilters,
@@ -154,7 +162,7 @@ export function MeasureDateFilterPicker({
         emptyDateValuesFilter,
         IS_INCLUDE_WITH_PERIOD_ALLOWED,
     );
-    const isApplyEnabled = isChangeApplicable;
+    const isApplyEnabled = isChangeApplicable && isPeriodRangeValid;
     const applyButtonTooltip = useDisabledApplyButtonTooltip(
         selectedFilter,
         OverTimeComparisonTypes.NOTHING,
@@ -223,6 +231,8 @@ export function MeasureDateFilterPicker({
                     submitForm={apply}
                     isDisabled={isOtherFiltersDisabled}
                     activeCalendars={activeCalendars}
+                    isAbsoluteGranularityEnabled={isAbsoluteGranularityEnabled}
+                    onPeriodRangeValidityChange={setIsPeriodRangeValid}
                 />
                 {areAdditionalDateFiltersSupported ? (
                     <AdditionalDateFilters

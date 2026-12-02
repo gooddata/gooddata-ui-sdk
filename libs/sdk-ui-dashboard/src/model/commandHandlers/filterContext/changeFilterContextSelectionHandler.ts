@@ -81,6 +81,7 @@ import {
     selectFilterContextMeasureValueFilters,
     selectFiltersByTab,
     selectFiltersForTab,
+    selectOriginalFilterContextFilters,
     selectOriginalFilterContextFiltersByTab,
 } from "../../store/tabs/filterContext/filterContextSelectors.js";
 import { tabsActions } from "../../store/tabs/index.js";
@@ -278,6 +279,31 @@ function* selectFilterContextDateFilterByDataSetTabAware(
     return tabLocalIdentifier
         ? yield select(selectFilterContextDateFilterByDataSetForTab(dataSet, tabLocalIdentifier))
         : yield select(selectFilterContextDateFilterOfAnyTypeByDataSet(dataSet));
+}
+
+// The saved local identifier of the common date filter, or the applied one on a dashboard saved
+// with all time. A drill can ignore the filter by it.
+function* selectCommonDateFilterLocalIdentifierTabAware(
+    tabLocalIdentifier?: string,
+): SagaIterator<string | undefined> {
+    let originalFilters: FilterContextItem[];
+    let filters: FilterContextItem[];
+    if (tabLocalIdentifier) {
+        const originalFiltersByTab: ReturnType<typeof selectOriginalFilterContextFiltersByTab> = yield select(
+            selectOriginalFilterContextFiltersByTab,
+        );
+        const filtersByTab: ReturnType<typeof selectFiltersByTab> = yield select(selectFiltersByTab);
+        originalFilters = originalFiltersByTab[tabLocalIdentifier] ?? [];
+        filters = filtersByTab[tabLocalIdentifier] ?? [];
+    } else {
+        originalFilters = yield select(selectOriginalFilterContextFilters);
+        filters = yield select(selectFilterContextFilters);
+    }
+    const localIdentifierOf = (items: FilterContextItem[]) => {
+        const commonDateFilter = items.find(isDashboardCommonDateFilterOfAnyType);
+        return commonDateFilter ? dashboardFilterLocalIdentifier(commonDateFilter) : undefined;
+    };
+    return localIdentifierOf(originalFilters) ?? localIdentifierOf(filters);
 }
 
 function* selectFilterContextDateFiltersWithDimensionTabAware(
@@ -1294,8 +1320,14 @@ function* getDateFilterUpdateActions(
             return [];
         }
 
+        const localIdentifier: SagaReturnType<typeof selectCommonDateFilterLocalIdentifierTabAware> =
+            yield call(selectCommonDateFilterLocalIdentifierTabAware, tabLocalIdentifier);
         return [
-            tabsActions.upsertDateFilter({ ...toUpsertDateFilterPayload(dateFilter), tabLocalIdentifier }),
+            tabsActions.upsertDateFilter({
+                ...toUpsertDateFilterPayload(dateFilter),
+                ...(localIdentifier ? { localIdentifier } : {}),
+                tabLocalIdentifier,
+            }),
         ];
     } else if (resetOthers) {
         return [
@@ -1423,6 +1455,7 @@ function* getDateFiltersUpdateActions(
             updateActions.push(
                 tabsActions.upsertDateFilter({
                     ...toUpsertDateFilterPayload(dateFilter),
+                    dataSet: dashboardFilterRef,
                     ...(localIdentifier ? { localIdentifier } : {}),
                     tabLocalIdentifier,
                 }),

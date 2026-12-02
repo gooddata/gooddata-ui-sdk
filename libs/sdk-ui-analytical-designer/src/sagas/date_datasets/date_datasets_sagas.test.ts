@@ -1,6 +1,7 @@
 // (C) 2007-2026 GoodData Corporation
 
 import { expectSaga } from "redux-saga-test-plan";
+import * as matchers from "redux-saga-test-plan/matchers";
 import { throwError } from "redux-saga-test-plan/providers";
 import { call, put, select } from "redux-saga/effects";
 import { describe, expect, it } from "vitest";
@@ -696,6 +697,39 @@ describe("Date datasets sagas", () => {
                             ),
                         )
                         .silentRun(0));
+            });
+
+            it("should ask for the week attribute's granularity of a date filter on whole weeks", () => {
+                const mockedState: IAppState = buildInitialState();
+                const wholeWeeksFilter: IDateFilter = {
+                    ...dateFilter6YearsSply,
+                    filterConfig: {
+                        type: "absoluteGranularity",
+                        granularity: "GDC.time.week",
+                        from: "2026-05",
+                    },
+                };
+
+                return expectSaga(watchDateDatasets)
+                    .withState(mockedState)
+                    .provide([
+                        [select(visualizationAllowsMultipleDateDatasets), false],
+                        [select(getDateBucketItems), [dateItem]],
+                        [select(getFirstDateFilter), wholeWeeksFilter],
+                        [select(getDateFilters), [wholeWeeksFilter]],
+                        [select(isPoPSetup), true],
+                        [matchers.call.fn(isGranularitySupportedByDataset), true],
+                    ])
+                    .dispatch(action)
+                    .dispatch(commit)
+                    .call(isGranularitySupportedByDataset, "GDC.time.week_us", activityDateDataset.ref)
+                    .put(
+                        storeUpdateDateFilterDateDataset(
+                            wholeWeeksFilter.localIdentifier,
+                            activityDateDataset.ref,
+                        ),
+                    )
+                    .silentRun(0);
             });
 
             it("should sync dimension to date filter when FF is true, there is exactly one date bucket item and matches filter dimension", () => {

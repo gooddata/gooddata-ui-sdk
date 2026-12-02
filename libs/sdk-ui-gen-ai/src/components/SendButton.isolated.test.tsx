@@ -1,5 +1,8 @@
 // (C) 2026 GoodData Corporation
 
+import { useEffect, useRef } from "react";
+
+import { type EditorView } from "@codemirror/view";
 import { configureStore } from "@reduxjs/toolkit";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
@@ -23,6 +26,7 @@ import {
     messagesSliceName,
     messagesSliceReducer,
     setAgentsAction,
+    stopResponseAction,
 } from "../store/messages/messagesSlice.js";
 
 import { CustomizationProvider } from "./CustomizationProvider.js";
@@ -35,13 +39,20 @@ vi.mock("@gooddata/sdk-ui-kit", async (importOriginal) => ({
         value,
         onChange,
         onKeyDown,
+        onApi,
     }: {
         value: string;
         onChange: (value: string) => void;
         onKeyDown: (event: KeyboardEvent) => boolean;
+        onApi: (api: EditorView) => void;
     }) {
+        const ref = useRef<HTMLTextAreaElement>(null);
+        useEffect(() => {
+            onApi({ focus: () => ref.current?.focus(), contentDOM: ref.current } as unknown as EditorView);
+        }, [onApi]);
         return (
             <textarea
+                ref={ref}
                 aria-label="Message"
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
@@ -91,7 +102,11 @@ function makeStore(isPreview = true) {
 function renderInput(store: ReturnType<typeof makeStore>, slots?: IGenAIAssistantSlots) {
     return render(
         <Provider store={store}>
-            <IntlProvider locale="en" messages={{ "gd.gen-ai.button.send": "Send" }} onError={() => {}}>
+            <IntlProvider
+                locale="en"
+                messages={{ "gd.gen-ai.button.send": "Send", "gd.gen-ai.button.stop": "Stop response" }}
+                onError={() => {}}
+            >
                 <CustomizationProvider slots={slots}>
                     <Input />
                 </CustomizationProvider>
@@ -155,7 +170,7 @@ describe("SendButton slot", () => {
         },
     );
 
-    it("passes response progress separately from loading and resets it on completion", () => {
+    it("replaces the send slot during generation and restores it on completion", () => {
         const store = makeStore();
         renderInput(store, { SendButton: CustomSendButton });
         fireEvent.change(screen.getByRole("textbox"), { target: { value: "Next question" } });
@@ -165,7 +180,8 @@ describe("SendButton slot", () => {
 
         const message = makeAssistantItem();
         act(() => store.dispatch(evaluateMessageAction({ message, conversationId: conversation.localId })));
-        expect(screen.getByRole("button", { name: "Generating" })).toBeDisabled();
+        expect(screen.queryByRole("button", { name: "Generating" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Stop response" })).toBeEnabled();
 
         act(() =>
             store.dispatch(
@@ -178,19 +194,27 @@ describe("SendButton slot", () => {
         expect(screen.getByRole("button", { name: "Custom send" })).toBeEnabled();
     });
 
-    it.each(["", "   ", "generating", "loading agents"])(
+    it("replaces a custom send button even when it ignores the disabled state", () => {
+        const store = makeStore();
+        store.dispatch(setInputValueAction({ value: "Question" }));
+        store.dispatch(
+            evaluateMessageAction({ message: makeAssistantItem(), conversationId: conversation.localId }),
+        );
+        const messagesBefore = conversationMessagesSelector(store.getState());
+        renderInput(store, {
+            SendButton: ({ defaultProps }) => <button onClick={defaultProps.onClick}>Send anyway</button>,
+        });
+
+        expect(screen.queryByRole("button", { name: "Send anyway" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Stop response" })).toBeEnabled();
+        expect(conversationMessagesSelector(store.getState())).toEqual(messagesBefore);
+    });
+
+    it.each(["", "   ", "loading agents"])(
         "guards the callback even if a custom button ignores the disabled state: %j",
         (state) => {
             const store = makeStore(state !== "loading agents");
             store.dispatch(setInputValueAction({ value: state === "   " ? state : state ? "Question" : "" }));
-            if (state === "generating") {
-                store.dispatch(
-                    evaluateMessageAction({
-                        message: makeAssistantItem(),
-                        conversationId: conversation.localId,
-                    }),
-                );
-            }
             if (state === "loading agents") {
                 store.dispatch(setAgentsAction({ agents: undefined }));
             }
@@ -223,7 +247,7 @@ describe("SendButton slot", () => {
         expect(screen.getByTestId("send_message")).toBeInTheDocument();
     });
 
-    it("preserves default sending and disables the button during response generation", () => {
+    it("preserves default sending and replaces the button during response generation", () => {
         const store = makeStore();
         renderInput(store);
         const button = screen.getByRole("button", { name: "Send" });
@@ -240,8 +264,9 @@ describe("SendButton slot", () => {
             ),
         );
         fireEvent.change(screen.getByRole("textbox"), { target: { value: "Next question" } });
-        expect(button).toBeDisabled();
-        fireEvent.click(button);
+        expect(button).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Stop response" })).toBeEnabled();
+        fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
         expect(conversationMessagesSelector(store.getState())).toHaveLength(2);
     });
 
@@ -253,5 +278,95 @@ describe("SendButton slot", () => {
 
         expect(conversationMessagesSelector(store.getState())).toHaveLength(1);
         expect(screen.getByRole("textbox")).toHaveValue("");
+    });
+});
+
+describe("Stop response", () => {
+    it.each(
+        [true, false].flatMap((isPreview) =>
+            ["", "   ", "Keep my draft"].map((draft) => ({ isPreview, draft })),
+        ),
+    )(
+        "stops with an enabled accessible button and retains focus/draft (preview: $isPreview, draft: '$draft')",
+        ({ isPreview, draft }) => {
+            const store = makeStore(isPreview);
+            store.dispatch(setInputValueAction({ value: draft }));
+            const message = makeAssistantItem();
+            store.dispatch(evaluateMessageAction({ message, conversationId: conversation.localId }));
+            const dispatch = vi.spyOn(store, "dispatch");
+            renderInput(store, { SendButton: CustomSendButton });
+
+            const stop = screen.getByRole("button", { name: "Stop response" });
+            expect(stop).toBeEnabled();
+            expect(stop).toHaveClass("gd-ui-kit-icon-button");
+            expect(stop.tagName).toBe("BUTTON");
+            expect(screen.queryByRole("button", { name: "Custom send" })).not.toBeInTheDocument();
+            stop.focus();
+            fireEvent.click(stop);
+
+            expect(dispatch).toHaveBeenCalledExactlyOnceWith(
+                stopResponseAction({ conversationLocalId: conversation.localId }),
+            );
+            expect(screen.getByRole("textbox")).toHaveValue(draft);
+            expect(screen.getByRole("textbox")).toHaveFocus();
+
+            act(() =>
+                store.dispatch(
+                    evaluateMessageCompleteAction({
+                        assistantMessageId: message.localId,
+                        conversationId: conversation.localId,
+                        cancelled: true,
+                    }),
+                ),
+            );
+            expect(screen.queryByRole("button", { name: "Stop response" })).not.toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Custom send" })).toBeInTheDocument();
+            expect(screen.getByRole("textbox")).toHaveValue(draft);
+            expect(screen.getByRole("textbox")).toHaveFocus();
+        },
+    );
+
+    it.each([undefined, []])("keeps Stop available while agents are unavailable: %j", (agents) => {
+        const store = makeStore(false);
+        store.dispatch(setAgentsAction({ agents }));
+        store.dispatch(
+            evaluateMessageAction({ message: makeAssistantItem(), conversationId: conversation.localId }),
+        );
+        const dispatch = vi.spyOn(store, "dispatch");
+        renderInput(store);
+
+        fireEvent.click(screen.getByRole("button", { name: "Stop response" }));
+
+        expect(dispatch).toHaveBeenCalledExactlyOnceWith(
+            stopResponseAction({ conversationLocalId: conversation.localId }),
+        );
+    });
+
+    it.each([true, false])("does not stop on Escape (preview: %s)", (isPreview) => {
+        const store = makeStore(isPreview);
+        store.dispatch(setInputValueAction({ value: "Next question" }));
+        store.dispatch(
+            evaluateMessageAction({ message: makeAssistantItem(), conversationId: conversation.localId }),
+        );
+        const dispatch = vi.spyOn(store, "dispatch");
+        renderInput(store);
+
+        const input = screen.getByRole("textbox");
+        input.focus();
+        expect(fireEvent.keyDown(input, { key: "Escape" })).toBe(true);
+
+        expect(dispatch).not.toHaveBeenCalled();
+        expect(screen.getByRole("button", { name: "Stop response" })).toBeEnabled();
+        expect(input).toHaveValue("Next question");
+        expect(input).toHaveFocus();
+
+        const stop = screen.getByRole("button", { name: "Stop response" });
+        stop.focus();
+        expect(fireEvent.keyDown(stop, { key: "Escape" })).toBe(true);
+        expect(fireEvent.keyUp(stop, { key: "Escape" })).toBe(true);
+
+        expect(dispatch).not.toHaveBeenCalled();
+        expect(stop).toHaveFocus();
+        expect(input).toHaveValue("Next question");
     });
 });

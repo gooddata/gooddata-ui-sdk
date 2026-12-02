@@ -611,11 +611,17 @@ const selectionRules: Array<[string, AnyTabSyncRule]> = [
         if (!value) {
             return undefined;
         }
-        // A common date filter created on the target does not take the local identifier of the source.
-        const ownValue = payload.restoreTargetOriginal ? value.localIdentifier : undefined;
+        // A common date filter created on the target takes its saved local identifier, not the source's.
+        const savedLocalIdentifier = counterpart
+            ? undefined
+            : savedDateFilterPayload(target, undefined, dataSet)?.localIdentifier;
+        // The target keeps the dataset ref of its own filter, its filter configuration is keyed by it.
+        const ownDataSet = counterpart && dataSet ? dashboardFilterObjRef(counterpart) : undefined;
         return {
             ...value,
-            localIdentifier: (counterpart && dashboardFilterLocalIdentifier(counterpart)) ?? ownValue,
+            ...(ownDataSet ? { dataSet: ownDataSet } : {}),
+            localIdentifier:
+                (counterpart && dashboardFilterLocalIdentifier(counterpart)) ?? savedLocalIdentifier,
         };
     }),
     defineRule(tabsActions.changeMeasureValueFilterCondition, (payload, target, ctx) => {

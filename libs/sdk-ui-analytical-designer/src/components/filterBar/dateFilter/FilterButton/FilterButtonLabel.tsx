@@ -4,6 +4,9 @@ import { useRef } from "react";
 
 import classNames from "classnames";
 
+import { type WeekStart } from "@gooddata/sdk-model";
+import { isUiAbsoluteGranularityDateFilterForm } from "@gooddata/sdk-ui-filters";
+
 import { type IAdditionalDateFilterLabel } from "../../../../selectors/additional_date_filter_selector.js";
 import { type EmptyDateValuesFilterMode } from "../../../../store/filter_bar/filter_bar_types.js";
 import { type IOverTimeComparisonSummary } from "../../../../typings/over_time_comparison.js";
@@ -24,6 +27,7 @@ export interface IFilterButtonLabelProps {
     isDragged?: boolean;
     isTimeForAbsoluteRangeEnabled: boolean;
     isSecondsForAbsoluteRangeEnabled?: boolean;
+    weekStart?: WeekStart;
 }
 
 const adjustDateFormatForDisplay = (
@@ -47,6 +51,7 @@ export function FilterButtonLabel({
     isDragged,
     isTimeForAbsoluteRangeEnabled,
     isSecondsForAbsoluteRangeEnabled,
+    weekStart,
 }: IFilterButtonLabelProps) {
     const secondLineRef = useRef<HTMLDivElement>(null);
     const buttonTooltip = secondLineRef?.current?.innerText?.replace(/\n/g, "");
@@ -68,9 +73,10 @@ export function FilterButtonLabel({
         },
     );
 
+    // whole weeks are worded by their days, without the time
     const displayDateFormat = adjustDateFormatForDisplay(
         dateFormat,
-        isTimeForAbsoluteRangeEnabled,
+        isTimeForAbsoluteRangeEnabled && !isUiAbsoluteGranularityDateFilterForm(filter.filterOption),
         isSecondsForAbsoluteRangeEnabled,
     );
 
@@ -83,6 +89,7 @@ export function FilterButtonLabel({
                         filter={filter}
                         dateFormat={displayDateFormat}
                         emptyDateValuesFilterMode={emptyDateValuesFilterMode}
+                        weekStart={weekStart}
                     />
                 ) : null}
             </DatasetTitle>
@@ -98,6 +105,7 @@ export function FilterButtonLabel({
                         filter={filter}
                         dateFormat={displayDateFormat}
                         emptyDateValuesFilterMode={emptyDateValuesFilterMode}
+                        weekStart={weekStart}
                     />
                 )}
             </div>

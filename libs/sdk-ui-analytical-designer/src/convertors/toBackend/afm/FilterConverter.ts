@@ -2,6 +2,7 @@
 
 import {
     type IAbsoluteDateFilter,
+    type IAbsoluteGranularityDateFilter,
     type IAttributeFilterWithSelection,
     type IFilter,
     type IMeasureFilter,
@@ -9,8 +10,12 @@ import {
     type IRankingFilter,
     type IRelativeDateFilter,
     type MeasureValueFilterCondition,
+    absoluteGranularityDateFilterValues,
     filterIsEmpty,
+    filterLocalIdentifier,
+    filterObjRef,
     isAbsoluteDateFilter,
+    isAbsoluteGranularityDateFilter,
     isArbitraryAttributeFilter,
     isAttributeFilterWithSelection,
     isComparisonCondition,
@@ -90,6 +95,18 @@ export function convertAbsoluteDateFilter({ absoluteDateFilter }: IAbsoluteDateF
             dataSet: toBearRef(absoluteDateFilter.dataSet),
             from: String(absoluteDateFilter.from),
             to: String(absoluteDateFilter.to),
+        },
+    };
+}
+
+export function convertAbsoluteGranularityDateFilter(filter: IAbsoluteGranularityDateFilter): FilterItem {
+    const localIdentifier = filterLocalIdentifier(filter);
+
+    return {
+        absoluteGranularityDateFilter: {
+            dataSet: toBearRef(filterObjRef(filter)),
+            ...absoluteGranularityDateFilterValues(filter),
+            ...(localIdentifier === undefined ? {} : { localIdentifier }),
         },
     };
 }
@@ -230,6 +247,8 @@ export function convertMeasureFilter(filter: IMeasureFilter): FilterItem | null 
         return convertAbsoluteDateFilter(filter);
     } else if (isRelativeDateFilter(filter)) {
         return convertRelativeDateFilter(filter);
+    } else if (isAbsoluteGranularityDateFilter(filter)) {
+        return convertAbsoluteGranularityDateFilter(filter);
     }
     // New text-based attribute filter types (arbitrary, match) are handled in convertFilter() above
     // before convertMeasureFilter() is called, so they will not reach this fallthrough.

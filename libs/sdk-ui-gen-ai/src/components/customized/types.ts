@@ -76,7 +76,8 @@ export type IGenAIAssistantSendButtonProps = {
      */
     isDisabled: boolean;
     /**
-     * Whether the assistant is generating a response in the current conversation.
+     * Always false when this slot is rendered. During response generation, the built-in Stop control
+     * replaces the SendButton slot; this property does not report generation state.
      */
     isInProgress: boolean;
     /**
@@ -722,6 +723,7 @@ export interface IGenAIAssistantSlots {
 
     /**
      * Custom React component rendered in place of the chat input's send button.
+     * During response generation, the built-in Stop control is rendered instead of this slot.
      */
     SendButton?: ComponentType<ISlotProps<IGenAIAssistantSendButtonProps>>;
 

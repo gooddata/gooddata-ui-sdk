@@ -1474,6 +1474,7 @@ export interface IPeriodRangePickerProps {
     onValidityChange?: (isValid: boolean) => void;
     // (undocumented)
     range: IPeriodRange;
+    shouldOverlayDatePicker?: boolean;
     // (undocumented)
     submitForm: () => void;
     weekStart?: WeekStart;

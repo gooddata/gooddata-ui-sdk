@@ -698,7 +698,7 @@
     "insight.usages.overlay.group.dashboards": "Koontinäytöt ({count})",
     "insight.usages.overlay.group.documents": "Asiakirjat ({count})",
     "dashboard.editing.now": "Muokataan nyt",
-    "adAlertDialog.unsaved.changes.leave.anyway": "Jätä joka tapauksessa",
+    "adAlertDialog.unsaved.changes.leave.anyway": "Poistu silti",
     "adAlertDialog.unsaved.changes.headline": "Muutoksiasi ei ole tallennettu",
     "adAlertDialog.unsaved.changes.message": "Jos lähdet nyt, kaikki muutokset menetetään.",
     "dataSampler.checkbox.label": "Tietojen otanta",

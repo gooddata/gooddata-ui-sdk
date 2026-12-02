@@ -1,6 +1,11 @@
 // (C) 2020-2026 GoodData Corporation
 
-import { type ObjectType } from "@gooddata/sdk-model";
+import {
+    type DatePeriodGranularity,
+    type DatePeriodRange,
+    type EmptyValues,
+    type ObjectType,
+} from "@gooddata/sdk-model";
 import { _isEmpty } from "@gooddata/util";
 
 /**
@@ -52,6 +57,34 @@ export interface IVisualizationObjectAbsoluteDateFilter {
 }
 
 /**
+ * Absolute date filter of a visualization, or of its measure, that selects whole weeks, months, quarters or
+ * years.
+ *
+ * @remarks
+ * 'from' and 'to' are periods of the granularity, both included: 'YYYY-WW' for a week, 'YYYY-MM' for
+ * a month, 'YYYY-Q' for a quarter and 'YYYY' for a year.
+ *
+ * The type allows a range with one of them only, but a range open on one side is not supported yet:
+ * a command with such a filter fails as a command with an invalid filter format does.
+ *
+ * @public
+ */
+export interface IVisualizationObjectAbsoluteGranularityDateFilter {
+    absoluteGranularityDateFilter: {
+        dataSet: ObjQualifier;
+        granularity: DatePeriodGranularity;
+        /**
+         * How the filter treats empty date values. Present only when the filter says so.
+         */
+        emptyValueHandling?: EmptyValues;
+        /**
+         * Local identifier of the filter. Present only when the filter has one.
+         */
+        localIdentifier?: string;
+    } & DatePeriodRange;
+}
+
+/**
  * @public
  */
 export interface IVisualizationObjectPositiveAttributeFilter {
@@ -83,7 +116,8 @@ export type VisualizationObjectAttributeFilter =
  */
 export type VisualizationObjectDateFilter =
     | IVisualizationObjectRelativeDateFilter
-    | IVisualizationObjectAbsoluteDateFilter;
+    | IVisualizationObjectAbsoluteDateFilter
+    | IVisualizationObjectAbsoluteGranularityDateFilter;
 
 /**
  * @public

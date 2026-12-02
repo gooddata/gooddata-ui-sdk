@@ -9,8 +9,10 @@ import { ALL_TIME } from "../../constants/presets.js";
 import { type IDecoratedDateFilter } from "../../models/date_filter.js";
 import { type IPresetItem } from "../../models/preset_item.js";
 import {
+    type IAbsoluteGranularityDateFilterConfig,
     type IDateFilterConfig,
     type IParameterizedDateFilterConfig,
+    isAbsoluteGranularityDateFilterConfig,
     isParameterizedDateFilterConfig,
 } from "../../store/filter_bar/filter_bar_types.js";
 import {
@@ -54,6 +56,9 @@ export function measureDateFilterToOption(
     if (isParameterizedDateFilterConfig(stored)) {
         return buildPeriodDateFilterOption(stored, filter.periodTitle);
     }
+    if (isAbsoluteGranularityDateFilterConfig(stored)) {
+        return matchDateFilterValueToDateFilterOption(stored);
+    }
     // the legacy All time filter is stored as the bare preset name, without an interval
     if (stored.name === ALL_TIME) {
         return matchDateFilterValueToDateFilterOption({
@@ -72,12 +77,17 @@ export function measureDateFilterToOption(
  * Converts the option picked in the shared date filter components into the interval stored on the metric filter.
  * All time lands in the legacy shape, the bare preset name: it is stored in the visualization object like
  * the filter bar's All time and, like it, dropped from the execution. A period the option keeps stays as it is.
+ * Whole weeks, months, quarters or years land as the filter bar's config of them.
  */
 export function optionToMeasureDateFilterInterval({
     filterOption,
     excludeCurrentPeriod,
     period,
-}: IDateFilterOption): IPresetItem | IParameterizedDateFilterConfig | undefined {
+}: IDateFilterOption):
+    | IPresetItem
+    | IParameterizedDateFilterConfig
+    | IAbsoluteGranularityDateFilterConfig
+    | undefined {
     if (period) {
         return period.config;
     }

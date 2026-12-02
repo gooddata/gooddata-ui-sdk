@@ -171,7 +171,14 @@ describe("useScheduledEmailDialogWidgetAttachmentsProps", () => {
 
         const { result } = renderHook(() => useScheduledEmailDialogWidgetAttachmentsProps(), {
             wrapper: ({ children }: { children: ReactNode }) => (
-                <BlockProviders dialogContext={{ ...SCHEDULED_EMAIL_DIALOG_CONTEXT, scheduledExportToEdit }}>
+                <BlockProviders
+                    dialogContext={{
+                        ...SCHEDULED_EMAIL_DIALOG_CONTEXT,
+                        widget: SENTINEL_WIDGET,
+                        insight: SENTINEL_INSIGHT,
+                        scheduledExportToEdit,
+                    }}
+                >
                     {children}
                 </BlockProviders>
             ),

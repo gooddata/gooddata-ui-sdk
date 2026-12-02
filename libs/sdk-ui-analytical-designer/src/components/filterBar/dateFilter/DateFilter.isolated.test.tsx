@@ -670,6 +670,106 @@ describe("DateFilter", () => {
         });
     });
 
+    // The setting that offers whole periods is off here, as the period picker cannot load in this package's
+    // tests. A filter that already has whole periods works without it.
+    describe("with whole periods of a granularity", () => {
+        const wholeMonths: IDateFilterOption = {
+            filterOption: {
+                localIdentifier: STATIC_PERIOD_FILTER_OPTION.localIdentifier,
+                type: "absoluteGranularityForm",
+                name: "",
+                visible: true,
+                granularity: "GDC.time.month",
+                from: "2026-01",
+                to: "2026-03",
+            },
+            excludeCurrentPeriod: false,
+        };
+        const title = "January 2026 \u2013 March 2026";
+
+        it("words the range on the button and names it a static period in the period select", () => {
+            const { getByText } = renderDateFilter({ filter: wholeMonths });
+
+            fireEvent.click(getByText(title)); // open filter dropdown by clicking on filter btn
+
+            expect(document.querySelector(".s-date-preset-button").textContent).toBe("Static period");
+        });
+
+        it("words include on the button without the improved metric date filter, since the filter keeps it", () => {
+            renderDateFilter({ filter: wholeMonths, storedEmptyDateValuesFilter: "include" });
+
+            expect(document.querySelector(".s-global-filter-label-bottom").textContent).toBe(
+                `${title}, empty values`,
+            );
+        });
+
+        it("offers the comparison over time", () => {
+            const { getByText } = renderDateFilter({ filter: wholeMonths });
+
+            fireEvent.click(getByText(title));
+
+            expect(document.querySelector(".s-comparison-types-button")).toBeInTheDocument();
+        });
+
+        it("applies the comparison with the previous period and keeps the whole months", () => {
+            const onApply = vi.fn();
+            // no date in the buckets, so the comparison can be applied with any date dataset
+            const { getByText } = renderDateFilter({
+                filter: wholeMonths,
+                onApply,
+                dateBucketItemDateDatasetRefs: [],
+            });
+
+            fireEvent.click(getByText(title));
+            fireEvent.click(document.querySelector(".s-comparison-types-button"));
+            fireEvent.click(document.querySelector(".s-compare-types-list .s-previous_period"));
+            fireEvent.click(getByText("Apply"));
+
+            expect(onApply).toHaveBeenCalledTimes(1);
+            expect(onApply.mock.calls[0][0]).toMatchObject({
+                filter: wholeMonths.filterOption,
+                overTimeComparisonType: OverTimeComparisonTypes.PREVIOUS_PERIOD,
+            });
+        });
+
+        it("keeps include with the whole months when only the comparison changes, without the improved metric date filter", () => {
+            const onApply = vi.fn();
+            const { getByText } = renderDateFilter({
+                filter: wholeMonths,
+                onApply,
+                storedEmptyDateValuesFilter: "include",
+                timeComparisonType: OverTimeComparisonTypes.PREVIOUS_PERIOD,
+                dateBucketItemDateDatasetRefs: [],
+            });
+
+            fireEvent.click(getByText(`${title}, empty values`));
+            fireEvent.click(document.querySelector(".s-comparison-types-button"));
+            fireEvent.click(document.querySelector(".s-compare-types-list .s-same_period_previous_year"));
+            fireEvent.click(document.querySelector(".s-date-filter-apply"));
+
+            expect(onApply).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    filter: wholeMonths.filterOption,
+                    emptyDateValuesFilter: "include",
+                    overTimeComparisonType: OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
+                }),
+            );
+        });
+
+        it("is replaced by All time picked in the period select", () => {
+            const onApply = vi.fn();
+            const { getByText, getByLabelText } = renderDateFilter({ filter: wholeMonths, onApply });
+
+            fireEvent.click(getByText(title));
+            fireEvent.click(getByLabelText("Period"));
+            fireEvent.click(getByText("All time"));
+            fireEvent.click(getByText("Apply"));
+
+            expect(onApply).toHaveBeenCalledTimes(1);
+            expect(onApply.mock.calls[0][0].filter).toMatchObject({ type: "allTime" });
+        });
+    });
+
     const customTranslations = { last_7_days: "last 7 days" };
 
     function initState(state: IAppState) {

@@ -5,7 +5,13 @@ import { describe, expect, it } from "vitest";
 
 import { idRef } from "@gooddata/sdk-model";
 
-import { FilterBar, type IRankingFilter } from "./filter_bar_types.js";
+import {
+    FilterBar,
+    type IRankingFilter,
+    getDateFilterConfigGranularity,
+    isAbsoluteGranularityDateFilterConfig,
+    isDateFilterConfigWithoutInterval,
+} from "./filter_bar_types.js";
 import { type IParameterFilter, isParameterFilter } from "./parameter_filter_types.js";
 
 describe("FilterBar", () => {
@@ -103,6 +109,48 @@ describe("FilterBar", () => {
                 totalElementsCount: 1,
             });
             expect(result).toBe(false);
+        });
+    });
+
+    describe("date filter config on whole periods of a granularity", () => {
+        const wholeWeeks = { type: "absoluteGranularity", granularity: "GDC.time.week", from: "2026-05" };
+        const period = { type: "parameterized", parameterRef: idRef("lastQuarter", "parameter") };
+        const days = {
+            type: "absolute",
+            granularity: "GDC.time.date",
+            interval: ["2026-01-01", "2026-01-31"],
+        };
+
+        it("is told apart from a period and from days", () => {
+            expect(isAbsoluteGranularityDateFilterConfig(wholeWeeks)).toBe(true);
+            expect(isAbsoluteGranularityDateFilterConfig(period)).toBe(false);
+            expect(isAbsoluteGranularityDateFilterConfig(days)).toBe(false);
+            expect(isAbsoluteGranularityDateFilterConfig(undefined)).toBe(false);
+        });
+
+        it("has no interval to read, as a period has none", () => {
+            expect(isDateFilterConfigWithoutInterval(wholeWeeks)).toBe(true);
+            expect(isDateFilterConfigWithoutInterval(period)).toBe(true);
+            expect(isDateFilterConfigWithoutInterval(days)).toBe(false);
+            expect(isDateFilterConfigWithoutInterval(undefined)).toBe(false);
+        });
+
+        it("names the week by the week attribute Analytical Designer filters", () => {
+            expect(
+                getDateFilterConfigGranularity({
+                    type: "absoluteGranularity",
+                    granularity: "GDC.time.week",
+                    from: "2026-05",
+                }),
+            ).toBe("GDC.time.week_us");
+            expect(
+                getDateFilterConfigGranularity({
+                    type: "absoluteGranularity",
+                    granularity: "GDC.time.quarter",
+                    from: "2026-1",
+                }),
+            ).toBe("GDC.time.quarter");
+            expect(getDateFilterConfigGranularity(undefined)).toBeUndefined();
         });
     });
 });

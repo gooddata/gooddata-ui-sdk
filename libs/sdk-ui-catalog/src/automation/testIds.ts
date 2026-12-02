@@ -28,3 +28,5 @@ export const catalogDetailAccessRowPrivate = `${catalogDetail}-access-row/privat
 export const catalogDetailLabels = `${catalogDetail}-labels`;
 export const catalogDetailLabelsTrigger = `${catalogDetail}-labels/trigger`;
 export const catalogDetailLabelsList = `${catalogDetail}-labels/list`;
+export const catalogDetailTitle = `${catalogDetail}-title`;
+export const catalogDetailDescription = `${catalogDetail}-description`;

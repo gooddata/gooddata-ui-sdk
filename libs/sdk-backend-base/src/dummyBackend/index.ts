@@ -2,6 +2,7 @@
 
 import {
     type AutomationFilterType,
+    type AutomationRawExportExecutions,
     type AutomationType,
     type ExplainType,
     type FilterWithResolvableElements,
@@ -2022,8 +2023,7 @@ class DummyWorkspaceAutomationService implements IWorkspaceAutomationService {
     createAutomation(
         automation: IAutomationMetadataObjectDefinition,
         _options?: IGetAutomationOptions,
-        _widgetExecution?: IExecutionDefinition,
-        _overrides?: IRawExportCustomOverrides,
+        _rawExportExecutions?: AutomationRawExportExecutions,
     ): Promise<IAutomationMetadataObject> {
         return Promise.resolve({
             ...automation,
@@ -2109,8 +2109,7 @@ class DummyWorkspaceAutomationService implements IWorkspaceAutomationService {
     updateAutomation(
         automation: IAutomationMetadataObject,
         _options?: IGetAutomationOptions,
-        _widgetExecution?: IExecutionDefinition,
-        _overrides?: IRawExportCustomOverrides,
+        _rawExportExecutions?: AutomationRawExportExecutions,
     ): Promise<IAutomationMetadataObject> {
         return Promise.resolve({
             exportDefinitions: [],

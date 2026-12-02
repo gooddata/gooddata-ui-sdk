@@ -27,6 +27,7 @@ export {
     type DisplayFormRefType,
     toDisplayFormRefType,
     type IExternalFiltersObject,
+    type ITransformedAbsoluteGranularityDateFilterItem,
     type ITransformedArbitraryAttributeFilter,
     type ITransformedAttributeFilterItem,
     type ITransformedDateFilterItem,
@@ -34,4 +35,5 @@ export {
     type ITransformedMatchAttributeFilter,
     type ITransformedParameterizedDateFilterItem,
     type ITransformedRankingFilter,
+    isTransformedAbsoluteGranularityDateFilterItem,
 } from "./filterConverters.js";

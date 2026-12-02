@@ -43,46 +43,54 @@ export function ConversationClarifyingQuestionsContent(props: ConversationClarif
         <div
             className={cx("gd-gen-ai-chat__conversation__item__content", bem.b())}
             data-testid="gen-ai-clarifying-questions"
-            tabIndex={0}
-            onKeyDown={keyboardHandler}
-            ref={ref.ref}
-            aria-activedescendant={`${labelId}-option-${index}`}
         >
             <div className={bem.e("header")} id={labelId} data-testid="gen-ai-clarifying-question">
                 {question.text}
             </div>
-            {question.control.options.map((option, i) => (
-                <div
-                    key={i}
-                    id={`${labelId}-option-${i}`}
-                    className={bem.e("option", { focused: index === i })}
-                    data-testid="gen-ai-clarifying-option"
-                    aria-selected={index === i}
-                    aria-label={option.text}
-                    aria-describedby={labelId}
-                    onClick={() => onSelectOption(question, i)}
-                >
-                    <div className={bem.e("option-index")}>{i + 1}</div>
+            <div
+                className={bem.e("options")}
+                role="listbox"
+                tabIndex={0}
+                onKeyDown={keyboardHandler}
+                ref={ref.ref}
+                aria-labelledby={labelId}
+                aria-activedescendant={`${labelId}-option-${index}`}
+            >
+                {question.control.options.map((option, i) => (
                     <div
-                        className={bem.e("option-content")}
-                        data-testid="gen-ai-clarifying-option-content"
-                        ref={(element) => {
-                            getFocusableElements(element, true).focusableElements.forEach(
-                                (focusableElement) => {
-                                    focusableElement.tabIndex = -1;
-                                },
-                            );
-                        }}
+                        key={i}
+                        id={`${labelId}-option-${i}`}
+                        className={bem.e("option", { focused: index === i })}
+                        data-testid="gen-ai-clarifying-option"
+                        data-option-text={option.text}
+                        role="option"
+                        aria-selected={index === i}
+                        aria-labelledby={`${labelId}-option-content-${i}`}
+                        onClick={() => onSelectOption(question, i)}
                     >
-                        <MarkdownComponent allowMarkdown={useMarkdown} references={objects}>
-                            {option.text}
-                        </MarkdownComponent>
+                        <div className={bem.e("option-index")}>{i + 1}</div>
+                        <div
+                            id={`${labelId}-option-content-${i}`}
+                            className={bem.e("option-content")}
+                            data-testid="gen-ai-clarifying-option-content"
+                            ref={(element) => {
+                                getFocusableElements(element, true).focusableElements.forEach(
+                                    (focusableElement) => {
+                                        focusableElement.tabIndex = -1;
+                                    },
+                                );
+                            }}
+                        >
+                            <MarkdownComponent allowMarkdown={useMarkdown} references={objects}>
+                                {option.text}
+                            </MarkdownComponent>
+                        </div>
+                        <div className={bem.e("option-select")}>
+                            <UiIcon type="arrowRight" color="complementary-7" size={14} />
+                        </div>
                     </div>
-                    <div className={bem.e("option-select")}>
-                        <UiIcon type="arrowRight" color="complementary-7" size={14} />
-                    </div>
-                </div>
-            ))}
+                ))}
+            </div>
             <div className={bem.e("footer")}>
                 <div data-testid="gen-ai-clarifying-progress">
                     <FormattedMessage

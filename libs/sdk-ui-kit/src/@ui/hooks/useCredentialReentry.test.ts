@@ -53,6 +53,33 @@ describe("useCredentialReentry", () => {
         expect(result.current.isSecretMissing("password")).toBe(true);
     });
 
+    it("requires the secrets after a backend rejection with an unchanged target", () => {
+        const { result } = renderReentry();
+
+        act(() => result.current.requireAgain());
+
+        expect(result.current.isRequired).toBe(true);
+        expect(result.current.isSecretMissing("password")).toBe(true);
+    });
+
+    it("does not require the secrets after a backend rejection outside edit mode", () => {
+        const onTargetChange = vi.fn();
+        const { result, rerender } = renderReentry({ editMode: false, onTargetChange });
+
+        act(() => result.current.requireAgain());
+        rerender({
+            editMode: true,
+            target: INITIAL,
+            initialTarget: INITIAL,
+            secrets: { password: undefined },
+            onTargetChange,
+        });
+
+        expect(onTargetChange).not.toHaveBeenCalled();
+        expect(result.current.isTargetChanged).toBe(false);
+        expect(result.current.isRequired).toBe(false);
+    });
+
     it("commits the target of the render after the commit request", () => {
         const { result, rerender } = renderReentry();
         const staleCommit = result.current.commit;
