@@ -36,6 +36,7 @@ import { isElementUrisSupported } from "../selectors/backend_capabilities_select
 import {
     type EmptyDateValuesFilterMode,
     FilterBar,
+    type IAbsoluteGranularityDateFilterConfig,
     type IAttributeElement,
     type IAttributeFilter,
     type IAttributeFilterConfig,
@@ -46,12 +47,16 @@ import {
     type IParameterizedDateFilterConfig,
     type IRankingFilter,
     type TextModeFilterData,
+    getDateFilterConfigGranularity,
+    isAbsoluteGranularityDateFilterConfig,
+    isDateFilterConfigWithoutInterval,
     isParameterizedDateFilterConfig,
     isTextFilterAll,
 } from "../store/filter_bar/filter_bar_types.js";
 import { type IParameterFilter } from "../store/filter_bar/parameter_filter_types.js";
 import {
     type IVisualizationObjectAbsoluteDateFilter,
+    type IVisualizationObjectAbsoluteGranularityDateFilter,
     type IVisualizationObjectArbitraryAttributeFilter,
     type IVisualizationObjectAttribute,
     type VisualizationObjectAttributeFilter as IVisualizationObjectAttributeFilter,
@@ -69,6 +74,7 @@ import {
     type ObjQualifier,
     type VisualizationObjectExtendedFilter,
     isVisualizationObjectAbsoluteDateFilter,
+    isVisualizationObjectAbsoluteGranularityDateFilter,
     isVisualizationObjectArbitraryAttributeFilter,
     isVisualizationObjectArithmeticMeasureDefinition,
     isVisualizationObjectAttribute,
@@ -201,6 +207,9 @@ function measureFilterToMd(filter: IDecoratedMetricFilter): IVisualizationObject
         const period = filter.interval?.original;
         if (isParameterizedDateFilterConfig(period)) {
             return parameterizedDateFilterToMd(period, dataSet, filter.original?.emptyDateValuesFilter);
+        }
+        if (isAbsoluteGranularityDateFilterConfig(period)) {
+            return absoluteGranularityDateFilterToMd(period, dataSet, filter.original?.emptyDateValuesFilter);
         }
 
         const from = filter.interval?.interval?.[0];
@@ -336,15 +345,40 @@ function parameterizedDateFilterToMd(
     };
 }
 
+/**
+ * A filter on whole periods of a granularity is new, so it has no legacy shape either: it always carries its
+ * empty date values mode itself. It is never All time, so include is stored too.
+ */
+function absoluteGranularityDateFilterToMd(
+    { granularity, from, to, localIdentifier }: IAbsoluteGranularityDateFilterConfig,
+    dataSet: ObjRef,
+    emptyDateValuesFilter: EmptyDateValuesFilterMode | undefined,
+): IVisualizationObjectAbsoluteGranularityDateFilter {
+    return {
+        absoluteGranularityDateFilter: {
+            ...(localIdentifier ? { localIdentifier } : {}),
+            dataSet,
+            granularity,
+            ...(from === undefined ? {} : { from }),
+            ...(to === undefined ? {} : { to }),
+            ...emptyValueHandlingToMd(emptyDateValuesFilter, false),
+        },
+    };
+}
+
 function dateFilterToMd(
     { filterConfig, dateDatasetRef, emptyDateValuesFilter }: IDateFilter,
     useEmptyValueHandling: boolean,
 ):
     | IVisualizationObjectAbsoluteDateFilter
     | IVisualizationObjectRelativeDateFilter
-    | IVisualizationObjectParameterizedDateFilter {
+    | IVisualizationObjectParameterizedDateFilter
+    | IVisualizationObjectAbsoluteGranularityDateFilter {
     if (isParameterizedDateFilterConfig(filterConfig)) {
         return parameterizedDateFilterToMd(filterConfig, dateDatasetRef, emptyDateValuesFilter);
+    }
+    if (isAbsoluteGranularityDateFilterConfig(filterConfig)) {
+        return absoluteGranularityDateFilterToMd(filterConfig, dateDatasetRef, emptyDateValuesFilter);
     }
 
     const [from, to] = filterConfig?.interval || [undefined, undefined];
@@ -901,7 +935,7 @@ function createEmptyDateValuesAttributeFilter(
     }
 
     // Use the date filter's granularity, defaulting to year if not specified
-    const granularity = filterConfig?.granularity || GRANULARITY.YEAR;
+    const granularity = getDateFilterConfigGranularity(filterConfig) || GRANULARITY.YEAR;
     const dfRef = findDateAttributeDfRef(dateDatasetRef, dateDatasets, granularity);
     if (!dfRef) {
         return undefined;
@@ -951,7 +985,7 @@ export function filtersToMetadata(
         if (
             !useEmptyValueHandling &&
             FilterBar.isDateFilter(filter) &&
-            !isParameterizedDateFilterConfig(filter.filterConfig)
+            !isDateFilterConfigWithoutInterval(filter.filterConfig)
         ) {
             const emptyValuesFilter = createEmptyDateValuesAttributeFilter(filter, dateDatasets);
             if (emptyValuesFilter) {
@@ -1310,6 +1344,41 @@ function processVisualizationParameterizedDateFilter(
     };
 }
 
+/** The range of whole periods a stored filter has, with the local identifier the filter is stored with. */
+function toAbsoluteGranularityDateFilterConfig({
+    granularity,
+    from,
+    to,
+    localIdentifier,
+}: IVisualizationObjectAbsoluteGranularityDateFilter["absoluteGranularityDateFilter"]): IAbsoluteGranularityDateFilterConfig {
+    return {
+        type: "absoluteGranularity",
+        granularity,
+        ...(from === undefined ? {} : { from }),
+        ...(to === undefined ? {} : { to }),
+        ...(localIdentifier ? { localIdentifier } : {}),
+    };
+}
+
+function processVisualizationAbsoluteGranularityDateFilter(
+    { absoluteGranularityDateFilter }: IVisualizationObjectAbsoluteGranularityDateFilter,
+    data: IMdTransformContext,
+    overTimeComparisonType: OverTimeComparisonType,
+): IBucketItemMetricFilter {
+    const { dataSet, emptyValueHandling } = absoluteGranularityDateFilter;
+    return {
+        attribute: DATE_DATASET_ATTRIBUTE,
+        allElements: [],
+        selectedElements: [],
+        isInverted: true,
+        totalElementsCount: 0,
+        dimension: findDimensionIdentifier(dataSet, data?.dateDatasets),
+        interval: toAbsoluteGranularityDateFilterConfig(absoluteGranularityDateFilter),
+        overTimeComparisonType,
+        ...(emptyValueHandling ? { emptyDateValuesFilter: emptyValueHandling } : {}),
+    };
+}
+
 function transformVisualizationFilter(
     filter: IVisualizationObjectFilter,
     data: IMdTransformContext,
@@ -1320,6 +1389,9 @@ function transformVisualizationFilter(
     }
     if (isVisualizationObjectParameterizedDateFilter(filter)) {
         return processVisualizationParameterizedDateFilter(filter, data, overTimeComparisonType);
+    }
+    if (isVisualizationObjectAbsoluteGranularityDateFilter(filter)) {
+        return processVisualizationAbsoluteGranularityDateFilter(filter, data, overTimeComparisonType);
     }
 
     return processVisualizationAttributeFilter(filter, data);
@@ -1408,6 +1480,26 @@ function transformVisualizationParameterizedDateFilter(
             ? { overTimeComparisonType: "nothing" }
             : { overTimeComparisonType }),
         filterConfig: toParameterizedDateFilterConfig(parameterizedDateFilter, dateRangeParameters),
+        // the convertor from SDK returns a ref without type
+        dateDatasetRef: { ...dataSet, type: "dataSet" } as IdentifierRef,
+        ...(emptyValueHandling ? { emptyDateValuesFilter: emptyValueHandling } : {}),
+    };
+}
+
+function transformVisualizationAbsoluteGranularityDateFilter(
+    { absoluteGranularityDateFilter }: IVisualizationObjectAbsoluteGranularityDateFilter,
+    overTimeComparisonType: OverTimeComparisonType,
+    ignoreOverTimeComparisonType: boolean,
+): IDateFilter {
+    const { dataSet, emptyValueHandling } = absoluteGranularityDateFilter;
+    return {
+        type: "date",
+        localIdentifier: generateBucketItemIdentifier(),
+        cacheItemIdentifier: DATE_DATASET_ATTRIBUTE,
+        ...(ignoreOverTimeComparisonType
+            ? { overTimeComparisonType: "nothing" }
+            : { overTimeComparisonType }),
+        filterConfig: toAbsoluteGranularityDateFilterConfig(absoluteGranularityDateFilter),
         // the convertor from SDK returns a ref without type
         dateDatasetRef: { ...dataSet, type: "dataSet" } as IdentifierRef,
         ...(emptyValueHandling ? { emptyDateValuesFilter: emptyValueHandling } : {}),
@@ -1743,6 +1835,17 @@ export function normalizeEmptyDateValuesFilters(
                     },
                 };
             }
+            if (isVisualizationObjectAbsoluteGranularityDateFilter(filter)) {
+                // its writer keeps include too; a legacy "" attribute filter sets the mode as when loaded
+                const { dataSet, emptyValueHandling } = filter.absoluteGranularityDateFilter;
+                const mode = emptyValueHandling ?? emptyDateValuesFilters[objRefToString(dataSet)]?.mode;
+                return {
+                    absoluteGranularityDateFilter: {
+                        ..._omit(filter.absoluteGranularityDateFilter, "emptyValueHandling"),
+                        ...emptyValueHandlingToMd(mode, false),
+                    },
+                };
+            }
             if (!isVisualizationObjectDateFilter(filter)) {
                 return filter;
             }
@@ -1811,20 +1914,30 @@ function transformVisualizationFilters(
             result.push(transformVisualizationAttributeFilter(visualizationFilter, itemCache, filterItems));
         } else if (
             isVisualizationObjectDateFilter(visualizationFilter) ||
-            isVisualizationObjectParameterizedDateFilter(visualizationFilter)
+            isVisualizationObjectParameterizedDateFilter(visualizationFilter) ||
+            isVisualizationObjectAbsoluteGranularityDateFilter(visualizationFilter)
         ) {
-            let df = isVisualizationObjectParameterizedDateFilter(visualizationFilter)
-                ? transformVisualizationParameterizedDateFilter(
-                      visualizationFilter,
-                      additionalData?.dateRangeParameters,
-                      overTimeComparisonType,
-                      firstDateFilterTransformed,
-                  )
-                : transformVisualizationDateFilter(
-                      visualizationFilter,
-                      overTimeComparisonType,
-                      firstDateFilterTransformed,
-                  );
+            let df: IDateFilter;
+            if (isVisualizationObjectParameterizedDateFilter(visualizationFilter)) {
+                df = transformVisualizationParameterizedDateFilter(
+                    visualizationFilter,
+                    additionalData?.dateRangeParameters,
+                    overTimeComparisonType,
+                    firstDateFilterTransformed,
+                );
+            } else if (isVisualizationObjectAbsoluteGranularityDateFilter(visualizationFilter)) {
+                df = transformVisualizationAbsoluteGranularityDateFilter(
+                    visualizationFilter,
+                    overTimeComparisonType,
+                    firstDateFilterTransformed,
+                );
+            } else {
+                df = transformVisualizationDateFilter(
+                    visualizationFilter,
+                    overTimeComparisonType,
+                    firstDateFilterTransformed,
+                );
+            }
 
             // the legacy "" attribute filter sets the mode unless the date filter carries it itself; either
             // way the attribute filter is dropped, so re-saving migrates the insight to the field

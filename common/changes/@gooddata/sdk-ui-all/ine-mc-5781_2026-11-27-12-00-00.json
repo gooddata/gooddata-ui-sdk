@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "comment": "sdk-embedding gets date filter getters (dateFilterDataSet, dateFilterFrom, dateFilterTo, dateFilterGranularity, dateFilterLocalIdentifier, dateFilterEmptyValueHandling) and emptyValueHandling on the date filter with granularity; no payload has the filter until someone creates it",
+            "type": "none",
+            "packageName": "@gooddata/sdk-ui-all"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "ivan.nejezchleb@gooddata.com"
+}

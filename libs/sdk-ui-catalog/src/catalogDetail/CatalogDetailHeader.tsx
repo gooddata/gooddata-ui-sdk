@@ -7,6 +7,7 @@ import { FormattedMessage, useIntl } from "react-intl";
 import type { IObjectShareLabel } from "@gooddata/sdk-ui-ext";
 import { EditableLabel, UiCard, UiCopyButton, UiSkeleton } from "@gooddata/sdk-ui-kit";
 
+import { catalogDetailDescription, catalogDetailTitle } from "../automation/testIds.js";
 import { CatalogItemLockMemo } from "../catalogItem/CatalogItemLock.js";
 import {
     getVisualizationType,
@@ -112,7 +113,10 @@ export function CatalogDetailHeader({
                                 }
                             />
                             {item?.isLocked ? <CatalogItemLockMemo intl={intl} /> : null}
-                            <div className="gd-analytics-catalog-detail__card__header__title__name">
+                            <div
+                                className="gd-analytics-catalog-detail__card__header__title__name"
+                                data-testid={catalogDetailTitle}
+                            >
                                 {canEdit ? (
                                     canGenerateText ? (
                                         <CatalogDetailGenerateTitle
@@ -158,7 +162,10 @@ export function CatalogDetailHeader({
                                 <div className="gd-analytics-catalog-detail__card__header__row__subtitle">
                                     <FormattedMessage id="analyticsCatalog.catalogItem.description" />
                                 </div>
-                                <div className="gd-analytics-catalog-detail__card__header__row__content">
+                                <div
+                                    className="gd-analytics-catalog-detail__card__header__row__content"
+                                    data-testid={catalogDetailDescription}
+                                >
                                     {canGenerateText ? (
                                         <CatalogDetailGenerateDescription
                                             key={item.identifier}
@@ -196,7 +203,10 @@ export function CatalogDetailHeader({
                                         <div className="gd-analytics-catalog-detail__card__header__row__subtitle">
                                             <FormattedMessage id="analyticsCatalog.catalogItem.description" />
                                         </div>
-                                        <div className="gd-analytics-catalog-detail__card__header__row__content">
+                                        <div
+                                            className="gd-analytics-catalog-detail__card__header__row__content"
+                                            data-testid={catalogDetailDescription}
+                                        >
                                             {item.description}
                                         </div>
                                     </div>

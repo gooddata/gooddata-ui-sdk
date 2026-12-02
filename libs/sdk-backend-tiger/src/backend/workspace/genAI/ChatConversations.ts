@@ -24,6 +24,7 @@ import {
     GenAiApi_PatchPublisherDocument,
     GenAiApi_PatchReport,
     GenAiApi_PatchVisualization,
+    GenAiApi_PostCancelConversation,
     GenAiApi_PostConversationFeedback,
     GenAiApi_PostConversations,
     GenAiApi_PostGenerateConversationTitle,
@@ -141,6 +142,15 @@ export class ChatConversationsService implements IChatConversations {
                 aiSwitchAgentRequest: { agentId },
             });
             return convertChatConversationFromBackend(response.data);
+        });
+    }
+
+    async cancel(conversationId: string): Promise<void> {
+        return await this.authCall(async (client) => {
+            await GenAiApi_PostCancelConversation(client.axios, client.basePath, {
+                conversationId,
+                workspaceId: this.workspaceId,
+            });
         });
     }
 
@@ -511,6 +521,8 @@ export class ChatConversationThreadQuery implements IChatConversationThreadQuery
 
         let lastLoaded = 0;
         let responseTraceId: string | undefined;
+        const abortController = new AbortController();
+        let ended = false;
         // Generate a stream of string from server, as XHR delivers data in chunks.
         const textStream = new ReadableStream<string>({
             start(controller) {
@@ -544,12 +556,14 @@ export class ChatConversationThreadQuery implements IChatConversationThreadQuery
                             },
                         },
                         {
-                            // Abort signal only affecting the request, as the stream is generally
-                            // processed very quickly, and we don't care if an extra event slips through.
+                            signal: abortController.signal,
                             headers: {
                                 Accept: "text/event-stream",
                             },
                             onDownloadProgress: (evt) => {
+                                if (ended) {
+                                    return;
+                                }
                                 const request = evt.event?.target as XMLHttpRequest | undefined;
                                 if (!request) {
                                     return;
@@ -568,13 +582,25 @@ export class ChatConversationThreadQuery implements IChatConversationThreadQuery
                     );
                 })
                     .then((response) => {
+                        if (ended) {
+                            return;
+                        }
+                        ended = true;
                         responseTraceId = responseTraceId ?? response.headers?.["x-gdc-trace-id"];
                         controller.close();
                     })
                     .catch((error) => {
+                        if (ended) {
+                            return;
+                        }
+                        ended = true;
                         // error() already ends the stream; calling close() after it throws.
                         controller.error(error);
                     });
+            },
+            cancel() {
+                ended = true;
+                abortController.abort();
             },
         });
 

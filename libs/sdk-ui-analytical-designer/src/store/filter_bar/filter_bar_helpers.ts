@@ -36,6 +36,7 @@ import { type IFilterBarState } from "./filter_bar_state.js";
 import {
     type EmptyDateValuesFilterMode,
     FilterBar,
+    type IAbsoluteGranularityDateFilterConfig,
     type IAttributeElement,
     type IAttributeFilter,
     type IAttributeFilterConfig,
@@ -46,7 +47,7 @@ import {
     type IParameterizedDateFilterConfig,
     type IRankingFilter,
     type TextModeFilterData,
-    isParameterizedDateFilterConfig,
+    isDateFilterConfigWithoutInterval,
     normalizeMeasureValueFilterConditions,
 } from "./filter_bar_types.js";
 import { type IParameterFilter } from "./parameter_filter_types.js";
@@ -430,7 +431,10 @@ export const updateDateFilter = (
         emptyDateValuesFilter,
     }: {
         localIdentifier: string;
-        filterConfig?: IDateFilterConfig | IParameterizedDateFilterConfig;
+        filterConfig?:
+            | IDateFilterConfig
+            | IParameterizedDateFilterConfig
+            | IAbsoluteGranularityDateFilterConfig;
         overTimeComparisonType?: OverTimeComparisonType;
         dateDatasetRef?: ObjRef;
         emptyDateValuesFilter?: EmptyDateValuesFilterMode;
@@ -735,13 +739,13 @@ export const resetAdditionalDateFilters = (
 
 const convertToDateFilterConfig = (
     interval: IVisDateFilter["interval"],
-): IDateFilterConfig | IParameterizedDateFilterConfig | undefined => {
+): IDateFilterConfig | IParameterizedDateFilterConfig | IAbsoluteGranularityDateFilterConfig | undefined => {
     if (!interval) {
         return undefined;
     }
-    // a period passes through the visualization as it is: rebuilding it from the range fields would drop the
-    // period's ref and the stored local identifier
-    if (isParameterizedDateFilterConfig(interval)) {
+    // a period and a range of whole periods pass through the visualization as they are: rebuilding one from
+    // the range fields would drop the period's ref, the whole periods and the stored local identifier
+    if (isDateFilterConfigWithoutInterval(interval)) {
         return interval;
     }
     return {

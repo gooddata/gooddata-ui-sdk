@@ -62,7 +62,10 @@ export {
     BarChartWithLargeLegend,
     BarChartWithTwoMeasuresAndTwoViewBy,
 } from "./scenarios/charts/barChart/base.js";
-export { ColumnChartWithSingleMeasureAndTwoViewByAndStack } from "./scenarios/charts/columnChart/base.js";
+export {
+    ColumnChartWithSingleMeasureAndTwoViewByAndStack,
+    ColumnChartWithTwoMeasuresAndTwoViewBy,
+} from "./scenarios/charts/columnChart/base.js";
 export { HeadlineWithThreeMeasures } from "./scenarios/charts/headline/base.js";
 export {
     HeadlinePositiveComparisonMeasures,

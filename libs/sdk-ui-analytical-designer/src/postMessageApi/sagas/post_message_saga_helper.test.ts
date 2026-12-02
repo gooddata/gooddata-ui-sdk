@@ -71,6 +71,37 @@ describe("post message helper", () => {
         });
     });
 
+    describe("buildDateFilterConfig of whole periods of a granularity", () => {
+        it("should return the periods with their granularity", () => {
+            expect(
+                buildDateFilterConfig({
+                    type: "absoluteGranularity",
+                    granularity: "GDC.time.quarter",
+                    from: "2025-4",
+                    to: "2026-1",
+                    datasetIdentifier: "closed",
+                    localIdentifier: "quarters",
+                }),
+            ).toEqual({
+                type: "absoluteGranularity",
+                granularity: "GDC.time.quarter",
+                from: "2025-4",
+                to: "2026-1",
+                localIdentifier: "quarters",
+            });
+        });
+
+        it("should keep a range open at one end open", () => {
+            expect(
+                buildDateFilterConfig({
+                    type: "absoluteGranularity",
+                    granularity: "GDC.time.year",
+                    to: "2026",
+                }),
+            ).toEqual({ type: "absoluteGranularity", granularity: "GDC.time.year", to: "2026" });
+        });
+    });
+
     describe("convertRelativeToStaticDate", () => {
         const currentDate: moment.Moment = moment("2020-10-05T15:33:25+07:00");
 

@@ -224,4 +224,5 @@ export type IconType =
     | "directionHorizontal"
     | "directionVertical"
     | "levelUpArrow"
+    | "stop"
     | "plusThin";

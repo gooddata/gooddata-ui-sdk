@@ -11,11 +11,13 @@ import {
 import {
     type DateFilterOption,
     type DateFilterRelativeOptionGroup,
+    isUiAbsoluteGranularityDateFilterForm,
     isUiRelativeDateFilterForm,
 } from "@gooddata/sdk-ui-filters";
 import { _omit } from "@gooddata/util";
 
 import { type IDecoratedDateDataset } from "../../../../models/decorated_date_dataset.js";
+import { periodGranularityToGranularity } from "../../../../models/granularity.js";
 import { type IDateDatasetRefWithGranularities } from "../../../../typings/datasets.js";
 import { type IDateFilterOption } from "../dateFilterOptionFactory.js";
 import { ALL_TIME_FILTER_OPTION, RELATIVE_PERIOD_FILTER_OPTION } from "../defaultFilterOptions.js";
@@ -142,8 +144,9 @@ export const useResetRelativeRangeWhenUnsupportedOneIsSelected = (
 };
 
 /**
- * Hook calls `resetCallback` with All time when `filter` keeps a period whose granularity the selected date dataset
- *  does not have, as moving the date item in the buckets to such a dataset does. A period without a known
+ * Hook calls `resetCallback` with All time when `filter` keeps a period, or a range of whole weeks, months,
+ *  quarters or years, whose granularity the selected date dataset does not have, as moving the date item in
+ *  the buckets to such a dataset does. A period without a known
  *  granularity (the catalog does not have it) follows the dataset, and so does any period while the dataset's
  *  granularities are not known.
  *
@@ -158,7 +161,12 @@ export const useResetPeriodWhenUnsupportedByDateDataset = (
     dateDatasetRefsWithGranularities: IDateDatasetRefWithGranularities[],
     resetCallback: (filter: IDateFilterOption) => void,
 ) => {
-    const granularity = filter.period?.config.granularity;
+    const { filterOption } = filter;
+    const granularity =
+        filter.period?.config.granularity ??
+        (isUiAbsoluteGranularityDateFilterForm(filterOption)
+            ? periodGranularityToGranularity(filterOption.granularity)
+            : undefined);
     useEffect(() => {
         const datasetGranularities = dateDatasetRefsWithGranularities.find(({ ref }) =>
             areObjRefsEqual(ref, selectedDateDataset?.ref),

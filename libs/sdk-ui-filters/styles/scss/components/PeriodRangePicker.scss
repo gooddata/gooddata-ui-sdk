@@ -462,6 +462,14 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         font-size: 12px;
     }
 
+    // The layer in the document body that holds the calendar where the picker's ancestors would clip it. It
+    // takes no room in the page; the calendar is positioned against the layer's top left corner.
+    &.gd-period-range-picker-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Mobile
     // ---------------------------------------------------------------------------------------------

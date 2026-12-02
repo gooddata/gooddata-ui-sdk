@@ -11,6 +11,8 @@ import { AIThinkingLoader, AIThinkingSummary } from "../utils/animation.js";
 import { type IChatMessagesGroup, getReasoningDurationMs } from "../utils/groupUtility.js";
 import { extractHeading } from "../utils/markdownUtils.js";
 
+import { StoppedStatus } from "./StoppedStatus.js";
+
 interface IItemsGroupProps {
     previousGroup?: IChatMessagesGroup;
     group: IChatMessagesGroup;
@@ -54,8 +56,13 @@ function ReasoningItemsGroup({ classNames, group, previousGroup, children }: IRe
         group,
     );
 
+    const isStopped = group.messages.some((message) => message.cancelled);
     if (isCompleted && isEmpty) {
-        return null;
+        return isStopped ? (
+            <div className={classNames}>
+                <StoppedStatus />
+            </div>
+        ) : null;
     }
 
     return (
@@ -101,6 +108,7 @@ function ReasoningItemsGroup({ classNames, group, previousGroup, children }: IRe
                     </div>
                 ) : null}
             </div>
+            {isStopped ? <StoppedStatus /> : null}
             {isExpanded ? (
                 <div
                     className="gd-gen-ai-chat__messages__conversation-group--content"

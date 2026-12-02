@@ -131,7 +131,11 @@ export const makeWidgetExportDefinition = (
         type: "visualizationObject",
         fileName: "Widget",
         format,
-        content: { visualizationObject: "insight-1", widget: "w1", dashboard: "dashboard-1" },
+        content: {
+            visualizationObject: "insight-1",
+            widget: SENTINEL_WIDGET.identifier,
+            dashboard: "dashboard-1",
+        },
         ...requestPayloadOverrides,
     },
 });

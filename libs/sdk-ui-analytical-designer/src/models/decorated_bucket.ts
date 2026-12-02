@@ -2,7 +2,7 @@
 
 import { type IntlShape } from "react-intl";
 
-import { type IAttributeFilterConfigs } from "@gooddata/sdk-model";
+import { type IAttributeFilterConfigs, type WeekStart } from "@gooddata/sdk-model";
 
 import { type GeoLabelType } from "../constants/geo.js";
 import { type IBucketsMetaState } from "../store/buckets/buckets_meta_state.js";
@@ -79,6 +79,7 @@ export function decoratedBucket(
     isLocationIconEnabled = false,
     formatLocale?: string,
     geoLabelType?: GeoLabelType,
+    weekStart?: WeekStart,
 ): IDecoratedBucket {
     const localIdentifier = bucket?.localIdentifier;
     // The bucket rules from uiConfig; a missing entry falls back to the defaults.
@@ -96,6 +97,7 @@ export function decoratedBucket(
             isLocationIconEnabled,
             formatLocale,
             geoLabelType,
+            weekStart,
         ),
     );
 
@@ -119,6 +121,7 @@ export function decoratedBuckets(
     isLocationIconEnabled = false,
     formatLocale?: string,
     geoLabelType?: GeoLabelType,
+    weekStart?: WeekStart,
 ): IDecoratedBuckets {
     if (!buckets) {
         return null;
@@ -139,6 +142,7 @@ export function decoratedBuckets(
             isLocationIconEnabled,
             formatLocale,
             geoLabelType,
+            weekStart,
         ),
     );
 }

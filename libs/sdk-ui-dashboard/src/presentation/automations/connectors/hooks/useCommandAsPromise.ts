@@ -24,15 +24,16 @@ export function useCommandAsPromise<
     TIn extends AutomationInput,
     TSuccessEventType extends DashboardEventType,
     TOut,
+    TArgs extends unknown[] = [],
 >({
     commandCreator,
     successEvent,
     resolveWith,
 }: {
-    commandCreator: (input: TIn) => DashboardCommands;
+    commandCreator: (input: TIn, ...args: TArgs) => DashboardCommands;
     successEvent: TSuccessEventType;
     resolveWith: (event: Extract<DashboardEvents, { type: TSuccessEventType }>, input: TIn) => TOut;
-}): (input: TIn) => Promise<TOut> {
+}): (input: TIn, ...args: TArgs) => Promise<TOut> {
     const pendingRef = useRef<{
         input: TIn;
         resolve: (result: TOut) => void;
@@ -40,7 +41,8 @@ export function useCommandAsPromise<
     } | null>(null);
 
     const { run } = useDashboardCommandProcessing({
-        commandCreator: (input: TIn) => commandCreator(sanitizeAutomationForSave(input) as TIn),
+        commandCreator: (input: TIn, ...args: TArgs) =>
+            commandCreator(sanitizeAutomationForSave(input) as TIn, ...args),
         successEvent,
         errorEvent: "GDC.DASH/EVT.COMMAND.FAILED" as const,
         onSuccess: (event) => {
@@ -57,10 +59,10 @@ export function useCommandAsPromise<
     });
 
     return useCallback(
-        (input: TIn): Promise<TOut> =>
+        (input: TIn, ...args: TArgs): Promise<TOut> =>
             new Promise<TOut>((resolve, reject) => {
                 pendingRef.current = { input, resolve, reject };
-                run(input);
+                run(input, ...args);
             }),
         [run],
     );

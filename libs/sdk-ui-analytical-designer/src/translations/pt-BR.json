@@ -698,7 +698,7 @@
     "insight.usages.overlay.group.dashboards": "Painéis ({count})",
     "insight.usages.overlay.group.documents": "Documentos ({count})",
     "dashboard.editing.now": "Editar agora",
-    "adAlertDialog.unsaved.changes.leave.anyway": "Deixar mesmo assim",
+    "adAlertDialog.unsaved.changes.leave.anyway": "Sair mesmo assim",
     "adAlertDialog.unsaved.changes.headline": "Suas alterações não estão salvas",
     "adAlertDialog.unsaved.changes.message": "Se você sair agora, todas as alterações serão perdidas.",
     "dataSampler.checkbox.label": "Amostragem de dados",

@@ -376,6 +376,12 @@ export const enableSecondGranularities = createSelector(
     (flags) => (flags?.enableSecondGranularities ?? true) as boolean,
 );
 
+// gates creating the absolute date filter with granularity; a visualization that has one opens either way
+export const enableAbsoluteDateFilterGranularity = createSelector(
+    [getFeatureFlags],
+    (flags) => (flags?.enableAbsoluteDateFilterGranularity ?? false) as boolean,
+);
+
 export const enableImprovedMetricDateFilter = createSelector(
     [getFeatureFlags],
     (flags) => (flags?.enableImprovedMetricDateFilter ?? false) as boolean,

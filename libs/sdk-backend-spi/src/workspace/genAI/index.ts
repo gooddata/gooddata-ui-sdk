@@ -807,6 +807,14 @@ export interface IChatConversations {
     switchAgent(conversationId: string, agentId: string): Promise<IChatConversation>;
 
     /**
+     * Request cancellation of active assistant work in the backend conversation.
+     *
+     * @param conversationId - Backend-returned conversation ID, not a local conversation or response ID.
+     * @returns A promise that resolves when the cancellation hook completes, without confirming backend cancellation.
+     */
+    cancel(conversationId: string): Promise<void>;
+
+    /**
      * Delete a conversation.
      */
     delete(conversationId: string): Promise<void>;

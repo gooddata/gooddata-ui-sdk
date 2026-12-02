@@ -15,6 +15,7 @@ import {
 import { type ITotal, newTotal } from "../base/totals.js";
 import {
     newAbsoluteDateFilter,
+    newAbsoluteGranularityDateFilter,
     newMeasureValueFilter,
     newMeasureValueFilterWithOptions,
     newNegativeAttributeFilter,
@@ -24,6 +25,7 @@ import {
 } from "../filter/factory.js";
 import {
     type IAbsoluteDateFilter,
+    type IAbsoluteGranularityDateFilter,
     type IMeasureValueFilter,
     type INegativeAttributeFilter,
     type IPositiveAttributeFilter,
@@ -50,6 +52,7 @@ const factories = {
     newPreviousPeriodMeasure,
 
     newAbsoluteDateFilter,
+    newAbsoluteGranularityDateFilter,
     newRelativeDateFilter,
     newNegativeAttributeFilter,
     newPositiveAttributeFilter,
@@ -469,6 +472,43 @@ describe("factoryNotationFor", () => {
                 },
             };
             const actual = factoryNotationFor(input);
+            testModelNotation(actual, input);
+        });
+        it.each<[string, IAbsoluteGranularityDateFilter["absoluteGranularityDateFilter"]]>([
+            [
+                "both ends",
+                {
+                    dataSet: { identifier: "foo" },
+                    granularity: "GDC.time.month",
+                    from: "2026-01",
+                    to: "2026-03",
+                },
+            ],
+            ["no end", { dataSet: { identifier: "foo" }, granularity: "GDC.time.quarter", from: "2026-1" }],
+            ["no start", { dataSet: { identifier: "foo" }, granularity: "GDC.time.year", to: "2026" }],
+            [
+                "no end and options",
+                {
+                    dataSet: { identifier: "foo" },
+                    granularity: "GDC.time.week",
+                    from: "2026-05",
+                    localIdentifier: "bar",
+                    emptyValueHandling: "include",
+                },
+            ],
+            [
+                "no start and options",
+                {
+                    dataSet: { identifier: "foo" },
+                    granularity: "GDC.time.month",
+                    to: "2026-03",
+                    emptyValueHandling: "exclude",
+                },
+            ],
+        ])("should handle absolute date filter with granularity of whole periods with %s", (_, body) => {
+            const input: IAbsoluteGranularityDateFilter = { absoluteGranularityDateFilter: body };
+            const actual = factoryNotationFor(input);
+            expect(actual).toMatch(/^newAbsoluteGranularityDateFilter\(/);
             testModelNotation(actual, input);
         });
         it("should handle basic relative date filter", () => {

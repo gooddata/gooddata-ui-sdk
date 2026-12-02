@@ -10,7 +10,11 @@ import { type EmptyDateValuesFilterMode } from "../../../../store/filter_bar/fil
 import { withIntl } from "../../../../utils/with_intl.js";
 import { type IDateFilterOption } from "../dateFilterOptionFactory.js";
 
-import { useApplyButtonEnabled, useDisabledApplyButtonTooltip } from "./applyButtonHook.js";
+import {
+    isApplicableAbsoluteGranularityRange,
+    useApplyButtonEnabled,
+    useDisabledApplyButtonTooltip,
+} from "./applyButtonHook.js";
 
 const dateDataset = { identifier: "created", title: "Created", ref: idRef("created", "dataSet") };
 const allTime: IDateFilterOption = {
@@ -164,5 +168,76 @@ describe("comparison over time with a date filter that has no previous period", 
             isEnabled: true,
             tooltip: undefined,
         });
+    });
+});
+
+describe("useApplyButtonEnabled with whole periods of a granularity", () => {
+    const wholeMonths = (from?: string, to?: string): IDateFilterOption => ({
+        filterOption: {
+            type: "absoluteGranularityForm",
+            localIdentifier: "ABSOLUTE_FORM",
+            name: "",
+            visible: true,
+            granularity: "GDC.time.month",
+            ...(from ? { from } : {}),
+            ...(to ? { to } : {}),
+        },
+        excludeCurrentPeriod: false,
+    });
+    // the empty values mode changes too, so the Apply button depends on the range alone
+    const isApplyEnabledAfterChange = (selected: IDateFilterOption, original: IDateFilterOption = allTime) =>
+        renderHook(() =>
+            useApplyButtonEnabled(
+                selected,
+                original,
+                dateDataset,
+                dateDataset,
+                "nothing",
+                "nothing",
+                [],
+                [],
+                [],
+                [],
+                true,
+                "include",
+                undefined,
+                true,
+            ),
+        ).result.current;
+
+    it("applies a picked range of whole months", () => {
+        expect(isApplyEnabledAfterChange(wholeMonths("2026-01", "2026-03"))).toBe(true);
+    });
+
+    it.each([
+        ["without an end", wholeMonths("2026-01")],
+        ["without a start", wholeMonths(undefined, "2026-03")],
+        ["without both ends", wholeMonths()],
+        ["that ends before it starts", wholeMonths("2026-03", "2026-01")],
+        ["with a month that does not exist", wholeMonths("2026-01", "2026-13")],
+    ])("does not apply a picked range %s", (_, selected) => {
+        expect(isApplyEnabledAfterChange(selected)).toBe(false);
+        expect(isApplicableAbsoluteGranularityRange(selected.filterOption)).toBe(false);
+    });
+
+    it("does not apply another change to a filter stored with a range open at one end", () => {
+        const stored = wholeMonths("2026-01");
+
+        expect(isApplyEnabledAfterChange(stored, stored)).toBe(false);
+    });
+
+    it("applies a stored range open at one end once it is completed", () => {
+        expect(isApplyEnabledAfterChange(wholeMonths("2026-01", "2026-03"), wholeMonths("2026-01"))).toBe(
+            true,
+        );
+    });
+
+    it("does not apply a range open at one end picked over a stored one", () => {
+        expect(isApplyEnabledAfterChange(wholeMonths("2026-02"), wholeMonths("2026-01"))).toBe(false);
+    });
+
+    it("passes the options that are not whole periods", () => {
+        expect(isApplicableAbsoluteGranularityRange(allTime.filterOption)).toBe(true);
+        expect(isApplicableAbsoluteGranularityRange(lastYear.filterOption)).toBe(true);
     });
 });

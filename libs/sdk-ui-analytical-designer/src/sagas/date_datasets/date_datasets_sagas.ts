@@ -67,6 +67,7 @@ import { setDateHierarchies } from "../../store/catalog/catalog_store_actions.js
 import { getDateFilters } from "../../store/filter_bar/filter_bar_selector.js";
 import {
     type IDateFilterConfig,
+    getDateFilterConfigGranularity,
     isParameterizedDateFilterConfig,
 } from "../../store/filter_bar/filter_bar_types.js";
 import { getMeasureDateDatasetStatus } from "../../store/measure_date_datasets/measure_date_datasets_selectors.js";
@@ -287,7 +288,11 @@ function* synchronizeDateFilterDateDataset(dateDatasetRef: ObjRef, initialBucket
         const granularitySupportedByDataset: SagaReturnType<typeof isGranularitySupportedByDataset> =
             isPeriodWithoutGranularity
                 ? true
-                : yield call(isGranularitySupportedByDataset, filterConfig.granularity, dateDatasetRef);
+                : yield call(
+                      isGranularitySupportedByDataset,
+                      getDateFilterConfigGranularity(filterConfig),
+                      dateDatasetRef,
+                  );
         const { localIdentifier } = dateFilter;
         if (granularitySupportedByDataset) {
             yield put(storeUpdateDateFilterDateDataset(localIdentifier, dateDatasetRef));

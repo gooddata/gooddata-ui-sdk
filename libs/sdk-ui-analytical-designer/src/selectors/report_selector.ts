@@ -15,6 +15,10 @@ import { getVisualizationClassTypeFromState } from "../services/visualization_cl
 import { getAppSessionId } from "../store/app_context/app_context_selectors.js";
 import { getExecutionState } from "../store/execution/execution_selectors.js";
 import { areSomeFiltersSetUp, getFirstDateFilter } from "../store/filter_bar/filter_bar_selector.js";
+import {
+    getDateFilterConfigGranularity,
+    isAbsoluteGranularityDateFilterConfig,
+} from "../store/filter_bar/filter_bar_types.js";
 import { getInsightSummary, getInsightTags, getInsightTitle } from "../store/insight/insight_selectors.js";
 import {
     getInsightUsageInDocumentsSelector,
@@ -278,12 +282,21 @@ export const isUnsupportedConfiguration = createSelector(
         if (dateBucketItem === undefined || filter?.filterConfig === undefined) {
             return false;
         }
-        const viewedByDayGranularity = dateBucketItem.granularity === GRANULARITY.DATE;
         const hasPreviousPeriodComparison = bucketItems.some(
             (bucketItem) => bucketItem.overTimeComparisonType === OverTimeComparisonTypes.PREVIOUS_PERIOD,
         );
-        const isAbsoluteDateFilter = filter.filterConfig.type === "absolute";
-        return hasPreviousPeriodComparison && isAbsoluteDateFilter && !viewedByDayGranularity;
+        // the previous period of a fixed range is counted in the periods of the filter: days, or the whole
+        // weeks, months, quarters or years of its granularity. The date has to be viewed by the same.
+        const fixedRangeGranularity = isAbsoluteGranularityDateFilterConfig(filter.filterConfig)
+            ? getDateFilterConfigGranularity(filter.filterConfig)
+            : filter.filterConfig.type === "absolute"
+              ? GRANULARITY.DATE
+              : undefined;
+        return (
+            hasPreviousPeriodComparison &&
+            fixedRangeGranularity !== undefined &&
+            dateBucketItem.granularity !== fixedRangeGranularity
+        );
     },
 );
 

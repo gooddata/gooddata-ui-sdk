@@ -7,7 +7,11 @@ import { useIntl } from "react-intl";
 
 import { isAbsoluteDateFilterForm, isRelativeDateFilterForm } from "@gooddata/sdk-model";
 import { IntlWrapper } from "@gooddata/sdk-ui";
-import { DateFilterHelpers, type DateFilterOption } from "@gooddata/sdk-ui-filters";
+import {
+    DateFilterHelpers,
+    type DateFilterOption,
+    isUiAbsoluteGranularityDateFilterForm,
+} from "@gooddata/sdk-ui-filters";
 import { DropdownButton, type IDropdownButtonRenderProps } from "@gooddata/sdk-ui-kit";
 
 import { DropdownButtonWrapper } from "../../../DropdownButtonWrapper.js";
@@ -34,7 +38,8 @@ function PresetTitle(props: IPresetTitleProps) {
 
 function ButtonTitle({ preset, dateFormat }: IPresetTitleProps) {
     const intl = useIntl();
-    if (isAbsoluteDateFilterForm(preset)) {
+    // whole weeks, months, quarters or years are a static period too
+    if (isAbsoluteDateFilterForm(preset) || isUiAbsoluteGranularityDateFilterForm(preset)) {
         return <>{intl.formatMessage({ id: "static_period" })}</>;
     }
     if (isRelativeDateFilterForm(preset)) {

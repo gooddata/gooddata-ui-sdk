@@ -8,6 +8,7 @@ import { invariant } from "ts-invariant";
 import {
     type AnalyticsAsCodeDocument,
     type AutomationFilterType,
+    type AutomationRawExportExecutions,
     type AutomationType,
     type IAnalyticalBackend,
     type IAnalyticsAsCodeDeployOptions,
@@ -46,7 +47,6 @@ import {
     type IOutliersConfig,
     type IOutliersResult,
     type IPreparedExecution,
-    type IRawExportCustomOverrides,
     type ISecuritySettingsService,
     type IUserWorkspaceSettings,
     type IWorkspaceAnalyticsAsCodeService,
@@ -2284,11 +2284,10 @@ class WithAutomationsCaching extends DecoratedWorkspaceAutomationsService {
     public override async createAutomation(
         automation: IAutomationMetadataObjectDefinition,
         options?: IGetAutomationOptions,
-        widgetExecution?: IExecutionDefinition,
-        overrides?: IRawExportCustomOverrides,
+        rawExportExecutions?: AutomationRawExportExecutions,
     ): Promise<IAutomationMetadataObject> {
         const cache = getOrCreateAutomationsCache(this.ctx, this.workspace);
-        const result = await super.createAutomation(automation, options, widgetExecution, overrides);
+        const result = await super.createAutomation(automation, options, rawExportExecutions);
         cache.automations.clear();
         cache.queries.clear();
         return result;
@@ -2297,11 +2296,10 @@ class WithAutomationsCaching extends DecoratedWorkspaceAutomationsService {
     public override async updateAutomation(
         automation: IAutomationMetadataObject,
         options?: IGetAutomationOptions,
-        widgetExecution?: IExecutionDefinition,
-        overrides?: IRawExportCustomOverrides,
+        rawExportExecutions?: AutomationRawExportExecutions,
     ): Promise<IAutomationMetadataObject> {
         const cache = getOrCreateAutomationsCache(this.ctx, this.workspace);
-        const result = await super.updateAutomation(automation, options, widgetExecution, overrides);
+        const result = await super.updateAutomation(automation, options, rawExportExecutions);
         cache.automations.clear();
         cache.queries.clear();
         return result;

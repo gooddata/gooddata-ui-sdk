@@ -8,10 +8,7 @@ import {
     GenAiApi_PostMessages,
     GenAiApi_SwitchAgent,
 } from "@gooddata/api-client-tiger/endpoints/genAI";
-import {
-    type GenAIPublisherDocumentFormat,
-    type IChatConversationThreadQuery,
-} from "@gooddata/sdk-backend-spi";
+import type { GenAIPublisherDocumentFormat, IChatConversationThreadQuery } from "@gooddata/sdk-backend-spi";
 import {
     publisherDocumentDefinitionToYaml,
     publisherDocumentDefinitionToYamlV2,
@@ -116,6 +113,17 @@ describe("ChatConversationsService.create", () => {
     });
 });
 
+describe("ChatConversationsService.cancel", () => {
+    it("resolves with sending a request", async () => {
+        const authCall = vi.fn() as TigerAuthenticatedCallGuard;
+        const service = new ChatConversationsService(authCall, "workspace", (value) => value ?? "");
+
+        await expect(service.cancel("backend-conversation-id")).resolves.toBeUndefined();
+
+        expect(authCall).toHaveBeenCalled();
+    });
+});
+
 describe("ChatConversationThreadQuery.stream", () => {
     const dateNormalizer: DateNormalizer = (value) => value ?? "";
     const authCall = vi.fn(async (callback) =>
@@ -128,6 +136,62 @@ describe("ChatConversationThreadQuery.stream", () => {
     beforeEach(() => {
         vi.restoreAllMocks();
     });
+
+    it.each([
+        { afterContent: false, lateSuccess: false },
+        { afterContent: true, lateSuccess: false },
+        { afterContent: false, lateSuccess: true },
+        { afterContent: true, lateSuccess: true },
+    ])(
+        "aborts cancelled SSE requests and ignores late callbacks: %j",
+        async ({ afterContent, lateSuccess }) => {
+            let rejectRequest!: (error: Error) => void;
+            let resolveRequest!: (response: Awaited<AxiosPromise>) => void;
+            vi.mocked(GenAiApi_PostMessages).mockImplementation(
+                () =>
+                    new Promise((resolve, reject) => {
+                        resolveRequest = resolve;
+                        rejectRequest = reject;
+                    }),
+            );
+            const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
+                workspaceId: "workspace",
+                conversationId: "conversation",
+                documentFormat: "aac-v1",
+                userQuestion: "Hello",
+            });
+            const reader = query.stream([]).getReader();
+            const options = vi.mocked(GenAiApi_PostMessages).mock.calls[0][3];
+            const progress = () =>
+                options?.onDownloadProgress?.({
+                    event: {
+                        target: {
+                            responseText:
+                                'event: error\ndata: {"statusCode":500,"detail":"Partial event"}\n\n',
+                            getResponseHeader: () => null,
+                        },
+                    },
+                } as unknown as AxiosProgressEvent);
+            if (afterContent) {
+                progress();
+                expect((await reader.read()).done).toBe(false);
+            }
+
+            await reader.cancel();
+            await reader.cancel();
+
+            await vi.waitFor(() => expect(options?.signal?.aborted).toBe(true));
+            expect(progress).not.toThrow();
+            if (lateSuccess) {
+                resolveRequest({ headers: {}, data: {} } as unknown as Awaited<AxiosPromise>);
+            } else {
+                rejectRequest(new Error("Request aborted"));
+            }
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            expect(await reader.read()).toEqual({ done: true, value: undefined });
+            reader.releaseLock();
+        },
+    );
 
     it("should send clarifying answers as structured message content", async () => {
         vi.mocked(GenAiApi_PostMessages).mockResolvedValue({
@@ -157,9 +221,11 @@ describe("ChatConversationThreadQuery.stream", () => {
         });
 
         const reader = query.stream([]).getReader();
-        await reader.read();
+        expect(await reader.read()).toEqual({ done: true, value: undefined });
+        await reader.cancel();
 
         const request = vi.mocked(GenAiApi_PostMessages).mock.calls[0][2];
+        expect(vi.mocked(GenAiApi_PostMessages).mock.calls[0][3]?.signal?.aborted).toBe(false);
         expect(request.aiSendMessageRequest.item).toEqual({
             role: "user",
             content: clarifyingAnswers,

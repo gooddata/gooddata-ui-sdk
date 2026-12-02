@@ -5,6 +5,8 @@ import { type ReactNode, useState } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { Overlay } from "@gooddata/sdk-ui-kit";
+
 import { IntlDecorator } from "../DateRangePicker/IntlDecorators.js";
 
 import { PeriodRangePicker } from "./PeriodRangePicker.js";
@@ -1325,6 +1327,90 @@ describe("PeriodRangePicker", () => {
             fireEvent.keyDown(startInput, { key: "ArrowDown", code: "ArrowDown" });
 
             expect(document.querySelector(".rc-picker-panel-container")).toBeNull();
+        });
+    });
+
+    describe("calendar container", () => {
+        const renderAndOpen = (shouldOverlayDatePicker?: boolean) => {
+            const result = render(
+                IntlDecorator(
+                    <PeriodRangePickerImpl
+                        granularity="GDC.time.month"
+                        range={DEFAULT_RANGE_BY_GRANULARITY["GDC.time.month"]}
+                        onRangeChange={vi.fn()}
+                        isMobile={false}
+                        submitForm={vi.fn()}
+                        shouldOverlayDatePicker={shouldOverlayDatePicker}
+                    />,
+                ),
+            );
+            const [startInput] = getFields();
+            fireEvent.keyDown(startInput, { key: "ArrowDown", code: "ArrowDown", altKey: true });
+            return result;
+        };
+
+        it("keeps the calendar inside the picker by default", () => {
+            renderAndOpen();
+
+            const calendar = document.querySelector(".rc-picker-dropdown");
+            expect(calendar?.parentElement).toBe(document.querySelector(".s-period-range-picker"));
+            expect(document.querySelector(".gd-period-range-picker-overlay")).toBeNull();
+        });
+
+        it("renders the calendar in a layer of the document body when it should overlay", () => {
+            renderAndOpen(true);
+
+            const calendar = document.querySelector(".rc-picker-dropdown");
+            const layer = document.querySelector(".gd-period-range-picker-overlay");
+            expect(layer?.parentElement).toBe(document.body);
+            expect(calendar?.parentElement).toBe(layer);
+            // the scope of the picker's stylesheet, and the mark of an overlay the UI kit reads clicks by
+            expect(layer).toHaveClass("gd-period-range-picker", "overlay-wrapper");
+            expect(document.querySelector(".s-period-range-picker")).not.toContainElement(
+                calendar as HTMLElement,
+            );
+        });
+
+        it("keeps an overlay around the picker open on a click in the overlaid calendar", async () => {
+            const onClose = vi.fn();
+            render(
+                IntlDecorator(
+                    <Overlay closeOnOutsideClick onClose={onClose}>
+                        <PeriodRangePickerImpl
+                            granularity="GDC.time.month"
+                            range={DEFAULT_RANGE_BY_GRANULARITY["GDC.time.month"]}
+                            onRangeChange={vi.fn()}
+                            isMobile={false}
+                            submitForm={vi.fn()}
+                            shouldOverlayDatePicker
+                        />
+                    </Overlay>,
+                ),
+            );
+            // the overlay ignores clicks until it is aligned
+            await act(async () => {
+                await new Promise((resolve) => setTimeout(resolve, 50));
+            });
+            const [startInput] = getFields();
+            fireEvent.keyDown(startInput, { key: "ArrowDown", code: "ArrowDown", altKey: true });
+            const cell = document.querySelector(".gd-period-range-picker-overlay .rc-picker-cell");
+            expect(cell).toBeInTheDocument();
+
+            fireEvent.mouseDown(cell!);
+            fireEvent.click(cell!);
+            expect(onClose).not.toHaveBeenCalled();
+
+            fireEvent.mouseDown(document.body);
+            fireEvent.click(document.body);
+            expect(onClose).toHaveBeenCalledTimes(1);
+        });
+
+        it("removes the layer with the picker", () => {
+            const { unmount } = renderAndOpen(true);
+
+            unmount();
+
+            expect(document.querySelector(".gd-period-range-picker-overlay")).toBeNull();
         });
     });
 

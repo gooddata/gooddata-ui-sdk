@@ -22,7 +22,10 @@ import { startDragCatalogItem } from "../sagas/drag_and_drop/drag_and_drop_actio
 import { updateBucketItemsAt } from "../store/buckets/bucket_item_address.js";
 import { FilterBarService, setFilterBarState } from "../store/filter_bar/filter_bar_service.js";
 import { defaultFilterBarState } from "../store/filter_bar/filter_bar_state.js";
-import { type IDateFilterConfig } from "../store/filter_bar/filter_bar_types.js";
+import {
+    type IAbsoluteGranularityDateFilterConfig,
+    type IDateFilterConfig,
+} from "../store/filter_bar/filter_bar_types.js";
 import { type IAppState } from "../store/types.js";
 import { buildBucketItemMock } from "../tests/bucket_item.test.helpers.js";
 import { withBucketItems, withReplacedBucket } from "../tests/buckets_builder.test.helpers.js";
@@ -721,6 +724,13 @@ describe("reportSelector", () => {
             type: "relative",
         };
 
+        const wholeMonthsFilterConfig: IAbsoluteGranularityDateFilterConfig = {
+            type: "absoluteGranularity",
+            granularity: "GDC.time.month",
+            from: "2026-01",
+            to: "2026-03",
+        };
+
         function addViewByDate(state: IAppState, granularity: Granularity) {
             return withData(state, {
                 buckets: withReplacedBucket(state.data.buckets, 1, {
@@ -739,16 +749,21 @@ describe("reportSelector", () => {
         const ppComparison = OverTimeComparisonTypes.PREVIOUS_PERIOD;
 
         it.each`
-            description                                                 | expectedResult | filterConfig                | comparisonType   | viewByGranularity
-            ${"empty date filter without comparison"}                   | ${false}       | ${undefined}                | ${undefined}     | ${undefined}
-            ${"static date filter without comparison"}                  | ${false}       | ${staticDateFilterConfig}   | ${undefined}     | ${undefined}
-            ${"static date filter and SPLY comparison"}                 | ${false}       | ${staticDateFilterConfig}   | ${splyCoparison} | ${undefined}
-            ${"static date filter and PP comparison"}                   | ${false}       | ${staticDateFilterConfig}   | ${ppComparison}  | ${undefined}
-            ${"static date filter and PP comparison viewed by day"}     | ${false}       | ${staticDateFilterConfig}   | ${ppComparison}  | ${GRANULARITY.DATE}
-            ${"static date filter and PP comparison viewed by month"}   | ${true}        | ${staticDateFilterConfig}   | ${ppComparison}  | ${GRANULARITY.MONTH}
-            ${"static date filter and SPLY comparison viewed by month"} | ${false}       | ${staticDateFilterConfig}   | ${splyCoparison} | ${GRANULARITY.MONTH}
-            ${"static date filter viewed by month"}                     | ${false}       | ${staticDateFilterConfig}   | ${undefined}     | ${GRANULARITY.MONTH}
-            ${"relative date filter and PP comparison viewed by month"} | ${false}       | ${relativeDateFilterConfig} | ${ppComparison}  | ${GRANULARITY.MONTH}
+            description                                                  | expectedResult | filterConfig                | comparisonType   | viewByGranularity
+            ${"empty date filter without comparison"}                    | ${false}       | ${undefined}                | ${undefined}     | ${undefined}
+            ${"static date filter without comparison"}                   | ${false}       | ${staticDateFilterConfig}   | ${undefined}     | ${undefined}
+            ${"static date filter and SPLY comparison"}                  | ${false}       | ${staticDateFilterConfig}   | ${splyCoparison} | ${undefined}
+            ${"static date filter and PP comparison"}                    | ${false}       | ${staticDateFilterConfig}   | ${ppComparison}  | ${undefined}
+            ${"static date filter and PP comparison viewed by day"}      | ${false}       | ${staticDateFilterConfig}   | ${ppComparison}  | ${GRANULARITY.DATE}
+            ${"static date filter and PP comparison viewed by month"}    | ${true}        | ${staticDateFilterConfig}   | ${ppComparison}  | ${GRANULARITY.MONTH}
+            ${"static date filter and SPLY comparison viewed by month"}  | ${false}       | ${staticDateFilterConfig}   | ${splyCoparison} | ${GRANULARITY.MONTH}
+            ${"static date filter viewed by month"}                      | ${false}       | ${staticDateFilterConfig}   | ${undefined}     | ${GRANULARITY.MONTH}
+            ${"relative date filter and PP comparison viewed by month"}  | ${false}       | ${relativeDateFilterConfig} | ${ppComparison}  | ${GRANULARITY.MONTH}
+            ${"whole months filter and PP comparison viewed by month"}   | ${false}       | ${wholeMonthsFilterConfig}  | ${ppComparison}  | ${GRANULARITY.MONTH}
+            ${"whole months filter and PP comparison viewed by quarter"} | ${true}        | ${wholeMonthsFilterConfig}  | ${ppComparison}  | ${GRANULARITY.QUARTER}
+            ${"whole months filter and PP comparison viewed by day"}     | ${true}        | ${wholeMonthsFilterConfig}  | ${ppComparison}  | ${GRANULARITY.DATE}
+            ${"whole months filter and SPLY comparison viewed by day"}   | ${false}       | ${wholeMonthsFilterConfig}  | ${splyCoparison} | ${GRANULARITY.DATE}
+            ${"whole months filter and PP comparison"}                   | ${false}       | ${wholeMonthsFilterConfig}  | ${ppComparison}  | ${undefined}
         `(
             "should return $expectedResult for $description",
             ({ expectedResult, filterConfig, comparisonType, viewByGranularity }) => {

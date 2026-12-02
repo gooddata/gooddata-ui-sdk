@@ -57,6 +57,30 @@ export interface IGetAutomationOptions {
 }
 
 /**
+ * Execution and custom title overrides of the raw export of one widget.
+ *
+ * @alpha
+ */
+export interface IAutomationRawExportExecution {
+    /**
+     * Execution that the raw export runs.
+     */
+    execution: IExecutionDefinition;
+
+    /**
+     * Custom title overrides for the exported measures and display forms.
+     */
+    overrides?: IRawExportCustomOverrides;
+}
+
+/**
+ * Executions of the raw exports of an automation, by the identifier of the widget they export.
+ *
+ * @alpha
+ */
+export type AutomationRawExportExecutions = Record<string, IAutomationRawExportExecution>;
+
+/**
  * This service provides access to workspace automations.
  *
  * @alpha
@@ -94,31 +118,31 @@ export interface IWorkspaceAutomationService {
      *
      * @param automation - definition of the automation
      * @param options - specify additional options
-     * @param widgetExecution - execution definition for widget exports
-     * @param overrides - custom overrides for widget exports
+     * @param rawExportExecutions - execution and overrides of each raw export, by the identifier of its widget
      * @returns Promise resolved with created automation.
      */
     createAutomation(
         automation: IAutomationMetadataObjectDefinition,
         options?: IGetAutomationOptions,
-        widgetExecution?: IExecutionDefinition,
-        overrides?: IRawExportCustomOverrides,
+        rawExportExecutions?: AutomationRawExportExecutions,
     ): Promise<IAutomationMetadataObject>;
 
     /**
      * Update existing automation
      *
+     * @remarks
+     * A raw export without an entry in `rawExportExecutions` is saved with the execution it is stored with,
+     * and so is every raw export of a widget after the first one.
+     *
      * @param automation - definition of the automation
      * @param options - specify additional options
-     * @param widgetExecution - execution definition for widget exports
-     * @param overrides - custom overrides for widget exports
+     * @param rawExportExecutions - execution and overrides of each raw export, by the identifier of its widget
      * @returns Promise resolved when the automation is updated.
      */
     updateAutomation(
         automation: IAutomationMetadataObject,
         options?: IGetAutomationOptions,
-        widgetExecution?: IExecutionDefinition,
-        overrides?: IRawExportCustomOverrides,
+        rawExportExecutions?: AutomationRawExportExecutions,
     ): Promise<IAutomationMetadataObject>;
 
     /**

@@ -3,7 +3,7 @@
 import { type ReactNode } from "react";
 
 import { configureStore } from "@reduxjs/toolkit";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { Provider } from "react-redux";
 import { describe, expect, it, vi } from "vitest";
@@ -13,7 +13,11 @@ import { getFocusableElements } from "@gooddata/sdk-ui-kit";
 
 import { DEFAULT_MESSAGES } from "../../../localization/translations.js";
 import { type IChatConversationLocalItem } from "../../../model.js";
-import { chatWindowSliceName, chatWindowSliceReducer } from "../../../store/chatWindow/chatWindowSlice.js";
+import {
+    chatWindowSliceName,
+    chatWindowSliceReducer,
+    setInputValueAction,
+} from "../../../store/chatWindow/chatWindowSlice.js";
 import {
     filledFormAction,
     loadConversationSuccessAction,
@@ -23,7 +27,7 @@ import {
 } from "../../../store/messages/messagesSlice.js";
 import { createEmptyConversation } from "../../../store/utils.js";
 import { ConfigProvider } from "../../ConfigContext.js";
-import { REPLY_BOX_CLASS_NAME } from "../../constants.js";
+import { REPLY_BOX_CLASS_NAME, REPLY_BOX_ID } from "../../constants.js";
 
 import {
     ConversationClarifyingQuestionsContent,
@@ -49,6 +53,7 @@ const MESSAGE: IChatConversationLocalItem = {
 function renderQuestionnaire(
     overrides: Partial<ConversationClarifyingQuestionsContentProps> = {},
     allowNativeLinks = false,
+    inputValue = "",
 ) {
     const store = configureStore({
         reducer: {
@@ -63,6 +68,7 @@ function renderQuestionnaire(
             conversationItems: [props.message],
         }),
     );
+    store.dispatch(setInputValueAction({ value: inputValue }));
     const dispatch = vi.spyOn(store, "dispatch");
     const wrapper = ({ children }: { children: ReactNode }) => (
         <Provider store={store}>
@@ -76,12 +82,13 @@ function renderQuestionnaire(
         ...render(<ConversationClarifyingQuestionsContent {...props} />, { wrapper }),
         dispatch,
         props,
+        store,
     };
 }
 
 function focusReplyBox(editor: "textarea" | "contenteditable" = "textarea") {
     render(
-        <div className={REPLY_BOX_CLASS_NAME}>
+        <div id={REPLY_BOX_ID} className={REPLY_BOX_CLASS_NAME}>
             {editor === "textarea" ? (
                 <textarea aria-label="Reply" />
             ) : (
@@ -101,6 +108,157 @@ async function nextFrame() {
 }
 
 describe("ConversationClarifyingQuestionsContent", () => {
+    it("exposes the entire questionnaire card and keeps raw option text separate from its accessible name", () => {
+        renderQuestionnaire({
+            isLast: false,
+            objects: [{ id: "revenue", type: "metric", title: "Revenue" }],
+            questions: [{ text: "Which metric?", control: { options: [{ text: "{metric/revenue}" }] } }],
+        });
+
+        const card = screen.getByTestId("gen-ai-clarifying-questions");
+        expect(within(card).getByTestId("gen-ai-clarifying-question")).toHaveTextContent("Which metric?");
+        expect(within(card).getByTestId("gen-ai-clarifying-progress")).toHaveTextContent("1 of 1");
+        expect(within(card).getByRole("button", { name: "Skip" })).toBeInTheDocument();
+        const option = within(card).getByRole("option");
+        expect(option).toHaveAttribute("data-option-text", "{metric/revenue}");
+        expect(option).toHaveAccessibleName(/Revenue/);
+        expect(option).not.toHaveAttribute("aria-label");
+    });
+
+    it("exposes a question-labelled listbox containing only options, with Skip outside", () => {
+        const input = focusReplyBox();
+        renderQuestionnaire({ message: { ...MESSAGE, complete: true, streaming: false } });
+
+        const listbox = screen.getByRole("listbox", { name: "Which region?" });
+        const options = within(listbox).getAllByRole("option");
+        expect(options).toHaveLength(2);
+        expect(options[0]).toHaveAccessibleName("Europe");
+        expect(options[1]).toHaveAccessibleName("America");
+        expect(within(listbox).getByRole("option", { selected: true })).toBe(options[0]);
+        expect(listbox).toHaveAttribute("aria-activedescendant", options[0].id);
+        expect(listbox).not.toContainElement(screen.getByRole("button", { name: "Skip" }));
+        expect(listbox).toHaveAttribute("tabindex", "0");
+        expect(input).toHaveFocus();
+    });
+
+    it("updates the active and selected option with arrow, Home and End keys", () => {
+        renderQuestionnaire({ isLast: false });
+        const listbox = screen.getByRole("listbox", { name: "Which region?" });
+        listbox.focus();
+
+        for (const [key, name] of [
+            ["ArrowDown", "America"],
+            ["ArrowUp", "Europe"],
+            ["End", "America"],
+            ["Home", "Europe"],
+        ]) {
+            fireEvent.keyDown(listbox, { key, code: key });
+            const selected = within(listbox).getByRole("option", { name, selected: true });
+            expect(listbox).toHaveAttribute("aria-activedescendant", selected.id);
+            expect(within(listbox).getAllByRole("option", { selected: true })).toHaveLength(1);
+            expect(listbox).toHaveFocus();
+        }
+
+        fireEvent.keyDown(listbox, { key: "Enter", code: "Enter" });
+        expect(listbox).toHaveAccessibleName("Which period?");
+        expect(listbox).toHaveAttribute(
+            "aria-activedescendant",
+            within(listbox).getByRole("option", { name: "This year", selected: true }).id,
+        );
+        expect(listbox).toHaveFocus();
+    });
+
+    it("keeps a pending autofocus attempt when the live message completes before the next frame", async () => {
+        focusReplyBox();
+        const { props, rerender } = renderQuestionnaire();
+
+        rerender(
+            <ConversationClarifyingQuestionsContent
+                {...props}
+                message={{ ...MESSAGE, complete: true, streaming: false }}
+            />,
+        );
+
+        await nextFrame();
+        expect(screen.getByRole("listbox")).toHaveFocus();
+    });
+
+    it("focuses a second live questionnaire even when it completes before the next frame", async () => {
+        const input = focusReplyBox();
+        const { props, rerender } = renderQuestionnaire();
+        await nextFrame();
+        input.focus();
+        const secondMessage = { ...MESSAGE, id: "item-2", localId: "local-2" };
+        rerender(
+            <>
+                <ConversationClarifyingQuestionsContent {...props} message={{ ...MESSAGE, filled: true }} />
+                <ConversationClarifyingQuestionsContent {...props} key="second" message={secondMessage} />
+            </>,
+        );
+        rerender(
+            <>
+                <ConversationClarifyingQuestionsContent {...props} message={{ ...MESSAGE, filled: true }} />
+                <ConversationClarifyingQuestionsContent
+                    {...props}
+                    key="second"
+                    message={{ ...secondMessage, complete: true, streaming: false }}
+                />
+            </>,
+        );
+
+        await nextFrame();
+        expect(screen.getByRole("listbox")).toHaveFocus();
+    });
+
+    it.each(["A draft with spaces", " "])("does not interrupt an existing draft (%j)", async (draft) => {
+        const input = focusReplyBox("contenteditable");
+        const { store, dispatch } = renderQuestionnaire({}, false, draft);
+
+        await nextFrame();
+        expect(input).toHaveFocus();
+        fireEvent.keyDown(input, { key: " ", code: "Space" });
+        expect(store.getState().chatWindow.inputValue).toBe(draft);
+        expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: newMessageAction.type }));
+    });
+
+    it("preserves typing and cancels autofocus even if the draft is later cleared", async () => {
+        const input = focusReplyBox();
+        const { store, dispatch } = renderQuestionnaire();
+        act(() => {
+            store.dispatch(setInputValueAction({ value: "A draft with spaces" }));
+        });
+
+        await nextFrame();
+        expect(input).toHaveFocus();
+        fireEvent.keyDown(input, { key: " ", code: "Space" });
+        expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: filledFormAction.type }));
+
+        act(() => {
+            store.dispatch(setInputValueAction({ value: "" }));
+        });
+        await nextFrame();
+        expect(input).toHaveFocus();
+    });
+
+    it.each(["answer", "skip"])("returns focus to the reply editor after the final %s", async (action) => {
+        const input = focusReplyBox("contenteditable");
+        render(<button disabled>Send</button>);
+        renderQuestionnaire({ questions: [QUESTIONS[0]] });
+        await nextFrame();
+
+        if (action === "skip") {
+            fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+        } else {
+            fireEvent.keyDown(screen.getByRole("listbox"), {
+                key: "Enter",
+                code: "Enter",
+            });
+        }
+
+        expect(input).toHaveFocus();
+        await nextFrame();
+        expect(input).toHaveFocus();
+    });
     it.each([false, true])(
         "excludes option chips and links from the tab order (native links: %s)",
         async (allowNativeLinks) => {
@@ -122,7 +280,7 @@ describe("ConversationClarifyingQuestionsContent", () => {
                 },
                 allowNativeLinks,
             );
-            const questionnaire = screen.getByTestId("gen-ai-clarifying-questions");
+            const questionnaire = screen.getByRole("listbox");
             const skipButton = screen.getByRole("button", { name: "Skip" });
             await waitFor(() => expect(questionnaire).toHaveFocus());
 
@@ -133,14 +291,22 @@ describe("ConversationClarifyingQuestionsContent", () => {
             expect(
                 screen.getByRole(allowNativeLinks ? "link" : "button", { name: "Dashboard" }),
             ).toHaveAttribute("tabindex", "-1");
-            expect(getFocusableElements(questionnaire, true).focusableElements).toEqual([skipButton]);
+            expect(getFocusableElements(questionnaire, true).focusableElements).toEqual([]);
+            expect(getFocusableElements(questionnaire.parentElement, true).focusableElements).toEqual([
+                questionnaire,
+                skipButton,
+            ]);
 
             fireEvent.keyDown(questionnaire, { key: "ArrowDown", code: "ArrowDown" });
             fireEvent.keyDown(questionnaire, { key: "Enter", code: "Enter" });
 
             expect(screen.getByTestId("gen-ai-clarifying-question")).toHaveTextContent("Which period?");
             expect(questionnaire).toHaveFocus();
-            expect(getFocusableElements(questionnaire, true).focusableElements).toEqual([skipButton]);
+            expect(getFocusableElements(questionnaire, true).focusableElements).toEqual([]);
+            expect(getFocusableElements(questionnaire.parentElement, true).focusableElements).toEqual([
+                questionnaire,
+                skipButton,
+            ]);
         },
     );
 
@@ -159,7 +325,7 @@ describe("ConversationClarifyingQuestionsContent", () => {
     it("takes focus from the reply box for live questions and accepts answers using the keyboard", async () => {
         focusReplyBox();
         const { dispatch } = renderQuestionnaire();
-        const questionnaire = screen.getByTestId("gen-ai-clarifying-questions");
+        const questionnaire = screen.getByRole("listbox");
 
         await waitFor(() => expect(questionnaire).toHaveFocus());
 
@@ -198,7 +364,7 @@ describe("ConversationClarifyingQuestionsContent", () => {
         focusReplyBox("contenteditable");
         renderQuestionnaire();
 
-        await waitFor(() => expect(screen.getByTestId("gen-ai-clarifying-questions")).toHaveFocus());
+        await waitFor(() => expect(screen.getByRole("listbox")).toHaveFocus());
     });
 
     it("does not take focus from an unrelated text field", async () => {
@@ -218,10 +384,12 @@ describe("ConversationClarifyingQuestionsContent", () => {
         const skipButton = screen.getByRole("button", { name: "Skip" });
         skipButton.focus();
 
-        fireEvent.keyDown(skipButton, { key: "Enter", code: "Enter" });
+        fireEvent.keyDown(skipButton, { key: "ArrowDown", code: "ArrowDown" });
+        expect(screen.getByRole("option", { name: "Europe", selected: true })).toBeInTheDocument();
+        fireEvent.click(skipButton);
 
         expect(screen.getByTestId("gen-ai-clarifying-question")).toHaveTextContent("Which period?");
-        expect(screen.getByTestId("gen-ai-clarifying-questions")).toHaveFocus();
+        expect(screen.getByRole("listbox")).toHaveFocus();
     });
 
     it("does not take focus from the reply box when questions are restored from history", async () => {
@@ -252,7 +420,7 @@ describe("ConversationClarifyingQuestionsContent", () => {
     it("does not refocus after message updates or completion", async () => {
         const input = focusReplyBox();
         const { props, rerender } = renderQuestionnaire();
-        await waitFor(() => expect(screen.getByTestId("gen-ai-clarifying-questions")).toHaveFocus());
+        await waitFor(() => expect(screen.getByRole("listbox")).toHaveFocus());
         await nextFrame();
         input.focus();
 

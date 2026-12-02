@@ -10,6 +10,7 @@ import {
     type IMeasureFilter,
     idRef,
     newAbsoluteDateFilter,
+    newAbsoluteGranularityDateFilter,
     newAllTimeFilter,
     newBucket,
     newMeasure,
@@ -145,6 +146,20 @@ describe("findMissingDateFilterItems", () => {
         const insight = insightWith([hourDate, absoluteDate, unknownDatasetDate]);
 
         expect(find(insight, meta)).toEqual([missingHour]);
+    });
+
+    it("reports a date filter on whole periods whose granularity the dataset no longer has", () => {
+        const months = newAbsoluteGranularityDateFilter(
+            idRef(DATASET, "dataSet"),
+            "GDC.time.month",
+            "2026-01",
+            "2026-03",
+        );
+        const years = newAbsoluteGranularityDateFilter(idRef(DATASET, "dataSet"), "GDC.time.year", "2026");
+
+        expect(find(insightWith([months, years]), meta)).toEqual([
+            { datasetTitle: "Estimated delivery date", identifier: DATASET, granularity: "GDC.time.month" },
+        ]);
     });
 
     it("never reports an All time date filter, with or without empty values handling", () => {

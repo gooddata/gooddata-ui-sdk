@@ -5,18 +5,20 @@ import { v4 as uuidv4 } from "uuid";
 
 import {
     type ArithmeticMeasureOperatorEnum,
+    type AutomationRawExportAutomationRequest,
     type ComparisonOperatorEnum,
     type JsonApiAutomationIn,
     type JsonApiAutomationInAttributesAlert,
+    type JsonApiAutomationInAttributesRawExportsInner,
     type JsonApiAutomationOutAttributes,
     type RelativeOperatorEnum,
 } from "@gooddata/api-client-tiger";
-import { type IRawExportCustomOverrides } from "@gooddata/sdk-backend-spi";
+import { type AutomationRawExportExecutions } from "@gooddata/sdk-backend-spi";
 import {
     type IAutomationAlert,
     type IAutomationMetadataObject,
     type IAutomationMetadataObjectDefinition,
-    type IExecutionDefinition,
+    type IExportDefinitionVisualizationObjectRequestPayload,
     isAutomationExternalUserRecipient,
     isAutomationUserRecipient,
     isExportDefinitionDashboardRequestPayload,
@@ -35,17 +37,73 @@ import {
     convertToImageExportRequest,
     convertToRawExportRequest,
     convertToSlidesExportRequest,
+    convertToStoredRawExportRequest,
     convertToTabularExportRequest,
     convertToVisualExportRequest,
     convertVisualizationToDashboardTabularExportRequest,
 } from "./ExportDefinitionsConverter.js";
 import { toDateDataSetQualifier } from "./ObjRefConverter.js";
 
+const rawExportKey = (fileName: string, widget?: string, visualizationObject?: string): string =>
+    JSON.stringify([fileName, widget || "", visualizationObject || ""]);
+
+// Each stored raw export is handed out once, to the export definition that was loaded from it.
+function storedRawExportLookup(storedRawExports: JsonApiAutomationInAttributesRawExportsInner[] = []) {
+    const byKey = new Map<string, AutomationRawExportAutomationRequest[]>();
+    storedRawExports.forEach(({ requestPayload }) => {
+        const { widget, visualizationObject } = (requestPayload.metadata ?? {}) as {
+            widget?: string;
+            visualizationObject?: string;
+        };
+        const key = rawExportKey(requestPayload.fileName, widget, visualizationObject);
+        byKey.set(key, [...(byKey.get(key) ?? []), requestPayload]);
+    });
+
+    return ({ fileName, content }: IExportDefinitionVisualizationObjectRequestPayload) =>
+        byKey.get(rawExportKey(fileName, content.widget, content.visualizationObject))?.shift();
+}
+
+// The execution of a widget is `own` only for the first raw export of that widget.
+function rawExportExecutionLookup(rawExportExecutions: AutomationRawExportExecutions = {}) {
+    const widgetsWithRawExport = new Set<string>();
+
+    return ({ content }: IExportDefinitionVisualizationObjectRequestPayload) => {
+        const widget = content.widget ?? "";
+        const ofWidget = Object.hasOwn(rawExportExecutions, widget) ? rawExportExecutions[widget] : undefined;
+        const own = widgetsWithRawExport.has(widget) ? undefined : ofWidget;
+        widgetsWithRawExport.add(widget);
+
+        return { own, ofWidget };
+    };
+}
+
+/**
+ * Whether the automation has a raw export that has no execution of its own among the given ones.
+ */
+export function hasRawExportWithoutExecution(
+    automation: IAutomationMetadataObject | IAutomationMetadataObjectDefinition,
+    rawExportExecutions?: AutomationRawExportExecutions,
+): boolean {
+    const findRawExportExecution = rawExportExecutionLookup(rawExportExecutions);
+
+    return (automation.exportDefinitions ?? []).some(
+        ({ requestPayload }) =>
+            requestPayload.format === "CSV_RAW" && !findRawExportExecution(requestPayload).own,
+    );
+}
+
+/**
+ * @param automation - automation to convert
+ * @param rawExportExecutions - execution and overrides of the first raw export of each widget, by the identifier of the widget
+ * @param storedRawExports - raw exports the automation is stored with; a raw export without an execution of its own is saved as stored
+ */
 export function convertAutomation(
     automation: IAutomationMetadataObject | IAutomationMetadataObjectDefinition,
-    widgetExecution?: IExecutionDefinition,
-    overrides?: IRawExportCustomOverrides,
+    rawExportExecutions?: AutomationRawExportExecutions,
+    storedRawExports?: JsonApiAutomationInAttributesRawExportsInner[],
 ): JsonApiAutomationIn {
+    const takeStoredRawExport = storedRawExportLookup(storedRawExports);
+    const findRawExportExecution = rawExportExecutionLookup(rawExportExecutions);
     const {
         id,
         type,
@@ -208,20 +266,27 @@ export function convertAutomation(
                         },
                     ],
                 };
-            case "CSV_RAW":
+            case "CSV_RAW": {
+                const { own, ofWidget } = findRawExportExecution(ed.requestPayload);
+                const stored = takeStoredRawExport(ed.requestPayload);
+
                 return {
                     ...acc,
                     rawExports: [
                         ...(acc.rawExports ?? []),
                         {
-                            requestPayload: convertToRawExportRequest(
-                                ed.requestPayload,
-                                widgetExecution,
-                                overrides,
-                            ),
+                            requestPayload:
+                                stored && !own
+                                    ? convertToStoredRawExportRequest(ed.requestPayload, stored)
+                                    : convertToRawExportRequest(
+                                          ed.requestPayload,
+                                          ofWidget?.execution,
+                                          ofWidget?.overrides,
+                                      ),
                         },
                     ],
                 };
+            }
             default:
                 return acc;
         }

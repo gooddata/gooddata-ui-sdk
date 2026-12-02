@@ -13,7 +13,7 @@ import {
     type IFilter,
     type IMeasureValueFilter,
     type IRankingFilter,
-    isParameterizedDateFilterConfig,
+    isDateFilterConfigWithoutInterval,
     normalizeMeasureValueFilterConditions,
 } from "../store/filter_bar/filter_bar_types.js";
 import {
@@ -86,8 +86,8 @@ function convertDateFilterToRefPointFilter(
     bucketsMeta: IBucketsMetaState,
 ): IRefPointFilterItem {
     const { filterConfig } = dateFilter;
-    // a period has no bounded filter
-    const boundedFilter = isParameterizedDateFilterConfig(filterConfig)
+    // a period and a range of whole periods have no bounded filter
+    const boundedFilter = isDateFilterConfigWithoutInterval(filterConfig)
         ? undefined
         : filterConfig?.boundedFilter;
     return {

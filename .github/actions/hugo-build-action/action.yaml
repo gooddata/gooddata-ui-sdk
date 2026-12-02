@@ -21,7 +21,7 @@ runs:
           with:
               # The theme needs Hugo >= 0.156 (themes/gd-docs-theme-next/hugo.toml); keep this
               # equal to the hugo-extended version in docs/package.json.
-              hugo-version: "0.170.1"
+              hugo-version: "0.171.0"
               extended: true
         - name: Install dependencies
           working-directory: ${{ inputs.working-directory }}

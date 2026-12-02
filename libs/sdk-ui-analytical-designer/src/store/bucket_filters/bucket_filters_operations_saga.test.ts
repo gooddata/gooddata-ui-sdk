@@ -247,6 +247,80 @@ describe("bucket filters operations — one store write, identity and always-emi
         });
     });
 
+    describe("the embedded command with a date filter on whole periods of a granularity", () => {
+        const wholeMonths = {
+            type: "absoluteGranularity",
+            granularity: "GDC.time.month",
+            from: "2026-01",
+            to: "2026-03",
+        } as const;
+
+        it("updates the date filter the command addresses", () => {
+            const { state } = runBucketsTrigger(
+                seedState(),
+                commandAddOrUpdateFilterItems({
+                    dateFilters: [
+                        {
+                            localIdentifier: dateFilter.localIdentifier,
+                            dateDatasetRef: DATE_DATASET_REF,
+                            filterConfig: wholeMonths,
+                        },
+                    ],
+                }),
+            );
+
+            const dateFilters = getFilterItems(state).filter(FilterBar.isDateFilter);
+            expect(dateFilters).toHaveLength(1);
+            expect(dateFilters[0].localIdentifier).toBe(dateFilter.localIdentifier);
+            expect(dateFilters[0].filterConfig).toEqual(wholeMonths);
+        });
+
+        it("sets how the filter treats empty date values, on the filter it updates and on the one it adds", () => {
+            const { state } = runBucketsTrigger(
+                seedState(),
+                commandAddOrUpdateFilterItems({
+                    dateFilters: [
+                        {
+                            localIdentifier: dateFilter.localIdentifier,
+                            dateDatasetRef: DATE_DATASET_REF,
+                            filterConfig: wholeMonths,
+                            emptyDateValuesFilter: "exclude",
+                        },
+                        {
+                            localIdentifier: "new-filter",
+                            dateDatasetRef: OTHER_DATE_DATASET_REF,
+                            filterConfig: wholeMonths,
+                            emptyDateValuesFilter: "only",
+                        },
+                    ],
+                }),
+            );
+
+            const dateFilters = getFilterItems(state).filter(FilterBar.isDateFilter);
+            expect(dateFilters.map((filter) => filter.emptyDateValuesFilter)).toEqual(["exclude", "only"]);
+        });
+
+        it("adds a date filter when the command addresses none", () => {
+            const { state } = runBucketsTrigger(
+                seedState(),
+                commandAddOrUpdateFilterItems({
+                    dateFilters: [
+                        {
+                            localIdentifier: "new-filter",
+                            dateDatasetRef: OTHER_DATE_DATASET_REF,
+                            filterConfig: wholeMonths,
+                        },
+                    ],
+                }),
+            );
+
+            const dateFilters = getFilterItems(state).filter(FilterBar.isDateFilter);
+            expect(dateFilters).toHaveLength(2);
+            expect(dateFilters[1].dateDatasetRef).toEqual(OTHER_DATE_DATASET_REF);
+            expect(dateFilters[1].filterConfig).toEqual(wholeMonths);
+        });
+    });
+
     describe("the failure carrier of the embedded command", () => {
         it("an unexpected throw inside the command operation emits filterItemsCommandFailed and keeps the watcher alive", async () => {
             const trigger = commandAddOrUpdateFilterItems({ attributeFilters: [] });

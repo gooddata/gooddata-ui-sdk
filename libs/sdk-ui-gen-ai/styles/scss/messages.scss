@@ -961,7 +961,7 @@ $dataset_color: #952f8e;
         background: transparent;
     }
 
-    &--cancelled .gd-gen-ai-chat__conversation__item__content--text {
+    &--user#{&}--cancelled .gd-gen-ai-chat__conversation__item__content--text {
         color: kit-variables.$gd-color-white;
         background-color: kit-variables.$gd-palette-primary-base-t80;
 
@@ -1297,7 +1297,7 @@ $dataset_color: #952f8e;
     flex-direction: column;
     align-items: stretch;
 
-    &:focus-visible {
+    &__options:focus-visible {
         outline: none;
 
         #{$block}__option--focused {
@@ -1307,6 +1307,14 @@ $dataset_color: #952f8e;
             #{$block}__option-select {
                 display: flex;
             }
+        }
+    }
+
+    &__options:focus #{$block}__option--focused {
+        background: var(--gd-palette-complementary-2);
+
+        #{$block}__option-select {
+            display: flex;
         }
     }
 
@@ -1401,6 +1409,28 @@ $dataset_color: #952f8e;
     align-items: center;
     // No gap: each icon button is a fixed-size box (like .conversation__item__feedback's
     // thumbs), so they should sit edge-to-edge, not with extra space between groups.
+}
+
+.gd-gen-ai-chat__conversation__item__stopped {
+    color: kit-variables.$gd-color-state-blank;
+    font-size: 12px;
+    line-height: 23px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 18px 0;
+
+    &__line {
+        flex: 1 1 0;
+        height: 1px;
+        background: kit-variables.$gd-border-color;
+    }
+
+    &__label {
+        flex: 0 0 auto;
+        text-align: center;
+        white-space: nowrap;
+    }
 }
 
 .gd-gen-ai-chat__conversation__visualization {

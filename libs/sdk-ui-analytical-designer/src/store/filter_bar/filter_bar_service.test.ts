@@ -1071,6 +1071,30 @@ describe("filterBarService", () => {
             expect(converted).toEqual(period);
         });
 
+        it("keeps a date filter on whole periods of a granularity as it went into the reference point", () => {
+            const wholeMonths: IDateFilter = {
+                localIdentifier: "date.localId",
+                type: "date",
+                cacheItemIdentifier: DATE_DATASET_ATTRIBUTE,
+                overTimeComparisonType: "previous_period",
+                filterConfig: {
+                    type: "absoluteGranularity",
+                    granularity: "GDC.time.month",
+                    from: "2026-01",
+                    to: "2026-03",
+                    localIdentifier: "months_filter",
+                },
+                dateDatasetRef: DATE_FILTER_DATASET_REF,
+                emptyDateValuesFilter: "include",
+            };
+
+            const [converted] = FilterBarService.convertFromExtendedRefPointFilters(
+                convertFiltersToRefPoint([wholeMonths], bucketsMetaInitialState),
+            );
+
+            expect(converted).toEqual(wholeMonths);
+        });
+
         it("should return the list of converted filters", () => {
             const EXTENDED_REF_POINT_FILTERS: IFilters = {
                 localIdentifier: "filters",

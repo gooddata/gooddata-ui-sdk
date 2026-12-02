@@ -513,12 +513,6 @@ export interface ActionsApiCancelFlowsRequest {
 }
 
 // @public
-export interface ActionsApiCancelWorkflowRequest {
-    readonly runId: string;
-    readonly workspaceId: string;
-}
-
-// @public
 export interface ActionsApiChangeAnalysisRequest {
     readonly changeAnalysisRequest: AfmChangeAnalysisRequest;
     readonly workspaceId: string;
@@ -683,12 +677,6 @@ export interface ActionsApiForecastResultRequest {
 }
 
 // @public
-export interface ActionsApiGenerateDashboardSummaryRequest {
-    readonly workflowDashboardSummaryRequestDto: WorkflowDashboardSummaryRequestDto;
-    readonly workspaceId: string;
-}
-
-// @public
 export interface ActionsApiGenerateDescriptionRequest {
     readonly generateDescriptionRequest: GenerateDescriptionRequest;
     readonly workspaceId: string;
@@ -731,12 +719,6 @@ export { ActionsApiGetQualityIssuesRequest as GenAiApiGetQualityIssuesRequest }
 
 // @public
 export interface ActionsApiGetTranslationTagsRequest {
-    readonly workspaceId: string;
-}
-
-// @public
-export interface ActionsApiGetWorkflowStatusRequest {
-    readonly runId: string;
     readonly workspaceId: string;
 }
 
@@ -1820,10 +1802,6 @@ export class AfmActionsApi extends LabelElementsBaseApi implements AfmActionsApi
     anomalyDetectionResult(requestParameters: ActionsApiAnomalyDetectionResultRequest, options?: AxiosRequestConfig): AxiosPromise<AnomalyDetectionResult>;
     cancelExecutions(requestParameters: ActionsApiCancelExecutionsRequest, options?: AxiosRequestConfig): AxiosPromise<AfmCancelTokens>;
     cancelFlows(requestParameters: ActionsApiCancelFlowsRequest, options?: AxiosRequestConfig): AxiosPromise<AfmCancelTokens>;
-    // (undocumented)
-    cancelWorkflow(requestParameters: ActionsApiCancelWorkflowRequest, options?: AxiosRequestConfig): AxiosPromise<{
-        [key: string]: string;
-    }>;
     changeAnalysis(requestParameters: ActionsApiChangeAnalysisRequest, options?: AxiosRequestConfig): AxiosPromise<ChangeAnalysisResponse>;
     changeAnalysisResult(requestParameters: ActionsApiChangeAnalysisResultRequest, options?: AxiosRequestConfig): AxiosPromise<ChangeAnalysisResult>;
     clustering(requestParameters: ActionsApiClusteringRequest, options?: AxiosRequestConfig): AxiosPromise<SmartFunctionResponse>;
@@ -1837,14 +1815,10 @@ export class AfmActionsApi extends LabelElementsBaseApi implements AfmActionsApi
     explainAFM(requestParameters: ActionsApiExplainAFMRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
     forecast(requestParameters: ActionsApiForecastRequest, options?: AxiosRequestConfig): AxiosPromise<SmartFunctionResponse>;
     forecastResult(requestParameters: ActionsApiForecastResultRequest, options?: AxiosRequestConfig): AxiosPromise<ForecastResult>;
-    // (undocumented)
-    generateDashboardSummary(requestParameters: ActionsApiGenerateDashboardSummaryRequest, options?: AxiosRequestConfig): AxiosPromise<WorkflowDashboardSummaryResponseDto>;
     generateDescription(requestParameters: ActionsApiGenerateDescriptionRequest, options?: AxiosRequestConfig): AxiosPromise<GenerateDescriptionResponse>;
     generateTitle(requestParameters: ActionsApiGenerateTitleRequest, options?: AxiosRequestConfig): AxiosPromise<GenerateTitleResponse>;
     getQualityIssues(requestParameters: ActionsApiGetQualityIssuesRequest, options?: AxiosRequestConfig): AxiosPromise<AfmGetQualityIssuesResponse>;
     getQualityIssuesCalculationStatus(requestParameters: AfmActionsApiGetQualityIssuesCalculationStatusRequest, options?: AxiosRequestConfig): AxiosPromise<AfmQualityIssuesCalculationStatusResponse>;
-    // (undocumented)
-    getWorkflowStatus(requestParameters: ActionsApiGetWorkflowStatusRequest, options?: AxiosRequestConfig): AxiosPromise<WorkflowStatusResponseDto>;
     keyDriverAnalysis(requestParameters: ActionsApiKeyDriverAnalysisRequest, options?: AxiosRequestConfig): AxiosPromise<KeyDriversResponse>;
     keyDriverAnalysisResult(requestParameters: ActionsApiKeyDriverAnalysisResultRequest, options?: AxiosRequestConfig): AxiosPromise<KeyDriversResult>;
     listFlowOperations(requestParameters: ActionsApiListFlowOperationsRequest, options?: AxiosRequestConfig): AxiosPromise<FlowOperations>;
@@ -1894,10 +1868,6 @@ export interface AfmActionsApiInterface {
     anomalyDetectionResult(requestParameters: ActionsApiAnomalyDetectionResultRequest, options?: AxiosRequestConfig): AxiosPromise<AnomalyDetectionResult>;
     cancelExecutions(requestParameters: ActionsApiCancelExecutionsRequest, options?: AxiosRequestConfig): AxiosPromise<AfmCancelTokens>;
     cancelFlows(requestParameters: ActionsApiCancelFlowsRequest, options?: AxiosRequestConfig): AxiosPromise<AfmCancelTokens>;
-    // (undocumented)
-    cancelWorkflow(requestParameters: ActionsApiCancelWorkflowRequest, options?: AxiosRequestConfig): AxiosPromise<{
-        [key: string]: string;
-    }>;
     changeAnalysis(requestParameters: ActionsApiChangeAnalysisRequest, options?: AxiosRequestConfig): AxiosPromise<ChangeAnalysisResponse>;
     changeAnalysisResult(requestParameters: ActionsApiChangeAnalysisResultRequest, options?: AxiosRequestConfig): AxiosPromise<ChangeAnalysisResult>;
     clustering(requestParameters: ActionsApiClusteringRequest, options?: AxiosRequestConfig): AxiosPromise<SmartFunctionResponse>;
@@ -1911,14 +1881,10 @@ export interface AfmActionsApiInterface {
     explainAFM(requestParameters: ActionsApiExplainAFMRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
     forecast(requestParameters: ActionsApiForecastRequest, options?: AxiosRequestConfig): AxiosPromise<SmartFunctionResponse>;
     forecastResult(requestParameters: ActionsApiForecastResultRequest, options?: AxiosRequestConfig): AxiosPromise<ForecastResult>;
-    // (undocumented)
-    generateDashboardSummary(requestParameters: ActionsApiGenerateDashboardSummaryRequest, options?: AxiosRequestConfig): AxiosPromise<WorkflowDashboardSummaryResponseDto>;
     generateDescription(requestParameters: ActionsApiGenerateDescriptionRequest, options?: AxiosRequestConfig): AxiosPromise<GenerateDescriptionResponse>;
     generateTitle(requestParameters: ActionsApiGenerateTitleRequest, options?: AxiosRequestConfig): AxiosPromise<GenerateTitleResponse>;
     getQualityIssues(requestParameters: ActionsApiGetQualityIssuesRequest, options?: AxiosRequestConfig): AxiosPromise<AfmGetQualityIssuesResponse>;
     getQualityIssuesCalculationStatus(requestParameters: AfmActionsApiGetQualityIssuesCalculationStatusRequest, options?: AxiosRequestConfig): AxiosPromise<AfmQualityIssuesCalculationStatusResponse>;
-    // (undocumented)
-    getWorkflowStatus(requestParameters: ActionsApiGetWorkflowStatusRequest, options?: AxiosRequestConfig): AxiosPromise<WorkflowStatusResponseDto>;
     keyDriverAnalysis(requestParameters: ActionsApiKeyDriverAnalysisRequest, options?: AxiosRequestConfig): AxiosPromise<KeyDriversResponse>;
     keyDriverAnalysisResult(requestParameters: ActionsApiKeyDriverAnalysisResultRequest, options?: AxiosRequestConfig): AxiosPromise<KeyDriversResult>;
     listFlowOperations(requestParameters: ActionsApiListFlowOperationsRequest, options?: AxiosRequestConfig): AxiosPromise<FlowOperations>;
@@ -7476,6 +7442,7 @@ export const AiSkillName: {
     readonly DASHBOARD_BUILDER: 'dashboard_builder';
     readonly DASHBOARD_EDITOR: 'dashboard_editor';
     readonly REPORT_BUILDER: 'report_builder';
+    readonly DOCUMENT_EDITOR: 'document_editor';
 };
 
 // @public (undocumented)
@@ -10707,10 +10674,30 @@ export type AttributeFilter = MatchAttributeFilter | NegativeAttributeFilter | P
 // @public (undocumented)
 export interface AttributeFilterByDate {
     // (undocumented)
+    'dataSet'?: IdentifierRef;
+    // (undocumented)
     'filterLocalIdentifier': string;
     // (undocumented)
     'isCommonDate': boolean;
 }
+
+// @public (undocumented)
+export interface AttributeFilterConfig {
+    // (undocumented)
+    'displayAsLabel'?: IdentifierRef;
+    // (undocumented)
+    'localIdentifier': string;
+    // (undocumented)
+    'mode'?: AttributeFilterConfigModeEnum;
+    // (undocumented)
+    'selectionType'?: AttributeFilterConfigSelectionTypeEnum;
+}
+
+// @public (undocumented)
+export type AttributeFilterConfigModeEnum = 'readonly' | 'hidden' | 'active';
+
+// @public (undocumented)
+export type AttributeFilterConfigSelectionTypeEnum = 'list' | 'text' | 'listOrText';
 
 // @public
 export interface AttributeFilterElements {
@@ -10724,6 +10711,17 @@ export interface AttributeFilterParent {
     // (undocumented)
     'over': Over;
 }
+
+// @public (undocumented)
+export interface AttributeFilterReference {
+    // (undocumented)
+    'displayForm': IdentifierRef;
+    // (undocumented)
+    'type': AttributeFilterReferenceTypeEnum;
+}
+
+// @public (undocumented)
+export type AttributeFilterReferenceTypeEnum = 'attributeFilterReference';
 
 // @public
 export interface AttributeFormat {
@@ -11528,6 +11526,8 @@ export type AutomationAttributeFilter = AutomationMatchAttributeFilter | Automat
 // @public (undocumented)
 export interface AutomationAttributeFilterByDate {
     // (undocumented)
+    'dataSet'?: AutomationIdentifierRef;
+    // (undocumented)
     'filterLocalIdentifier': string;
     // (undocumented)
     'isCommonDate': boolean;
@@ -12232,7 +12232,7 @@ export interface AutomationDashboardMatchAttributeFilter {
 // @public (undocumented)
 export interface AutomationDashboardMatchAttributeFilterMatchAttributeFilter {
     // (undocumented)
-    'caseSensitive': boolean;
+    'caseSensitive'?: boolean;
     // (undocumented)
     'displayForm': AutomationIdentifierRef;
     // (undocumented)
@@ -12240,7 +12240,7 @@ export interface AutomationDashboardMatchAttributeFilterMatchAttributeFilter {
     // (undocumented)
     'localIdentifier'?: string;
     // (undocumented)
-    'negativeSelection': boolean;
+    'negativeSelection'?: boolean;
     // (undocumented)
     'operator': AutomationDashboardMatchAttributeFilterMatchAttributeFilterOperatorEnum;
     // (undocumented)
@@ -14298,6 +14298,7 @@ export class ConversationsAi extends AiBaseAPI implements ConversationsAiInterfa
     patchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(requestParameters: ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     patchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatch(requestParameters: ConversationsAiPatchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     patchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatch(requestParameters: ConversationsAiPatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    postCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(requestParameters: ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     postConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPost(requestParameters: ConversationsAiPostConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPostRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationResponse>;
     postFeedbackApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdFeedbackPost(requestParameters: ConversationsAiPostFeedbackApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdFeedbackPostRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     postGenerateConversationTitleApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdGenerateTitlePost(requestParameters: ConversationsAiPostGenerateConversationTitleApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdGenerateTitlePostRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationResponse>;
@@ -14364,6 +14365,11 @@ export { ConversationsAi_PatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConve
 export { ConversationsAi_PatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatch as GenAiApi_PatchVisualization }
 
 // @public
+function ConversationsAi_PostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(axios: AxiosInstance, basePath: string, requestParameters: ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<void>;
+export { ConversationsAi_PostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost }
+export { ConversationsAi_PostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost as GenAiApi_PostCancelConversation }
+
+// @public
 function ConversationsAi_PostConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPost(axios: AxiosInstance, basePath: string, requestParameters: ConversationsAiPostConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPostRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiConversationResponse>;
 export { ConversationsAi_PostConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPost }
 export { ConversationsAi_PostConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPost as GenAiApi_PostConversations }
@@ -14423,6 +14429,9 @@ export function ConversationsAiAxiosParamCreator_PatchResponseApiV1AiWorkspacesW
 
 // @public
 export function ConversationsAiAxiosParamCreator_PatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatch(workspaceId: string, conversationId: string, visualizationId: string, aiVisualizationIdUpdateRequest: AiVisualizationIdUpdateRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
+
+// @public
+export function ConversationsAiAxiosParamCreator_PostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(workspaceId: string, conversationId: string, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
 
 // @public
 export function ConversationsAiAxiosParamCreator_PostConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPost(workspaceId: string, isPreview?: boolean, aiCreateConversationRequest?: AiCreateConversationRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
@@ -14503,6 +14512,7 @@ export interface ConversationsAiInterface {
     patchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(requestParameters: ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     patchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatch(requestParameters: ConversationsAiPatchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     patchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatch(requestParameters: ConversationsAiPatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    postCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(requestParameters: ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     postConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPost(requestParameters: ConversationsAiPostConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPostRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationResponse>;
     postFeedbackApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdFeedbackPost(requestParameters: ConversationsAiPostFeedbackApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdFeedbackPostRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     postGenerateConversationTitleApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdGenerateTitlePost(requestParameters: ConversationsAiPostGenerateConversationTitleApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdGenerateTitlePostRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationResponse>;
@@ -14568,6 +14578,14 @@ interface ConversationsAiPatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConve
 }
 export { ConversationsAiPatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatchRequest }
 export { ConversationsAiPatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatchRequest as GenAiApiPatchVisualizationRequest }
+
+// @public
+interface ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest {
+    readonly conversationId: string;
+    readonly workspaceId: string;
+}
+export { ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest }
+export { ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest as GenAiApiPostCancelConversationRequest }
 
 // @public
 interface ConversationsAiPostConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPostRequest {
@@ -15432,7 +15450,7 @@ export interface DashboardMatchAttributeFilter {
 // @public (undocumented)
 export interface DashboardMatchAttributeFilterMatchAttributeFilter {
     // (undocumented)
-    'caseSensitive': boolean;
+    'caseSensitive'?: boolean;
     // (undocumented)
     'displayForm': IdentifierRef;
     // (undocumented)
@@ -15440,7 +15458,7 @@ export interface DashboardMatchAttributeFilterMatchAttributeFilter {
     // (undocumented)
     'localIdentifier'?: string;
     // (undocumented)
-    'negativeSelection': boolean;
+    'negativeSelection'?: boolean;
     // (undocumented)
     'operator': DashboardMatchAttributeFilterMatchAttributeFilterOperatorEnum;
     // (undocumented)
@@ -16830,6 +16848,17 @@ export type DataSourceTableIdentifierTypeEnum = 'dataSource';
 export type DateFilter = AbsoluteDateFilter | AbsoluteGranularityDateFilter | AllTimeDateFilter | ParameterizedDateFilter | RelativeDateFilter;
 
 // @public (undocumented)
+export interface DateFilterReference {
+    // (undocumented)
+    'dataSet': IdentifierRef;
+    // (undocumented)
+    'type': DateFilterReferenceTypeEnum;
+}
+
+// @public (undocumented)
+export type DateFilterReferenceTypeEnum = 'dateFilterReference';
+
+// @public (undocumented)
 export interface DateRangeParameterDefinition {
     // (undocumented)
     'defaultValue': DateRangeParameterValue;
@@ -16877,7 +16906,7 @@ export interface DeclarativeAgent {
 }
 
 // @public (undocumented)
-export type DeclarativeAgentCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder';
+export type DeclarativeAgentCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder' | 'document_editor';
 
 // @public
 export interface DeclarativeAgents {
@@ -23959,6 +23988,8 @@ export type ExportAttributeFilter = ExportMatchAttributeFilter | ExportNegativeA
 // @public (undocumented)
 export interface ExportAttributeFilterByDate {
     // (undocumented)
+    'dataSet'?: ExportIdentifierRef;
+    // (undocumented)
     'filterLocalIdentifier': string;
     // (undocumented)
     'isCommonDate': boolean;
@@ -24437,7 +24468,7 @@ export interface ExportDashboardMatchAttributeFilter {
 // @public (undocumented)
 export interface ExportDashboardMatchAttributeFilterMatchAttributeFilter {
     // (undocumented)
-    'caseSensitive': boolean;
+    'caseSensitive'?: boolean;
     // (undocumented)
     'displayForm': ExportIdentifierRef;
     // (undocumented)
@@ -24445,7 +24476,7 @@ export interface ExportDashboardMatchAttributeFilterMatchAttributeFilter {
     // (undocumented)
     'localIdentifier'?: string;
     // (undocumented)
-    'negativeSelection': boolean;
+    'negativeSelection'?: boolean;
     // (undocumented)
     'operator': ExportDashboardMatchAttributeFilterMatchAttributeFilterOperatorEnum;
     // (undocumented)
@@ -27478,6 +27509,15 @@ interface IFilterContextWithTab extends IFilterContext_2 {
     tabLocalIdentifier?: string;
 }
 
+// @public
+export type IgnoreDashboardFilter = ({
+    type: 'attributeFilterReference';
+} & AttributeFilterReference) | ({
+    type: 'dateFilterReference';
+} & DateFilterReference) | ({
+    type: 'measureValueFilterReference';
+} & MeasureValueFilterReference);
+
 // @public (undocumented)
 export interface ILiveFeatures {
     // (undocumented)
@@ -28735,7 +28775,7 @@ export interface JsonApiAgentInAttributes {
 }
 
 // @public (undocumented)
-export type JsonApiAgentInAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder';
+export type JsonApiAgentInAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder' | 'document_editor';
 
 // @public
 export interface JsonApiAgentInAttributesInstructionsInner {
@@ -28809,7 +28849,7 @@ export interface JsonApiAgentOutAttributes {
 }
 
 // @public (undocumented)
-export type JsonApiAgentOutAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder';
+export type JsonApiAgentOutAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder' | 'document_editor';
 
 // @public
 export interface JsonApiAgentOutAttributesInstructionsInner {
@@ -28941,7 +28981,7 @@ export interface JsonApiAgentPatchAttributes {
 }
 
 // @public (undocumented)
-export type JsonApiAgentPatchAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder';
+export type JsonApiAgentPatchAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder' | 'document_editor';
 
 // @public
 export interface JsonApiAgentPatchAttributesInstructionsInner {
@@ -36550,14 +36590,14 @@ export interface JsonApiPublisherDocumentInAttributes {
 // @public
 export interface JsonApiPublisherDocumentInAttributesContent {
     // (undocumented)
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     // (undocumented)
     'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'formatLocale'?: string;
     'locale'?: string;
-    'pages'?: Array<PublisherDocumentPage>;
-    'sections'?: Array<PublisherDocumentSection>;
+    'pages'?: Array<PublisherDocumentPageV3>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     // (undocumented)
     'style'?: PublisherDocumentAreaStyle;
 }
@@ -36612,14 +36652,14 @@ export interface JsonApiPublisherDocumentOutAttributes {
 // @public
 export interface JsonApiPublisherDocumentOutAttributesContent {
     // (undocumented)
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     // (undocumented)
     'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'formatLocale'?: string;
     'locale'?: string;
-    'pages'?: Array<PublisherDocumentPage>;
-    'sections'?: Array<PublisherDocumentSection>;
+    'pages'?: Array<PublisherDocumentPageV3>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     // (undocumented)
     'style'?: PublisherDocumentAreaStyle;
 }
@@ -36783,10 +36823,10 @@ export interface JsonApiPublisherDocumentPageTemplateInAttributes {
 
 // @public
 export interface JsonApiPublisherDocumentPageTemplateInAttributesContent {
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'kind'?: JsonApiPublisherDocumentPageTemplateInAttributesContentKindEnum;
     // (undocumented)
-    'layout': PublisherDocumentLayoutNode;
+    'layout': PublisherDocumentLayoutNodeV3;
     'notes'?: string;
     // (undocumented)
     'pageSize'?: JsonApiPublisherDocumentPageTemplateInAttributesContentPageSizeEnum;
@@ -36841,10 +36881,10 @@ export interface JsonApiPublisherDocumentPageTemplateOutAttributes {
 
 // @public
 export interface JsonApiPublisherDocumentPageTemplateOutAttributesContent {
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'kind'?: JsonApiPublisherDocumentPageTemplateOutAttributesContentKindEnum;
     // (undocumented)
-    'layout': PublisherDocumentLayoutNode;
+    'layout': PublisherDocumentLayoutNodeV3;
     'notes'?: string;
     // (undocumented)
     'pageSize'?: JsonApiPublisherDocumentPageTemplateOutAttributesContentPageSizeEnum;
@@ -37007,10 +37047,10 @@ export interface JsonApiPublisherDocumentPageTemplatePatchAttributes {
 
 // @public
 export interface JsonApiPublisherDocumentPageTemplatePatchAttributesContent {
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'kind'?: JsonApiPublisherDocumentPageTemplatePatchAttributesContentKindEnum;
     // (undocumented)
-    'layout': PublisherDocumentLayoutNode;
+    'layout': PublisherDocumentLayoutNodeV3;
     'notes'?: string;
     // (undocumented)
     'pageSize'?: JsonApiPublisherDocumentPageTemplatePatchAttributesContentPageSizeEnum;
@@ -37058,10 +37098,10 @@ export interface JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributes {
 
 // @public
 export interface JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContent {
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'kind'?: JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContentKindEnum;
     // (undocumented)
-    'layout': PublisherDocumentLayoutNode;
+    'layout': PublisherDocumentLayoutNodeV3;
     'notes'?: string;
     // (undocumented)
     'pageSize'?: JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContentPageSizeEnum;
@@ -37112,14 +37152,14 @@ export interface JsonApiPublisherDocumentPatchAttributes {
 // @public
 export interface JsonApiPublisherDocumentPatchAttributesContent {
     // (undocumented)
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     // (undocumented)
     'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'formatLocale'?: string;
     'locale'?: string;
-    'pages'?: Array<PublisherDocumentPage>;
-    'sections'?: Array<PublisherDocumentSection>;
+    'pages'?: Array<PublisherDocumentPageV3>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     // (undocumented)
     'style'?: PublisherDocumentAreaStyle;
 }
@@ -37168,14 +37208,14 @@ export interface JsonApiPublisherDocumentPostOptionalIdAttributes {
 // @public
 export interface JsonApiPublisherDocumentPostOptionalIdAttributesContent {
     // (undocumented)
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     // (undocumented)
     'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'formatLocale'?: string;
     'locale'?: string;
-    'pages'?: Array<PublisherDocumentPage>;
-    'sections'?: Array<PublisherDocumentSection>;
+    'pages'?: Array<PublisherDocumentPageV3>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     // (undocumented)
     'style'?: PublisherDocumentAreaStyle;
 }
@@ -37222,14 +37262,14 @@ export interface JsonApiPublisherDocumentTemplateInAttributes {
 // @public
 export interface JsonApiPublisherDocumentTemplateInAttributesContent {
     // (undocumented)
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     // (undocumented)
     'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'formatLocale'?: string;
     'locale'?: string;
-    'pages'?: Array<PublisherDocumentPage>;
-    'sections'?: Array<PublisherDocumentSection>;
+    'pages'?: Array<PublisherDocumentPageV3>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     // (undocumented)
     'style'?: PublisherDocumentAreaStyle;
 }
@@ -37275,14 +37315,14 @@ export interface JsonApiPublisherDocumentTemplateOutAttributes {
 // @public
 export interface JsonApiPublisherDocumentTemplateOutAttributesContent {
     // (undocumented)
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     // (undocumented)
     'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'formatLocale'?: string;
     'locale'?: string;
-    'pages'?: Array<PublisherDocumentPage>;
-    'sections'?: Array<PublisherDocumentSection>;
+    'pages'?: Array<PublisherDocumentPageV3>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     // (undocumented)
     'style'?: PublisherDocumentAreaStyle;
 }
@@ -37437,14 +37477,14 @@ export interface JsonApiPublisherDocumentTemplatePatchAttributes {
 // @public
 export interface JsonApiPublisherDocumentTemplatePatchAttributesContent {
     // (undocumented)
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     // (undocumented)
     'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'formatLocale'?: string;
     'locale'?: string;
-    'pages'?: Array<PublisherDocumentPage>;
-    'sections'?: Array<PublisherDocumentSection>;
+    'pages'?: Array<PublisherDocumentPageV3>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     // (undocumented)
     'style'?: PublisherDocumentAreaStyle;
 }
@@ -37484,14 +37524,14 @@ export interface JsonApiPublisherDocumentTemplatePostOptionalIdAttributes {
 // @public
 export interface JsonApiPublisherDocumentTemplatePostOptionalIdAttributesContent {
     // (undocumented)
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     // (undocumented)
     'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'formatLocale'?: string;
     'locale'?: string;
-    'pages'?: Array<PublisherDocumentPage>;
-    'sections'?: Array<PublisherDocumentSection>;
+    'pages'?: Array<PublisherDocumentPageV3>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     // (undocumented)
     'style'?: PublisherDocumentAreaStyle;
 }
@@ -43175,6 +43215,17 @@ export type MeasureValueCondition = ComparisonCondition | RangeCondition;
 // @public
 export type MeasureValueFilter = AfmComparisonMeasureValueFilter | AfmCompoundMeasureValueFilter | AfmRangeMeasureValueFilter;
 
+// @public (undocumented)
+export interface MeasureValueFilterReference {
+    // (undocumented)
+    'measure': IdentifierRef;
+    // (undocumented)
+    'type': MeasureValueFilterReferenceTypeEnum;
+}
+
+// @public (undocumented)
+export type MeasureValueFilterReferenceTypeEnum = 'measureValueFilterReference';
+
 // @public
 export class MemoryItemControllerApi extends MetadataBaseApi implements MemoryItemControllerApiInterface {
     createEntityMemoryItems(requestParameters: MemoryItemControllerApiCreateEntityMemoryItemsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiMemoryItemOutDocument>;
@@ -46007,6 +46058,22 @@ export interface PublisherDocumentColumn {
 // @public (undocumented)
 export type PublisherDocumentColumnTypeEnum = 'column';
 
+// @public
+export interface PublisherDocumentColumnV3 {
+    'children': Array<PublisherDocumentLayoutNodeV3>;
+    // (undocumented)
+    'id'?: string;
+    'locked'?: boolean;
+    'proportion'?: number;
+    // (undocumented)
+    'style'?: PublisherDocumentContainerStyle;
+    // (undocumented)
+    'type': PublisherDocumentColumnV3TypeEnum;
+}
+
+// @public (undocumented)
+export type PublisherDocumentColumnV3TypeEnum = 'column';
+
 // @public (undocumented)
 export interface PublisherDocumentComparisonCondition {
     // (undocumented)
@@ -46222,14 +46289,14 @@ export type PublisherDocumentContainerStyleVerticalAlignEnum = 'top' | 'center' 
 // @public
 export interface PublisherDocumentContent {
     // (undocumented)
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     // (undocumented)
     'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'formatLocale'?: string;
     'locale'?: string;
-    'pages'?: Array<PublisherDocumentPage>;
-    'sections'?: Array<PublisherDocumentSection>;
+    'pages'?: Array<PublisherDocumentPageV3>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     // (undocumented)
     'style'?: PublisherDocumentAreaStyle;
 }
@@ -46563,6 +46630,25 @@ export type PublisherDocumentLayoutNode = ({
     type: 'visualization';
 } & PublisherDocumentVisualizationWidget);
 
+// @public
+export type PublisherDocumentLayoutNodeV3 = ({
+    type: 'column';
+} & PublisherDocumentColumnV3) | ({
+    type: 'heading';
+} & PublisherDocumentHeadingWidget) | ({
+    type: 'image';
+} & PublisherDocumentImageWidget) | ({
+    type: 'row';
+} & PublisherDocumentRowV3) | ({
+    type: 'takeaway';
+} & PublisherDocumentTakeawayWidget) | ({
+    type: 'text';
+} & PublisherDocumentTextWidget) | ({
+    type: 'title';
+} & PublisherDocumentTitleWidget) | ({
+    type: 'visualization';
+} & PublisherDocumentVisualizationWidgetV3);
+
 // @public (undocumented)
 export interface PublisherDocumentLegendDisplay {
     // (undocumented)
@@ -46773,10 +46859,10 @@ export type PublisherDocumentPageStyleVerticalAlignEnum = 'top' | 'center' | 'bo
 
 // @public
 export interface PublisherDocumentPageTemplateContent {
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     'kind'?: PublisherDocumentPageTemplateContentKindEnum;
     // (undocumented)
-    'layout': PublisherDocumentLayoutNode;
+    'layout': PublisherDocumentLayoutNodeV3;
     'notes'?: string;
     // (undocumented)
     'pageSize'?: PublisherDocumentPageTemplateContentPageSizeEnum;
@@ -46789,6 +46875,27 @@ export type PublisherDocumentPageTemplateContentKindEnum = 'cover' | 'section' |
 
 // @public (undocumented)
 export type PublisherDocumentPageTemplateContentPageSizeEnum = 'widescreen';
+
+// @public
+export interface PublisherDocumentPageV3 {
+    'filters'?: Array<DashboardFilter>;
+    'id'?: string;
+    'kind'?: PublisherDocumentPageV3KindEnum;
+    // (undocumented)
+    'layout': PublisherDocumentLayoutNodeV3;
+    'notes'?: string;
+    // (undocumented)
+    'pageSize'?: PublisherDocumentPageV3PageSizeEnum;
+    // (undocumented)
+    'style'?: PublisherDocumentPageStyle;
+    'visible'?: boolean;
+}
+
+// @public (undocumented)
+export type PublisherDocumentPageV3KindEnum = 'cover' | 'section' | 'content';
+
+// @public (undocumented)
+export type PublisherDocumentPageV3PageSizeEnum = 'widescreen';
 
 // @public
 export type PublisherDocumentPeriod = ({
@@ -46835,12 +46942,39 @@ export interface PublisherDocumentRow {
 export type PublisherDocumentRowTypeEnum = 'row';
 
 // @public
+export interface PublisherDocumentRowV3 {
+    'children': Array<PublisherDocumentLayoutNodeV3>;
+    // (undocumented)
+    'id'?: string;
+    'locked'?: boolean;
+    'proportion'?: number;
+    // (undocumented)
+    'style'?: PublisherDocumentContainerStyle;
+    // (undocumented)
+    'type': PublisherDocumentRowV3TypeEnum;
+}
+
+// @public (undocumented)
+export type PublisherDocumentRowV3TypeEnum = 'row';
+
+// @public
 export interface PublisherDocumentSection {
     // (undocumented)
     'description'?: string;
     'id'?: string;
     // (undocumented)
     'pages': Array<PublisherDocumentPage>;
+    // (undocumented)
+    'title'?: string;
+}
+
+// @public
+export interface PublisherDocumentSectionV3 {
+    // (undocumented)
+    'description'?: string;
+    'id'?: string;
+    // (undocumented)
+    'pages': Array<PublisherDocumentPageV3>;
     // (undocumented)
     'title'?: string;
 }
@@ -47403,6 +47537,36 @@ export interface PublisherDocumentVisualizationWidget {
 
 // @public (undocumented)
 export type PublisherDocumentVisualizationWidgetTypeEnum = 'visualization';
+
+// @public
+export interface PublisherDocumentVisualizationWidgetV3 {
+    'altText'?: string;
+    // (undocumented)
+    'dateDataSet'?: IdentifierRef;
+    // (undocumented)
+    'display'?: PublisherDocumentVisualizationDisplay;
+    'filters'?: Array<DashboardFilter>;
+    'id': string;
+    'ignoreDocumentFilters'?: Array<IgnoreDashboardFilter>;
+    // (undocumented)
+    'ignoreDocumentPeriod'?: boolean;
+    'locked'?: boolean;
+    // (undocumented)
+    'placeholder'?: PublisherDocumentWidgetPlaceholder;
+    // (undocumented)
+    'proportion'?: number;
+    // (undocumented)
+    'style'?: PublisherDocumentVisualizationStyle;
+    // (undocumented)
+    'title'?: PublisherDocumentWidgetTitle;
+    // (undocumented)
+    'type': PublisherDocumentVisualizationWidgetV3TypeEnum;
+    // (undocumented)
+    'visualization'?: IdentifierRef;
+}
+
+// @public (undocumented)
+export type PublisherDocumentVisualizationWidgetV3TypeEnum = 'visualization';
 
 // @public
 export interface PublisherDocumentWidgetPlaceholder {
@@ -50827,46 +50991,6 @@ export interface WidgetSlidesTemplate {
 
 // @public (undocumented)
 export type WidgetSlidesTemplateAppliedOnEnum = 'PDF' | 'PPTX';
-
-// @public (undocumented)
-export interface WorkflowDashboardSummaryRequestDto {
-    // (undocumented)
-    'customUserPrompt'?: string;
-    // (undocumented)
-    'dashboardId': string;
-    // (undocumented)
-    'keyMetricIds'?: Array<string>;
-    // (undocumented)
-    'referenceQuarter'?: string;
-}
-
-// @public (undocumented)
-export interface WorkflowDashboardSummaryResponseDto {
-    // (undocumented)
-    'message': string;
-    // (undocumented)
-    'runId': string;
-    // (undocumented)
-    'status': string;
-}
-
-// @public (undocumented)
-export interface WorkflowStatusResponseDto {
-    // (undocumented)
-    'currentPhase'?: string;
-    // (undocumented)
-    'error'?: string;
-    // (undocumented)
-    'message': string;
-    // (undocumented)
-    'result'?: {
-        [key: string]: object;
-    };
-    // (undocumented)
-    'runId': string;
-    // (undocumented)
-    'status': string;
-}
 
 // @public (undocumented)
 export interface WorkspaceAutomationIdentifier {

@@ -29,6 +29,7 @@ const defaultFactories: IImportInfo[] = [
     "newPreviousPeriodMeasure",
     // filter factories
     "newAbsoluteDateFilter",
+    "newAbsoluteGranularityDateFilter",
     "newRelativeDateFilter",
     "newNegativeAttributeFilter",
     "newPositiveAttributeFilter",

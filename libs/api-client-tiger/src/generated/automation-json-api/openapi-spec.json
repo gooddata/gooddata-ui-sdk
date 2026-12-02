@@ -1295,6 +1295,9 @@
                 ],
                 "type": "object",
                 "properties": {
+                    "dataSet": {
+                        "$ref": "#/components/schemas/IdentifierRef"
+                    },
                     "filterLocalIdentifier": {
                         "type": "string"
                     },
@@ -2662,16 +2665,15 @@
                 "properties": {
                     "matchAttributeFilter": {
                         "required": [
-                            "caseSensitive",
                             "displayForm",
                             "literal",
-                            "negativeSelection",
                             "operator"
                         ],
                         "type": "object",
                         "properties": {
                             "caseSensitive": {
-                                "type": "boolean"
+                                "type": "boolean",
+                                "default": false
                             },
                             "displayForm": {
                                 "$ref": "#/components/schemas/IdentifierRef"
@@ -2683,7 +2685,8 @@
                                 "type": "string"
                             },
                             "negativeSelection": {
-                                "type": "boolean"
+                                "type": "boolean",
+                                "default": false
                             },
                             "operator": {
                                 "type": "string",

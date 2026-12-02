@@ -11,6 +11,16 @@ describe("dummyBackend", () => {
     describe("workspace", () => {
         const WORKSPACE_ID = "workspaceId";
 
+        describe("genAI", () => {
+            it("should report conversation cancellation as unsupported", () => {
+                const conversations = dummyBackend().workspace(WORKSPACE_ID).genAI().getChatConversations();
+
+                expect(() => conversations.cancel("backend-conversation-id")).toThrow(
+                    "Method not implemented.",
+                );
+            });
+        });
+
         describe("descriptor", () => {
             it("should return default filled workspace descriptor", async () => {
                 const descriptor = await dummyBackend().workspace(WORKSPACE_ID).getDescriptor();

@@ -3,13 +3,12 @@
 import { type IAnalyticalBackend, type IBackendCapabilities } from "@gooddata/sdk-backend-spi";
 import {
     type AttributeFilterItem,
-    type DateFilterItem,
+    type DateFilterItemOfAnyType,
     type IMeasureValueFilter as IEmbeddingMeasureValueFilter,
-    type IParameterizedDateFilter as IEmbeddingParameterizedDateFilter,
 } from "@gooddata/sdk-embedding";
 import {
+    type DashboardDateFilterOfAnyType,
     type ICatalogAttribute,
-    type IDashboardDateFilter,
     type IDashboardMeasureValueFilter,
     type IFilter,
     type IInsight,
@@ -27,8 +26,7 @@ import { getDateFilterItems, getWidgetDateFilterItem } from "./dateFilters.js";
 import { filterDashboardMvfsForWidget, toMeasureValueFilterItems } from "./measureValueFilters.js";
 
 export type InsightEditorFilterItem =
-    | DateFilterItem
-    | IEmbeddingParameterizedDateFilter
+    | DateFilterItemOfAnyType
     | AttributeFilterItem
     | IEmbeddingMeasureValueFilter;
 
@@ -39,7 +37,7 @@ export interface IInsightEditorFilterContextInput {
     availableAttributes: ICatalogAttribute[];
     attributeFilterConfigsDisplayAsLabelMap: Map<string, ObjRef> | undefined;
     capabilities: IBackendCapabilities;
-    dateFilter: IDashboardDateFilter | undefined;
+    dateFilter: DashboardDateFilterOfAnyType | undefined;
     isMeasureValueFilterEnabled: boolean;
     measureValueFilters: IDashboardMeasureValueFilter[];
 }

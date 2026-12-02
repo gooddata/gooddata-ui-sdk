@@ -24,6 +24,9 @@ export class DummyChatConversations implements IChatConversations {
     switchAgent(_conversationId: string, _agentId: string): Promise<IChatConversation> {
         throw new Error("Method not implemented.");
     }
+    cancel(_conversationId: string): Promise<void> {
+        throw new Error("Method not implemented.");
+    }
     delete(_conversationId: string): Promise<void> {
         throw new Error("Method not implemented.");
     }

@@ -10,7 +10,6 @@ import {
     type IRemoveAttributeFilterItem,
     type IRemoveDateFilterItem,
     type IRemoveRankingFilterItem,
-    isAbsoluteGranularityDateFilter,
     isPositiveAttributeFilter,
     isRemoveAttributeFilter,
     isRemoveDateFilter,
@@ -18,12 +17,14 @@ import {
 } from "@gooddata/sdk-embedding";
 import {
     type DisplayFormRefType,
+    type ITransformedAbsoluteGranularityDateFilterItem,
     type ITransformedArbitraryAttributeFilter,
     type ITransformedDateFilterItem,
     type ITransformedMatchAttributeFilter,
     type ITransformedParameterizedDateFilterItem,
     type ITransformedRankingFilter,
     filterConverters,
+    isTransformedAbsoluteGranularityDateFilterItem,
     toDisplayFormRefType,
 } from "@gooddata/sdk-embedding/internal";
 import {
@@ -45,6 +46,7 @@ import { updateItemCache } from "../../actions/data_actions.js";
 import { MAX_ATTRIBUTE_FILTERS_COUNT } from "../../constants/catalog_filters.js";
 import { generateBucketItemIdentifier } from "../../models/bucket_item_identifier.js";
 import { type IDateDatasetsMetaItem } from "../../models/date_datasets_meta_item.js";
+import { periodGranularityToGranularity } from "../../models/granularity.js";
 import { computedAttributeCacheKey } from "../../models/item_cache_lookup.js";
 import { toPeriodDateFilterConfig } from "../../models/period.js";
 import { sanitizeFilters } from "../../sagas/filter_bar/filter_bar_saga.js";
@@ -60,9 +62,11 @@ import {
     getAttributeBucketItems,
     getDateBucketItem,
 } from "../../selectors/buckets_selector.js";
+import { getDateDatasetRefsWithGranularities } from "../../selectors/date_dataset_with_granularities_selector.js";
 import { selectedOverTimeComparisonMeasures } from "../../selectors/date_filter_selector.js";
 import { isReportOpening, isReportSaving } from "../../selectors/export_selector.js";
 import {
+    enableAbsoluteDateFilterGranularity,
     enableComputedAttributes,
     enableSecondGranularities,
 } from "../../selectors/feature_flag_selector.js";
@@ -102,6 +106,7 @@ import {
     FilterBar,
     type IDateFilter,
     type IFilter,
+    isAbsoluteGranularityDateFilterConfig,
     isParameterizedDateFilterConfig,
 } from "../../store/filter_bar/filter_bar_types.js";
 import { type IAppState } from "../../store/types.js";
@@ -147,6 +152,11 @@ import {
     getSupportedGranularities,
 } from "./post_message_saga_helper.js";
 
+type ExternalDateFilterItem =
+    | ITransformedDateFilterItem
+    | ITransformedParameterizedDateFilterItem
+    | ITransformedAbsoluteGranularityDateFilterItem;
+
 interface IMappingFilterItems {
     externalObjRefs: ObjRef[];
     externalFiltersFromCached: ITransformedAttributeFilterItem[];
@@ -176,8 +186,6 @@ const ERROR_DUPLICATED_ATTRIBUTE_FILTER_IDENTIFIERS = "ERROR_DUPLICATED_ATTRIBUT
 const ERROR_INVALID_DATE_DATASET_URI = "ERROR_INVALID_DATE_DATASET_URI";
 const ERROR_HAS_NON_DEFAULT_ATTRIBUTE_DISPLAY_FORM = "ERROR_HAS_NON_DEFAULT_ATTRIBUTE_DISPLAY_FORM";
 const ERROR_INVALID_FILTER_DATA_FORMAT = "ERROR_INVALID_FILTER_DATA_FORMAT";
-const ERROR_UNSUPPORTED_ABSOLUTE_GRANULARITY_DATE_FILTER =
-    "ERROR_UNSUPPORTED_ABSOLUTE_GRANULARITY_DATE_FILTER";
 const ERROR_INVALID_ATTRIBUTE_FILTER_ID = "ERROR_INVALID_ATTRIBUTE_FILTER_ID";
 const ERROR_INVALID_ATTRIBUTE_FILTER_VALUE = "ERROR_INVALID_ATTRIBUTE_FILTER_VALUE";
 const ERROR_BAD_ATTRIBUTE_FILTER_DISPLAY_FORM = "ERROR_BAD_ATTRIBUTE_FILTER_DISPLAY_FORM";
@@ -212,8 +220,6 @@ function getAttributeFilterErrorMessage(error: unknown): ICommandFailedBody {
             return CONTROL_FILTERING_ERRORS.invalidDateDatasetUri;
         case ERROR_INVALID_FILTER_DATA_FORMAT:
             return CONTROL_FILTERING_ERRORS.invalidFilterDataFormat;
-        case ERROR_UNSUPPORTED_ABSOLUTE_GRANULARITY_DATE_FILTER:
-            return CONTROL_FILTERING_ERRORS.unsupportedAbsoluteGranularityDateFilter;
         case ERROR_INVALID_FILTER_ITEMS_COUNT:
             return CONTROL_FILTERING_ERRORS.invalidFilterItemsCount;
         case ERROR_INVALID_REMOVE_FILTER_CONTEXT_COUNT:
@@ -558,6 +564,49 @@ function validateDateFilterValues(
 }
 
 /**
+ * A filter on whole weeks, months, quarters or years needs the date dataset to have that granularity. A date
+ * dataset whose granularities are not known is not checked.
+ */
+function validatePeriodGranularityOfDateDataset(
+    appState: IAppState,
+    dateFilter: ExternalDateFilterItem,
+    dateDatasetRef: ObjRef,
+): void {
+    if (!isTransformedAbsoluteGranularityDateFilterItem(dateFilter)) {
+        return;
+    }
+    const datasetGranularities =
+        getDateDatasetRefsWithGranularities(appState).find(({ ref }) => areObjRefsEqual(ref, dateDatasetRef))
+            ?.attributes ?? [];
+    const granularity = periodGranularityToGranularity(dateFilter.granularity);
+    if (
+        datasetGranularities.length &&
+        !datasetGranularities.some(({ dateType }) => dateType === granularity)
+    ) {
+        throw new Error(ERROR_INVALID_DATE_FILTER_GRANULARITY);
+    }
+}
+
+/**
+ * A command can set a filter on whole weeks, months, quarters or years even when the feature is off. Such
+ * a command is rejected as one with a granularity that is not supported. The setting is read only when the
+ * command has such a filter.
+ */
+function* rejectAbsoluteGranularityDateFiltersWhenDisabled(
+    dateFilters: ExternalDateFilterItem[],
+): SagaIterator<void> {
+    if (!dateFilters.some(isTransformedAbsoluteGranularityDateFilterItem)) {
+        return;
+    }
+    const absoluteGranularityEnabled: ReturnType<typeof enableAbsoluteDateFilterGranularity> = yield select(
+        enableAbsoluteDateFilterGranularity,
+    );
+    if (!absoluteGranularityEnabled) {
+        throw new Error(ERROR_INVALID_DATE_FILTER_GRANULARITY);
+    }
+}
+
+/**
  * A computed attribute is referenced directly, so a command can name one even when the feature is off.
  * Such a command is rejected up front instead of ending in a filter the backend refuses. The setting is
  * read only when a computed attribute is actually referenced.
@@ -597,7 +646,7 @@ function* getAttributeDisplayFormsByObjectRefs(objRefs: ObjRef[]) {
 }
 
 function* validateExternalDateFilter(
-    dateFilter: ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem,
+    dateFilter: ExternalDateFilterItem,
     useMultipleDateFilters: boolean,
     numberOfDateFilters: number,
 ): SagaIterator<IUpdateDateFilterActionPayload> {
@@ -655,6 +704,7 @@ function* validateExternalDateFilter(
         if (!validDatasetByIdentifier) {
             throw new Error(ERROR_INVALID_DATE_DATASET_ID);
         }
+        validatePeriodGranularityOfDateDataset(appState, dateFilter, validDatasetByIdentifier.ref);
 
         return yield call(
             buildDateDatasetFilterItem,
@@ -670,6 +720,7 @@ function* validateExternalDateFilter(
     if (!validDatasetByUri) {
         throw new Error(ERROR_INVALID_DATE_DATASET_URI);
     }
+    validatePeriodGranularityOfDateDataset(appState, dateFilter, validDatasetByUri.ref);
 
     return yield call(
         buildDateDatasetFilterItem,
@@ -681,7 +732,7 @@ function* validateExternalDateFilter(
 }
 
 export function* validateExternalDateFilters(
-    dateFilters: Array<ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem>,
+    dateFilters: ExternalDateFilterItem[],
     isTimeSupported: boolean,
     isSecondsSupported: boolean,
     useMultipleDateFilters = false,
@@ -690,8 +741,14 @@ export function* validateExternalDateFilters(
         throw new Error(ERROR_INVALID_DATE_FILTER_COUNT);
     }
 
+    yield call(rejectAbsoluteGranularityDateFiltersWhenDisabled, dateFilters);
+
     dateFilters.forEach((dateFilter) => {
-        if (!filterConverters.isTransformedParameterizedDateFilterItem(dateFilter)) {
+        // the format check of the command already validated the periods of a filter on whole periods
+        if (
+            !filterConverters.isTransformedParameterizedDateFilterItem(dateFilter) &&
+            !isTransformedAbsoluteGranularityDateFilterItem(dateFilter)
+        ) {
             validateDateFilterValues(dateFilter, isTimeSupported, isSecondsSupported);
         }
     });
@@ -743,10 +800,6 @@ export function* handleSetFilterContextRequested({
 
         if (hasInvalidFilters || hasSingleSelectionFilters) {
             throw new Error(ERROR_INVALID_FILTER_DATA_FORMAT);
-        }
-
-        if (filters.some(isAbsoluteGranularityDateFilter)) {
-            throw new Error(ERROR_UNSUPPORTED_ABSOLUTE_GRANULARITY_DATE_FILTER);
         }
 
         const {
@@ -1080,8 +1133,29 @@ const convertComputedAttributesToItemCache = (
     );
 };
 
+/**
+ * Whole periods set on a filter that already has whole periods are still that stored filter: they keep its
+ * local identifier, or none when it has none. The command's local identifier names the filter in the filter
+ * bar, so it becomes the stored one only for a filter that has no whole periods yet.
+ */
+export function withStoredWholePeriodsLocalIdentifier(
+    filterConfig: ReturnType<typeof buildDateFilterConfig>,
+    storedFilterConfig: IDateFilter["filterConfig"],
+): ReturnType<typeof buildDateFilterConfig> {
+    if (
+        !isAbsoluteGranularityDateFilterConfig(filterConfig) ||
+        !isAbsoluteGranularityDateFilterConfig(storedFilterConfig)
+    ) {
+        return filterConfig;
+    }
+    const { localIdentifier: _commandLocalIdentifier, ...config } = filterConfig;
+    return storedFilterConfig.localIdentifier === undefined
+        ? config
+        : { ...config, localIdentifier: storedFilterConfig.localIdentifier };
+}
+
 function* buildDateDatasetFilterItem(
-    dateFilter: ITransformedDateFilterItem | ITransformedParameterizedDateFilterItem,
+    dateFilter: ExternalDateFilterItem,
     dateDatasetRef: ObjRef,
     localIdentifier: string | undefined,
     useMultipleDateFilters: boolean,
@@ -1131,9 +1205,14 @@ function* buildDateDatasetFilterItem(
                       ? dateDataFilter.filterConfig.localIdentifier
                       : undefined,
               )
-            : buildDateFilterConfig(dateFilter),
+            : withStoredWholePeriodsLocalIdentifier(
+                  buildDateFilterConfig(dateFilter),
+                  dateDataFilter?.filterConfig,
+              ),
         overTimeComparisonMeasures: includeOverTimeComparison ? overTimeComparisonMeasures : [],
-        ...(isPeriod && dateFilter.emptyValueHandling
+        // a period and a filter on whole periods of a granularity say how they treat empty date values
+        ...((isPeriod || isTransformedAbsoluteGranularityDateFilterItem(dateFilter)) &&
+        dateFilter.emptyValueHandling
             ? { emptyDateValuesFilter: dateFilter.emptyValueHandling }
             : {}),
     };

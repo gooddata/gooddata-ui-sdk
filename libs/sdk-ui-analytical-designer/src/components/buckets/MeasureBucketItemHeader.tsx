@@ -6,6 +6,7 @@ import classNames from "classnames";
 import { useIntl } from "react-intl";
 import { connect } from "react-redux";
 
+import { type WeekStart } from "@gooddata/sdk-model";
 import { EditableLabel, ShortenedText } from "@gooddata/sdk-ui-kit";
 
 import {
@@ -33,6 +34,7 @@ export interface IMeasureBucketItemHeaderOwnProps {
     onToggleCollapse: () => void;
     isDraggedItem?: boolean;
     formatLocale?: string;
+    weekStart?: WeekStart;
 }
 
 export interface IMeasureBucketItemHeaderStateProps {
@@ -64,6 +66,7 @@ export const MeasureBucketItemHeaderBase = memo(function MeasureBucketItemHeader
     renamingBucketItemEnded,
     onToggleCollapse,
     formatLocale,
+    weekStart,
 }: IMeasureBucketItemHeaderProps): ReactElement {
     const intl = useIntl();
 
@@ -76,13 +79,13 @@ export const MeasureBucketItemHeaderBase = memo(function MeasureBucketItemHeader
     const filtersText = useMemo((): string => {
         const dateFilterTitle = bucketItemFilters
             .filter(isDecoratedDateFilter)
-            .map((filter) => DecoratedDateFilter.getTitle(filter, intl, formatLocale));
+            .map((filter) => DecoratedDateFilter.getTitle(filter, intl, formatLocale, weekStart));
         const attributeFiltersTitles = bucketItemFilters
             .filter(isDecoratedMetricAttributeFilter)
             .map((filter) => DecoratedMetricAttributeFilter.getTitle(filter, intl));
 
         return dateFilterTitle.concat(attributeFiltersTitles).join("; ");
-    }, [bucketItemFilters, intl, formatLocale]);
+    }, [bucketItemFilters, intl, formatLocale, weekStart]);
 
     const localizedMasterMeasureSequenceNumber = useMemo((): string | null => {
         const originalBucketItem: IRawBucketItem = bucketItem.original as IRawBucketItem;

@@ -202,6 +202,7 @@ export function AbsoluteDateFilterForm({
                 dateFormat={dateFormat}
                 customRangeHint={customRangeHint}
                 onValidityChange={onPeriodRangeValidityChange}
+                shouldOverlayDatePicker={shouldOverlayDatePicker}
             />
         ) : (
             <DateRangePicker

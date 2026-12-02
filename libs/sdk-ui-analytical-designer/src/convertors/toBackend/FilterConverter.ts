@@ -2,6 +2,7 @@
 
 import {
     type IAbsoluteDateFilter,
+    type IAbsoluteGranularityDateFilter,
     type IArbitraryAttributeFilter,
     type IFilter,
     type IMatchAttributeFilter,
@@ -13,9 +14,12 @@ import {
     type IRankingFilter,
     type IRelativeDateFilter,
     absoluteDateFilterValues,
+    absoluteGranularityDateFilterValues,
     filterAttributeElements,
+    filterLocalIdentifier,
     filterObjRef,
     isAbsoluteDateFilter,
+    isAbsoluteGranularityDateFilter,
     isArbitraryAttributeFilter,
     isAttributeElementsByRef,
     isMatchAttributeFilter,
@@ -33,6 +37,7 @@ import {
 
 import {
     type IVisualizationObjectAbsoluteDateFilter,
+    type IVisualizationObjectAbsoluteGranularityDateFilter,
     type IVisualizationObjectArbitraryAttributeFilter,
     type IVisualizationObjectMatchAttributeFilter,
     type IVisualizationObjectMeasureValueFilter,
@@ -104,6 +109,23 @@ const convertAbsoluteDateFilter = (filter: IAbsoluteDateFilter): IVisualizationO
         absoluteDateFilter: {
             dataSet: toBearRef(filterObjRef(filter)),
             ...absoluteDateFilterValues(filter),
+        },
+    };
+};
+
+const convertAbsoluteGranularityDateFilter = (
+    filter: IAbsoluteGranularityDateFilter,
+): IVisualizationObjectAbsoluteGranularityDateFilter => {
+    const { granularity, from, to, emptyValueHandling } = absoluteGranularityDateFilterValues(filter);
+    const localIdentifier = filterLocalIdentifier(filter);
+    return {
+        absoluteGranularityDateFilter: {
+            dataSet: toBearRef(filterObjRef(filter)),
+            granularity,
+            ...(from === undefined ? {} : { from }),
+            ...(to === undefined ? {} : { to }),
+            ...(emptyValueHandling === undefined ? {} : { emptyValueHandling }),
+            ...(localIdentifier === undefined ? {} : { localIdentifier }),
         },
     };
 };
@@ -236,6 +258,8 @@ export const convertFilter = (
         return convertRelativeDateFilter(filter);
     } else if (isParameterizedDateFilter(filter)) {
         return convertParameterizedDateFilter(filter);
+    } else if (isAbsoluteGranularityDateFilter(filter)) {
+        return convertAbsoluteGranularityDateFilter(filter);
     }
     throw new Error("Unsupported filter type");
 };

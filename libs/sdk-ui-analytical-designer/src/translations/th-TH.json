@@ -698,7 +698,7 @@
     "insight.usages.overlay.group.dashboards": "แดชบอร์ด ({count})",
     "insight.usages.overlay.group.documents": "เอกสาร ({count})",
     "dashboard.editing.now": "กำลังแก้ไขอยู่",
-    "adAlertDialog.unsaved.changes.leave.anyway": "ออกไปต่อไป",
+    "adAlertDialog.unsaved.changes.leave.anyway": "ออกอยู่ดี",
     "adAlertDialog.unsaved.changes.headline": "การเปลี่ยนแปลงของคุณไม่ได้ถูกบันทึก",
     "adAlertDialog.unsaved.changes.message": "หากคุณออกตอนนี้ การเปลี่ยนแปลงทั้งหมดจะสูญหาย",
     "dataSampler.checkbox.label": "การสุ่มตัวอย่างข้อมูล",

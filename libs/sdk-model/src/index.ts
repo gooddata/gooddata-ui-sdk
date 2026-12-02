@@ -26,6 +26,7 @@ export {
     isValidDatePeriodLiteral,
     compareDatePeriodLiterals,
     isValidDatePeriodRange,
+    toDatePeriodRange,
 } from "./base/datePeriodLiterals.js";
 export {
     type GranularityFamily,

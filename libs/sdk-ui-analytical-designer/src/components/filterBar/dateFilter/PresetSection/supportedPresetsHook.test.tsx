@@ -19,6 +19,7 @@ import {
 } from "../../../../tests/DateDatasetWithGranularities.test.helpers.js";
 import { type IDateDatasetRefWithGranularities } from "../../../../typings/datasets.js";
 import {
+    type IDateFilterOption,
     buildPeriodDateFilterOption,
     buildPeriodDateFilterOptionFromPreset,
 } from "../dateFilterOptionFactory.js";
@@ -270,6 +271,54 @@ describe("useResetPeriodWhenUnsupportedByDateDataset", () => {
         { type: "parameterized", parameterRef: idRef("deleted", "parameter") },
         "deleted",
     );
+
+    const wholePeriods = (
+        granularity: "GDC.time.year" | "GDC.time.week",
+        from: string,
+    ): IDateFilterOption => ({
+        filterOption: {
+            localIdentifier: "ABSOLUTE_GRANULARITY_FORM",
+            type: "absoluteGranularityForm",
+            name: "",
+            visible: true,
+            granularity,
+            from,
+            to: from,
+        },
+        excludeCurrentPeriod: false,
+    });
+
+    it("resets whole periods to All time when the date dataset lacks their granularity", () => {
+        const resetCallback = vi.fn();
+        renderHook(() =>
+            useResetPeriodWhenUnsupportedByDateDataset(
+                wholePeriods("GDC.time.year", "2026"),
+                dateDataset3,
+                dateDatasetRefsWithGranularities,
+                resetCallback,
+            ),
+        );
+        expect(resetCallback).toBeCalledWith({
+            filterOption: ALL_TIME_FILTER_OPTION,
+            excludeCurrentPeriod: false,
+        });
+    });
+
+    it.each([
+        ["the date dataset has their granularity", wholePeriods("GDC.time.year", "2026"), dateDataset1],
+        ["the date dataset has weeks", wholePeriods("GDC.time.week", "2026-W10"), dateDataset3],
+    ])("keeps whole periods when %s", (_case, filter, dateDataset) => {
+        const resetCallback = vi.fn();
+        renderHook(() =>
+            useResetPeriodWhenUnsupportedByDateDataset(
+                filter,
+                dateDataset,
+                dateDatasetRefsWithGranularities,
+                resetCallback,
+            ),
+        );
+        expect(resetCallback).not.toBeCalled();
+    });
 
     it("resets a period to All time when the date dataset lacks its granularity", () => {
         const resetCallback = vi.fn();

@@ -86,7 +86,11 @@ import {
     WEEK,
     YEAR,
 } from "../constants/presets.js";
-import { type IDateFilterConfig } from "../store/filter_bar/filter_bar_types.js";
+import {
+    type IAbsoluteGranularityDateFilterConfig,
+    type IDateFilterConfig,
+    isAbsoluteGranularityDateFilterConfig,
+} from "../store/filter_bar/filter_bar_types.js";
 
 import { GRANULARITY, GRANULARITY_OPTIONS, type Granularity } from "./granularity.js";
 
@@ -399,7 +403,11 @@ export interface IPresetPeriod<T = Date> {
 }
 
 export interface IDecoratedPresetItem extends IPresetItem {
-    original?: IPresetItem;
+    /**
+     * The stored interval. A range of whole weeks, months, quarters or years is kept here only: it is no
+     * preset, so the item has none of the preset fields.
+     */
+    original?: IPresetItem | IAbsoluteGranularityDateFilterConfig;
     isFloating?: boolean;
     isStatic?: boolean;
     isSingle?: boolean;
@@ -662,6 +670,11 @@ export const DecoratedPresetItem = {
 };
 
 export function createDecoratedPresetItem(preset: IPresetItem | unknown): IDecoratedPresetItem {
+    // whole periods of a granularity have no interval, template or unit of a preset to derive
+    if (isAbsoluteGranularityDateFilterConfig(preset)) {
+        return { original: preset, isFloating: false, isStatic: false, isSingle: false, isRange: false };
+    }
+
     const plain: IPresetItem = preset as IPresetItem;
 
     const withFlags: IDecoratedPresetItem = { ...plain, original: plain, ...getInterval(plain) };

@@ -4,20 +4,24 @@ import {
     type IFilter,
     type IInsight,
     type ObjRef,
+    absoluteGranularityDateFilterValues,
     areObjRefsEqual,
     filterObjRef,
     insightFilters,
     insightMeasures,
+    isAbsoluteGranularityDateFilter,
     isAllTimeDateFilter,
     isAttributeFilter,
     isIdentifierRef,
     isRelativeDateFilter,
     isSimpleMeasure,
     measureFilters,
+    relativeDateFilterValues,
 } from "@gooddata/sdk-model";
 
 import { type IDateDatasetsMeta } from "../../models/date_datasets_meta.js";
 import { type IDateDatasetsMetaItem } from "../../models/date_datasets_meta_item.js";
+import { periodGranularityToGranularity } from "../../models/granularity.js";
 import { type IMissingDateFilterItem } from "../../typings/report.js";
 
 /**
@@ -106,16 +110,30 @@ function findMissingDateAttributeLabel(
 }
 
 /**
- * A relative date filter whose granularity the date dataset no longer has. A meta attribute's
- * `dateType` IS the granularity the date filters are expressed in (`GDC.time.*`). All time is no
- * attribute of the dataset, so it can never go missing; it is stored as a relative date filter
- * when it carries empty values handling.
+ * The granularity a date filter needs of its date dataset, as the dataset's attributes name it. All time
+ * is no attribute of the dataset, so it can never go missing; it is stored as a relative date filter when
+ * it carries empty values handling. A filter on days needs none.
+ */
+function requiredDateGranularity(filter: IFilter): string | undefined {
+    if (isRelativeDateFilter(filter)) {
+        return isAllTimeDateFilter(filter) ? undefined : relativeDateFilterValues(filter).granularity;
+    }
+    return isAbsoluteGranularityDateFilter(filter)
+        ? periodGranularityToGranularity(absoluteGranularityDateFilterValues(filter).granularity)
+        : undefined;
+}
+
+/**
+ * A relative date filter, or a date filter on whole weeks, months, quarters or years, whose granularity the
+ * date dataset no longer has. A meta attribute's `dateType` IS the granularity the date filters are
+ * expressed in (`GDC.time.*`).
  */
 function findMissingDateGranularity(
     filter: IFilter,
     dateDatasets: ReadonlyArray<IDateDatasetsMetaItem>,
 ): IMissingDateFilterItem | undefined {
-    if (!isRelativeDateFilter(filter) || isAllTimeDateFilter(filter)) {
+    const granularity = requiredDateGranularity(filter);
+    if (!granularity) {
         return undefined;
     }
     const datasetRef = filterObjRef(filter);
@@ -123,7 +141,6 @@ function findMissingDateGranularity(
         return undefined;
     }
     const dataset = dateDatasets.find((candidate) => areObjRefsEqual(candidate.ref, datasetRef));
-    const { granularity } = filter.relativeDateFilter;
     if (!dataset || (dataset.attributes ?? []).some((attribute) => attribute.dateType === granularity)) {
         return undefined;
     }

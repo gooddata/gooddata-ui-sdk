@@ -48,12 +48,12 @@ import { onPublisherDocumentSaved } from "./onPublisherDocumentSaved.js";
 import { onThreadClear } from "./onThreadClear.js";
 import { onThreadLoad } from "./onThreadLoad.js";
 import { onUserFeedback } from "./onUserFeedback.js";
-import { onUserMessage } from "./onUserMessage.js";
 import { onUserMessageUpdate } from "./onUserMessageUpdate.js";
 import { onVerboseStore } from "./onVerboseStore.js";
 import { onVisualisationRender } from "./onVisualisationRender.js";
 import { onVisualizationSave } from "./onVisualizationSave.js";
 import { onVisualizationSuccessSave } from "./onVisualizationSuccessSave.js";
+import { watchConversationEvaluations } from "./watchConversationEvaluations.js";
 
 /**
  * One saga to rule them all.
@@ -65,7 +65,7 @@ export function* rootSaga() {
     // Re-sync the active conversation with the backend when the chat is (re)opened so that
     // a conversation started/switched on another host micro-frontend is reflected without reload.
     yield takeLatest(setOpenAction.type, onChatOpenSync);
-    yield takeEvery(newMessageAction.type, onUserMessage);
+    yield fork(watchConversationEvaluations);
     //messages API
     yield takeEvery(setUserFeedback.type, onUserFeedback);
     yield takeEvery(saveVisualizationAction.type, onVisualizationSave);

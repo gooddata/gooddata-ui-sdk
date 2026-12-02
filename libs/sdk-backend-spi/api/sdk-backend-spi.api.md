@@ -298,6 +298,9 @@ export type AuthenticationFlow = {
 export type AutomationFilterType = "exact" | "include" | "exclude";
 
 // @alpha
+export type AutomationRawExportExecutions = Record<string, IAutomationRawExportExecution>;
+
+// @alpha
 export type AutomationType = "schedule" | "trigger" | "alert";
 
 // @beta
@@ -640,6 +643,12 @@ export interface IAuthenticationProvider {
     getCurrentPrincipal(context: IAuthenticationContext): Promise<IAuthenticatedPrincipal | null>;
     initializeClient?(client: any): void;
     onNotAuthenticated?: NotAuthenticatedHandler;
+}
+
+// @alpha
+export interface IAutomationRawExportExecution {
+    execution: IExecutionDefinition;
+    overrides?: IRawExportCustomOverrides;
 }
 
 // @public
@@ -991,6 +1000,7 @@ export type IChatConversationResavePublisherDocumentOptions = {
 
 // @internal
 export interface IChatConversations {
+    cancel(conversationId: string): Promise<void>;
     create(options?: IChatConversationCreateOptions): Promise<IChatConversation>;
     delete(conversationId: string): Promise<void>;
     generateTitle(conversationId: string): Promise<IChatConversation>;
@@ -3354,7 +3364,7 @@ export interface IWorkspaceAttributesService {
 
 // @alpha
 export interface IWorkspaceAutomationService {
-    createAutomation(automation: IAutomationMetadataObjectDefinition, options?: IGetAutomationOptions, widgetExecution?: IExecutionDefinition, overrides?: IRawExportCustomOverrides): Promise<IAutomationMetadataObject>;
+    createAutomation(automation: IAutomationMetadataObjectDefinition, options?: IGetAutomationOptions, rawExportExecutions?: AutomationRawExportExecutions): Promise<IAutomationMetadataObject>;
     deleteAutomation(id: string): Promise<void>;
     deleteAutomations(ids: string[]): Promise<void>;
     getAutomation(id: string, options?: IGetAutomationOptions): Promise<IAutomationMetadataObject>;
@@ -3367,7 +3377,7 @@ export interface IWorkspaceAutomationService {
     triggerAutomation(id: string): Promise<void>;
     unsubscribeAutomation(id: string): Promise<void>;
     unsubscribeAutomations(ids: string[]): Promise<void>;
-    updateAutomation(automation: IAutomationMetadataObject, options?: IGetAutomationOptions, widgetExecution?: IExecutionDefinition, overrides?: IRawExportCustomOverrides): Promise<IAutomationMetadataObject>;
+    updateAutomation(automation: IAutomationMetadataObject, options?: IGetAutomationOptions, rawExportExecutions?: AutomationRawExportExecutions): Promise<IAutomationMetadataObject>;
 }
 
 // @public

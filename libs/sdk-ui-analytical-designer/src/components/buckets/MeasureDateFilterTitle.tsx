@@ -2,7 +2,7 @@
 
 import { useIntl } from "react-intl";
 
-import { isAllTimeDateFilterOption } from "@gooddata/sdk-model";
+import { type WeekStart, isAllTimeDateFilterOption } from "@gooddata/sdk-model";
 import { IntlWrapper } from "@gooddata/sdk-ui";
 import { DateFilterHelpers } from "@gooddata/sdk-ui-filters";
 import { ShortenedText, UiTooltip } from "@gooddata/sdk-ui-kit";
@@ -23,6 +23,8 @@ export interface IMeasureDateFilterTitleProps {
     additionalDateFilterLabels?: IAdditionalDateFilterLabel[];
     /** the metric's empty date values mode, worded like the filter bar's button (SelectedPresetName) */
     emptyDateValuesFilterMode?: EmptyDateValuesFilterMode;
+    /** the first day of a week; whole weeks are worded by their days */
+    weekStart?: WeekStart;
 }
 
 interface ITitleProps extends IMeasureDateFilterTitleProps {
@@ -38,6 +40,7 @@ function Title({
     dateFormat,
     additionalFilterLines,
     withEmptyValues,
+    weekStart,
 }: ITitleProps) {
     const sdkIntl = useIntl();
     const periodTitle = withEmptyValues(
@@ -48,6 +51,7 @@ function Title({
                 sdkIntl,
                 "full",
                 dateFormat,
+                weekStart,
             ),
         !period && isAllTimeDateFilterOption(filterOption),
     );

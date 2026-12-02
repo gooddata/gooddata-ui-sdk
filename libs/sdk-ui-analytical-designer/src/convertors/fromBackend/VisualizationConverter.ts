@@ -2,6 +2,7 @@
 
 import {
     type DateAttributeGranularity,
+    type IAbsoluteGranularityDateFilter,
     type IArbitraryAttributeFilter,
     type IAttribute,
     type IAttributeElements,
@@ -28,6 +29,7 @@ import {
     type IBucket as IBearBucket,
     type IVisualization,
     type IVisualizationObject,
+    type IVisualizationObjectAbsoluteGranularityDateFilter,
     type IVisualizationObjectArbitraryAttributeFilter,
     type IVisualizationObjectAttribute,
     type IVisualizationObjectContent,
@@ -41,6 +43,7 @@ import {
     type VisualizationObjectFilter,
     type VisualizationObjectMeasureDefinitionType,
     isVisualizationObjectAbsoluteDateFilter,
+    isVisualizationObjectAbsoluteGranularityDateFilter,
     isVisualizationObjectArbitraryAttributeFilter,
     isVisualizationObjectArithmeticMeasureDefinition,
     isVisualizationObjectAttributeFilter,
@@ -174,6 +177,27 @@ const convertParameterizedDateFilter = (
     };
 };
 
+const convertAbsoluteGranularityDateFilter = (
+    filter: IVisualizationObjectAbsoluteGranularityDateFilter,
+): IAbsoluteGranularityDateFilter => {
+    const { localIdentifier, dataSet, granularity, from, to, emptyValueHandling } =
+        filter.absoluteGranularityDateFilter;
+    // the range is taken as stored; the model's type wants at least one end, which a stored filter has
+    const range = {
+        ...(from === undefined ? {} : { from }),
+        ...(to === undefined ? {} : { to }),
+    } as IAbsoluteGranularityDateFilter["absoluteGranularityDateFilter"];
+    return {
+        absoluteGranularityDateFilter: {
+            ...(localIdentifier ? { localIdentifier } : {}),
+            dataSet: fromBearRef(dataSet, "dataSet"),
+            granularity,
+            ...range,
+            ...(emptyValueHandling ? { emptyValueHandling } : {}),
+        },
+    };
+};
+
 export const convertFilter = (filter: VisualizationObjectExtendedFilter): IFilter => {
     if (isVisualizationObjectMeasureValueFilter(filter)) {
         return convertMeasureValueFilter(filter);
@@ -187,6 +211,8 @@ export const convertFilter = (filter: VisualizationObjectExtendedFilter): IFilte
         return convertMeasureFilter(filter);
     } else if (isVisualizationObjectParameterizedDateFilter(filter)) {
         return convertParameterizedDateFilter(filter);
+    } else if (isVisualizationObjectAbsoluteGranularityDateFilter(filter)) {
+        return convertAbsoluteGranularityDateFilter(filter);
     } else if (isVisualizationObjectAbsoluteDateFilter(filter)) {
         return convertMeasureFilter(filter);
     } else if (isVisualizationObjectRelativeDateFilter(filter)) {
@@ -227,6 +253,8 @@ const convertMeasureFilter = (filter: VisualizationObjectFilter): IMeasureFilter
         }
     } else if (isVisualizationObjectParameterizedDateFilter(filter)) {
         return convertParameterizedDateFilter(filter);
+    } else if (isVisualizationObjectAbsoluteGranularityDateFilter(filter)) {
+        return convertAbsoluteGranularityDateFilter(filter);
     } else if (isVisualizationObjectAbsoluteDateFilter(filter)) {
         const { emptyValueHandling } = filter.absoluteDateFilter;
         return {

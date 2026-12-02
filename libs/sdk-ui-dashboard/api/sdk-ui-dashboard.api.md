@@ -8931,6 +8931,7 @@ export interface ISaveScheduledEmail extends IDashboardCommand {
 
 // @beta
 export interface ISaveScheduledEmailPayload {
+    readonly rawExportWidgetIds?: string[];
     readonly scheduledEmail: IAutomationMetadataObject;
 }
 
@@ -12058,7 +12059,7 @@ export type SavedFilterViewInteractionType = "DIALOG_OPENED";
 export function saveFilterView(name: string, isDefault: boolean, correlationId?: string): ISaveFilterView;
 
 // @beta
-export function saveScheduledEmail(scheduledEmail: IAutomationMetadataObject, correlationId?: string): ISaveScheduledEmail;
+export function saveScheduledEmail(scheduledEmail: IAutomationMetadataObject, correlationId?: string, rawExportWidgetIds?: string[]): ISaveScheduledEmail;
 
 // @public (undocumented)
 export type SavingState = {

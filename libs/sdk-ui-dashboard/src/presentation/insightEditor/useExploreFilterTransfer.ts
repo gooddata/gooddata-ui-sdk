@@ -29,7 +29,7 @@ import { selectInsightByWidgetRef } from "../../model/store/insights/insightsSel
 import { selectEffectiveDashboardTimezone } from "../../model/store/meta/metaSelectors.js";
 import { selectAttributeFilterConfigsDisplayAsLabelMap } from "../../model/store/tabs/attributeFilterConfigs/attributeFilterConfigsSelectors.js";
 import {
-    selectFilterContextDateFilter,
+    selectFilterContextDateFilterOfAnyType,
     selectFilterContextMeasureValueFilters,
 } from "../../model/store/tabs/filterContext/filterContextSelectors.js";
 import { selectAnalyticalWidgetByRef } from "../../model/store/tabs/layout/layoutSelectors.js";
@@ -86,7 +86,7 @@ export function useExploreFilterTransfer(
         insight: useDashboardSelector(selectInsightByWidgetRef(widgetRef)),
         capabilities: useDashboardSelector(selectBackendCapabilities),
         displayAsLabelMap: useDashboardSelector(selectAttributeFilterConfigsDisplayAsLabelMap),
-        dateFilter: useDashboardSelector(selectFilterContextDateFilter),
+        dateFilter: useDashboardSelector(selectFilterContextDateFilterOfAnyType),
         isMeasureValueFilterEnabled: useDashboardSelector(selectEnableMeasureValueFilterKD),
         measureValueFilters: useDashboardSelector(selectFilterContextMeasureValueFilters),
         enableComputedAttributes: useDashboardSelector(selectEnableComputedAttributes),

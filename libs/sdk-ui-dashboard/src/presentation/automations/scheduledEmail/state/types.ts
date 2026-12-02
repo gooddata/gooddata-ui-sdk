@@ -401,7 +401,8 @@ export interface IScheduledExportDialogValidity {
  */
 export interface IScheduledExportAttachments {
     /**
-     * The formats of the draft's export definitions, in definition order.
+     * The formats of the object the dialog is opened for (the widget, or the dashboard without one), in
+     * definition order. Export definitions of other objects of the schedule are not included.
      */
     selectedAttachments: Array<DashboardAttachmentType | WidgetAttachmentType>;
     /**

@@ -26,17 +26,13 @@ export function prepareCsvRawExecutionDefinition({
     widget,
     commonDateFilterId,
 }: {
-    executionDefinition: IExecutionDefinition | undefined;
+    executionDefinition: IExecutionDefinition;
     csvRawRequest: IExportDefinitionVisualizationObjectRequestPayload;
     insight: IInsight | undefined;
     insightParameterValues: IInsightParameterValue[];
     widget: ExtendedDashboardWidget | undefined;
     commonDateFilterId: string | undefined;
-}): IExecutionDefinition | undefined {
-    if (!executionDefinition) {
-        return executionDefinition;
-    }
-
+}): IExecutionDefinition {
     const withFilters = applyExportFilters(
         executionDefinition,
         csvRawRequest,

@@ -20,6 +20,7 @@ import { AssistantItemSuggestions } from "./AssistantItemSuggestions.js";
 import { ReasoningIcon } from "./contents/ReasoningIcon.js";
 import { ConversationItemContents } from "./ConversationItemContents.js";
 import { getItemState } from "./itemState.js";
+import { StoppedStatus } from "./StoppedStatus.js";
 
 type AssistantItemProps = {
     groups: IChatMessagesGroup[];
@@ -63,6 +64,10 @@ export function AssistantItemComponent({ message, groups, isLast }: AssistantIte
     }
     //NOTE: For now remove feedback on clarification questions that are filled
     const isFilledClarificationQuestion = isClarificationQuestionsItem(message) && message.filled;
+    const isInReasoningGroup = groups.some(
+        (group) =>
+            group.type === "reasoning" && group.messages.some((item) => item.localId === message.localId),
+    );
 
     return (
         <div
@@ -82,6 +87,7 @@ export function AssistantItemComponent({ message, groups, isLast }: AssistantIte
                 isLoading={messageState === "loading"}
                 isLast={isLast}
             />
+            {messageState === "cancelled" && !isInReasoningGroup ? <StoppedStatus /> : null}
             <AssistantItemSuggestions
                 type="followUp"
                 message={message}

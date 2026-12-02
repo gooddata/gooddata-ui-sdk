@@ -460,6 +460,73 @@ describe("change filter context selection handler", () => {
             },
         );
 
+        it("should keep the local identifier of the common date filter given a period with another one", async () => {
+            await load([newRelativeDashboardDateFilter("GDC.time.year", -1, -1, undefined, "target_common")]);
+
+            await Tester.dispatchAndWaitFor(
+                changeFilterContextSelectionByParams({
+                    filters: [
+                        newDashboardParameterizedDateFilter(parameter, { localIdentifier: "source_common" }),
+                    ],
+                }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+
+            expect(selectFilterContextFilters(Tester.state())).toEqual([
+                newDashboardParameterizedDateFilter(parameter, { localIdentifier: "target_common" }),
+            ]);
+        });
+
+        it("should keep the saved local identifier of the common date filter given a period on all time", async () => {
+            const saved = newRelativeDashboardDateFilter("GDC.time.year", -1, -1, undefined, "target_common");
+            await load([saved]);
+            await Tester.dispatchAndWaitFor(
+                changeFilterContextSelectionByParams({ filters: [], resetOthers: true }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+            expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toBeUndefined();
+
+            await Tester.dispatchAndWaitFor(
+                changeFilterContextSelectionByParams({
+                    filters: [
+                        newDashboardParameterizedDateFilter(parameter, { localIdentifier: "source_common" }),
+                    ],
+                }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+            expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(
+                newDashboardParameterizedDateFilter(parameter, { localIdentifier: "target_common" }),
+            );
+
+            await Tester.dispatchAndWaitFor(
+                changeFilterContextSelectionByParams({
+                    filters: [saved],
+                    matchByLocalIdentifier: true,
+                    restorePerTabOriginals: true,
+                }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+            expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toEqual(saved);
+        });
+
+        it("should keep the date dataset ref of the date filter given a period with an untyped one", async () => {
+            await load([closedPreset("closed_date")]);
+
+            await Tester.dispatchAndWaitFor(
+                changeFilterContextSelectionByParams({
+                    filters: [
+                        newParameterizedDateFilter(
+                            idRef(ReferenceMd.DateDatasets.Closed.identifier),
+                            parameter,
+                        ),
+                    ],
+                }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+
+            expect(selectFilterContextFilters(Tester.state())).toEqual([closedPeriod("closed_date")]);
+        });
+
         it("should apply a period given as an execution filter", async () => {
             await load([closedPreset("closed_date")]);
 

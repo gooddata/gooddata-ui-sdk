@@ -274,4 +274,68 @@ describe("DecoratedDateFilter", () => {
             expect(DecoratedDateFilter.getIntervalTitle(filter, intl)).toBe("Empty values");
         });
     });
+
+    describe("title of whole periods of a granularity", () => {
+        const intl = mockIntlProp();
+        const wholePeriods = (interval: object) =>
+            createDecoratedDateFilter(
+                { attribute: "attr.datedataset", interval },
+                { attributeTitle: "Created" } as IDecoratedDateDatasetMeta,
+                undefined,
+                true,
+            );
+
+        it.each([
+            [
+                "months by their names",
+                { granularity: "GDC.time.month", from: "2026-01", to: "2026-03" },
+                "January 2026 \u2013 March 2026",
+            ],
+            [
+                "one quarter once",
+                { granularity: "GDC.time.quarter", from: "2026-1", to: "2026-1" },
+                "Q1 2026",
+            ],
+            ["years", { granularity: "GDC.time.year", from: "2025", to: "2026" }, "2025 \u2013 2026"],
+        ])("words %s", (_, range, expected) => {
+            const filter = wholePeriods({ type: "absoluteGranularity", ...range });
+
+            expect(DecoratedDateFilter.getIntervalTitle(filter, intl)).toBe(expected);
+            expect(DecoratedDateFilter.getTitle(filter, intl)).toBe(`Created: ${expected}`);
+        });
+
+        it("words whole weeks by their days, which follow the week start", () => {
+            const filter = wholePeriods({
+                type: "absoluteGranularity",
+                granularity: "GDC.time.week",
+                from: "2026-02",
+                to: "2026-02",
+            });
+
+            expect(DecoratedDateFilter.getIntervalTitle(filter, intl, undefined, "Monday")).toBe(
+                "01/05/2026 \u2013 01/11/2026",
+            );
+            expect(DecoratedDateFilter.getIntervalTitle(filter, intl, undefined, "Sunday")).toBe(
+                "01/04/2026 \u2013 01/10/2026",
+            );
+        });
+
+        it("words a range without an end from its start", () => {
+            const filter = wholePeriods({
+                type: "absoluteGranularity",
+                granularity: "GDC.time.year",
+                from: "2025",
+            });
+
+            expect(DecoratedDateFilter.getIntervalTitle(filter, intl)).toBe("From 2025");
+        });
+
+        it("is not All time and keeps the stored range as the original", () => {
+            const range = { type: "absoluteGranularity", granularity: "GDC.time.week", from: "2026-02" };
+            const filter = wholePeriods(range);
+
+            expect(DecoratedDateFilter.isAllTime(filter)).toBe(false);
+            expect(filter.interval.original).toEqual(range);
+        });
+    });
 });

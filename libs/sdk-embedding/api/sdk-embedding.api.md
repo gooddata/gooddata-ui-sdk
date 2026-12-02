@@ -273,14 +273,32 @@ export type DashboardDateFilter = IDashboardAllTimeDateFilter | IDashboardAbsolu
 // @public
 export type DashboardTextAttributeFilter = IDashboardArbitraryAttributeFilter | IDashboardMatchAttributeFilter;
 
+// @public
+export function dateFilterDataSet(filter: DateFilterItem | IAbsoluteGranularityDateFilter | VisualizationObjectDateFilter): ObjQualifier | undefined;
+
+// @public
+export function dateFilterEmptyValueHandling(filter: DateFilterItem | IAbsoluteGranularityDateFilter | VisualizationObjectDateFilter): EmptyValues | undefined;
+
+// @public
+export function dateFilterFrom(filter: DateFilterItem | IAbsoluteGranularityDateFilter | VisualizationObjectDateFilter): string | number | undefined;
+
 // @public (undocumented)
 export type DateFilterGranularity = "GDC.time.second" | "GDC.time.minute" | "GDC.time.hour" | "GDC.time.date" | "GDC.time.week_us" | "GDC.time.month" | "GDC.time.quarter" | "GDC.time.year" | "GDC.time.fiscal_month" | "GDC.time.fiscal_quarter" | "GDC.time.fiscal_year";
+
+// @public
+export function dateFilterGranularity(filter: DateFilterItem | IAbsoluteGranularityDateFilter | VisualizationObjectDateFilter): string | undefined;
 
 // @public (undocumented)
 export type DateFilterItem = IAbsoluteDateFilter | IRelativeDateFilter;
 
 // @alpha
 export type DateFilterItemOfAnyType = DateFilterItem | IAbsoluteGranularityDateFilter | IParameterizedDateFilter;
+
+// @public
+export function dateFilterLocalIdentifier(filter: DateFilterItem | IAbsoluteGranularityDateFilter | VisualizationObjectDateFilter): string | undefined;
+
+// @public
+export function dateFilterTo(filter: DateFilterItem | IAbsoluteGranularityDateFilter | VisualizationObjectDateFilter): string | number | undefined;
 
 // @public (undocumented)
 export type DateString = string;
@@ -438,6 +456,7 @@ export interface IAbsoluteGranularityDateFilter {
     absoluteGranularityDateFilter: {
         dataSet?: ObjQualifier;
         granularity: DatePeriodGranularity;
+        emptyValueHandling?: EmptyValues;
     } & DatePeriodRange;
     // @alpha
     localIdentifier?: string;
@@ -1127,7 +1146,7 @@ export interface IResolvedFilterValues {
 // @public (undocumented)
 export function isAbsoluteDateFilter(filter: unknown): filter is IAbsoluteDateFilter;
 
-// @alpha (undocumented)
+// @public
 export function isAbsoluteGranularityDateFilter(filter: unknown): filter is IAbsoluteGranularityDateFilter;
 
 // @public
@@ -1400,6 +1419,17 @@ export interface IVisualizationObjectAbsoluteDateFilter {
     };
 }
 
+// @public
+export interface IVisualizationObjectAbsoluteGranularityDateFilter {
+    // (undocumented)
+    absoluteGranularityDateFilter: {
+        dataSet: ObjQualifier;
+        granularity: DatePeriodGranularity;
+        emptyValueHandling?: EmptyValues;
+        localIdentifier?: string;
+    } & DatePeriodRange;
+}
+
 // @public (undocumented)
 export interface IVisualizationObjectArithmeticMeasureDefinition {
     // (undocumented)
@@ -1565,8 +1595,8 @@ export type KdDrillableItemsCommand = IGdcKdMessageEvent<GdcKdCommandType.Drilla
 // @public
 export type KdDrillableItemsCommandData = IGdcKdMessageEnvelope<GdcKdCommandType.DrillableItems, IDrillableItemsCommandBody>;
 
-// @public (undocumented)
-export type KdDrillToUrlFilters = Array<DashboardDateFilter | IDashboardAttributeFilter | DashboardTextAttributeFilter>;
+// @public
+export type KdDrillToUrlFilters = Array<DashboardDateFilter | IAbsoluteGranularityDateFilter | IDashboardAttributeFilter | DashboardTextAttributeFilter>;
 
 // @public (undocumented)
 export type KdDrillToUrlResolvedData = IGdcKdMessageEnvelope<GdcKdEventType.DrillToUrlResolved, IKdDrillToUrlResolvedDataBody>;
@@ -1776,7 +1806,7 @@ export type TotalType = "sum" | "avg" | "max" | "min" | "nat" | "med";
 export type VisualizationObjectAttributeFilter = IVisualizationObjectPositiveAttributeFilter | IVisualizationObjectNegativeAttributeFilter;
 
 // @public (undocumented)
-export type VisualizationObjectDateFilter = IVisualizationObjectRelativeDateFilter | IVisualizationObjectAbsoluteDateFilter;
+export type VisualizationObjectDateFilter = IVisualizationObjectRelativeDateFilter | IVisualizationObjectAbsoluteDateFilter | IVisualizationObjectAbsoluteGranularityDateFilter;
 
 // @public (undocumented)
 export type VisualizationObjectExtendedFilter = VisualizationObjectFilter | IVisualizationObjectMeasureValueFilter | IVisualizationObjectRankingFilter;

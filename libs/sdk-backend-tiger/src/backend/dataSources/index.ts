@@ -58,7 +58,7 @@ import {
     convertScanRequest,
 } from "../../convertors/toBackend/PhysicalModelConverter.js";
 import { type TigerAuthenticatedCallGuard } from "../../types/index.js";
-import { getDataSourceErrorMessage } from "../../utils/apiProblemDetail.js";
+import { getApiProblemErrorCode, getDataSourceErrorMessage } from "../../utils/apiProblemDetail.js";
 
 import { TigerDataSourceFilesService } from "./files.js";
 
@@ -262,7 +262,11 @@ export class TigerDataSourcesService implements IDataSourcesService {
                 return { successful: result.data.successful, error: result.data.error };
             });
         } catch (error) {
-            return { successful: false, error: getDataSourceErrorMessage(error) };
+            return {
+                successful: false,
+                error: getDataSourceErrorMessage(error),
+                errorCode: getApiProblemErrorCode(error),
+            };
         }
     }
 

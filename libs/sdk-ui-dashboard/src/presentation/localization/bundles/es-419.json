@@ -909,7 +909,7 @@
     "kdaDialog.floatingStatus.minimize": "Minimizar",
     "kdaDialog.replaceConfirmation.headline": "¿Reemplazar el análisis de factores clave actual?",
     "kdaDialog.replaceConfirmation.message": "Ya hay un análisis de factores clave en curso o mostrado. Iniciar uno nuevo descartará los resultados actuales.",
-    "kdaDialog.replaceConfirmation.stay": "Seguir",
+    "kdaDialog.replaceConfirmation.stay": "Quedarse",
     "kdaDialog.replaceConfirmation.runAnyway": "Ejecutar de todas formas",
     "kdaDialog.dialog.bars.metric.title": "Métrica",
     "kdaDialog.dialog.bars.filters.restricted.reason": "{count, plural, one {No tiene acceso a # filtro, por lo que el análisis no lo utiliza. Póngase en contacto con su administrador para solicitar acceso.} other {No tiene acceso a # filtros, por lo que el análisis no los utiliza. Póngase en contacto con su administrador para solicitar acceso.}}",

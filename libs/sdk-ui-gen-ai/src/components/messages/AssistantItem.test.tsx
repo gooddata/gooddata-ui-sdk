@@ -13,8 +13,10 @@ import type { IChatConversationLocalItem } from "../../model.js";
 import { chatWindowSliceName, chatWindowSliceReducer } from "../../store/chatWindow/chatWindowSlice.js";
 import { messagesSliceName, messagesSliceReducer } from "../../store/messages/messagesSlice.js";
 import { CustomizationProvider } from "../CustomizationProvider.js";
+import { groupMessages } from "../utils/groupUtility.js";
 
 import { AssistantItemComponent } from "./AssistantItem.js";
+import { ItemsGroup } from "./ItemsGroup.js";
 
 const ANSWER: IChatConversationLocalItem = {
     id: "item-1",
@@ -28,6 +30,7 @@ const ANSWER: IChatConversationLocalItem = {
 };
 
 function renderAnswer(message: IChatConversationLocalItem) {
+    const groups = groupMessages([message]);
     const store = configureStore({
         reducer: {
             [chatWindowSliceName]: chatWindowSliceReducer,
@@ -40,11 +43,9 @@ function renderAnswer(message: IChatConversationLocalItem) {
             <IntlProvider locale="en-US" messages={DEFAULT_MESSAGES["en-US"]}>
                 <WorkspaceProvider workspace="ws-1">
                     <CustomizationProvider>
-                        <AssistantItemComponent
-                            message={message}
-                            groups={[{ type: "assistant", messages: [message] }]}
-                            isLast
-                        />
+                        <ItemsGroup group={groups[0]}>
+                            <AssistantItemComponent message={message} groups={groups} isLast />
+                        </ItemsGroup>
                     </CustomizationProvider>
                 </WorkspaceProvider>
             </IntlProvider>
@@ -55,6 +56,25 @@ function renderAnswer(message: IChatConversationLocalItem) {
 afterEach(cleanup);
 
 describe("AssistantItemComponent", () => {
+    it("shows Stopped only once for cancelled skills in an expanded reasoning group", () => {
+        renderAnswer({ ...ANSWER, content: { type: "skillsActivated", skills: [] }, cancelled: true });
+
+        expect(screen.getAllByRole("status")).toHaveLength(1);
+        fireEvent.click(screen.getByRole("button", { name: "Reasoning" }));
+
+        expect(screen.getByTestId("gen-ai-reasoning-group-content")).toBeInTheDocument();
+        expect(screen.getAllByRole("status")).toHaveLength(1);
+        expect(screen.getByRole("status")).toHaveTextContent("Stopped");
+    });
+
+    it.each(["", "Partial answer"])("labels an interrupted response as Stopped and retains '%s'", (text) => {
+        renderAnswer({ ...ANSWER, content: { type: "text", text }, cancelled: true });
+
+        expect(screen.getByRole("status")).toHaveTextContent("Stopped");
+        const message = screen.getByTestId("gen-ai-conversation-assistant-message");
+        expect(message).toHaveTextContent(text || /^Bot:Stopped$/);
+        expect(message).toHaveAttribute("data-state", "cancelled");
+    });
     it("leaves announcing the answer to the chat log, so it is not read twice", () => {
         const { container } = renderAnswer({ ...ANSWER, streaming: false });
 

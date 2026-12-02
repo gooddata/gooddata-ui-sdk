@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { getDataSourceErrorMessage } from "./apiProblemDetail.js";
+import { getApiProblemErrorCode, getDataSourceErrorMessage } from "./apiProblemDetail.js";
 
 const axios400 = (detail?: unknown) =>
     Object.assign(new Error("Request failed with status code 400"), {
@@ -47,5 +47,18 @@ describe("getDataSourceErrorMessage", () => {
     it("keeps plain errors and non-errors readable", () => {
         expect(getDataSourceErrorMessage(new Error("boom"))).toBe("boom");
         expect(getDataSourceErrorMessage("boom")).toBe("boom");
+    });
+});
+
+describe("getApiProblemErrorCode", () => {
+    it("reads the error code from the cause of a converted backend error", () => {
+        const converted = Object.assign(new Error("Request failed with status code 400"), {
+            cause: Object.assign(new Error("Request failed with status code 400"), {
+                response: { status: 400, data: { errorCode: "SECRET_REQUIRED_FOR_DESTINATION_CHANGE" } },
+            }),
+        });
+
+        expect(getApiProblemErrorCode(converted)).toBe("SECRET_REQUIRED_FOR_DESTINATION_CHANGE");
+        expect(getApiProblemErrorCode(new Error("boom"))).toBeUndefined();
     });
 });

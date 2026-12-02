@@ -2,6 +2,7 @@
 
 import { useIntl } from "react-intl";
 
+import { type WeekStart } from "@gooddata/sdk-model";
 import { IntlWrapper } from "@gooddata/sdk-ui";
 import { DateFilterHelpers } from "@gooddata/sdk-ui-filters";
 import { FilterLabel } from "@gooddata/sdk-ui-kit";
@@ -15,6 +16,8 @@ export interface ISelectedPresetNameProps {
     dateFormat: string;
     isInDefaultState: boolean;
     emptyDateValuesFilterMode?: EmptyDateValuesFilterMode;
+    /** the first day of a week; whole weeks are worded by their days */
+    weekStart?: WeekStart;
 }
 
 function PresetName({
@@ -22,6 +25,7 @@ function PresetName({
     dateFormat,
     isInDefaultState,
     withEmptyValues,
+    weekStart,
 }: Omit<ISelectedPresetNameProps, "emptyDateValuesFilterMode"> & {
     /** adds the empty date values mode to the period title; built outside, it needs the AD translations */
     withEmptyValues: (periodTitle: string, isAllTime: boolean) => string;
@@ -36,6 +40,7 @@ function PresetName({
               sdkIntl,
               "full",
               dateFormat,
+              weekStart,
           );
     const title = withEmptyValues(selectionTitle, isAllTimeOption(filter));
 

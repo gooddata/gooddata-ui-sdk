@@ -74,6 +74,12 @@ export interface ICredentialReentry {
      * changed. Use it in `validateForm`: a submit by the Enter key does not blur the focused field.
      */
     validate: () => boolean;
+    /**
+     * Requires the secrets as after a target change. Call it when the backend rejects a request because
+     * the target changed without the secrets, for example, in a part of the URL that the form does not
+     * show. It does nothing when `editMode` is false.
+     */
+    requireAgain: () => void;
 }
 
 const hasMissingSecret = (secrets: Record<string, string | undefined>) =>
@@ -113,6 +119,15 @@ export function useCredentialReentry({
 
     const commit = useCallback(() => setIsCommitRequested(true), []);
 
+    const requireAgain = useCallback(() => {
+        // Outside edit mode there are no stored secrets, and a parent must not keep a change.
+        if (!editMode) {
+            return;
+        }
+        setHasTargetChangedState(true);
+        onTargetChange?.();
+    }, [editMode, onTargetChange]);
+
     const isChanged = (value: string | undefined) =>
         editMode && initialTarget !== undefined && value !== undefined && value !== initialTarget;
 
@@ -140,5 +155,6 @@ export function useCredentialReentry({
             const isChangedNow = isChanged(target) || (editMode && hasTargetChanged);
             return !(isChangedNow && hasMissingSecret(secrets));
         },
+        requireAgain,
     };
 }

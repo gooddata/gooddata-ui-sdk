@@ -11,6 +11,7 @@ import {
     type FilterItem,
     GdcAdCommandType,
     GdcProductName,
+    type IAbsoluteGranularityDateFilter,
     type IRankingFilter as IRankingFilterEmbed,
     type IRemoveFilterContextContent,
     type IRemoveRankingFilterItem,
@@ -35,6 +36,7 @@ import {
 } from "../../selectors/buckets_selector.js";
 import { isReportOpening, isReportSaving } from "../../selectors/export_selector.js";
 import {
+    enableAbsoluteDateFilterGranularity,
     enableComputedAttributes,
     enableSecondGranularities,
 } from "../../selectors/feature_flag_selector.js";
@@ -93,6 +95,7 @@ import {
     mappingDfsFromItemCached,
     validateExternalAttributeFilterValues,
     validateExternalAttributeFilters,
+    withStoredWholePeriodsLocalIdentifier,
 } from "./control_filtering_saga.js";
 
 describe("control filtering saga", () => {
@@ -329,41 +332,192 @@ describe("control filtering saga", () => {
             ]);
         });
 
-        it.each([
-            [
-                "a valid absolute granularity date filter",
-                "2026-01",
-                "unsupportedAbsoluteGranularityDateFilter",
-            ],
-            ["an absolute granularity date filter with a day", "2026-01-01", "invalidFilterDataFormat"],
-        ] as const)("should reject %s", async (_desc, from, error) => {
-            const action: ISetFilterContextRequestedAction = {
+        describe("withStoredWholePeriodsLocalIdentifier", () => {
+            const months = {
+                type: "absoluteGranularity",
+                granularity: "GDC.time.month",
+                from: "2026-01",
+                to: "2026-03",
+            } as const;
+            const quarters = {
+                type: "absoluteGranularity",
+                granularity: "GDC.time.quarter",
+                from: "2026-Q1",
+                to: "2026-Q2",
+            } as const;
+
+            it("should keep the local identifier of the stored whole periods", () => {
+                expect(
+                    withStoredWholePeriodsLocalIdentifier(
+                        { ...quarters, localIdentifier: "filterBarItem" },
+                        { ...months, localIdentifier: "stored" },
+                    ),
+                ).toEqual({ ...quarters, localIdentifier: "stored" });
+            });
+
+            it("should not give stored whole periods a local identifier they do not have", () => {
+                expect(
+                    withStoredWholePeriodsLocalIdentifier(
+                        { ...quarters, localIdentifier: "filterBarItem" },
+                        months,
+                    ),
+                ).toEqual(quarters);
+            });
+
+            it.each([
+                ["no filter", undefined],
+                [
+                    "a filter of another kind",
+                    { name: "ALL_TIME", granularity: undefined, interval: undefined },
+                ],
+            ])("should take the local identifier of the command over %s", (_case, stored) => {
+                const config = { ...quarters, localIdentifier: "fromCommand" };
+
+                expect(withStoredWholePeriodsLocalIdentifier(config, stored)).toBe(config);
+            });
+        });
+
+        describe("absolute granularity date filter", () => {
+            const stateWithDatasets = withData(setupAppStateWithDateDatasetMeta(appState), { buckets });
+            const wholePeriodsAction = (
+                granularity: string,
+                from: string,
+                to?: string,
+            ): ISetFilterContextRequestedAction => ({
                 type: PostEventActionTypeKeys.SET_FILTER_CONTEXT_REQUESTED,
                 payload: {
                     filters: [
                         {
                             absoluteGranularityDateFilter: {
-                                dataSet: { identifier: "date.id" },
-                                granularity: "GDC.time.month",
+                                dataSet: { identifier: "attr.datedataset.closed" },
+                                granularity,
                                 from,
+                                ...(to === undefined ? {} : { to }),
                             },
-                        },
+                            // the command comes from an untyped message, so the helper builds invalid ones too
+                        } as FilterItem,
                     ],
                     postMessageContext: { contextId },
                 },
-            };
+            });
+            const runCommand = (action: ISetFilterContextRequestedAction, isEnabled: boolean) =>
+                expectSaga(handleSetFilterContextRequested, action)
+                    .withState(stateWithDatasets)
+                    .provide([
+                        [select(selectSupportsMultipleDateFilters), true],
+                        [select(enableAbsoluteDateFilterGranularity), isEnabled],
+                    ])
+                    .silentRun(50);
 
-            const saga: RunResult = await expectSaga(handleSetFilterContextRequested, action)
-                .provide([
-                    [select(isReportSaving), false],
-                    [select(isReportOpening), false],
-                    [select(enableSecondGranularities), false],
-                ])
-                .run();
+            it("should set the filter on whole periods of a granularity the date dataset has", async () => {
+                const saga: RunResult = await runCommand(
+                    wholePeriodsAction("GDC.time.week", "2026-01", "2026-05"),
+                    true,
+                );
 
-            expect(saga.effects.put).toEqual([
-                put(setFilterContextFailedAction(CONTROL_FILTERING_ERRORS[error], contextId)),
-            ]);
+                const command = (saga.effects.put ?? []).find(
+                    (effect) => effect?.payload?.action?.type === "STORE/ADD_OR_UPDATE_FILTER_ITEMS",
+                );
+                expect(command?.payload?.action?.payload).toEqual({
+                    dateFilters: [
+                        {
+                            localIdentifier: expect.any(String),
+                            dateDatasetRef: idRef("attr.datedataset.closed"),
+                            overTimeComparisonType: "nothing",
+                            overTimeComparisonMeasures: [],
+                            filterConfig: {
+                                type: "absoluteGranularity",
+                                granularity: "GDC.time.week",
+                                from: "2026-01",
+                                to: "2026-05",
+                            },
+                        },
+                    ],
+                });
+            });
+
+            it.each([
+                ["exclude", { emptyDateValuesFilter: "exclude" }],
+                [undefined, {}],
+            ] as const)("should set how the filter treats empty date values: %s", async (mode, expected) => {
+                const action = wholePeriodsAction("GDC.time.week", "2026-01", "2026-05");
+                Object.assign(
+                    (action.payload.filters[0] as IAbsoluteGranularityDateFilter)
+                        .absoluteGranularityDateFilter,
+                    mode ? { emptyValueHandling: mode } : {},
+                );
+
+                const saga: RunResult = await runCommand(action, true);
+
+                const command = (saga.effects.put ?? []).find(
+                    (effect) => effect?.payload?.action?.type === "STORE/ADD_OR_UPDATE_FILTER_ITEMS",
+                );
+                const [dateFilterPayload] = command?.payload?.action?.payload?.dateFilters ?? [];
+                expect(dateFilterPayload).toMatchObject(expected);
+                expect("emptyDateValuesFilter" in dateFilterPayload).toBe(mode !== undefined);
+            });
+
+            it("should reject the filter with an unknown handling of empty date values", async () => {
+                const action = wholePeriodsAction("GDC.time.week", "2026-01", "2026-05");
+                Object.assign(
+                    (action.payload.filters[0] as IAbsoluteGranularityDateFilter)
+                        .absoluteGranularityDateFilter,
+                    { emptyValueHandling: "none" },
+                );
+
+                const saga: RunResult = await runCommand(action, true);
+
+                expect(saga.effects.put).toEqual([
+                    put(
+                        setFilterContextFailedAction(
+                            CONTROL_FILTERING_ERRORS.invalidFilterDataFormat,
+                            contextId,
+                        ),
+                    ),
+                ]);
+            });
+
+            it.each([
+                [
+                    "when the feature is off",
+                    "GDC.time.week",
+                    "2026-01",
+                    "2026-05",
+                    false,
+                    "invalidDateFilterGranularity",
+                ],
+                [
+                    "of a granularity the date dataset does not have",
+                    "GDC.time.month",
+                    "2026-01",
+                    "2026-03",
+                    true,
+                    "invalidDateFilterGranularity",
+                ],
+                ["with a day", "GDC.time.month", "2026-01-01", "2026-01-31", true, "invalidFilterDataFormat"],
+                ["of days", "GDC.time.date", "2026-01-01", "2026-01-31", true, "invalidFilterDataFormat"],
+                // a range open at one end is not supported in embedding yet
+                [
+                    "without the end of its range",
+                    "GDC.time.week",
+                    "2026-01",
+                    undefined,
+                    true,
+                    "invalidFilterDataFormat",
+                ],
+            ] as const)(
+                "should reject the filter %s",
+                async (_desc, granularity, from, to, isEnabled, error) => {
+                    const saga: RunResult = await runCommand(
+                        wholePeriodsAction(granularity, from, to),
+                        isEnabled,
+                    );
+
+                    expect(saga.effects.put).toEqual([
+                        put(setFilterContextFailedAction(CONTROL_FILTERING_ERRORS[error], contextId)),
+                    ]);
+                },
+            );
         });
 
         it("should return setFilterContextFailedAction when relative date has invalid granularity", async () => {

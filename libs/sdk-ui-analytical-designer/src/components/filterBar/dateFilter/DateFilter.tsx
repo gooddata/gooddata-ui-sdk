@@ -12,7 +12,10 @@ import { _isEqual } from "@gooddata/util";
 
 import { type IDecoratedDateDataset } from "../../../models/decorated_date_dataset.js";
 import { loadDateDatasetsToDateDropdown } from "../../../sagas/date_datasets/date_datasets_actions.js";
-import { enableImprovedMetricDateFilter } from "../../../selectors/feature_flag_selector.js";
+import {
+    enableAbsoluteDateFilterGranularity,
+    enableImprovedMetricDateFilter,
+} from "../../../selectors/feature_flag_selector.js";
 import { setMigratedAdditionalFilters } from "../../../store/filter_bar/filter_bar_actions.js";
 import { type EmptyDateValuesFilterMode } from "../../../store/filter_bar/filter_bar_types.js";
 import { type AppDispatch, type IAppState } from "../../../store/types.js";
@@ -25,7 +28,11 @@ import { CancelButton } from "./Buttons/CancelButton.js";
 import { STATIC_DATE_RANGE_BUTTON_LABEL_FORMAT } from "./constants.js";
 import { datasetRefWithGranularitiesHasSeconds } from "./dateDatasetGranularities.js";
 import { DateDatasetSection } from "./DateDatasetSection/DateDatasetSection.js";
-import { getUncomparableDateFilter, isAllTimeOption } from "./dateFilterOptionFactory.js";
+import {
+    getUncomparableDateFilter,
+    isAllTimeOption,
+    isOptionStoringEmptyValuesMode,
+} from "./dateFilterOptionFactory.js";
 import { ALL_TIME_FILTER_OPTION } from "./defaultFilterOptions.js";
 import { FilterDropdown } from "./FilterDropdown/FilterDropdown.js";
 import { PresetsSection } from "./PresetSection/PresetsSection.js";
@@ -80,6 +87,7 @@ export function DateFilter(ownProps: IDateFilterProps) {
     // the flag writes the empty values mode as the date filter's own handling, which supports include
     // with any period
     const isImprovedMetricDateFilterEnabled = useSelector(enableImprovedMetricDateFilter);
+    const isAbsoluteGranularityEnabled = useSelector(enableAbsoluteDateFilterGranularity);
 
     const dispatch = useDispatch<AppDispatch>();
     const loadDateDatasets = useCallback(
@@ -97,6 +105,8 @@ export function DateFilter(ownProps: IDateFilterProps) {
     const [selectedTimeComparison, setSelectedTimeComparison] = useState(timeComparisonType);
     const [selectedTimeComparisonMeasures, setSelectedTimeComparisonMeasures] =
         useState(timeComparisonMeasures);
+    // the static period's period picker keeps an incomplete or unreadable range to itself and only says so
+    const [isPeriodRangeValid, setIsPeriodRangeValid] = useState(true);
     const {
         selectedAdditionalDateFilters,
         setSelectedAdditionalDateFilters,
@@ -138,9 +148,10 @@ export function DateFilter(ownProps: IDateFilterProps) {
         datasetRefWithGranularitiesHasSeconds(dateDatasetRefsWithGranularities, dateDataset?.ref);
 
     const isAllTime = isAllTimeOption(selectedFilter);
-    const isPeriodSelected = !!selectedFilter.period;
-    // a filter with a period always carries its empty values mode itself, so it keeps include without the flag
-    const isIncludeWithPeriodAllowed = isImprovedMetricDateFilterEnabled || isPeriodSelected;
+    // a filter with a period, or on whole periods of a granularity, always carries its empty values mode
+    // itself, so it keeps include without the flag
+    const isIncludeWithPeriodAllowed =
+        isImprovedMetricDateFilterEnabled || isOptionStoringEmptyValuesMode(selectedFilter);
     const isValidDateDataset = isValidDateDatasetSelected(selectedDateDataset, dateBucketItemDateDatasetRefs);
 
     const applyButtonTooltip = useDisabledApplyButtonTooltip(
@@ -151,7 +162,7 @@ export function DateFilter(ownProps: IDateFilterProps) {
         isIncludeWithPeriodAllowed,
     );
 
-    const isApplyEnabled = useApplyButtonEnabled(
+    const isChangeApplicable = useApplyButtonEnabled(
         selectedFilter,
         filter,
         selectedDateDataset,
@@ -167,6 +178,7 @@ export function DateFilter(ownProps: IDateFilterProps) {
         storedEmptyDateValuesFilter,
         isIncludeWithPeriodAllowed,
     );
+    const isApplyEnabled = isChangeApplicable && isPeriodRangeValid;
 
     const handleOnOpen = () => {
         setDropdownOpen(true);
@@ -217,6 +229,13 @@ export function DateFilter(ownProps: IDateFilterProps) {
         handleOnClose();
     };
 
+    // Enter in the period picker applies only what the Apply button would
+    const handleOnSubmit = () => {
+        if (isApplyEnabled) {
+            handleOnApply();
+        }
+    };
+
     const handleOnDateDataset = (newDateDataset: IDecoratedDateDataset) => {
         if (!areObjRefsEqual(newDateDataset.ref, selectedDateDataset.ref)) {
             migrateToDateDataset(newDateDataset.ref, dateDatasetRefsWithGranularities);
@@ -257,10 +276,12 @@ export function DateFilter(ownProps: IDateFilterProps) {
         }
     };
 
-    // Without the flag the legacy representation drops include, so the button must not word it; a filter with
-    // a period keeps it
+    // Without the flag the legacy representation drops include, so the button must not word it; a filter that
+    // stores the mode itself keeps it
     const buttonEmptyDateValuesFilterMode =
-        storedEmptyDateValuesFilter === "include" && !isImprovedMetricDateFilterEnabled && !filter.period
+        storedEmptyDateValuesFilter === "include" &&
+        !isImprovedMetricDateFilterEnabled &&
+        !isOptionStoringEmptyValuesMode(filter)
             ? undefined
             : storedEmptyDateValuesFilter;
 
@@ -294,6 +315,7 @@ export function DateFilter(ownProps: IDateFilterProps) {
             dateFormat={filterDropdownDateFormat}
             isTimeForAbsoluteRangeEnabled={isTimeForAbsoluteRangeEnabled}
             isSecondsForAbsoluteRangeEnabled={isSecondsForAppliedFilterButton}
+            weekStart={weekStart}
         >
             <DateDatasetSection
                 selectedDateDataset={selectedDateDataset}
@@ -318,9 +340,11 @@ export function DateFilter(ownProps: IDateFilterProps) {
                     isSecondsForAbsoluteRangeEnabled={isSecondsForAbsoluteRangeEnabled}
                     isSecondsGranularityEnabled={isSecondsGranularityEnabled}
                     weekStart={weekStart}
-                    submitForm={handleOnApply}
+                    submitForm={handleOnSubmit}
                     isDisabled={isOtherFiltersDisabled}
                     activeCalendars={activeCalendars}
+                    isAbsoluteGranularityEnabled={isAbsoluteGranularityEnabled}
+                    onPeriodRangeValidityChange={setIsPeriodRangeValid}
                 />
                 {areGenericDateAttributeElementsSupported ? (
                     <AdditionalDateFilters

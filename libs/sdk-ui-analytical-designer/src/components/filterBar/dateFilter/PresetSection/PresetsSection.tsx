@@ -1,6 +1,6 @@
 // (C) 2022-2026 GoodData Corporation
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { FormattedMessage } from "react-intl";
 
@@ -25,6 +25,7 @@ import {
     getDefaultCalendarTab,
     getFilteredGranularities,
     getFiscalTabsConfig,
+    isUiAbsoluteGranularityDateFilterForm,
     isUiPeriodPreset,
 } from "@gooddata/sdk-ui-filters";
 
@@ -33,6 +34,7 @@ import { type IDateDatasetRefWithGranularities } from "../../../../typings/datas
 import { DisableableFilterWrapper } from "../AdditionalFiltersSection/DisableableFilterWrapper.js";
 import { type IDateFilterOption, buildPeriodDateFilterOptionFromPreset } from "../dateFilterOptionFactory.js";
 
+import { getAbsoluteGranularities } from "./absoluteGranularities.js";
 import { DatePresetsDropdown } from "./DatePresetsDropdown.js";
 import { ExcludeCurrentPeriod } from "./ExcludeCurrentPeriod.js";
 import { RelativeDateRange } from "./RelativeDateRange.js";
@@ -84,6 +86,13 @@ export interface IPresetsSectionProps {
     submitForm: () => void;
     isDisabled?: boolean;
     activeCalendars?: IActiveCalendars;
+    /**
+     * Offers whole weeks, months, quarters and years in the static period (the
+     * `enableAbsoluteDateFilterGranularity` setting). A filter that already has them keeps them without it.
+     */
+    isAbsoluteGranularityEnabled?: boolean;
+    /** reports whether the fields of the static period's period picker form a range that can be applied */
+    onPeriodRangeValidityChange?: (isValid: boolean) => void;
 }
 
 export function PresetsSection({
@@ -103,6 +112,8 @@ export function PresetsSection({
     submitForm,
     isDisabled,
     activeCalendars,
+    isAbsoluteGranularityEnabled = false,
+    onPeriodRangeValidityChange,
 }: IPresetsSectionProps) {
     const { filterOption: currentFilterOption } = filter;
     const { supportedDateFilterPresets, supportedChronologicalGranularities } = useSupportedDateFilterPresets(
@@ -166,7 +177,17 @@ export function PresetsSection({
     );
     useResetRelativeRangeWhenUnsupportedOneIsSelected(currentFilterOption, filteredGranularities, onChange);
 
-    const displayDateRange = isAbsoluteDateFilterForm(currentFilterOption);
+    const absoluteGranularities = useMemo(
+        () => getAbsoluteGranularities(isAbsoluteGranularityEnabled, supportedChronologicalGranularities),
+        [isAbsoluteGranularityEnabled, supportedChronologicalGranularities],
+    );
+
+    // the static period is days, or whole weeks, months, quarters or years
+    const staticPeriodOption =
+        isAbsoluteDateFilterForm(currentFilterOption) ||
+        isUiAbsoluteGranularityDateFilterForm(currentFilterOption)
+            ? currentFilterOption
+            : undefined;
     const displayFloatingRange = isRelativeDateFilterForm(currentFilterOption);
     const displayExcludePeriod = DateFilterHelpers.canExcludeCurrentPeriod(currentFilterOption);
 
@@ -226,15 +247,18 @@ export function PresetsSection({
                 onTabChange={handleTabChange}
                 activeCalendars={activeCalendars}
             />
-            {displayDateRange ? (
+            {staticPeriodOption ? (
                 <StaticDateRange
-                    selectedFilter={currentFilterOption}
+                    selectedFilter={staticPeriodOption}
                     onChange={onPresetValueChange}
                     dateFormat={dateFormat}
                     isTimeEnabled={isTimeForAbsoluteRangeEnabled}
                     isSecondsEnabled={isSecondsForAbsoluteRangeEnabled}
                     weekStart={weekStart}
                     submitForm={submitForm}
+                    isGranularityEnabled={isAbsoluteGranularityEnabled}
+                    availableGranularities={absoluteGranularities}
+                    onPeriodRangeValidityChange={onPeriodRangeValidityChange}
                 />
             ) : null}
             {displayFloatingRange ? (

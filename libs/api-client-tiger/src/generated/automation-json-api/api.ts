@@ -390,6 +390,7 @@ export interface AutomationAttributeElementsByValue {
 export type AutomationAttributeFilter = AutomationMatchAttributeFilter | AutomationNegativeAttributeFilter | AutomationPositiveAttributeFilter;
 
 export interface AutomationAttributeFilterByDate {
+    'dataSet'?: AutomationIdentifierRef;
     'filterLocalIdentifier': string;
     'isCommonDate': boolean;
 }
@@ -965,11 +966,11 @@ export interface AutomationDashboardMatchAttributeFilter {
 }
 
 export interface AutomationDashboardMatchAttributeFilterMatchAttributeFilter {
-    'caseSensitive': boolean;
+    'caseSensitive'?: boolean;
     'displayForm': AutomationIdentifierRef;
     'literal': string;
     'localIdentifier'?: string;
-    'negativeSelection': boolean;
+    'negativeSelection'?: boolean;
     'operator': AutomationDashboardMatchAttributeFilterMatchAttributeFilterOperatorEnum;
     'title'?: string;
 }

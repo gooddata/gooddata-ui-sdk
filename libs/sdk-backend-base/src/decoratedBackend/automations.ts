@@ -2,19 +2,18 @@
 
 import {
     type AutomationFilterType,
+    type AutomationRawExportExecutions,
     type AutomationType,
     type IAutomationsQuery,
     type IAutomationsQueryResult,
     type IGetAutomationOptions,
     type IGetAutomationsOptions,
     type IGetAutomationsQueryOptions,
-    type IRawExportCustomOverrides,
     type IWorkspaceAutomationService,
 } from "@gooddata/sdk-backend-spi";
 import {
     type IAutomationMetadataObject,
     type IAutomationMetadataObjectDefinition,
-    type IExecutionDefinition,
 } from "@gooddata/sdk-model";
 
 export abstract class DecoratedAutomationsQuery implements IAutomationsQuery {
@@ -70,10 +69,9 @@ export abstract class DecoratedWorkspaceAutomationsService implements IWorkspace
     createAutomation(
         automation: IAutomationMetadataObjectDefinition,
         options?: IGetAutomationOptions,
-        widgetExecution?: IExecutionDefinition,
-        overrides?: IRawExportCustomOverrides,
+        rawExportExecutions?: AutomationRawExportExecutions,
     ): Promise<IAutomationMetadataObject> {
-        return this.decorated.createAutomation(automation, options, widgetExecution, overrides);
+        return this.decorated.createAutomation(automation, options, rawExportExecutions);
     }
 
     deleteAutomation(id: string): Promise<void> {
@@ -99,10 +97,9 @@ export abstract class DecoratedWorkspaceAutomationsService implements IWorkspace
     updateAutomation(
         automation: IAutomationMetadataObject,
         options?: IGetAutomationOptions,
-        widgetExecution?: IExecutionDefinition,
-        overrides?: IRawExportCustomOverrides,
+        rawExportExecutions?: AutomationRawExportExecutions,
     ): Promise<IAutomationMetadataObject> {
-        return this.decorated.updateAutomation(automation, options, widgetExecution, overrides);
+        return this.decorated.updateAutomation(automation, options, rawExportExecutions);
     }
 
     unsubscribeAutomation(id: string): Promise<void> {

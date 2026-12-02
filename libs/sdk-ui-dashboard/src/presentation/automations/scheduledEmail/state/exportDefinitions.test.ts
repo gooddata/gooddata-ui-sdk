@@ -14,8 +14,16 @@ import {
 } from "@gooddata/sdk-model";
 
 import {
+    makeAutomation,
+    makeDashboardExportDefinition,
+    makeWidgetExportDefinition,
+} from "../tests/scheduledEmail.test.helpers.js";
+
+import {
+    isExportDefinitionOfDialogObject,
     newWidgetExportDefinitionMetadataObjectDefinition,
     widgetExportFilters,
+    withObjectExportFormats,
 } from "./exportDefinitions.js";
 
 const widget: IWidget = {
@@ -104,5 +112,98 @@ describe("newWidgetExportDefinitionMetadataObjectDefinition", () => {
 
     it.each(ALL_FORMATS)("stores no filters for a %s export when there is no filter list", (format) => {
         expect(contentFilters(format, undefined)).not.toHaveProperty("filters");
+    });
+});
+
+describe("isExportDefinitionOfDialogObject", () => {
+    const dashboardPdf = makeDashboardExportDefinition("PDF");
+    const widgetXlsx = makeWidgetExportDefinition("XLSX");
+    const widgetWithoutId = makeWidgetExportDefinition("CSV_RAW", {
+        content: { visualizationObject: "", widget: "" },
+    });
+
+    it("takes the dashboard definitions in a dialog without a widget", () => {
+        expect(isExportDefinitionOfDialogObject(dashboardPdf, undefined)).toBe(true);
+        expect(isExportDefinitionOfDialogObject(widgetXlsx, undefined)).toBe(false);
+        expect(isExportDefinitionOfDialogObject(widgetWithoutId, undefined)).toBe(false);
+    });
+
+    it("takes the definitions of the given widget only", () => {
+        expect(isExportDefinitionOfDialogObject(widgetXlsx, "widget-1")).toBe(true);
+        expect(isExportDefinitionOfDialogObject(widgetXlsx, "widget-2")).toBe(false);
+        expect(isExportDefinitionOfDialogObject(dashboardPdf, "widget-1")).toBe(false);
+        expect(isExportDefinitionOfDialogObject(widgetWithoutId, "widget-1")).toBe(false);
+    });
+});
+
+describe("withObjectExportFormats", () => {
+    const dashboardPdf = makeDashboardExportDefinition("PDF");
+    const xlsx = makeWidgetExportDefinition("XLSX");
+    const csv = makeWidgetExportDefinition("CSV");
+    const newPng = makeWidgetExportDefinition("PNG");
+    const isOfWidget = (exportDefinition: typeof xlsx) =>
+        isExportDefinitionOfDialogObject(exportDefinition, "widget-1");
+    const createPng = (formats: WidgetAttachmentType[]) => formats.map(() => newPng);
+
+    it("drops the object's other formats, adds the missing ones and keeps the other objects in place", () => {
+        const result = withObjectExportFormats(
+            makeAutomation({ exportDefinitions: [xlsx, dashboardPdf, csv] }),
+            isOfWidget,
+            ["CSV", "PNG"],
+            createPng,
+            undefined,
+        );
+
+        expect(result.exportDefinitions).toEqual([dashboardPdf, csv, newPng]);
+        expect(result.exportDefinitions?.[0]).toBe(dashboardPdf);
+        expect(result.exportDefinitions?.[1]).toBe(csv);
+    });
+
+    it("asks only for the formats the object does not have yet", () => {
+        const requested: WidgetAttachmentType[][] = [];
+
+        withObjectExportFormats(
+            makeAutomation({ exportDefinitions: [xlsx] }),
+            isOfWidget,
+            ["XLSX", "CSV", "PNG"],
+            (formats) => {
+                requested.push(formats);
+                return [];
+            },
+            undefined,
+        );
+
+        expect(requested).toEqual([["CSV", "PNG"]]);
+    });
+
+    it("applies the parameter wire to the object's definitions and not to the others", () => {
+        const wire = { tab1: [{ id: "topN", value: "5", title: "Top N" }] };
+
+        const result = withObjectExportFormats(
+            makeAutomation({ exportDefinitions: [dashboardPdf, xlsx] }),
+            isOfWidget,
+            ["XLSX", "PNG"],
+            createPng,
+            wire,
+        );
+
+        expect(result.exportDefinitions?.[0]).toBe(dashboardPdf);
+        expect(
+            result.exportDefinitions
+                ?.slice(1)
+                .map(({ requestPayload }) => requestPayload.content.parametersByTab),
+        ).toEqual([wire, wire]);
+    });
+
+    it("leaves an automation without export definitions with the new ones only", () => {
+        const result = withObjectExportFormats(
+            makeAutomation({ exportDefinitions: undefined }),
+            isOfWidget,
+            ["PNG"],
+            createPng,
+            undefined,
+        );
+
+        expect(result.exportDefinitions).toEqual([newPng]);
     });
 });

@@ -4,6 +4,8 @@ import { type ReactNode, type Ref } from "react";
 
 import classNames from "classnames";
 
+import { type WeekStart } from "@gooddata/sdk-model";
+
 import { type IAdditionalDateFilterLabel } from "../../../../selectors/additional_date_filter_selector.js";
 import { type EmptyDateValuesFilterMode } from "../../../../store/filter_bar/filter_bar_types.js";
 import { type IOverTimeComparisonSummary } from "../../../../typings/over_time_comparison.js";
@@ -28,6 +30,7 @@ export interface IFilterButtonProps {
     warningMessage?: ReactNode;
     isTimeForAbsoluteRangeEnabled: boolean;
     isSecondsForAbsoluteRangeEnabled?: boolean;
+    weekStart?: WeekStart;
 }
 
 export function FilterButton({
@@ -45,6 +48,7 @@ export function FilterButton({
     isTimeForAbsoluteRangeEnabled,
     isSecondsForAbsoluteRangeEnabled,
     emptyDateValuesFilterMode,
+    weekStart,
 }: IFilterButtonProps) {
     const displayWarningIcon = !!warningMessage;
     const buttonClassNames = classNames(
@@ -79,6 +83,7 @@ export function FilterButton({
                     isTimeForAbsoluteRangeEnabled={isTimeForAbsoluteRangeEnabled}
                     isSecondsForAbsoluteRangeEnabled={isSecondsForAbsoluteRangeEnabled}
                     emptyDateValuesFilterMode={emptyDateValuesFilterMode}
+                    weekStart={weekStart}
                 />
             </span>
         </div>

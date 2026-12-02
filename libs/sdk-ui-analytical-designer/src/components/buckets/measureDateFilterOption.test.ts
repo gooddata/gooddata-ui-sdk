@@ -187,4 +187,47 @@ describe("measureDateFilterOption", () => {
             expect(optionToMeasureDateFilterInterval(option)).toBe(config);
         });
     });
+
+    describe("whole periods of a granularity", () => {
+        const quarters = {
+            type: "absoluteGranularity",
+            granularity: "GDC.time.quarter",
+            from: "2025-4",
+            to: "2026-1",
+            localIdentifier: "quarters-filter",
+        } as const;
+
+        it("maps the stored whole periods to the static period option of whole periods", () => {
+            expect(measureDateFilterToOption(storedFilter(quarters))).toEqual({
+                filterOption: expect.objectContaining({
+                    type: "absoluteGranularityForm",
+                    granularity: "GDC.time.quarter",
+                    from: "2025-4",
+                    to: "2026-1",
+                }),
+                excludeCurrentPeriod: false,
+            });
+        });
+
+        it("maps whole weeks, whose granularity the presets do not know", () => {
+            const weeks = { type: "absoluteGranularity", granularity: "GDC.time.week", from: "2026-05" };
+
+            expect(measureDateFilterToOption(storedFilter(weeks))?.filterOption).toMatchObject({
+                type: "absoluteGranularityForm",
+                granularity: "GDC.time.week",
+                from: "2026-05",
+            });
+        });
+
+        it("stores the picked whole periods as the interval", () => {
+            const option = measureDateFilterToOption(storedFilter(quarters));
+
+            expect(optionToMeasureDateFilterInterval(option!)).toEqual({
+                type: "absoluteGranularity",
+                granularity: "GDC.time.quarter",
+                from: "2025-4",
+                to: "2026-1",
+            });
+        });
+    });
 });

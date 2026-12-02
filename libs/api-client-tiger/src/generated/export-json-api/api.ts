@@ -269,6 +269,7 @@ export interface ExportAttributeElementsByValue {
 export type ExportAttributeFilter = ExportMatchAttributeFilter | ExportNegativeAttributeFilter | ExportPositiveAttributeFilter;
 
 export interface ExportAttributeFilterByDate {
+    'dataSet'?: ExportIdentifierRef;
     'filterLocalIdentifier': string;
     'isCommonDate': boolean;
 }
@@ -767,11 +768,11 @@ export interface ExportDashboardMatchAttributeFilter {
 }
 
 export interface ExportDashboardMatchAttributeFilterMatchAttributeFilter {
-    'caseSensitive': boolean;
+    'caseSensitive'?: boolean;
     'displayForm': ExportIdentifierRef;
     'literal': string;
     'localIdentifier'?: string;
-    'negativeSelection': boolean;
+    'negativeSelection'?: boolean;
     'operator': ExportDashboardMatchAttributeFilterMatchAttributeFilterOperatorEnum;
     'title'?: string;
 }

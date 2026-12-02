@@ -25,14 +25,16 @@ type UserMessageConversationContext = {
     backend: IAnalyticalBackend;
     workspace: string;
     isPreview: boolean | undefined;
+    onBackendConversationId?: (id: string) => void;
 };
 
 export function* ensureUserMessageConversation(
-    { backend, workspace, isPreview }: UserMessageConversationContext,
+    { backend, workspace, isPreview, onBackendConversationId }: UserMessageConversationContext,
     conversationState: IChatConversationLocal,
     message: IChatConversationLocalItem,
 ) {
     if (conversationState.id) {
+        onBackendConversationId?.(conversationState.id);
         return conversationState;
     }
 
@@ -51,9 +53,21 @@ export function* ensureUserMessageConversation(
               }
             : undefined,
     );
+    onBackendConversationId?.(created.id);
+    // Keep the backend identity even if the subsequent title update fails.
+    yield put(
+        upsertConversationAction({
+            conversation: {
+                ...created,
+                agentId: created.agentId ?? selectedAgentId,
+                localId: conversationState.localId,
+            },
+        }),
+    );
     const updated: IChatConversation = yield call(api.update.bind(api), created.id, {
         title: message.content.type === "text" ? generateTitleFromQuestion(message.content.text) : undefined,
     });
+    onBackendConversationId?.(updated.id);
 
     return {
         ...updated,
@@ -63,7 +77,7 @@ export function* ensureUserMessageConversation(
 }
 
 export function* flushPendingAgentSwitch(
-    { backend, workspace, isPreview }: UserMessageConversationContext,
+    { backend, workspace, isPreview, onBackendConversationId }: UserMessageConversationContext,
     conversation: IChatConversationLocal,
     userMessageId: string,
     assistantMessageId: string,
@@ -92,6 +106,7 @@ export function* flushPendingAgentSwitch(
                 conversation.id,
                 pendingSwitch.agentId,
             );
+            onBackendConversationId?.(updatedConversation.id);
             // Apply only the switch fields; other metadata may have changed while the request was pending.
             const latestConversation: IChatConversationLocal | undefined = yield select(
                 conversationByIdSelector,
@@ -106,6 +121,7 @@ export function* flushPendingAgentSwitch(
                     },
                 }),
             );
+            return updatedConversation.id;
         } catch (e) {
             console.error("Failed to switch agent before sending message", e);
             yield put(
@@ -126,5 +142,5 @@ export function* flushPendingAgentSwitch(
         }
     }
 
-    return true;
+    return conversation.id;
 }

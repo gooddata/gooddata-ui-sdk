@@ -459,9 +459,20 @@ export interface AttributeElementsByValue {
 export type AttributeFilter = MatchAttributeFilter | NegativeAttributeFilter | PositiveAttributeFilter;
 
 export interface AttributeFilterByDate {
+    'dataSet'?: IdentifierRef;
     'filterLocalIdentifier': string;
     'isCommonDate': boolean;
 }
+
+export interface AttributeFilterConfig {
+    'displayAsLabel'?: IdentifierRef;
+    'localIdentifier': string;
+    'mode'?: AttributeFilterConfigModeEnum;
+    'selectionType'?: AttributeFilterConfigSelectionTypeEnum;
+}
+
+export type AttributeFilterConfigModeEnum = 'readonly' | 'hidden' | 'active';
+export type AttributeFilterConfigSelectionTypeEnum = 'list' | 'text' | 'listOrText';
 
 /**
  * Filter on specific set of label values.
@@ -477,6 +488,13 @@ export interface AttributeFilterParent {
     'filterLocalIdentifier': string;
     'over': Over;
 }
+
+export interface AttributeFilterReference {
+    'displayForm': IdentifierRef;
+    'type': AttributeFilterReferenceTypeEnum;
+}
+
+export type AttributeFilterReferenceTypeEnum = 'attributeFilterReference';
 
 export interface AttributeItem {
     'label': AfmObjectIdentifierLabel;
@@ -1353,11 +1371,11 @@ export interface DashboardMatchAttributeFilter {
 }
 
 export interface DashboardMatchAttributeFilterMatchAttributeFilter {
-    'caseSensitive': boolean;
+    'caseSensitive'?: boolean;
     'displayForm': IdentifierRef;
     'literal': string;
     'localIdentifier'?: string;
-    'negativeSelection': boolean;
+    'negativeSelection'?: boolean;
     'operator': DashboardMatchAttributeFilterMatchAttributeFilterOperatorEnum;
     'title'?: string;
 }
@@ -1549,6 +1567,13 @@ export type DatasetWorkspaceDataFilterIdentifierTypeEnum = 'workspaceDataFilter'
  */
 export type DateFilter = AbsoluteDateFilter | AbsoluteGranularityDateFilter | AllTimeDateFilter | ParameterizedDateFilter | RelativeDateFilter;
 
+export interface DateFilterReference {
+    'dataSet': IdentifierRef;
+    'type': DateFilterReferenceTypeEnum;
+}
+
+export type DateFilterReferenceTypeEnum = 'dateFilterReference';
+
 export interface DateRangeParameterDefinition {
     'defaultValue': DateRangeParameterValue;
     /**
@@ -1640,7 +1665,7 @@ export interface DeclarativeAgent {
     'userGroups'?: Array<DeclarativeUserGroupIdentifier>;
 }
 
-export type DeclarativeAgentCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder';
+export type DeclarativeAgentCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder' | 'document_editor';
 export type DeclarativeAgentSkillsModeEnum = 'all' | 'custom';
 
 /**
@@ -4526,6 +4551,12 @@ export interface IdentifierRefIdentifier {
 export type IdentifierRefIdentifierTypeEnum = 'analyticalDashboard' | 'attribute' | 'attributeHierarchy' | 'dashboardPlugin' | 'dataset' | 'fact' | 'aggregatedFact' | 'label' | 'metric' | 'computedAttribute' | 'userDataFilter' | 'parameter' | 'exportDefinition' | 'automation' | 'automationResult' | 'memoryItem' | 'knowledgeRecommendation' | 'prompt' | 'visualizationObject' | 'filterContext' | 'workspaceSettings' | 'customApplicationSetting' | 'workspaceDataFilter' | 'workspaceDataFilterSetting' | 'filterView' | 'reportPageLayout' | 'reportTemplate' | 'report' | 'pageTemplate' | 'document' | 'documentTemplate' | 'workspaceExportTemplate' | 'workspaceTheme' | 'workspaceColorPalette' | 'fiscalCalendar' | 'fiscalCalendarGranularity';
 
 /**
+ * @type IgnoreDashboardFilter
+ * A reference to a dashboard filter, selected by `type`.
+ */
+export type IgnoreDashboardFilter = { type: 'attributeFilterReference' } & AttributeFilterReference | { type: 'dateFilterReference' } & DateFilterReference | { type: 'measureValueFilterReference' } & MeasureValueFilterReference;
+
+/**
  * Export request object describing the export properties and metadata for image exports.
  */
 export interface ImageExportRequest {
@@ -4701,7 +4732,7 @@ export interface JsonApiAgentInAttributes {
     'skillsMode'?: JsonApiAgentInAttributesSkillsModeEnum;
 }
 
-export type JsonApiAgentInAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder';
+export type JsonApiAgentInAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder' | 'document_editor';
 export type JsonApiAgentInAttributesSkillsModeEnum = 'all' | 'custom';
 
 /**
@@ -4779,7 +4810,7 @@ export interface JsonApiAgentOutAttributes {
     'skillsMode'?: JsonApiAgentOutAttributesSkillsModeEnum;
 }
 
-export type JsonApiAgentOutAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder';
+export type JsonApiAgentOutAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder' | 'document_editor';
 export type JsonApiAgentOutAttributesSkillsModeEnum = 'all' | 'custom';
 
 /**
@@ -4920,7 +4951,7 @@ export interface JsonApiAgentPatchAttributes {
     'skillsMode'?: JsonApiAgentPatchAttributesSkillsModeEnum;
 }
 
-export type JsonApiAgentPatchAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder';
+export type JsonApiAgentPatchAttributesCustomSkillsEnum = 'alert' | 'anomaly_detection' | 'clustering' | 'forecasting' | 'key_driver_analysis' | 'metric' | 'schedule_export' | 'visualization' | 'visualization_summary' | 'dashboard_summary' | 'what_if_analysis' | 'knowledge' | 'dashboard_builder' | 'dashboard_editor' | 'report_builder' | 'document_builder' | 'document_editor';
 export type JsonApiAgentPatchAttributesSkillsModeEnum = 'all' | 'custom';
 
 /**
@@ -13285,12 +13316,12 @@ export interface JsonApiPublisherDocumentInAttributes {
  * Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
  */
 export interface JsonApiPublisherDocumentInAttributesContent {
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     'defaults'?: PublisherDocumentDefaults;
     /**
      * Document filters, at most one per attribute display form or date dataset.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Locale for formatting dates in variables, charts and tables.
      */
@@ -13302,11 +13333,11 @@ export interface JsonApiPublisherDocumentInAttributesContent {
     /**
      * The document\'s pages, when it has no sections.
      */
-    'pages'?: Array<PublisherDocumentPage>;
+    'pages'?: Array<PublisherDocumentPageV3>;
     /**
      * Groups of pages, when the document has no top-level pages.
      */
-    'sections'?: Array<PublisherDocumentSection>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     'style'?: PublisherDocumentAreaStyle;
 }
 
@@ -13364,12 +13395,12 @@ export interface JsonApiPublisherDocumentOutAttributes {
  * Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
  */
 export interface JsonApiPublisherDocumentOutAttributesContent {
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     'defaults'?: PublisherDocumentDefaults;
     /**
      * Document filters, at most one per attribute display form or date dataset.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Locale for formatting dates in variables, charts and tables.
      */
@@ -13381,11 +13412,11 @@ export interface JsonApiPublisherDocumentOutAttributesContent {
     /**
      * The document\'s pages, when it has no sections.
      */
-    'pages'?: Array<PublisherDocumentPage>;
+    'pages'?: Array<PublisherDocumentPageV3>;
     /**
      * Groups of pages, when the document has no top-level pages.
      */
-    'sections'?: Array<PublisherDocumentSection>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     'style'?: PublisherDocumentAreaStyle;
 }
 
@@ -13561,12 +13592,12 @@ export interface JsonApiPublisherDocumentPageTemplateInAttributesContent {
     /**
      * Page filters; stored, not applied.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Editor hint.
      */
     'kind'?: JsonApiPublisherDocumentPageTemplateInAttributesContentKindEnum;
-    'layout': PublisherDocumentLayoutNode;
+    'layout': PublisherDocumentLayoutNodeV3;
     /**
      * Speaker notes in markdown, never drawn.
      */
@@ -13632,12 +13663,12 @@ export interface JsonApiPublisherDocumentPageTemplateOutAttributesContent {
     /**
      * Page filters; stored, not applied.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Editor hint.
      */
     'kind'?: JsonApiPublisherDocumentPageTemplateOutAttributesContentKindEnum;
-    'layout': PublisherDocumentLayoutNode;
+    'layout': PublisherDocumentLayoutNodeV3;
     /**
      * Speaker notes in markdown, never drawn.
      */
@@ -13810,12 +13841,12 @@ export interface JsonApiPublisherDocumentPageTemplatePatchAttributesContent {
     /**
      * Page filters; stored, not applied.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Editor hint.
      */
     'kind'?: JsonApiPublisherDocumentPageTemplatePatchAttributesContentKindEnum;
-    'layout': PublisherDocumentLayoutNode;
+    'layout': PublisherDocumentLayoutNodeV3;
     /**
      * Speaker notes in markdown, never drawn.
      */
@@ -13867,12 +13898,12 @@ export interface JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesCon
     /**
      * Page filters; stored, not applied.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Editor hint.
      */
     'kind'?: JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContentKindEnum;
-    'layout': PublisherDocumentLayoutNode;
+    'layout': PublisherDocumentLayoutNodeV3;
     /**
      * Speaker notes in markdown, never drawn.
      */
@@ -13922,12 +13953,12 @@ export interface JsonApiPublisherDocumentPatchAttributes {
  * Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
  */
 export interface JsonApiPublisherDocumentPatchAttributesContent {
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     'defaults'?: PublisherDocumentDefaults;
     /**
      * Document filters, at most one per attribute display form or date dataset.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Locale for formatting dates in variables, charts and tables.
      */
@@ -13939,11 +13970,11 @@ export interface JsonApiPublisherDocumentPatchAttributesContent {
     /**
      * The document\'s pages, when it has no sections.
      */
-    'pages'?: Array<PublisherDocumentPage>;
+    'pages'?: Array<PublisherDocumentPageV3>;
     /**
      * Groups of pages, when the document has no top-level pages.
      */
-    'sections'?: Array<PublisherDocumentSection>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     'style'?: PublisherDocumentAreaStyle;
 }
 
@@ -13991,12 +14022,12 @@ export interface JsonApiPublisherDocumentPostOptionalIdAttributes {
  * Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
  */
 export interface JsonApiPublisherDocumentPostOptionalIdAttributesContent {
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     'defaults'?: PublisherDocumentDefaults;
     /**
      * Document filters, at most one per attribute display form or date dataset.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Locale for formatting dates in variables, charts and tables.
      */
@@ -14008,11 +14039,11 @@ export interface JsonApiPublisherDocumentPostOptionalIdAttributesContent {
     /**
      * The document\'s pages, when it has no sections.
      */
-    'pages'?: Array<PublisherDocumentPage>;
+    'pages'?: Array<PublisherDocumentPageV3>;
     /**
      * Groups of pages, when the document has no top-level pages.
      */
-    'sections'?: Array<PublisherDocumentSection>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     'style'?: PublisherDocumentAreaStyle;
 }
 
@@ -14059,12 +14090,12 @@ export interface JsonApiPublisherDocumentTemplateInAttributes {
  * Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
  */
 export interface JsonApiPublisherDocumentTemplateInAttributesContent {
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     'defaults'?: PublisherDocumentDefaults;
     /**
      * Document filters, at most one per attribute display form or date dataset.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Locale for formatting dates in variables, charts and tables.
      */
@@ -14076,11 +14107,11 @@ export interface JsonApiPublisherDocumentTemplateInAttributesContent {
     /**
      * The document\'s pages, when it has no sections.
      */
-    'pages'?: Array<PublisherDocumentPage>;
+    'pages'?: Array<PublisherDocumentPageV3>;
     /**
      * Groups of pages, when the document has no top-level pages.
      */
-    'sections'?: Array<PublisherDocumentSection>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     'style'?: PublisherDocumentAreaStyle;
 }
 
@@ -14131,12 +14162,12 @@ export interface JsonApiPublisherDocumentTemplateOutAttributes {
  * Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
  */
 export interface JsonApiPublisherDocumentTemplateOutAttributesContent {
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     'defaults'?: PublisherDocumentDefaults;
     /**
      * Document filters, at most one per attribute display form or date dataset.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Locale for formatting dates in variables, charts and tables.
      */
@@ -14148,11 +14179,11 @@ export interface JsonApiPublisherDocumentTemplateOutAttributesContent {
     /**
      * The document\'s pages, when it has no sections.
      */
-    'pages'?: Array<PublisherDocumentPage>;
+    'pages'?: Array<PublisherDocumentPageV3>;
     /**
      * Groups of pages, when the document has no top-level pages.
      */
-    'sections'?: Array<PublisherDocumentSection>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     'style'?: PublisherDocumentAreaStyle;
 }
 
@@ -14314,12 +14345,12 @@ export interface JsonApiPublisherDocumentTemplatePatchAttributes {
  * Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
  */
 export interface JsonApiPublisherDocumentTemplatePatchAttributesContent {
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     'defaults'?: PublisherDocumentDefaults;
     /**
      * Document filters, at most one per attribute display form or date dataset.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Locale for formatting dates in variables, charts and tables.
      */
@@ -14331,11 +14362,11 @@ export interface JsonApiPublisherDocumentTemplatePatchAttributesContent {
     /**
      * The document\'s pages, when it has no sections.
      */
-    'pages'?: Array<PublisherDocumentPage>;
+    'pages'?: Array<PublisherDocumentPageV3>;
     /**
      * Groups of pages, when the document has no top-level pages.
      */
-    'sections'?: Array<PublisherDocumentSection>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     'style'?: PublisherDocumentAreaStyle;
 }
 
@@ -14376,12 +14407,12 @@ export interface JsonApiPublisherDocumentTemplatePostOptionalIdAttributes {
  * Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
  */
 export interface JsonApiPublisherDocumentTemplatePostOptionalIdAttributesContent {
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     'defaults'?: PublisherDocumentDefaults;
     /**
      * Document filters, at most one per attribute display form or date dataset.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Locale for formatting dates in variables, charts and tables.
      */
@@ -14393,11 +14424,11 @@ export interface JsonApiPublisherDocumentTemplatePostOptionalIdAttributesContent
     /**
      * The document\'s pages, when it has no sections.
      */
-    'pages'?: Array<PublisherDocumentPage>;
+    'pages'?: Array<PublisherDocumentPageV3>;
     /**
      * Groups of pages, when the document has no top-level pages.
      */
-    'sections'?: Array<PublisherDocumentSection>;
+    'sections'?: Array<PublisherDocumentSectionV3>;
     'style'?: PublisherDocumentAreaStyle;
 }
 
@@ -18593,6 +18624,13 @@ export type MeasureValueCondition = ComparisonCondition | RangeCondition;
  */
 export type MeasureValueFilter = ComparisonMeasureValueFilter | CompoundMeasureValueFilter | RangeMeasureValueFilter;
 
+export interface MeasureValueFilterReference {
+    'measure': IdentifierRef;
+    'type': MeasureValueFilterReferenceTypeEnum;
+}
+
+export type MeasureValueFilterReferenceTypeEnum = 'measureValueFilterReference';
+
 /**
  * (EXPERIMENTAL) Override for a catalog metric definition.
  */
@@ -19337,6 +19375,29 @@ export interface PublisherDocumentColumn {
 
 export type PublisherDocumentColumnTypeEnum = 'column';
 
+/**
+ * Lays its children out top to bottom.
+ */
+export interface PublisherDocumentColumnV3 {
+    /**
+     * Child nodes from top to bottom, in reading order; an empty list is a spacer.
+     */
+    'children': Array<PublisherDocumentLayoutNodeV3>;
+    'id'?: string;
+    /**
+     * Locks the container in the document editor; never checked on write.
+     */
+    'locked'?: boolean;
+    /**
+     * Share of the parent\'s main axis, greater than 0. Default 1.
+     */
+    'proportion'?: number;
+    'style'?: PublisherDocumentContainerStyle;
+    'type': PublisherDocumentColumnV3TypeEnum;
+}
+
+export type PublisherDocumentColumnV3TypeEnum = 'column';
+
 export interface PublisherDocumentComparisonCondition {
     'comparison': PublisherDocumentComparisonConditionComparison;
 }
@@ -19494,9 +19555,38 @@ export type PublisherDocumentContainerStylePaddingRight = number | string;
 export type PublisherDocumentContainerStylePaddingTop = number | string;
 
 /**
- * Content of a document or a document template. Holds `pages` or `sections`, never both.
+ * Content of a document or a document template, in the shape its `version` names.
  */
 export interface PublisherDocumentContent {
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
+    'defaults'?: PublisherDocumentDefaults;
+    /**
+     * Document filters, at most one per attribute display form or date dataset.
+     */
+    'filters'?: Array<DashboardFilter>;
+    /**
+     * Locale for formatting dates in variables, charts and tables.
+     */
+    'formatLocale'?: string;
+    /**
+     * Locale of the text the product writes, such as `de-DE`.
+     */
+    'locale'?: string;
+    /**
+     * The document\'s pages, when it has no sections.
+     */
+    'pages'?: Array<PublisherDocumentPageV3>;
+    /**
+     * Groups of pages, when the document has no top-level pages.
+     */
+    'sections'?: Array<PublisherDocumentSectionV3>;
+    'style'?: PublisherDocumentAreaStyle;
+}
+
+/**
+ * Content of a document or a document template. Holds `pages` or `sections`, never both.
+ */
+export interface PublisherDocumentContentV2 {
     'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
     'defaults'?: PublisherDocumentDefaults;
     /**
@@ -19519,6 +19609,35 @@ export interface PublisherDocumentContent {
      * Groups of pages, when the document has no top-level pages.
      */
     'sections'?: Array<PublisherDocumentSection>;
+    'style'?: PublisherDocumentAreaStyle;
+}
+
+/**
+ * Content of a document or a document template at version 3, with tiger references. Holds `pages` or `sections`, never both.
+ */
+export interface PublisherDocumentContentV3 {
+    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
+    'defaults'?: PublisherDocumentDefaults;
+    /**
+     * Document filters, at most one per attribute display form or date dataset.
+     */
+    'filters'?: Array<DashboardFilter>;
+    /**
+     * Locale for formatting dates in variables, charts and tables.
+     */
+    'formatLocale'?: string;
+    /**
+     * Locale of the text the product writes, such as `de-DE`.
+     */
+    'locale'?: string;
+    /**
+     * The document\'s pages, when it has no sections.
+     */
+    'pages'?: Array<PublisherDocumentPageV3>;
+    /**
+     * Groups of pages, when the document has no top-level pages.
+     */
+    'sections'?: Array<PublisherDocumentSectionV3>;
     'style'?: PublisherDocumentAreaStyle;
 }
 
@@ -19805,6 +19924,12 @@ export type PublisherDocumentImageWidgetStylePaddingTop = number | string;
  */
 export type PublisherDocumentLayoutNode = { type: 'column' } & PublisherDocumentColumn | { type: 'heading' } & PublisherDocumentHeadingWidget | { type: 'image' } & PublisherDocumentImageWidget | { type: 'row' } & PublisherDocumentRow | { type: 'takeaway' } & PublisherDocumentTakeawayWidget | { type: 'text' } & PublisherDocumentTextWidget | { type: 'title' } & PublisherDocumentTitleWidget | { type: 'visualization' } & PublisherDocumentVisualizationWidget;
 
+/**
+ * @type PublisherDocumentLayoutNodeV3
+ * A layout node: a row or column container, or a widget. The shape is selected by `type`.
+ */
+export type PublisherDocumentLayoutNodeV3 = { type: 'column' } & PublisherDocumentColumnV3 | { type: 'heading' } & PublisherDocumentHeadingWidget | { type: 'image' } & PublisherDocumentImageWidget | { type: 'row' } & PublisherDocumentRowV3 | { type: 'takeaway' } & PublisherDocumentTakeawayWidget | { type: 'text' } & PublisherDocumentTextWidget | { type: 'title' } & PublisherDocumentTitleWidget | { type: 'visualization' } & PublisherDocumentVisualizationWidgetV3;
+
 export interface PublisherDocumentLegendDisplay {
     'position'?: PublisherDocumentLegendDisplayPositionEnum;
     'visible'?: boolean;
@@ -19992,18 +20117,18 @@ export type PublisherDocumentPageStylePaddingRight = number | string;
 export type PublisherDocumentPageStylePaddingTop = number | string;
 
 /**
- * Content of a page template: one page without `id` and `visible`.
+ * Content of a page template, in the shape its `version` names.
  */
 export interface PublisherDocumentPageTemplateContent {
     /**
      * Page filters; stored, not applied.
      */
-    'filters'?: Array<PublisherDocumentFilter>;
+    'filters'?: Array<DashboardFilter>;
     /**
      * Editor hint.
      */
     'kind'?: PublisherDocumentPageTemplateContentKindEnum;
-    'layout': PublisherDocumentLayoutNode;
+    'layout': PublisherDocumentLayoutNodeV3;
     /**
      * Speaker notes in markdown, never drawn.
      */
@@ -20014,6 +20139,86 @@ export interface PublisherDocumentPageTemplateContent {
 
 export type PublisherDocumentPageTemplateContentKindEnum = 'cover' | 'section' | 'content';
 export type PublisherDocumentPageTemplateContentPageSizeEnum = 'widescreen';
+
+/**
+ * Content of a page template: one page without `id` and `visible`.
+ */
+export interface PublisherDocumentPageTemplateContentV2 {
+    /**
+     * Page filters; stored, not applied.
+     */
+    'filters'?: Array<PublisherDocumentFilter>;
+    /**
+     * Editor hint.
+     */
+    'kind'?: PublisherDocumentPageTemplateContentV2KindEnum;
+    'layout': PublisherDocumentLayoutNode;
+    /**
+     * Speaker notes in markdown, never drawn.
+     */
+    'notes'?: string;
+    'pageSize'?: PublisherDocumentPageTemplateContentV2PageSizeEnum;
+    'style'?: PublisherDocumentPageStyle;
+}
+
+export type PublisherDocumentPageTemplateContentV2KindEnum = 'cover' | 'section' | 'content';
+export type PublisherDocumentPageTemplateContentV2PageSizeEnum = 'widescreen';
+
+/**
+ * Content of a page template at version 3: one page without `id` and `visible`.
+ */
+export interface PublisherDocumentPageTemplateContentV3 {
+    /**
+     * Page filters; stored, not applied.
+     */
+    'filters'?: Array<DashboardFilter>;
+    /**
+     * Editor hint.
+     */
+    'kind'?: PublisherDocumentPageTemplateContentV3KindEnum;
+    'layout': PublisherDocumentLayoutNodeV3;
+    /**
+     * Speaker notes in markdown, never drawn.
+     */
+    'notes'?: string;
+    'pageSize'?: PublisherDocumentPageTemplateContentV3PageSizeEnum;
+    'style'?: PublisherDocumentPageStyle;
+}
+
+export type PublisherDocumentPageTemplateContentV3KindEnum = 'cover' | 'section' | 'content';
+export type PublisherDocumentPageTemplateContentV3PageSizeEnum = 'widescreen';
+
+/**
+ * A page of a document.
+ */
+export interface PublisherDocumentPageV3 {
+    /**
+     * Page filters; stored, not applied.
+     */
+    'filters'?: Array<DashboardFilter>;
+    /**
+     * Unique within the document. Required in the declarative layout. A REST write can omit it. The server then generates it.
+     */
+    'id'?: string;
+    /**
+     * Editor hint.
+     */
+    'kind'?: PublisherDocumentPageV3KindEnum;
+    'layout': PublisherDocumentLayoutNodeV3;
+    /**
+     * Speaker notes in markdown, never drawn.
+     */
+    'notes'?: string;
+    'pageSize'?: PublisherDocumentPageV3PageSizeEnum;
+    'style'?: PublisherDocumentPageStyle;
+    /**
+     * `false` keeps the page out of the viewer, exports and page numbering. Default `true`.
+     */
+    'visible'?: boolean;
+}
+
+export type PublisherDocumentPageV3KindEnum = 'cover' | 'section' | 'content';
+export type PublisherDocumentPageV3PageSizeEnum = 'widescreen';
 
 /**
  * @type PublisherDocumentPeriod
@@ -20058,6 +20263,29 @@ export interface PublisherDocumentRow {
 export type PublisherDocumentRowTypeEnum = 'row';
 
 /**
+ * Lays its children out left to right.
+ */
+export interface PublisherDocumentRowV3 {
+    /**
+     * Child nodes from left to right, in reading order; an empty list is a spacer.
+     */
+    'children': Array<PublisherDocumentLayoutNodeV3>;
+    'id'?: string;
+    /**
+     * Locks the container in the document editor; never checked on write.
+     */
+    'locked'?: boolean;
+    /**
+     * Share of the parent\'s main axis, greater than 0. Default 1.
+     */
+    'proportion'?: number;
+    'style'?: PublisherDocumentContainerStyle;
+    'type': PublisherDocumentRowV3TypeEnum;
+}
+
+export type PublisherDocumentRowV3TypeEnum = 'row';
+
+/**
  * A group of pages, like a dashboard tab.
  */
 export interface PublisherDocumentSection {
@@ -20067,6 +20295,19 @@ export interface PublisherDocumentSection {
      */
     'id'?: string;
     'pages': Array<PublisherDocumentPage>;
+    'title'?: string;
+}
+
+/**
+ * A group of pages, like a dashboard tab.
+ */
+export interface PublisherDocumentSectionV3 {
+    'description'?: string;
+    /**
+     * Unique within the document. Required in the declarative layout. A REST write can omit it. The server then generates it.
+     */
+    'id'?: string;
+    'pages': Array<PublisherDocumentPageV3>;
     'title'?: string;
 }
 
@@ -20539,6 +20780,43 @@ export interface PublisherDocumentVisualizationWidget {
 }
 
 export type PublisherDocumentVisualizationWidgetTypeEnum = 'visualization';
+
+/**
+ * A saved visualization. `visualization` is a `visualizationObject` reference; `dateDataSet` is the date dataset the document period filters, a `dataset` reference.
+ */
+export interface PublisherDocumentVisualizationWidgetV3 {
+    /**
+     * Defaults to the visualization\'s description.
+     */
+    'altText'?: string;
+    'dateDataSet'?: IdentifierRef;
+    'display'?: PublisherDocumentVisualizationDisplay;
+    /**
+     * Widget filters; stored, not applied.
+     */
+    'filters'?: Array<DashboardFilter>;
+    /**
+     * Unique within the page.
+     */
+    'id': string;
+    /**
+     * Document filters this widget ignores.
+     */
+    'ignoreDocumentFilters'?: Array<IgnoreDashboardFilter>;
+    'ignoreDocumentPeriod'?: boolean;
+    /**
+     * Locks the widget in the document editor; never checked on write.
+     */
+    'locked'?: boolean;
+    'placeholder'?: PublisherDocumentWidgetPlaceholder;
+    'proportion'?: number;
+    'style'?: PublisherDocumentVisualizationStyle;
+    'title'?: PublisherDocumentWidgetTitle;
+    'type': PublisherDocumentVisualizationWidgetV3TypeEnum;
+    'visualization'?: IdentifierRef;
+}
+
+export type PublisherDocumentVisualizationWidgetV3TypeEnum = 'visualization';
 
 /**
  * What the editor shows in an empty widget.

@@ -12,6 +12,8 @@ import {
     type IWidget,
     type WidgetAttachmentType,
     insightProperties,
+    isExportDefinitionDashboardRequestPayload,
+    isExportDefinitionVisualizationObjectRequestPayload,
 } from "@gooddata/sdk-model";
 
 import { setExportParametersByTab } from "../../../../_staging/automation/index.js";
@@ -28,6 +30,57 @@ export function withRebuiltExportDefinitions(
 ): IAutomationMetadataObjectDefinition {
     const next = { ...automation, exportDefinitions };
     return parametersByTab ? setExportParametersByTab(next, parametersByTab) : next;
+}
+
+type AutomationExportDefinition = NonNullable<
+    IAutomationMetadataObjectDefinition["exportDefinitions"]
+>[number];
+
+/**
+ * Whether the export definition belongs to the object the dialog is opened for: the widget with the
+ * given identifier, or the dashboard when there is none. An automation can hold more objects than that one.
+ */
+export function isExportDefinitionOfDialogObject(
+    { requestPayload }: AutomationExportDefinition,
+    widgetId: string | undefined,
+): boolean {
+    return widgetId
+        ? isExportDefinitionVisualizationObjectRequestPayload(requestPayload) &&
+              requestPayload.content.widget === widgetId
+        : isExportDefinitionDashboardRequestPayload(requestPayload);
+}
+
+/**
+ * Sets the formats of one object of the automation: its export definitions of other formats are removed
+ * and the missing ones are created. The export definitions of the other objects stay as they are, and
+ * the parameter wire is applied only to the definitions of this object.
+ */
+export function withObjectExportFormats<TFormat extends DashboardAttachmentType | WidgetAttachmentType>(
+    automation: IAutomationMetadataObjectDefinition,
+    isOfObject: (exportDefinition: AutomationExportDefinition) => boolean,
+    formats: TFormat[],
+    createExportDefinitions: (formats: TFormat[]) => IExportDefinitionMetadataObjectDefinition[],
+    parametersByTab: Record<string, IDashboardExportParameter[]> | undefined,
+): IAutomationMetadataObjectDefinition {
+    const current = automation.exportDefinitions ?? [];
+    const selectedFormats = new Set<string>(formats);
+    const objectFormats = new Set<string>(
+        current.filter(isOfObject).map((exportDefinition) => exportDefinition.requestPayload.format),
+    );
+    const withParameters = (exportDefinitions: AutomationExportDefinition[]) =>
+        withRebuiltExportDefinitions(automation, exportDefinitions, parametersByTab).exportDefinitions ?? [];
+
+    const kept = current.flatMap((exportDefinition) => {
+        if (!isOfObject(exportDefinition)) {
+            return [exportDefinition];
+        }
+        return selectedFormats.has(exportDefinition.requestPayload.format)
+            ? withParameters([exportDefinition])
+            : [];
+    });
+    const added = createExportDefinitions(formats.filter((format) => !objectFormats.has(format)));
+
+    return { ...automation, exportDefinitions: [...kept, ...withParameters(added)] };
 }
 
 /**

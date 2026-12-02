@@ -539,6 +539,8 @@ export type {
     IGetAutomationsOptions,
     IAutomationsQuery,
     IAutomationsQueryResult,
+    IAutomationRawExportExecution,
+    AutomationRawExportExecutions,
 } from "./workspace/automations/index.js";
 
 export type {

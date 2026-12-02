@@ -14,6 +14,7 @@ import { type IRawBucketItem } from "../../typings/buckets.js";
 import { type ICatalogEntry } from "../../typings/state_objects.js";
 import {
     type EmptyDateValuesFilterMode,
+    type IAbsoluteGranularityDateFilterConfig,
     type IAttributeElement,
     type IAttributeFilter,
     type IDateFilterConfig,
@@ -34,7 +35,7 @@ export interface IUpdateDateFilterActionPayload {
     localIdentifier: string;
     overTimeComparisonType?: OverTimeComparisonType;
     overTimeComparisonMeasures?: string[];
-    filterConfig: IDateFilterConfig | IParameterizedDateFilterConfig;
+    filterConfig: IDateFilterConfig | IParameterizedDateFilterConfig | IAbsoluteGranularityDateFilterConfig;
     dateDatasetRef: ObjRef;
     additionalDateAttributeFilters?: IFilter[];
     isCurrentPeriodExcluded?: boolean;
@@ -198,7 +199,7 @@ export interface IMetricDateFilterStorePayload extends Omit<
     IMetricDateFilterApplyPayload,
     "dateFilterOption"
 > {
-    interval: IPresetItem;
+    interval: IPresetItem | IAbsoluteGranularityDateFilterConfig;
 }
 
 export const storeSetBucketItemApplyMetricDateFilter = createAction(

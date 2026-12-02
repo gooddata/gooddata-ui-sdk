@@ -49,6 +49,7 @@ import { type StaticPeriodGranularity, resolvePeriodBoundary } from "../utils/St
 import { getWeekStartDateFnsLocale } from "../utils/weekStartDateFnsLocale.js";
 
 import { AccessibleFieldInput } from "./AccessibleFieldInput.js";
+import { CalendarOverlayHost } from "./CalendarOverlayHost.js";
 import { DateFnsRangePicker } from "./dateFnsRangePicker.js";
 import { toDisplayDateFormat } from "./displayDateFormat.js";
 import { isNonexistentDate } from "./nonexistentDate.js";
@@ -346,9 +347,11 @@ export function PeriodRangePickerImpl({
     dateFormat,
     customRangeHint,
     onValidityChange,
+    shouldOverlayDatePicker = false,
 }: IPeriodRangePickerProps) {
     const intl = useIntl();
     const wrapperRef = useRef<HTMLDivElement | null>(null);
+    const [overlayHost, setOverlayHost] = useState<HTMLDivElement | null>(null);
     const debouncedSubmitForm = useDebounce(submitForm, 0);
 
     const hintId = useIdPrefixed("gd-period-range-picker-hint");
@@ -780,7 +783,12 @@ export function PeriodRangePickerImpl({
         [granularity, weekStart, range, onRangeChange, resolveSideValue],
     );
 
-    const getPopupContainer = useCallback(() => wrapperRef.current ?? document.body, []);
+    // The calendar sits inside the picker, where the stylesheet scopes it, unless it has to escape a clipping
+    // ancestor - then in the overlay host, which carries the same scope.
+    const getPopupContainer = useCallback(
+        () => overlayHost ?? wrapperRef.current ?? document.body,
+        [overlayHost],
+    );
 
     // The calendar can take focus. Pressing it would blur the field before the picked period reaches it, which
     // commits the field's previous value, and the calendar's own blur would then be reported for the other field.
@@ -848,6 +856,7 @@ export function PeriodRangePickerImpl({
                 </div>
             ) : null}
             <PreviewAnnouncer message={previewAnnouncement} />
+            {shouldOverlayDatePicker ? <CalendarOverlayHost onHostChange={setOverlayHost} /> : null}
         </div>
     );
 }

@@ -11,6 +11,7 @@ import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
 import { getDefaultPdfPageSize } from "../utils/pdfPageSize.js";
 
+import { isExportDefinitionOfDialogObject } from "./exportDefinitions.js";
 import { useScheduledExportDraft } from "./ScheduledExportDraftContext.js";
 import { type IScheduledExportAttachments } from "./types.js";
 
@@ -18,6 +19,9 @@ import { type IScheduledExportAttachments } from "./types.js";
  * Reads what the scheduled-export dialog's attachment section displays: the selected formats, which
  * export kinds are present, the per-format settings with their fallbacks, and the slides template
  * chosen per format.
+ *
+ * The formats, settings and templates are those of the object the dialog is opened for (the widget, or
+ * the dashboard without one); a schedule can hold export definitions of other objects too.
  *
  * Derived per consumer rather than published on a context: every value is a pure function of the
  * draft and of workspace settings, and no consumer observes their identity. The handlers that
@@ -28,19 +32,27 @@ import { type IScheduledExportAttachments } from "./types.js";
  */
 export function useScheduledExportAttachments(): IScheduledExportAttachments {
     const { settings } = useAutomationsContext();
-    const { widget, insight } = useScheduledEmailDialogContext();
+    const { widget } = useScheduledEmailDialogContext();
     const { editedAutomation } = useScheduledExportDraft();
 
     const defaultPdfPageSize = getDefaultPdfPageSize(settings?.formatLocale);
-    const isWidget = !!widget && !!insight;
+    const widgetId = widget?.identifier;
+
+    const objectExportDefinitions = useMemo(
+        () =>
+            editedAutomation.exportDefinitions?.filter((exportDefinition) =>
+                isExportDefinitionOfDialogObject(exportDefinition, widgetId),
+            ),
+        [editedAutomation.exportDefinitions, widgetId],
+    );
 
     const selectedAttachments = useMemo(() => {
         return (
-            editedAutomation.exportDefinitions
+            objectExportDefinitions
                 ?.map((exportDefinition) => exportDefinition.requestPayload.format)
                 .filter(Boolean) ?? []
         );
-    }, [editedAutomation.exportDefinitions]);
+    }, [objectExportDefinitions]);
 
     const isDashboardExportSelected =
         editedAutomation.exportDefinitions?.some((exportDefinition) =>
@@ -65,7 +77,7 @@ export function useScheduledExportAttachments(): IScheduledExportAttachments {
             return false;
         }) ?? false;
 
-    const xlsxExportSettings = editedAutomation.exportDefinitions?.find(
+    const xlsxExportSettings = objectExportDefinitions?.find(
         (exportDefinition) => exportDefinition.requestPayload.format === "XLSX",
     )?.requestPayload.settings;
 
@@ -74,7 +86,7 @@ export function useScheduledExportAttachments(): IScheduledExportAttachments {
         exportInfo: xlsxExportSettings?.exportInfo ?? true,
     };
 
-    const pdfVisualizationSettings = editedAutomation.exportDefinitions?.find(
+    const pdfVisualizationSettings = objectExportDefinitions?.find(
         (exportDefinition) =>
             isExportDefinitionVisualizationObjectRequestPayload(exportDefinition.requestPayload) &&
             exportDefinition.requestPayload.format === "PDF_TABULAR",
@@ -89,7 +101,7 @@ export function useScheduledExportAttachments(): IScheduledExportAttachments {
         exportInfo: pdfTabularSettings?.exportInfo ?? true,
     };
 
-    const csvExportDefinition = editedAutomation.exportDefinitions?.find(
+    const csvExportDefinition = objectExportDefinitions?.find(
         (exportDefinition) =>
             isExportDefinitionVisualizationObjectRequestPayload(exportDefinition.requestPayload) &&
             exportDefinition.requestPayload.format === "CSV",
@@ -103,7 +115,7 @@ export function useScheduledExportAttachments(): IScheduledExportAttachments {
         delimiter: csvExportSettings?.delimiter,
     };
 
-    const csvRawExportDefinition = editedAutomation.exportDefinitions?.find(
+    const csvRawExportDefinition = objectExportDefinitions?.find(
         (exportDefinition) =>
             isExportDefinitionVisualizationObjectRequestPayload(exportDefinition.requestPayload) &&
             exportDefinition.requestPayload.format === "CSV_RAW",
@@ -117,17 +129,8 @@ export function useScheduledExportAttachments(): IScheduledExportAttachments {
         delimiter: csvRawExportSettings?.delimiter,
     };
 
-    // Extract templateId per slides format, scoped to the current dialog mode
-    const getTemplateIdForFormat = (format: "PPTX" | "PDF_SLIDES" | "PDF") => {
-        const def = editedAutomation.exportDefinitions?.find(
-            (ed) =>
-                ed.requestPayload.format === format &&
-                (isWidget
-                    ? isExportDefinitionVisualizationObjectRequestPayload(ed.requestPayload)
-                    : isExportDefinitionDashboardRequestPayload(ed.requestPayload)),
-        );
-        return def?.requestPayload.templateId;
-    };
+    const getTemplateIdForFormat = (format: "PPTX" | "PDF_SLIDES" | "PDF") =>
+        objectExportDefinitions?.find((ed) => ed.requestPayload.format === format)?.requestPayload.templateId;
     const slidesTemplateIds = {
         PPTX: getTemplateIdForFormat("PPTX"),
         PDF_SLIDES: getTemplateIdForFormat("PDF_SLIDES"),

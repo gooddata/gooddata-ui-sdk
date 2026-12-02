@@ -4299,7 +4299,8 @@ export const AiSkillName = {
     KNOWLEDGE: 'knowledge',
     DASHBOARD_BUILDER: 'dashboard_builder',
     DASHBOARD_EDITOR: 'dashboard_editor',
-    REPORT_BUILDER: 'report_builder'
+    REPORT_BUILDER: 'report_builder',
+    DOCUMENT_EDITOR: 'document_editor'
 } as const;
 
 export type AiSkillName = typeof AiSkillName[keyof typeof AiSkillName];
@@ -7370,6 +7371,55 @@ export async function ConversationsAiAxiosParamCreator_PatchVisualizationApiV1Ai
 
 // ConversationsAi FP - ConversationsAiAxiosParamCreator
 /**
+ * Stops the agent\'s reply in this conversation once the step in progress ends. That step still runs the tool calls the agent chose for it. These tool calls can create or change objects, such as alerts or metrics. The conversation keeps every finished step but not the answer. Also returns 204 when no reply is running.
+ * @summary Stop a reply
+ * @param {string} workspaceId 
+ * @param {string} conversationId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ConversationsAiAxiosParamCreator_PostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(
+    workspaceId: string, conversationId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('postCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost', 'workspaceId', workspaceId)
+    // verify required parameter 'conversationId' is not null or undefined
+    assertParamExists('postCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost', 'conversationId', conversationId)
+    const localVarPath = `/api/v1/ai/workspaces/{workspace_id}/chat/conversations/{conversation_id}/cancel`
+        .replace(`{${"workspace_id"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"conversation_id"}}`, encodeURIComponent(String(conversationId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ConversationsAi FP - ConversationsAiAxiosParamCreator
+/**
  * 
  * @summary Start a conversation
  * @param {string} workspaceId 
@@ -7995,6 +8045,32 @@ export async function ConversationsAi_PatchVisualizationApiV1AiWorkspacesWorkspa
 
 // ConversationsAi Api FP
 /**
+ * Stops the agent\'s reply in this conversation once the step in progress ends. That step still runs the tool calls the agent chose for it. These tool calls can create or change objects, such as alerts or metrics. The conversation keeps every finished step but not the answer. Also returns 204 when no reply is running.
+ * @summary Stop a reply
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ConversationsAi_PostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<void> {
+    const localVarAxiosArgs = await ConversationsAiAxiosParamCreator_PostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(
+        requestParameters.workspaceId, requestParameters.conversationId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ConversationsAi Api FP
+/**
  * 
  * @summary Start a conversation
  * @param {AxiosInstance} axios Axios instance.
@@ -8249,6 +8325,16 @@ export interface ConversationsAiInterface {
      * @memberof ConversationsAiInterface
      */
     patchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatch(requestParameters: ConversationsAiPatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+
+    /**
+     * Stops the agent\'s reply in this conversation once the step in progress ends. That step still runs the tool calls the agent chose for it. These tool calls can create or change objects, such as alerts or metrics. The conversation keeps every finished step but not the answer. Also returns 204 when no reply is running.
+     * @summary Stop a reply
+     * @param {ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConversationsAiInterface
+     */
+    postCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(requestParameters: ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
@@ -8653,6 +8739,27 @@ export interface ConversationsAiPatchVisualizationApiV1AiWorkspacesWorkspaceIdCh
 }
 
 /**
+ * Request parameters for postCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost operation in ConversationsAi.
+ * @export
+ * @interface ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest
+ */
+export interface ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost
+     */
+    readonly conversationId: string
+}
+
+/**
  * Request parameters for postConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPost operation in ConversationsAi.
  * @export
  * @interface ConversationsAiPostConversationsApiV1AiWorkspacesWorkspaceIdChatConversationsPostRequest
@@ -8935,6 +9042,18 @@ export class ConversationsAi extends BaseAPI implements ConversationsAiInterface
      */
     public patchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatch(requestParameters: ConversationsAiPatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatchRequest, options?: AxiosRequestConfig) {
         return ConversationsAi_PatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatch(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * Stops the agent\'s reply in this conversation once the step in progress ends. That step still runs the tool calls the agent chose for it. These tool calls can create or change objects, such as alerts or metrics. The conversation keeps every finished step but not the answer. Also returns 204 when no reply is running.
+     * @summary Stop a reply
+     * @param {ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConversationsAi
+     */
+    public postCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(requestParameters: ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest, options?: AxiosRequestConfig) {
+        return ConversationsAi_PostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**

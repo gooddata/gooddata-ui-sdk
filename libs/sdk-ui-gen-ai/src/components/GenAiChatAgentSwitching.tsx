@@ -6,6 +6,8 @@ import cx from "classnames";
 import { defineMessages, useIntl } from "react-intl";
 import { useDispatch, useSelector } from "react-redux";
 
+import { UiIconButton, UiTooltip } from "@gooddata/sdk-ui-kit";
+
 import { type GenAIAgent } from "../model.js";
 import {
     agentSwitchingActiveSelector,
@@ -30,6 +32,9 @@ const msgs = defineMessages({
     noAgentAvailable: {
         id: "gd.gen-ai.agent.unavailable",
     },
+    stop: {
+        id: "gd.gen-ai.button.stop",
+    },
 });
 
 type GenAiChatAgentSwitchingOwnProps = {
@@ -39,6 +44,7 @@ type GenAiChatAgentSwitchingOwnProps = {
     isConversationsLoading: boolean;
     isInProgress: boolean;
     handleSubmit: () => void;
+    handleStop?: () => void;
     onMouseDown?: (event: MouseEvent<HTMLDivElement>) => void;
     setBusy?: (busy: boolean) => void;
     setNoAgents?: (noAgents: boolean) => void;
@@ -68,6 +74,7 @@ function GenAiChatAgentSwitchingCore({
     isConversationsLoading,
     isInProgress,
     handleSubmit,
+    handleStop,
     conversations,
     conversation,
     agentDropdownDisabled,
@@ -180,13 +187,32 @@ function GenAiChatAgentSwitchingCore({
                             onSelectEffort={handleSelectEffort}
                         />
                     ) : null}
-                    <SendButtonComponent
-                        isDisabled={buttonDisabled}
-                        isInProgress={isInProgress}
-                        onClick={handleSubmitHandler}
-                    />
+                    {isInProgress ? null : (
+                        <SendButtonComponent
+                            isDisabled={buttonDisabled}
+                            isInProgress={false}
+                            onClick={handleSubmitHandler}
+                        />
+                    )}
                 </>
             )}
+            {isInProgress ? (
+                <UiTooltip
+                    triggerBy={["focus", "hover"]}
+                    arrowPlacement="bottom"
+                    anchor={
+                        <UiIconButton
+                            icon="stop"
+                            variant="tertiary"
+                            size="small"
+                            dataTestId="stop_response"
+                            onClick={handleStop}
+                            accessibilityConfig={{ ariaLabel: intl.formatMessage(msgs.stop) }}
+                        />
+                    }
+                    content={intl.formatMessage(msgs.stop)}
+                />
+            ) : null}
         </div>
     );
 }

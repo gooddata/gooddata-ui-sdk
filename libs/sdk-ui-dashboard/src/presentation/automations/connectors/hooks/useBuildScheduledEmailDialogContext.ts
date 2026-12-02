@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 import {
     type FilterContextItem,
@@ -78,11 +78,19 @@ export function useBuildScheduledEmailDialogContext(
         resolveWith: (event: IDashboardScheduledEmailCreated) => event.payload.scheduledEmail,
     });
 
-    const saveScheduledEmail = useCommandAsPromise({
+    const saveScheduledEmailCommand = useCommandAsPromise({
         commandCreator: saveScheduledEmailCmd,
         successEvent: "GDC.DASH/EVT.SCHEDULED_EMAIL.SAVED",
         resolveWith: (_event, input: IAutomationMetadataObject) => input,
     });
+
+    const widgetId = widget?.identifier;
+    // Only the widget the dialog is opened for gets a new raw export execution; the others keep the stored one.
+    const saveScheduledEmail = useCallback(
+        (scheduledEmail: IAutomationMetadataObject) =>
+            saveScheduledEmailCommand(scheduledEmail, undefined, widgetId ? [widgetId] : []),
+        [saveScheduledEmailCommand, widgetId],
+    );
 
     const deleteScheduledEmail = useDeleteAutomation();
 

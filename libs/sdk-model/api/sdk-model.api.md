@@ -21,7 +21,7 @@ export type AccessGranteeDetail = IUserAccess | IUserGroupAccess | IGranularUser
 export type AccessGranularPermission = "VIEW" | "EDIT" | "SHARE";
 
 // @alpha
-export type AgentCustomSkill = "alert" | "anomaly_detection" | "clustering" | "dashboard_builder" | "dashboard_editor" | "dashboard_summary" | "document_builder" | "forecasting" | "key_driver_analysis" | "metric" | "schedule_export" | "visualization" | "visualization_summary" | "what_if_analysis" | "knowledge" | "report_builder";
+export type AgentCustomSkill = "alert" | "anomaly_detection" | "clustering" | "dashboard_builder" | "dashboard_editor" | "dashboard_summary" | "document_builder" | "document_editor" | "forecasting" | "key_driver_analysis" | "metric" | "schedule_export" | "visualization" | "visualization_summary" | "what_if_analysis" | "knowledge" | "report_builder";
 
 // @alpha
 export type AgentInstructionStrategy = "ALWAYS" | "AUTO";
@@ -2960,6 +2960,7 @@ export interface IDataSourceConnectionTest {
 // @alpha
 export interface IDataSourceConnectionTestResult {
     error?: string;
+    errorCode?: string;
     // (undocumented)
     successful: boolean;
 }
@@ -10840,6 +10841,9 @@ export type ThemePublisherLength = string | number;
 
 // @internal
 export const throwUnexpected: (value: never) => never;
+
+// @alpha
+export function toDatePeriodRange(from: DatePeriodLiteral | undefined, to: DatePeriodLiteral | undefined): DatePeriodRange;
 
 // @beta
 export type ToMdObjectDefinition<T extends IMdObject> = Omit<T, "id">;

@@ -2,23 +2,27 @@
 
 import {
     type DateFilterItem,
-    type IParameterizedDateFilter as IEmbeddingParameterizedDateFilter,
+    type DateFilterItemOfAnyType,
+    type IAbsoluteGranularityDateFilter as IEmbeddingAbsoluteGranularityDateFilter,
 } from "@gooddata/sdk-embedding";
 import {
+    type DashboardDateFilterOfAnyType,
     type DateFilterOfAnyType,
-    type IDashboardDateFilter,
     type IFilter,
     type IInsight,
     type IRelativeDateFilter,
     type IWidget,
     type ObjRef,
     absoluteDateFilterValues,
+    absoluteGranularityDateFilterValues,
     areObjRefsEqual,
     filterObjRef,
     insightFilters,
     isAbsoluteDateFilter,
     isAbsoluteGranularityDateFilter,
     isAllTimeDateFilter,
+    isDashboardAbsoluteGranularityDateFilter,
+    isDashboardParameterizedDateFilter,
     isDateFilterOfAnyType,
     isIdentifierRef,
     isParameterizedDateFilter,
@@ -27,16 +31,30 @@ import {
 } from "@gooddata/sdk-model";
 import { _compact } from "@gooddata/util";
 
-import { ABSOLUTE_GRANULARITY_DATE_FILTER_INSIGHT_EDITOR_NOT_SUPPORTED } from "../../../_staging/dashboard/absoluteGranularityDateFilters.js";
-
 const ALL_TIME_GRANULARITY = "ALL_TIME_GRANULARITY";
+const PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED =
+    "Parameterized date filters are not supported in the insight editor yet.";
 
 function getDateFilterItem(
     dataSet: ObjRef,
-    dateFilterContextItem: IDashboardDateFilter | undefined,
-): DateFilterItem {
+    dateFilterContextItem: DashboardDateFilterOfAnyType | undefined,
+): DateFilterItem | IEmbeddingAbsoluteGranularityDateFilter {
     if (dateFilterContextItem) {
-        if (dateFilterContextItem.dateFilter.type === "absolute") {
+        if (isDashboardAbsoluteGranularityDateFilter(dateFilterContextItem)) {
+            const {
+                dataSet: _dataSet,
+                localIdentifier: _localIdentifier,
+                ...granularityRangeAndEmptyValues
+            } = dateFilterContextItem.dashboardAbsoluteGranularityDateFilter;
+            return {
+                absoluteGranularityDateFilter: {
+                    dataSet,
+                    ...granularityRangeAndEmptyValues,
+                },
+            };
+        } else if (isDashboardParameterizedDateFilter(dateFilterContextItem)) {
+            throw new Error(PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED);
+        } else if (dateFilterContextItem.dateFilter.type === "absolute") {
             return {
                 absoluteDateFilter: {
                     dataSet,
@@ -70,12 +88,16 @@ function getDateFilterItem(
 
 export function getWidgetDateFilterItem(
     widget: IWidget,
-    dateFilterContextItem: IDashboardDateFilter | undefined,
-): DateFilterItem | undefined {
+    dateFilterContextItem: DashboardDateFilterOfAnyType | undefined,
+): DateFilterItem | IEmbeddingAbsoluteGranularityDateFilter | undefined {
     if (!widget?.dateDataSet) {
         return undefined;
     }
-    return getDateFilterItem(widget.dateDataSet, dateFilterContextItem);
+    // a common parameterized date filter is not supported yet; the other filters still transfer, with all time
+    const supportedDateFilter = isDashboardParameterizedDateFilter(dateFilterContextItem)
+        ? undefined
+        : dateFilterContextItem;
+    return getDateFilterItem(widget.dateDataSet, supportedDateFilter);
 }
 
 const sanitizeCorruptedAllTimeFilters = (appliedDateFilter: DateFilterOfAnyType) => {
@@ -104,9 +126,7 @@ const sanitizeCorruptedAllTimeFilters = (appliedDateFilter: DateFilterOfAnyType)
     }
 };
 
-function getDateFilterContext(
-    dateFilter: DateFilterOfAnyType,
-): DateFilterItem | IEmbeddingParameterizedDateFilter | undefined {
+function getDateFilterContext(dateFilter: DateFilterOfAnyType): DateFilterItemOfAnyType | undefined {
     const includeDataSet = true;
     if (isAllTimeDateFilter(dateFilter)) {
         const { dataSet } = relativeDateFilterValues(dateFilter, includeDataSet);
@@ -130,7 +150,9 @@ function getDateFilterContext(
             },
         };
     } else if (isAbsoluteGranularityDateFilter(dateFilter)) {
-        throw new Error(ABSOLUTE_GRANULARITY_DATE_FILTER_INSIGHT_EDITOR_NOT_SUPPORTED);
+        return {
+            absoluteGranularityDateFilter: absoluteGranularityDateFilterValues(dateFilter, includeDataSet),
+        };
     } else if (isParameterizedDateFilter(dateFilter)) {
         const { dataSet, parameter, emptyValueHandling } = dateFilter.parameterizedDateFilter;
         if (!isIdentifierRef(parameter)) {
@@ -165,10 +187,7 @@ function getDateFilterContext(
     return undefined;
 }
 
-export function getDateFilterItems(
-    appliedFilters: IFilter[],
-    insight: IInsight,
-): Array<DateFilterItem | IEmbeddingParameterizedDateFilter> {
+export function getDateFilterItems(appliedFilters: IFilter[], insight: IInsight): DateFilterItemOfAnyType[] {
     const sanitizedAppliedDateFilters = appliedFilters
         .filter(isDateFilterOfAnyType)
         .map(sanitizeCorruptedAllTimeFilters);
@@ -180,7 +199,7 @@ export function getDateFilterItems(
 function getDateFilterItemsFromAppliedFilters(
     appliedFilters: DateFilterOfAnyType[],
     insightDateFilters: DateFilterOfAnyType[],
-): Array<DateFilterItem | IEmbeddingParameterizedDateFilter> {
+): DateFilterItemOfAnyType[] {
     const uniqueInsightDateFilters = insightDateFilters.filter((insightDateFilter) => {
         return !appliedFilters.some((appliedFilter) => {
             return areObjRefsEqual(filterObjRef(appliedFilter), filterObjRef(insightDateFilter));

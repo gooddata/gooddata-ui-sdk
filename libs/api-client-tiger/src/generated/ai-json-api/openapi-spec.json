@@ -2629,6 +2629,54 @@
                     }
                 }
             }
+        },
+        "/api/v1/ai/workspaces/{workspace_id}/chat/conversations/{conversation_id}/cancel": {
+            "post": {
+                "tags": [
+                    "Conversations"
+                ],
+                "summary": "Stop a reply",
+                "description": "Stops the agent's reply in this conversation once the step in progress ends. That step still runs the tool calls the agent chose for it. These tool calls can create or change objects, such as alerts or metrics. The conversation keeps every finished step but not the answer. Also returns 204 when no reply is running.",
+                "operationId": "post_cancel_api_v1_ai_workspaces__workspace_id__chat_conversations__conversation_id__cancel_post",
+                "parameters": [
+                    {
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Workspace Id"
+                        }
+                    },
+                    {
+                        "name": "conversation_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Conversation Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "404": {
+                        "description": "Conversation not found."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -15219,7 +15267,8 @@
                     "knowledge",
                     "dashboard_builder",
                     "dashboard_editor",
-                    "report_builder"
+                    "report_builder",
+                    "document_editor"
                 ],
                 "title": "SkillName",
                 "description": "Name of a skill an agent can be configured with."

@@ -16,6 +16,7 @@ import {
     type IPositiveAttributeFilter,
     type IRankingFilter,
     type IRelativeDateFilter,
+    isAbsoluteGranularityDateFilter,
     isDateFilter,
     isDateFilterOfAnyType,
 } from "../iframe/EmbeddedGdc.js";
@@ -25,6 +26,7 @@ import {
     type IExternalFiltersObject,
     isAllTimeDateFilterItem,
     isAllValueAttributeFilterItem,
+    isTransformedAbsoluteGranularityDateFilterItem,
     isValidFiltersFormat,
     isValidRemoveFiltersFormat,
     toDisplayFormRefType,
@@ -253,6 +255,13 @@ describe("filter convertors", () => {
                 },
             }) as IAbsoluteGranularityDateFilter;
 
+        it.each([null, {}])("should reject a filter with the body %j", (body) => {
+            const filter = { absoluteGranularityDateFilter: body };
+
+            expect(isAbsoluteGranularityDateFilter(filter)).toBe(false);
+            expect(isValidFiltersFormat([filter])).toBe(false);
+        });
+
         it.each([
             ["GDC.time.week", "2026-01", "2026-53"],
             ["GDC.time.month", "2026-01", "2026-12"],
@@ -278,8 +287,25 @@ describe("filter convertors", () => {
         it.each([
             ["'from'", "2026-01", undefined],
             ["'to'", undefined, "2026-03"],
-        ])("should accept a range with only %s", (_desc, from, to) => {
-            expect(isValidFiltersFormat([granularityFilter("GDC.time.month", from, to)])).toBe(true);
+        ])("should reject a range with only %s, open on one side", (_desc, from, to) => {
+            expect(isValidFiltersFormat([granularityFilter("GDC.time.month", from, to)])).toBe(false);
+            expect(isValidFiltersFormat([granularityFilter("GDC.time.month", from, to, false)], false)).toBe(
+                false,
+            );
+        });
+
+        it.each(["include", "exclude", "only"])("should accept the empty values handling '%s'", (mode) => {
+            const filter = granularityFilter("GDC.time.month", "2026-01", "2026-03");
+            Object.assign(filter.absoluteGranularityDateFilter, { emptyValueHandling: mode });
+
+            expect(isValidFiltersFormat([filter])).toBe(true);
+        });
+
+        it.each(["none", "", null, true])("should reject the empty values handling %j", (mode) => {
+            const filter = granularityFilter("GDC.time.month", "2026-01", "2026-03");
+            Object.assign(filter.absoluteGranularityDateFilter, { emptyValueHandling: mode });
+
+            expect(isValidFiltersFormat([filter])).toBe(false);
         });
 
         it("should be covered by isDateFilterOfAnyType but not by isDateFilter", () => {
@@ -288,14 +314,53 @@ describe("filter convertors", () => {
             expect(isDateFilterOfAnyType(filter)).toBe(true);
             expect(isDateFilter(filter)).toBe(false);
             expect(isDateFilterOfAnyType(absoluteDateFilter)).toBe(true);
+            expect(isAbsoluteGranularityDateFilter(filter)).toBe(true);
+            expect(isAbsoluteGranularityDateFilter(absoluteDateFilter)).toBe(false);
         });
 
-        it("should be rejected when transformed to the filter context", () => {
-            const filter = granularityFilter("GDC.time.month", "2026-01", "2026-03");
+        it("should be transformed to the filter context with its granularity and range", () => {
+            const filter: IAbsoluteGranularityDateFilter = {
+                absoluteGranularityDateFilter: {
+                    dataSet: { identifier: "closed" },
+                    granularity: "GDC.time.month",
+                    from: "2026-01",
+                    to: "2026-03",
+                    emptyValueHandling: "exclude",
+                },
+                localIdentifier: "months",
+            };
 
-            expect(() => transformFilterContext([filter])).toThrow(
-                "Absolute date filters with granularity are not supported.",
-            );
+            const { dateFilters } = transformFilterContext([filter]);
+
+            expect(dateFilters).toEqual([
+                {
+                    type: "absoluteGranularity",
+                    granularity: "GDC.time.month",
+                    from: "2026-01",
+                    to: "2026-03",
+                    emptyValueHandling: "exclude",
+                    datasetUri: undefined,
+                    datasetIdentifier: "closed",
+                    localIdentifier: "months",
+                },
+            ]);
+            expect(isTransformedAbsoluteGranularityDateFilterItem(dateFilters[0])).toBe(true);
+        });
+
+        it("should keep a range open on one side open when transformed", () => {
+            const { dateFilters } = transformFilterContext([
+                granularityFilter("GDC.time.year", undefined, "2026"),
+                absoluteDateFilter,
+            ]);
+
+            expect(dateFilters[0]).toEqual({
+                type: "absoluteGranularity",
+                granularity: "GDC.time.year",
+                to: "2026",
+                datasetUri: "uri",
+                datasetIdentifier: undefined,
+            });
+            expect(isTransformedAbsoluteGranularityDateFilterItem(dateFilters[1])).toBe(false);
         });
 
         it("should validate the data set only when asked to", () => {
