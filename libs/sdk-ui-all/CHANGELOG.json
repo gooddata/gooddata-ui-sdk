@@ -2,6 +2,402 @@
     "name": "@gooddata/sdk-ui-all",
     "entries": [
         {
+            "version": "11.71.0",
+            "tag": "@gooddata/sdk-ui-all_v11.71.0",
+            "date": "Thu, 03 Dec 2026 08:23:03 GMT",
+            "comments": {
+                "none": [
+                    {
+                        "comment": "gdc-home-ui: The actions menu of a user in Users & groups can now be used with the keyboard: arrow keys move between items, Enter activates an item, Escape closes the menu and returns focus to its button, and disabled items are announced as disabled."
+                    },
+                    {
+                        "comment": "sdk-ui-web-components: Add the `dashboard-source` attribute to `gd-ai-assistant` and `gd-ai-chat`. It names a `gd-dashboard-embed` by its DOM id and makes that dashboard the assistant's ambient context."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: The AI assistant updates the ambient dashboard context and emits `onContextChange` only when the context built from `dashboardSelector` differs from the previous one."
+                    },
+                    {
+                        "comment": "sdk-model, sdk-backend-tiger, sdk-ui-dashboard, sdk-ui-analytical-designer, sdk-ui-catalog, sdk-ui-ext: Remove the `enableStringParameters` feature flag; string parameters are always enabled"
+                    },
+                    {
+                        "comment": "sdk-ui-filters: Picking a period from the calendar after clearing its period range picker field no longer leaves the field empty with an \"is empty\" error when the period is the one the field held before."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: A period picked from the calendar, or typed and confirmed with Enter, in one period range picker field is no longer cleared when the other field is left empty, and the other field no longer shows an \"is empty\" error right after the pick. Enter in a field of an incomplete range commits that field and keeps focus in it."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: An end period picked or typed in the period range picker after the empty start field was visited is no longer cleared, and a valid period typed into either field is no longer lost when Escape is pressed."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: A period range picker field no longer shows an error while its value is still being typed. Its empty and invalid errors appear once the user leaves the field or presses Enter in it, and go away as soon as the value is valid again."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: A period range picker field that held invalid typed text no longer stays invalid after a valid period is picked from the calendar, so its error goes away and the range can be applied."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: A Day field of the period range picker holding a date that does not exist, such as 2/29/2026 or 11/31/2026, now says that the date doesn't exist instead of asking for the date format."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: The date format shown in the period range picker's Day hint and errors, and in the week list's date search error, spells the day in upper case like the year, for example M/D/YYYY instead of M/d/YYYY."
+                    },
+                    {
+                        "comment": "sdk-code-convertors: The Python package exposes `yaml_parameter_to_declarative` and `declarative_parameter_to_yaml`, so Python can convert parameters between Analytics as Code and the declarative API."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: Editing a scheduled export or alert of another dashboard in an embedded dashboard now keeps the embedding parameters such as hideControl."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: In an embedded dashboard, the dashboard links in the Scheduled exports and Alerts lists now keep the embed parameters of the current URL, such as hideControl."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: Stop responses only through explicit Stop button activation, preserve partial answers, and allow immediate follow-up messages. Keep responses generating in their original conversation when starting or switching conversations or closing the assistant; Escape no longer stops a response. Stopping a response locally does not guarantee that backend computation stops."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: Fix saving an AI dashboard draft under the previously opened draft's identifier when switching drafts from recent conversations."
+                    },
+                    {
+                        "comment": "sdk-backend-tiger: Omit the identifier of an unsaved dashboard from the AI assistant's dashboard context while preserving identifiers for saved dashboards."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: Enable Open on a Publisher v2 draft of the document open in the editor for a user without the create-document permission."
+                    },
+                    {
+                        "comment": "sdk-model, sdk-backend-tiger: The open Publisher v2 document in the AI assistant context can carry `saveAsNewReason`, why the user cannot save over it, and the request sends it on the document view."
+                    },
+                    {
+                        "comment": "sdk-code-convertors: As-code stores Publisher content as version 3."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: `getRichTextCharacters` also returns the number each ordered list item is drawn with."
+                    },
+                    {
+                        "comment": "sdk-model, sdk-backend-tiger, sdk-ui-gen-ai, sdk-ui-catalog, sdk-ui-pluggable-host: Remove the `enablePublisherV2` feature flag; Reports always use documents."
+                    },
+                    {
+                        "comment": "sdk-backend-tiger, sdk-code-convertors, sdk-model: Read Publisher content version 3, and write it when `enablePublisherDocumentV3` is on."
+                    },
+                    {
+                        "comment": "gdc-dashboards-runtime: Warn before opening a Copilot proposal that would replace unsaved manual dashboard changes. Saved changes and untouched drafts open without confirmation."
+                    },
+                    {
+                        "comment": "sdk-backend-tiger, sdk-ui-dashboard, sdk-ui-ext: Tests of the absolute date filter with granularity check more and need no module mocks."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: Fix the Rename conversation dialog overflowing narrow windows."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: Preserve the Recent conversations list scroll position when opening or closing a conversation's action menu, keeping the menu visible next to the selected row."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: Restore keyboard focus to the opener or a persistent trigger when closing the AI Assistant side panel. Only close the panel with Escape when focus is inside it and no nested popup is open."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: Fix keyboard focus for newly received AI Assistant questionnaires, including replies that finish before autofocus, without interrupting reply drafts or focusing restored history. Return focus to the reply editor after the final answer or skip. Add labelled listbox and option semantics for screen readers, and show active-option styling only while the listbox has focus."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: Display object references as plain text in clarification options and answers, and refine the number badge, progress text, and Skip button styling."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: Fix Dashboard Copilot remaining in the generating state with placeholders after an AI service error or a response from an agent without dashboard skills. Wait for agents to finish loading before attributing assistant responses."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: The AI Assistant now supports positioning the panel on the left or right in embedded mode."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: Fix full-screen overlays appearing behind their containing overlay, keeping the AI Assistant chart Explain menu visible and clickable on windows narrower than 640px."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: A locked date filter button is announced as unavailable with the \"This filter is locked\" description, like a locked attribute filter."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: The usage button in the metric editor header is announced together with its \"used in\" label, for example \"used in: 1 metric\", instead of only \"1 metric\"."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: Screen readers announce the placeholder hint (such as \"Untitled metric\") as the description of an empty inline editable field, such as the metric name in the Create metric dialog."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: opening the AI Assistant panel moves focus straight to the message input instead of first stopping on the \"Recent conversations\" button."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: The \"Change metric ID?\" confirmation dialog tells screen readers its warning message, including the original metric ID, when it opens. The Close dialog button no longer repeats the dialog title."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: The dashboard content area is a region named \"Dashboard content\" instead of a nested `main` landmark, so pages embedding the dashboard expose a single main landmark. The region is labelled by default, so it stays a landmark even without the `keyboardNavigation` prop."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: screen readers announce the name of the header \"Open AI Assistant\" button only once; its tooltip is now a visual tooltip shown on hover and keyboard focus instead of a native title."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: The minimized metric editor bar is a group named \"Minimized metric editor\" together with its visible \"Editing: N metrics\" text, so screen readers tell what the bar holds and how many metrics are being edited when focus moves to its \"Restore editor\" and \"Close editor\" buttons."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: The metric description in the metric editor can be reached and edited with the keyboard, and screen readers announce it with its value or placeholder."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: the dashboard filter bar toolbar is a single Tab stop; Tab and Shift+Tab from any filter leave the bar instead of stopping on another filter."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: Toast messages shown while a dialog is open, such as \"Metric '…' saved.\" in the metric editor, are announced to screen readers once instead of twice. Only dialogs with aria-modal add their own live region for toasts."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: Pressing Escape on a hover or focus tooltip now dismisses only the tooltip and no longer also closes the surrounding dialog or dropdown."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: Tab from the open \"My views\" trigger moves focus into the saved views panel instead of the dashboard content behind it."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: After minimizing a key driver analysis, focus moves to the Open button of the floating status bar instead of the status text, and the status text is no longer a Tab stop."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: the trend list box in the key driver analysis dialog is named \"Key drivers\" once, instead of \"Key drivers Key drivers\"."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: Screen readers announce the hint of the empty metric expression editor as its description, and stop announcing it once the editor has content."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: after adding a filter to a dashboard tab in the Scheduled emails dialog, focus returns to that tab's Add filter button and the added filter is announced, so focus no longer leaves the dialog."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: Screen readers no longer read back the user's own message, including submitted questionnaire answers, when it is added to the AI Assistant chat. New assistant steps and answers are still announced once, and the user's messages remain readable with the \"User:\" prefix when browsing the chat log."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: the permission list box that opens from a grantee's permission dropdown in the share dialog has an accessible name that identifies it as the permission list of that grantee."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: metric editor tabs tell screen readers when their metric has unsaved changes or contains errors."
+                    },
+                    {
+                        "comment": "sdk-ui-charts: the forecast point that joins a line chart's actual data is no longer drillable, so screen readers no longer announce it as a pop-up button."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: the metric editor \"Save\" and \"Save as new\" buttons tell screen readers when they are unavailable (aria-disabled), and the state updates as the expression is edited or undone. Activating them on an invalid metric still moves the focus to the invalid field."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: Screen readers no longer read the close button's label as part of each open-metric tab's name in the metric editor, and the tabs still announce their position in the tab list."
+                    },
+                    {
+                        "comment": "sdk-ui-ext: the notifications panel is a region named \"Notifications\", so screen readers announce it when focus moves into its tabs."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: expanding the key driver analysis from its minimized status bar opens a new modal dialog element, so screen readers announce the dialog and its title instead of only the focused Minimize button."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: Enter, Space and Down Arrow on the dashboard \"More actions\" button open the menu and move focus to its first item, and a single Down Arrow moves focus by exactly one item."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: Escape closes the metric editor the same way as its \"Close editor\" button. An open dropdown or the usage list closes first, and Escape in the unsaved-changes dialog returns to the editor without discarding the changes."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: The metric editor moves the focus to its initial field also for a read-only metric (locked or inherited from a parent workspace), so screen readers announce the editor dialog as soon as it opens."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: the header workspace picker button is announced to screen readers as the current workspace, followed by the workspace name."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: A dialog that becomes modal after it is shown, such as the expanded key driver analysis dialog, traps focus right away, so the first Tab moves to the next control instead of a silent stop."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: Screen readers announce named groups in the date filter dialog: \"Custom period type\" for the Static period and Relative period buttons and \"Date filter actions\" for the Cancel and Apply buttons, instead of a bare \"group\"."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: the Delete button in the metric editor footer is a native button, so Enter and Space open the delete confirmation like a mouse click does."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: the chart in the drill to insight dialog is announced to screen readers with the drilled visualization's title instead of the source widget's title."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: When a metric with unsaved changes is closed from the minimized editor bar, keyboard focus stays in the unsaved-changes confirmation dialog instead of moving to the metric editor behind it."
+                    },
+                    {
+                        "comment": "sdk-ui-metric-component: The \"Metric definition\" MAQL editor announces the result of the Format Document (Shift+Alt+F) and Format Selection (Ctrl+K Ctrl+F) commands to screen readers, including when there is nothing to format or formatting fails."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: The disabled options of the trend dropdown in the Key driver analysis dialog can be reached with the keyboard, so screen readers announce them as unavailable; they still can't be selected."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: Screen readers read the message of the \"Replace current key driver analysis?\" confirmation dialog as the dialog's description, and no longer read its title twice."
+                    },
+                    {
+                        "comment": "sdk-ui-pivot: Drillable cells of the pivot table announce to screen readers that they can be drilled and that Enter opens the drill action."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: The period range picker and the week list hide the \"Preview\" row while the range is not valid, for example with an empty or invalid field, instead of showing \"Preview: –\"."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: The period range picker's Week, Month, Quarter and Year tabs show only the date format in the hint and the invalid-format errors, without a worked example, the same as the Day tab."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: The empty fields of the period range picker show the format to type as their placeholder, for example M/YYYY on the Month tab, instead of \"Type or select\"."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: Raw CSV export of a widget now titles computed attribute columns with the attribute title instead of its local id."
+                    },
+                    {
+                        "comment": "Keep the DashboardDateFilterComponentProvider prop working when plugins or the loader also supply DashboardDateFilterOfAnyTypeComponentProvider"
+                    },
+                    {
+                        "comment": "Date filter with granularity works as a parent filter and as a date filter with a dimension; dependent date filter APIs accept it"
+                    },
+                    {
+                        "comment": "Alerts and scheduled exports, including tabular exports, support the date filter with granularity"
+                    },
+                    {
+                        "comment": "Embedded dashboards accept and send the date filter with granularity. Potentially breaking: KdDrillToUrlFilters of sdk-embedding is widened to cover it; a payload has the filter only after someone creates one"
+                    },
+                    {
+                        "comment": "Embedded Analytical Designer accepts and sends the date filter with granularity. Potentially breaking: VisualizationObjectDateFilter of sdk-embedding is widened to cover it; a payload has the filter only after someone creates one"
+                    },
+                    {
+                        "comment": "sdk-embedding gets date filter getters (dateFilterDataSet, dateFilterFrom, dateFilterTo, dateFilterGranularity, dateFilterLocalIdentifier, dateFilterEmptyValueHandling) and emptyValueHandling on the date filter with granularity; no payload has the filter until someone creates it"
+                    },
+                    {
+                        "comment": "Analytical Designer insights and embed code support the date filter with granularity"
+                    },
+                    {
+                        "comment": "sdk-ui-catalog: Remove the Trending, Recommended and Quality tabs from the Analytics Catalog, together with the enableCatalogTrendingObjects flag, the internal getTrendingObjects SPI method and its implementations, and the GenAiApi_TrendingObjects client function."
+                    },
+                    {
+                        "comment": "sdk-ui-charts: Rotate the parent labels of an x-axis with two view-by attributes when they do not fit horizontally, so they no longer overlap in narrow charts."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard, sdk-ui-gen-ai: Fix Key Driver Analysis dates in dialogs and chat titles to use the active locale, including localized month names."
+                    },
+                    {
+                        "comment": "sdk-code-convertors: Analytics as Code writes a date, or a date and time with seconds, in quotes in visualizations, dashboards and date range parameters, so a Python tool that reads the file with `yaml.safe_load` gets the text back instead of a date."
+                    },
+                    {
+                        "comment": "sdk-code-schemas: Analytics as Code describes date range parameters (periods), with the format of `from` and `to` checked by granularity and a year also accepted without quotes, and date filters that use one, with `parameter` in place of `granularity`, `from` and `to`, in visualizations and dashboards."
+                    },
+                    {
+                        "comment": "sdk-code-convertors: Date range parameters and the date filters that use one convert between Analytics as Code and the declarative API in visualizations and dashboards; Publisher documents refuse them."
+                    },
+                    {
+                        "comment": "sdk-ui-catalog: The check that the YAML editor accepts what Analytics as Code accepts now covers date range parameters."
+                    },
+                    {
+                        "comment": "sdk-backend-tiger: A test compares the Analytics as Code query preview of a period date filter with the backend's filter conversion."
+                    },
+                    {
+                        "comment": "sdk-embedding: The setFilterContext command takes a date filter with a period (`IParameterizedDateFilter`, a date range parameter). Analytical Designer applies it; dashboards reject it with an error."
+                    },
+                    {
+                        "comment": "sdk-ui-analytical-designer: A date filter with a period in the setFilterContext command replaces the date filter of its data set, or adds one when there is none, as when a saved visualization with a period opens, and keeps the period's empty values mode."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: Explore from a dashboard whose date filters use a period opens Analytical Designer with the same period and with the other dashboard filters. Before, no dashboard filter reached Analytical Designer."
+                    },
+                    {
+                        "comment": "sdk-ui-analytical-designer: The date filter on the filter bar and the metric date filter offer named periods (DATE_RANGE parameters) after the presets of their granularity, for the date data sets that have that granularity. With a period, the comparison over time is disabled and Apply is blocked while one is selected, as with All time."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: Scheduled exports and alerts support a dashboard date filter set to a period: the dialog shows and keeps it, an automation with a period opens for editing, and its link applies the period. An automation whose period was deleted has stale filters, so editing it applies the current dashboard filters. A widget filtered by a period does not offer an alert that compares with the previous period or with the same period of the previous year. Validation no longer reports a hidden dashboard filter as missing from the visible filters. An alert records which date filter was the dashboard's common date filter, giving it a local identifier when it has none, and whether it was All time, so its link restores the date filters it was saved with."
+                    },
+                    {
+                        "comment": "sdk-model: IAutomationCommonDateFilter and the commonDateFilter key of the automation metadata record the dashboard's common date filter an alert was saved with."
+                    },
+                    {
+                        "comment": "sdk-backend-tiger: A legacy tabular export of an automation keeps a parameterized date filter when read."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: An attribute filter that depends on a date filter with a period (a DATE_RANGE parameter) offers only the values within the period. The elements loader and handler take the parameterized date filter among the limiting date filters, so getLimitingDateFilters returns IParameterizedDateFilter too."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: Once the date range catalog has loaded, an attribute filter that depends on a date filter whose period was deleted limits nothing and lists all values, as before periods limited dependent filters."
+                    },
+                    {
+                        "comment": "sdk-backend-spi: IElementsQuery.withDateFilters accepts IParameterizedDateFilter."
+                    },
+                    {
+                        "comment": "sdk-backend-base: The decorated, dummy and caching elements queries accept IParameterizedDateFilter in withDateFilters."
+                    },
+                    {
+                        "comment": "sdk-backend-mockingbird: The recorded elements query and its date filter limiting items accept IParameterizedDateFilter."
+                    },
+                    {
+                        "comment": "sdk-backend-tiger: The elements query sends a parameterized date filter in dependsOn as parameterizedDateFilter with its data set and parameter."
+                    },
+                    {
+                        "comment": "sdk-maql-language-server: Report an error when MAQL references a date range parameter, which only date filters can use"
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: A drill to a dashboard passes the period of the visualization's own date filter, or of the drilled metric's, to the target dashboard's date filter on that date dataset, like its other date filters."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: In the date filter list, a long period title is shortened with an ellipsis and shows the whole title on hover, instead of widening the list past the window. On mobile, a selected long period title is shortened in the filter header the same way, so the open filter fits the screen and Apply stays in reach."
+                    },
+                    {
+                        "comment": "sdk-ui-ext, sdk-ui-dashboard: The list of scheduled exports shows an Attachments column in place of the Dashboard column. It shows the number of files a schedule sends and, on click, the dashboard and widgets with their formats. Behind the enableScheduledExportMultipleAttachments flag."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard, sdk-backend-spi, sdk-backend-tiger: Editing a scheduled export that sends several objects (created through the API) in the dashboard dialog no longer removes or rewrites the attachments of the other objects. Only the raw CSV attachment of the widget the dialog is opened for gets a new query, from its own widget; the raw CSV attachments of the other widgets are saved as stored, also when their widget is not on the open dashboard tab. The createAutomation and updateAutomation methods of the automations service now take the raw export executions by widget instead of one widget execution, and the saveScheduledEmail command takes the widgets whose raw CSV attachments get a new query."
+                    },
+                    {
+                        "comment": "sdk-ui-charts: Data labels of a line or an area no longer overlap the column labels in a combo chart. The label moves above the column label or below its point, or further up when both places are taken, and with automatic label visibility it is hidden when no position is free."
+                    },
+                    {
+                        "comment": "VSCE: Introduce new `absoluteGranularityDateFilter` whose bounds are period literals (week, month, quarter, year)."
+                    },
+                    {
+                        "comment": "sdk-backend-spi: `getEmbeddingOrigins` returns both the list of the organization and the default list."
+                    },
+                    {
+                        "comment": "api-client-tiger: regenerate the client. `TrendingObjectsResult` and `TrendingObjectItem` are removed, the organization settings listing has `metaInclude=default` and `meta.default`."
+                    },
+                    {
+                        "comment": "sdk-model, sdk-backend-tiger, sdk-ui-kit: The data source connection test result gives the error code of a rejected request, and useCredentialReentry can require the secrets again after a backend rejection."
+                    },
+                    {
+                        "comment": "sdk-ui-kit, sdk-backend-tiger: Add the enableSecretRequiredOnDestinationChange feature flag and the useCredentialReentry hook that asks for a secret again after a connection target change."
+                    },
+                    {
+                        "comment": "sdk-ui-all: Remove the enableGenAiObservability setting from ISettings and TigerFeatureDefinitions."
+                    },
+                    {
+                        "comment": "sdk-ui-all: Remove the enableLogicalModelExtensionsFromParentsCall setting from ISettings and TigerFeatureDefinitions."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: Creating a new conversation now emits chatConversationChanged with the conversation's backend thread, so a copilot can follow the first response of a new conversation."
+                    },
+                    {
+                        "comment": "sdk-ui-catalog: test ids for e2e tests on the title and the description in the detail header (analytics-catalog-detail-title, analytics-catalog-detail-description)"
+                    },
+                    {
+                        "comment": "api-client-tiger: Regenerate the client with the workspace coverage of the localization statistics and the incompleteWorkspaces endpoint. sdk-backend-spi, sdk-backend-tiger: Add getStatisticsWithWorkspaceCoverage to IOrganizationLocalizationService, which returns the statistics with, for each language, the workspaces that use it and those not fully translated, and the incomplete filter of the usage workspace list, which lists those workspaces"
+                    },
+                    {
+                        "comment": "sdk-ui-catalog: Generate titles and descriptions of documents with AI in the Analytics Catalog."
+                    },
+                    {
+                        "comment": "sdk-ui-catalog: Saving a change to a catalog item that was removed elsewhere now says the changes were not saved because the item has been removed or is no longer accessible, instead of asking to try again later."
+                    },
+                    {
+                        "comment": "sdk-ui-web-components: Load the gen-ai package once for all AI web components."
+                    },
+                    {
+                        "comment": "sdk-ui-all: Dashboard slides exports fill the {{workspaceName}} variable with the workspace name again."
+                    },
+                    {
+                        "comment": "sdk-ui-all: Date filters offer named periods, and dashboards open and keep date filters set to a period (IDashboardFilter now includes IParameterizedDateFilter), with alerts and scheduled exports unavailable while one is applied."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: A filter change that applies a date filter keeps the target date filter's own local identifier and date dataset, so a later drill can still ignore it and a read-only date filter stays read-only."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: Dashboard date filters offer the workspace's named periods, and a dashboard warns about a period that no longer exists."
+                    },
+                    {
+                        "comment": "sdk-model, sdk-ui-semantic-search, sdk-ui-catalog, sdk-ui-pluggable-host: Add the parameter type to GenAIObjectType, and show parameters in search, Analytics Catalog smart search and AI chat."
+                    },
+                    {
+                        "comment": "sdk-ui-pluggable-host: An open header search no longer restarts its request when the host context updates."
+                    },
+                    {
+                        "comment": "sdk-backend-tiger: Skip parameters with a type or date range granularity unknown to this SDK version, with a warning, instead of failing to load all parameters."
+                    }
+                ]
+            }
+        },
+        {
             "version": "11.70.0",
             "tag": "@gooddata/sdk-ui-all_v11.70.0",
             "date": "Thu, 26 Nov 2026 09:23:18 GMT",

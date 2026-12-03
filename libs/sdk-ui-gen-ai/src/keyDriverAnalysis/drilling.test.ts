@@ -108,10 +108,15 @@ describe("createKdaDefinitionFromDrill", () => {
         ).toBeUndefined();
     });
 
-    it.each([0, 1])("returns undefined when normalized comparison date %s is missing", (index) => {
+    it.each([
+        [0, undefined],
+        [1, undefined],
+        [0, ""],
+        [1, ""],
+    ] as const)("returns undefined when normalized comparison date %s is '%s'", (index, normalizedValue) => {
         const event = createDrillEvent();
         const comparison = getKdaDrillCombinations(event)[0];
-        comparison.range[index].header.attributeHeaderItem.normalizedValue = undefined;
+        comparison.range[index].header.attributeHeaderItem.normalizedValue = normalizedValue;
         expect(
             createKdaDefinitionFromDrill({ catalogItems: [], locale: "en-US", comparison, event }),
         ).toBeUndefined();

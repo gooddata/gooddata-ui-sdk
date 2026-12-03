@@ -44,7 +44,7 @@ const yearDescriptor = attributeDescriptor("year", "YEAR");
 const stackDescriptor = attributeDescriptor("stack");
 
 function attributeItem(name: string): IResultAttributeHeader {
-    return { attributeHeaderItem: { uri: name, name, formattedName: name } };
+    return { attributeHeaderItem: { uri: name, name, formattedName: name, normalizedValue: name } };
 }
 
 const years = ["2011", "2012", "2013"].map(attributeItem);
@@ -67,7 +67,12 @@ const heightMeasure = newMeasure("probability", (m) => m.localId("height"));
 const yearAttribute = newAttribute("year", (a) => a.localId("year"));
 const stackAttribute = newAttribute("stack", (a) => a.localId("stack"));
 
-function createDataView(stacked: boolean): IDataView {
+function createDataView(
+    stacked: boolean,
+    dates: IResultAttributeHeader[],
+    dateDescriptor: IAttributeDescriptor,
+    datesInRows: boolean,
+): IDataView {
     const definition = newDefForBuckets("workspace", [
         newBucket("measures", widthMeasure),
         newBucket("secondary_measures", heightMeasure),
@@ -79,11 +84,11 @@ function createDataView(stacked: boolean): IDataView {
         return {
             definition,
             result: {
-                dimensions: [{ headers: [stackDescriptor] }, { headers: [yearDescriptor, measureGroup] }],
+                dimensions: [{ headers: [stackDescriptor] }, { headers: [dateDescriptor, measureGroup] }],
             },
             headerItems: [
                 [[stackItem]],
-                [years.flatMap((year) => [year, year]), years.flatMap(() => measureItems)],
+                [dates.flatMap((year) => [year, year]), dates.flatMap(() => measureItems)],
             ],
             data: [widthValues.flatMap((width, index) => [width, heightValues[index]])],
             offset: [0, 0],
@@ -94,26 +99,41 @@ function createDataView(stacked: boolean): IDataView {
 
     return {
         definition,
-        result: { dimensions: [{ headers: [measureGroup] }, { headers: [yearDescriptor] }] },
-        headerItems: [[measureItems], [years]],
-        data: [widthValues, heightValues],
+        result: {
+            dimensions: datesInRows
+                ? [{ headers: [dateDescriptor] }, { headers: [measureGroup] }]
+                : [{ headers: [measureGroup] }, { headers: [dateDescriptor] }],
+        },
+        headerItems: datesInRows ? [[dates], [measureItems]] : [[measureItems], [dates]],
+        data: datesInRows
+            ? dates.map((_, index) => [widthValues[index], heightValues[index]])
+            : [widthValues, heightValues],
         offset: [0, 0],
-        count: [2, 3],
-        totalCount: [2, 3],
+        count: datesInRows ? [3, 2] : [2, 3],
+        totalCount: datesInRows ? [3, 2] : [2, 3],
     } as unknown as IDataView;
 }
 
-export function createDrillEvent(stacked: boolean, yearIndex: number): IDrillEvent {
+export function createDrillEvent(
+    stacked: boolean,
+    yearIndex: number,
+    options: { dates?: IResultAttributeHeader[]; granularity?: string; datesInRows?: boolean } = {},
+): IDrillEvent {
+    const dates = options.dates ?? years;
+    const dateDescriptor = options.granularity
+        ? attributeDescriptor("year", options.granularity)
+        : yearDescriptor;
+
     return {
         type: "mekko",
-        dataView: createDataView(stacked),
+        dataView: createDataView(stacked, dates, dateDescriptor, options.datesInRows ?? false),
         drillContext: {
             type: "mekko",
             element: "point",
             intersection: [
                 { header: widthDescriptor },
                 { header: heightDescriptor },
-                { header: { ...years[yearIndex], ...yearDescriptor } },
+                { header: { ...dates[yearIndex], ...dateDescriptor } },
                 ...(stacked ? [{ header: { ...stackItem, ...stackDescriptor } }] : []),
             ],
         },

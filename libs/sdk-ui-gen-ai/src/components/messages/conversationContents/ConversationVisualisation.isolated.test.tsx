@@ -242,6 +242,36 @@ describe("ConversationVisualisation", () => {
         expect(onVisualisationSuccess).toHaveBeenCalledTimes(1);
     });
 
+    it("shows the SDK loading indicator until chart data loads and on subsequent loads", () => {
+        renderVisualisation("local:bar");
+        const onLoadingChanged = rendered[0].props.onLoadingChanged!;
+
+        expect(screen.getByRole("status").querySelectorAll("circle")).toHaveLength(3);
+
+        act(() => onLoadingChanged({ isLoading: false }));
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+        act(() => onLoadingChanged({ isLoading: true }));
+        expect(screen.getByRole("status")).toBeInTheDocument();
+    });
+
+    it("shows the loading indicator for a replacement insight", () => {
+        const { rerender } = renderVisualisation("local:bar");
+        act(() => rendered[0].props.onLoadingChanged?.({ isLoading: false }));
+
+        rerender(visualisationElement("local:line"));
+
+        expect(screen.getByRole("status")).toBeInTheDocument();
+    });
+
+    it.each([false, true])("leaves table loading to the table renderer (table toggle: %s)", (isTable) => {
+        renderVisualisation(isTable ? "local:bar" : "local:table", { isTable });
+
+        act(() => rendered[0].props.onLoadingChanged?.({ isLoading: true }));
+
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
     it("accepts a successful repeater render after an earlier insight failed", () => {
         const onVisualisationSuccess = vi.fn();
         const { rerender } = renderVisualisation("local:repeater", { onVisualisationSuccess });
@@ -309,6 +339,7 @@ describe("ConversationVisualisation", () => {
 
         expect(screen.getByText("No data")).toBeInTheDocument();
         expect(screen.getByText("No data for your filter selection.")).toBeInTheDocument();
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
     });
 
     it("renders the generic error for a chart that cannot be displayed", () => {
@@ -318,5 +349,6 @@ describe("ConversationVisualisation", () => {
 
         expect(screen.getByText("Sorry, we can't display this visualization")).toBeInTheDocument();
         expect(screen.getByText("Contact your administrator.")).toBeInTheDocument();
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
     });
 });

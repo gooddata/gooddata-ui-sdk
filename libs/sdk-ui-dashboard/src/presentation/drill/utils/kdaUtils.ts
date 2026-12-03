@@ -305,7 +305,13 @@ function mapToCurrentValue(
 ): CurrentValue | null {
     if (isTableMeasureValue(res)) {
         const [value, scope, direction] = getCurrentValueInfo(res, dateId);
-        if (value && scope && direction) {
+        if (
+            value &&
+            scope &&
+            direction &&
+            scope.header.attributeHeaderItem.uri &&
+            scope.header.attributeHeaderItem.normalizedValue
+        ) {
             return {
                 value,
                 scope,
