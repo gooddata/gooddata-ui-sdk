@@ -200,7 +200,12 @@ export interface IHostUiMountHandle {
      * availability probe) and reflect its open-state for active styling. Called after mount and on
      * every change.
      */
-    updateChatState?(state: { showChatItem: boolean; isOpen: boolean }): void;
+    updateChatState?(state: {
+        showChatItem: boolean;
+        isOpen: boolean;
+        mode?: "docked" | "fullscreen";
+        position?: "left" | "right";
+    }): void;
 
     /**
      * Opens the host UI's pricing (plan upgrade) dialog.

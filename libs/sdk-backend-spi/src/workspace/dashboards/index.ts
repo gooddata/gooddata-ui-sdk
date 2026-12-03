@@ -54,7 +54,7 @@ export type IUnavailableDashboardReference = IUnavailableReference;
  * Supply all referenced insights when rendering a dashboard draft by value. For a dashboard
  * without plugins, use an empty `plugins` array.
  *
- * @alpha
+ * @public
  */
 export interface IDashboardReferences {
     /**

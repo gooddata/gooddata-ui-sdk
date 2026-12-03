@@ -1,5 +1,5 @@
 # (C) 2026 GoodData Corporation
-# schema-hash: 0fa27aee5c2368517bbe141c402d4af6af174656abc091f35a40f68969ebac04
+# schema-hash: b08e4f02722fd2b9d1c78a0a927d4a917ebe6d9901f0e728a501736fe2565701
 
 from __future__ import annotations
 
@@ -79,6 +79,11 @@ __all__ = [
     "Dashboard",
     "Dashboard1",
     "DashboardAbsoluteDateFilter",
+    "DashboardAbsoluteGranularityDateFilter",
+    "DashboardAbsoluteGranularityDateFilter1",
+    "DashboardAbsoluteGranularityDateFilter2",
+    "DashboardAbsoluteGranularityDateFilter3",
+    "DashboardAbsoluteGranularityDateFilter4",
     "DashboardAttributeFilter",
     "DashboardAttributeFilter1",
     "DashboardAttributeFilter2",
@@ -96,6 +101,7 @@ __all__ = [
     "DashboardTextFilter",
     "DashboardTextFilter1",
     "DashboardTextFilter2",
+    "DashboardUnboundedDateFilter",
     "DataLabels",
     "DataLabelsStyle",
     "DataPoints",
@@ -149,6 +155,7 @@ __all__ = [
     "Granularity10",
     "Granularity11",
     "Granularity12",
+    "Granularity13",
     "Granularity2",
     "Granularity3",
     "Granularity4",
@@ -207,8 +214,8 @@ __all__ = [
     "Metrics",
     "MinSize",
     "Mode",
-    "Mode3",
-    "Mode7",
+    "Mode12",
+    "Mode8",
     "MvfCondition",
     "MvfCondition1",
     "MvfCondition2",
@@ -295,6 +302,11 @@ __all__ = [
     "PublisherWidgetPlaceholderV2",
     "PublisherWidgetTitleV2",
     "Query",
+    "QueryAbsoluteGranularityDateFilter",
+    "QueryAbsoluteGranularityDateFilter1",
+    "QueryAbsoluteGranularityDateFilter2",
+    "QueryAbsoluteGranularityDateFilter3",
+    "QueryAbsoluteGranularityDateFilter4",
     "QueryAttributeFilter",
     "QueryAttributeSort",
     "QueryDateFilter",
@@ -396,28 +408,29 @@ __all__ = [
     "TotalItem",
     "Type",
     "Type1",
-    "Type10",
+    "Type100",
+    "Type101",
+    "Type102",
+    "Type103",
+    "Type104",
+    "Type105",
+    "Type106",
+    "Type11",
     "Type13",
     "Type14",
-    "Type16",
-    "Type20",
-    "Type22",
-    "Type23",
-    "Type24",
+    "Type15",
+    "Type18",
+    "Type19",
+    "Type21",
     "Type25",
-    "Type26",
-    "Type29",
-    "Type30",
+    "Type27",
     "Type31",
     "Type32",
     "Type33",
     "Type34",
     "Type35",
-    "Type36",
-    "Type37",
     "Type38",
     "Type39",
-    "Type4",
     "Type40",
     "Type41",
     "Type42",
@@ -438,10 +451,11 @@ __all__ = [
     "Type57",
     "Type58",
     "Type59",
-    "Type6",
     "Type60",
     "Type61",
     "Type62",
+    "Type63",
+    "Type64",
     "Type65",
     "Type66",
     "Type67",
@@ -449,15 +463,12 @@ __all__ = [
     "Type69",
     "Type70",
     "Type71",
-    "Type72",
-    "Type73",
     "Type74",
     "Type75",
     "Type76",
     "Type77",
     "Type78",
     "Type79",
-    "Type8",
     "Type80",
     "Type81",
     "Type82",
@@ -477,6 +488,8 @@ __all__ = [
     "Type95",
     "Type96",
     "Type97",
+    "Type98",
+    "Type99",
     "Using",
     "Value",
     "Value1",
@@ -641,6 +654,132 @@ class EmptyValues(Enum):
     exclude = 'exclude'
 
 
+class DashboardAbsoluteGranularityDateFilter1(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    title: str | None = Field(None, description='Optional title of the filter')
+    type: Type1
+    granularity: Literal['WEEK']
+    from_: constr(pattern=r'^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$') | None = Field(
+        None,
+        alias='from',
+        description='First period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read.',
+    )
+    to: constr(pattern=r'^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$') | None = Field(
+        None,
+        description='Last period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read.',
+    )
+    mode: Mode | None = Field(
+        None,
+        description='Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.',
+    )
+    empty_values: EmptyValues | None = Field(
+        None, description='Controls how empty values are handled in the filter.'
+    )
+    date: Identifier | None = Field(
+        None, description='An id of the date dataset to be used for date filter'
+    )
+
+
+class DashboardAbsoluteGranularityDateFilter2(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    title: str | None = Field(None, description='Optional title of the filter')
+    type: Type1
+    granularity: Literal['MONTH']
+    from_: constr(pattern=r'^[0-9]{4}-(0[1-9]|1[0-2])$') | None = Field(
+        None, alias='from', description='First period. A month, for example 2026-03.'
+    )
+    to: constr(pattern=r'^[0-9]{4}-(0[1-9]|1[0-2])$') | None = Field(
+        None, description='Last period. A month, for example 2026-03.'
+    )
+    mode: Mode | None = Field(
+        None,
+        description='Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.',
+    )
+    empty_values: EmptyValues | None = Field(
+        None, description='Controls how empty values are handled in the filter.'
+    )
+    date: Identifier | None = Field(
+        None, description='An id of the date dataset to be used for date filter'
+    )
+
+
+class DashboardAbsoluteGranularityDateFilter3(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    title: str | None = Field(None, description='Optional title of the filter')
+    type: Type1
+    granularity: Literal['QUARTER']
+    from_: constr(pattern=r'^[0-9]{4}-[1-4]$') | None = Field(
+        None, alias='from', description='First period. A quarter, for example 2026-1.'
+    )
+    to: constr(pattern=r'^[0-9]{4}-[1-4]$') | None = Field(
+        None, description='Last period. A quarter, for example 2026-1.'
+    )
+    mode: Mode | None = Field(
+        None,
+        description='Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.',
+    )
+    empty_values: EmptyValues | None = Field(
+        None, description='Controls how empty values are handled in the filter.'
+    )
+    date: Identifier | None = Field(
+        None, description='An id of the date dataset to be used for date filter'
+    )
+
+
+class DashboardAbsoluteGranularityDateFilter4(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    title: str | None = Field(None, description='Optional title of the filter')
+    type: Type1
+    granularity: Literal['YEAR']
+    from_: constr(pattern=r'^[0-9]{4}$') | None = Field(
+        None,
+        alias='from',
+        description='First period. A year, for example "2026". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal.',
+    )
+    to: constr(pattern=r'^[0-9]{4}$') | None = Field(
+        None,
+        description='Last period. A year, for example "2026". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal.',
+    )
+    mode: Mode | None = Field(
+        None,
+        description='Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.',
+    )
+    empty_values: EmptyValues | None = Field(
+        None, description='Controls how empty values are handled in the filter.'
+    )
+    date: Identifier | None = Field(
+        None, description='An id of the date dataset to be used for date filter'
+    )
+
+
+class DashboardAbsoluteGranularityDateFilter(
+    RootModel[
+        DashboardAbsoluteGranularityDateFilter1
+        | DashboardAbsoluteGranularityDateFilter2
+        | DashboardAbsoluteGranularityDateFilter3
+        | DashboardAbsoluteGranularityDateFilter4
+    ]
+):
+    root: (
+        DashboardAbsoluteGranularityDateFilter1
+        | DashboardAbsoluteGranularityDateFilter2
+        | DashboardAbsoluteGranularityDateFilter3
+        | DashboardAbsoluteGranularityDateFilter4
+    ) = Field(
+        ...,
+        description='A dashboard date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.',
+        title='Dashboard absolute granularity date filter',
+    )
+
+
 class DashboardPeriodDateFilter(BaseModel):
     title: str | None = Field(None, description='Optional title of the filter')
     type: Type1
@@ -660,12 +799,12 @@ class DashboardPeriodDateFilter(BaseModel):
     )
 
 
-class Type4(Enum):
+class Type9(Enum):
     attribute_filter = 'attribute_filter'
     attribute_filter_1 = 'attribute_filter'
 
 
-class Mode3(Enum):
+class Mode8(Enum):
     readonly = 'readonly'
     hidden = 'hidden'
     active = 'active'
@@ -694,7 +833,7 @@ class Parents(BaseModel):
     )
 
 
-class Type6(Enum):
+class Type11(Enum):
     text_filter = 'text_filter'
 
 
@@ -717,7 +856,7 @@ class DashboardTextFilter1(BaseModel):
         description='Configures the label used for representing attribute filter elements in UI.',
         title='Display As Label Identifier',
     )
-    mode: Mode3 | None = Field(
+    mode: Mode8 | None = Field(
         None,
         description='Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.',
     )
@@ -732,7 +871,7 @@ class DashboardTextFilter1(BaseModel):
         None,
         description='An id of the attributes, labels, facts or metrics to validate the filter by',
     )
-    type: Type6
+    type: Type11
     condition: Condition
     values: list[str | None]
 
@@ -760,7 +899,7 @@ class DashboardTextFilter2(BaseModel):
         description='Configures the label used for representing attribute filter elements in UI.',
         title='Display As Label Identifier',
     )
-    mode: Mode3 | None = Field(
+    mode: Mode8 | None = Field(
         None,
         description='Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.',
     )
@@ -775,7 +914,7 @@ class DashboardTextFilter2(BaseModel):
         None,
         description='An id of the attributes, labels, facts or metrics to validate the filter by',
     )
-    type: Type6
+    type: Type11
     condition: Condition1
     value: str
 
@@ -786,17 +925,17 @@ class DashboardTextFilter(RootModel[DashboardTextFilter1 | DashboardTextFilter2]
     )
 
 
-class Type8(Enum):
+class Type13(Enum):
     metric_value_filter = 'metric_value_filter'
 
 
-class Mode7(Enum):
+class Mode12(Enum):
     readonly = 'readonly'
     hidden = 'hidden'
     active = 'active'
 
 
-class Type9(Enum):
+class Type14(Enum):
     filter_group = 'filter_group'
 
 
@@ -895,7 +1034,7 @@ class MvfCondition(RootModel[MvfCondition1 | MvfCondition2 | MvfCondition3]):
     )
 
 
-class Type10(Enum):
+class Type15(Enum):
     date_filter = 'date_filter'
 
 
@@ -925,7 +1064,14 @@ class Granularity(Enum):
     FISCAL_MONTH = 'FISCAL_MONTH'
 
 
-class Type13(Enum):
+class Granularity1(Enum):
+    SECOND = 'SECOND'
+    MINUTE = 'MINUTE'
+    HOUR = 'HOUR'
+    DAY = 'DAY'
+
+
+class Type18(Enum):
     attribute_filter = 'attribute_filter'
 
 
@@ -942,7 +1088,7 @@ class QueryAttributeFilter(BaseModel):
         extra='forbid',
         regex_engine="python-re",
     )
-    type: Type13
+    type: Type18
     using: AttributeIdentifier | LabelIdentifier | ComputedAttributeIdentifier = Field(
         ..., description='Attribute or label to use in this filter.'
     )
@@ -954,7 +1100,7 @@ class QueryAttributeFilter(BaseModel):
     state: State | None = Field(None, title='State')
 
 
-class Type14(Enum):
+class Type19(Enum):
     text_filter = 'text_filter'
     text_filter_1 = 'text_filter'
 
@@ -968,7 +1114,7 @@ class QueryTextFilter1(BaseModel):
     model_config = ConfigDict(
         regex_engine="python-re",
     )
-    type: Type14
+    type: Type19
     using: AttributeIdentifier | LabelIdentifier | ComputedAttributeIdentifier = Field(
         ..., description='Attribute or label to use in this filter.'
     )
@@ -995,7 +1141,7 @@ class QueryTextFilter2(BaseModel):
     model_config = ConfigDict(
         regex_engine="python-re",
     )
-    type: Type14
+    type: Type19
     using: AttributeIdentifier | LabelIdentifier | ComputedAttributeIdentifier = Field(
         ..., description='Attribute or label to use in this filter.'
     )
@@ -1013,7 +1159,7 @@ class QueryTextFilter(RootModel[QueryTextFilter1 | QueryTextFilter2]):
     root: QueryTextFilter1 | QueryTextFilter2 = Field(..., title='Text Filter')
 
 
-class Type16(Enum):
+class Type21(Enum):
     metric_value_filter = 'metric_value_filter'
 
 
@@ -1021,7 +1167,7 @@ class QueryMetricValueFilter1(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type16
+    type: Type21
     using: MetricIdentifier | str = Field(
         ..., description='Metric or local metric to use in this filter.'
     )
@@ -1050,7 +1196,7 @@ class QueryMetricValueFilter2(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type16
+    type: Type21
     using: MetricIdentifier | str = Field(
         ..., description='Metric or local metric to use in this filter.'
     )
@@ -1076,7 +1222,7 @@ class QueryMetricValueFilter3(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type16
+    type: Type21
     using: MetricIdentifier | str = Field(
         ..., description='Metric or local metric to use in this filter.'
     )
@@ -1100,7 +1246,7 @@ class QueryMetricValueFilter4(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type16
+    type: Type21
     using: MetricIdentifier | str = Field(
         ..., description='Metric or local metric to use in this filter.'
     )
@@ -1132,7 +1278,7 @@ class QueryMetricValueFilter(
     ) = Field(..., title='Metric Value Filter')
 
 
-class Type20(Enum):
+class Type25(Enum):
     ranking_filter = 'ranking_filter'
     ranking_filter_1 = 'ranking_filter'
 
@@ -1141,7 +1287,7 @@ class QueryRankingFilter1(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type20
+    type: Type25
     using: MetricIdentifier | str = Field(
         ..., description='Metric identifier to use for this filter.'
     )
@@ -1164,7 +1310,7 @@ class QueryRankingFilter2(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type20
+    type: Type25
     using: MetricIdentifier | str = Field(
         ..., description='Metric identifier to use for this filter.'
     )
@@ -1185,7 +1331,153 @@ class QueryRankingFilter(RootModel[QueryRankingFilter1 | QueryRankingFilter2]):
     root: QueryRankingFilter1 | QueryRankingFilter2 = Field(..., title='Ranking Filter')
 
 
-class Type22(Enum):
+class Type27(Enum):
+    date_filter = 'date_filter'
+
+
+class QueryAbsoluteGranularityDateFilter1(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        regex_engine="python-re",
+    )
+    type: Type27
+    using: str = Field(
+        ..., description='Date dataset identifier to use for this field.'
+    )
+    granularity: Literal['WEEK']
+    from_: constr(pattern=r'^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$') | None = Field(
+        None,
+        alias='from',
+        description='First period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read.',
+    )
+    to: constr(pattern=r'^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$') | None = Field(
+        None,
+        description='Last period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read.',
+    )
+    with_: (
+        dict[constr(pattern=r'^(?!\.)[.A-Za-z0-9_-]{1,255}$'), QueryAttributeFilter]
+        | None
+    ) = Field(
+        None,
+        alias='with',
+        description='Attribute filters to apply together with this date filter.',
+    )
+    empty_values: EmptyValues | None = Field(
+        None, description='Controls how empty values are handled in the filter.'
+    )
+
+
+class QueryAbsoluteGranularityDateFilter2(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        regex_engine="python-re",
+    )
+    type: Type27
+    using: str = Field(
+        ..., description='Date dataset identifier to use for this field.'
+    )
+    granularity: Literal['MONTH']
+    from_: constr(pattern=r'^[0-9]{4}-(0[1-9]|1[0-2])$') | None = Field(
+        None, alias='from', description='First period. A month, for example 2026-03.'
+    )
+    to: constr(pattern=r'^[0-9]{4}-(0[1-9]|1[0-2])$') | None = Field(
+        None, description='Last period. A month, for example 2026-03.'
+    )
+    with_: (
+        dict[constr(pattern=r'^(?!\.)[.A-Za-z0-9_-]{1,255}$'), QueryAttributeFilter]
+        | None
+    ) = Field(
+        None,
+        alias='with',
+        description='Attribute filters to apply together with this date filter.',
+    )
+    empty_values: EmptyValues | None = Field(
+        None, description='Controls how empty values are handled in the filter.'
+    )
+
+
+class QueryAbsoluteGranularityDateFilter3(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        regex_engine="python-re",
+    )
+    type: Type27
+    using: str = Field(
+        ..., description='Date dataset identifier to use for this field.'
+    )
+    granularity: Literal['QUARTER']
+    from_: constr(pattern=r'^[0-9]{4}-[1-4]$') | None = Field(
+        None, alias='from', description='First period. A quarter, for example 2026-1.'
+    )
+    to: constr(pattern=r'^[0-9]{4}-[1-4]$') | None = Field(
+        None, description='Last period. A quarter, for example 2026-1.'
+    )
+    with_: (
+        dict[constr(pattern=r'^(?!\.)[.A-Za-z0-9_-]{1,255}$'), QueryAttributeFilter]
+        | None
+    ) = Field(
+        None,
+        alias='with',
+        description='Attribute filters to apply together with this date filter.',
+    )
+    empty_values: EmptyValues | None = Field(
+        None, description='Controls how empty values are handled in the filter.'
+    )
+
+
+class QueryAbsoluteGranularityDateFilter4(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        regex_engine="python-re",
+    )
+    type: Type27
+    using: str = Field(
+        ..., description='Date dataset identifier to use for this field.'
+    )
+    granularity: Literal['YEAR']
+    from_: constr(pattern=r'^[0-9]{4}$') | None = Field(
+        None,
+        alias='from',
+        description='First period. A year, for example "2026". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal.',
+    )
+    to: constr(pattern=r'^[0-9]{4}$') | None = Field(
+        None,
+        description='Last period. A year, for example "2026". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal.',
+    )
+    with_: (
+        dict[constr(pattern=r'^(?!\.)[.A-Za-z0-9_-]{1,255}$'), QueryAttributeFilter]
+        | None
+    ) = Field(
+        None,
+        alias='with',
+        description='Attribute filters to apply together with this date filter.',
+    )
+    empty_values: EmptyValues | None = Field(
+        None, description='Controls how empty values are handled in the filter.'
+    )
+
+
+class QueryAbsoluteGranularityDateFilter(
+    RootModel[
+        QueryAbsoluteGranularityDateFilter1
+        | QueryAbsoluteGranularityDateFilter2
+        | QueryAbsoluteGranularityDateFilter3
+        | QueryAbsoluteGranularityDateFilter4
+    ]
+):
+    root: (
+        QueryAbsoluteGranularityDateFilter1
+        | QueryAbsoluteGranularityDateFilter2
+        | QueryAbsoluteGranularityDateFilter3
+        | QueryAbsoluteGranularityDateFilter4
+    ) = Field(
+        ...,
+        description='A visualisation date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.',
+        title='Absolute granularity date filter',
+    )
+
+
+class Type31(Enum):
     computed_attribute = 'computed_attribute'
 
 
@@ -1291,7 +1583,7 @@ class ComplexColorItem(
     ) = Field(..., title='Color')
 
 
-class Type23(Enum):
+class Type32(Enum):
     dashboard = 'dashboard'
 
 
@@ -1300,11 +1592,11 @@ class Version(Enum):
     field_3 = '3'
 
 
-class Type24(Enum):
+class Type33(Enum):
     STRING = 'STRING'
 
 
-class Type25(Enum):
+class Type34(Enum):
     NUMBER = 'NUMBER'
 
 
@@ -1435,7 +1727,7 @@ class InteractionFilters(BaseModel):
     include: InteractionFiltersInclude | None = None
 
 
-class Type26(Enum):
+class Type35(Enum):
     dataset = 'dataset'
     dataset_1 = 'dataset'
 
@@ -1452,11 +1744,11 @@ class DatasetType2(Enum):
     auxiliary = 'auxiliary'
 
 
-class Type29(Enum):
+class Type38(Enum):
     date = 'date'
 
 
-class Granularity1(Enum):
+class Granularity2(Enum):
     SECOND = 'SECOND'
     MINUTE = 'MINUTE'
     HOUR = 'HOUR'
@@ -1488,7 +1780,7 @@ class Granularity1(Enum):
     FISCAL_MONTH = 'FISCAL_MONTH'
 
 
-class Type30(Enum):
+class Type39(Enum):
     attribute = 'attribute'
 
 
@@ -1497,11 +1789,11 @@ class SortDirection(Enum):
     DESC = 'DESC'
 
 
-class Type31(Enum):
+class Type40(Enum):
     fact = 'fact'
 
 
-class Type32(Enum):
+class Type41(Enum):
     aggregated_fact = 'aggregated_fact'
 
 
@@ -1551,7 +1843,7 @@ class GeoCollectionKind(Enum):
     CUSTOM = 'CUSTOM'
 
 
-class Type33(Enum):
+class Type42(Enum):
     document = 'document'
 
 
@@ -1559,11 +1851,11 @@ class Version1(Enum):
     field_2 = '2'
 
 
-class Type34(Enum):
+class Type43(Enum):
     document_template = 'document_template'
 
 
-class Type35(Enum):
+class Type44(Enum):
     metric = 'metric'
 
 
@@ -1654,16 +1946,16 @@ class PublisherVisualizationDisplayV2(BaseModel):
     data_points: DataPoints | None = Field(None, title='Publisher Auto Visibility V2')
 
 
-class Type36(Enum):
+class Type45(Enum):
     row = 'row'
     column = 'column'
 
 
-class Type37(Enum):
+class Type46(Enum):
     title = 'title'
 
 
-class Type38(Enum):
+class Type47(Enum):
     heading = 'heading'
 
 
@@ -1676,35 +1968,35 @@ class Level(IntEnum):
     integer_6 = 6
 
 
-class Type39(Enum):
+class Type48(Enum):
     text = 'text'
 
 
-class Type40(Enum):
+class Type49(Enum):
     image = 'image'
 
 
-class Type41(Enum):
+class Type50(Enum):
     visualization = 'visualization'
 
 
-class Type42(Enum):
+class Type51(Enum):
     takeaway = 'takeaway'
 
 
-class Type43(Enum):
+class Type52(Enum):
     page_template = 'page_template'
 
 
-class Type44(Enum):
+class Type53(Enum):
     parameter = 'parameter'
 
 
-class Type45(Enum):
+class Type54(Enum):
     STRING = 'STRING'
 
 
-class Type46(Enum):
+class Type55(Enum):
     NUMBER = 'NUMBER'
 
 
@@ -1724,7 +2016,7 @@ class NumberParameterDefinition(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type46
+    type: Type55
     defaultValue: float = Field(
         ..., description='The value used whenever the parameter is not overridden.'
     )
@@ -1735,11 +2027,11 @@ class NumberParameterDefinition(BaseModel):
     )
 
 
-class Type47(Enum):
+class Type56(Enum):
     DATE_RANGE = 'DATE_RANGE'
 
 
-class Granularity2(Enum):
+class Granularity3(Enum):
     YEAR = 'YEAR'
 
 
@@ -1747,7 +2039,7 @@ class DateRangeParameterValue1(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    granularity: Granularity2
+    granularity: Granularity3
     from_: constr(pattern=r'^[0-9]{4}$') | conint(ge=1000, le=9999) | None = Field(
         None,
         alias='from',
@@ -1758,7 +2050,7 @@ class DateRangeParameterValue1(BaseModel):
     )
 
 
-class Granularity3(Enum):
+class Granularity4(Enum):
     QUARTER = 'QUARTER'
 
 
@@ -1766,7 +2058,7 @@ class DateRangeParameterValue2(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    granularity: Granularity3
+    granularity: Granularity4
     from_: constr(pattern=r'^[0-9]{4}-[0-9]$') | None = Field(
         None, alias='from', description='The first quarter, inclusive: YYYY-Q.'
     )
@@ -1775,7 +2067,7 @@ class DateRangeParameterValue2(BaseModel):
     )
 
 
-class Granularity4(Enum):
+class Granularity5(Enum):
     MONTH = 'MONTH'
 
 
@@ -1783,7 +2075,7 @@ class DateRangeParameterValue3(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    granularity: Granularity4
+    granularity: Granularity5
     from_: constr(pattern=r'^[0-9]{4}-[0-9]{2}$') | None = Field(
         None, alias='from', description='The first month, inclusive: YYYY-MM.'
     )
@@ -1792,7 +2084,7 @@ class DateRangeParameterValue3(BaseModel):
     )
 
 
-class Granularity5(Enum):
+class Granularity6(Enum):
     WEEK = 'WEEK'
 
 
@@ -1800,7 +2092,7 @@ class DateRangeParameterValue4(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    granularity: Granularity5
+    granularity: Granularity6
     from_: constr(pattern=r'^[0-9]{4}-[0-9]{2}$') | None = Field(
         None,
         alias='from',
@@ -1811,7 +2103,7 @@ class DateRangeParameterValue4(BaseModel):
     )
 
 
-class Granularity6(Enum):
+class Granularity7(Enum):
     DAY = 'DAY'
 
 
@@ -1819,7 +2111,7 @@ class DateRangeParameterValue5(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    granularity: Granularity6
+    granularity: Granularity7
     from_: constr(pattern=r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$') | None = Field(
         None, alias='from', description='The first day, inclusive: YYYY-MM-DD.'
     )
@@ -1828,7 +2120,7 @@ class DateRangeParameterValue5(BaseModel):
     )
 
 
-class Granularity7(Enum):
+class Granularity8(Enum):
     HOUR = 'HOUR'
 
 
@@ -1836,7 +2128,7 @@ class DateRangeParameterValue6(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    granularity: Granularity7
+    granularity: Granularity8
     from_: constr(pattern=r'^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}$') | None = Field(
         None, alias='from', description='The first hour, inclusive: YYYY-MM-DD HH.'
     )
@@ -1845,7 +2137,7 @@ class DateRangeParameterValue6(BaseModel):
     )
 
 
-class Granularity8(Enum):
+class Granularity9(Enum):
     MINUTE = 'MINUTE'
 
 
@@ -1853,7 +2145,7 @@ class DateRangeParameterValue7(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    granularity: Granularity8
+    granularity: Granularity9
     from_: constr(pattern=r'^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$') | None = (
         Field(
             None,
@@ -1866,7 +2158,7 @@ class DateRangeParameterValue7(BaseModel):
     )
 
 
-class Granularity9(Enum):
+class Granularity10(Enum):
     SECOND = 'SECOND'
 
 
@@ -1874,7 +2166,7 @@ class DateRangeParameterValue8(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    granularity: Granularity9
+    granularity: Granularity10
     from_: (
         constr(pattern=r'^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$')
         | None
@@ -1930,7 +2222,7 @@ class ParameterAllowedValue(BaseModel):
     )
 
 
-class Type48(Enum):
+class Type57(Enum):
     plugin = 'plugin'
 
 
@@ -1953,15 +2245,15 @@ class Operator(Enum):
     CHANGE = 'CHANGE'
 
 
-class Type49(Enum):
+class Type58(Enum):
     PREVIOUS_YEAR = 'PREVIOUS_YEAR'
 
 
-class Type50(Enum):
+class Type59(Enum):
     PREVIOUS_PERIOD = 'PREVIOUS_PERIOD'
 
 
-class Type51(Enum):
+class Type60(Enum):
     attribute_sort = 'attribute_sort'
 
 
@@ -1974,7 +2266,7 @@ class Aggregation1(Enum):
     SUM = 'SUM'
 
 
-class Type52(Enum):
+class Type61(Enum):
     metric_sort = 'metric_sort'
 
 
@@ -1998,15 +2290,15 @@ class QueryParameter(BaseModel):
     )
 
 
-class Type53(Enum):
+class Type62(Enum):
     report = 'report'
 
 
-class Type54(Enum):
+class Type63(Enum):
     report_page_layout = 'report_page_layout'
 
 
-class Type55(Enum):
+class Type64(Enum):
     report_template = 'report_template'
 
 
@@ -2040,7 +2332,7 @@ class BucketGeoAreaItem(RootModel[str]):
     root: str = Field(..., title='Geo Area Bucket')
 
 
-class Type56(Enum):
+class Type65(Enum):
     SUM = 'SUM'
     AVG = 'AVG'
     MAX = 'MAX'
@@ -2053,16 +2345,16 @@ class BucketLocationItem(RootModel[str]):
     root: str = Field(..., title='Location Bucket')
 
 
-class Type57(Enum):
+class Type66(Enum):
     pushpin = 'pushpin'
     area = 'area'
 
 
-class Type58(Enum):
+class Type67(Enum):
     attribute_hierarchy = 'attribute_hierarchy'
 
 
-class Type59(Enum):
+class Type68(Enum):
     computed_attribute = 'computed_attribute'
 
 
@@ -2083,7 +2375,7 @@ class DataLabelsStyle(Enum):
     backplate = 'backplate'
 
 
-class Type60(Enum):
+class Type69(Enum):
     solid = 'solid'
     pattern = 'pattern'
     outline = 'outline'
@@ -2117,7 +2409,7 @@ class PatternNameMapping(Enum):
 
 
 class ChartFill(BaseModel):
-    type: Type60 | None = None
+    type: Type69 | None = None
     pattern_name_mapping: dict[str, PatternNameMapping] | None = None
 
 
@@ -2348,7 +2640,7 @@ class Value1(BaseModel):
     )
 
 
-class Granularity10(Enum):
+class Granularity11(Enum):
     minute = 'minute'
     hour = 'hour'
     day = 'day'
@@ -2362,7 +2654,7 @@ class Relative(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    granularity: Granularity10
+    granularity: Granularity11
     from_: int = Field(..., alias='from')
     to: int
 
@@ -2456,7 +2748,7 @@ class ConditionalFormatting(BaseModel):
     )
 
 
-class Type61(Enum):
+class Type70(Enum):
     dashboard = 'dashboard'
 
 
@@ -2465,7 +2757,7 @@ class Version4(Enum):
     field_3 = '3'
 
 
-class Type62(Enum):
+class Type71(Enum):
     dataset = 'dataset'
     dataset_1 = 'dataset'
 
@@ -2482,11 +2774,11 @@ class DatasetType5(Enum):
     auxiliary = 'auxiliary'
 
 
-class Type65(Enum):
+class Type74(Enum):
     date = 'date'
 
 
-class Granularity11(Enum):
+class Granularity12(Enum):
     SECOND = 'SECOND'
     MINUTE = 'MINUTE'
     HOUR = 'HOUR'
@@ -2530,15 +2822,15 @@ class Locale(RootModel[constr(pattern=r'^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{1,8})*$')]):
     )
 
 
-class Type66(Enum):
+class Type75(Enum):
     metric = 'metric'
 
 
-class Type67(Enum):
+class Type76(Enum):
     parameter = 'parameter'
 
 
-class Type68(Enum):
+class Type77(Enum):
     plugin = 'plugin'
 
 
@@ -2590,7 +2882,7 @@ class TextOverflow(Enum):
     ellipsis = 'ellipsis'
 
 
-class Type69(Enum):
+class Type78(Enum):
     document_template = 'document_template'
 
 
@@ -2598,7 +2890,7 @@ class Version5(Enum):
     field_2 = '2'
 
 
-class Type70(Enum):
+class Type79(Enum):
     document = 'document'
 
 
@@ -2670,11 +2962,11 @@ class PublisherPageProportionV2(RootModel[PositiveFloat]):
     )
 
 
-class Type71(Enum):
+class Type80(Enum):
     page_template = 'page_template'
 
 
-class Granularity12(Enum):
+class Granularity13(Enum):
     SECOND = 'SECOND'
     MINUTE = 'MINUTE'
     HOUR = 'HOUR'
@@ -2693,7 +2985,7 @@ class PublisherPeriodV21(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    granularity: Granularity12
+    granularity: Granularity13
     from_: int = Field(
         ..., alias='from', description='Offset from the current period, for example -1.'
     )
@@ -2761,7 +3053,7 @@ class PublisherWidgetPlaceholderV2(BaseModel):
     required: bool | None = None
 
 
-class Type72(Enum):
+class Type81(Enum):
     report = 'report'
 
 
@@ -2853,11 +3145,11 @@ class ReportWeight(RootModel[float]):
     )
 
 
-class Type73(Enum):
+class Type82(Enum):
     report_page_layout = 'report_page_layout'
 
 
-class Type74(Enum):
+class Type83(Enum):
     report_template = 'report_template'
 
 
@@ -2865,95 +3157,95 @@ class Title(RootModel[constr(max_length=255)]):
     root: constr(max_length=255)
 
 
-class Type75(Enum):
+class Type84(Enum):
     table = 'table'
 
 
-class Type76(Enum):
+class Type85(Enum):
     bar_chart = 'bar_chart'
 
 
-class Type77(Enum):
+class Type86(Enum):
     column_chart = 'column_chart'
 
 
-class Type78(Enum):
+class Type87(Enum):
     line_chart = 'line_chart'
 
 
-class Type79(Enum):
+class Type88(Enum):
     area_chart = 'area_chart'
 
 
-class Type80(Enum):
+class Type89(Enum):
     scatter_chart = 'scatter_chart'
 
 
-class Type81(Enum):
+class Type90(Enum):
     bubble_chart = 'bubble_chart'
 
 
-class Type82(Enum):
+class Type91(Enum):
     pie_chart = 'pie_chart'
 
 
-class Type83(Enum):
+class Type92(Enum):
     donut_chart = 'donut_chart'
 
 
-class Type84(Enum):
+class Type93(Enum):
     treemap_chart = 'treemap_chart'
 
 
-class Type85(Enum):
+class Type94(Enum):
     pyramid_chart = 'pyramid_chart'
 
 
-class Type86(Enum):
+class Type95(Enum):
     funnel_chart = 'funnel_chart'
 
 
-class Type87(Enum):
+class Type96(Enum):
     heatmap_chart = 'heatmap_chart'
 
 
-class Type88(Enum):
+class Type97(Enum):
     bullet_chart = 'bullet_chart'
 
 
-class Type89(Enum):
+class Type98(Enum):
     waterfall_chart = 'waterfall_chart'
 
 
-class Type90(Enum):
+class Type99(Enum):
     dependency_wheel_chart = 'dependency_wheel_chart'
 
 
-class Type91(Enum):
+class Type100(Enum):
     sankey_chart = 'sankey_chart'
 
 
-class Type92(Enum):
+class Type101(Enum):
     headline_chart = 'headline_chart'
 
 
-class Type93(Enum):
+class Type102(Enum):
     combo_chart = 'combo_chart'
 
 
-class Type94(Enum):
+class Type103(Enum):
     geo_chart = 'geo_chart'
 
 
-class Type95(Enum):
+class Type104(Enum):
     geo_area_chart = 'geo_area_chart'
 
 
-class Type96(Enum):
+class Type105(Enum):
     repeater_chart = 'repeater_chart'
 
 
-class Type97(Enum):
+class Type106(Enum):
     radar_chart = 'radar_chart'
 
 
@@ -3151,6 +3443,25 @@ class AttributeHierarchy1(BaseModel):
     )
 
 
+class DashboardUnboundedDateFilter(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    title: str | None = Field(None, description='Optional title of the filter')
+    type: Type1
+    granularity: DateFilterGranularity
+    mode: Mode | None = Field(
+        None,
+        description='Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.',
+    )
+    empty_values: EmptyValues | None = Field(
+        None, description='Controls how empty values are handled in the filter.'
+    )
+    date: Identifier | None = Field(
+        None, description='An id of the date dataset to be used for date filter'
+    )
+
+
 class DashboardAbsoluteDateFilter(BaseModel):
     title: str | None = Field(None, description='Optional title of the filter')
     type: Type1
@@ -3211,14 +3522,14 @@ class DashboardAttributeFilter1(BaseModel):
         regex_engine="python-re",
     )
     title: str | None = Field(None, description='Optional title of the filter')
-    type: Type4
+    type: Type9
     using: AttributeIdentifier | LabelIdentifier | ComputedAttributeIdentifier = Field(
         ..., description='Attribute or label to use in this filter.'
     )
     multiselect: bool | None = Field(
         None, description='Whether the filter should allow multiple selection'
     )
-    mode: Mode3 | None = Field(
+    mode: Mode8 | None = Field(
         None,
         description='Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.',
     )
@@ -3246,14 +3557,14 @@ class DashboardAttributeFilter2(BaseModel):
         regex_engine="python-re",
     )
     title: str | None = Field(None, description='Optional title of the filter')
-    type: Type4
+    type: Type9
     using: AttributeIdentifier | LabelIdentifier | ComputedAttributeIdentifier = Field(
         ..., description='Attribute or label to use in this filter.'
     )
     multiselect: bool | None = Field(
         None, description='Whether the filter should allow multiple selection'
     )
-    mode: Mode3 | None = Field(
+    mode: Mode8 | None = Field(
         None,
         description='Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.',
     )
@@ -3287,7 +3598,7 @@ class DashboardAttributeFilter(
 
 
 class DashboardMetricValueFilter(BaseModel):
-    type: Type8
+    type: Type13
     title: str | None = Field(
         None,
         description='Optional custom title of the filter to display in the filter bar.',
@@ -3306,7 +3617,7 @@ class DashboardMetricValueFilter(BaseModel):
     null_values_as_zero: bool | None = Field(
         None, description='Null values will be treated as zero during comparisons.'
     )
-    mode: Mode7 | None = Field(
+    mode: Mode12 | None = Field(
         None,
         description='Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.',
     )
@@ -3316,7 +3627,9 @@ class DashboardFiltersNoGroups(
     RootModel[
         dict[
             str,
-            DashboardAbsoluteDateFilter
+            DashboardAbsoluteGranularityDateFilter
+            | DashboardUnboundedDateFilter
+            | DashboardAbsoluteDateFilter
             | DashboardRelativeDateFilter
             | DashboardPeriodDateFilter
             | DashboardAttributeFilter
@@ -3330,7 +3643,9 @@ class DashboardFiltersNoGroups(
     )
     root: dict[
         constr(pattern=r'^(?!\.)[.A-Za-z0-9_-]{1,255}$'),
-        DashboardAbsoluteDateFilter
+        DashboardAbsoluteGranularityDateFilter
+        | DashboardUnboundedDateFilter
+        | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
         | DashboardAttributeFilter
@@ -3348,7 +3663,7 @@ class QueryDateFilter1(BaseModel):
         extra='forbid',
         regex_engine="python-re",
     )
-    type: Type10
+    type: Type15
     using: str = Field(
         ..., description='Date dataset identifier to use for this field.'
     )
@@ -3381,7 +3696,7 @@ class QueryDateFilter2(BaseModel):
         extra='forbid',
         regex_engine="python-re",
     )
-    type: Type10
+    type: Type15
     using: str = Field(
         ..., description='Date dataset identifier to use for this field.'
     )
@@ -3415,6 +3730,10 @@ class QueryDateFilter2(BaseModel):
     empty_values: EmptyValues | None = Field(
         None, description='Controls how empty values are handled in the filter.'
     )
+    granularity: Granularity1 | None = Field(
+        None,
+        description='Omitted or DAY is a range of days. SECOND, MINUTE and HOUR are a range of datetimes. Whole weeks, months, quarters and years use WEEK, MONTH, QUARTER or YEAR and a period literal, not a full date.',
+    )
 
 
 class QueryDateFilter3(BaseModel):
@@ -3422,7 +3741,7 @@ class QueryDateFilter3(BaseModel):
         extra='forbid',
         regex_engine="python-re",
     )
-    type: Type10
+    type: Type15
     using: str = Field(
         ..., description='Date dataset identifier to use for this field.'
     )
@@ -3443,10 +3762,22 @@ class QueryDateFilter3(BaseModel):
 
 
 class QueryDateFilter(
-    RootModel[QueryDateFilter1 | QueryDateFilter2 | QueryDateFilter3]
+    RootModel[
+        QueryAbsoluteGranularityDateFilter
+        | QueryDateFilter1
+        | QueryDateFilter2
+        | QueryDateFilter3
+    ]
 ):
-    root: QueryDateFilter1 | QueryDateFilter2 | QueryDateFilter3 = Field(
-        ..., title='Date Filter'
+    root: (
+        QueryAbsoluteGranularityDateFilter
+        | QueryDateFilter1
+        | QueryDateFilter2
+        | QueryDateFilter3
+    ) = Field(
+        ...,
+        description='Relative filters use numeric from and to. A day or datetime range omits granularity or sets DAY, HOUR, MINUTE or SECOND and uses full dates. Whole weeks, months, quarters and years set WEEK, MONTH, QUARTER or YEAR and use period literals.',
+        title='Date Filter',
     )
 
 
@@ -3458,7 +3789,7 @@ class ComputedAttribute1(BaseModel):
         ...,
         description='A unique identifier of the computed attribute. Must not collide with the identifier of an attribute or a label.',
     )
-    type: Type22
+    type: Type31
     title: Title | None = Field(
         None,
         description='An optional human readable title for the computed attribute. Will be derived from id if not provided explicitly.',
@@ -3560,7 +3891,7 @@ class StringDashboardParameter(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='An identifier of the parameter.')
-    type: Type24 = Field(
+    type: Type33 = Field(
         ...,
         description='The data type of the parameter. Must match the type in the parameter definition.',
     )
@@ -3572,7 +3903,7 @@ class StringDashboardParameter(BaseModel):
         None,
         description="The label shown in the filter bar instead of the parameter's title.",
     )
-    mode: Mode7 | None = Field(
+    mode: Mode12 | None = Field(
         None,
         description='Setting parameter mode to readonly will disable the parameter. Setting it to hidden will hide the parameter from the dashboard. Setting it to active will enable the parameter.',
     )
@@ -3583,7 +3914,7 @@ class NumberDashboardParameter(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='An identifier of the parameter.')
-    type: Type25 = Field(
+    type: Type34 = Field(
         ...,
         description='The data type of the parameter. Must match the type in the parameter definition.',
     )
@@ -3595,7 +3926,7 @@ class NumberDashboardParameter(BaseModel):
         None,
         description="The label shown in the filter bar instead of the parameter's title.",
     )
-    mode: Mode7 | None = Field(
+    mode: Mode12 | None = Field(
         None,
         description='Setting parameter mode to readonly will disable the parameter. Setting it to hidden will hide the parameter from the dashboard. Setting it to active will enable the parameter.',
     )
@@ -3675,7 +4006,7 @@ class DateDataset1(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the date instance.')
-    type: Type29
+    type: Type38
     title: Title | None = Field(
         None,
         description='An optional human readable title for the date instance. Will be derived from id if not provided explicitly.',
@@ -3692,7 +4023,7 @@ class DateDataset1(BaseModel):
     title_pattern: constr(max_length=255) | None = Field(
         None, description='A pattern for the title formatting'
     )
-    granularities: list[Granularity1] | None = None
+    granularities: list[Granularity2] | None = None
 
 
 class Reference(BaseModel):
@@ -3729,7 +4060,7 @@ class Fact(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type31
+    type: Type40
     title: Title | None = Field(
         None,
         description='A human readable title of the field. Optional, derived from id if not provided explicitly.',
@@ -3768,7 +4099,7 @@ class AggregatedFact(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type32
+    type: Type41
     description: Description | None = Field(
         None, description='An optional description of the field.'
     )
@@ -3836,7 +4167,7 @@ class Metric1(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the metric.')
-    type: Type35
+    type: Type44
     title: Title | None = Field(
         None,
         description='An optional human readable title for the metric. Will be derived from id if not provided explicitly.',
@@ -3928,7 +4259,7 @@ class StringParameterDefinition(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type45
+    type: Type54
     defaultValue: str = Field(
         ..., description='The value used whenever the parameter is not overridden.'
     )
@@ -3943,7 +4274,7 @@ class DateRangeParameterDefinition(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type47
+    type: Type56
     defaultValue: DateRangeParameterValue = Field(
         ..., description='The range used whenever the parameter is not overridden.'
     )
@@ -3954,7 +4285,7 @@ class Plugin1(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the plugin.')
-    type: Type48
+    type: Type57
     title: Title | None = Field(
         None,
         description='An optional human readable title for the plugin. Will be derived from id if not provided explicitly.',
@@ -4016,7 +4347,7 @@ class QueryField6(BaseModel):
         extra='forbid',
     )
     title: Title | None = Field(None, description='A field title.')
-    type: Type49 = Field(
+    type: Type58 = Field(
         ...,
         description='Type of relative period metric related to another metric in list.',
     )
@@ -4029,7 +4360,7 @@ class QueryField7(BaseModel):
         extra='forbid',
     )
     title: Title | None = Field(None, description='A field title.')
-    type: Type50 = Field(
+    type: Type59 = Field(
         ...,
         description='Type of relative period metric related to another metric in list.',
     )
@@ -4044,7 +4375,7 @@ class QueryAttributeSort(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type51
+    type: Type60
     by: str | AttributeIdentifier | LabelIdentifier | ComputedAttributeIdentifier = (
         Field(..., description='Local attribute or label to use in this sort.')
     )
@@ -4073,7 +4404,7 @@ class QueryMetricSort(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type52
+    type: Type61
     direction: Direction = Field(..., description='Sort direction.')
     metrics: list[str | Metrics] = Field(..., min_length=1)
 
@@ -4089,7 +4420,7 @@ class TotalItem(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type56
+    type: Type65
     title: Title | None = Field(None, description='A total title.')
     using: str = Field(
         ..., description='Local metric identifier to use for this total.'
@@ -4103,7 +4434,7 @@ class AttributeHierarchy(BaseModel):
     id: Identifier = Field(
         ..., description='A unique identifier of the attribute hierarchy.'
     )
-    type: Type58
+    type: Type67
     title: Title | None = Field(
         None,
         description='An optional human readable title for the attribute hierarchy. Will be derived from id if not provided explicitly.',
@@ -4130,7 +4461,7 @@ class ComputedAttribute(BaseModel):
         ...,
         description='A unique identifier of the computed attribute. Must not collide with the identifier of an attribute or a label.',
     )
-    type: Type59
+    type: Type68
     title: Title | None = Field(
         None,
         description='An optional human readable title for the computed attribute. Will be derived from id if not provided explicitly.',
@@ -4341,7 +4672,7 @@ class DateDataset(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the date instance.')
-    type: Type65
+    type: Type74
     title: Title | None = Field(
         None,
         description='An optional human readable title for the date instance. Will be derived from id if not provided explicitly.',
@@ -4358,7 +4689,7 @@ class DateDataset(BaseModel):
     title_pattern: constr(max_length=255) | None = Field(
         None, description='A pattern for the title formatting'
     )
-    granularities: list[Granularity11] | None = None
+    granularities: list[Granularity12] | None = None
 
 
 class Metric(BaseModel):
@@ -4366,7 +4697,7 @@ class Metric(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the metric.')
-    type: Type66
+    type: Type75
     title: Title | None = Field(
         None,
         description='An optional human readable title for the metric. Will be derived from id if not provided explicitly.',
@@ -4395,7 +4726,7 @@ class Plugin(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the plugin.')
-    type: Type68
+    type: Type77
     title: Title | None = Field(
         None,
         description='An optional human readable title for the plugin. Will be derived from id if not provided explicitly.',
@@ -4797,7 +5128,7 @@ class DashboardFilterGroup(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type9
+    type: Type14
     title: str = Field(..., description='Display title for the filter group')
     filters: DashboardFiltersNoGroups = Field(
         ...,
@@ -4946,7 +5277,7 @@ class PublisherTitleWidgetV2(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type37
+    type: Type46
     id: PublisherPageNodeIdV2 = Field(..., description='Unique within the page.')
     proportion: PublisherPageProportionV2 | None = None
     placeholder: PublisherWidgetPlaceholderV2 | None = None
@@ -4962,7 +5293,7 @@ class PublisherHeadingWidgetV2(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type38
+    type: Type47
     id: PublisherPageNodeIdV2 = Field(..., description='Unique within the page.')
     proportion: PublisherPageProportionV2 | None = None
     placeholder: PublisherWidgetPlaceholderV2 | None = None
@@ -4978,7 +5309,7 @@ class PublisherTextWidgetV2(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type39
+    type: Type48
     id: PublisherPageNodeIdV2 = Field(..., description='Unique within the page.')
     proportion: PublisherPageProportionV2 | None = None
     placeholder: PublisherWidgetPlaceholderV2 | None = None
@@ -4997,7 +5328,7 @@ class PublisherImageWidgetV2(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type40
+    type: Type49
     id: PublisherPageNodeIdV2 = Field(..., description='Unique within the page.')
     proportion: PublisherPageProportionV2 | None = None
     placeholder: PublisherWidgetPlaceholderV2 | None = None
@@ -5076,7 +5407,7 @@ class LayerItemBase(BaseModel):
         None,
         description='An optional human readable title for the layer. Will be derived from id if not provided explicitly.',
     )
-    type: Type57 | None = Field(
+    type: Type66 | None = Field(
         None, description='Type of visualisation for this layer.'
     )
     config: Config | None = Field(
@@ -5097,7 +5428,9 @@ class DashboardFilters(
     RootModel[
         dict[
             str,
-            DashboardAbsoluteDateFilter
+            DashboardAbsoluteGranularityDateFilter
+            | DashboardUnboundedDateFilter
+            | DashboardAbsoluteDateFilter
             | DashboardRelativeDateFilter
             | DashboardPeriodDateFilter
             | DashboardAttributeFilter
@@ -5112,7 +5445,9 @@ class DashboardFilters(
     )
     root: dict[
         constr(pattern=r'^(?!\.)[.A-Za-z0-9_-]{1,255}$'),
-        DashboardAbsoluteDateFilter
+        DashboardAbsoluteGranularityDateFilter
+        | DashboardUnboundedDateFilter
+        | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
         | DashboardAttributeFilter
@@ -5127,7 +5462,7 @@ class Parameter(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the parameter.')
-    type: Type67
+    type: Type76
     title: Title | None = Field(
         None,
         description='An optional human readable title for the parameter. Will be derived from id if not provided explicitly.',
@@ -5228,7 +5563,7 @@ class Attribute(BaseModel):
         extra='forbid',
         regex_engine="python-re",
     )
-    type: Type30
+    type: Type39
     title: Title | None = Field(
         None,
         description='A human readable title of the field. Optional, derived from id if not provided explicitly.',
@@ -5280,7 +5615,7 @@ class PublisherVisualizationWidgetV2(BaseModel):
         extra='forbid',
         regex_engine="python-re",
     )
-    type: Type41
+    type: Type50
     id: PublisherPageNodeIdV2 = Field(..., description='Unique within the page.')
     proportion: PublisherPageProportionV2 | None = None
     placeholder: PublisherWidgetPlaceholderV2 | None = None
@@ -5315,7 +5650,7 @@ class PublisherTakeawayWidgetV2(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type42
+    type: Type51
     id: PublisherPageNodeIdV2 = Field(..., description='Unique within the page.')
     proportion: PublisherPageProportionV2 | None = None
     placeholder: PublisherWidgetPlaceholderV2 | None = None
@@ -5333,7 +5668,7 @@ class Parameter1(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the parameter.')
-    type: Type44
+    type: Type53
     title: Title | None = Field(
         None,
         description='An optional human readable title for the parameter. Will be derived from id if not provided explicitly.',
@@ -5517,7 +5852,7 @@ class Dataset5(BaseModel):
         regex_engine="python-re",
     )
     id: Identifier = Field(..., description='A unique identifier of the dataset.')
-    type: Type62
+    type: Type71
     title: Title | None = Field(
         None,
         description='An optional human readable title for the dataset. Will be derived from id if not provided explicitly.',
@@ -5563,7 +5898,7 @@ class Dataset6(BaseModel):
         regex_engine="python-re",
     )
     id: Identifier = Field(..., description='A unique identifier of the dataset.')
-    type: Type62
+    type: Type71
     title: Title | None = Field(
         None,
         description='An optional human readable title for the dataset. Will be derived from id if not provided explicitly.',
@@ -5609,7 +5944,7 @@ class Dataset7(BaseModel):
         regex_engine="python-re",
     )
     id: Identifier = Field(..., description='A unique identifier of the dataset.')
-    type: Type62
+    type: Type71
     title: Title | None = Field(
         None,
         description='An optional human readable title for the dataset. Will be derived from id if not provided explicitly.',
@@ -5667,7 +6002,7 @@ class Dataset2(BaseModel):
         regex_engine="python-re",
     )
     id: Identifier = Field(..., description='A unique identifier of the dataset.')
-    type: Type26
+    type: Type35
     title: Title | None = Field(
         None,
         description='An optional human readable title for the dataset. Will be derived from id if not provided explicitly.',
@@ -5713,7 +6048,7 @@ class Dataset3(BaseModel):
         regex_engine="python-re",
     )
     id: Identifier = Field(..., description='A unique identifier of the dataset.')
-    type: Type26
+    type: Type35
     title: Title | None = Field(
         None,
         description='An optional human readable title for the dataset. Will be derived from id if not provided explicitly.',
@@ -5759,7 +6094,7 @@ class Dataset4(BaseModel):
         regex_engine="python-re",
     )
     id: Identifier = Field(..., description='A unique identifier of the dataset.')
-    type: Type26
+    type: Type35
     title: Title | None = Field(
         None,
         description='An optional human readable title for the dataset. Will be derived from id if not provided explicitly.',
@@ -5799,7 +6134,7 @@ class Visualisation1(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type75 = Field(..., description='Type of visualisation.')
+    type: Type84 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -5845,7 +6180,7 @@ class Visualisation2(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type76 = Field(..., description='Type of visualisation.')
+    type: Type85 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -5888,7 +6223,7 @@ class Visualisation3(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type77 = Field(..., description='Type of visualisation.')
+    type: Type86 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -5931,7 +6266,7 @@ class Visualisation4(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type78 = Field(..., description='Type of visualisation.')
+    type: Type87 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -5974,7 +6309,7 @@ class Visualisation5(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type79 = Field(..., description='Type of visualisation.')
+    type: Type88 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6017,7 +6352,7 @@ class Visualisation6(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type80 = Field(..., description='Type of visualisation.')
+    type: Type89 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6060,7 +6395,7 @@ class Visualisation7(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type81 = Field(..., description='Type of visualisation.')
+    type: Type90 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6103,7 +6438,7 @@ class Visualisation8(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type82 = Field(..., description='Type of visualisation.')
+    type: Type91 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6143,7 +6478,7 @@ class Visualisation9(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type83 = Field(..., description='Type of visualisation.')
+    type: Type92 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6183,7 +6518,7 @@ class Visualisation10(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type84 = Field(..., description='Type of visualisation.')
+    type: Type93 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6223,7 +6558,7 @@ class Visualisation11(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type85 = Field(..., description='Type of visualisation.')
+    type: Type94 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6263,7 +6598,7 @@ class Visualisation12(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type86 = Field(..., description='Type of visualisation.')
+    type: Type95 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6303,7 +6638,7 @@ class Visualisation13(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type87 = Field(..., description='Type of visualisation.')
+    type: Type96 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6349,7 +6684,7 @@ class Visualisation14(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type88 = Field(..., description='Type of visualisation.')
+    type: Type97 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6389,7 +6724,7 @@ class Visualisation15(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type89 = Field(..., description='Type of visualisation.')
+    type: Type98 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6429,7 +6764,7 @@ class Visualisation16(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type90 = Field(..., description='Type of visualisation.')
+    type: Type99 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6475,7 +6810,7 @@ class Visualisation17(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type91 = Field(..., description='Type of visualisation.')
+    type: Type100 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6521,7 +6856,7 @@ class Visualisation18(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type92 = Field(..., description='Type of visualisation.')
+    type: Type101 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6559,7 +6894,7 @@ class Visualisation19(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type93 = Field(..., description='Type of visualisation.')
+    type: Type102 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6599,7 +6934,7 @@ class Visualisation20(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type94 = Field(..., description='Type of visualisation.')
+    type: Type103 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6643,7 +6978,7 @@ class Visualisation21(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type95 = Field(..., description='Type of visualisation.')
+    type: Type104 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6687,7 +7022,7 @@ class Visualisation22(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type96 = Field(..., description='Type of visualisation.')
+    type: Type105 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6733,7 +7068,7 @@ class Visualisation23(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type97 = Field(..., description='Type of visualisation.')
+    type: Type106 = Field(..., description='Type of visualisation.')
     id: Identifier = Field(..., description='A unique identifier of the visualisation.')
     title: Title | None = Field(
         None,
@@ -6832,7 +7167,7 @@ class Dashboard1(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the dashboard.')
-    type: Type23
+    type: Type32
     version: Version | None = Field(
         None,
         description='Dashboard model version. "2" (default if omitted) — legacy shape: root-level sections/filters/parameters are also mirrored into a default tab, producing a declarative model with duplicated content for backward compatibility with older SDK readers. "3" — clean shape: tabs are the sole source of layout, filters and parameters; root sections/filters/parameters in YAML are still allowed as an authoring shortcut but are wrapped into a single synthetic tab without duplication. Use "3" for new dashboards; "2" exists to keep existing files round-trippable.',
@@ -6965,7 +7300,7 @@ class PublisherDocumentV21(BaseModel):
         ...,
         description='A unique identifier of the document. Ids starting with default. are reserved.',
     )
-    type: Type33
+    type: Type42
     version: Version1 = Field(..., description='Version of the content format.')
     title: PublisherEntityTitleV2
     description: PublisherEntityDescriptionV2 | None = None
@@ -6983,7 +7318,7 @@ class PublisherDocumentTemplateV21(BaseModel):
         ...,
         description='A unique identifier of the document template. Ids starting with default. are reserved.',
     )
-    type: Type34
+    type: Type43
     version: Version1 = Field(..., description='Version of the content format.')
     title: PublisherEntityTitleV2
     description: PublisherEntityDescriptionV2 | None = None
@@ -6995,7 +7330,7 @@ class PublisherContainerV2(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    type: Type36
+    type: Type45
     id: PublisherPageNodeIdV2 | None = None
     children: list[PublisherLayoutNodeV2] = Field(
         ...,
@@ -7015,7 +7350,7 @@ class PublisherPageTemplateV21(BaseModel):
         ...,
         description='A unique identifier of the page template. Ids starting with default. are reserved.',
     )
-    type: Type43
+    type: Type52
     version: Version1 = Field(..., description='Version of the content format.')
     title: PublisherEntityTitleV2
     description: PublisherEntityDescriptionV2 | None = None
@@ -7031,7 +7366,7 @@ class Report1(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the document.')
-    type: Type53
+    type: Type62
     title: Title = Field(..., description='A human readable title for the document.')
     description: Description | None = Field(
         None, description='An optional description of the document.'
@@ -7100,7 +7435,7 @@ class ReportPageLayout1(BaseModel):
     id: Identifier = Field(
         ..., description='A unique identifier of the document page layout.'
     )
-    type: Type54
+    type: Type63
     title: Title = Field(
         ..., description='A human readable title for the document page layout.'
     )
@@ -7131,7 +7466,7 @@ class ReportTemplate1(BaseModel):
     id: Identifier = Field(
         ..., description='A unique identifier of the document template.'
     )
-    type: Type55
+    type: Type64
     title: Title = Field(
         ..., description='A human readable title for the document template.'
     )
@@ -7164,7 +7499,7 @@ class Dashboard(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the dashboard.')
-    type: Type61
+    type: Type70
     version: Version4 | None = Field(
         None,
         description='Dashboard model version. "2" (default if omitted) — legacy shape: root-level sections/filters/parameters are also mirrored into a default tab, producing a declarative model with duplicated content for backward compatibility with older SDK readers. "3" — clean shape: tabs are the sole source of layout, filters and parameters; root sections/filters/parameters in YAML are still allowed as an authoring shortcut but are wrapped into a single synthetic tab without duplication. Use "3" for new dashboards; "2" exists to keep existing files round-trippable.',
@@ -7255,7 +7590,7 @@ class PublisherDocumentTemplateV2(BaseModel):
         ...,
         description='A unique identifier of the document template. Ids starting with default. are reserved.',
     )
-    type: Type69
+    type: Type78
     version: Version5 = Field(..., description='Version of the content format.')
     title: PublisherEntityTitleV2
     description: PublisherEntityDescriptionV2 | None = None
@@ -7272,7 +7607,7 @@ class PublisherDocumentV2(BaseModel):
         ...,
         description='A unique identifier of the document. Ids starting with default. are reserved.',
     )
-    type: Type70
+    type: Type79
     version: Version5 = Field(..., description='Version of the content format.')
     title: PublisherEntityTitleV2
     description: PublisherEntityDescriptionV2 | None = None
@@ -7310,7 +7645,7 @@ class PublisherPageTemplateV2(BaseModel):
         ...,
         description='A unique identifier of the page template. Ids starting with default. are reserved.',
     )
-    type: Type71
+    type: Type80
     version: Version5 = Field(..., description='Version of the content format.')
     title: PublisherEntityTitleV2
     description: PublisherEntityDescriptionV2 | None = None
@@ -7326,7 +7661,7 @@ class Report(BaseModel):
         extra='forbid',
     )
     id: Identifier = Field(..., description='A unique identifier of the document.')
-    type: Type72
+    type: Type81
     title: Title = Field(..., description='A human readable title for the document.')
     description: Description | None = Field(
         None, description='An optional description of the document.'
@@ -7387,7 +7722,7 @@ class ReportPageLayout(BaseModel):
     id: Identifier = Field(
         ..., description='A unique identifier of the document page layout.'
     )
-    type: Type73
+    type: Type82
     title: Title = Field(
         ..., description='A human readable title for the document page layout.'
     )
@@ -7418,7 +7753,7 @@ class ReportTemplate(BaseModel):
     id: Identifier = Field(
         ..., description='A unique identifier of the document template.'
     )
-    type: Type74
+    type: Type83
     title: Title = Field(
         ..., description='A human readable title for the document template.'
     )

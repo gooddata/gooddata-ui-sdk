@@ -1229,10 +1229,11 @@ describe("MeasureDateFilter", () => {
                 granularity: "GDC.time.date",
                 from: "2026-12-24",
             });
+            // the row whose title is the name: the title may sit deeper in the row, inside the shortened text
             const periodRow = (name: string) =>
-                within(document.querySelector<HTMLElement>(".s-date-presets-list")).queryByText(name, {
-                    selector: "[role='option']",
-                });
+                within(document.querySelector<HTMLElement>(".s-date-presets-list"))
+                    .queryByText(name)
+                    ?.closest<HTMLElement>("[role='option']") ?? null;
 
             it("lists the periods of the date dataset's granularities and applies the picked one", () => {
                 const onApply = vi.fn();

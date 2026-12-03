@@ -200,6 +200,122 @@ describe("visualisation conversion", () => {
             });
         });
 
+        it("should convert an absolute granularity date filter", () => {
+            const filters_by = {
+                f1: {
+                    type: "date_filter",
+                    using: "dataset/date",
+                    granularity: "MONTH",
+                    from: "2026-01",
+                    to: "2026-03",
+                    empty_values: "exclude",
+                },
+            };
+            const { filters } = yamlFiltersToDeclarative(emptyEntities, filters_by as never);
+            expect(filters).toEqual([
+                {
+                    absoluteGranularityDateFilter: {
+                        dataSet: { identifier: { id: "date", type: "dataset" } },
+                        granularity: "GDC.time.month",
+                        localIdentifier: "f1",
+                        from: "2026-01",
+                        to: "2026-03",
+                        emptyValueHandling: "exclude",
+                    },
+                },
+            ]);
+        });
+
+        it("keeps the with filters and an open edge of an absolute granularity date filter", () => {
+            const { filters } = yamlFiltersToDeclarative(emptyEntities, {
+                f1: {
+                    type: "date_filter",
+                    using: "dataset/date",
+                    granularity: "WEEK",
+                    to: "2026-05",
+                    with: {
+                        region: {
+                            type: "attribute_filter",
+                            using: "label/region",
+                            state: { include: ["East"] },
+                        },
+                    },
+                },
+            } as never);
+
+            expect(filters).toEqual([
+                {
+                    absoluteGranularityDateFilter: {
+                        dataSet: { identifier: { id: "date", type: "dataset" } },
+                        granularity: "GDC.time.week",
+                        localIdentifier: "f1",
+                        to: "2026-05",
+                    },
+                },
+                expect.objectContaining({ positiveAttributeFilter: expect.anything() }),
+            ]);
+        });
+
+        it("rejects a full date used as a month literal", () => {
+            expect(() =>
+                yamlFiltersToDeclarative(emptyEntities, {
+                    f1: {
+                        type: "date_filter",
+                        using: "dataset/date",
+                        granularity: "MONTH",
+                        from: "2026-01-01",
+                        to: "2026-03-31",
+                    },
+                } as never),
+            ).toThrow(/2026-01-01/);
+        });
+
+        it("writes a day filter that still carries a month granularity as a range of days", () => {
+            const { filtersArray } = declarativeFiltersToYaml(emptyFromEntities, [
+                {
+                    absoluteDateFilter: {
+                        dataSet: { identifier: { id: "date", type: "dataset" } },
+                        granularity: "GDC.time.month",
+                        from: "2026-01-01",
+                        to: "2026-03-31",
+                    },
+                } as never,
+            ]);
+
+            expect(Object.values(filtersArray.toJSON() as Record<string, unknown>)).toEqual([
+                { type: "date_filter", from: "2026-01-01", to: "2026-03-31", using: "date" },
+            ]);
+        });
+
+        it("rejects a datetime range with one bound", () => {
+            expect(() =>
+                yamlFiltersToDeclarative(emptyEntities, {
+                    f1: {
+                        type: "date_filter",
+                        using: "dataset/date",
+                        granularity: "HOUR",
+                        from: "2026-01-01 08:00",
+                    },
+                } as never),
+            ).toThrow(/"to"/);
+        });
+
+        it("writes an absolute granularity date filter with a period literal", () => {
+            const { filtersArray } = declarativeFiltersToYaml(emptyFromEntities, [
+                {
+                    absoluteGranularityDateFilter: {
+                        dataSet: { identifier: { id: "date", type: "dataset" } },
+                        granularity: "GDC.time.year",
+                        from: "2024",
+                    },
+                } as never,
+            ]);
+
+            expect(Object.values(filtersArray.toJSON() as Record<string, unknown>)).toEqual([
+                { type: "date_filter", granularity: "YEAR", from: "2024", using: "date" },
+            ]);
+        });
+
         it("should convert relative date filter", () => {
             const filters_by = {
                 f1: {
@@ -665,6 +781,74 @@ describe("visualisation conversion", () => {
                 expect(metricDateFilter.empty_values).toBe("exclude");
                 expect(metricDateFilter.granularity).toBeUndefined();
                 expect(Object.keys(metricDateFilter.with ?? {})).toHaveLength(1);
+            });
+
+            it("keeps an absolute granularity date filter on the insight and on a metric", () => {
+                const input = visualisation({
+                    type: "bar_chart",
+                    id: "b1",
+                    title: "B",
+                    query: {
+                        fields: {
+                            m1: {
+                                using: "metric/revenue",
+                                filter_by: {
+                                    md: {
+                                        type: "date_filter",
+                                        using: "date/created",
+                                        granularity: "QUARTER",
+                                        from: "2026-1",
+                                        empty_values: "exclude",
+                                    },
+                                },
+                            },
+                        },
+                        filter_by: {
+                            d1: {
+                                type: "date_filter",
+                                using: "date/created",
+                                granularity: "MONTH",
+                                from: "2026-01",
+                                to: "2026-03",
+                            },
+                        },
+                    },
+                    metrics: [{ field: "m1" }],
+                });
+
+                const declarative = yamlVisualisationToDeclarative(emptyEntities, input);
+                const content = declarative.content as VisualisationDefinition;
+                expect(content.filters).toEqual([
+                    {
+                        absoluteGranularityDateFilter: {
+                            dataSet: { identifier: { id: "created", type: "dataset" } },
+                            granularity: "GDC.time.month",
+                            localIdentifier: "d1",
+                            from: "2026-01",
+                            to: "2026-03",
+                        },
+                    },
+                ]);
+
+                const { json } = declarativeVisualisationToYaml(emptyFromEntities, declarative);
+                expect(insightFilterBy(json)).toEqual({
+                    d1: {
+                        type: "date_filter",
+                        granularity: "MONTH",
+                        from: "2026-01",
+                        to: "2026-03",
+                        using: "created",
+                    },
+                });
+                expect(metricFilterBy(json)).toEqual({
+                    md: {
+                        type: "date_filter",
+                        granularity: "QUARTER",
+                        from: "2026-1",
+                        using: "created",
+                        empty_values: "exclude",
+                    },
+                });
             });
         });
 

@@ -9,6 +9,7 @@ import {
     type IDashboardMeasureValueFilter,
     type IDateFilter,
     type IMeasureValueFilter,
+    type IParameterizedDateFilter,
     areObjRefsEqual,
     filterAttributeElements,
     filterMeasureRef,
@@ -21,7 +22,7 @@ import {
     measureValueFilterConditions,
 } from "@gooddata/sdk-model";
 
-export type SourceFilter = IAttributeFilter | IDateFilter | IMeasureValueFilter;
+export type SourceFilter = IAttributeFilter | IDateFilter | IParameterizedDateFilter | IMeasureValueFilter;
 
 /**
  * Merges dashboard filters with source filters by intersecting attribute element values

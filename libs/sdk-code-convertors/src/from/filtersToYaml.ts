@@ -6,6 +6,7 @@ import { type ITigerCompoundCondition } from "@gooddata/api-client-tiger";
 import {
     type EmptyValues,
     type IAbsoluteDateFilter,
+    type IAbsoluteGranularityDateFilter,
     type IArbitraryAttributeFilterBody,
     type IAttributeElements,
     type IFilter,
@@ -22,6 +23,7 @@ import {
     filterObjRef,
     getAttributeElementsItems,
     isAbsoluteDateFilter,
+    isAbsoluteGranularityDateFilter,
     isArbitraryAttributeFilter,
     isAttributeElementsByRef,
     isAttributeElementsByValue,
@@ -41,6 +43,7 @@ import {
 } from "@gooddata/sdk-model";
 
 import { type FromEntities } from "../types.js";
+import { subDayYamlGranularity } from "../utils/absoluteGranularityDateFilter.js";
 import { CoreErrorCode, type IErrorContext, newError, updateErrorContext } from "../utils/errors.js";
 import { matchConditionToYaml, parseDateValuesToYaml } from "../utils/filterUtils.js";
 import { parseGranularity } from "../utils/granularityUtils.js";
@@ -304,6 +307,19 @@ function declarativeFilterToYaml(
         });
         return { key, yaml, filter, carried };
     }
+    if (isAbsoluteGranularityDateFilter(filter)) {
+        const { yaml, carried } = declarativeAbsoluteGranularityDateFilterToYaml(
+            filter.absoluteGranularityDateFilter,
+            {
+                entities,
+                claimKey,
+                connectedAttributeFilters,
+                readLegacyEmptyValuesFilter,
+                errorContext: updateErrorContext(errorContext, { path: ["absoluteGranularityDateFilter"] }),
+            },
+        );
+        return { key, yaml, filter, carried };
+    }
     if (isRelativeDateFilter(filter)) {
         const { yaml, carried } = declarativeRelativeDateFilterToYaml(filter.relativeDateFilter, {
             entities,
@@ -479,6 +495,10 @@ export function declarativeAbsoluteDateFilterToYaml(
     // base date filter attributes
 
     map.add(new Pair("type", "date_filter"));
+    const granularity = subDayYamlGranularity(parseGranularity(absoluteDateFilter.granularity ?? null));
+    if (granularity) {
+        map.add(new Pair("granularity", granularity));
+    }
 
     map.add(new Pair("from", absoluteDateFilter.from));
     map.add(new Pair("to", absoluteDateFilter.to));
@@ -512,6 +532,38 @@ function declarativePeriodDateFilterToYaml(
     const carried = processConnectedAttributeFilters(map, connectedAttributeFilters, {
         ...options,
         emptyValueHandling: periodDateFilter.emptyValueHandling,
+        errorContext,
+    });
+
+    return { yaml: map, carried };
+}
+
+/** @internal */
+export function declarativeAbsoluteGranularityDateFilterToYaml(
+    absoluteGranularityDateFilter: IAbsoluteGranularityDateFilter["absoluteGranularityDateFilter"],
+    { connectedAttributeFilters = [], errorContext, ...options }: DateFilterEmitOptions,
+): { yaml: YAMLMap; carried: WrittenFilter[] } {
+    const map = new YAMLMap();
+
+    map.add(new Pair("type", "date_filter"));
+    map.add(new Pair("granularity", parseGranularity(absoluteGranularityDateFilter.granularity)));
+    if (absoluteGranularityDateFilter.from !== undefined) {
+        map.add(new Pair("from", absoluteGranularityDateFilter.from));
+    }
+    if (absoluteGranularityDateFilter.to !== undefined) {
+        map.add(new Pair("to", absoluteGranularityDateFilter.to));
+    }
+
+    const id = getIdentifier(
+        absoluteGranularityDateFilter.dataSet,
+        true,
+        updateErrorContext(errorContext, { path: ["dataSet"] }),
+    );
+    map.add(new Pair("using", id));
+
+    const carried = processConnectedAttributeFilters(map, connectedAttributeFilters, {
+        ...options,
+        emptyValueHandling: absoluteGranularityDateFilter.emptyValueHandling,
         errorContext,
     });
 

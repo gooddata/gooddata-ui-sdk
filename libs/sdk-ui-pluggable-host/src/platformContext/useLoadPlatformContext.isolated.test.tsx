@@ -8,6 +8,7 @@ import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
 import { type IPlatformContext } from "@gooddata/sdk-pluggable-application-model";
 
 import { getBackend } from "./backend.js";
+import { useCurrentWorkspaceTitle } from "./useCurrentWorkspaceTitle.js";
 import { BackendPlatformContextProvider, useLoadPlatformContext } from "./useLoadPlatformContext.js";
 import { useWorkspaceColorPalette } from "./useWorkspaceColorPalette.js";
 import { useWorkspacePermissions } from "./useWorkspacePermissions.js";
@@ -26,6 +27,7 @@ vi.mock("./useWorkspacePermissions.js", () => ({ useWorkspacePermissions: vi.fn(
 vi.mock("./useWorkspaceSettings.js", () => ({ useWorkspaceSettings: vi.fn() }));
 vi.mock("./useWorkspaceColorPalette.js", () => ({ useWorkspaceColorPalette: vi.fn() }));
 vi.mock("./useWorkspaceTheme.js", () => ({ useWorkspaceTheme: vi.fn() }));
+vi.mock("./useCurrentWorkspaceTitle.js", () => ({ useCurrentWorkspaceTitle: vi.fn() }));
 
 const ctx = {
     userSettings: { locale: "en-US" },
@@ -48,6 +50,11 @@ function setWorkspaceStates(state: "loading" | "ready"): void {
         state === "ready" ? { state, colorPalette: undefined } : { state },
     );
     vi.mocked(useWorkspaceTheme).mockReturnValue(state === "ready" ? { state, theme: undefined } : { state });
+    vi.mocked(useCurrentWorkspaceTitle).mockReturnValue(
+        state === "ready"
+            ? { status: "success", result: "Sales", error: undefined }
+            : { status: "loading", result: undefined, error: undefined },
+    );
 }
 
 describe("useLoadPlatformContext", () => {
@@ -59,6 +66,27 @@ describe("useLoadPlatformContext", () => {
 
     it("reports loading while workspace data loads for the first time", () => {
         setWorkspaceStates("loading");
+
+        const { result } = renderHook(() => useLoadPlatformContext());
+
+        expect(result.current.state).toBe("loading");
+    });
+
+    it("passes the workspace title in the context", () => {
+        setWorkspaceStates("ready");
+
+        const { result } = renderHook(() => useLoadPlatformContext());
+
+        expect(result.current).toMatchObject({ state: "ready", ctx: { currentWorkspaceTitle: "Sales" } });
+    });
+
+    it("waits for the workspace title before the context is ready", () => {
+        setWorkspaceStates("ready");
+        vi.mocked(useCurrentWorkspaceTitle).mockReturnValue({
+            status: "loading",
+            result: undefined,
+            error: undefined,
+        });
 
         const { result } = renderHook(() => useLoadPlatformContext());
 
@@ -127,5 +155,25 @@ describe("useLoadPlatformContext", () => {
         rerender();
 
         expect(result.current.state).toBe("loading");
+    });
+
+    it("does not wait for a workspace title on organization routes", () => {
+        vi.mocked(useLocation).mockReturnValue({
+            pathname: "/organization/settings",
+            search: "",
+            hash: "",
+            state: null,
+            key: "default",
+        });
+        setWorkspaceStates("ready");
+        vi.mocked(useCurrentWorkspaceTitle).mockReturnValue({
+            status: "pending",
+            result: undefined,
+            error: undefined,
+        });
+
+        const { result } = renderHook(() => useLoadPlatformContext());
+
+        expect(result.current.state).toBe("ready");
     });
 });

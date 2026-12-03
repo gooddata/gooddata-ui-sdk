@@ -32,6 +32,13 @@ import {
     publisherPageTemplateDefinitionToYamlV2,
 } from "./from/declarativePublisherEntityToYamlV2.js";
 import {
+    type IPublisherModelEntity,
+    type PublisherAsCodeStoredEntity,
+    type PublisherStoredEntity,
+    type PublisherStoredResult,
+    writePublisherStoredEntity,
+} from "./publisherStoredContent.js";
+import {
     type AacDashboardFilters,
     type AacPublisherDocumentTemplateV2,
     type AacPublisherDocumentV2,
@@ -338,18 +345,50 @@ function fixture(file: string): AacPublisherEntityV2 {
     return parse(readFileSync(join(fixturesDir, file), "utf8")) as AacPublisherEntityV2;
 }
 
-type StoredEntityV2 =
-    | { kind: "document"; stored: DeclarativePublisherDocumentV2 }
-    | { kind: "documentTemplate"; stored: DeclarativePublisherDocumentTemplateV2 }
-    | { kind: "pageTemplate"; stored: DeclarativePublisherPageTemplateV2 };
+type StoredEntityAsCode =
+    | { kind: "document"; stored: PublisherAsCodeStoredEntity<DeclarativePublisherDocumentV2> }
+    | {
+          kind: "documentTemplate";
+          stored: PublisherAsCodeStoredEntity<DeclarativePublisherDocumentTemplateV2>;
+      }
+    | { kind: "pageTemplate"; stored: PublisherAsCodeStoredEntity<DeclarativePublisherPageTemplateV2> };
 
-function storedFrom(written: AacPublisherEntityV2): StoredEntityV2 {
+function storedFrom(written: AacPublisherEntityV2): StoredEntityAsCode {
     if (written.type === "document") {
         return { kind: "document", stored: yamlPublisherDocumentToDeclarativeV2(written) };
     }
     return written.type === "document_template"
         ? { kind: "documentTemplate", stored: yamlPublisherDocumentTemplateToDeclarativeV2(written) }
         : { kind: "pageTemplate", stored: yamlPublisherPageTemplateToDeclarativeV2(written) };
+}
+
+function valueOf<T>(result: PublisherStoredResult<T>): T {
+    if (!result.valid) {
+        throw new Error(`Unexpected issues: ${JSON.stringify(result.issues)}`);
+    }
+    return result.value;
+}
+
+function storedV3<E extends IPublisherModelEntity>(entity: E) {
+    return valueOf(writePublisherStoredEntity(entity, "3"));
+}
+
+function documentViaYaml(stored: PublisherStoredEntity<DeclarativePublisherDocumentV2>) {
+    return yamlPublisherDocumentToDeclarativeV2(
+        viaText<AacPublisherDocumentV2>(declarativePublisherDocumentToYamlV2(stored).content),
+    );
+}
+
+function documentTemplateViaYaml(stored: PublisherStoredEntity<DeclarativePublisherDocumentTemplateV2>) {
+    return yamlPublisherDocumentTemplateToDeclarativeV2(
+        viaText<AacPublisherDocumentTemplateV2>(declarativePublisherDocumentTemplateToYamlV2(stored).content),
+    );
+}
+
+function pageTemplateViaYaml(stored: PublisherStoredEntity<DeclarativePublisherPageTemplateV2>) {
+    return yamlPublisherPageTemplateToDeclarativeV2(
+        viaText<AacPublisherPageTemplateV2>(declarativePublisherPageTemplateToYamlV2(stored).content),
+    );
 }
 
 function thrownCode(convert: () => unknown): CoreErrorCode | undefined {
@@ -361,31 +400,156 @@ function withPage(document: DeclarativePublisherDocumentV2, page: IPublisherDocu
 }
 
 describe("v2 Publisher entities as code", () => {
-    it.each([
-        ["a document with sections, a hidden page and an absolute period", northwind],
-        ["a document with a relative period, a hidden page and no filters", monthlyReview],
-    ])("round-trips %s", (_, document) => {
-        const { content } = declarativePublisherDocumentToYamlV2(document);
+    it("emits version 3 with wrapped refs", () => {
+        const stored = yamlPublisherPageTemplateToDeclarativeV2(
+            viaText<AacPublisherPageTemplateV2>(
+                [
+                    "type: page_template",
+                    "id: revenue_page",
+                    'version: "2"',
+                    "title: Revenue",
+                    "content:",
+                    "  layout:",
+                    "    type: visualization",
+                    "    id: chart",
+                    "    visualization: revenue_by_month",
+                    "    date: ship_date",
+                    "    ignored_filters:",
+                    "      - metric/revenue",
+                    "  filters:",
+                    "    region:",
+                    "      type: attribute_filter",
+                    "      using: label/region.name",
+                    "    quarter:",
+                    "      type: date_filter",
+                    "      granularity: QUARTER",
+                    "      date: order_date",
+                    "      from: -1",
+                    "      to: -1",
+                ].join("\n"),
+            ),
+        );
 
-        expect(yamlPublisherDocumentToDeclarativeV2(viaText<AacPublisherDocumentV2>(content))).toEqual(
-            document,
+        expect(stored).toEqual({
+            id: "revenue_page",
+            version: "3",
+            title: "Revenue",
+            content: {
+                layout: {
+                    type: "visualization",
+                    id: "chart",
+                    visualization: { identifier: { id: "revenue_by_month", type: "visualizationObject" } },
+                    dateDataSet: { identifier: { id: "ship_date", type: "dataset" } },
+                    ignoreDocumentFilters: [
+                        {
+                            type: "measureValueFilterReference",
+                            measure: { identifier: { id: "revenue", type: "metric" } },
+                        },
+                    ],
+                },
+                filters: [
+                    {
+                        attributeFilter: {
+                            displayForm: { identifier: { id: "region.name", type: "label" } },
+                            negativeSelection: true,
+                            attributeElements: { uris: [] },
+                            localIdentifier: "region",
+                            selectionMode: "multi",
+                        },
+                    },
+                    {
+                        dateFilter: {
+                            localIdentifier: "quarter",
+                            type: "relative",
+                            granularity: "GDC.time.quarter",
+                            from: -1,
+                            to: -1,
+                            dataSet: { identifier: { id: "order_date", type: "dataset" } },
+                        },
+                    },
+                ],
+            },
+        });
+        expect(validateDeclarativePublisherEntityV2(stored, "pageTemplate")).toEqual([]);
+    });
+
+    it("refuses to store a filter reference of a type version 3 does not know", () => {
+        const error = thrown(() =>
+            yamlPublisherDocumentToDeclarativeV2(
+                viaText<AacPublisherDocumentV2>(
+                    [
+                        "type: document",
+                        "id: d",
+                        'version: "2"',
+                        "title: T",
+                        "period:",
+                        '  from: "2026-01-01"',
+                        '  to: "2026-06-30"',
+                        "content:",
+                        "  filters:",
+                        "    f:",
+                        "      type: attribute_filter",
+                        "      using: bogus/region",
+                        "  pages:",
+                        "    - id: p",
+                        "      layout:",
+                        "        type: visualization",
+                        "        id: w",
+                        "        visualization: viz",
+                    ].join("\n"),
+                ),
+            ),
+        );
+        expect(error?.code).toBe(CoreErrorCode.InvalidStoredContent);
+        expect(error?.message).toBe(
+            'content.filters[0].attributeFilter.displayForm.type: Version 3 cannot store a reference of type "bogus".',
         );
     });
 
-    it("round-trips a document template with sections, a default period and filter settings", () => {
-        const { content } = declarativePublisherDocumentTemplateToYamlV2(quarterlyTemplate);
-
-        expect(
-            yamlPublisherDocumentTemplateToDeclarativeV2(viaText<AacPublisherDocumentTemplateV2>(content)),
-        ).toEqual(quarterlyTemplate);
+    it.each([
+        [
+            "a document with sections, a hidden page and an absolute period",
+            () => documentViaYaml(northwind),
+            () => storedV3(northwind),
+        ],
+        [
+            "a document with a relative period, a hidden page and no filters",
+            () => documentViaYaml(monthlyReview),
+            () => storedV3(monthlyReview),
+        ],
+        [
+            "a document template with sections, a default period and filter settings",
+            () => documentTemplateViaYaml(quarterlyTemplate),
+            () => storedV3(quarterlyTemplate),
+        ],
+        [
+            "a page template with every widget type",
+            () => pageTemplateViaYaml(everyWidget),
+            () => storedV3(everyWidget),
+        ],
+    ])("stores %s read from version 2 as version 3 after a trip through YAML", (_, viaYaml, expected) => {
+        expect(viaYaml()).toEqual(expected());
     });
 
-    it("round-trips a page template with every widget type", () => {
-        const { content } = declarativePublisherPageTemplateToYamlV2(everyWidget);
+    it.each([
+        ["a document with sections, a hidden page and an absolute period", northwind],
+        ["a document with a relative period, a hidden page and no filters", monthlyReview],
+    ])("round-trips %s stored as version 3 unchanged", (_, document) => {
+        const stored = storedV3(document);
 
-        expect(
-            yamlPublisherPageTemplateToDeclarativeV2(viaText<AacPublisherPageTemplateV2>(content)),
-        ).toEqual(everyWidget);
+        expect(documentViaYaml(stored)).toEqual(stored);
+    });
+
+    it("round-trips a document template stored as version 3 unchanged", () => {
+        const stored = storedV3(quarterlyTemplate);
+
+        expect(documentTemplateViaYaml(stored)).toEqual(stored);
+    });
+
+    it("round-trips a page template with every widget type stored as version 3 unchanged", () => {
+        const stored = storedV3(everyWidget);
+
+        expect(pageTemplateViaYaml(stored)).toEqual(stored);
     });
 
     it.each(readdirSync(fixturesDir))("writes back what it reads: %s", (file) => {
@@ -1085,17 +1249,25 @@ describe("v2 Publisher filters as code: the normal form", () => {
         expect(JSON.stringify(content.filters)).not.toMatch(/"mode"|"active"/);
     });
 
-    function roundTripFilters(
+    function templateWithFilters(
         filters: FilterContextItem[],
         attributeFilterConfigs?: IDashboardAttributeFilterConfig[],
-    ): DeclarativePublisherDocumentTemplateV2["content"] {
-        const template: DeclarativePublisherDocumentTemplateV2 = {
+    ): DeclarativePublisherDocumentTemplateV2 {
+        return {
             ...quarterlyTemplate,
             content: { pages: [], filters, ...(attributeFilterConfigs ? { attributeFilterConfigs } : {}) },
         };
-        const { content } = declarativePublisherDocumentTemplateToYamlV2(template);
-        return yamlPublisherDocumentTemplateToDeclarativeV2(viaText<AacPublisherDocumentTemplateV2>(content))
-            .content;
+    }
+
+    function roundTripFilters(
+        filters: FilterContextItem[],
+        attributeFilterConfigs?: IDashboardAttributeFilterConfig[],
+    ) {
+        return documentTemplateViaYaml(templateWithFilters(filters, attributeFilterConfigs)).content;
+    }
+
+    function storedFilters(filters: FilterContextItem[]) {
+        return storedV3(templateWithFilters(filters)).content.filters;
     }
 
     it("stores attribute elements as uris, even when they were values", () => {
@@ -1109,20 +1281,24 @@ describe("v2 Publisher filters as code: the normal form", () => {
             },
         };
 
-        expect(roundTripFilters([byValue]).filters).toEqual([
-            {
-                attributeFilter: {
-                    ...byValue.attributeFilter,
-                    attributeElements: { uris: ["EMEA"] },
+        expect(roundTripFilters([byValue]).filters).toEqual(
+            storedFilters([
+                {
+                    attributeFilter: {
+                        ...byValue.attributeFilter,
+                        attributeElements: { uris: ["EMEA"] },
+                    },
                 },
-            },
-        ]);
+            ]),
+        );
     });
 
     it("stores an attribute filter without a selection mode as a multi-select one", () => {
         const { selectionMode: _, ...withoutMode } = regionFilter.attributeFilter;
 
-        expect(roundTripFilters([{ attributeFilter: withoutMode }]).filters).toEqual([regionFilter]);
+        expect(roundTripFilters([{ attributeFilter: withoutMode }]).filters).toEqual(
+            storedFilters([regionFilter]),
+        );
     });
 
     it("drops an attribute filter setting that only says the filter is active", () => {

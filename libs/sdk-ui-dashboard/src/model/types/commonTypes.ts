@@ -452,10 +452,14 @@ export type DashboardConfig = {
     slideConfig?: IDashboardExportSlideConfig;
 
     /**
-     * @alpha
-     *
      * Dashboard referenced objects.
-     * If provided, initialization of the dashboard avoid additional requests to resolve them.
+     *
+     * @remarks
+     * When initializing from a persisted dashboard snapshot, these objects are used without fetching
+     * its references from the backend. Supply all referenced insights and plugins.
+     * Use an empty `plugins` array when the dashboard has no plugins.
+     *
+     * @public
      */
     references?: IDashboardReferences;
 

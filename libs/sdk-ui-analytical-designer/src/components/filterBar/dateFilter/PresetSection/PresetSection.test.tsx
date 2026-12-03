@@ -332,10 +332,11 @@ describe("PresetSection", () => {
         const undefinedPeriod = namedPeriod("undefinedPeriod", "No definition");
         const periodPresets = [lastQuarter, sprint, fiscalYear, shift, undefinedPeriod];
 
+        // the row whose title is the name: the title may sit deeper in the row, inside the shortened text
         const option = (name: string) =>
-            within(document.querySelector<HTMLElement>(".s-date-presets-list")).queryByText(name, {
-                selector: "[role='option']",
-            });
+            within(document.querySelector<HTMLElement>(".s-date-presets-list"))
+                .queryByText(name)
+                ?.closest<HTMLElement>("[role='option']") ?? null;
         const openPeriodSelect = () => fireEvent.click(document.querySelector(".s-date-preset-button"));
         const selectedPeriod = (preset: IUiPeriodPreset) =>
             buildPeriodDateFilterOption(

@@ -229,6 +229,16 @@ export interface IPlatformContextV1 {
     colorPalette?: IColorPalette;
 
     currentWorkspaceId?: string;
+
+    /**
+     * Title of the current workspace.
+     *
+     * @remarks
+     * The host sets it on workspace-scoped routes before it mounts the application. It is
+     * `undefined` on organization-scoped routes and when the title could not be loaded.
+     */
+    currentWorkspaceTitle?: string;
+
     currentApplicationScope?: ApplicationScope;
 
     /**

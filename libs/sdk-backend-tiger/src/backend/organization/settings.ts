@@ -7,7 +7,10 @@ import {
     EntitiesApi_GetAllEntitiesOrganizationSettings,
     EntitiesApi_UpdateEntityOrganizationSettings,
 } from "@gooddata/api-client-tiger/endpoints/entitiesObjects";
-import { type IOrganizationSettingsService } from "@gooddata/sdk-backend-spi";
+import {
+    type IOrganizationEmbeddingOrigins,
+    type IOrganizationSettingsService,
+} from "@gooddata/sdk-backend-spi";
 import {
     type DashboardFiltersApplyMode,
     type IActiveCalendars,
@@ -26,6 +29,18 @@ import { type TigerAuthenticatedCallGuard, type TigerOrganizationSettingsType } 
 import { mapTypeToKey } from "../settings/mapping.js";
 import { invalidateSettingsResponses, trackSettingsResponse } from "../settings/responseCacheCoherence.js";
 import { TigerSettingsService } from "../settings/settings.js";
+
+/**
+ * Reads the origins from the content of the EMBEDDING_ORIGINS setting.
+ * Returns `undefined` when the content has no list. Entries that are not strings are removed.
+ */
+function toEmbeddingOrigins(content: unknown): string[] | undefined {
+    const origins = (content as { origins?: unknown } | undefined)?.origins;
+    if (!Array.isArray(origins)) {
+        return undefined;
+    }
+    return origins.filter((origin): origin is string => typeof origin === "string");
+}
 
 export class OrganizationSettingsService
     extends TigerSettingsService<ISettings>
@@ -172,14 +187,19 @@ export class OrganizationSettingsService
         return this.getOwnedLocale("DATA_LOCALE");
     }
 
-    public async getEmbeddingOrigins(): Promise<string[] | undefined> {
+    public async getEmbeddingOrigins(): Promise<IOrganizationEmbeddingOrigins> {
         // getSettings() reads the resolve endpoint, which never returns this MANAGE_ONLY setting.
-        const settings = await this.getSettingByType("EMBEDDING_ORIGINS");
-        const content = settings.data.data[0]?.attributes?.content as { origins?: unknown } | undefined;
-        if (!Array.isArray(content?.origins)) {
-            return undefined;
-        }
-        return content.origins.filter((origin): origin is string => typeof origin === "string");
+        // getSettingByType() is not used: the other settings do not need the default.
+        const { data } = await this.authCall((client) =>
+            EntitiesApi_GetAllEntitiesOrganizationSettings(client.axios, client.basePath, {
+                filter: "type==EMBEDDING_ORIGINS",
+                metaInclude: ["default"],
+            }),
+        );
+        return {
+            origins: toEmbeddingOrigins(data.data[0]?.attributes?.content),
+            defaultOrigins: toEmbeddingOrigins(data.meta?.default?.content),
+        };
     }
 
     public async setEmbeddingOrigins(origins: string[]): Promise<void> {

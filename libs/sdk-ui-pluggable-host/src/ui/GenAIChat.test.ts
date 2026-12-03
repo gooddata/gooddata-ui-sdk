@@ -5,6 +5,8 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import {
     AiAssistantChatEventName,
     type KnownAiAssistantChatEventName,
+    aiAssistantContextChanged,
+    isAiAssistantContextChangedEvent,
 } from "@gooddata/sdk-pluggable-application-model";
 import {
     type ChatClarificationQuestionsEvent,
@@ -15,6 +17,21 @@ import {
 } from "@gooddata/sdk-ui-gen-ai";
 
 import { type GenAIChatEvent, toHostGenAIChatEvent } from "./GenAIChat.js";
+
+describe("AI assistant height presentation contract", () => {
+    it.each([undefined, 1, 420.5])("accepts optional finite positive height %s", (maxHeight) => {
+        expect(isAiAssistantContextChangedEvent(aiAssistantContextChanged({ maxHeight }))).toBe(true);
+    });
+
+    it.each([0, -1, NaN, Infinity, -Infinity, "420", null])("rejects invalid height %s", (maxHeight) => {
+        expect(
+            isAiAssistantContextChangedEvent({
+                ...aiAssistantContextChanged(),
+                payload: { maxHeight },
+            }),
+        ).toBe(false);
+    });
+});
 
 describe("toHostGenAIChatEvent", () => {
     it("produces every event name the contract knows, so no module decodes an event that never comes", () => {

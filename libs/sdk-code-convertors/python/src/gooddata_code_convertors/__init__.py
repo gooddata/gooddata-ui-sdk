@@ -118,17 +118,17 @@ def yaml_publisher_document_to_declarative(*args) -> dict:
 
 
 def yaml_publisher_document_to_declarative_v2(document: dict) -> dict:
-    """Convert a parsed v2 publisher document YAML dict to the stored v2 document dict."""
+    """Convert a parsed v2 publisher document YAML dict to the document dict stored as version 3."""
     return _call("yamlPublisherDocumentToDeclarativeV2", document)
 
 
 def yaml_publisher_document_template_to_declarative_v2(template: dict) -> dict:
-    """Convert a parsed v2 publisher document template YAML dict to the stored v2 template dict."""
+    """Convert a parsed v2 publisher document template YAML dict to the template dict stored as version 3."""
     return _call("yamlPublisherDocumentTemplateToDeclarativeV2", template)
 
 
 def yaml_publisher_page_template_to_declarative_v2(template: dict) -> dict:
-    """Convert a parsed v2 publisher page template YAML dict to the stored v2 page template dict."""
+    """Convert a parsed v2 publisher page template YAML dict to the page template dict stored as version 3."""
     return _call("yamlPublisherPageTemplateToDeclarativeV2", template)
 
 
@@ -186,17 +186,26 @@ def declarative_publisher_document_to_yaml(*args) -> dict:
 
 
 def declarative_publisher_document_to_yaml_v2(document: dict) -> dict:
-    """Convert a stored v2 publisher document dict to YAML: {"content": <YAML text>, "json": <YAML dict>}."""
+    """Convert a publisher document dict stored as version 2 or 3 to YAML.
+
+    Returns {"content": <YAML text>, "json": <YAML dict>}.
+    """
     return _call("declarativePublisherDocumentToYamlV2", document)
 
 
 def declarative_publisher_document_template_to_yaml_v2(template: dict) -> dict:
-    """Convert a stored v2 publisher document template dict to YAML: {"content": ..., "json": ...}."""
+    """Convert a publisher document template dict stored as version 2 or 3 to YAML.
+
+    Returns {"content": ..., "json": ...}.
+    """
     return _call("declarativePublisherDocumentTemplateToYamlV2", template)
 
 
 def declarative_publisher_page_template_to_yaml_v2(template: dict) -> dict:
-    """Convert a stored v2 publisher page template dict to YAML: {"content": ..., "json": ...}."""
+    """Convert a publisher page template dict stored as version 2 or 3 to YAML.
+
+    Returns {"content": ..., "json": ...}.
+    """
     return _call("declarativePublisherPageTemplateToYamlV2", template)
 
 
@@ -211,7 +220,7 @@ def validate_publisher_entity_v2(
     entity: dict,
     kind: Literal["document", "documentTemplate", "pageTemplate"] | None = None,
 ) -> list[dict]:
-    """Validate a stored v2 publisher document, document template or page template dict.
+    """Validate a publisher document, document template or page template dict stored as version 2 or 3.
 
     The stored shape has no "type" key, so pass the kind; without it, the kind is read from the
     entity's own "type" key.

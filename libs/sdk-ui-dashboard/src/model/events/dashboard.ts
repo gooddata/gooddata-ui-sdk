@@ -176,9 +176,10 @@ export type DashboardSavedPayload = {
      * dashboard draft was saved and can differ from the identifier of `dashboard`.
      *
      * @remarks
-     * Use this identifier to associate a Copilot proposal with `dashboard.identifier` after saving.
+     * Present when saving with the AI-assisted experience.
+     * Use this identifier to associate a proposal with `dashboard.identifier` after saving.
      *
-     * @alpha
+     * @public
      */
     readonly originalDashboardId?: string;
 
@@ -189,7 +190,7 @@ export type DashboardSavedPayload = {
      * Each mapping associates an original draft insight identifier with the saved insight identifier.
      * Only insights created by this save are included. Empty when none were created.
      *
-     * @alpha
+     * @public
      */
     readonly savedInsights?: ReadonlyArray<{
         readonly originalInsightId: string;

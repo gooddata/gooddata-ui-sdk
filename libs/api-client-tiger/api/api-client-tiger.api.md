@@ -1838,7 +1838,8 @@ export class AfmActionsApi extends LabelElementsBaseApi implements AfmActionsApi
     streamExecutionProgress(requestParameters: ActionsApiStreamExecutionProgressRequest, options?: AxiosRequestConfig): AxiosPromise<object[]>;
     testLlmProvider(requestParameters: ActionsApiTestLlmProviderRequest, options?: AxiosRequestConfig): AxiosPromise<TestLlmProviderResponse>;
     testLlmProviderById(requestParameters: ActionsApiTestLlmProviderByIdRequest, options?: AxiosRequestConfig): AxiosPromise<TestLlmProviderResponse>;
-    trendingObjects(requestParameters: ActionsApiTrendingObjectsRequest, options?: AxiosRequestConfig): AxiosPromise<TrendingObjectsResult>;
+    // @deprecated
+    trendingObjects(requestParameters: ActionsApiTrendingObjectsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     triggerQualityIssuesCalculation(requestParameters: ActionsApiTriggerQualityIssuesCalculationRequest, options?: AxiosRequestConfig): AxiosPromise<AfmTriggerQualityIssuesCalculationResponse>;
     // @deprecated
     validateLLMEndpoint(options?: AxiosRequestConfig): AxiosPromise<void>;
@@ -1904,7 +1905,8 @@ export interface AfmActionsApiInterface {
     streamExecutionProgress(requestParameters: ActionsApiStreamExecutionProgressRequest, options?: AxiosRequestConfig): AxiosPromise<Array<object>>;
     testLlmProvider(requestParameters: ActionsApiTestLlmProviderRequest, options?: AxiosRequestConfig): AxiosPromise<TestLlmProviderResponse>;
     testLlmProviderById(requestParameters: ActionsApiTestLlmProviderByIdRequest, options?: AxiosRequestConfig): AxiosPromise<TestLlmProviderResponse>;
-    trendingObjects(requestParameters: ActionsApiTrendingObjectsRequest, options?: AxiosRequestConfig): AxiosPromise<TrendingObjectsResult>;
+    // @deprecated
+    trendingObjects(requestParameters: ActionsApiTrendingObjectsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     triggerQualityIssuesCalculation(requestParameters: ActionsApiTriggerQualityIssuesCalculationRequest, options?: AxiosRequestConfig): AxiosPromise<AfmTriggerQualityIssuesCalculationResponse>;
     // @deprecated
     validateLLMEndpoint(options?: AxiosRequestConfig): AxiosPromise<void>;
@@ -8205,7 +8207,6 @@ export interface AiUserContextObjectReference {
     'id': string;
     // (undocumented)
     'title'?: string | null;
-    // (undocumented)
     'type': AiUserContextObjectReferenceTypeEnum;
 }
 
@@ -8218,7 +8219,7 @@ export interface AiUserContextObjectReferenceGroup {
 }
 
 // @public (undocumented)
-export type AiUserContextObjectReferenceTypeEnum = 'WIDGET' | 'METRIC' | 'ATTRIBUTE' | 'DASHBOARD' | 'FACT';
+export type AiUserContextObjectReferenceTypeEnum = 'WIDGET' | 'METRIC' | 'ATTRIBUTE' | 'DASHBOARD' | 'FACT' | 'PAGE';
 
 // @public
 export interface AiUserContextPublisherDocument {
@@ -9265,6 +9266,8 @@ export interface AiVisualizationMetricValueComparisonFilter {
     // (undocumented)
     'condition': AiMetricValueFilterConditionComparison;
     // (undocumented)
+    'dimensionality'?: Array<string> | null;
+    // (undocumented)
     'nullValuesAsZero': boolean;
     // (undocumented)
     'type': AiVisualizationMetricValueComparisonFilterTypeEnum;
@@ -9281,6 +9284,8 @@ export type AiVisualizationMetricValueComparisonFilterTypeEnum = 'metric_value_f
 export interface AiVisualizationMetricValueRangeFilter {
     // (undocumented)
     'condition': AiMetricValueFilterConditionRange;
+    // (undocumented)
+    'dimensionality'?: Array<string> | null;
     // (undocumented)
     'from': AiFrom;
     // (undocumented)
@@ -19936,7 +19941,7 @@ export function EntitiesApiAxiosParamCreator_GetAllEntitiesNotificationChannelId
 export function EntitiesApiAxiosParamCreator_GetAllEntitiesNotificationChannels(filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function EntitiesApiAxiosParamCreator_GetAllEntitiesOrganizationSettings(filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function EntitiesApiAxiosParamCreator_GetAllEntitiesOrganizationSettings(filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function EntitiesApiAxiosParamCreator_GetAllEntitiesParameters(workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'userIdentifiers' | 'createdBy' | 'modifiedBy' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -21440,7 +21445,7 @@ export interface EntitiesApiGetAllEntitiesNotificationChannelsRequest {
 // @public
 export interface EntitiesApiGetAllEntitiesOrganizationSettingsRequest {
     readonly filter?: string;
-    readonly metaInclude?: Array<'page' | 'all' | 'ALL'>;
+    readonly metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>;
     readonly page?: number;
     readonly size?: number;
     readonly sort?: Array<string>;
@@ -36096,8 +36101,24 @@ export interface JsonApiOrganizationSettingOutList {
 // @public (undocumented)
 export interface JsonApiOrganizationSettingOutListMeta {
     // (undocumented)
+    'default'?: JsonApiOrganizationSettingOutListMetaDefault;
+    // (undocumented)
     'page'?: PageMetadata;
 }
+
+// @public
+export interface JsonApiOrganizationSettingOutListMetaDefault {
+    'content': object;
+    'source': JsonApiOrganizationSettingOutListMetaDefaultSourceEnum;
+    // (undocumented)
+    'type': JsonApiOrganizationSettingOutListMetaDefaultTypeEnum;
+}
+
+// @public (undocumented)
+export type JsonApiOrganizationSettingOutListMetaDefaultSourceEnum = 'ENVIRONMENT' | 'DEFAULT';
+
+// @public (undocumented)
+export type JsonApiOrganizationSettingOutListMetaDefaultTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
 
 // @public (undocumented)
 export type JsonApiOrganizationSettingOutTypeEnum = 'organizationSetting';
@@ -44515,7 +44536,7 @@ export function OrganizationEntityAPIsApiAxiosParamCreator_CreateEntityOrganizat
 export function OrganizationEntityAPIsApiAxiosParamCreator_DeleteEntityOrganizationSettings(id: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function OrganizationEntityAPIsApiAxiosParamCreator_GetAllEntitiesOrganizationSettings(filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function OrganizationEntityAPIsApiAxiosParamCreator_GetAllEntitiesOrganizationSettings(filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function OrganizationEntityAPIsApiAxiosParamCreator_GetEntityOrganizations(id: string, filter?: string, include?: Array<'users' | 'userGroups' | 'identityProviders' | 'bootstrapUser' | 'bootstrapUserGroup' | 'identityProvider' | 'ALL'>, metaInclude?: Array<'permissions' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -44572,7 +44593,7 @@ export interface OrganizationEntityAPIsApiGetAllEntitiesIpAllowlistPoliciesReque
 // @public
 export interface OrganizationEntityAPIsApiGetAllEntitiesOrganizationSettingsRequest {
     readonly filter?: string;
-    readonly metaInclude?: Array<'page' | 'all' | 'ALL'>;
+    readonly metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>;
     readonly page?: number;
     readonly size?: number;
     readonly sort?: Array<string>;
@@ -44786,7 +44807,7 @@ export function OrganizationSettingControllerApiAxiosParamCreator_CreateEntityOr
 export function OrganizationSettingControllerApiAxiosParamCreator_DeleteEntityOrganizationSettings(id: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
-export function OrganizationSettingControllerApiAxiosParamCreator_GetAllEntitiesOrganizationSettings(filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
+export function OrganizationSettingControllerApiAxiosParamCreator_GetAllEntitiesOrganizationSettings(filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
 
 // @public
 export function OrganizationSettingControllerApiAxiosParamCreator_GetEntityOrganizationSettings(id: string, filter?: string, options?: AxiosRequestConfig, configuration?: MetadataConfiguration): Promise<MetadataRequestArgs>;
@@ -44810,7 +44831,7 @@ export interface OrganizationSettingControllerApiDeleteEntityOrganizationSetting
 // @public
 export interface OrganizationSettingControllerApiGetAllEntitiesOrganizationSettingsRequest {
     readonly filter?: string;
-    readonly metaInclude?: Array<'page' | 'all' | 'ALL'>;
+    readonly metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>;
     readonly page?: number;
     readonly size?: number;
     readonly sort?: Array<string>;
@@ -49154,35 +49175,6 @@ export interface TranslationsApiRetrieveTranslationsRequest {
 export interface TranslationsApiSetTranslationsRequest {
     readonly workspaceId: string;
     readonly xliff: Xliff;
-}
-
-// @public
-export interface TrendingObjectItem {
-    'createdAt'?: string;
-    'createdBy'?: string;
-    'datasetId'?: string;
-    'datasetTitle'?: string;
-    'datasetType'?: string;
-    'description'?: string;
-    'id': string;
-    'isHidden'?: boolean;
-    'isHiddenFromKda'?: boolean;
-    'metricType'?: string;
-    'modifiedAt'?: string;
-    'modifiedBy'?: string;
-    // (undocumented)
-    'tags': Array<string>;
-    'title': string;
-    'type': string;
-    'usageCount': number;
-    'visualizationUrl'?: string;
-    'workspaceId': string;
-}
-
-// @public (undocumented)
-export interface TrendingObjectsResult {
-    // (undocumented)
-    'objects': Array<TrendingObjectItem>;
 }
 
 // @public (undocumented)

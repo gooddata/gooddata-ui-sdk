@@ -1,25 +1,49 @@
 // (C) 2026 GoodData Corporation
 
 .gd-host-chrome__ai-chat {
+    $root: &;
+
     &--enablePanel {
         position: fixed;
         top: 0;
-        right: -400px;
         bottom: 0;
         width: 400px;
-        transition: right 0.2s ease-in-out;
         margin-top: 44px;
         display: flex;
         flex-direction: row;
     }
 
-    &--chatIsOpen {
+    &--enablePanel#{$root}--dialogPosition-right {
+        right: -400px;
+        transition: right 0.2s ease-in-out;
+    }
+
+    &--enablePanel#{$root}--dialogPosition-left {
+        left: -400px;
+        transition: left 0.2s ease-in-out;
+    }
+
+    &--chatIsOpen#{$root}--dialogPosition-right {
         right: 0;
         border-left: 1px solid var(--gd-palette-complementary-3, #dde4eb);
     }
 
-    &--mode-fullscreen {
+    &--chatIsOpen#{$root}--dialogPosition-left {
+        left: 0;
+        border-right: 1px solid var(--gd-palette-complementary-3, #dde4eb);
+    }
+
+    &--mode-fullscreen#{$root}--dialogPosition-right {
         right: -400px;
-        border-left: 0;
+        border: none;
+    }
+
+    &--mode-fullscreen#{$root}--dialogPosition-left {
+        left: -400px;
+        border: none;
+    }
+
+    &--embedded {
+        margin-top: 0 !important;
     }
 }

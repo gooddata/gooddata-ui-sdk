@@ -1291,7 +1291,7 @@ $dataset_color: #952f8e;
 
     border-radius: 8px;
     border: 1px solid var(--gd-palette-complementary-3);
-    background: var(--gd-palette-complementary-0, #fff);
+    background: var(--gd-palette-complementary-0);
     padding: 5px 10px 10px 10px;
     display: flex;
     flex-direction: column;
@@ -1319,6 +1319,10 @@ $dataset_color: #952f8e;
     }
 
     &__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--gd-spacing-10px);
         color: var(--gd-palette-complementary-8);
         font-size: 14px;
         font-style: normal;
@@ -1349,12 +1353,16 @@ $dataset_color: #952f8e;
         &-index {
             border-radius: 3px;
             background: var(--gd-palette-complementary-2);
+            color: var(--gd-palette-complementary-6);
             display: flex;
-            min-width: 17px;
-            padding: 1px var(--spacing-2px);
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 20px;
             justify-content: center;
             align-items: center;
-            gap: 2px;
         }
 
         &-content {
@@ -1370,6 +1378,13 @@ $dataset_color: #952f8e;
             bottom: 0;
             display: none;
         }
+    }
+
+    &__progress {
+        color: var(--gd-palette-complementary-6);
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 20px;
     }
 
     &__footer {

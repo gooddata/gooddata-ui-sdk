@@ -4,6 +4,79 @@
 
 ```ts
 
+// Warning: (ae-missing-release-tag) "AbsoluteGranularityDateFilter" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+type AbsoluteGranularityDateFilter = AbsoluteGranularityDateFilter1 | AbsoluteGranularityDateFilter2 | AbsoluteGranularityDateFilter3 | AbsoluteGranularityDateFilter4;
+
+// Warning: (ae-missing-release-tag) "AbsoluteGranularityDateFilter1" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+interface AbsoluteGranularityDateFilter1 {
+    empty_values?: "only" | "include" | "exclude";
+    from?: string;
+    // (undocumented)
+    granularity: "WEEK";
+    to?: string;
+    // (undocumented)
+    type: "date_filter";
+    using: string;
+    with?: {
+        [k: string]: AttributeFilter;
+    };
+}
+
+// Warning: (ae-missing-release-tag) "AbsoluteGranularityDateFilter2" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+interface AbsoluteGranularityDateFilter2 {
+    empty_values?: "only" | "include" | "exclude";
+    from?: string;
+    // (undocumented)
+    granularity: "MONTH";
+    to?: string;
+    // (undocumented)
+    type: "date_filter";
+    using: string;
+    with?: {
+        [k: string]: AttributeFilter;
+    };
+}
+
+// Warning: (ae-missing-release-tag) "AbsoluteGranularityDateFilter3" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+interface AbsoluteGranularityDateFilter3 {
+    empty_values?: "only" | "include" | "exclude";
+    from?: string;
+    // (undocumented)
+    granularity: "QUARTER";
+    to?: string;
+    // (undocumented)
+    type: "date_filter";
+    using: string;
+    with?: {
+        [k: string]: AttributeFilter;
+    };
+}
+
+// Warning: (ae-missing-release-tag) "AbsoluteGranularityDateFilter4" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+interface AbsoluteGranularityDateFilter4 {
+    empty_values?: "only" | "include" | "exclude";
+    from?: string;
+    // (undocumented)
+    granularity: "YEAR";
+    to?: string;
+    // (undocumented)
+    type: "date_filter";
+    using: string;
+    with?: {
+        [k: string]: AttributeFilter;
+    };
+}
+
 // Warning: (ae-missing-release-tag) "AggregatedFact" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -61,7 +134,7 @@ interface AreaChart {
     config?: VisualisationConfig4;
     description?: string;
     // (undocumented)
-    id: Id27;
+    id: Id31;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -198,7 +271,7 @@ interface AttributeHierarchy {
     attributes: [AttributeIdentifier6, ...AttributeIdentifier6[]];
     description?: string;
     // (undocumented)
-    id: Id21;
+    id: Id25;
     // (undocumented)
     tags?: Tags12;
     title?: string;
@@ -338,7 +411,7 @@ interface BarChart {
     config?: VisualisationConfig1;
     description?: string;
     // (undocumented)
-    id: Id24;
+    id: Id28;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -375,7 +448,7 @@ interface BubbleChart {
     config?: VisualisationConfig6;
     description?: string;
     // (undocumented)
-    id: Id29;
+    id: Id33;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: (Bucket | EmptyBucket)[];
@@ -424,7 +497,7 @@ interface BulletChart {
     config?: VisualisationConfig13;
     description?: string;
     // (undocumented)
-    id: Id36;
+    id: Id40;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: (Bucket | EmptyBucket)[];
@@ -523,7 +596,7 @@ interface ColumnChart {
     config?: VisualisationConfig2;
     description?: string;
     // (undocumented)
-    id: Id25;
+    id: Id29;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -547,7 +620,7 @@ interface ComboChart {
     config?: VisualisationConfig18;
     description?: string;
     // (undocumented)
-    id: Id41;
+    id: Id45;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -757,11 +830,11 @@ interface Dashboard {
     };
     persistent_filters_across_tabs?: boolean;
     plugins?: ({
-        id: Id15;
+        id: Id19;
         parameters?: {
             [k: string]: unknown;
         } | unknown[] | string | number | boolean | null;
-    } | Id16)[];
+    } | Id20)[];
     sections?: Section[];
     tabs?: Tab[];
     // (undocumented)
@@ -784,6 +857,79 @@ interface DashboardAbsoluteDateFilter {
     [k: string]: unknown;
     // (undocumented)
     type: "date_filter" | "attribute_filter" | "text_filter" | "metric_value_filter" | "filter_group";
+}
+
+// Warning: (ae-missing-release-tag) "DashboardAbsoluteGranularityDateFilter" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+type DashboardAbsoluteGranularityDateFilter = DashboardAbsoluteGranularityDateFilter1 | DashboardAbsoluteGranularityDateFilter2 | DashboardAbsoluteGranularityDateFilter3 | DashboardAbsoluteGranularityDateFilter4;
+
+// Warning: (ae-missing-release-tag) "DashboardAbsoluteGranularityDateFilter1" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+interface DashboardAbsoluteGranularityDateFilter1 {
+    // (undocumented)
+    date?: Id15;
+    empty_values?: "only" | "include" | "exclude";
+    from?: string;
+    // (undocumented)
+    granularity: "WEEK";
+    mode?: "readonly" | "hidden" | "active";
+    title?: string;
+    to?: string;
+    // (undocumented)
+    type: "date_filter";
+}
+
+// Warning: (ae-missing-release-tag) "DashboardAbsoluteGranularityDateFilter2" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+interface DashboardAbsoluteGranularityDateFilter2 {
+    // (undocumented)
+    date?: Id16;
+    empty_values?: "only" | "include" | "exclude";
+    from?: string;
+    // (undocumented)
+    granularity: "MONTH";
+    mode?: "readonly" | "hidden" | "active";
+    title?: string;
+    to?: string;
+    // (undocumented)
+    type: "date_filter";
+}
+
+// Warning: (ae-missing-release-tag) "DashboardAbsoluteGranularityDateFilter3" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+interface DashboardAbsoluteGranularityDateFilter3 {
+    // (undocumented)
+    date?: Id17;
+    empty_values?: "only" | "include" | "exclude";
+    from?: string;
+    // (undocumented)
+    granularity: "QUARTER";
+    mode?: "readonly" | "hidden" | "active";
+    title?: string;
+    to?: string;
+    // (undocumented)
+    type: "date_filter";
+}
+
+// Warning: (ae-missing-release-tag) "DashboardAbsoluteGranularityDateFilter4" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+interface DashboardAbsoluteGranularityDateFilter4 {
+    // (undocumented)
+    date?: Id18;
+    empty_values?: "only" | "include" | "exclude";
+    from?: string;
+    // (undocumented)
+    granularity: "YEAR";
+    mode?: "readonly" | "hidden" | "active";
+    title?: string;
+    to?: string;
+    // (undocumented)
+    type: "date_filter";
 }
 
 // Warning: (ae-missing-release-tag) "DashboardAttributeFilter" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -820,6 +966,14 @@ type DashboardAttributeFilter1 = {
     [k: string]: unknown;
 };
 
+// Warning: (ae-missing-release-tag) "DashboardDateFilterWithoutBounds" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+interface DashboardDateFilterWithoutBounds {
+    // (undocumented)
+    type: "date_filter" | "attribute_filter" | "text_filter" | "metric_value_filter" | "filter_group";
+}
+
 // Warning: (ae-missing-release-tag) "DashboardFilterGroup" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -832,77 +986,77 @@ interface DashboardFilterGroup {
 //
 // @public (undocumented)
 interface DashboardFilters {
-    [k: string]: DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
+    [k: string]: DashboardAbsoluteGranularityDateFilter | DashboardDateFilterWithoutBounds | DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
 }
 
 // Warning: (ae-missing-release-tag) "DashboardFilters1" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 interface DashboardFilters1 {
-    [k: string]: DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
+    [k: string]: DashboardAbsoluteGranularityDateFilter | DashboardDateFilterWithoutBounds | DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
 }
 
 // Warning: (ae-missing-release-tag) "DashboardFilters10" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 interface DashboardFilters10 {
-    [k: string]: DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
+    [k: string]: DashboardAbsoluteGranularityDateFilter | DashboardDateFilterWithoutBounds | DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
 }
 
 // Warning: (ae-missing-release-tag) "DashboardFilters2" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 interface DashboardFilters2 {
-    [k: string]: DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
+    [k: string]: DashboardAbsoluteGranularityDateFilter | DashboardDateFilterWithoutBounds | DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
 }
 
 // Warning: (ae-missing-release-tag) "DashboardFilters3" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 interface DashboardFilters3 {
-    [k: string]: DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
+    [k: string]: DashboardAbsoluteGranularityDateFilter | DashboardDateFilterWithoutBounds | DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
 }
 
 // Warning: (ae-missing-release-tag) "DashboardFilters4" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 interface DashboardFilters4 {
-    [k: string]: DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
+    [k: string]: DashboardAbsoluteGranularityDateFilter | DashboardDateFilterWithoutBounds | DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
 }
 
 // Warning: (ae-missing-release-tag) "DashboardFilters5" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 interface DashboardFilters5 {
-    [k: string]: DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
+    [k: string]: DashboardAbsoluteGranularityDateFilter | DashboardDateFilterWithoutBounds | DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
 }
 
 // Warning: (ae-missing-release-tag) "DashboardFilters6" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 interface DashboardFilters6 {
-    [k: string]: DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
+    [k: string]: DashboardAbsoluteGranularityDateFilter | DashboardDateFilterWithoutBounds | DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
 }
 
 // Warning: (ae-missing-release-tag) "DashboardFilters7" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 interface DashboardFilters7 {
-    [k: string]: DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
+    [k: string]: DashboardAbsoluteGranularityDateFilter | DashboardDateFilterWithoutBounds | DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
 }
 
 // Warning: (ae-missing-release-tag) "DashboardFilters8" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 interface DashboardFilters8 {
-    [k: string]: DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
+    [k: string]: DashboardAbsoluteGranularityDateFilter | DashboardDateFilterWithoutBounds | DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
 }
 
 // Warning: (ae-missing-release-tag) "DashboardFilters9" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 interface DashboardFilters9 {
-    [k: string]: DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
+    [k: string]: DashboardAbsoluteGranularityDateFilter | DashboardDateFilterWithoutBounds | DashboardAbsoluteDateFilter | DashboardRelativeDateFilter | DashboardPeriodDateFilter | DashboardAttributeFilter | DashboardTextFilter | DashboardMetricValueFilter | DashboardFilterGroup;
 }
 
 // Warning: (ae-missing-release-tag) "DashboardMetricValueFilter" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -1057,13 +1211,18 @@ interface DateDataset {
 
 // Warning: (ae-missing-release-tag) "DateFilter" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
-// @public (undocumented)
-type DateFilter = DateFilter1 | DateFilter2 | DateFilter3;
+// @public
+type DateFilter = DateFilter1 | DateFilter2 | DateFilter3 | DateFilter4;
 
 // Warning: (ae-missing-release-tag) "DateFilter1" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
-// @public (undocumented)
-type DateFilter1 = {
+// @public
+type DateFilter1 = AbsoluteGranularityDateFilter;
+
+// Warning: (ae-missing-release-tag) "DateFilter2" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+type DateFilter2 = {
     type: "date_filter";
     using: string;
     granularity: "SECOND" | "MINUTE" | "HOUR" | "DAY" | "WEEK" | "WEEK_US" | "MONTH" | "QUARTER" | "YEAR" | "SECOND_OF_MINUTE" | "SECOND_OF_DAY" | "MINUTE_OF_HOUR" | "MINUTE_OF_DAY" | "HOUR_OF_DAY" | "DAY_OF_WEEK" | "DAY_OF_MONTH" | "DAY_OF_YEAR" | "WEEK_OF_YEAR" | "MONTH_OF_YEAR" | "QUARTER_OF_YEAR" | "FISCAL_YEAR" | "FISCAL_QUARTER" | "FISCAL_MONTH";
@@ -1076,10 +1235,10 @@ type DateFilter1 = {
     [k: string]: unknown;
 };
 
-// Warning: (ae-missing-release-tag) "DateFilter2" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+// Warning: (ae-missing-release-tag) "DateFilter3" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
-// @public (undocumented)
-type DateFilter2 = {
+// @public
+type DateFilter3 = {
     type: "date_filter";
     using: string;
     from?: string;
@@ -1088,13 +1247,14 @@ type DateFilter2 = {
         [k: string]: AttributeFilter;
     };
     empty_values?: "only" | "include" | "exclude";
+    granularity?: "SECOND" | "MINUTE" | "HOUR" | "DAY";
     [k: string]: unknown;
 };
 
-// Warning: (ae-missing-release-tag) "DateFilter3" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+// Warning: (ae-missing-release-tag) "DateFilter4" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
-// @public (undocumented)
-type DateFilter3 = {
+// @public
+type DateFilter4 = {
     type: "date_filter";
     using: string;
     parameter: string;
@@ -1180,7 +1340,7 @@ interface DependencyWheelChart {
     // (undocumented)
     from?: Bucket1;
     // (undocumented)
-    id: Id38;
+    id: Id42;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -1371,7 +1531,7 @@ interface FunnelChart {
     config?: VisualisationConfig11;
     description?: string;
     // (undocumented)
-    id: Id34;
+    id: Id38;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -1399,7 +1559,7 @@ interface GeoAreaChart {
     config?: VisualisationConfig21;
     description?: string;
     // (undocumented)
-    id: Id44;
+    id: Id48;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     layers?: LayerItem[];
@@ -1434,7 +1594,7 @@ interface GeoChart {
     config?: VisualisationConfig19;
     description?: string;
     // (undocumented)
-    id: Id42;
+    id: Id46;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     layers?: LayerItem[];
@@ -1458,7 +1618,7 @@ interface HeadlineChart {
     config?: VisualisationConfig17;
     description?: string;
     // (undocumented)
-    id: Id40;
+    id: Id44;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -1482,7 +1642,7 @@ interface HeatmapChart {
     config?: VisualisationConfig12;
     description?: string;
     // (undocumented)
-    id: Id35;
+    id: Id39;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -1778,10 +1938,30 @@ type Id56 = string;
 // @public
 type Id57 = string;
 
+// Warning: (ae-missing-release-tag) "Id58" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+type Id58 = string;
+
+// Warning: (ae-missing-release-tag) "Id59" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+type Id59 = string;
+
 // Warning: (ae-missing-release-tag) "Id6" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 type Id6 = string;
+
+// Warning: (ae-missing-release-tag) "Id60" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+type Id60 = string;
+
+// Warning: (ae-missing-release-tag) "Id61" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+type Id61 = string;
 
 // Warning: (ae-missing-release-tag) "Id7" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -2151,7 +2331,7 @@ interface LineChart {
     config?: VisualisationConfig3;
     description?: string;
     // (undocumented)
-    id: Id26;
+    id: Id30;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -4955,6 +5135,159 @@ export const metadata_v1: {
                                 required?: undefined;
                                 not?: undefined;
                                 allOf: ({
+                                    required?: undefined;
+                                    not?: undefined;
+                                    properties: {
+                                        type: {
+                                            const: string;
+                                        };
+                                        granularity?: undefined;
+                                    };
+                                    anyOf?: undefined;
+                                } | {
+                                    properties?: undefined;
+                                    required?: undefined;
+                                    not: {
+                                        properties: {
+                                            to?: undefined;
+                                            from: {
+                                                type: string;
+                                                pattern?: undefined;
+                                            };
+                                        };
+                                        required: string[];
+                                    };
+                                    anyOf?: undefined;
+                                } | {
+                                    properties?: undefined;
+                                    required?: undefined;
+                                    not: {
+                                        properties?: undefined;
+                                        required: string[];
+                                    };
+                                    anyOf?: undefined;
+                                } | {
+                                    properties?: undefined;
+                                    required?: undefined;
+                                    not: {
+                                        properties: {
+                                            from?: undefined;
+                                            to: {
+                                                type: string;
+                                                pattern?: undefined;
+                                            };
+                                        };
+                                        required: string[];
+                                    };
+                                    anyOf?: undefined;
+                                } | {
+                                    not?: undefined;
+                                    properties: {
+                                        type?: undefined;
+                                        granularity: {
+                                            enum: string[];
+                                        };
+                                    };
+                                    required: string[];
+                                    anyOf?: undefined;
+                                } | {
+                                    properties?: undefined;
+                                    required?: undefined;
+                                    not: {
+                                        properties: {
+                                            to?: undefined;
+                                            from: {
+                                                type?: undefined;
+                                                pattern: string;
+                                            };
+                                        };
+                                        required: string[];
+                                    };
+                                    anyOf?: undefined;
+                                } | {
+                                    properties?: undefined;
+                                    required?: undefined;
+                                    not: {
+                                        properties: {
+                                            from?: undefined;
+                                            to: {
+                                                type?: undefined;
+                                                pattern: string;
+                                            };
+                                        };
+                                        required: string[];
+                                    };
+                                    anyOf?: undefined;
+                                } | {
+                                    properties?: undefined;
+                                    required?: undefined;
+                                    not?: undefined;
+                                    anyOf: ({
+                                        properties: {
+                                            to?: undefined;
+                                            from: {
+                                                type: string;
+                                            };
+                                        };
+                                        required: string[];
+                                    } | {
+                                        properties: {
+                                            from?: undefined;
+                                            to: {
+                                                type: string;
+                                            };
+                                        };
+                                        required: string[];
+                                    })[];
+                                })[];
+                            };
+                            then: {
+                                $ref: string;
+                            };
+                        } | {
+                            if: {
+                                properties?: undefined;
+                                required?: undefined;
+                                not?: undefined;
+                                allOf: ({
+                                    required?: undefined;
+                                    not?: undefined;
+                                    properties: {
+                                        type: {
+                                            const: string;
+                                        };
+                                    };
+                                } | {
+                                    properties?: undefined;
+                                    not?: undefined;
+                                    required: string[];
+                                } | {
+                                    properties?: undefined;
+                                    required?: undefined;
+                                    not: {
+                                        required?: undefined;
+                                        anyOf: {
+                                            required: string[];
+                                        }[];
+                                    };
+                                } | {
+                                    properties?: undefined;
+                                    required?: undefined;
+                                    not: {
+                                        anyOf?: undefined;
+                                        required: string[];
+                                    };
+                                })[];
+                            };
+                            then: {
+                                $ref: string;
+                            };
+                        } | {
+                            if: {
+                                properties?: undefined;
+                                required?: undefined;
+                                not?: undefined;
+                                allOf: ({
                                     not?: undefined;
                                     properties: {
                                         type: {
@@ -4964,17 +5297,127 @@ export const metadata_v1: {
                                 } | {
                                     properties?: undefined;
                                     not: {
+                                        not?: undefined;
                                         properties: {
                                             from: {
                                                 type: string;
                                             };
                                         };
                                         required: string[];
+                                        allOf?: undefined;
                                     };
                                 } | {
                                     properties?: undefined;
                                     not: {
                                         properties?: undefined;
+                                        required?: undefined;
+                                        not?: undefined;
+                                        allOf: ({
+                                            not?: undefined;
+                                            anyOf?: undefined;
+                                            properties: {
+                                                granularity: {
+                                                    enum: string[];
+                                                };
+                                            };
+                                            required: string[];
+                                        } | {
+                                            properties?: undefined;
+                                            required?: undefined;
+                                            anyOf?: undefined;
+                                            not: {
+                                                properties: {
+                                                    to?: undefined;
+                                                    from: {
+                                                        pattern?: undefined;
+                                                        type: string;
+                                                    };
+                                                };
+                                                required: string[];
+                                            };
+                                        } | {
+                                            properties?: undefined;
+                                            required?: undefined;
+                                            anyOf?: undefined;
+                                            not: {
+                                                properties: {
+                                                    from?: undefined;
+                                                    to: {
+                                                        pattern?: undefined;
+                                                        type: string;
+                                                    };
+                                                };
+                                                required: string[];
+                                            };
+                                        } | {
+                                            properties?: undefined;
+                                            required?: undefined;
+                                            anyOf?: undefined;
+                                            not: {
+                                                properties: {
+                                                    to?: undefined;
+                                                    from: {
+                                                        type?: undefined;
+                                                        pattern: string;
+                                                    };
+                                                };
+                                                required: string[];
+                                            };
+                                        } | {
+                                            properties?: undefined;
+                                            required?: undefined;
+                                            anyOf?: undefined;
+                                            not: {
+                                                properties: {
+                                                    from?: undefined;
+                                                    to: {
+                                                        type?: undefined;
+                                                        pattern: string;
+                                                    };
+                                                };
+                                                required: string[];
+                                            };
+                                        } | {
+                                            properties?: undefined;
+                                            required?: undefined;
+                                            not?: undefined;
+                                            anyOf: ({
+                                                properties: {
+                                                    to?: undefined;
+                                                    from: {
+                                                        type: string;
+                                                    };
+                                                };
+                                                required: string[];
+                                            } | {
+                                                properties: {
+                                                    from?: undefined;
+                                                    to: {
+                                                        type: string;
+                                                    };
+                                                };
+                                                required: string[];
+                                            })[];
+                                        })[];
+                                    };
+                                } | {
+                                    properties?: undefined;
+                                    not: {
+                                        properties?: undefined;
+                                        allOf?: undefined;
+                                        required: string[];
+                                        not: {
+                                            anyOf: {
+                                                required: string[];
+                                            }[];
+                                        };
+                                    };
+                                } | {
+                                    properties?: undefined;
+                                    not: {
+                                        properties?: undefined;
+                                        not?: undefined;
+                                        allOf?: undefined;
                                         required: string[];
                                     };
                                 })[];
@@ -5116,14 +5559,14 @@ export const metadata_v1: {
                             enum: string[];
                         };
                         from: {
+                            pattern?: undefined;
                             type: string;
                             description: string;
-                            pattern?: undefined;
                         };
                         to: {
+                            pattern?: undefined;
                             type: string;
                             description: string;
-                            pattern?: undefined;
                         };
                     };
                     required: string[];
@@ -7741,6 +8184,159 @@ export const metadata_v1: {
                             required?: undefined;
                             not?: undefined;
                             allOf: ({
+                                required?: undefined;
+                                not?: undefined;
+                                anyOf?: undefined;
+                                properties: {
+                                    granularity?: undefined;
+                                    type: {
+                                        const: string;
+                                    };
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                anyOf?: undefined;
+                                not: {
+                                    properties: {
+                                        to?: undefined;
+                                        from: {
+                                            pattern?: undefined;
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                anyOf?: undefined;
+                                not: {
+                                    properties?: undefined;
+                                    required: string[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                anyOf?: undefined;
+                                not: {
+                                    properties: {
+                                        from?: undefined;
+                                        to: {
+                                            pattern?: undefined;
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                };
+                            } | {
+                                not?: undefined;
+                                anyOf?: undefined;
+                                properties: {
+                                    type?: undefined;
+                                    granularity: {
+                                        enum: string[];
+                                    };
+                                };
+                                required: string[];
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                anyOf?: undefined;
+                                not: {
+                                    properties: {
+                                        to?: undefined;
+                                        from: {
+                                            type?: undefined;
+                                            pattern: string;
+                                        };
+                                    };
+                                    required: string[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                anyOf?: undefined;
+                                not: {
+                                    properties: {
+                                        from?: undefined;
+                                        to: {
+                                            type?: undefined;
+                                            pattern: string;
+                                        };
+                                    };
+                                    required: string[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                not?: undefined;
+                                anyOf: ({
+                                    properties: {
+                                        to?: undefined;
+                                        from: {
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                } | {
+                                    properties: {
+                                        from?: undefined;
+                                        to: {
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                })[];
+                            })[];
+                        };
+                        then: {
+                            $ref: string;
+                        };
+                    } | {
+                        if: {
+                            properties?: undefined;
+                            required?: undefined;
+                            not?: undefined;
+                            allOf: ({
+                                required?: undefined;
+                                not?: undefined;
+                                properties: {
+                                    type: {
+                                        const: string;
+                                    };
+                                };
+                            } | {
+                                properties?: undefined;
+                                not?: undefined;
+                                required: string[];
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                not: {
+                                    required?: undefined;
+                                    anyOf: {
+                                        required: string[];
+                                    }[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                not: {
+                                    anyOf?: undefined;
+                                    required: string[];
+                                };
+                            })[];
+                        };
+                        then: {
+                            $ref: string;
+                        };
+                    } | {
+                        if: {
+                            properties?: undefined;
+                            required?: undefined;
+                            not?: undefined;
+                            allOf: ({
                                 not?: undefined;
                                 properties: {
                                     type: {
@@ -7750,6 +8346,8 @@ export const metadata_v1: {
                             } | {
                                 properties?: undefined;
                                 not: {
+                                    not?: undefined;
+                                    allOf?: undefined;
                                     properties: {
                                         from: {
                                             type: string;
@@ -7761,6 +8359,114 @@ export const metadata_v1: {
                                 properties?: undefined;
                                 not: {
                                     properties?: undefined;
+                                    required?: undefined;
+                                    not?: undefined;
+                                    allOf: ({
+                                        not?: undefined;
+                                        anyOf?: undefined;
+                                        properties: {
+                                            granularity: {
+                                                enum: string[];
+                                            };
+                                        };
+                                        required: string[];
+                                    } | {
+                                        properties?: undefined;
+                                        required?: undefined;
+                                        anyOf?: undefined;
+                                        not: {
+                                            properties: {
+                                                to?: undefined;
+                                                from: {
+                                                    pattern?: undefined;
+                                                    type: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        };
+                                    } | {
+                                        properties?: undefined;
+                                        required?: undefined;
+                                        anyOf?: undefined;
+                                        not: {
+                                            properties: {
+                                                from?: undefined;
+                                                to: {
+                                                    pattern?: undefined;
+                                                    type: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        };
+                                    } | {
+                                        properties?: undefined;
+                                        required?: undefined;
+                                        anyOf?: undefined;
+                                        not: {
+                                            properties: {
+                                                to?: undefined;
+                                                from: {
+                                                    type?: undefined;
+                                                    pattern: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        };
+                                    } | {
+                                        properties?: undefined;
+                                        required?: undefined;
+                                        anyOf?: undefined;
+                                        not: {
+                                            properties: {
+                                                from?: undefined;
+                                                to: {
+                                                    type?: undefined;
+                                                    pattern: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        };
+                                    } | {
+                                        properties?: undefined;
+                                        required?: undefined;
+                                        not?: undefined;
+                                        anyOf: ({
+                                            properties: {
+                                                to?: undefined;
+                                                from: {
+                                                    type: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        } | {
+                                            properties: {
+                                                from?: undefined;
+                                                to: {
+                                                    type: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        })[];
+                                    })[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                not: {
+                                    properties?: undefined;
+                                    allOf?: undefined;
+                                    required: string[];
+                                    not: {
+                                        anyOf: {
+                                            required: string[];
+                                        }[];
+                                    };
+                                };
+                            } | {
+                                properties?: undefined;
+                                not: {
+                                    properties?: undefined;
+                                    not?: undefined;
+                                    allOf?: undefined;
                                     required: string[];
                                 };
                             })[];
@@ -7820,6 +8526,100 @@ export const metadata_v1: {
                     })[];
                 };
             };
+        };
+        dashboardAbsoluteGranularityDateFilter: {
+            title: string;
+            description: string;
+            oneOf: {
+                type: string;
+                additionalProperties: boolean;
+                properties: {
+                    title: {
+                        type: string;
+                        description: string;
+                    };
+                    type: {
+                        type: string;
+                        enum: string[];
+                    };
+                    granularity: {
+                        const: string;
+                    };
+                    from: {
+                        type: string;
+                        pattern: string;
+                        description: string;
+                    };
+                    to: {
+                        type: string;
+                        pattern: string;
+                        description: string;
+                    };
+                    mode: {
+                        type: string;
+                        enum: string[];
+                        description: string;
+                    };
+                    empty_values: {
+                        type: string;
+                        enum: string[];
+                        description: string;
+                    };
+                    date: {
+                        $ref: string;
+                        description: string;
+                        $semantic: ({
+                            type: string;
+                            source: string;
+                        } | {
+                            source?: undefined;
+                            type: string;
+                        })[];
+                    };
+                };
+                required: string[];
+            }[];
+        };
+        dashboardUnboundedDateFilter: {
+            type: string;
+            title: string;
+            description: string;
+            additionalProperties: boolean;
+            properties: {
+                title: {
+                    type: string;
+                    description: string;
+                };
+                type: {
+                    type: string;
+                    enum: string[];
+                };
+                granularity: {
+                    $ref: string;
+                };
+                mode: {
+                    type: string;
+                    enum: string[];
+                    description: string;
+                };
+                empty_values: {
+                    type: string;
+                    enum: string[];
+                    description: string;
+                };
+                date: {
+                    $ref: string;
+                    description: string;
+                    $semantic: ({
+                        type: string;
+                        source: string;
+                    } | {
+                        source?: undefined;
+                        type: string;
+                    })[];
+                };
+            };
+            required: string[];
         };
         dashboardAbsoluteDateFilter: {
             type: string;
@@ -8626,6 +9426,159 @@ export const metadata_v1: {
                             required?: undefined;
                             not?: undefined;
                             allOf: ({
+                                required?: undefined;
+                                not?: undefined;
+                                anyOf?: undefined;
+                                properties: {
+                                    granularity?: undefined;
+                                    type: {
+                                        const: string;
+                                    };
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                anyOf?: undefined;
+                                not: {
+                                    properties: {
+                                        to?: undefined;
+                                        from: {
+                                            pattern?: undefined;
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                anyOf?: undefined;
+                                not: {
+                                    properties?: undefined;
+                                    required: string[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                anyOf?: undefined;
+                                not: {
+                                    properties: {
+                                        from?: undefined;
+                                        to: {
+                                            pattern?: undefined;
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                };
+                            } | {
+                                not?: undefined;
+                                anyOf?: undefined;
+                                properties: {
+                                    type?: undefined;
+                                    granularity: {
+                                        enum: string[];
+                                    };
+                                };
+                                required: string[];
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                anyOf?: undefined;
+                                not: {
+                                    properties: {
+                                        to?: undefined;
+                                        from: {
+                                            type?: undefined;
+                                            pattern: string;
+                                        };
+                                    };
+                                    required: string[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                anyOf?: undefined;
+                                not: {
+                                    properties: {
+                                        from?: undefined;
+                                        to: {
+                                            type?: undefined;
+                                            pattern: string;
+                                        };
+                                    };
+                                    required: string[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                not?: undefined;
+                                anyOf: ({
+                                    properties: {
+                                        to?: undefined;
+                                        from: {
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                } | {
+                                    properties: {
+                                        from?: undefined;
+                                        to: {
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                })[];
+                            })[];
+                        };
+                        then: {
+                            $ref: string;
+                        };
+                    } | {
+                        if: {
+                            properties?: undefined;
+                            required?: undefined;
+                            not?: undefined;
+                            allOf: ({
+                                required?: undefined;
+                                not?: undefined;
+                                properties: {
+                                    type: {
+                                        const: string;
+                                    };
+                                };
+                            } | {
+                                properties?: undefined;
+                                not?: undefined;
+                                required: string[];
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                not: {
+                                    required?: undefined;
+                                    anyOf: {
+                                        required: string[];
+                                    }[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                required?: undefined;
+                                not: {
+                                    anyOf?: undefined;
+                                    required: string[];
+                                };
+                            })[];
+                        };
+                        then: {
+                            $ref: string;
+                        };
+                    } | {
+                        if: {
+                            properties?: undefined;
+                            required?: undefined;
+                            not?: undefined;
+                            allOf: ({
                                 not?: undefined;
                                 properties: {
                                     type: {
@@ -8635,6 +9588,8 @@ export const metadata_v1: {
                             } | {
                                 properties?: undefined;
                                 not: {
+                                    not?: undefined;
+                                    allOf?: undefined;
                                     properties: {
                                         from: {
                                             type: string;
@@ -8646,6 +9601,114 @@ export const metadata_v1: {
                                 properties?: undefined;
                                 not: {
                                     properties?: undefined;
+                                    required?: undefined;
+                                    not?: undefined;
+                                    allOf: ({
+                                        not?: undefined;
+                                        anyOf?: undefined;
+                                        properties: {
+                                            granularity: {
+                                                enum: string[];
+                                            };
+                                        };
+                                        required: string[];
+                                    } | {
+                                        properties?: undefined;
+                                        required?: undefined;
+                                        anyOf?: undefined;
+                                        not: {
+                                            properties: {
+                                                to?: undefined;
+                                                from: {
+                                                    pattern?: undefined;
+                                                    type: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        };
+                                    } | {
+                                        properties?: undefined;
+                                        required?: undefined;
+                                        anyOf?: undefined;
+                                        not: {
+                                            properties: {
+                                                from?: undefined;
+                                                to: {
+                                                    pattern?: undefined;
+                                                    type: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        };
+                                    } | {
+                                        properties?: undefined;
+                                        required?: undefined;
+                                        anyOf?: undefined;
+                                        not: {
+                                            properties: {
+                                                to?: undefined;
+                                                from: {
+                                                    type?: undefined;
+                                                    pattern: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        };
+                                    } | {
+                                        properties?: undefined;
+                                        required?: undefined;
+                                        anyOf?: undefined;
+                                        not: {
+                                            properties: {
+                                                from?: undefined;
+                                                to: {
+                                                    type?: undefined;
+                                                    pattern: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        };
+                                    } | {
+                                        properties?: undefined;
+                                        required?: undefined;
+                                        not?: undefined;
+                                        anyOf: ({
+                                            properties: {
+                                                to?: undefined;
+                                                from: {
+                                                    type: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        } | {
+                                            properties: {
+                                                from?: undefined;
+                                                to: {
+                                                    type: string;
+                                                };
+                                            };
+                                            required: string[];
+                                        })[];
+                                    })[];
+                                };
+                            } | {
+                                properties?: undefined;
+                                not: {
+                                    properties?: undefined;
+                                    allOf?: undefined;
+                                    required: string[];
+                                    not: {
+                                        anyOf: {
+                                            required: string[];
+                                        }[];
+                                    };
+                                };
+                            } | {
+                                properties?: undefined;
+                                not: {
+                                    properties?: undefined;
+                                    not?: undefined;
+                                    allOf?: undefined;
                                     required: string[];
                                 };
                             })[];
@@ -8947,81 +10010,68 @@ export const metadata_v1: {
             };
             allOf: ({
                 if: {
-                    allOf?: undefined;
-                    properties: {
-                        granularity: {
-                            type: string;
-                        };
-                    };
-                    required: string[];
-                    not: {
-                        required: string[];
-                    };
-                };
-                then: {
-                    not?: undefined;
-                    properties: {
-                        type: {
-                            type: string;
-                            enum: string[];
-                        };
-                        using: {
-                            type: string;
-                            description: string;
-                            $semantic: {
-                                type: string;
-                                source: string;
-                            };
-                        };
-                        granularity: {
-                            type: string;
-                            enum: string[];
-                            description: string;
-                        };
-                        from: {
-                            pattern?: undefined;
-                            type: string;
-                            description: string;
-                        };
-                        to: {
-                            pattern?: undefined;
-                            type: string;
-                            description: string;
-                        };
-                        with: {
-                            type: string;
-                            description: string;
-                            additionalProperties: boolean;
-                            patternProperties: {
-                                "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
-                                    $ref: string;
-                                };
-                            };
-                        };
-                        empty_values: {
-                            type: string;
-                            enum: string[];
-                            description: string;
-                        };
-                        parameter?: undefined;
-                    };
-                    required: string[];
-                };
-            } | {
-                if: {
-                    properties?: undefined;
                     required?: undefined;
-                    not?: undefined;
+                    anyOf?: undefined;
                     allOf: ({
+                        not?: undefined;
+                        anyOf?: undefined;
+                        properties: {
+                            granularity: {
+                                enum: string[];
+                            };
+                        };
+                        required: string[];
+                    } | {
+                        properties?: undefined;
+                        required?: undefined;
+                        anyOf?: undefined;
                         not: {
                             properties: {
-                                granularity: {
+                                to?: undefined;
+                                from: {
                                     type: string;
                                 };
                             };
                             required: string[];
                         };
                     } | {
+                        properties?: undefined;
+                        required?: undefined;
+                        anyOf?: undefined;
+                        not: {
+                            properties: {
+                                from?: undefined;
+                                to: {
+                                    type: string;
+                                };
+                            };
+                            required: string[];
+                        };
+                    } | {
+                        properties?: undefined;
+                        required?: undefined;
+                        not?: undefined;
+                        anyOf: ({
+                            properties: {
+                                to?: undefined;
+                                from: {
+                                    type: string;
+                                };
+                            };
+                            required: string[];
+                        } | {
+                            properties: {
+                                from?: undefined;
+                                to: {
+                                    type: string;
+                                };
+                            };
+                            required: string[];
+                        })[];
+                    } | {
+                        properties?: undefined;
+                        required?: undefined;
+                        anyOf?: undefined;
                         not: {
                             properties?: undefined;
                             required: string[];
@@ -9029,9 +10079,215 @@ export const metadata_v1: {
                     })[];
                 };
                 then: {
+                    properties?: undefined;
+                    required?: undefined;
+                    not?: undefined;
+                    $ref: string;
+                };
+            } | {
+                if: {
+                    required?: undefined;
+                    allOf?: undefined;
+                    anyOf: ({
+                        allOf: ({
+                            not?: undefined;
+                            properties: {
+                                granularity: {
+                                    type: string;
+                                };
+                            };
+                            required: string[];
+                        } | {
+                            properties?: undefined;
+                            required?: undefined;
+                            not: {
+                                properties: {
+                                    to?: undefined;
+                                    from: {
+                                        type: string;
+                                    };
+                                };
+                                required: string[];
+                            };
+                        } | {
+                            properties?: undefined;
+                            required?: undefined;
+                            not: {
+                                properties: {
+                                    from?: undefined;
+                                    to: {
+                                        type: string;
+                                    };
+                                };
+                                required: string[];
+                            };
+                        } | {
+                            properties?: undefined;
+                            required?: undefined;
+                            not: {
+                                properties?: undefined;
+                                required: string[];
+                            };
+                        })[];
+                    } | {
+                        allOf: ({
+                            not?: undefined;
+                            anyOf: ({
+                                properties: {
+                                    to?: undefined;
+                                    from: {
+                                        type: string;
+                                    };
+                                };
+                                required: string[];
+                            } | {
+                                properties: {
+                                    from?: undefined;
+                                    to: {
+                                        type: string;
+                                    };
+                                };
+                                required: string[];
+                            })[];
+                        } | {
+                            anyOf?: undefined;
+                            not: {
+                                required: string[];
+                            };
+                        })[];
+                    })[];
+                };
+                then: {
+                    $ref?: undefined;
                     not?: undefined;
                     properties: {
-                        granularity?: undefined;
+                        type: {
+                            type: string;
+                            enum: string[];
+                        };
+                        using: {
+                            type: string;
+                            description: string;
+                            $semantic: {
+                                type: string;
+                                source: string;
+                            };
+                        };
+                        granularity: {
+                            type: string;
+                            enum: string[];
+                            description: string;
+                        };
+                        from: {
+                            pattern?: undefined;
+                            type: string;
+                            description: string;
+                        };
+                        to: {
+                            pattern?: undefined;
+                            type: string;
+                            description: string;
+                        };
+                        with: {
+                            type: string;
+                            description: string;
+                            additionalProperties: boolean;
+                            patternProperties: {
+                                "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
+                                    $ref: string;
+                                };
+                            };
+                        };
+                        empty_values: {
+                            type: string;
+                            enum: string[];
+                            description: string;
+                        };
+                        parameter?: undefined;
+                    };
+                    required: string[];
+                };
+            } | {
+                if: {
+                    required?: undefined;
+                    anyOf?: undefined;
+                    allOf: ({
+                        anyOf?: undefined;
+                        not: {
+                            required: string[];
+                        };
+                    } | {
+                        not?: undefined;
+                        anyOf: ({
+                            allOf: ({
+                                not?: undefined;
+                                anyOf: {
+                                    required: string[];
+                                }[];
+                            } | {
+                                anyOf?: undefined;
+                                not: {
+                                    properties: {
+                                        from?: undefined;
+                                        to?: undefined;
+                                        granularity: {
+                                            enum: string[];
+                                        };
+                                    };
+                                    required: string[];
+                                };
+                            } | {
+                                anyOf?: undefined;
+                                not: {
+                                    properties: {
+                                        to?: undefined;
+                                        granularity?: undefined;
+                                        from: {
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                };
+                            } | {
+                                anyOf?: undefined;
+                                not: {
+                                    properties: {
+                                        from?: undefined;
+                                        granularity?: undefined;
+                                        to: {
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                };
+                            })[];
+                        } | {
+                            allOf: {
+                                anyOf: ({
+                                    properties: {
+                                        to?: undefined;
+                                        from: {
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                } | {
+                                    properties: {
+                                        from?: undefined;
+                                        to: {
+                                            type: string;
+                                        };
+                                    };
+                                    required: string[];
+                                })[];
+                            }[];
+                        })[];
+                    })[];
+                };
+                then: {
+                    $ref?: undefined;
+                    not?: undefined;
+                    properties: {
                         type: {
                             type: string;
                             enum: string[];
@@ -9069,18 +10325,23 @@ export const metadata_v1: {
                             enum: string[];
                             description: string;
                         };
+                        granularity: {
+                            type: string;
+                            enum: string[];
+                            description: string;
+                        };
                         parameter?: undefined;
                     };
                     required: string[];
                 };
             } | {
                 if: {
-                    properties?: undefined;
-                    not?: undefined;
+                    anyOf?: undefined;
                     allOf?: undefined;
                     required: string[];
                 };
                 then: {
+                    $ref?: undefined;
                     properties: {
                         from?: undefined;
                         to?: undefined;
@@ -9141,6 +10402,7 @@ export const metadata_v1: {
                 source: string;
                 mode: string;
             })[];
+            description: string;
         };
         queryAttributeFilter: {
             title: string;
@@ -9667,6 +10929,57 @@ export const metadata_v1: {
                 source: string;
                 mode: string;
             };
+        };
+        queryAbsoluteGranularityDateFilter: {
+            title: string;
+            description: string;
+            oneOf: {
+                type: string;
+                additionalProperties: boolean;
+                properties: {
+                    type: {
+                        type: string;
+                        enum: string[];
+                    };
+                    using: {
+                        type: string;
+                        description: string;
+                        $semantic: {
+                            type: string;
+                            source: string;
+                        };
+                    };
+                    granularity: {
+                        const: string;
+                    };
+                    from: {
+                        type: string;
+                        pattern: string;
+                        description: string;
+                    };
+                    to: {
+                        type: string;
+                        pattern: string;
+                        description: string;
+                    };
+                    with: {
+                        type: string;
+                        description: string;
+                        additionalProperties: boolean;
+                        patternProperties: {
+                            "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
+                                $ref: string;
+                            };
+                        };
+                    };
+                    empty_values: {
+                        type: string;
+                        enum: string[];
+                        description: string;
+                    };
+                };
+                required: string[];
+            }[];
         };
         computed_attribute: {
             title: string;
@@ -13907,8 +15220,8 @@ export const metadata_v1: {
         };
         layerItem: {
             allOf: ({
-                $ref: string;
                 anyOf?: undefined;
+                $ref: string;
             } | {
                 $ref?: undefined;
                 anyOf: {
@@ -14205,7 +15518,7 @@ interface NormalDataset {
 // @public (undocumented)
 interface NumberDashboardParameter {
     // (undocumented)
-    id: Id18;
+    id: Id22;
     mode?: "readonly" | "hidden" | "active";
     title?: string;
     type: "NUMBER";
@@ -14239,7 +15552,7 @@ interface Parameter {
     definition: ParameterDefinition;
     description?: string;
     // (undocumented)
-    id: Id22;
+    id: Id26;
     // (undocumented)
     tags?: Tags13;
     title?: string;
@@ -14297,7 +15610,7 @@ interface PieChart {
     config?: VisualisationConfig7;
     description?: string;
     // (undocumented)
-    id: Id30;
+    id: Id34;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -14320,7 +15633,7 @@ interface PieChart1 {
     config?: VisualisationConfig8;
     description?: string;
     // (undocumented)
-    id: Id31;
+    id: Id35;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -14341,7 +15654,7 @@ interface PieChart1 {
 interface Plugin_2 {
     description?: string;
     // (undocumented)
-    id: Id20;
+    id: Id24;
     // (undocumented)
     tags?: Tags11;
     title?: string;
@@ -15711,7 +17024,7 @@ interface PublisherVisualizationWidgetV2 {
     // (undocumented)
     alt_text?: string;
     // (undocumented)
-    date?: Id57;
+    date?: Id61;
     // (undocumented)
     display?: PublisherVisualizationDisplayV2;
     // (undocumented)
@@ -15733,7 +17046,7 @@ interface PublisherVisualizationWidgetV2 {
     // (undocumented)
     type: "visualization";
     // (undocumented)
-    visualization?: Id56;
+    visualization?: Id60;
 }
 
 // Warning: (ae-missing-release-tag) "PublisherWidgetPlaceholderV2" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -15769,7 +17082,7 @@ interface PyramidChart {
     config?: VisualisationConfig10;
     description?: string;
     // (undocumented)
-    id: Id33;
+    id: Id37;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -16161,7 +17474,7 @@ interface RadarChart {
     config?: VisualisationConfig23;
     description?: string;
     // (undocumented)
-    id: Id46;
+    id: Id50;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -16233,7 +17546,7 @@ interface RepeaterChart {
     config?: VisualisationConfig22;
     description?: string;
     // (undocumented)
-    id: Id45;
+    id: Id49;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -16257,7 +17570,7 @@ interface Report_2 {
     // (undocumented)
     filters?: DashboardFilters4;
     // (undocumented)
-    id: Id47;
+    id: Id51;
     pages: ReportPageBody[];
     // (undocumented)
     period: ReportPeriod;
@@ -16306,7 +17619,7 @@ type ReportBackgroundImage = ReportBackgroundImage1 | ReportBackgroundImage2;
 // @public
 interface ReportBackgroundImage1 {
     // (undocumented)
-    ref: Id49;
+    ref: Id53;
 }
 
 // Warning: (ae-missing-release-tag) "ReportBackgroundImage2" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -16316,10 +17629,10 @@ interface ReportBackgroundImage2 {
     // (undocumented)
     alt_text?: string;
     // (undocumented)
-    asset?: Id51;
+    asset?: Id55;
     fit?: "contain" | "cover" | "fill";
     // (undocumented)
-    id: Id50;
+    id: Id54;
     // (undocumented)
     placeholder?: ReportSlotPlaceholder;
     // (undocumented)
@@ -16379,7 +17692,7 @@ interface ReportHeadingSlot {
     // (undocumented)
     heading: ReportText;
     // (undocumented)
-    id: Id50;
+    id: Id54;
     // (undocumented)
     placeholder?: ReportSlotPlaceholder;
     // (undocumented)
@@ -16405,7 +17718,7 @@ interface ReportImage2 {
     // (undocumented)
     alt_text?: string;
     // (undocumented)
-    asset?: Id53;
+    asset?: Id57;
     fit?: "contain" | "cover" | "fill";
     // (undocumented)
     placeholder?: ReportSlotPlaceholder;
@@ -16419,7 +17732,7 @@ interface ReportImage2 {
 // @public (undocumented)
 interface ReportImageSlot {
     // (undocumented)
-    id: Id50;
+    id: Id54;
     // (undocumented)
     image: ReportImage;
     // (undocumented)
@@ -16519,7 +17832,7 @@ interface ReportPageBody {
     // (undocumented)
     format?: ReportPageFormat;
     // (undocumented)
-    id: Id48;
+    id: Id52;
     // (undocumented)
     kind?: ReportPageKind;
     // (undocumented)
@@ -16548,7 +17861,7 @@ interface ReportPageLayout {
     // (undocumented)
     format?: ReportPageFormat;
     // (undocumented)
-    id: Id55;
+    id: Id59;
     // (undocumented)
     kind?: ReportPageKind;
     // (undocumented)
@@ -16567,7 +17880,7 @@ interface ReportPageLayout {
 // @public (undocumented)
 interface ReportParagraphSlot {
     // (undocumented)
-    id: Id50;
+    id: Id54;
     // (undocumented)
     paragraph: ReportText3;
     // (undocumented)
@@ -16617,7 +17930,7 @@ interface ReportTemplate {
     // (undocumented)
     filters?: DashboardFilters5;
     // (undocumented)
-    id: Id54;
+    id: Id58;
     pages: ReportPageBody[];
     // (undocumented)
     tags?: Tags38;
@@ -16703,11 +18016,11 @@ interface ReportVariable {
 // @public (undocumented)
 interface ReportVisualizationSlot {
     // (undocumented)
-    date?: Id52;
+    date?: Id56;
     // (undocumented)
     filters?: DashboardFilters2;
     // (undocumented)
-    id: Id50;
+    id: Id54;
     ignore_report_period?: boolean;
     ignored_filters?: string[];
     // (undocumented)
@@ -16743,7 +18056,7 @@ interface SankeyChart {
     // (undocumented)
     from?: Bucket3;
     // (undocumented)
-    id: Id39;
+    id: Id43;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -16769,7 +18082,7 @@ interface ScatterChart {
     config?: VisualisationConfig5;
     description?: string;
     // (undocumented)
-    id: Id28;
+    id: Id32;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: (Bucket | EmptyBucket)[];
@@ -16892,7 +18205,7 @@ interface State {
 // @public (undocumented)
 interface StringDashboardParameter {
     // (undocumented)
-    id: Id17;
+    id: Id21;
     mode?: "readonly" | "hidden" | "active";
     title?: string;
     type: "STRING";
@@ -16931,7 +18244,7 @@ interface Tab {
     // (undocumented)
     filters?: DashboardFilters1;
     // (undocumented)
-    id: Id19;
+    id: Id23;
     // (undocumented)
     parameters?: DashboardParameters1;
     sections: Section[];
@@ -16947,7 +18260,7 @@ interface Table {
     config?: VisualisationConfig;
     description?: string;
     // (undocumented)
-    id: Id23;
+    id: Id27;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -17264,7 +18577,7 @@ interface TreemapChart {
     config?: VisualisationConfig9;
     description?: string;
     // (undocumented)
-    id: Id32;
+    id: Id36;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];
@@ -17356,6 +18669,11 @@ declare namespace v1 {
         Id13,
         Widget4,
         Id14,
+        DashboardAbsoluteGranularityDateFilter,
+        Id15,
+        Id16,
+        Id17,
+        Id18,
         DashboardAttributeFilter,
         DashboardAttributeFilter1,
         AttributeIdentifier2,
@@ -17379,28 +18697,28 @@ declare namespace v1 {
         LabelIdentifier5,
         ComputedAttributeIdentifier5,
         DisplayAsLabelIdentifier3,
-        Id15,
-        Id16,
+        Id19,
+        Id20,
         DashboardParameter,
         DashboardParameter1,
-        Id17,
+        Id21,
         DashboardParameter2,
-        Id18,
+        Id22,
         DashboardParameters,
-        Id19,
+        Id23,
         DashboardParameters1,
         Metadata18,
         Metadata20,
-        Id20,
+        Id24,
         Tags11,
         Metadata21,
         Metadata23,
-        Id21,
+        Id25,
         Tags12,
         AttributeIdentifier6,
         Metadata24,
         Metadata26,
-        Id22,
+        Id26,
         Tags13,
         ParameterDefinition,
         ParameterDefinition1,
@@ -17419,7 +18737,7 @@ declare namespace v1 {
         Metadata29,
         Visualisation,
         Visualisation1,
-        Id23,
+        Id27,
         Tags14,
         Field,
         AttributeIdentifier7,
@@ -17438,12 +18756,14 @@ declare namespace v1 {
         Filter1,
         DateFilter,
         DateFilter1,
+        AbsoluteGranularityDateFilter,
         AttributeIdentifier9,
         LabelIdentifier7,
         ComputedAttributeIdentifier7,
         DisplayAsLabelIdentifier4,
         DateFilter2,
         DateFilter3,
+        DateFilter4,
         Filter2,
         Filter3,
         TextFilter,
@@ -17514,94 +18834,94 @@ declare namespace v1 {
         Bucket,
         SimpleBucket,
         Visualisation2,
-        Id24,
+        Id28,
         Tags15,
         Visualisation3,
-        Id25,
+        Id29,
         Tags16,
         Visualisation4,
-        Id26,
+        Id30,
         Tags17,
         Visualisation5,
-        Id27,
+        Id31,
         Tags18,
         Visualisation6,
-        Id28,
+        Id32,
         Tags19,
         EmptyBucket,
         Visualisation7,
-        Id29,
+        Id33,
         Tags20,
         Visualisation8,
-        Id30,
+        Id34,
         Tags21,
         Visualisation9,
-        Id31,
+        Id35,
         Tags22,
         Visualisation10,
-        Id32,
+        Id36,
         Tags23,
         Visualisation11,
-        Id33,
+        Id37,
         Tags24,
         Visualisation12,
-        Id34,
+        Id38,
         Tags25,
         Visualisation13,
-        Id35,
+        Id39,
         Tags26,
         Visualisation14,
-        Id36,
+        Id40,
         Tags27,
         Visualisation15,
-        Id37,
+        Id41,
         Tags28,
         Visualisation16,
-        Id38,
+        Id42,
         Tags29,
         Bucket1,
         Bucket2,
         Visualisation17,
-        Id39,
+        Id43,
         Tags30,
         Bucket3,
         Bucket4,
         Visualisation18,
-        Id40,
+        Id44,
         Tags31,
         Visualisation19,
-        Id41,
+        Id45,
         Tags32,
         Visualisation20,
-        Id42,
+        Id46,
         Tags33,
         PushpinLocationBucket,
         LayerItem,
-        Id43,
+        Id47,
         LocationBucket,
         GeoAreaBucket,
         Visualisation21,
-        Id44,
+        Id48,
         Tags34,
         Visualisation22,
-        Id45,
+        Id49,
         Tags35,
         Visualisation23,
-        Id46,
+        Id50,
         Tags36,
         Metadata30,
         Metadata32,
-        Id47,
+        Id51,
         Tags37,
-        Id48,
+        Id52,
         ReportPageKind,
         ReportPageFormat,
         ReportBackground,
         ReportBackground1,
         ReportBackgroundImage,
-        Id49,
-        Id50,
-        Id51,
+        Id53,
+        Id54,
+        Id55,
         ReportContentAlignment,
         ReportSlotPlaceholder,
         ReportSlotPlaceholder1,
@@ -17612,7 +18932,7 @@ declare namespace v1 {
         ReportLayoutNode2,
         ReportLayoutNode3,
         ReportLayoutNode4,
-        Id52,
+        Id56,
         ReportLayoutNode5,
         ReportText,
         ReportText1,
@@ -17625,14 +18945,14 @@ declare namespace v1 {
         ReportLayoutNode7,
         ReportImage,
         ReportImage1,
-        Id53,
+        Id57,
         Metadata33,
         Metadata35,
-        Id54,
+        Id58,
         Tags38,
         Metadata36,
         Metadata38,
-        Id55,
+        Id59,
         Tags39,
         ReportLayoutNode8,
         Metadata39,
@@ -17681,8 +19001,8 @@ declare namespace v1 {
         PublisherPageNodeIdV25,
         PublisherLayoutNodeV27,
         PublisherPageNodeIdV26,
-        Id56,
-        Id57,
+        Id60,
+        Id61,
         PublisherLayoutNodeV28,
         PublisherPageNodeIdV27,
         PublisherPageNodeIdV28,
@@ -17734,6 +19054,11 @@ declare namespace v1 {
         VisualisationWidget1,
         ContainerWidget,
         DashboardFilters,
+        DashboardAbsoluteGranularityDateFilter1,
+        DashboardAbsoluteGranularityDateFilter2,
+        DashboardAbsoluteGranularityDateFilter3,
+        DashboardAbsoluteGranularityDateFilter4,
+        DashboardDateFilterWithoutBounds,
         DashboardAbsoluteDateFilter,
         DashboardRelativeDateFilter,
         DashboardPeriodDateFilter,
@@ -17778,8 +19103,12 @@ declare namespace v1 {
         AttributeFieldGuard1,
         MetricField,
         QueryFilters,
+        AbsoluteGranularityDateFilter1,
         AttributeFilter,
         State,
+        AbsoluteGranularityDateFilter2,
+        AbsoluteGranularityDateFilter3,
+        AbsoluteGranularityDateFilter4,
         AttributeFilter1,
         TextFilter1,
         TextFilter2,
@@ -25920,7 +27249,7 @@ interface VisualizationDataLayer {
     // (undocumented)
     config?: VisualisationConfig20;
     // (undocumented)
-    id: Id43;
+    id: Id47;
     metrics?: (Bucket | EmptyBucket)[];
     segment_by?: Bucket[];
     title?: string;
@@ -25947,7 +27276,7 @@ interface WaterfallChart {
     config?: VisualisationConfig14;
     description?: string;
     // (undocumented)
-    id: Id37;
+    id: Id41;
     // @deprecated (undocumented)
     is_hidden?: boolean;
     metrics?: Bucket[];

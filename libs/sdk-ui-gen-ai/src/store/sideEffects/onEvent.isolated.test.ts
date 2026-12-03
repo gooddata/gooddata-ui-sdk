@@ -25,6 +25,7 @@ import {
     onEvaluateMessageComplete,
     onEvaluateMessageStreaming,
     onEvent,
+    onNewConversationStarted,
     onNewMessage,
     onSaveVisualizationError,
     onSaveVisualizationSuccess,
@@ -162,6 +163,31 @@ describe.each(["success", "error"] as const)("visualization save %s events", (ou
             );
         },
     );
+});
+
+describe("new conversation events", () => {
+    it("reports the new conversation without the thread of the one left", async () => {
+        const dispatch = vi.fn<(event: ChatEvent) => void>();
+        const fresh = { id: "", localId: "fresh-local" };
+
+        await runSaga(
+            {
+                context: { eventDispatcher: { dispatch } },
+                getState: (): TestState => ({
+                    messages: [],
+                    threadId: "left-thread",
+                    conversations: [fresh],
+                }),
+            },
+            onNewConversationStarted,
+        ).toPromise();
+
+        expect(dispatch).toHaveBeenCalledExactlyOnceWith({
+            type: "chatConversationChanged",
+            threadId: undefined,
+            conversation: fresh,
+        });
+    });
 });
 
 const clarificationMessage = {

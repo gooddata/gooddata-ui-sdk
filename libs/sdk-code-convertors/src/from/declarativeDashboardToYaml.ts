@@ -11,6 +11,7 @@ import {
 } from "@gooddata/api-client-tiger";
 import type { Dashboard, Filter, Visualisation } from "@gooddata/sdk-code-schemas/v1";
 import {
+    type IDashboardAbsoluteGranularityDateFilter,
     type IDashboardArbitraryAttributeFilter,
     type IDashboardAttributeFilter,
     type IDashboardAttributeFilterConfig,
@@ -41,6 +42,7 @@ import {
     isAttributeElementsByValue,
     isAttributeHierarchyReference,
     isComparisonCondition,
+    isDashboardAbsoluteGranularityDateFilter,
     isDashboardArbitraryAttributeFilter,
     isDashboardAttributeFilter,
     isDashboardCommonDateFilter,
@@ -1147,6 +1149,14 @@ export function declarativeFilterContextToYaml(
                 filter: filter as IFilterContextDefinition["filters"][number],
             };
         }
+        if (isDashboardAbsoluteGranularityDateFilter(filter)) {
+            const def = declarativeAbsoluteGranularityDateFilterToYaml(filter, errorContext);
+            filters.push(new Pair(key, def));
+            filtersMap[key] = {
+                yaml: def,
+                filter: filter as IFilterContextDefinition["filters"][number],
+            };
+        }
         if (isDashboardAttributeFilter(filter)) {
             const def = declarativeAttributeFilterToYaml(filter, errorContext);
             filters.push(new Pair(key, def));
@@ -1185,7 +1195,9 @@ export function declarativeFilterContextToYaml(
     const commonFilter = declarativeFilters.find(
         (filter) =>
             isDashboardCommonDateFilter(filter) ||
-            (isDashboardPeriodDateFilter(filter) && !filter.dashboardParameterizedDateFilter.dataSet),
+            (isDashboardPeriodDateFilter(filter) && !filter.dashboardParameterizedDateFilter.dataSet) ||
+            (isDashboardAbsoluteGranularityDateFilter(filter) &&
+                !filter.dashboardAbsoluteGranularityDateFilter.dataSet),
     );
     if (!commonFilter && dateFilterConfig) {
         const filter: IDashboardDateFilter = {
@@ -1339,6 +1351,36 @@ function declarativePeriodDateFilterToYaml(
 
     if (emptyValueHandling) {
         dateFilter.add(new Pair("empty_values", emptyValueHandling));
+    }
+
+    return dateFilter;
+}
+
+function declarativeAbsoluteGranularityDateFilterToYaml(
+    filter: IDashboardAbsoluteGranularityDateFilter,
+    errorContext?: IErrorContext,
+) {
+    const body = filter.dashboardAbsoluteGranularityDateFilter;
+    const dateFilter = new YAMLMap();
+
+    dateFilter.add(new Pair("type", "date_filter"));
+    dateFilter.add(new Pair("granularity", parseGranularity(body.granularity)));
+    if (body.from !== undefined) {
+        dateFilter.add(new Pair("from", body.from));
+    }
+    if (body.to !== undefined) {
+        dateFilter.add(new Pair("to", body.to));
+    }
+    if (body.dataSet) {
+        dateFilter.add(
+            new Pair(
+                "date",
+                getIdentifier(body.dataSet, true, updateErrorContext(errorContext, { path: ["date"] })),
+            ),
+        );
+    }
+    if (body.emptyValueHandling) {
+        dateFilter.add(new Pair("empty_values", body.emptyValueHandling));
     }
 
     return dateFilter;
@@ -1597,7 +1639,7 @@ function fillDateFilterConfig(
         return;
     }
 
-    if (config.mode !== "active") {
+    if (config.mode && config.mode !== "active") {
         filter.yaml.add(new Pair("mode", config.mode));
     }
     if (config.filterName) {

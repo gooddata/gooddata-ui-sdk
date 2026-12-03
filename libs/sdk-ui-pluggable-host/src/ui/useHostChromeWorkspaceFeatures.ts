@@ -39,6 +39,15 @@ export function useHostChromeWorkspaceFeatures(
         [resolvedApplications, ctx, pathname],
     );
 
+    const canManageProject = !!ctx.workspacePermissions?.canManageProject;
+    const includeDocuments = canSearchDocuments(ctx.settings);
+    const includeParameters = canSearchParameters(ctx.settings, resolvedApplications);
+    // the search effect depends on the array's identity, so keep it stable across context updates
+    const searchObjectTypes = useMemo(
+        () => getSearchObjectTypes({ canManage: canManageProject, includeDocuments, includeParameters }),
+        [canManageProject, includeDocuments, includeParameters],
+    );
+
     return useMemo<IHostChromeWorkspaceFeatures>(() => {
         const isWorkspaceApp = activeApp?.applicationScope === "workspace";
         const workspaceId = getWorkspaceIdFromPath(pathname);
@@ -46,7 +55,6 @@ export function useHostChromeWorkspaceFeatures(
         const settings = ctx.settings;
         const enableSemanticSearch = !!settings.enableSemanticSearch;
         const canUseAiAssistant = !!ctx.workspacePermissions?.canUseAiAssistant;
-        const canManageProject = !!ctx.workspacePermissions?.canManageProject;
         const canAnalyzeWorkspace = !!ctx.workspacePermissions?.canAnalyzeWorkspace;
         const canAccessWorkbench = !!ctx.workspacePermissions?.canAccessWorkbench;
         const canFullControl = !!ctx.organizationPermissions?.canManageOrganization;
@@ -65,13 +73,9 @@ export function useHostChromeWorkspaceFeatures(
             canAccessWorkbench,
             canFullControl,
             canCreateDocument,
-            searchObjectTypes: getSearchObjectTypes({
-                canManage: canManageProject,
-                includeDocuments: canSearchDocuments(settings),
-                includeParameters: canSearchParameters(settings, resolvedApplications),
-            }),
+            searchObjectTypes,
             showSearch,
             showChat,
         };
-    }, [activeApp, ctx, pathname, resolvedApplications]);
+    }, [activeApp, ctx, pathname, canManageProject, searchObjectTypes]);
 }

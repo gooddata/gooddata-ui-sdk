@@ -650,7 +650,7 @@ export interface AwsBedrockAccessKeyAuth {
      */
     'secretAccessKey'?: string | null;
     /**
-     * AWS Session Token (for temporary credentials).
+     * AWS Session Token (for temporary credentials). A new access key ID or region sent without a session token may drop the stored session token.
      */
     'sessionToken'?: string | null;
     /**
@@ -12996,8 +12996,27 @@ export interface JsonApiOrganizationSettingOutList {
 }
 
 export interface JsonApiOrganizationSettingOutListMeta {
+    'default'?: JsonApiOrganizationSettingOutListMetaDefault;
     'page'?: PageMetadata;
 }
+
+/**
+ * The default of the filtered setting type: the value it takes where the organization sets none. Returned for `metaInclude=default` or `metaInclude=all`. Returned only when the whole filter is exactly `type==X`. X is a type that can be set at organization level. The API omits `default` for any other filter and returns no error.
+ */
+export interface JsonApiOrganizationSettingOutListMetaDefault {
+    /**
+     * Free-form JSON content of the setting.
+     */
+    'content': object;
+    /**
+     * ENVIRONMENT for a deployment-wide value, DEFAULT for the built-in one.
+     */
+    'source': JsonApiOrganizationSettingOutListMetaDefaultSourceEnum;
+    'type': JsonApiOrganizationSettingOutListMetaDefaultTypeEnum;
+}
+
+export type JsonApiOrganizationSettingOutListMetaDefaultSourceEnum = 'ENVIRONMENT' | 'DEFAULT';
+export type JsonApiOrganizationSettingOutListMetaDefaultTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
 
 export interface JsonApiOrganizationSettingOutWithLinks {
     'attributes'?: JsonApiOrganizationSettingOutAttributes;
@@ -77509,13 +77528,13 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesOrgMemoryItems(
  * @param {number} [page] Zero-based page index (0..N)
  * @param {number} [size] The size of the page to be returned
  * @param {Array<string>} [sort] Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
- * @param {Array<'page' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
+ * @param {Array<'page' | 'default' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
 export async function EntitiesApiAxiosParamCreator_GetAllEntitiesOrganizationSettings(
-    filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'all' | 'ALL'>, 
+    filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
@@ -108556,10 +108575,10 @@ export interface EntitiesApiGetAllEntitiesOrganizationSettingsRequest {
 
     /**
      * Include Meta objects.
-     * @type {Array<'page' | 'all' | 'ALL'>}
+     * @type {Array<'page' | 'default' | 'all' | 'ALL'>}
      * @memberof EntitiesApiGetAllEntitiesOrganizationSettings
      */
-    readonly metaInclude?: Array<'page' | 'all' | 'ALL'>
+    readonly metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>
 }
 
 /**
@@ -163746,13 +163765,13 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_GetAllEntitiesI
  * @param {number} [page] Zero-based page index (0..N)
  * @param {number} [size] The size of the page to be returned
  * @param {Array<string>} [sort] Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
- * @param {Array<'page' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
+ * @param {Array<'page' | 'default' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
 export async function OrganizationEntityAPIsApiAxiosParamCreator_GetAllEntitiesOrganizationSettings(
-    filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'all' | 'ALL'>, 
+    filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
@@ -165222,10 +165241,10 @@ export interface OrganizationEntityAPIsApiGetAllEntitiesOrganizationSettingsRequ
 
     /**
      * Include Meta objects.
-     * @type {Array<'page' | 'all' | 'ALL'>}
+     * @type {Array<'page' | 'default' | 'all' | 'ALL'>}
      * @memberof OrganizationEntityAPIsApiGetAllEntitiesOrganizationSettings
      */
-    readonly metaInclude?: Array<'page' | 'all' | 'ALL'>
+    readonly metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>
 }
 
 /**
@@ -166306,13 +166325,13 @@ export async function OrganizationSettingControllerApiAxiosParamCreator_DeleteEn
  * @param {number} [page] Zero-based page index (0..N)
  * @param {number} [size] The size of the page to be returned
  * @param {Array<string>} [sort] Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
- * @param {Array<'page' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
+ * @param {Array<'page' | 'default' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
 export async function OrganizationSettingControllerApiAxiosParamCreator_GetAllEntitiesOrganizationSettings(
-    filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'all' | 'ALL'>, 
+    filter?: string, page?: number, size?: number, sort?: Array<string>, metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
@@ -166839,10 +166858,10 @@ export interface OrganizationSettingControllerApiGetAllEntitiesOrganizationSetti
 
     /**
      * Include Meta objects.
-     * @type {Array<'page' | 'all' | 'ALL'>}
+     * @type {Array<'page' | 'default' | 'all' | 'ALL'>}
      * @memberof OrganizationSettingControllerApiGetAllEntitiesOrganizationSettings
      */
-    readonly metaInclude?: Array<'page' | 'all' | 'ALL'>
+    readonly metaInclude?: Array<'page' | 'default' | 'all' | 'ALL'>
 }
 
 /**

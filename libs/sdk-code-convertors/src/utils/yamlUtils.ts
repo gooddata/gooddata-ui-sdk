@@ -18,7 +18,9 @@ import {
     type ObjRef,
     type ObjRefInScope,
     isAbsoluteDateFilter,
+    isAbsoluteGranularityDateFilter,
     isArbitraryAttributeFilter,
+    isDashboardAbsoluteGranularityDateFilter,
     isDashboardArbitraryAttributeFilter,
     isDashboardAttributeFilter,
     isDashboardDateFilter,
@@ -232,6 +234,22 @@ export function createFilterContextItemKeyName(
             item.dateFilter.granularity ?? "unknown",
         )?.toLocaleLowerCase()}`;
     }
+    if (isDashboardAbsoluteGranularityDateFilter(item)) {
+        const body = item.dashboardAbsoluteGranularityDateFilter;
+        if (body.localIdentifier) {
+            return body.localIdentifier;
+        }
+        const localIdentifier = body.dataSet
+            ? getIdentifier(
+                  body.dataSet,
+                  true,
+                  updateErrorContext(errorContext, {
+                      path: ["dashboardAbsoluteGranularityDateFilter", "dataSet"],
+                  }),
+              )
+            : type;
+        return `${localIdentifier}_${parseGranularity(body.granularity)?.toLocaleLowerCase()}`;
+    }
     if (isDashboardAttributeFilter(item)) {
         return (
             item.attributeFilter.localIdentifier ??
@@ -273,6 +291,21 @@ export function createFilterItemKeyName(item: IFilter, type: string = "date", er
                   updateErrorContext(errorContext, { path: ["absoluteDateFilter", "dataSet"] }),
               )
             : type;
+    }
+    if (isAbsoluteGranularityDateFilter(item)) {
+        if (item.absoluteGranularityDateFilter.localIdentifier) {
+            return item.absoluteGranularityDateFilter.localIdentifier;
+        }
+        const localIdentifier = item.absoluteGranularityDateFilter.dataSet
+            ? getIdentifier(
+                  item.absoluteGranularityDateFilter.dataSet,
+                  true,
+                  updateErrorContext(errorContext, { path: ["absoluteGranularityDateFilter", "dataSet"] }),
+              )
+            : type;
+        return `${localIdentifier}_${parseGranularity(
+            item.absoluteGranularityDateFilter.granularity,
+        )?.toLocaleLowerCase()}`;
     }
     if (isRelativeDateFilter(item)) {
         const localIdentifier = item.relativeDateFilter.dataSet

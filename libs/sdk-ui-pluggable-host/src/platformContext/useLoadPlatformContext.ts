@@ -20,6 +20,7 @@ import {
     type IPlatformContextLoadResult,
     type IRoutePlatformContext,
 } from "./types.js";
+import { useCurrentWorkspaceTitle } from "./useCurrentWorkspaceTitle.js";
 import { useWorkspaceColorPalette } from "./useWorkspaceColorPalette.js";
 import { useWorkspacePermissions } from "./useWorkspacePermissions.js";
 import { useWorkspaceSettings } from "./useWorkspaceSettings.js";
@@ -53,6 +54,7 @@ export function useLoadPlatformContext(): IPlatformContextLoadResult<IPlatformCo
     const workspaceSettingsState = useWorkspaceSettings(backend, workspaceId);
     const workspaceColorPaletteState = useWorkspaceColorPalette(backend, workspaceId);
     const workspaceThemeState = useWorkspaceTheme(backend, workspaceId);
+    const workspaceTitleState = useCurrentWorkspaceTitle(backend, workspaceId);
 
     const [lastReady, setLastReady] = useState<
         { workspaceId: string | undefined; result: IPlatformContextLoadResult<IPlatformContext> } | undefined
@@ -73,8 +75,14 @@ export function useLoadPlatformContext(): IPlatformContextLoadResult<IPlatformCo
         const settingsLoading =
             workspaceSettingsState.state === "loading" || workspaceSettingsState.state === "idle";
         const themeLoading = workspaceThemeState.state === "loading" || workspaceThemeState.state === "idle";
+        // Apps may read the title only at mount (KD export variables), so a later one would be lost.
+        const titleLoading =
+            workspaceTitleState.status === "loading" || workspaceTitleState.status === "pending";
 
-        if (workspaceId !== undefined && (permissionsLoading || settingsLoading || themeLoading)) {
+        if (
+            workspaceId !== undefined &&
+            (permissionsLoading || settingsLoading || themeLoading || titleLoading)
+        ) {
             return { state: "loading" };
         }
 
@@ -95,6 +103,8 @@ export function useLoadPlatformContext(): IPlatformContextLoadResult<IPlatformCo
                 ? workspaceColorPaletteState.colorPalette
                 : undefined;
         const workspaceTheme = workspaceThemeState.state === "ready" ? workspaceThemeState.theme : undefined;
+        const currentWorkspaceTitle =
+            workspaceTitleState.status === "success" ? workspaceTitleState.result : undefined;
         const effectiveTheme = workspaceTheme ?? backendContext.ctx.theme;
 
         const settings: IEffectiveSettings = workspaceSettings ?? backendContext.ctx.userSettings;
@@ -104,6 +114,7 @@ export function useLoadPlatformContext(): IPlatformContextLoadResult<IPlatformCo
         const routeCtx: IRoutePlatformContext = {
             currentApplicationScope: applicationScope,
             currentWorkspaceId: workspaceId,
+            currentWorkspaceTitle,
             workspacePermissions,
             workspaceSettings,
             colorPalette,
@@ -125,6 +136,7 @@ export function useLoadPlatformContext(): IPlatformContextLoadResult<IPlatformCo
         workspaceSettingsState,
         workspaceColorPaletteState,
         workspaceThemeState,
+        workspaceTitleState,
     ]);
 
     // Remember the last COMMITTED result in state (an effect never runs for a discarded
@@ -157,6 +169,7 @@ export function useLoadPlatformContext(): IPlatformContextLoadResult<IPlatformCo
         const {
             currentApplicationScope,
             currentWorkspaceId,
+            currentWorkspaceTitle,
             workspacePermissions,
             workspaceSettings,
             colorPalette,
@@ -171,6 +184,7 @@ export function useLoadPlatformContext(): IPlatformContextLoadResult<IPlatformCo
             ...backendContext.ctx,
             currentApplicationScope,
             currentWorkspaceId,
+            currentWorkspaceTitle,
             workspacePermissions,
             workspaceSettings,
             colorPalette,

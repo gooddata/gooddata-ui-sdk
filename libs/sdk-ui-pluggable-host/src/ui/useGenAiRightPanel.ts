@@ -2,8 +2,8 @@
 
 import { useMediaQuery } from "@gooddata/sdk-ui-kit";
 
-export function useGenAiRightPanel(enableGenAiRightPanel?: boolean, embedded?: boolean) {
+export function useGenAiRightPanel(enableGenAiRightPanel?: boolean) {
     const isSmall = useMediaQuery("<=lg");
 
-    return Boolean(enableGenAiRightPanel && !embedded && !isSmall);
+    return Boolean(enableGenAiRightPanel && !isSmall);
 }

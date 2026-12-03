@@ -286,6 +286,10 @@ describe("ConversationClarifyingQuestionsContent", () => {
 
             const contents = screen.getAllByTestId("gen-ai-clarifying-option-content");
             expect(contents[0]).toHaveTextContent("Revenue");
+            expect(
+                contents[0].querySelector(".gd-gen-ai-chat__message__object, .gd-gen-ai-chat__message-icon"),
+            ).toBeNull();
+            expect(screen.getByRole("option", { name: "Revenue" })).toBeInTheDocument();
             expect(contents[0]).not.toHaveAttribute("inert");
             expect(contents[1]).not.toHaveAttribute("inert");
             expect(
@@ -319,6 +323,10 @@ describe("ConversationClarifyingQuestionsContent", () => {
 
         const content = screen.getByTestId("gen-ai-clarifying-option-content");
         expect(content).toHaveTextContent("Revenue");
+        expect(
+            content.querySelector(".gd-gen-ai-chat__message__object, .gd-gen-ai-chat__message-icon"),
+        ).toBeNull();
+        expect(screen.getByRole("option", { name: "Revenue" })).toBeInTheDocument();
         expect(getFocusableElements(content, true).focusableElements).toEqual([]);
     });
 

@@ -26,6 +26,10 @@ export interface IHostChromeChat {
      */
     mode: GenAIAssistantMode;
     /**
+     * Determines whether the dialog is positioned on the left or right side.
+     */
+    dialogPosition: "left" | "right";
+    /**
      * Whether the chat entry point should be visible in the header. Reflects both the
      * feature-flag/permission gate and the runtime LLM availability probe.
      */
@@ -105,7 +109,7 @@ export function useHostChromeChat({
     features,
     ctx,
     telemetry,
-    dialogPosition,
+    dialogPosition = "right",
     embedded,
     disabled,
     onAppLinkClick,
@@ -248,6 +252,7 @@ export function useHostChromeChat({
         element,
         isOpen: isChatOpen,
         showChatItem,
+        dialogPosition,
         mode,
         open,
         close,

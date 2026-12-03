@@ -116,14 +116,21 @@ export function HostUiContainer({ ctx, apps, pathname, routerNavigate, onError }
     const [chatButtonState, setChatButtonState] = useState({
         showChatItem: false,
         isOpen: false,
-        mode: "docked",
+        mode: "docked" as GenAIAssistantMode,
+        position: "right" as "left" | "right",
     });
     const onChatStateChange = useCallback(
-        (state: { showChatItem: boolean; isOpen: boolean; mode: GenAIAssistantMode }) => {
+        (state: {
+            showChatItem: boolean;
+            isOpen: boolean;
+            mode: GenAIAssistantMode;
+            position: "left" | "right";
+        }) => {
             setChatButtonState((prev) =>
                 prev.showChatItem === state.showChatItem &&
                 prev.isOpen === state.isOpen &&
-                prev.mode === state.mode
+                prev.mode === state.mode &&
+                prev.position === state.position
                     ? prev
                     : state,
             );

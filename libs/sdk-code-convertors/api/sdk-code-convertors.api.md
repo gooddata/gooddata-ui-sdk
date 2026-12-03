@@ -1239,6 +1239,8 @@ export enum CoreErrorCode {
     // (undocumented)
     FilterSettingNotStorable = "core.filterSettingNotStorable",
     // (undocumented)
+    InvalidDatePeriodLiteral = "core.invalidDatePeriodLiteral",
+    // (undocumented)
     InvalidIanaTimezoneId = "core.invalidIanaTimezoneId",
     // (undocumented)
     InvalidStoredContent = "core.invalidStoredContent",
@@ -3180,7 +3182,7 @@ export type Profile = {
 export type PublisherAsCodeStoredEntity<E extends IPublisherModelEntity> = PublisherStoredEntityIn<E, typeof publisherAsCodeStoredVersion>;
 
 // @alpha
-export const publisherAsCodeStoredVersion = "2";
+export const publisherAsCodeStoredVersion = "3";
 
 // @alpha
 export function publisherDocumentDefinitionToYaml(publisherDocument: IPublisherDocumentDefinitionV1): {
@@ -4523,8 +4525,10 @@ export type YamlFieldData = {
     axis?: "primary" | "secondary";
 };
 
-// @internal (undocumented)
-export function yamlFilterContextToDeclarative(baseId: string, yamlFilters: DashboardFilters | undefined): {
+// @internal
+export function yamlFilterContextToDeclarative(baseId: string, yamlFilters: DashboardFilters | undefined, options?: {
+    fullDatePeriods?: "reject" | "absolute";
+}): {
     filterContext: DeclarativeFilterContext;
     dateFilterConfig: IDashboardDateFilterConfig | undefined;
     dateFilterConfigs: IDashboardDateFilterConfigItem[] | undefined;

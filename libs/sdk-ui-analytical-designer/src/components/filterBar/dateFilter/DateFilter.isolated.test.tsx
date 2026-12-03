@@ -170,10 +170,11 @@ const lastMonthPreset = namedPeriod("lastMonth", "Closed month", {
 const isApplyDisabled = () =>
     document.querySelector(".s-date-filter-apply").getAttribute("aria-disabled") === "true";
 
-// the period row in the open period select, null when it is not listed
+// the period row in the open period select, null when it is not listed; the title may sit deeper in
+// the row, inside the shortened text
 const periodRow = (name: string) => {
     const list = document.querySelector<HTMLElement>(".s-date-presets-list");
-    return list ? within(list).queryByText(name, { selector: "[role='option']" }) : null;
+    return list ? (within(list).queryByText(name)?.closest<HTMLElement>("[role='option']") ?? null) : null;
 };
 
 const changeEvent = (value: string) => ({

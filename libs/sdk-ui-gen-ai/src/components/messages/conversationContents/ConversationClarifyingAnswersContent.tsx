@@ -60,7 +60,11 @@ export function ConversationClarifyingAnswersContent(props: ConversationClarifyi
                         </div>
                         {answer ? (
                             <div aria-labelledby={labelId} data-testid="gen-ai-clarifying-answer">
-                                <MarkdownComponent allowMarkdown={useMarkdown} references={objects}>
+                                <MarkdownComponent
+                                    allowMarkdown={useMarkdown}
+                                    references={objects}
+                                    plainTextReferences
+                                >
                                     {answer.answer.optionText}
                                 </MarkdownComponent>
                             </div>

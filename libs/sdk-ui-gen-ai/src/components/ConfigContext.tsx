@@ -97,6 +97,44 @@ export type LinkHandlerEvent = {
 };
 
 /**
+ * Request to open a dashboard proposal, including its complete rendering definitions.
+ *
+ * @remarks
+ * Use {@link isDashboardProposalOpenEvent} to distinguish proposals from generic dashboard links.
+ * Conversation proposal cards request `draft` mode even after the dashboard has been saved.
+ *
+ * @public
+ */
+export type DashboardProposalOpenEvent = LinkHandlerEvent & {
+    /** Type of the proposed object. */
+    type: "dashboard";
+    /** Requested action. */
+    action: "open";
+    /** Dashboard definition to render by value. */
+    dashboard: IDashboard;
+    /** Complete insight definitions referenced by the dashboard. */
+    insights: IInsight[];
+    /** Requested opening mode, not a check of whether the dashboard exists in metadata. */
+    dashboardStatus: "draft" | "saved";
+};
+
+/**
+ * Tests whether a link event opens a dashboard proposal with its rendering definitions.
+ *
+ * @param event - Link event received by the assistant's link handler.
+ * @public
+ */
+export function isDashboardProposalOpenEvent(event: LinkHandlerEvent): event is DashboardProposalOpenEvent {
+    return (
+        event.type === "dashboard" &&
+        event.action === "open" &&
+        event.dashboard !== undefined &&
+        Array.isArray(event.insights) &&
+        (event.dashboardStatus === "draft" || event.dashboardStatus === "saved")
+    );
+}
+
+/**
  * Mode of the Gen AI assistant.
  * @public
  */

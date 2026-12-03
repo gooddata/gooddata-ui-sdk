@@ -58,6 +58,13 @@ QUERY_FILTERS = {
         "parameter": "last_13_months",
         "empty_values": "include",
     },
+    "date_absolute_granularity": {
+        "type": "date_filter",
+        "using": "date_ds",
+        "granularity": "MONTH",
+        "from": "2024-01",
+        "to": "2024-03",
+    },
     "attribute": {
         "type": "attribute_filter",
         "using": "label/region",
@@ -93,6 +100,7 @@ EXPECTED_QUERY_FILTER_MODEL = {
     "date_absolute": "QueryDateFilter",
     "date_relative": "QueryDateFilter",
     "date_period": "QueryDateFilter",
+    "date_absolute_granularity": "QueryDateFilter",
     "attribute": "QueryAttributeFilter",
     "text": "QueryTextFilter",
     "metric_value_comparison": "QueryMetricValueFilter",
@@ -149,6 +157,17 @@ DASHBOARD_FILTERS = {
             "parameter": "last_13_months",
             "empty_values": "exclude",
         }
+    },
+    "period_date": {
+        "f1": {
+            "type": "date_filter",
+            "granularity": "MONTH",
+            "from": "2024-01",
+            "to": "2024-03",
+        }
+    },
+    "unbounded_date": {
+        "f1": {"type": "date_filter", "granularity": "YEAR", "date": "order_date"}
     },
     "text": {
         "f1": {
@@ -257,6 +276,50 @@ def test_dashboard_filters_round_trip_keeps_every_key(model, payload):
 
 def test_dashboard_filter_group_round_trip_keeps_every_key():
     assert_no_key_loss(DashboardFilters, DASHBOARD_FILTER_GROUP)
+
+
+def test_period_date_filter_rejects_a_full_date():
+    """A full date stays the absolute date filter. A visualisation period filter still rejects it."""
+    payload = {
+        "type": "date_filter",
+        "granularity": "MONTH",
+        "from": "2024-01-01",
+        "to": "2024-03-31",
+    }
+    chosen = type(DashboardFilters.model_validate({"f1": payload}).root["f1"]).__name__
+    assert chosen == "DashboardAbsoluteDateFilter"
+    with pytest.raises(ValidationError):
+        QueryFilter.model_validate(
+            {
+                "type": "date_filter",
+                "using": "date_ds",
+                "granularity": "MONTH",
+                "from": "2024-01-01",
+                "to": "2024-03-31",
+            }
+        )
+
+
+def test_period_date_filter_models_keep_their_literal_patterns():
+    """The four period models must not fall back to `dict[str, Any]` stubs, which accept full dates."""
+    root = pydantic_models.DashboardAbsoluteGranularityDateFilter.model_fields["root"]
+    members = _union_members(root.annotation)
+    granularities = sorted(
+        typing.get_args(member.model_fields["granularity"].annotation)[0]
+        for member in members
+    )
+    assert granularities == ["MONTH", "QUARTER", "WEEK", "YEAR"]
+
+
+def test_unquoted_year_validates_as_a_relative_offset():
+    """YAML `from: 2024` is a number, so the model reads it as a relative filter.
+
+    The TypeScript converter rejects a 4-digit offset on WEEK, MONTH, QUARTER and YEAR.
+    Pydantic cannot express that rule: generating the models drops `if`/`then`.
+    """
+    payload = {"type": "date_filter", "granularity": "YEAR", "from": 2024, "to": 2026}
+    chosen = type(DashboardFilters.model_validate({"f1": payload}).root["f1"]).__name__
+    assert chosen == "DashboardRelativeDateFilter"
 
 
 def test_dashboard_filters_no_groups_rejects_a_filter_group():

@@ -35,7 +35,7 @@ export function isPublisherStoredVersion(value: unknown): value is PublisherStor
  *
  * @alpha
  */
-export const publisherAsCodeStoredVersion = "2" satisfies PublisherStoredVersion;
+export const publisherAsCodeStoredVersion = "3" satisfies PublisherStoredVersion;
 
 function expectedVersions(versions: readonly string[]): string {
     return versions.map((version) => JSON.stringify(version)).join(" or ");

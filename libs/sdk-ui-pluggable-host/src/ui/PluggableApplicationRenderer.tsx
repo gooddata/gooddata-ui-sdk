@@ -96,6 +96,7 @@ export interface IPluggableApplicationRendererProps {
         includeTags?: string[];
         excludeTags?: string[];
         dialogPosition?: "left" | "right";
+        maxHeight?: number;
         embedded?: boolean;
         disabled?: boolean;
         userContext?: IGenAIUserContext;

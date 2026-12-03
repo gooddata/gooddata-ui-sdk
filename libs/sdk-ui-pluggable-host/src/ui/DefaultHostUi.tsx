@@ -28,6 +28,7 @@ interface IChatButtonState {
     showChatItem: boolean;
     isOpen: boolean;
     mode?: GenAIAssistantMode;
+    position?: "left" | "right";
 }
 
 // ---------------------------------------------------------------------------
@@ -86,6 +87,7 @@ function HostUiBridge({
         showChatItem: false,
         isOpen: false,
         mode: "docked",
+        position: "right",
     });
     const appContainerRef = useRef<HTMLDivElement>(null);
     const openPricingDialogRef = useRef<(() => void) | undefined>(undefined);
@@ -125,6 +127,7 @@ function HostUiBridge({
                 showChatItem={chatState.showChatItem}
                 chatIsOpen={chatState.isOpen}
                 chatMode={chatState.mode}
+                chatPosition={chatState.position}
                 onChatToggle={onChatToggleRequested}
                 onAskAiAssistant={onAskAiAssistant}
                 appPageTitle={pageTitle}
