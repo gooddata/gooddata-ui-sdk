@@ -369,7 +369,7 @@ describe("public Key Driver Analysis API", () => {
         },
     );
 
-    it("does not dispatch an invalid definition when normalized dates are missing", async () => {
+    it("does not open a menu or dispatch a definition when normalized dates are missing", () => {
         const store = makeStore();
         const event = createDrillEvent();
         for (const dimension of event.dataView.headerItems) {
@@ -387,7 +387,6 @@ describe("public Key Driver Analysis API", () => {
             </Provider>,
         );
         fireEvent.click(screen.getByRole("button", { name: "Chart point" }));
-        fireEvent.click((await screen.findAllByRole("menuitem"))[0]);
         expect(store.getState().chatWindow.keyDriverAnalysis).toBeUndefined();
         expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });

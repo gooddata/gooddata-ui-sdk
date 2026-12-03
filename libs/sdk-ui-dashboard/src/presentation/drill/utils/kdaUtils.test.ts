@@ -2,6 +2,8 @@
 
 import { describe, expect, it } from "vitest";
 
+import { type IResultAttributeHeader } from "@gooddata/sdk-model";
+
 import { createInternalIntl } from "../../localization/createInternalIntl.js";
 
 import { getKdaKeyDriverCombinations, getKeyDriverCombinationItemTitle } from "./kdaUtils.js";
@@ -85,6 +87,62 @@ describe("getKdaKeyDriverCombinations", () => {
                 (combination) => combination.measure.measureHeaderItem.localIdentifier,
             ),
         ).toEqual(["width", "width"]);
+    });
+
+    describe.each([
+        ["rows", true],
+        ["columns", false],
+    ])("with dates in %s", (_, datesInRows) => {
+        function getDateCombinations(invalidIndex?: number, invalidItem?: IResultAttributeHeader) {
+            const dates = ["2011-01-01", "2012-01-01", "2013-01-01"].map((date, index) => ({
+                attributeHeaderItem: {
+                    uri: date,
+                    name: date,
+                    formattedName: date,
+                    normalizedValue: date,
+                    ...(index === invalidIndex ? invalidItem?.attributeHeaderItem : {}),
+                },
+            }));
+            return getKdaKeyDriverCombinations(
+                keyDriverAnalysis,
+                createDrillEvent(false, 1, { dates, granularity: "DAY", datesInRows }),
+            ).map(({ type, where }) => ({ type, where }));
+        }
+
+        it("preserves valid neighbouring and year-to-year comparisons", () => {
+            expect(getDateCombinations()).toEqual([
+                { type: "comparative", where: "before" },
+                { type: "comparative", where: "after" },
+                { type: "year-to-year", where: "none" },
+            ]);
+        });
+
+        describe.each([
+            ["null date", { uri: null, name: "", formattedName: undefined, normalizedValue: undefined }],
+            ["null URI", { uri: null }],
+            ["empty URI", { uri: "" }],
+            ["missing normalized value", { normalizedValue: undefined }],
+            ["empty normalized value", { normalizedValue: "" }],
+        ])("with a %s", (_, attributeHeaderItem) => {
+            const invalidItem = { attributeHeaderItem } as unknown as IResultAttributeHeader;
+
+            it("offers no KDA items for the clicked date", () => {
+                expect(getDateCombinations(1, invalidItem)).toEqual([]);
+            });
+
+            it("excludes an invalid previous date from neighbouring and year-to-year comparisons", () => {
+                expect(getDateCombinations(0, invalidItem)).toEqual([
+                    { type: "comparative", where: "after" },
+                ]);
+            });
+
+            it("excludes an invalid next date while preserving valid comparisons", () => {
+                expect(getDateCombinations(2, invalidItem)).toEqual([
+                    { type: "comparative", where: "before" },
+                    { type: "year-to-year", where: "none" },
+                ]);
+            });
+        });
     });
 
     it("labels a decrease of the clicked measure as a drop", () => {
