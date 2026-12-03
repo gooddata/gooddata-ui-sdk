@@ -12,6 +12,7 @@ import {
     type GoodDataSdkError,
     type IDrillEvent,
     type ILoadingState,
+    LoadingComponent,
     IntlWrapper as SdkUiIntlWrapper,
     newErrorMapping,
 } from "@gooddata/sdk-ui";
@@ -119,6 +120,7 @@ export function ConversationVisualisation({
         error: GoodDataSdkError;
         insight: IInsight;
     }>();
+    const [loadingState, setLoadingState] = useState<{ insight: IInsight; isLoading: boolean }>();
 
     const insight = useMemo(() => {
         const originalInsight = { insight: visualization.insight };
@@ -204,6 +206,7 @@ export function ConversationVisualisation({
     );
     const handleLoadingChanged = useCallback(
         (loadingState: ILoadingState) => {
+            setLoadingState({ insight, isLoading: loadingState.isLoading });
             if (renderError?.insight === insight) {
                 return;
             }
@@ -248,6 +251,8 @@ export function ConversationVisualisation({
 
     const locale = isLocale(intl.locale) ? intl.locale : DefaultLocale;
     const currentError = renderError?.insight === insight ? renderError.error : undefined;
+    const isLoading = loadingState?.insight !== insight || loadingState.isLoading;
+    const showLoading = isLoading && !currentError && insight.insight.visualizationUrl !== "local:table";
 
     if (currentError && !isViewableError(currentError)) {
         return <VisualizationError error={currentError} locale={locale} />;
@@ -255,19 +260,26 @@ export function ConversationVisualisation({
 
     return (
         <ScopedThemeProvider theme={kpiTheme}>
-            <InsightRenderer
-                insight={insight}
-                locale={locale}
-                settings={settings}
-                colorPalette={colorPalette}
-                config={config}
-                drillableItems={drillableItems}
-                onDrill={handlerDrill}
-                onError={handleSdkError}
-                onLoadingChanged={handleLoadingChanged}
-                onExportReady={handleSuccess}
-                execConfig={execConfig}
-            />
+            <div className="gd-gen-ai-chat__conversation__visualization__renderer">
+                {showLoading ? (
+                    <div className="gd-gen-ai-chat__conversation__visualization__loading" role="status">
+                        <LoadingComponent />
+                    </div>
+                ) : null}
+                <InsightRenderer
+                    insight={insight}
+                    locale={locale}
+                    settings={settings}
+                    colorPalette={colorPalette}
+                    config={config}
+                    drillableItems={drillableItems}
+                    onDrill={handlerDrill}
+                    onError={handleSdkError}
+                    onLoadingChanged={handleLoadingChanged}
+                    onExportReady={handleSuccess}
+                    execConfig={execConfig}
+                />
+            </div>
         </ScopedThemeProvider>
     );
 }

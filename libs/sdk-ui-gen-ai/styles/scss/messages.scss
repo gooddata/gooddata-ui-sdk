@@ -1488,6 +1488,19 @@ $dataset_color: #952f8e;
         }
     }
 
+    &__renderer {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    &__loading {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: kit-variables.$gd-chart-background;
+    }
+
     &__title {
         text-align: center;
         margin-top: 15px;
