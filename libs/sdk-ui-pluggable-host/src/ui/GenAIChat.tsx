@@ -195,7 +195,7 @@ export function GenAIChat({
         [addError, addSuccess, intl, onEvent],
     );
 
-    const enableRightPanel = useGenAiRightPanel(settings?.["enableGenAiRightPanel"] as boolean, embedded);
+    const enableRightPanel = useGenAiRightPanel(settings?.["enableGenAiRightPanel"] as boolean);
 
     return (
         <GenAIChatDialogConnected

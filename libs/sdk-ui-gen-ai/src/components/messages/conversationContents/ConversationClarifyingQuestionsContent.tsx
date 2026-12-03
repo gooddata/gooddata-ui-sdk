@@ -44,8 +44,10 @@ export function ConversationClarifyingQuestionsContent(props: ConversationClarif
             className={cx("gd-gen-ai-chat__conversation__item__content", bem.b())}
             data-testid="gen-ai-clarifying-questions"
         >
-            <div className={bem.e("header")} id={labelId} data-testid="gen-ai-clarifying-question">
-                {question.text}
+            <div className={bem.e("header")}>
+                <span id={labelId} data-testid="gen-ai-clarifying-question">
+                    {question.text}
+                </span>
             </div>
             <div
                 className={bem.e("options")}
@@ -81,7 +83,11 @@ export function ConversationClarifyingQuestionsContent(props: ConversationClarif
                                 );
                             }}
                         >
-                            <MarkdownComponent allowMarkdown={useMarkdown} references={objects}>
+                            <MarkdownComponent
+                                allowMarkdown={useMarkdown}
+                                references={objects}
+                                plainTextReferences
+                            >
                                 {option.text}
                             </MarkdownComponent>
                         </div>
@@ -92,7 +98,7 @@ export function ConversationClarifyingQuestionsContent(props: ConversationClarif
                 ))}
             </div>
             <div className={bem.e("footer")}>
-                <div data-testid="gen-ai-clarifying-progress">
+                <div className={bem.e("progress")} data-testid="gen-ai-clarifying-progress">
                     <FormattedMessage
                         id="gd.gen-ai.clarification-question.of"
                         values={{
@@ -102,6 +108,7 @@ export function ConversationClarifyingQuestionsContent(props: ConversationClarif
                     />
                 </div>
                 <UiButton
+                    size="small"
                     dataId={SKIP_BUTTON_ID}
                     label={intl.formatMessage({ id: "gd.gen-ai.clarification-question.skip-button" })}
                     onClick={() => {

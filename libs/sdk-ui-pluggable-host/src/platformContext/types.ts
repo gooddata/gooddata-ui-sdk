@@ -18,6 +18,7 @@ export interface IPlatformContextErrorResult {
 
 type RoutePlatformContextFields =
     | "currentWorkspaceId"
+    | "currentWorkspaceTitle"
     | "currentApplicationScope"
     | "workspacePermissions"
     | "workspaceSettings"

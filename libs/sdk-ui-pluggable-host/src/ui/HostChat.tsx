@@ -59,6 +59,8 @@ export interface IHostChatContext {
     excludeTags?: string[];
     disabled?: boolean;
     dialogPosition?: "left" | "right";
+    /** Available chat height in finite, positive pixels; undefined clears the constraint. */
+    maxHeight?: number;
     embedded?: boolean;
     /**
      * Ambient user context reported by the active application (e.g. the open dashboard and its
@@ -81,7 +83,12 @@ export interface IHostChatProps {
     /** Reports the chat open-state so the runtime can forward it to the active app. */
     onOpenChange?: (open: boolean) => void;
     /** Reports the header chat-button state (visibility + open) so the host UI can render it. */
-    onChatStateChange?: (state: { showChatItem: boolean; isOpen: boolean; mode: GenAIAssistantMode }) => void;
+    onChatStateChange?: (state: {
+        showChatItem: boolean;
+        isOpen: boolean;
+        mode: GenAIAssistantMode;
+        position: "left" | "right";
+    }) => void;
     /**
      * Delegates a chat link click to the active application (e.g. an embedded dashboard opening a
      * visualization as an in-place overlay). Returns true if the app handled it.
@@ -146,6 +153,8 @@ export function HostChat({
         setAmbientUserContextLoading: chatSetAmbientUserContextLoading,
         isOpen: chatIsOpen,
         showChatItem,
+        mode,
+        dialogPosition,
     } = chat;
 
     // Report the chat open-state outward so the runtime can forward it to the active pluggable
@@ -156,8 +165,8 @@ export function HostChat({
 
     // Report the header chat-button state so the host UI module can render the button to match.
     useEffect(() => {
-        onChatStateChange?.({ showChatItem, isOpen: chatIsOpen, mode: chat.mode });
-    }, [showChatItem, chatIsOpen, onChatStateChange, chat.mode]);
+        onChatStateChange?.({ showChatItem, isOpen: chatIsOpen, mode: mode, position: dialogPosition });
+    }, [showChatItem, chatIsOpen, onChatStateChange, mode, dialogPosition]);
 
     // Effect order matters: the tag-scope effects are declared before the open/ask effect so that,
     // when a tag-scope change and an open/ask request land in the same commit, the host chat is
@@ -219,29 +228,35 @@ export function HostChat({
     );
     useOpenChatFromUrl(canOpenChatFromUrl(showChatItem, ctx, context?.embedded), openConversationFromUrl);
 
-    const enablePanel = useGenAiRightPanel(
-        features.settings["enableGenAiRightPanel"] as boolean,
-        context?.embedded,
-    );
+    const enablePanel = useGenAiRightPanel(features.settings["enableGenAiRightPanel"] as boolean);
     const Wrapper = useCallback(
         ({
             chatIsOpen,
             children,
             mode,
             enablePanel,
+            maxHeight,
+            dialogPosition = "right",
+            embedded = false,
         }: {
             chatIsOpen: boolean;
             mode: GenAIAssistantMode;
             children: ReactNode;
             enablePanel: boolean;
+            dialogPosition?: "left" | "right";
+            maxHeight?: number;
+            embedded?: boolean;
         }) => {
             return (
                 <div
                     className={e("ai-chat", {
                         chatIsOpen,
                         enablePanel,
+                        embedded,
+                        dialogPosition,
                         mode,
                     })}
+                    style={maxHeight !== undefined ? { maxHeight: `min(${maxHeight}px, 100vh)` } : undefined}
                 >
                     {children}
                 </div>
@@ -254,7 +269,14 @@ export function HostChat({
         <HostIntlProvider locale={resolveLocale(ctx.preferredLocale)}>
             <BackendProvider backend={getBackend()}>
                 <ToastsCenterContextProvider>
-                    <Wrapper chatIsOpen={chatIsOpen} mode={chat.mode} enablePanel={enablePanel}>
+                    <Wrapper
+                        chatIsOpen={chatIsOpen}
+                        mode={chat.mode}
+                        enablePanel={enablePanel}
+                        maxHeight={context?.maxHeight}
+                        embedded={context?.embedded}
+                        dialogPosition={context?.dialogPosition}
+                    >
                         {chat.element}
                     </Wrapper>
                 </ToastsCenterContextProvider>

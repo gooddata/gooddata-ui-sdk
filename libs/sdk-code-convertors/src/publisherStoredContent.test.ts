@@ -752,10 +752,10 @@ describe("stored Publisher content as code", () => {
         );
     });
 
-    it("stores a document as code in version 2", () => {
+    it("stores a document as code in version 3", () => {
         const { json } = declarativePublisherDocumentToYamlV2(documentV3);
 
-        expect(yamlPublisherDocumentToDeclarativeV2(json).version).toBe("2");
+        expect(yamlPublisherDocumentToDeclarativeV2(json).version).toBe("3");
     });
 
     it.each([

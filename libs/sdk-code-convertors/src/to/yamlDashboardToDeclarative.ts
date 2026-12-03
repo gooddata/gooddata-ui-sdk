@@ -65,6 +65,7 @@ import {
 import { VisualisationsTypes } from "../conts.js";
 import { type OverrideDashboardDefinition } from "../from/declarativeDashboardToYaml.js";
 import { type DashboardTab, type ExportEntities } from "../types.js";
+import { periodRange, readAbsoluteGranularityDateFilter } from "../utils/absoluteGranularityDateFilter.js";
 import { parseUrlTarget } from "../utils/customUrl.js";
 import { CoreErrorCode, type IErrorContext, newError, updateErrorContext } from "../utils/errors.js";
 import { yamlConditionToMatch } from "../utils/filterUtils.js";
@@ -79,7 +80,7 @@ import {
     isDashboardAbsoluteDateFilter,
     isDashboardArbitraryTextFilter,
     isDashboardAttributeFilter,
-    isDashboardEmptyDateFilter,
+    isDashboardDateFilter,
     isDashboardMatchTextFilter,
     isDashboardMetricValueFilter,
     isDashboardNoopDateFilter,
@@ -1048,10 +1049,16 @@ function filterDisplayForm(using: string | undefined) {
         : createIdentifier(reference);
 }
 
-/** @internal */
+/**
+ * A full date under WEEK, MONTH, QUARTER, YEAR, WEEK_US or a fiscal granularity is the absolute date
+ * filter with that granularity, as the base clone wrote it. `fullDatePeriods: "reject"` refuses it.
+ *
+ * @internal
+ */
 export function yamlFilterContextToDeclarative(
     baseId: string,
     yamlFilters: DashboardFilters | undefined,
+    options?: { fullDatePeriods?: "reject" | "absolute" },
 ): {
     filterContext: DeclarativeFilterContext;
     dateFilterConfig: IDashboardDateFilterConfig | undefined;
@@ -1074,13 +1081,7 @@ export function yamlFilterContextToDeclarative(
     const allFilters = Object.entries(flatFilters);
     const attributeFilters = allFilters.filter(([, filter]) => isDashboardAttributeFilter(filter));
     const textFilters = allFilters.filter(([, filter]) => isDashboardTextFilter(filter));
-    const dateFilters = allFilters.filter(
-        ([, filter]) =>
-            isDashboardAbsoluteDateFilter(filter) ||
-            isDashboardRelativeDateFilter(filter) ||
-            isDashboardEmptyDateFilter(filter) ||
-            isPeriodDateFilter(filter),
-    );
+    const dateFilters = allFilters.filter(([, filter]) => isDashboardDateFilter(filter));
 
     const resolveFilterParents = (
         parents: Array<string | LocalDateFilter> | undefined,
@@ -1207,24 +1208,42 @@ export function yamlFilterContextToDeclarative(
                 };
             }
 
+            const period =
+                isDashboardDateFilter(filter) && !isPeriodFilter
+                    ? readAbsoluteGranularityDateFilter(
+                          filter,
+                          updateErrorContext(undefined, { path: [key] }),
+                          {
+                              fullDates: options?.fullDatePeriods ?? "absolute",
+                          },
+                      )
+                    : undefined;
+            if (period) {
+                recordDateFilterSettings(filter, dateFilterConfig, dateFilterConfigs);
+                const emptyValueHandling = extractDashboardEmptyValueHandling(filter);
+                return {
+                    dashboardAbsoluteGranularityDateFilter: {
+                        localIdentifier: key,
+                        granularity: period.granularity,
+                        ...periodRange(period),
+                        ...(filter["date"]
+                            ? {
+                                  dataSet: createIdentifier(filter["date"] as string, {
+                                      forceType: "dataset",
+                                  }),
+                              }
+                            : {}),
+                        ...(emptyValueHandling ? { emptyValueHandling } : {}),
+                    },
+                };
+            }
+
             if (isAbsoluteDateFilter || isRelativeDateFilter || isPeriodFilter) {
                 const emptyValueHandling = extractDashboardEmptyValueHandling(filter);
-                //others date filters
-                if (filter["date"]) {
-                    const dateFilterConf: IDashboardDateFilterConfigItem = {
-                        dateDataSet: createIdentifier<any>(filter["date"] as string, {
-                            forceType: "dataset",
-                        }),
-                        config: fillDateFilterConfig(filter),
-                    };
-                    dateFilterConfigs.push(dateFilterConf);
-                    //common date filter
-                } else {
-                    fillDateFilterConfig(filter, dateFilterConfig);
-                    //special case when common filter is empty, do not add it to filter context, but keep settings
-                    if (isDashboardNoopDateFilter(filter)) {
-                        return null;
-                    }
+                recordDateFilterSettings(filter, dateFilterConfig, dateFilterConfigs);
+                // A common filter with nothing selected keeps its settings and is left out of the context.
+                if (!filter["date"] && isDashboardNoopDateFilter(filter)) {
+                    return null;
                 }
 
                 if (isPeriodFilter) {
@@ -1439,24 +1458,37 @@ function extractFilterGroupsConfig(
     return groups.length > 0 ? { groups } : undefined;
 }
 
+function recordDateFilterSettings(
+    filter: object,
+    dateFilterConfig: Partial<IDashboardDateFilterConfig>,
+    dateFilterConfigs: IDashboardDateFilterConfigItem[],
+): void {
+    const { date } = filter as { date?: unknown };
+    if (typeof date === "string") {
+        dateFilterConfigs.push({
+            dateDataSet: createIdentifier<any>(date, { forceType: "dataset" }),
+            config: fillDateFilterConfig(filter),
+        });
+        return;
+    }
+    fillDateFilterConfig(filter, dateFilterConfig);
+}
+
 function fillDateFilterConfig(
-    filter:
-        | DashboardAttributeFilter
-        | DashboardAbsoluteDateFilter
-        | DashboardRelativeDateFilter
-        | DashboardPeriodDateFilter,
+    filter: object,
     config?: Partial<IDashboardDateFilterConfig>,
 ): IDashboardDateFilterConfig {
+    const { mode, title } = filter as { mode?: unknown; title?: unknown };
     const current = config ?? {
         mode: "active",
         filterName: "",
     };
 
-    if (filter.mode && filter.mode !== "active") {
-        current.mode = filter.mode as DashboardDateFilterConfigMode;
+    if (typeof mode === "string" && mode !== "active") {
+        current.mode = mode as DashboardDateFilterConfigMode;
     }
-    if (filter.title) {
-        current.filterName = filter.title as string;
+    if (typeof title === "string") {
+        current.filterName = title;
     }
     return current as IDashboardDateFilterConfig;
 }

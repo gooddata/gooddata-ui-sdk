@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: A drill to a dashboard passes the period of the visualization's own date filter, or of the drilled metric's, to the target dashboard's date filter on that date dataset, like its other date filters.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

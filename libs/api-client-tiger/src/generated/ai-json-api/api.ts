@@ -5077,10 +5077,13 @@ export type AiUserContextInsightWidgetDescriptorWidgetTypeEnum = 'insight';
 export interface AiUserContextObjectReference {
     'id': string;
     'title'?: string | null;
+    /**
+     * `PAGE` attaches a page of the version 2 document in `view.document`, by the page\'s `id` in `definition`: the message is about that page. It is ignored without an open version 2 document, and when the document no longer has the page.
+     */
     'type': AiUserContextObjectReferenceTypeEnum;
 }
 
-export type AiUserContextObjectReferenceTypeEnum = 'WIDGET' | 'METRIC' | 'ATTRIBUTE' | 'DASHBOARD' | 'FACT';
+export type AiUserContextObjectReferenceTypeEnum = 'WIDGET' | 'METRIC' | 'ATTRIBUTE' | 'DASHBOARD' | 'FACT' | 'PAGE';
 
 export interface AiUserContextObjectReferenceGroup {
     'context'?: AiUserContextObjectReference | null;
@@ -6001,6 +6004,7 @@ export interface AiVisualizationIncludedResponse {
 
 export interface AiVisualizationMetricValueComparisonFilter {
     'condition': AiMetricValueFilterConditionComparison;
+    'dimensionality'?: Array<string> | null;
     'nullValuesAsZero': boolean;
     'type': AiVisualizationMetricValueComparisonFilterTypeEnum;
     'using': string;
@@ -6011,6 +6015,7 @@ export type AiVisualizationMetricValueComparisonFilterTypeEnum = 'metric_value_f
 
 export interface AiVisualizationMetricValueRangeFilter {
     'condition': AiMetricValueFilterConditionRange;
+    'dimensionality'?: Array<string> | null;
     'from': AiFrom;
     'nullValuesAsZero': boolean;
     'to': AiTo;

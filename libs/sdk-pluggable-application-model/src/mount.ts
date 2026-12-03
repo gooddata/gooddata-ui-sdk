@@ -376,6 +376,11 @@ export interface IAiAssistantContextChangedEvent extends IPluggableAppEvent {
          */
         readonly dialogPosition?: "left" | "right";
         /**
+         * Available chat height in pixels. Must be finite and positive; omitted/undefined clears
+         * the constraint. The host also limits the chat to the available viewport space.
+         */
+        readonly maxHeight?: number;
+        /**
          * Whether the application is running embedded (no host chrome). The host uses this to apply
          * the embedded chat presentation and to delegate link clicks back to the application.
          */
@@ -408,6 +413,7 @@ export function aiAssistantContextChanged(payload?: {
     includeTags?: string[];
     excludeTags?: string[];
     dialogPosition?: "left" | "right";
+    maxHeight?: number;
     embedded?: boolean;
     disabled?: boolean;
     userContext?: IGenAIUserContext;
@@ -433,20 +439,24 @@ export function isAiAssistantContextChangedEvent(obj: unknown): obj is IAiAssist
     if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
         return false;
     }
-    const { includeTags, excludeTags, dialogPosition, embedded, userContext, disabled } = payload as {
-        includeTags?: unknown;
-        excludeTags?: unknown;
-        dialogPosition?: unknown;
-        embedded?: unknown;
-        userContext?: unknown;
-        disabled?: unknown;
-    };
+    const { includeTags, excludeTags, dialogPosition, maxHeight, embedded, userContext, disabled } =
+        payload as {
+            includeTags?: unknown;
+            excludeTags?: unknown;
+            dialogPosition?: unknown;
+            maxHeight?: unknown;
+            embedded?: unknown;
+            userContext?: unknown;
+            disabled?: unknown;
+        };
     const isStringArrayOrUndefined = (value: unknown): boolean =>
         value === undefined || (Array.isArray(value) && value.every((item) => typeof item === "string"));
     return (
         isStringArrayOrUndefined(includeTags) &&
         isStringArrayOrUndefined(excludeTags) &&
         (dialogPosition === undefined || dialogPosition === "left" || dialogPosition === "right") &&
+        (maxHeight === undefined ||
+            (typeof maxHeight === "number" && Number.isFinite(maxHeight) && maxHeight > 0)) &&
         (embedded === undefined || typeof embedded === "boolean") &&
         (disabled === undefined || typeof disabled === "boolean") &&
         // userContext is an opaque structured object; validate only that it is an object when

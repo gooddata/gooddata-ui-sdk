@@ -24,13 +24,14 @@ import { MarkdownComponent } from "./Markdown.js";
 
 const messages = Object.fromEntries(Object.entries(en_US).map(([id, message]) => [id, message.text]));
 
-const withStoreAndIntl = (component: ReactElement) => {
+const withStoreAndIntl = (component: ReactElement, catalogItems: CatalogItem[] = []) => {
     const store = configureStore({
         reducer: {
             [chatWindowSliceName]: chatWindowSliceReducer,
             [messagesSliceName]: messagesSliceReducer,
         },
     });
+    store.dispatch(setCatalogItemsActions(catalogItems));
     return (
         <Provider store={store}>
             <IntlProvider locale="en" messages={messages}>
@@ -50,6 +51,101 @@ function visibleText(element: Element) {
 }
 
 describe("MarkdownComponent", () => {
+    it.each([false, true])(
+        "renders reference names without chip semantics (Markdown: %s)",
+        (allowMarkdown) => {
+            const { container } = render(
+                withStoreAndIntl(
+                    <MarkdownComponent
+                        allowMarkdown={allowMarkdown}
+                        plainTextReferences
+                        references={[{ id: "revenue_total", type: "metric", title: "Revenue *total*" }]}
+                    >
+                        {"Pick {metric/revenue_total}, {metric/revenue_total} or {metric/missing}."}
+                    </MarkdownComponent>,
+                ),
+            );
+
+            expect(container.textContent).toBe("Pick Revenue *total*, Revenue *total* or {metric/missing}.");
+            expect(
+                container.querySelector(
+                    ".gd-gen-ai-chat__message__object, .gd-gen-ai-chat__message-icon, .gd-ui-kit-tooltip__anchor, .sr-only, [tabindex], [aria-describedby], em",
+                ),
+            ).toBeNull();
+        },
+    );
+
+    describe.each([false, true])("plain reference titles (Markdown: %s)", (allowMarkdown) => {
+        it.each([
+            { title: undefined, expected: "amount_id" },
+            { title: "", expected: "amount_id" },
+            { title: "Catalog amount", expected: "Catalog amount" },
+        ])("keeps reference-only options accessible with catalog title $title", ({ title, expected }) => {
+            const { container } = render(
+                withStoreAndIntl(
+                    <div role="option">
+                        <MarkdownComponent
+                            allowMarkdown={allowMarkdown}
+                            plainTextReferences
+                            references={[{ id: "amount_id", type: "metric", title: "Fallback *amount*" }]}
+                        >
+                            {"{metric/amount_id}"}
+                        </MarkdownComponent>
+                    </div>,
+                    [
+                        {
+                            type: "measure",
+                            measure: { id: "amount_id", title },
+                        } as unknown as CatalogItem,
+                    ],
+                ),
+            );
+
+            expect(screen.getByRole("option")).toHaveAccessibleName(expected);
+            expect(container.textContent).toBe(expected);
+            expect(container.querySelector(".gd-gen-ai-chat__message__object, .sr-only, em")).toBeNull();
+        });
+    });
+
+    it("uses catalog names in plain mode and preserves Markdown and native links", () => {
+        const { container } = render(
+            withStoreAndIntl(
+                <ConfigProvider canManage allowNativeLinks>
+                    <MarkdownComponent
+                        allowMarkdown
+                        plainTextReferences
+                        references={[{ id: "amount_id", type: "metric", title: "Fallback amount" }]}
+                    >
+                        {
+                            "**Total:** [{metric/amount_id}](gooddata://metric?ws=workspace&id=amount_id) and `SELECT {metric/amount_id}`"
+                        }
+                    </MarkdownComponent>
+                </ConfigProvider>,
+                [
+                    {
+                        type: "measure",
+                        measure: {
+                            id: "amount_id",
+                            title: "Catalog amount",
+                            description: "Amount description",
+                        },
+                    } as unknown as CatalogItem,
+                ],
+            ),
+        );
+
+        expect(container.textContent).toBe("Total: Catalog amount and SELECT Catalog amount");
+        expect(screen.getByText("Total:").tagName).toBe("STRONG");
+        expect(screen.getByRole("link", { name: "Catalog amount" })).toHaveAttribute(
+            "href",
+            "/workspace/workspace/metrics/metric/amount_id",
+        );
+        expect(container.querySelector("code")).toHaveTextContent("SELECT Catalog amount");
+        expect(
+            container.querySelector(".gd-gen-ai-chat__message__object, .gd-ui-kit-tooltip__anchor, .sr-only"),
+        ).toBeNull();
+    });
+
     it("renders literal text with reference chips when Markdown is disabled", () => {
         const { container } = render(
             withStoreAndIntl(

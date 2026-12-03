@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-filters: In the date filter list, a long period title is shortened with an ellipsis and shows the whole title on hover, instead of widening the list past the window. On mobile, a selected long period title is shortened in the filter header the same way, so the open filter fits the screen and Apply stays in reach.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

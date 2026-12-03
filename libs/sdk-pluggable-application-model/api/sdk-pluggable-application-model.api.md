@@ -63,6 +63,7 @@ export function aiAssistantContextChanged(payload?: {
     includeTags?: string[];
     excludeTags?: string[];
     dialogPosition?: "left" | "right";
+    maxHeight?: number;
     embedded?: boolean;
     disabled?: boolean;
     userContext?: IGenAIUserContext;
@@ -135,6 +136,7 @@ export interface IAiAssistantContextChangedEvent extends IPluggableAppEvent {
         readonly includeTags?: string[];
         readonly excludeTags?: string[];
         readonly dialogPosition?: "left" | "right";
+        readonly maxHeight?: number;
         readonly embedded?: boolean;
         readonly disabled?: boolean;
         readonly userContext?: IGenAIUserContext;
@@ -327,6 +329,8 @@ export interface IHostUiMountHandle {
     updateChatState?(state: {
         showChatItem: boolean;
         isOpen: boolean;
+        mode?: "docked" | "fullscreen";
+        position?: "left" | "right";
     }): void;
     updateContext?(ctx: IPlatformContext): void;
     updateDocumentTitle?(pageTitle: string | undefined): void;
@@ -472,6 +476,7 @@ export interface IPlatformContextV1 {
     currentApplicationScope?: ApplicationScope;
     // (undocumented)
     currentWorkspaceId?: string;
+    currentWorkspaceTitle?: string;
     // (undocumented)
     embeddingMode: EmbeddingMode;
     embeddingParentOrigin?: string;

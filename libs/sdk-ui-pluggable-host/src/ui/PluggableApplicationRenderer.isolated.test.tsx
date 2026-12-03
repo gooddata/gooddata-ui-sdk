@@ -304,6 +304,7 @@ describe("PluggableApplicationRenderer", () => {
             includeTags: ["included"],
             excludeTags: ["excluded"],
             dialogPosition: "right",
+            maxHeight: 420,
             embedded: true,
             disabled: false,
             userContext: { view: { publisherDocument: { title: "Draft" } } },
@@ -322,6 +323,9 @@ describe("PluggableApplicationRenderer", () => {
         emitted.onEvent?.(aiAssistantContextChanged(payload));
 
         expect(onAiAssistantContext).toHaveBeenCalledExactlyOnceWith(payload);
+
+        emitted.onEvent?.(aiAssistantContextChanged({ embedded: true }));
+        expect(onAiAssistantContext).toHaveBeenLastCalledWith({ embedded: true });
     });
 
     describe("chat events during application startup", () => {

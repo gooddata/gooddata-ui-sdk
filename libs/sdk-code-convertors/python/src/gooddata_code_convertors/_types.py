@@ -1,5 +1,5 @@
 # (C) 2026 GoodData Corporation
-# schema-hash: 0fa27aee5c2368517bbe141c402d4af6af174656abc091f35a40f68969ebac04
+# schema-hash: b08e4f02722fd2b9d1c78a0a927d4a917ebe6d9901f0e728a501736fe2565701
 
 from __future__ import annotations
 
@@ -37,6 +37,11 @@ __all__ = [
     "Dashboard",
     "Dashboard1",
     "DashboardAbsoluteDateFilter",
+    "DashboardAbsoluteGranularityDateFilter",
+    "DashboardAbsoluteGranularityDateFilter1",
+    "DashboardAbsoluteGranularityDateFilter2",
+    "DashboardAbsoluteGranularityDateFilter3",
+    "DashboardAbsoluteGranularityDateFilter4",
     "DashboardAttributeFilter",
     "DashboardAttributeFilter1",
     "DashboardAttributeFilter2",
@@ -54,6 +59,7 @@ __all__ = [
     "DashboardTextFilter",
     "DashboardTextFilter1",
     "DashboardTextFilter2",
+    "DashboardUnboundedDateFilter",
     "DataLabels",
     "DataPoints",
     "DataType",
@@ -195,6 +201,11 @@ __all__ = [
     "PublisherWidgetPlaceholderV2",
     "PublisherWidgetTitleV2",
     "Query",
+    "QueryAbsoluteGranularityDateFilter",
+    "QueryAbsoluteGranularityDateFilter1",
+    "QueryAbsoluteGranularityDateFilter2",
+    "QueryAbsoluteGranularityDateFilter3",
+    "QueryAbsoluteGranularityDateFilter4",
     "QueryAttributeFilter",
     "QueryAttributeSort",
     "QueryDateFilter",
@@ -352,6 +363,74 @@ class Permission(TypedDict):
     all: NotRequired[bool]
     users: NotRequired[list[str]]
     user_groups: NotRequired[list[str]]
+
+
+DashboardAbsoluteGranularityDateFilter1 = TypedDict(
+    'DashboardAbsoluteGranularityDateFilter1',
+    {
+        'title': NotRequired[str],
+        'type': Literal['date_filter'],
+        'granularity': Literal['WEEK'],
+        'from': NotRequired[str],
+        'to': NotRequired[str],
+        'mode': NotRequired[Literal['readonly', 'hidden', 'active']],
+        'empty_values': NotRequired[Literal['only', 'include', 'exclude']],
+        'date': NotRequired[Identifier],
+    },
+)
+
+
+DashboardAbsoluteGranularityDateFilter2 = TypedDict(
+    'DashboardAbsoluteGranularityDateFilter2',
+    {
+        'title': NotRequired[str],
+        'type': Literal['date_filter'],
+        'granularity': Literal['MONTH'],
+        'from': NotRequired[str],
+        'to': NotRequired[str],
+        'mode': NotRequired[Literal['readonly', 'hidden', 'active']],
+        'empty_values': NotRequired[Literal['only', 'include', 'exclude']],
+        'date': NotRequired[Identifier],
+    },
+)
+
+
+DashboardAbsoluteGranularityDateFilter3 = TypedDict(
+    'DashboardAbsoluteGranularityDateFilter3',
+    {
+        'title': NotRequired[str],
+        'type': Literal['date_filter'],
+        'granularity': Literal['QUARTER'],
+        'from': NotRequired[str],
+        'to': NotRequired[str],
+        'mode': NotRequired[Literal['readonly', 'hidden', 'active']],
+        'empty_values': NotRequired[Literal['only', 'include', 'exclude']],
+        'date': NotRequired[Identifier],
+    },
+)
+
+
+DashboardAbsoluteGranularityDateFilter4 = TypedDict(
+    'DashboardAbsoluteGranularityDateFilter4',
+    {
+        'title': NotRequired[str],
+        'type': Literal['date_filter'],
+        'granularity': Literal['YEAR'],
+        'from': NotRequired[str],
+        'to': NotRequired[str],
+        'mode': NotRequired[Literal['readonly', 'hidden', 'active']],
+        'empty_values': NotRequired[Literal['only', 'include', 'exclude']],
+        'date': NotRequired[Identifier],
+    },
+)
+
+
+DashboardAbsoluteGranularityDateFilter: TypeAlias = (
+    DashboardAbsoluteGranularityDateFilter1
+    | DashboardAbsoluteGranularityDateFilter2
+    | DashboardAbsoluteGranularityDateFilter3
+    | DashboardAbsoluteGranularityDateFilter4
+)
 
 
 class DashboardPeriodDateFilter(TypedDict):
@@ -558,6 +637,70 @@ class QueryRankingFilter2(TypedDict):
 
 
 QueryRankingFilter: TypeAlias = QueryRankingFilter1 | QueryRankingFilter2
+
+
+QueryAbsoluteGranularityDateFilter1 = TypedDict(
+    'QueryAbsoluteGranularityDateFilter1',
+    {
+        'type': Literal['date_filter'],
+        'using': str,
+        'granularity': Literal['WEEK'],
+        'from': NotRequired[str],
+        'to': NotRequired[str],
+        'with': NotRequired[dict[str, QueryAttributeFilter]],
+        'empty_values': NotRequired[Literal['only', 'include', 'exclude']],
+    },
+)
+
+
+QueryAbsoluteGranularityDateFilter2 = TypedDict(
+    'QueryAbsoluteGranularityDateFilter2',
+    {
+        'type': Literal['date_filter'],
+        'using': str,
+        'granularity': Literal['MONTH'],
+        'from': NotRequired[str],
+        'to': NotRequired[str],
+        'with': NotRequired[dict[str, QueryAttributeFilter]],
+        'empty_values': NotRequired[Literal['only', 'include', 'exclude']],
+    },
+)
+
+
+QueryAbsoluteGranularityDateFilter3 = TypedDict(
+    'QueryAbsoluteGranularityDateFilter3',
+    {
+        'type': Literal['date_filter'],
+        'using': str,
+        'granularity': Literal['QUARTER'],
+        'from': NotRequired[str],
+        'to': NotRequired[str],
+        'with': NotRequired[dict[str, QueryAttributeFilter]],
+        'empty_values': NotRequired[Literal['only', 'include', 'exclude']],
+    },
+)
+
+
+QueryAbsoluteGranularityDateFilter4 = TypedDict(
+    'QueryAbsoluteGranularityDateFilter4',
+    {
+        'type': Literal['date_filter'],
+        'using': str,
+        'granularity': Literal['YEAR'],
+        'from': NotRequired[str],
+        'to': NotRequired[str],
+        'with': NotRequired[dict[str, QueryAttributeFilter]],
+        'empty_values': NotRequired[Literal['only', 'include', 'exclude']],
+    },
+)
+
+
+QueryAbsoluteGranularityDateFilter: TypeAlias = (
+    QueryAbsoluteGranularityDateFilter1
+    | QueryAbsoluteGranularityDateFilter2
+    | QueryAbsoluteGranularityDateFilter3
+    | QueryAbsoluteGranularityDateFilter4
+)
 
 
 class Using(TypedDict):
@@ -1129,6 +1272,15 @@ class AttributeHierarchy(TypedDict):
     attributes: list[AttributeIdentifier]
 
 
+class DashboardUnboundedDateFilter(TypedDict):
+    title: NotRequired[str]
+    type: Literal['date_filter']
+    granularity: DateFilterGranularity
+    mode: NotRequired[Literal['readonly', 'hidden', 'active']]
+    empty_values: NotRequired[Literal['only', 'include', 'exclude']]
+    date: NotRequired[Identifier]
+
+
 DashboardAbsoluteDateFilter = TypedDict(
     'DashboardAbsoluteDateFilter',
     {
@@ -1210,7 +1362,9 @@ class DashboardMetricValueFilter(TypedDict):
 
 DashboardFiltersNoGroups: TypeAlias = dict[
     str,
-    DashboardAbsoluteDateFilter
+    DashboardAbsoluteGranularityDateFilter
+    | DashboardUnboundedDateFilter
+    | DashboardAbsoluteDateFilter
     | DashboardRelativeDateFilter
     | DashboardPeriodDateFilter
     | DashboardAttributeFilter
@@ -1242,6 +1396,7 @@ QueryDateFilter2 = TypedDict(
         'to': NotRequired[str],
         'with': NotRequired[dict[str, QueryAttributeFilter]],
         'empty_values': NotRequired[Literal['only', 'include', 'exclude']],
+        'granularity': NotRequired[Literal['SECOND', 'MINUTE', 'HOUR', 'DAY']],
     },
 )
 
@@ -1258,7 +1413,12 @@ QueryDateFilter3 = TypedDict(
 )
 
 
-QueryDateFilter: TypeAlias = QueryDateFilter1 | QueryDateFilter2 | QueryDateFilter3
+QueryDateFilter: TypeAlias = (
+    QueryAbsoluteGranularityDateFilter
+    | QueryDateFilter1
+    | QueryDateFilter2
+    | QueryDateFilter3
+)
 
 
 class ComputedAttribute(TypedDict):
@@ -2173,7 +2333,9 @@ class LayerItemBase(TypedDict):
 
 DashboardFilters: TypeAlias = dict[
     str,
-    DashboardAbsoluteDateFilter
+    DashboardAbsoluteGranularityDateFilter
+    | DashboardUnboundedDateFilter
+    | DashboardAbsoluteDateFilter
     | DashboardRelativeDateFilter
     | DashboardPeriodDateFilter
     | DashboardAttributeFilter

@@ -17028,9 +17028,11 @@
                             "METRIC",
                             "ATTRIBUTE",
                             "DASHBOARD",
-                            "FACT"
+                            "FACT",
+                            "PAGE"
                         ],
-                        "title": "Type"
+                        "title": "Type",
+                        "description": "`PAGE` attaches a page of the version 2 document in `view.document`, by the page's `id` in `definition`: the message is about that page. It is ignored without an open version 2 document, and when the document no longer has the page."
                     }
                 },
                 "type": "object",
@@ -21458,6 +21460,20 @@
                     "condition": {
                         "$ref": "#/components/schemas/MetricValueFilterConditionComparison"
                     },
+                    "dimensionality": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Dimensionality"
+                    },
                     "nullValuesAsZero": {
                         "type": "boolean",
                         "title": "Nullvaluesaszero"
@@ -21498,6 +21514,20 @@
                 "properties": {
                     "condition": {
                         "$ref": "#/components/schemas/MetricValueFilterConditionRange"
+                    },
+                    "dimensionality": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Dimensionality"
                     },
                     "from": {
                         "anyOf": [

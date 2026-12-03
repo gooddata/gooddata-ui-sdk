@@ -9,9 +9,6 @@ import {
 
 import { automationExportFilters } from "./absoluteGranularityDateFilters.js";
 
-export const PARAMETERIZED_DATE_FILTER_NOT_SUPPORTED =
-    "Dashboards do not support parameterized date filters yet.";
-
 /**
  * Refs of the date range parameters the automation's saved filters take their period from. Covers
  * every filter an automation stores: the export payloads' filter context items (flat and per tab)

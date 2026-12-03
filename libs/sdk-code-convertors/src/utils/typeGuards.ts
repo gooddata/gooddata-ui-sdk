@@ -36,6 +36,8 @@ import type {
     VisualizationSwitcherWidget,
 } from "@gooddata/sdk-code-schemas/v1";
 
+import { isDayOrTimeYamlGranularity } from "./absoluteGranularityDateFilter.js";
+
 export type ReferenceObject = {
     type:
         | "fact"
@@ -199,7 +201,7 @@ export function isAbsoluteDateFilter(obj: unknown): obj is DateFilter {
         isOwnRangeDateFilter(obj) &&
         typeof obj.from === "string" &&
         typeof obj.to === "string" &&
-        !obj.granularity
+        (obj.granularity === undefined || isDayOrTimeYamlGranularity(obj.granularity))
     );
 }
 

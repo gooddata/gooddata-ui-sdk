@@ -48,6 +48,137 @@ describe("dashboard conversion", () => {
             expect((result.filterContext.content as any).filters.length).toBeGreaterThan(0);
         });
 
+        it("reads a month literal as an absolute granularity date filter", () => {
+            const filters = {
+                months: {
+                    type: "date_filter",
+                    granularity: "MONTH",
+                    from: "2026-01",
+                    to: "2026-03",
+                    empty_values: "exclude",
+                },
+                years: {
+                    type: "date_filter",
+                    date: "order_date",
+                    granularity: "YEAR",
+                    from: "2024",
+                },
+            } as Dashboard["filters"];
+
+            const result = yamlFilterContextToDeclarative("dash1", filters);
+            const stored = (result.filterContext.content as { filters: unknown[] }).filters;
+
+            expect(stored).toEqual([
+                {
+                    dashboardAbsoluteGranularityDateFilter: {
+                        localIdentifier: "months",
+                        granularity: "GDC.time.month",
+                        from: "2026-01",
+                        to: "2026-03",
+                        emptyValueHandling: "exclude",
+                    },
+                },
+                {
+                    dashboardAbsoluteGranularityDateFilter: {
+                        localIdentifier: "years",
+                        granularity: "GDC.time.year",
+                        from: "2024",
+                        dataSet: { identifier: { id: "order_date", type: "dataset" } },
+                    },
+                },
+            ]);
+            expect(result.dateFilterConfigs).toEqual([
+                {
+                    dateDataSet: { identifier: { id: "order_date", type: "dataset" } },
+                    config: { mode: "active", filterName: "" },
+                },
+            ]);
+        });
+
+        it("rejects an unquoted year on a period granularity", () => {
+            const filters = {
+                years: { type: "date_filter", granularity: "YEAR", from: 2024, to: 2026 },
+            } as Dashboard["filters"];
+
+            expect(() => yamlFilterContextToDeclarative("dash1", filters)).toThrow(/2024/);
+        });
+
+        it.each([
+            ["WEEK", "GDC.time.week"],
+            ["MONTH", "GDC.time.month"],
+            ["QUARTER", "GDC.time.quarter"],
+            ["YEAR", "GDC.time.year"],
+            ["WEEK_US", "GDC.time.week_us"],
+            ["FISCAL_YEAR", "GDC.time.fiscal_year"],
+            ["FISCAL_QUARTER", "GDC.time.fiscal_quarter"],
+            ["FISCAL_MONTH", "GDC.time.fiscal_month"],
+        ])("round-trips a full date under %s as the absolute date filter", (granularity, stored) => {
+            const input = makeDashboard({
+                filters: {
+                    period: {
+                        type: "date_filter",
+                        date: "order_date",
+                        granularity,
+                        from: "2026-01-01",
+                        to: "2026-03-31",
+                    },
+                } as any,
+            });
+
+            const { dashboard, filterContext } = yamlDashboardToDeclarative(emptyEntities, input);
+
+            expect((filterContext!.content as { filters: unknown[] }).filters).toEqual([
+                {
+                    dateFilter: {
+                        localIdentifier: "period",
+                        type: "absolute",
+                        granularity: stored,
+                        from: "2026-01-01",
+                        to: "2026-03-31",
+                        dataSet: { identifier: { id: "order_date", type: "dataset" } },
+                    },
+                },
+            ]);
+
+            const { json } = declarativeDashboardToYaml(
+                emptyFromEntities,
+                dashboard,
+                filterContext ? [filterContext] : [],
+            );
+            expect(json.filters?.["period"]).toEqual({
+                type: "date_filter",
+                granularity,
+                date: "order_date",
+                from: "2026-01-01",
+                to: "2026-03-31",
+            });
+        });
+
+        it("keeps an hour range on the absolute date filter", () => {
+            const filters = {
+                hours: {
+                    type: "date_filter",
+                    granularity: "HOUR",
+                    from: "2026-01-01 08:00",
+                    to: "2026-01-01 18:00",
+                },
+            } as Dashboard["filters"];
+
+            const result = yamlFilterContextToDeclarative("dash1", filters);
+
+            expect((result.filterContext.content as { filters: unknown[] }).filters).toEqual([
+                {
+                    dateFilter: {
+                        localIdentifier: "hours",
+                        type: "absolute",
+                        granularity: "GDC.time.hour",
+                        from: "2026-01-01 08:00",
+                        to: "2026-01-01 18:00",
+                    },
+                },
+            ]);
+        });
+
         it("stores WEEK in a date filter as GDC.time.week", () => {
             const filters = {
                 week: { type: "date_filter", granularity: "WEEK", from: -1, to: -1 },
@@ -791,6 +922,106 @@ describe("dashboard conversion", () => {
                 );
 
                 expect(json.version).toBe("2");
+            });
+        });
+
+        it("round-trips an absolute granularity date filter", () => {
+            const input = makeDashboard({
+                filters: {
+                    months: {
+                        type: "date_filter",
+                        granularity: "MONTH",
+                        from: "2026-01",
+                        to: "2026-03",
+                        title: "Months",
+                        mode: "readonly",
+                    },
+                    years: {
+                        type: "date_filter",
+                        date: "order_date",
+                        granularity: "YEAR",
+                        from: "2024",
+                        empty_values: "exclude",
+                    },
+                } as any,
+            });
+
+            const { dashboard, filterContext } = yamlDashboardToDeclarative(emptyEntities, input);
+            const { json } = declarativeDashboardToYaml(
+                emptyFromEntities,
+                dashboard,
+                filterContext ? [filterContext] : [],
+            );
+
+            expect(json.filters?.["months"]).toEqual({
+                type: "date_filter",
+                granularity: "MONTH",
+                from: "2026-01",
+                to: "2026-03",
+                title: "Months",
+                mode: "readonly",
+            });
+            expect(json.filters?.["years"]).toEqual({
+                type: "date_filter",
+                granularity: "YEAR",
+                date: "order_date",
+                from: "2024",
+                empty_values: "exclude",
+            });
+        });
+
+        it("writes a stored absolute granularity date filter with its data set settings", () => {
+            const input = makeDashboard({
+                filters: {
+                    quarters: {
+                        type: "date_filter",
+                        date: "order_date",
+                        granularity: "QUARTER",
+                        to: "2026-2",
+                        title: "Order quarters",
+                        mode: "hidden",
+                    },
+                } as any,
+            });
+
+            const { dashboard, filterContext } = yamlDashboardToDeclarative(emptyEntities, input);
+            expect((dashboard.content as any).dateFilterConfigs).toEqual([
+                {
+                    dateDataSet: { identifier: { id: "order_date", type: "dataset" } },
+                    config: { mode: "hidden", filterName: "Order quarters" },
+                },
+            ]);
+
+            const { json } = declarativeDashboardToYaml(
+                emptyFromEntities,
+                dashboard,
+                filterContext ? [filterContext] : [],
+            );
+            expect(json.filters?.["quarters"]).toEqual({
+                type: "date_filter",
+                granularity: "QUARTER",
+                to: "2026-2",
+                date: "order_date",
+                title: "Order quarters",
+                mode: "hidden",
+            });
+            expect(Object.keys(json.filters ?? {})).toEqual(["quarters"]);
+        });
+
+        it("leaves out an unset mode of the common date filter", () => {
+            const input = makeDashboard({
+                filters: { main: { type: "date_filter", from: "2026-01-01", to: "2026-03-31" } } as any,
+            });
+            const { dashboard, filterContext } = yamlDashboardToDeclarative(emptyEntities, input);
+            (dashboard.content as any).tabs[0].dateFilterConfig = { filterName: "Period" };
+
+            const { json } = declarativeDashboardToYaml(emptyFromEntities, dashboard, [filterContext!]);
+
+            expect(json.filters?.["main"]).toEqual({
+                type: "date_filter",
+                from: "2026-01-01",
+                to: "2026-03-31",
+                title: "Period",
             });
         });
 

@@ -1290,7 +1290,7 @@ export interface IDashboardExportTimezoneOptions {
     timezoneId?: string;
 }
 
-// @alpha
+// @public
 export interface IDashboardReferences {
     dataSets?: IDataSetMetadataObject[];
     insights: IInsight[];
@@ -2593,6 +2593,12 @@ export interface IOrganizationCspDirectivesService {
     update(directive: ICspDirective): Promise<ICspDirective>;
 }
 
+// @alpha
+export interface IOrganizationEmbeddingOrigins {
+    defaultOrigins?: string[];
+    origins?: string[];
+}
+
 // @beta
 export interface IOrganizationExportTemplatesService {
     createExportTemplate(template: IExportTemplateDefinition): Promise<IExportTemplate>;
@@ -2713,7 +2719,7 @@ export interface IOrganizationSettingsService {
     // @alpha
     getDataLocale(): Promise<string | undefined>;
     // @alpha
-    getEmbeddingOrigins(): Promise<string[] | undefined>;
+    getEmbeddingOrigins(): Promise<IOrganizationEmbeddingOrigins>;
     // @alpha
     getMetadataLocale(): Promise<string | undefined>;
     getSettings(): Promise<ISettings>;

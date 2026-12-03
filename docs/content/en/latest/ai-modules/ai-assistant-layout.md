@@ -238,6 +238,24 @@ const App = () => (
 );
 ```
 
+## Rendering a proposed dashboard
+
+An AI-proposed dashboard can have an identifier before it exists in metadata. Do not load it by identifier
+or treat its presence as proof that the dashboard was saved. Render the `dashboard` and `insights` from the
+[proposal-open event](../ai-assistant/#dashboard-proposal-open-event) by value instead.
+
+Your application owns opening the proposal in its dashboard runtime. The proposal event does not save the
+dashboard or its insights. Passing an unsaved proposal to `Dashboard` does not by itself enable draft saving;
+there is no public `config.isDraft` option.
+
+For the existing AI-assisted dashboard editing and save integration, see `useDashboardCopilot` below.
+That integration is alpha; the event type does not introduce a separate public draft persistence workflow.
+
+After a successful AI-assisted save, `DashboardSaved.payload` includes `originalDashboardId` (the proposal
+identifier) and `savedInsights` (the `originalInsightId` to `savedInsightId` mappings for newly persisted insights).
+Use the persisted identifiers for subsequent navigation. Do not mark the proposal saved before the save event:
+cancelling a dialog or failing to save does not constitute a successful save.
+
 ## Connect the assistant to a dashboard
 
 Use `useDashboardCopilot` to connect one [`Dashboard`](../../dashboard-plugins/dashboard/) and one

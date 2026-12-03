@@ -25,6 +25,11 @@ import type {
 import type { MatchFilterOperator } from "@gooddata/sdk-model";
 
 import { type ExportEntities, type ToExecutionResults } from "../types.js";
+import {
+    periodRange,
+    readAbsoluteGranularityDateFilter,
+    yamlPeriodGranularity,
+} from "../utils/absoluteGranularityDateFilter.js";
 import { convertBucketToTitle } from "../utils/convertBucketToTitle.js";
 import { mapDateAttribute, mapDateDataset } from "../utils/dateUtils.js";
 import { type IErrorContext } from "../utils/errors.js";
@@ -316,6 +321,19 @@ function buildFilters(
                     ...dateFilterEmptyValueHandling(filter),
                 },
             });
+        } else if (isDateFilter(filter)) {
+            const period = readAbsoluteGranularityDateFilter(filter);
+            if (period) {
+                filters.push({
+                    absoluteGranularityDateFilter: {
+                        dataset: createIdentifier<any>(filter.using, { forceType: "dataset" }),
+                        granularity: yamlPeriodGranularity(period.granularity),
+                        localIdentifier: key,
+                        ...periodRange(period),
+                        ...dateFilterEmptyValueHandling(filter),
+                    },
+                });
+            }
         }
         if (isAbsoluteDateFilter(filter)) {
             filters.push({

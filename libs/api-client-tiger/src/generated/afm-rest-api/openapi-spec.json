@@ -2849,8 +2849,8 @@
                     "Smart Functions",
                     "actions"
                 ],
-                "summary": "Get Trending Analytics Catalog Objects",
-                "description": "Returns a list of trending objects for this workspace",
+                "summary": "Get Trending Analytics Catalog Objects (Removed)",
+                "description": "Permanently removed. Always returns 410 Gone.",
                 "operationId": "trendingObjects",
                 "parameters": [
                     {
@@ -2865,17 +2865,12 @@
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/TrendingObjectsResult"
-                                }
-                            }
-                        }
+                    "410": {
+                        "description": "Gone",
+                        "content": {}
                     }
-                }
+                },
+                "deprecated": true
             }
         },
         "/api/v1/ailake/database/instances/{instanceId}/dataSources/{dataSourceId}": {
@@ -4560,7 +4555,7 @@
                             "sessionToken": {
                                 "maxLength": 10000,
                                 "type": "string",
-                                "description": "AWS Session Token (for temporary credentials).",
+                                "description": "AWS Session Token (for temporary credentials). A new access key ID or region sent without a session token may drop the stored session token.",
                                 "nullable": true,
                                 "writeOnly": true
                             },
@@ -8956,112 +8951,6 @@
                     }
                 },
                 "description": "Header containing the information related to a subtotal."
-            },
-            "TrendingObjectItem": {
-                "required": [
-                    "id",
-                    "tags",
-                    "title",
-                    "type",
-                    "usageCount",
-                    "workspaceId"
-                ],
-                "type": "object",
-                "properties": {
-                    "createdAt": {
-                        "type": "string",
-                        "description": "Timestamp when object was created.",
-                        "format": "date-time"
-                    },
-                    "createdBy": {
-                        "type": "string",
-                        "description": "ID of the user who created the object."
-                    },
-                    "datasetId": {
-                        "type": "string",
-                        "description": "ID of the associated dataset, if applicable."
-                    },
-                    "datasetTitle": {
-                        "type": "string",
-                        "description": "Title of the associated dataset, if applicable."
-                    },
-                    "datasetType": {
-                        "type": "string",
-                        "description": "Type of the associated dataset, if applicable."
-                    },
-                    "description": {
-                        "type": "string",
-                        "description": "Object description."
-                    },
-                    "id": {
-                        "type": "string",
-                        "description": "Object ID."
-                    },
-                    "isHidden": {
-                        "type": "boolean",
-                        "description": "If true, this object is hidden from AI search results by default."
-                    },
-                    "isHiddenFromKda": {
-                        "type": "boolean",
-                        "description": "If true, this object is hidden from KDA."
-                    },
-                    "metricType": {
-                        "type": "string",
-                        "description": "Type of the metric (e.g. MAQL), if applicable."
-                    },
-                    "modifiedAt": {
-                        "type": "string",
-                        "description": "Timestamp when object was last modified.",
-                        "format": "date-time"
-                    },
-                    "modifiedBy": {
-                        "type": "string",
-                        "description": "ID of the user who last modified the object."
-                    },
-                    "tags": {
-                        "type": "array",
-                        "items": {
-                            "type": "string",
-                            "description": "Tags assigned to the object."
-                        }
-                    },
-                    "title": {
-                        "type": "string",
-                        "description": "Object title."
-                    },
-                    "type": {
-                        "type": "string",
-                        "description": "Object type, e.g. dashboard, visualization, metric."
-                    },
-                    "usageCount": {
-                        "type": "integer",
-                        "description": "Number of times this object has been used/referenced.",
-                        "format": "int32"
-                    },
-                    "visualizationUrl": {
-                        "type": "string",
-                        "description": "URL of the visualization, if applicable."
-                    },
-                    "workspaceId": {
-                        "type": "string",
-                        "description": "Workspace ID the object belongs to."
-                    }
-                },
-                "description": "Trending analytics catalog objects"
-            },
-            "TrendingObjectsResult": {
-                "required": [
-                    "objects"
-                ],
-                "type": "object",
-                "properties": {
-                    "objects": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/TrendingObjectItem"
-                        }
-                    }
-                }
             },
             "TriggerQualityIssuesCalculationResponse": {
                 "required": [

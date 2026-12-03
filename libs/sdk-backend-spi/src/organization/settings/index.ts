@@ -15,6 +15,24 @@ import {
 } from "@gooddata/sdk-model";
 
 /**
+ * Lists of origins that can exchange postMessages with embedded applications.
+ *
+ * @alpha
+ */
+export interface IOrganizationEmbeddingOrigins {
+    /**
+     * List set on the organization. `undefined` when the organization has no list of its own.
+     */
+    origins?: string[];
+
+    /**
+     * List that applies when the organization has no list of its own.
+     * `undefined` when the backend does not return it.
+     */
+    defaultOrigins?: string[];
+}
+
+/**
  * This service provides access to organization settings
  *
  * @public
@@ -298,18 +316,16 @@ export interface IOrganizationSettingsService {
     getDataLocale(): Promise<string | undefined>;
 
     /**
-     * Returns the list of origins that can exchange postMessages with embedded applications.
-     * Returns `undefined` when the organization has no list of its own.
+     * Returns the lists of origins that can exchange postMessages with embedded applications:
+     * the list of the organization and the list that applies when the organization has none.
      *
      * @remarks
-     * The value is the list set on the organization, without inherited defaults. An organization
-     * without its own list uses the deployment default. User has to have the organization MANAGE
-     * permission to read it.
+     * User has to have the organization MANAGE permission to read it.
      *
      * @returns promise
      * @alpha
      */
-    getEmbeddingOrigins(): Promise<string[] | undefined>;
+    getEmbeddingOrigins(): Promise<IOrganizationEmbeddingOrigins>;
 
     /**
      * Sets the list of origins that can exchange postMessages with embedded applications.

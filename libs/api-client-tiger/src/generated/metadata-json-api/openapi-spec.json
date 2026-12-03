@@ -4976,12 +4976,13 @@
                                 "type": "string",
                                 "enum": [
                                     "page",
+                                    "default",
                                     "all",
                                     "ALL"
                                 ]
                             }
                         },
-                        "example": "metaInclude=page,all"
+                        "example": "metaInclude=page,default,all"
                     }
                 ],
                 "responses": {
@@ -34164,7 +34165,7 @@
                             "sessionToken": {
                                 "maxLength": 10000,
                                 "type": "string",
-                                "description": "AWS Session Token (for temporary credentials).",
+                                "description": "AWS Session Token (for temporary credentials). A new access key ID or region sent without a session token may drop the stored session token.",
                                 "nullable": true,
                                 "writeOnly": true
                             },
@@ -58019,6 +58020,97 @@
                     "meta": {
                         "type": "object",
                         "properties": {
+                            "default": {
+                                "required": [
+                                    "content",
+                                    "source",
+                                    "type"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "content": {
+                                        "type": "object",
+                                        "description": "Free-form JSON content of the setting."
+                                    },
+                                    "source": {
+                                        "type": "string",
+                                        "description": "ENVIRONMENT for a deployment-wide value, DEFAULT for the built-in one.",
+                                        "enum": [
+                                            "ENVIRONMENT",
+                                            "DEFAULT"
+                                        ]
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "TIMEZONE",
+                                            "ACTIVE_THEME",
+                                            "ACTIVE_COLOR_PALETTE",
+                                            "ACTIVE_LLM_PROVIDER",
+                                            "ACTIVE_CALENDARS",
+                                            "WHITE_LABELING",
+                                            "LOCALE",
+                                            "METADATA_LOCALE",
+                                            "FORMAT_LOCALE",
+                                            "MAPBOX_TOKEN",
+                                            "GEO_ICON_SHEET",
+                                            "AG_GRID_TOKEN",
+                                            "WEEK_START",
+                                            "FISCAL_YEAR",
+                                            "SHOW_HIDDEN_CATALOG_ITEMS",
+                                            "OPERATOR_OVERRIDES",
+                                            "TIMEZONE_VALIDATION_ENABLED",
+                                            "OPENAI_CONFIG",
+                                            "ENABLE_FILE_ANALYTICS",
+                                            "ALERT",
+                                            "SEPARATORS",
+                                            "DATE_FILTER_CONFIG",
+                                            "JIT_PROVISIONING",
+                                            "JWT_JIT_PROVISIONING",
+                                            "DASHBOARD_FILTERS_APPLY_MODE",
+                                            "ENABLE_SLIDES_EXPORT",
+                                            "DEFAULT_EXPORT_TEMPLATE",
+                                            "ENABLE_SNAPSHOT_EXPORT",
+                                            "AI_RATE_LIMIT",
+                                            "ATTACHMENT_SIZE_LIMIT",
+                                            "ATTACHMENT_LINK_TTL",
+                                            "AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE",
+                                            "ENABLE_DRILL_TO_URL_BY_DEFAULT",
+                                            "ENABLE_AUTOMATION_EVALUATION_MODE",
+                                            "ENABLE_ACCESSIBILITY_MODE",
+                                            "REGISTERED_PLUGGABLE_APPLICATIONS",
+                                            "DATA_LOCALE",
+                                            "LDM_DEFAULT_LOCALE",
+                                            "MAX_ZOOM_LEVEL",
+                                            "CONVERSATION_RETENTION_DAYS",
+                                            "SORT_CASE_SENSITIVE",
+                                            "SORT_COLLATION",
+                                            "METRIC_FORMAT_OVERRIDE",
+                                            "ENABLE_AI_ON_DATA",
+                                            "ENABLE_AI_DATA_OBFUSCATION",
+                                            "ENABLE_AI_TRACE_OBFUSCATION",
+                                            "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                                            "ENABLE_PARTIAL_DATA_RESULTS",
+                                            "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
+                                            "ENABLE_NULL_JOINS",
+                                            "EXPORT_CSV_CUSTOM_DELIMITER",
+                                            "ENABLE_QUERY_TAGS",
+                                            "RESTRICT_BASE_UI",
+                                            "CERTIFY_PARENT_OBJECTS",
+                                            "HLL_TYPE",
+                                            "ENABLE_TIMEZONE_CHANGE",
+                                            "AUTHORIZATION_SERVER_REDIRECT_POLICY",
+                                            "DEFAULT_VISUALIZATION_VISIBILITY",
+                                            "DEFAULT_METRIC_VISIBILITY",
+                                            "GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE",
+                                            "QUERY_ENGINE",
+                                            "EMBEDDING_ORIGINS",
+                                            "AI_LAKE_CREDENTIAL_VENDING"
+                                        ]
+                                    }
+                                },
+                                "description": "The default of the filtered setting type: the value it takes where the organization sets none. Returned for `metaInclude=default` or `metaInclude=all`. Returned only when the whole filter is exactly `type==X`. X is a type that can be set at organization level. The API omits `default` for any other filter and returns no error."
+                            },
                             "page": {
                                 "$ref": "#/components/schemas/PageMetadata"
                             }

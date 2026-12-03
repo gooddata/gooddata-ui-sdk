@@ -303,6 +303,30 @@ export type Widget4 = ContainerWidget;
  */
 export type Id14 = string;
 /**
+ * A dashboard date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export type DashboardAbsoluteGranularityDateFilter =
+    | DashboardAbsoluteGranularityDateFilter1
+    | DashboardAbsoluteGranularityDateFilter2
+    | DashboardAbsoluteGranularityDateFilter3
+    | DashboardAbsoluteGranularityDateFilter4;
+/**
+ * An id of the date dataset to be used for date filter
+ */
+export type Id15 = string;
+/**
+ * An id of the date dataset to be used for date filter
+ */
+export type Id16 = string;
+/**
+ * An id of the date dataset to be used for date filter
+ */
+export type Id17 = string;
+/**
+ * An id of the date dataset to be used for date filter
+ */
+export type Id18 = string;
+/**
  * A dashboard attribute filter
  */
 export type DashboardAttributeFilter = DashboardAttributeFilter1;
@@ -473,11 +497,11 @@ export type DisplayAsLabelIdentifier3 = string;
 /**
  * An unique identifier of the plugin.
  */
-export type Id15 = string;
+export type Id19 = string;
 /**
  * An unique identifier of the plugin.
  */
-export type Id16 = string;
+export type Id20 = string;
 /**
  * A parameter shown in the filter bar: its value must have the parameter's type.
  */
@@ -489,7 +513,7 @@ export type DashboardParameter1 = StringDashboardParameter;
 /**
  * An identifier of the parameter.
  */
-export type Id17 = string;
+export type Id21 = string;
 /**
  * A parameter shown in the filter bar: its value must have the parameter's type.
  */
@@ -497,7 +521,7 @@ export type DashboardParameter2 = NumberDashboardParameter;
 /**
  * An identifier of the parameter.
  */
-export type Id18 = string;
+export type Id22 = string;
 /**
  * Parameters shown in the filter bar of this dashboard.
  */
@@ -505,7 +529,7 @@ export type DashboardParameters = DashboardParameter[];
 /**
  * A unique identifier of the tab.
  */
-export type Id19 = string;
+export type Id23 = string;
 /**
  * Parameters shown in the filter bar of this tab.
  */
@@ -518,7 +542,7 @@ export type Metadata20 = Plugin;
 /**
  * A unique identifier of the plugin.
  */
-export type Id20 = string;
+export type Id24 = string;
 /**
  * A list of strings - metadata tags of this plugin.
  */
@@ -531,7 +555,7 @@ export type Metadata23 = AttributeHierarchy;
 /**
  * A unique identifier of the attribute hierarchy.
  */
-export type Id21 = string;
+export type Id25 = string;
 /**
  * A list of strings - metadata tags of this attribute hierarchy.
  */
@@ -548,7 +572,7 @@ export type Metadata26 = Parameter;
 /**
  * A unique identifier of the parameter.
  */
-export type Id22 = string;
+export type Id26 = string;
 /**
  * A list of strings - metadata tags of this parameter.
  */
@@ -652,7 +676,7 @@ export type Visualisation1 = Table;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id23 = string;
+export type Id27 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -718,8 +742,42 @@ export type MetricFieldGuard = MetricField | MetricFieldGuard1;
  */
 export type Filter = Filter1 | Filter2 | Filter3 | Filter4 | Filter5 | Filter6;
 export type Filter1 = DateFilter;
-export type DateFilter = DateFilter1 | DateFilter2 | DateFilter3;
-export type DateFilter1 = {
+/**
+ * Relative filters use numeric from and to. A day or datetime range omits granularity or sets DAY, HOUR, MINUTE or SECOND and uses full dates. Whole weeks, months, quarters and years set WEEK, MONTH, QUARTER or YEAR and use period literals.
+ */
+export type DateFilter = DateFilter1 | DateFilter2 | DateFilter3 | DateFilter4;
+/**
+ * Relative filters use numeric from and to. A day or datetime range omits granularity or sets DAY, HOUR, MINUTE or SECOND and uses full dates. Whole weeks, months, quarters and years set WEEK, MONTH, QUARTER or YEAR and use period literals.
+ */
+export type DateFilter1 = AbsoluteGranularityDateFilter;
+/**
+ * A visualisation date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export type AbsoluteGranularityDateFilter =
+    | AbsoluteGranularityDateFilter1
+    | AbsoluteGranularityDateFilter2
+    | AbsoluteGranularityDateFilter3
+    | AbsoluteGranularityDateFilter4;
+/**
+ * Attribute or label to use in this filter.
+ */
+export type AttributeIdentifier9 = string;
+/**
+ * Attribute or label to use in this filter.
+ */
+export type LabelIdentifier7 = string;
+/**
+ * Attribute or label to use in this filter.
+ */
+export type ComputedAttributeIdentifier7 = string;
+/**
+ * Configures the label used for representing attribute filter elements in UI.
+ */
+export type DisplayAsLabelIdentifier4 = string;
+/**
+ * Relative filters use numeric from and to. A day or datetime range omits granularity or sets DAY, HOUR, MINUTE or SECOND and uses full dates. Whole weeks, months, quarters and years set WEEK, MONTH, QUARTER or YEAR and use period literals.
+ */
+export type DateFilter2 = {
     type: "date_filter";
     /**
      * Date dataset identifier to use for this field.
@@ -773,22 +831,9 @@ export type DateFilter1 = {
     [k: string]: unknown;
 };
 /**
- * Attribute or label to use in this filter.
+ * Relative filters use numeric from and to. A day or datetime range omits granularity or sets DAY, HOUR, MINUTE or SECOND and uses full dates. Whole weeks, months, quarters and years set WEEK, MONTH, QUARTER or YEAR and use period literals.
  */
-export type AttributeIdentifier9 = string;
-/**
- * Attribute or label to use in this filter.
- */
-export type LabelIdentifier7 = string;
-/**
- * Attribute or label to use in this filter.
- */
-export type ComputedAttributeIdentifier7 = string;
-/**
- * Configures the label used for representing attribute filter elements in UI.
- */
-export type DisplayAsLabelIdentifier4 = string;
-export type DateFilter2 = {
+export type DateFilter3 = {
     type: "date_filter";
     /**
      * Date dataset identifier to use for this field.
@@ -812,9 +857,16 @@ export type DateFilter2 = {
      * Controls how empty values are handled in the filter.
      */
     empty_values?: "only" | "include" | "exclude";
+    /**
+     * Omitted or DAY is a range of days. SECOND, MINUTE and HOUR are a range of datetimes. Whole weeks, months, quarters and years use WEEK, MONTH, QUARTER or YEAR and a period literal, not a full date.
+     */
+    granularity?: "SECOND" | "MINUTE" | "HOUR" | "DAY";
     [k: string]: unknown;
 };
-export type DateFilter3 = {
+/**
+ * Relative filters use numeric from and to. A day or datetime range omits granularity or sets DAY, HOUR, MINUTE or SECOND and uses full dates. Whole weeks, months, quarters and years set WEEK, MONTH, QUARTER or YEAR and use period literals.
+ */
+export type DateFilter4 = {
     type: "date_filter";
     /**
      * Date dataset identifier to use for this field.
@@ -1015,7 +1067,7 @@ export type Visualisation2 = BarChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id24 = string;
+export type Id28 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1027,7 +1079,7 @@ export type Visualisation3 = ColumnChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id25 = string;
+export type Id29 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1039,7 +1091,7 @@ export type Visualisation4 = LineChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id26 = string;
+export type Id30 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1051,7 +1103,7 @@ export type Visualisation5 = AreaChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id27 = string;
+export type Id31 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1063,7 +1115,7 @@ export type Visualisation6 = ScatterChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id28 = string;
+export type Id32 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1076,7 +1128,7 @@ export type Visualisation7 = BubbleChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id29 = string;
+export type Id33 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1088,7 +1140,7 @@ export type Visualisation8 = PieChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id30 = string;
+export type Id34 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1100,7 +1152,7 @@ export type Visualisation9 = PieChart1;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id31 = string;
+export type Id35 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1112,7 +1164,7 @@ export type Visualisation10 = TreemapChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id32 = string;
+export type Id36 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1124,7 +1176,7 @@ export type Visualisation11 = PyramidChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id33 = string;
+export type Id37 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1136,7 +1188,7 @@ export type Visualisation12 = FunnelChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id34 = string;
+export type Id38 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1148,7 +1200,7 @@ export type Visualisation13 = HeatmapChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id35 = string;
+export type Id39 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1160,7 +1212,7 @@ export type Visualisation14 = BulletChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id36 = string;
+export type Id40 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1172,7 +1224,7 @@ export type Visualisation15 = WaterfallChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id37 = string;
+export type Id41 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1184,7 +1236,7 @@ export type Visualisation16 = DependencyWheelChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id38 = string;
+export type Id42 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1204,7 +1256,7 @@ export type Visualisation17 = SankeyChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id39 = string;
+export type Id43 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1224,7 +1276,7 @@ export type Visualisation18 = HeadlineChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id40 = string;
+export type Id44 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1236,7 +1288,7 @@ export type Visualisation19 = ComboChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id41 = string;
+export type Id45 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1248,7 +1300,7 @@ export type Visualisation20 = GeoChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id42 = string;
+export type Id46 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1277,7 +1329,7 @@ export type LayerItem =
 /**
  * A unique identifier of the visualization data layer.
  */
-export type Id43 = string;
+export type Id47 = string;
 export type LocationBucket = string;
 export type GeoAreaBucket = string;
 /**
@@ -1287,7 +1339,7 @@ export type Visualisation21 = GeoAreaChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id44 = string;
+export type Id48 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1299,7 +1351,7 @@ export type Visualisation22 = RepeaterChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id45 = string;
+export type Id49 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1311,7 +1363,7 @@ export type Visualisation23 = RadarChart;
 /**
  * A unique identifier of the visualisation.
  */
-export type Id46 = string;
+export type Id50 = string;
 /**
  * A list of strings - metadata tags of this visualisation.
  */
@@ -1324,7 +1376,7 @@ export type Metadata32 = Report;
 /**
  * A unique identifier of the document.
  */
-export type Id47 = string;
+export type Id51 = string;
 /**
  * A list of strings - metadata tags of this document.
  */
@@ -1332,7 +1384,7 @@ export type Tags37 = string[];
 /**
  * An id for this page, unique within the document.
  */
-export type Id48 = string;
+export type Id52 = string;
 /**
  * Editor hint only, for template galleries, default styling and AI context. Geometry always comes from the layout.
  */
@@ -1356,15 +1408,15 @@ export type ReportBackgroundImage = ReportBackgroundImage1 | ReportBackgroundIma
 /**
  * An id of an image already written down elsewhere on this page, drawn here as well.
  */
-export type Id49 = string;
+export type Id53 = string;
 /**
  * An id for this area, unique within the page. It is what a document fills when it takes this page from a template, so an id written down here survives edits to the layout around it.
  */
-export type Id50 = string;
+export type Id54 = string;
 /**
  * Backend-managed asset rendered as the image. Mutually exclusive with url.
  */
-export type Id51 = string;
+export type Id55 = string;
 export type ReportContentAlignment = "start" | "center" | "end";
 /**
  * Metadata of a slot intentionally left unfilled. A bare true marks it required; a bare string is the authoring hint.
@@ -1417,7 +1469,7 @@ export type ReportLayoutNode4 = ReportVisualizationSlot;
 /**
  * An id of the date dataset the document's period is applied to as an absolute date filter. Omitted leaves the backend date dataset resolution to decide.
  */
-export type Id52 = string;
+export type Id56 = string;
 /**
  * A node of the page layout. A node carrying column or row splits its area along that direction; every other node draws content, told apart by the content key it carries.
  */
@@ -1487,7 +1539,7 @@ export type ReportImage1 = string;
 /**
  * Backend-managed asset rendered as the image. Mutually exclusive with url.
  */
-export type Id53 = string;
+export type Id57 = string;
 /**
  * JSON schema for Gooddata Analytics
  */
@@ -1496,7 +1548,7 @@ export type Metadata35 = ReportTemplate;
 /**
  * A unique identifier of the document template.
  */
-export type Id54 = string;
+export type Id58 = string;
 /**
  * A list of strings - metadata tags of this document template.
  */
@@ -1509,7 +1561,7 @@ export type Metadata38 = ReportPageLayout;
 /**
  * A unique identifier of the document page layout.
  */
-export type Id55 = string;
+export type Id59 = string;
 /**
  * A list of strings - metadata tags of this document page layout.
  */
@@ -1727,11 +1779,11 @@ export type PublisherPageNodeIdV26 = string;
 /**
  * An id of the visualization rendered here.
  */
-export type Id56 = string;
+export type Id60 = string;
 /**
  * An id of the date dataset the document period applies to.
  */
-export type Id57 = string;
+export type Id61 = string;
 /**
  * A row or column container, or a widget.
  */
@@ -2630,7 +2682,7 @@ export interface Dashboard {
      */
     plugins?: (
         | {
-              id: Id15;
+              id: Id19;
               /**
                * Parameter that will be passed to the plugin. Everything other than string will be serialized to JSON automatically.
                */
@@ -2644,7 +2696,7 @@ export interface Dashboard {
                   | boolean
                   | null;
           }
-        | Id16
+        | Id20
     )[];
     parameters?: DashboardParameters;
     /**
@@ -2934,6 +2986,8 @@ export interface DashboardFilters {
      * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
      */
     [k: string]:
+        | DashboardAbsoluteGranularityDateFilter
+        | DashboardDateFilterWithoutBounds
         | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
@@ -2943,7 +2997,125 @@ export interface DashboardFilters {
         | DashboardFilterGroup;
 }
 /**
- * A dashboard absolute date filter
+ * A dashboard date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export interface DashboardAbsoluteGranularityDateFilter1 {
+    /**
+     * Optional title of the filter
+     */
+    title?: string;
+    type: "date_filter";
+    granularity: "WEEK";
+    /**
+     * First period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read.
+     */
+    from?: string;
+    /**
+     * Last period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read.
+     */
+    to?: string;
+    /**
+     * Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.
+     */
+    mode?: "readonly" | "hidden" | "active";
+    /**
+     * Controls how empty values are handled in the filter.
+     */
+    empty_values?: "only" | "include" | "exclude";
+    date?: Id15;
+}
+/**
+ * A dashboard date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export interface DashboardAbsoluteGranularityDateFilter2 {
+    /**
+     * Optional title of the filter
+     */
+    title?: string;
+    type: "date_filter";
+    granularity: "MONTH";
+    /**
+     * First period. A month, for example 2026-03.
+     */
+    from?: string;
+    /**
+     * Last period. A month, for example 2026-03.
+     */
+    to?: string;
+    /**
+     * Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.
+     */
+    mode?: "readonly" | "hidden" | "active";
+    /**
+     * Controls how empty values are handled in the filter.
+     */
+    empty_values?: "only" | "include" | "exclude";
+    date?: Id16;
+}
+/**
+ * A dashboard date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export interface DashboardAbsoluteGranularityDateFilter3 {
+    /**
+     * Optional title of the filter
+     */
+    title?: string;
+    type: "date_filter";
+    granularity: "QUARTER";
+    /**
+     * First period. A quarter, for example 2026-1.
+     */
+    from?: string;
+    /**
+     * Last period. A quarter, for example 2026-1.
+     */
+    to?: string;
+    /**
+     * Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.
+     */
+    mode?: "readonly" | "hidden" | "active";
+    /**
+     * Controls how empty values are handled in the filter.
+     */
+    empty_values?: "only" | "include" | "exclude";
+    date?: Id17;
+}
+/**
+ * A dashboard date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export interface DashboardAbsoluteGranularityDateFilter4 {
+    /**
+     * Optional title of the filter
+     */
+    title?: string;
+    type: "date_filter";
+    granularity: "YEAR";
+    /**
+     * First period. A year, for example "2026". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal.
+     */
+    from?: string;
+    /**
+     * Last period. A year, for example "2026". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal.
+     */
+    to?: string;
+    /**
+     * Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter.
+     */
+    mode?: "readonly" | "hidden" | "active";
+    /**
+     * Controls how empty values are handled in the filter.
+     */
+    empty_values?: "only" | "include" | "exclude";
+    date?: Id18;
+}
+/**
+ * A date filter that names a granularity and no from or to. It is read as a relative filter with no bounds.
+ */
+export interface DashboardDateFilterWithoutBounds {
+    type: "date_filter" | "attribute_filter" | "text_filter" | "metric_value_filter" | "filter_group";
+}
+/**
+ * A dashboard date filter over full dates. from and to are YYYY-MM-DD, or a datetime for SECOND, MINUTE and HOUR. Any granularity, including WEEK, MONTH, QUARTER and YEAR, still takes a full date here. Period literals (2026-05, 2026-03, 2026-1, 2026) on those four granularities are a different filter.
  */
 export interface DashboardAbsoluteDateFilter {
     type: "date_filter" | "attribute_filter" | "text_filter" | "metric_value_filter" | "filter_group";
@@ -3099,7 +3271,7 @@ export interface DashboardFilterGroup {
     type: "date_filter" | "attribute_filter" | "text_filter" | "metric_value_filter" | "filter_group";
 }
 export interface StringDashboardParameter {
-    id: Id17;
+    id: Id21;
     /**
      * The data type of the parameter. Must match the type in the parameter definition.
      */
@@ -3118,7 +3290,7 @@ export interface StringDashboardParameter {
     mode?: "readonly" | "hidden" | "active";
 }
 export interface NumberDashboardParameter {
-    id: Id18;
+    id: Id22;
     /**
      * The data type of the parameter. Must match the type in the parameter definition.
      */
@@ -3137,7 +3309,7 @@ export interface NumberDashboardParameter {
     mode?: "readonly" | "hidden" | "active";
 }
 export interface Tab {
-    id: Id19;
+    id: Id23;
     /**
      * Display title for the tab.
      */
@@ -3178,6 +3350,8 @@ export interface DashboardFilters1 {
      * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
      */
     [k: string]:
+        | DashboardAbsoluteGranularityDateFilter
+        | DashboardDateFilterWithoutBounds
         | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
@@ -3237,7 +3411,7 @@ export interface Metadata19 {
     [k: string]: unknown;
 }
 export interface Plugin {
-    id: Id20;
+    id: Id24;
     type: "plugin";
     /**
      * An optional human readable title for the plugin. Will be derived from id if not provided explicitly.
@@ -3295,7 +3469,7 @@ export interface Metadata22 {
     [k: string]: unknown;
 }
 export interface AttributeHierarchy {
-    id: Id21;
+    id: Id25;
     type: "attribute_hierarchy";
     /**
      * An optional human readable title for the attribute hierarchy. Will be derived from id if not provided explicitly.
@@ -3353,7 +3527,7 @@ export interface Metadata25 {
     [k: string]: unknown;
 }
 export interface Parameter {
-    id: Id22;
+    id: Id26;
     type: "parameter";
     /**
      * An optional human readable title for the parameter. Will be derived from id if not provided explicitly.
@@ -3569,7 +3743,7 @@ export interface Table {
      * Type of visualisation.
      */
     type: "table";
-    id: Id23;
+    id: Id27;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -3683,6 +3857,43 @@ export interface QueryFilters {
     [k: string]: Filter;
 }
 /**
+ * A visualisation date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export interface AbsoluteGranularityDateFilter1 {
+    type: "date_filter";
+    /**
+     * Date dataset identifier to use for this field.
+     */
+    using: string;
+    granularity: "WEEK";
+    /**
+     * First period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read.
+     */
+    from?: string;
+    /**
+     * Last period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read.
+     */
+    to?: string;
+    /**
+     * Attribute filters to apply together with this date filter.
+     */
+    with?: {
+        [k: string]: AttributeFilter;
+    };
+    /**
+     * Controls how empty values are handled in the filter.
+     */
+    empty_values?: "only" | "include" | "exclude";
+}
+/**
+ * This interface was referenced by `undefined`'s JSON-Schema definition
+ * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
+ * This interface was referenced by `undefined`'s JSON-Schema definition
+ * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
+ * This interface was referenced by `undefined`'s JSON-Schema definition
+ * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
+ * This interface was referenced by `undefined`'s JSON-Schema definition
+ * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
  * This interface was referenced by `undefined`'s JSON-Schema definition
  * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
  * This interface was referenced by `undefined`'s JSON-Schema definition
@@ -3702,6 +3913,93 @@ export interface AttributeFilter {
 export interface State {
     include?: (string | number | boolean)[];
     exclude?: (string | number | boolean)[];
+}
+/**
+ * A visualisation date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export interface AbsoluteGranularityDateFilter2 {
+    type: "date_filter";
+    /**
+     * Date dataset identifier to use for this field.
+     */
+    using: string;
+    granularity: "MONTH";
+    /**
+     * First period. A month, for example 2026-03.
+     */
+    from?: string;
+    /**
+     * Last period. A month, for example 2026-03.
+     */
+    to?: string;
+    /**
+     * Attribute filters to apply together with this date filter.
+     */
+    with?: {
+        [k: string]: AttributeFilter;
+    };
+    /**
+     * Controls how empty values are handled in the filter.
+     */
+    empty_values?: "only" | "include" | "exclude";
+}
+/**
+ * A visualisation date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export interface AbsoluteGranularityDateFilter3 {
+    type: "date_filter";
+    /**
+     * Date dataset identifier to use for this field.
+     */
+    using: string;
+    granularity: "QUARTER";
+    /**
+     * First period. A quarter, for example 2026-1.
+     */
+    from?: string;
+    /**
+     * Last period. A quarter, for example 2026-1.
+     */
+    to?: string;
+    /**
+     * Attribute filters to apply together with this date filter.
+     */
+    with?: {
+        [k: string]: AttributeFilter;
+    };
+    /**
+     * Controls how empty values are handled in the filter.
+     */
+    empty_values?: "only" | "include" | "exclude";
+}
+/**
+ * A visualisation date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export interface AbsoluteGranularityDateFilter4 {
+    type: "date_filter";
+    /**
+     * Date dataset identifier to use for this field.
+     */
+    using: string;
+    granularity: "YEAR";
+    /**
+     * First period. A year, for example "2026". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal.
+     */
+    from?: string;
+    /**
+     * Last period. A year, for example "2026". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal.
+     */
+    to?: string;
+    /**
+     * Attribute filters to apply together with this date filter.
+     */
+    with?: {
+        [k: string]: AttributeFilter;
+    };
+    /**
+     * Controls how empty values are handled in the filter.
+     */
+    empty_values?: "only" | "include" | "exclude";
 }
 export interface AttributeFilter1 {
     type: "attribute_filter";
@@ -4654,7 +4952,7 @@ export interface BarChart {
      * Type of visualisation.
      */
     type: "bar_chart";
-    id: Id24;
+    id: Id28;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -5063,7 +5361,7 @@ export interface ColumnChart {
      * Type of visualisation.
      */
     type: "column_chart";
-    id: Id25;
+    id: Id29;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -5472,7 +5770,7 @@ export interface LineChart {
      * Type of visualisation.
      */
     type: "line_chart";
-    id: Id26;
+    id: Id30;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -5881,7 +6179,7 @@ export interface AreaChart {
      * Type of visualisation.
      */
     type: "area_chart";
-    id: Id27;
+    id: Id31;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -6290,7 +6588,7 @@ export interface ScatterChart {
      * Type of visualisation.
      */
     type: "scatter_chart";
-    id: Id28;
+    id: Id32;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -6699,7 +6997,7 @@ export interface BubbleChart {
      * Type of visualisation.
      */
     type: "bubble_chart";
-    id: Id29;
+    id: Id33;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -7108,7 +7406,7 @@ export interface PieChart {
      * Type of visualisation.
      */
     type: "pie_chart";
-    id: Id30;
+    id: Id34;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -7513,7 +7811,7 @@ export interface PieChart1 {
      * Type of visualisation.
      */
     type: "donut_chart";
-    id: Id31;
+    id: Id35;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -7918,7 +8216,7 @@ export interface TreemapChart {
      * Type of visualisation.
      */
     type: "treemap_chart";
-    id: Id32;
+    id: Id36;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -8323,7 +8621,7 @@ export interface PyramidChart {
      * Type of visualisation.
      */
     type: "pyramid_chart";
-    id: Id33;
+    id: Id37;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -8728,7 +9026,7 @@ export interface FunnelChart {
      * Type of visualisation.
      */
     type: "funnel_chart";
-    id: Id34;
+    id: Id38;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -9133,7 +9431,7 @@ export interface HeatmapChart {
      * Type of visualisation.
      */
     type: "heatmap_chart";
-    id: Id35;
+    id: Id39;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -9546,7 +9844,7 @@ export interface BulletChart {
      * Type of visualisation.
      */
     type: "bullet_chart";
-    id: Id36;
+    id: Id40;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -9951,7 +10249,7 @@ export interface WaterfallChart {
      * Type of visualisation.
      */
     type: "waterfall_chart";
-    id: Id37;
+    id: Id41;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -10356,7 +10654,7 @@ export interface DependencyWheelChart {
      * Type of visualisation.
      */
     type: "dependency_wheel_chart";
-    id: Id38;
+    id: Id42;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -10763,7 +11061,7 @@ export interface SankeyChart {
      * Type of visualisation.
      */
     type: "sankey_chart";
-    id: Id39;
+    id: Id43;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -11170,7 +11468,7 @@ export interface HeadlineChart {
      * Type of visualisation.
      */
     type: "headline_chart";
-    id: Id40;
+    id: Id44;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -11575,7 +11873,7 @@ export interface ComboChart {
      * Type of visualisation.
      */
     type: "combo_chart";
-    id: Id41;
+    id: Id45;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -11980,7 +12278,7 @@ export interface GeoChart {
      * Type of visualisation.
      */
     type: "geo_chart";
-    id: Id42;
+    id: Id46;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -12385,7 +12683,7 @@ export interface VisualisationConfig19 {
     [k: string]: unknown;
 }
 export interface VisualizationDataLayer {
-    id: Id43;
+    id: Id47;
     /**
      * An optional human readable title for the layer. Will be derived from id if not provided explicitly.
      */
@@ -12770,7 +13068,7 @@ export interface GeoAreaChart {
      * Type of visualisation.
      */
     type: "geo_area_chart";
-    id: Id44;
+    id: Id48;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -13179,7 +13477,7 @@ export interface RepeaterChart {
      * Type of visualisation.
      */
     type: "repeater_chart";
-    id: Id45;
+    id: Id49;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -13592,7 +13890,7 @@ export interface RadarChart {
      * Type of visualisation.
      */
     type: "radar_chart";
-    id: Id46;
+    id: Id50;
     /**
      * An optional human readable title for the visualisation. Will be derived from id if not provided explicitly.
      */
@@ -14034,7 +14332,7 @@ export interface Metadata31 {
     [k: string]: unknown;
 }
 export interface Report {
-    id: Id47;
+    id: Id51;
     type: "report";
     /**
      * A human readable title for the document.
@@ -14080,7 +14378,7 @@ export interface ReportPeriod {
     end: string;
 }
 export interface ReportPageBody {
-    id: Id48;
+    id: Id52;
     kind?: ReportPageKind;
     format?: ReportPageFormat;
     style?: ReportBoxStyle;
@@ -14111,18 +14409,18 @@ export interface ReportBackground2 {
  * The image a box paints behind its content. It is drawn from a slot of its own, which is what keeps a backdrop fillable and gives it placeholder metadata, so it is written down with an id - or it names an image another box on the page already wrote down.
  */
 export interface ReportBackgroundImage1 {
-    ref: Id49;
+    ref: Id53;
 }
 /**
  * The image a box paints behind its content. It is drawn from a slot of its own, which is what keeps a backdrop fillable and gives it placeholder metadata, so it is written down with an id - or it names an image another box on the page already wrote down.
  */
 export interface ReportBackgroundImage2 {
-    id: Id50;
+    id: Id54;
     /**
      * Image URL, supporting \{variables\} - a logo uses \{logo\}. Mutually exclusive with asset.
      */
     url?: string;
-    asset?: Id51;
+    asset?: Id55;
     alt_text?: string;
     /**
      * How the image fills its area: kept whole inside it, filling it and cropped to do so, or stretched to its shape. Defaults to contain.
@@ -14182,7 +14480,7 @@ export interface ReportBoxStyle1 {
     padding?: number;
 }
 export interface ReportVisualizationSlot {
-    id: Id50;
+    id: Id54;
     weight?: ReportLayoutWeight;
     /**
      * An id of the visualization to be rendered in this area. Null leaves the area declared but empty, which renders a placeholder.
@@ -14202,7 +14500,7 @@ export interface ReportVisualizationSlot {
     properties?: {
         [k: string]: unknown;
     };
-    date?: Id52;
+    date?: Id56;
     /**
      * When true, the implicit date filter derived from the document's period is not applied here.
      */
@@ -14243,6 +14541,8 @@ export interface DashboardFilters2 {
      * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
      */
     [k: string]:
+        | DashboardAbsoluteGranularityDateFilter
+        | DashboardDateFilterWithoutBounds
         | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
@@ -14252,7 +14552,7 @@ export interface DashboardFilters2 {
         | DashboardFilterGroup;
 }
 export interface ReportHeadingSlot {
-    id: Id50;
+    id: Id54;
     weight?: ReportLayoutWeight;
     heading: ReportText;
     style?: ReportTextStyle;
@@ -14291,14 +14591,14 @@ export interface ReportTextStyle2 {
     padding?: number;
 }
 export interface ReportParagraphSlot {
-    id: Id50;
+    id: Id54;
     weight?: ReportLayoutWeight;
     paragraph: ReportText3;
     style?: ReportTextStyle;
     placeholder?: ReportSlotPlaceholder;
 }
 export interface ReportImageSlot {
-    id: Id50;
+    id: Id54;
     weight?: ReportLayoutWeight;
     image: ReportImage;
     placeholder?: ReportSlotPlaceholder;
@@ -14311,7 +14611,7 @@ export interface ReportImage2 {
      * Image URL, supporting \{variables\} - a logo uses \{logo\}. Mutually exclusive with asset.
      */
     url?: string;
-    asset?: Id53;
+    asset?: Id57;
     alt_text?: string;
     /**
      * How the image fills its area: kept whole inside it, filling it and cropped to do so, or stretched to its shape. Defaults to contain.
@@ -14363,6 +14663,8 @@ export interface DashboardFilters3 {
      * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
      */
     [k: string]:
+        | DashboardAbsoluteGranularityDateFilter
+        | DashboardDateFilterWithoutBounds
         | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
@@ -14400,6 +14702,8 @@ export interface DashboardFilters4 {
      * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
      */
     [k: string]:
+        | DashboardAbsoluteGranularityDateFilter
+        | DashboardDateFilterWithoutBounds
         | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
@@ -14462,7 +14766,7 @@ export interface Metadata34 {
     [k: string]: unknown;
 }
 export interface ReportTemplate {
-    id: Id54;
+    id: Id58;
     type: "report_template";
     /**
      * A human readable title for the document template.
@@ -14516,6 +14820,8 @@ export interface DashboardFilters5 {
      * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
      */
     [k: string]:
+        | DashboardAbsoluteGranularityDateFilter
+        | DashboardDateFilterWithoutBounds
         | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
@@ -14569,7 +14875,7 @@ export interface Metadata37 {
  * A reusable page. Its content fields are the same page body a document and a document template carry inline, so a field added to /gaac/reportPageBody belongs here too: JSON Schema cannot compose the two, because the page body closes itself to the entity's own id, title and tags.
  */
 export interface ReportPageLayout {
-    id: Id55;
+    id: Id59;
     type: "report_page_layout";
     /**
      * A human readable title for the document page layout.
@@ -14629,6 +14935,8 @@ export interface DashboardFilters6 {
      * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
      */
     [k: string]:
+        | DashboardAbsoluteGranularityDateFilter
+        | DashboardDateFilterWithoutBounds
         | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
@@ -14801,6 +15109,8 @@ export interface DashboardFilters7 {
      * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
      */
     [k: string]:
+        | DashboardAbsoluteGranularityDateFilter
+        | DashboardDateFilterWithoutBounds
         | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
@@ -15073,10 +15383,10 @@ export interface PublisherVisualizationWidgetV2 {
     proportion?: PublisherPageProportionV2;
     placeholder?: PublisherWidgetPlaceholderV2;
     locked?: boolean;
-    visualization?: Id56;
+    visualization?: Id60;
     title?: PublisherWidgetTitleV2;
     alt_text?: string;
-    date?: Id57;
+    date?: Id61;
     /**
      * When true, the document period does not apply here.
      */
@@ -15139,6 +15449,8 @@ export interface DashboardFilters8 {
      * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
      */
     [k: string]:
+        | DashboardAbsoluteGranularityDateFilter
+        | DashboardDateFilterWithoutBounds
         | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
@@ -15381,6 +15693,8 @@ export interface DashboardFilters9 {
      * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
      */
     [k: string]:
+        | DashboardAbsoluteGranularityDateFilter
+        | DashboardDateFilterWithoutBounds
         | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter
@@ -15559,6 +15873,8 @@ export interface DashboardFilters10 {
      * via the `patternProperty` "^(?!\.)[.A-Za-z0-9_-]\{1,255\}$".
      */
     [k: string]:
+        | DashboardAbsoluteGranularityDateFilter
+        | DashboardDateFilterWithoutBounds
         | DashboardAbsoluteDateFilter
         | DashboardRelativeDateFilter
         | DashboardPeriodDateFilter

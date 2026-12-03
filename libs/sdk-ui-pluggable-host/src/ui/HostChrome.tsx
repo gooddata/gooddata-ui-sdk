@@ -114,6 +114,8 @@ export interface IHostChromeProps {
     chatIsOpen?: boolean;
     /** Chat mode for the host-owned chat. */
     chatMode?: GenAIAssistantMode;
+    /** Specifies the side of the interface where the chat is positioned. */
+    chatPosition?: "left" | "right";
     /** Toggles the host-owned chat; wired to the header chat button. */
     onChatToggle?: () => void;
     /** Hands a question to the host-owned chat; wired to the header search "ask AI" action. */
@@ -148,6 +150,7 @@ export function HostChrome({
     showChatItem = false,
     chatIsOpen = false,
     chatMode = "docked",
+    chatPosition = "right",
     onChatToggle,
     onAskAiAssistant,
     appPageTitle,
@@ -384,24 +387,24 @@ export function HostChrome({
     const headerTextColor = ctx.theme?.header?.color ?? defaultHeaderTheme.color;
     const activeColor = ctx.theme?.header?.activeColor ?? defaultHeaderTheme.activeColor;
 
-    const enablePanel = useGenAiRightPanel(
-        features.settings["enableGenAiRightPanel"] as boolean,
-        ctx.embeddingMode !== "none",
-    );
+    const enablePanel = useGenAiRightPanel(features.settings["enableGenAiRightPanel"] as boolean);
     const Wrapper = useCallback(
         ({
             children,
             chatIsOpen,
             mode,
+            chatPosition = "right",
         }: {
             children: ReactNode;
             chatIsOpen: boolean;
+            chatPosition?: "left" | "right";
             mode: GenAIAssistantMode;
         }) => {
             return (
                 <main
                     className={e("content", {
                         chatIsOpen,
+                        chatPosition,
                         mode,
                     })}
                 >
@@ -465,7 +468,11 @@ export function HostChrome({
                         />
                     </div>
                 ) : null}
-                <Wrapper chatIsOpen={Boolean(chatIsOpen && enablePanel)} mode={chatMode}>
+                <Wrapper
+                    chatIsOpen={Boolean(chatIsOpen && enablePanel)}
+                    chatPosition={chatPosition}
+                    mode={chatMode}
+                >
                     {children}
                 </Wrapper>
                 {pricing.element}

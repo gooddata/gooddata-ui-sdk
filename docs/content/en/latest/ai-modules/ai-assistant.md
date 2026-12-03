@@ -20,6 +20,8 @@ api_symbols:
   - "@gooddata/sdk-ui-gen-ai:IUseDashboardCopilotResult"
   - "@gooddata/sdk-ui-gen-ai:CopilotInteractionComposingWithHandler"
   - "@gooddata/sdk-ui-gen-ai:CopilotHandler"
+  - "@gooddata/sdk-ui-gen-ai:DashboardProposalOpenEvent"
+  - "@gooddata/sdk-ui-gen-ai:isDashboardProposalOpenEvent"
 source_files:
   - src/components/GenAIChat.tsx
   - src/components/GenAiConversations.tsx
@@ -475,7 +477,7 @@ Example usage:
 | preventDefault      | () => void                                | Prevent default behavior of the link click                                                             |
 | section             | "ai"                                      | (Optional) The settings section to open, for `type: "setting"`                                         |
 | dashboard           | IDashboard                                | The dashboard definition for a generated proposal; optional on generic catalog links.                  |
-| dashboardStatus     | "saved" \| "draft"                        | The saved or draft status for a generated proposal; optional on generic catalog links.                 |
+| dashboardStatus     | "saved" \| "draft"                        | Requested opening mode for a generated proposal, not its persistence status; optional on generic catalog links. |
 | insights            | IInsight[]                                | The referenced visualization definitions for a generated proposal; optional on generic catalog links. |
 | visualization       | IInsight                                  | (Optional) The visualization definition, if the clicked item is a visualization.                       |
 | visualizationStatus | "saved" \| "draft"                        | (Optional) Whether the visualization is already saved or still a draft generated in the chat.          |
@@ -493,39 +495,51 @@ If you activate the dashboard skill, you must handle `onLinkClick` events with `
 button is hidden or disabled.
 {{% /alert %}}
 
-Route saved dashboards by their URL and pass draft dashboards to your application's dashboard runtime. A draft is not
-saved yet, so use the `dashboard` definition and its `insights` instead of loading it by `id` or `itemUrl`:
+### Dashboard proposal Open event
+
+With `allowNativeLinks={false}` (the default), clicking **Open** on a generated dashboard proposal calls
+`onLinkClick` with `type: "dashboard"`, `action: "open"`, `dashboard`, `insights`, and `dashboardStatus`.
+Use the public `isDashboardProposalOpenEvent` guard to narrow a `LinkHandlerEvent` to `DashboardProposalOpenEvent`;
+unlike generic dashboard links, this event includes all three proposal fields.
+
+`dashboardStatus` describes the requested opening mode: `"draft"` means render the supplied definition for
+editing, and `"saved"` means open a persisted dashboard. Proposal cards always request `"draft"`, even when the
+button says **Edit** because the proposal was saved previously. Do not infer backend existence from this field.
+Generic dashboard links, such as catalog links, may omit the proposal fields entirely.
+
+With `allowNativeLinks={true}`, proposal cards navigate to the native GoodData dashboard editor instead and do
+not invoke `onLinkClick`. Leave native links disabled when rendering proposals in your own application.
+
+For example, the following component receives a callback owned by your application's navigation layer:
 
 ```tsx
-import { GenAIAssistant, type LinkHandlerEvent } from "@gooddata/sdk-ui-gen-ai";
+import {
+    GenAIAssistant,
+    type DashboardProposalOpenEvent,
+    isDashboardProposalOpenEvent,
+} from "@gooddata/sdk-ui-gen-ai";
 
-const handleLinkClick = (event: LinkHandlerEvent): string | undefined => {
-    if (event.type !== "dashboard" || event.action !== "open") {
-        return event.itemUrl;
-    }
-
-    event.preventDefault();
-
-    if (event.dashboardStatus === "draft") {
-        if (event.dashboard) {
-            openDraftDashboard({ dashboard: event.dashboard, insights: event.insights ?? [] });
-        }
-        return undefined;
-    }
-
-    if (event.newTab) {
-        window.open(event.itemUrl, "_blank", "noopener,noreferrer");
-    } else {
-        navigate(event.itemUrl);
-    }
-    return undefined;
-};
-
-<GenAIAssistant onLinkClick={handleLinkClick} />;
+export function Assistant({ onOpenProposal }: {
+    onOpenProposal: (event: DashboardProposalOpenEvent) => void;
+}) {
+    return (
+        <GenAIAssistant
+            allowNativeLinks={false}
+            onLinkClick={(event) => {
+                if (isDashboardProposalOpenEvent(event)) {
+                    event.preventDefault();
+                    onOpenProposal(event);
+                }
+                return event.action === "copy" ? event.itemUrl : undefined;
+            }}
+        />
+    );
+}
 ```
 
-`navigate` stands for your application's router and `openDraftDashboard` for your dashboard runtime, which must
-initialize the dashboard from both the `dashboard` and its `insights`.
+Your application decides where to open the proposal, including whether to honor `newTab`. Pass the event to
+your dashboard runtime. See [Rendering a proposed dashboard](../ai-assistant-layout/#rendering-a-proposed-dashboard).
+Handling other object links remains application-specific.
 
 ### Object-link policy
 

@@ -509,7 +509,7 @@ export interface AwsBedrockAccessKeyAuth {
      */
     'secretAccessKey'?: string | null;
     /**
-     * AWS Session Token (for temporary credentials).
+     * AWS Session Token (for temporary credentials). A new access key ID or region sent without a session token may drop the stored session token.
      */
     'sessionToken'?: string | null;
     /**
@@ -2796,85 +2796,6 @@ export interface TotalExecutionResultHeader {
  */
 export interface TotalResultHeader {
     'function': string;
-}
-
-/**
- * Trending analytics catalog objects
- */
-export interface TrendingObjectItem {
-    /**
-     * Timestamp when object was created.
-     */
-    'createdAt'?: string;
-    /**
-     * ID of the user who created the object.
-     */
-    'createdBy'?: string;
-    /**
-     * ID of the associated dataset, if applicable.
-     */
-    'datasetId'?: string;
-    /**
-     * Title of the associated dataset, if applicable.
-     */
-    'datasetTitle'?: string;
-    /**
-     * Type of the associated dataset, if applicable.
-     */
-    'datasetType'?: string;
-    /**
-     * Object description.
-     */
-    'description'?: string;
-    /**
-     * Object ID.
-     */
-    'id': string;
-    /**
-     * If true, this object is hidden from AI search results by default.
-     */
-    'isHidden'?: boolean;
-    /**
-     * If true, this object is hidden from KDA.
-     */
-    'isHiddenFromKda'?: boolean;
-    /**
-     * Type of the metric (e.g. MAQL), if applicable.
-     */
-    'metricType'?: string;
-    /**
-     * Timestamp when object was last modified.
-     */
-    'modifiedAt'?: string;
-    /**
-     * ID of the user who last modified the object.
-     */
-    'modifiedBy'?: string;
-    'tags': Array<string>;
-    /**
-     * Object title.
-     */
-    'title': string;
-    /**
-     * Object type, e.g. dashboard, visualization, metric.
-     */
-    'type': string;
-    /**
-     * Number of times this object has been used/referenced.
-     */
-    'usageCount': number;
-    /**
-     * URL of the visualization, if applicable.
-     */
-    'visualizationUrl'?: string;
-    /**
-     * Workspace ID the object belongs to.
-     */
-    'workspaceId': string;
-}
-
-export interface TrendingObjectsResult {
-    'objects': Array<TrendingObjectItem>;
 }
 
 export interface TriggerQualityIssuesCalculationResponse {
@@ -9369,8 +9290,8 @@ export async function ActionsApiAxiosParamCreator_TestLlmProviderById(
 
 // ActionsApi FP - ActionsApiAxiosParamCreator
 /**
- * Returns a list of trending objects for this workspace
- * @summary Get Trending Analytics Catalog Objects
+ * Permanently removed. Always returns 410 Gone.
+ * @summary Get Trending Analytics Catalog Objects (Removed)
  * @param {string} workspaceId Workspace identifier
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
@@ -10664,8 +10585,8 @@ export async function ActionsApi_TestLlmProviderById(
 
 // ActionsApi Api FP
 /**
- * Returns a list of trending objects for this workspace
- * @summary Get Trending Analytics Catalog Objects
+ * Permanently removed. Always returns 410 Gone.
+ * @summary Get Trending Analytics Catalog Objects (Removed)
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {ActionsApiTrendingObjectsRequest} requestParameters Request parameters.
@@ -10678,7 +10599,7 @@ export async function ActionsApi_TrendingObjects(
     requestParameters: ActionsApiTrendingObjectsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<TrendingObjectsResult> {
+): AxiosPromise<void> {
     const localVarAxiosArgs = await ActionsApiAxiosParamCreator_TrendingObjects(
         requestParameters.workspaceId, 
         options || {},
@@ -11209,14 +11130,15 @@ export interface ActionsApiInterface {
     testLlmProviderById(requestParameters: ActionsApiTestLlmProviderByIdRequest, options?: AxiosRequestConfig): AxiosPromise<TestLlmProviderResponse>;
 
     /**
-     * Returns a list of trending objects for this workspace
-     * @summary Get Trending Analytics Catalog Objects
+     * Permanently removed. Always returns 410 Gone.
+     * @summary Get Trending Analytics Catalog Objects (Removed)
      * @param {ActionsApiTrendingObjectsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ActionsApiInterface
      */
-    trendingObjects(requestParameters: ActionsApiTrendingObjectsRequest, options?: AxiosRequestConfig): AxiosPromise<TrendingObjectsResult>;
+    trendingObjects(requestParameters: ActionsApiTrendingObjectsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * Triggers asynchronous calculation of metadata quality issues and returns a process ID for status tracking.
@@ -12923,10 +12845,11 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
     }
 
     /**
-     * Returns a list of trending objects for this workspace
-     * @summary Get Trending Analytics Catalog Objects
+     * Permanently removed. Always returns 410 Gone.
+     * @summary Get Trending Analytics Catalog Objects (Removed)
      * @param {ActionsApiTrendingObjectsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ActionsApi
      */
@@ -17290,8 +17213,8 @@ export async function SmartFunctionsApiAxiosParamCreator_TestLlmProviderById(
 
 // SmartFunctionsApi FP - SmartFunctionsApiAxiosParamCreator
 /**
- * Returns a list of trending objects for this workspace
- * @summary Get Trending Analytics Catalog Objects
+ * Permanently removed. Always returns 410 Gone.
+ * @summary Get Trending Analytics Catalog Objects (Removed)
  * @param {string} workspaceId Workspace identifier
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
@@ -17987,8 +17910,8 @@ export async function SmartFunctionsApi_TestLlmProviderById(
 
 // SmartFunctionsApi Api FP
 /**
- * Returns a list of trending objects for this workspace
- * @summary Get Trending Analytics Catalog Objects
+ * Permanently removed. Always returns 410 Gone.
+ * @summary Get Trending Analytics Catalog Objects (Removed)
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {SmartFunctionsApiTrendingObjectsRequest} requestParameters Request parameters.
@@ -18001,7 +17924,7 @@ export async function SmartFunctionsApi_TrendingObjects(
     requestParameters: SmartFunctionsApiTrendingObjectsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<TrendingObjectsResult> {
+): AxiosPromise<void> {
     const localVarAxiosArgs = await SmartFunctionsApiAxiosParamCreator_TrendingObjects(
         requestParameters.workspaceId, 
         options || {},
@@ -18302,14 +18225,15 @@ export interface SmartFunctionsApiInterface {
     testLlmProviderById(requestParameters: SmartFunctionsApiTestLlmProviderByIdRequest, options?: AxiosRequestConfig): AxiosPromise<TestLlmProviderResponse>;
 
     /**
-     * Returns a list of trending objects for this workspace
-     * @summary Get Trending Analytics Catalog Objects
+     * Permanently removed. Always returns 410 Gone.
+     * @summary Get Trending Analytics Catalog Objects (Removed)
      * @param {SmartFunctionsApiTrendingObjectsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof SmartFunctionsApiInterface
      */
-    trendingObjects(requestParameters: SmartFunctionsApiTrendingObjectsRequest, options?: AxiosRequestConfig): AxiosPromise<TrendingObjectsResult>;
+    trendingObjects(requestParameters: SmartFunctionsApiTrendingObjectsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * Triggers asynchronous calculation of metadata quality issues and returns a process ID for status tracking.
@@ -19075,10 +18999,11 @@ export class SmartFunctionsApi extends BaseAPI implements SmartFunctionsApiInter
     }
 
     /**
-     * Returns a list of trending objects for this workspace
-     * @summary Get Trending Analytics Catalog Objects
+     * Permanently removed. Always returns 410 Gone.
+     * @summary Get Trending Analytics Catalog Objects (Removed)
      * @param {SmartFunctionsApiTrendingObjectsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof SmartFunctionsApi
      */

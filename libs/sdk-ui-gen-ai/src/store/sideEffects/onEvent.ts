@@ -55,6 +55,7 @@ import {
     setSelectedAgentAction,
     setUserFeedback,
     setUserFeedbackError,
+    startNewConversationAction,
     visualizationErrorAction,
 } from "../messages/messagesSlice.js";
 
@@ -89,6 +90,7 @@ export function* onEvent() {
     yield takeEvery(renameConversationFailureAction.type, onConversationRenamedError);
     yield takeEvery(setCurrentConversationAction.type, onConversationChanged);
     yield takeEvery(loadConversationSuccessAction.type, onConversationLoaded);
+    yield takeEvery(startNewConversationAction.type, onNewConversationStarted);
     yield takeEvery(setAmbientUserContextAction.type, onAmbientUserContextChanged);
     yield takeEvery(setUserContextAction.type, onUserContextChanged);
 }
@@ -225,6 +227,21 @@ function* onConversationLoaded({
         type: "chatConversationChanged",
         threadId,
         conversation: currentConversation,
+    });
+}
+
+// A new conversation has no thread yet; listeners must not keep the one the user just left.
+export function* onNewConversationStarted() {
+    const eventDispatcher: EventDispatcher = yield getContext("eventDispatcher");
+    const conversation: IChatConversationLocal | undefined = yield select(conversationSelector);
+    if (!conversation) {
+        return;
+    }
+
+    eventDispatcher.dispatch({
+        type: "chatConversationChanged",
+        threadId: undefined,
+        conversation,
     });
 }
 

@@ -13,7 +13,7 @@ import { UiButton, UiIcon } from "@gooddata/sdk-ui-kit";
 import type { IChatConversationLocalItem, IChatConversationMultipartLocalPart } from "../../../model.js";
 import { conversationSelector } from "../../../store/messages/messagesSelectors.js";
 import { getDashboardHref } from "../../../utils.js";
-import { useConfig } from "../../ConfigContext.js";
+import { type DashboardProposalOpenEvent, useConfig } from "../../ConfigContext.js";
 
 import { useDashboardSaveCheck } from "./useSaveCheck.js";
 
@@ -70,7 +70,7 @@ export function ConversationDashboardContent(props: ConversationDashboardContent
                     action: "open",
                     conversationId: conversation?.localId,
                     threadId: conversation?.id,
-                });
+                } satisfies DashboardProposalOpenEvent);
             }
         };
     }, [dashboard, insights, config, workspaceId, conversation]);

@@ -74,6 +74,11 @@ import { table } from "../configs/table.js";
 import { treemapChart } from "../configs/treemapChart.js";
 import { waterfallChart } from "../configs/waterfallChart.js";
 import { BucketsType, type ExportEntities } from "../types.js";
+import {
+    type AbsoluteGranularityEdges,
+    periodRange,
+    readAbsoluteGranularityDateFilter,
+} from "../utils/absoluteGranularityDateFilter.js";
 import { convertBucketToTitle } from "../utils/convertBucketToTitle.js";
 import { mapDateAttribute, mapDateDataset } from "../utils/dateUtils.js";
 import { CoreErrorCode, type IErrorContext, newError, updateErrorContext } from "../utils/errors.js";
@@ -748,6 +753,35 @@ function yamlAbsoluteDateFilterToDeclarative(
     return result;
 }
 
+function yamlAbsoluteGranularityDateFilterToDeclarative(
+    entities: ExportEntities,
+    key: string,
+    filter: DateFilter,
+    period: AbsoluteGranularityEdges,
+    assignFilterLocalId: boolean,
+): YamlFilterToDeclarativeResult {
+    let result: YamlFilterToDeclarativeResult = {
+        filters: [
+            {
+                absoluteGranularityDateFilter: {
+                    dataSet: createIdentifier<any>(filter.using, { forceType: "dataset" }),
+                    granularity: period.granularity,
+                    localIdentifier: key,
+                    ...periodRange(period),
+                    ...dateFilterEmptyValueHandling(filter),
+                },
+            },
+        ],
+    };
+
+    result = mergeDeclarativeResults(
+        result,
+        dateFilterWithFieldToDeclarative(entities, filter, assignFilterLocalId),
+    );
+
+    return result;
+}
+
 /**
  * `empty_values` is the date filter's own `emptyValueHandling`, as on dashboard filters. Insights saved
  * before carried the mode as a separate attribute filter on the single empty string value instead; that
@@ -1114,7 +1148,21 @@ function yamlFilterToDeclarative(
                 errorContext,
             );
         }
+        // Reassigning the parameter drops the date-filter narrowing, so the period read uses dateFilter.
         filter = dateFilter;
+        const period = readAbsoluteGranularityDateFilter(
+            dateFilter,
+            updateErrorContext(undefined, { path: [key] }),
+        );
+        if (period) {
+            return yamlAbsoluteGranularityDateFilterToDeclarative(
+                entities,
+                key,
+                dateFilter,
+                period,
+                assignFilterLocalId,
+            );
+        }
     }
     if (isAbsoluteDateFilter(filter)) {
         return yamlAbsoluteDateFilterToDeclarative(entities, filter, assignFilterLocalId);

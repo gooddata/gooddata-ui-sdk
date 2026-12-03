@@ -74,31 +74,86 @@ describe("OrganizationSettingsService", () => {
     });
 
     describe("getEmbeddingOrigins", () => {
-        it("should return the origins set on the organization", async () => {
+        function withDefault(response: AxiosResponse<JsonApiOrganizationSettingOutList>, content: unknown) {
+            const meta = { default: { type: "EMBEDDING_ORIGINS", content, source: "ENVIRONMENT" } };
+            return {
+                ...response,
+                data: { ...response.data, meta },
+            } as AxiosResponse<JsonApiOrganizationSettingOutList>;
+        }
+
+        it("should request the default in the listing meta", async () => {
             vi.mocked(api.EntitiesApi_GetAllEntitiesOrganizationSettings).mockResolvedValue(
-                settingsResponse([{ origins: ["https://a.example.com", "*"] }]),
+                settingsResponse([]),
             );
 
-            await expect(service.getEmbeddingOrigins()).resolves.toEqual(["https://a.example.com", "*"]);
+            await service.getEmbeddingOrigins();
+
             expect(api.EntitiesApi_GetAllEntitiesOrganizationSettings).toHaveBeenCalledWith({}, "", {
                 filter: "type==EMBEDDING_ORIGINS",
+                metaInclude: ["default"],
+            });
+        });
+
+        it("should return the origins set on the organization and the default", async () => {
+            vi.mocked(api.EntitiesApi_GetAllEntitiesOrganizationSettings).mockResolvedValue(
+                withDefault(settingsResponse([{ origins: ["https://a.example.com", "*"] }]), {
+                    origins: ["*"],
+                }),
+            );
+
+            await expect(service.getEmbeddingOrigins()).resolves.toEqual({
+                origins: ["https://a.example.com", "*"],
+                defaultOrigins: ["*"],
+            });
+        });
+
+        it("should return only the default when the organization has no setting", async () => {
+            vi.mocked(api.EntitiesApi_GetAllEntitiesOrganizationSettings).mockResolvedValue(
+                withDefault(settingsResponse([]), {
+                    origins: ["https://x.example.com", "https://y.example.com"],
+                }),
+            );
+
+            await expect(service.getEmbeddingOrigins()).resolves.toEqual({
+                origins: undefined,
+                defaultOrigins: ["https://x.example.com", "https://y.example.com"],
             });
         });
 
         it("should return an empty list when the organization blocks all origins", async () => {
             vi.mocked(api.EntitiesApi_GetAllEntitiesOrganizationSettings).mockResolvedValue(
-                settingsResponse([{ origins: [] }]),
+                withDefault(settingsResponse([{ origins: [] }]), { origins: [] }),
             );
 
-            await expect(service.getEmbeddingOrigins()).resolves.toEqual([]);
+            await expect(service.getEmbeddingOrigins()).resolves.toEqual({
+                origins: [],
+                defaultOrigins: [],
+            });
         });
 
-        it("should return undefined when the organization has no setting", async () => {
+        it("should return no lists when the backend returns no default and the organization has no setting", async () => {
             vi.mocked(api.EntitiesApi_GetAllEntitiesOrganizationSettings).mockResolvedValue(
                 settingsResponse([]),
             );
 
-            await expect(service.getEmbeddingOrigins()).resolves.toBeUndefined();
+            await expect(service.getEmbeddingOrigins()).resolves.toEqual({
+                origins: undefined,
+                defaultOrigins: undefined,
+            });
+        });
+
+        it("should ignore content that is not a list and entries that are not strings", async () => {
+            vi.mocked(api.EntitiesApi_GetAllEntitiesOrganizationSettings).mockResolvedValue(
+                withDefault(settingsResponse([{ origins: "https://a.example.com" }]), {
+                    origins: ["*", 1, null],
+                }),
+            );
+
+            await expect(service.getEmbeddingOrigins()).resolves.toEqual({
+                origins: undefined,
+                defaultOrigins: ["*"],
+            });
         });
     });
 

@@ -449,7 +449,10 @@ export {
 } from "./geo/index.js";
 export type { ISecuritySettingsService, ValidationContext } from "./organization/securitySettings/index.js";
 export type { IOrganizationStylingService } from "./organization/styling/index.js";
-export type { IOrganizationSettingsService } from "./organization/settings/index.js";
+export type {
+    IOrganizationSettingsService,
+    IOrganizationEmbeddingOrigins,
+} from "./organization/settings/index.js";
 export type { IOrganizationExportTemplatesService } from "./organization/exportTemplates/index.js";
 
 export type {

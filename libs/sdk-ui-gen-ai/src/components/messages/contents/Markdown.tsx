@@ -76,6 +76,8 @@ function ReferenceTooltip({
 type MarkdownComponentProps = {
     children: string;
     allowMarkdown?: boolean;
+    /** Render object references as names without chips, icons, type labels, or tooltips. Defaults to false. */
+    plainTextReferences?: boolean;
     references?: TextContentObject[];
     onLinkClick?: (url: string) => void;
 };
@@ -88,15 +90,25 @@ type MarkdownComponentProps = {
  * re-create the DOM of the whole message on each re-render. Screen readers then announce the
  * re-inserted messages in the chat log again.
  */
-const MarkdownReferencesContext = createContext<TextContentObject[] | undefined>(undefined);
+const MarkdownReferencesContext = createContext<{
+    references?: TextContentObject[];
+    plainTextReferences: boolean;
+}>({ plainTextReferences: false });
 
 function ReferenceSpan({ node, ...props }: ComponentProps<"span"> & ExtraProps) {
-    const references = useContext(MarkdownReferencesContext);
+    const { references, plainTextReferences } = useContext(MarkdownReferencesContext);
     const catalogItems = useSelector(catalogItemsSelector);
     const intl = useIntl();
 
     return (
-        createReferenceTooltip(intl, props, node?.properties, references, catalogItems) ?? <span {...props} />
+        createReferenceTooltip(
+            intl,
+            props,
+            node?.properties,
+            references,
+            catalogItems,
+            plainTextReferences,
+        ) ?? <span {...props} />
     );
 }
 
@@ -110,11 +122,20 @@ const componentMap: Components = {
     span: ReferenceSpan,
 };
 
-export function MarkdownComponent({ children, references, allowMarkdown = false }: MarkdownComponentProps) {
+export function MarkdownComponent({
+    children,
+    references,
+    allowMarkdown = false,
+    plainTextReferences = false,
+}: MarkdownComponentProps) {
     const { text, tokens } = useMemo(() => extractReferences(children), [children]);
+    const referenceContext = useMemo(
+        () => ({ references, plainTextReferences }),
+        [references, plainTextReferences],
+    );
 
     return (
-        <MarkdownReferencesContext.Provider value={references}>
+        <MarkdownReferencesContext.Provider value={referenceContext}>
             <Markdown
                 remarkPlugins={allowMarkdown ? [remarkEmoji, remarkGfm, remarkReferences()] : []}
                 rehypePlugins={[
@@ -157,12 +178,16 @@ function createReferenceTooltip(
     properties: NonNullable<ExtraProps["node"]>["properties"] = {},
     references: TextContentObject[] = [],
     catalogItems: CatalogItem[] = [],
+    plainTextReferences = false,
 ) {
     if (props.className?.includes(OBJECT_CLASS_NAME)) {
         const dataId = String(properties["data-id"] ?? "");
         const dataType = String(properties["data-type"] ?? "");
         const ref = findCatalogItemOrReference(references, catalogItems, dataId, dataType);
         if (ref) {
+            if (plainTextReferences) {
+                return ref.title || dataId;
+            }
             const describedBy = `gd-gen-ai-chat__tooltip__reference-${ref.type}-${ref.id}`;
             const typeLabel = getInfoTypeLabel(ref.type, intl);
             return (

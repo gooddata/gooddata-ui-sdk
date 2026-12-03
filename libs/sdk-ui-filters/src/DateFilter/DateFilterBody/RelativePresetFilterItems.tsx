@@ -33,7 +33,7 @@ const granularityOrder = getDateFilterGranularities({
     calendars: [{ type: "standard" }, { type: "fiscal" }],
 });
 
-const PERIOD_RANGE_ALIGN_POINTS = [{ align: "bc tc" }, { align: "tc bc" }];
+const PERIOD_BUBBLE_ALIGN_POINTS = [{ align: "bc tc" }, { align: "tc bc" }];
 
 /**
  * @internal
@@ -105,11 +105,16 @@ function PresetItemsGroup({
                             className={cx(`s-period-preset-${kebabCase(period.localIdentifier)}`, className)}
                             aria-describedby={range ? rangeId : undefined}
                         >
-                            <DateFilterTextLocalized filter={period} dateFormat={dateFormat} />
+                            <DateFilterTextLocalized
+                                filter={period}
+                                dateFormat={dateFormat}
+                                shortened
+                                tooltipAlignPoints={PERIOD_BUBBLE_ALIGN_POINTS}
+                            />
                             {range ? (
                                 <ListItemTooltip
                                     className="gd-period-range-tooltip"
-                                    bubbleAlignPoints={PERIOD_RANGE_ALIGN_POINTS}
+                                    bubbleAlignPoints={PERIOD_BUBBLE_ALIGN_POINTS}
                                     aria-hidden
                                 >
                                     {range}

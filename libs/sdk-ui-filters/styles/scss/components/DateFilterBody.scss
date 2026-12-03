@@ -1,4 +1,4 @@
-// (C) 2019-2025 GoodData Corporation
+// (C) 2019-2026 GoodData Corporation
 @use "sass:color";
 @use "@gooddata/sdk-ui-kit/styles/scss/variables";
 
@@ -20,6 +20,9 @@ $gd-date-filter-mobile-sticky-z-index: 1;
 
     &-body-mobile {
         max-height: none;
+        // with visible overflow a flex item is at least as wide as its content: without this,
+        // a long title in the header button widens the body past the screen instead of being shortened
+        min-width: 0;
         margin: 0;
         overflow: visible;
         isolation: isolate;

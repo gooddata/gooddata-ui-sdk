@@ -33,6 +33,7 @@ export enum CoreErrorCode {
     PeriodFilterNotSupported = "core.periodFilterNotSupported",
     PeriodFilterWithRange = "core.periodFilterWithRange",
     InvalidStoredContent = "core.invalidStoredContent",
+    InvalidDatePeriodLiteral = "core.invalidDatePeriodLiteral",
 }
 
 /**
@@ -67,6 +68,7 @@ export const CoreErrorMessages: Record<CoreErrorCode, string> = {
     [CoreErrorCode.PeriodFilterNotSupported]: `Date filter "{0}" uses a date range parameter, which documents do not support.`,
     [CoreErrorCode.PeriodFilterWithRange]: `Date filter "{0}" uses a date range parameter, so it cannot also set {1}.`,
     [CoreErrorCode.InvalidStoredContent]: "{0}",
+    [CoreErrorCode.InvalidDatePeriodLiteral]: `{0} is not a valid {1} period literal ({2}).`,
 };
 
 /**
@@ -101,6 +103,7 @@ export const CoreErrorTypes: Record<CoreErrorCode, string> = {
     [CoreErrorCode.PeriodFilterNotSupported]: "PeriodFilterNotSupported",
     [CoreErrorCode.PeriodFilterWithRange]: "PeriodFilterWithRange",
     [CoreErrorCode.InvalidStoredContent]: "InvalidStoredContent",
+    [CoreErrorCode.InvalidDatePeriodLiteral]: "InvalidDatePeriodLiteral",
 };
 
 /**

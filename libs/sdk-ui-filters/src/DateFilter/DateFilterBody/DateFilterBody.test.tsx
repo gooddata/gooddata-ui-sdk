@@ -1004,6 +1004,39 @@ describe("ExtendedDateFilterBody", () => {
             expect(option).not.toHaveAttribute("aria-describedby");
         });
 
+        it("cuts a long period title short and shows the whole title on hover", async () => {
+            const longTitle = Array(6).fill("Week long name to show in the option filter").join(" ");
+            const longPeriod = namedPeriod(longTitle, {
+                granularity: "GDC.time.week",
+                from: "2026-10",
+                to: "2026-11",
+            });
+            // the layout a browser gives the row: narrower than its title
+            vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+                x: 0,
+                y: 0,
+                top: 0,
+                left: 0,
+                right: 200,
+                bottom: 20,
+                width: 200,
+                height: 20,
+                toJSON: () => ({}),
+            });
+            vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(2000);
+            renderDateFilterBody({ filterOptions: { ...filterOptions, periodPreset: [longPeriod] } });
+
+            const option = screen.getByRole("option", { name: longTitle });
+            const shownTitle = within(option).getByText(/…/);
+            expect(shownTitle.textContent?.length).toBeLessThan(longTitle.length);
+            expect(option.querySelector(".gd-list-item-tooltip")).not.toBeNull();
+
+            fireEvent.mouseEnter(shownTitle);
+
+            // the screen reader copy of the title, and the bubble
+            await waitFor(() => expect(screen.getAllByText(longTitle)).toHaveLength(2));
+        });
+
         it("selects the period on click", () => {
             const onSelectedFilterOptionChange =
                 vi.fn<IDateFilterBodyProps["onSelectedFilterOptionChange"]>();

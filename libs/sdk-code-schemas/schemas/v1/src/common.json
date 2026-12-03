@@ -212,6 +212,220 @@
                                         "not": {
                                             "required": ["parameter"]
                                         }
+                                    },
+                                    {
+                                        "not": {
+                                            "properties": {
+                                                "to": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "required": ["to"]
+                                        }
+                                    },
+                                    {
+                                        "properties": {
+                                            "granularity": {
+                                                "enum": ["WEEK", "MONTH", "QUARTER", "YEAR"]
+                                            }
+                                        },
+                                        "required": ["granularity"]
+                                    },
+                                    {
+                                        "not": {
+                                            "properties": {
+                                                "from": {
+                                                    "pattern": "^([0-9]{4})-([0-9]{2})-([0-9]{2})(?: ([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?)?$"
+                                                }
+                                            },
+                                            "required": ["from"]
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "properties": {
+                                                "to": {
+                                                    "pattern": "^([0-9]{4})-([0-9]{2})-([0-9]{2})(?: ([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?)?$"
+                                                }
+                                            },
+                                            "required": ["to"]
+                                        }
+                                    },
+                                    {
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "from": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": ["from"]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "to": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": ["to"]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "then": {
+                                "$ref": "#/$defs/dashboardAbsoluteGranularityDateFilter"
+                            }
+                        },
+                        {
+                            "if": {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "type": {
+                                                "const": "date_filter"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "required": ["granularity"]
+                                    },
+                                    {
+                                        "not": {
+                                            "anyOf": [
+                                                {
+                                                    "required": ["from"]
+                                                },
+                                                {
+                                                    "required": ["to"]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "required": ["parameter"]
+                                        }
+                                    }
+                                ]
+                            },
+                            "then": {
+                                "$ref": "#/$defs/dashboardUnboundedDateFilter"
+                            }
+                        },
+                        {
+                            "if": {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "type": {
+                                                "const": "date_filter"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "properties": {
+                                                "from": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "required": ["from"]
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "allOf": [
+                                                {
+                                                    "properties": {
+                                                        "granularity": {
+                                                            "enum": ["WEEK", "MONTH", "QUARTER", "YEAR"]
+                                                        }
+                                                    },
+                                                    "required": ["granularity"]
+                                                },
+                                                {
+                                                    "not": {
+                                                        "properties": {
+                                                            "from": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": ["from"]
+                                                    }
+                                                },
+                                                {
+                                                    "not": {
+                                                        "properties": {
+                                                            "to": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": ["to"]
+                                                    }
+                                                },
+                                                {
+                                                    "not": {
+                                                        "properties": {
+                                                            "from": {
+                                                                "pattern": "^([0-9]{4})-([0-9]{2})-([0-9]{2})(?: ([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?)?$"
+                                                            }
+                                                        },
+                                                        "required": ["from"]
+                                                    }
+                                                },
+                                                {
+                                                    "not": {
+                                                        "properties": {
+                                                            "to": {
+                                                                "pattern": "^([0-9]{4})-([0-9]{2})-([0-9]{2})(?: ([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?)?$"
+                                                            }
+                                                        },
+                                                        "required": ["to"]
+                                                    }
+                                                },
+                                                {
+                                                    "anyOf": [
+                                                        {
+                                                            "properties": {
+                                                                "from": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": ["from"]
+                                                        },
+                                                        {
+                                                            "properties": {
+                                                                "to": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": ["to"]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "required": ["granularity"],
+                                            "not": {
+                                                "anyOf": [
+                                                    {
+                                                        "required": ["from"]
+                                                    },
+                                                    {
+                                                        "required": ["to"]
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "required": ["parameter"]
+                                        }
                                     }
                                 ]
                             },
@@ -368,6 +582,220 @@
                                         "not": {
                                             "required": ["parameter"]
                                         }
+                                    },
+                                    {
+                                        "not": {
+                                            "properties": {
+                                                "to": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "required": ["to"]
+                                        }
+                                    },
+                                    {
+                                        "properties": {
+                                            "granularity": {
+                                                "enum": ["WEEK", "MONTH", "QUARTER", "YEAR"]
+                                            }
+                                        },
+                                        "required": ["granularity"]
+                                    },
+                                    {
+                                        "not": {
+                                            "properties": {
+                                                "from": {
+                                                    "pattern": "^([0-9]{4})-([0-9]{2})-([0-9]{2})(?: ([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?)?$"
+                                                }
+                                            },
+                                            "required": ["from"]
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "properties": {
+                                                "to": {
+                                                    "pattern": "^([0-9]{4})-([0-9]{2})-([0-9]{2})(?: ([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?)?$"
+                                                }
+                                            },
+                                            "required": ["to"]
+                                        }
+                                    },
+                                    {
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "from": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": ["from"]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "to": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": ["to"]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "then": {
+                                "$ref": "#/$defs/dashboardAbsoluteGranularityDateFilter"
+                            }
+                        },
+                        {
+                            "if": {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "type": {
+                                                "const": "date_filter"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "required": ["granularity"]
+                                    },
+                                    {
+                                        "not": {
+                                            "anyOf": [
+                                                {
+                                                    "required": ["from"]
+                                                },
+                                                {
+                                                    "required": ["to"]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "required": ["parameter"]
+                                        }
+                                    }
+                                ]
+                            },
+                            "then": {
+                                "$ref": "#/$defs/dashboardUnboundedDateFilter"
+                            }
+                        },
+                        {
+                            "if": {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "type": {
+                                                "const": "date_filter"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "properties": {
+                                                "from": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "required": ["from"]
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "allOf": [
+                                                {
+                                                    "properties": {
+                                                        "granularity": {
+                                                            "enum": ["WEEK", "MONTH", "QUARTER", "YEAR"]
+                                                        }
+                                                    },
+                                                    "required": ["granularity"]
+                                                },
+                                                {
+                                                    "not": {
+                                                        "properties": {
+                                                            "from": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": ["from"]
+                                                    }
+                                                },
+                                                {
+                                                    "not": {
+                                                        "properties": {
+                                                            "to": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": ["to"]
+                                                    }
+                                                },
+                                                {
+                                                    "not": {
+                                                        "properties": {
+                                                            "from": {
+                                                                "pattern": "^([0-9]{4})-([0-9]{2})-([0-9]{2})(?: ([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?)?$"
+                                                            }
+                                                        },
+                                                        "required": ["from"]
+                                                    }
+                                                },
+                                                {
+                                                    "not": {
+                                                        "properties": {
+                                                            "to": {
+                                                                "pattern": "^([0-9]{4})-([0-9]{2})-([0-9]{2})(?: ([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?)?$"
+                                                            }
+                                                        },
+                                                        "required": ["to"]
+                                                    }
+                                                },
+                                                {
+                                                    "anyOf": [
+                                                        {
+                                                            "properties": {
+                                                                "from": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": ["from"]
+                                                        },
+                                                        {
+                                                            "properties": {
+                                                                "to": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": ["to"]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "required": ["granularity"],
+                                            "not": {
+                                                "anyOf": [
+                                                    {
+                                                        "required": ["from"]
+                                                    },
+                                                    {
+                                                        "required": ["to"]
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "required": ["parameter"]
+                                        }
                                     }
                                 ]
                             },
@@ -450,7 +878,7 @@
         "dashboardAbsoluteDateFilter": {
             "type": "object",
             "title": "Dashboard absolute date filter",
-            "description": "A dashboard absolute date filter",
+            "description": "A dashboard date filter over full dates. from and to are YYYY-MM-DD, or a datetime for SECOND, MINUTE and HOUR. Any granularity, including WEEK, MONTH, QUARTER and YEAR, still takes a full date here. Period literals (2026-05, 2026-03, 2026-1, 2026) on those four granularities are a different filter.",
             "properties": {
                 "title": {
                     "type": "string",
@@ -1552,15 +1980,141 @@
             "allOf": [
                 {
                     "if": {
-                        "properties": {
-                            "granularity": {
-                                "type": "string"
+                        "allOf": [
+                            {
+                                "properties": {
+                                    "granularity": {
+                                        "enum": ["WEEK", "MONTH", "QUARTER", "YEAR"]
+                                    }
+                                },
+                                "required": ["granularity"]
+                            },
+                            {
+                                "not": {
+                                    "properties": {
+                                        "from": {
+                                            "type": "number"
+                                        }
+                                    },
+                                    "required": ["from"]
+                                }
+                            },
+                            {
+                                "not": {
+                                    "properties": {
+                                        "to": {
+                                            "type": "number"
+                                        }
+                                    },
+                                    "required": ["to"]
+                                }
+                            },
+                            {
+                                "anyOf": [
+                                    {
+                                        "properties": {
+                                            "from": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": ["from"]
+                                    },
+                                    {
+                                        "properties": {
+                                            "to": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": ["to"]
+                                    }
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "required": ["parameter"]
+                                }
                             }
-                        },
-                        "required": ["granularity"],
-                        "not": {
-                            "required": ["parameter"]
-                        }
+                        ]
+                    },
+                    "then": {
+                        "$ref": "#/$defs/queryAbsoluteGranularityDateFilter"
+                    }
+                },
+                {
+                    "if": {
+                        "anyOf": [
+                            {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "granularity": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": ["granularity"]
+                                    },
+                                    {
+                                        "not": {
+                                            "properties": {
+                                                "from": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": ["from"]
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "properties": {
+                                                "to": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": ["to"]
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "required": ["parameter"]
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "allOf": [
+                                    {
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "from": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                "required": ["from"]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "to": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                "required": ["to"]
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "not": {
+                                            "required": ["granularity"]
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "required": ["parameter"]
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
                     },
                     "then": {
                         "properties": {
@@ -1637,18 +2191,100 @@
                         "allOf": [
                             {
                                 "not": {
-                                    "properties": {
-                                        "granularity": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": ["granularity"]
+                                    "required": ["parameter"]
                                 }
                             },
                             {
-                                "not": {
-                                    "required": ["parameter"]
-                                }
+                                "anyOf": [
+                                    {
+                                        "allOf": [
+                                            {
+                                                "anyOf": [
+                                                    {
+                                                        "required": ["from"]
+                                                    },
+                                                    {
+                                                        "required": ["to"]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "not": {
+                                                    "properties": {
+                                                        "granularity": {
+                                                            "enum": ["WEEK", "MONTH", "QUARTER", "YEAR"]
+                                                        }
+                                                    },
+                                                    "required": ["granularity"]
+                                                }
+                                            },
+                                            {
+                                                "not": {
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "number"
+                                                        }
+                                                    },
+                                                    "required": ["from"]
+                                                }
+                                            },
+                                            {
+                                                "not": {
+                                                    "properties": {
+                                                        "to": {
+                                                            "type": "number"
+                                                        }
+                                                    },
+                                                    "required": ["to"]
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "allOf": [
+                                            {
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "from": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": ["from"]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "to": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": ["to"]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "from": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": ["from"]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "to": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": ["to"]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
                             }
                         ]
                     },
@@ -1690,6 +2326,11 @@
                                 "type": "string",
                                 "enum": ["only", "include", "exclude"],
                                 "description": "Controls how empty values are handled in the filter."
+                            },
+                            "granularity": {
+                                "type": "string",
+                                "enum": ["SECOND", "MINUTE", "HOUR", "DAY"],
+                                "description": "Omitted or DAY is a range of days. SECOND, MINUTE and HOUR are a range of datetimes. Whole weeks, months, quarters and years use WEEK, MONTH, QUARTER or YEAR and a period literal, not a full date."
                             }
                         },
                         "required": ["type", "using"]
@@ -1773,7 +2414,8 @@
                     "source": "current.widget.visualization.query.field.filter.localId",
                     "mode": "property"
                 }
-            ]
+            ],
+            "description": "Relative filters use numeric from and to. A day or datetime range omits granularity or sets DAY, HOUR, MINUTE or SECOND and uses full dates. Whole weeks, months, quarters and years set WEEK, MONTH, QUARTER or YEAR and use period literals."
         },
         "queryTextFilter": {
             "title": "Text Filter",
@@ -2483,6 +3125,453 @@
                 "source": "current.widget.visualization.query.filter.localId",
                 "mode": "property"
             }
+        },
+        "dashboardUnboundedDateFilter": {
+            "type": "object",
+            "title": "Dashboard date filter without bounds",
+            "description": "A date filter that names a granularity and no from or to. It is read as a relative filter with no bounds.",
+            "additionalProperties": false,
+            "properties": {
+                "title": {
+                    "type": "string",
+                    "description": "Optional title of the filter"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": ["date_filter"]
+                },
+                "granularity": {
+                    "$ref": "#/$defs/dateFilterGranularity"
+                },
+                "mode": {
+                    "type": "string",
+                    "enum": ["readonly", "hidden", "active"],
+                    "description": "Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter."
+                },
+                "empty_values": {
+                    "type": "string",
+                    "enum": ["only", "include", "exclude"],
+                    "description": "Controls how empty values are handled in the filter."
+                },
+                "date": {
+                    "$ref": "#/$defs/identifier",
+                    "description": "An id of the date dataset to be used for date filter",
+                    "$semantic": [
+                        {
+                            "type": "reference",
+                            "source": "dateDataset.id"
+                        },
+                        {
+                            "type": "one_date_dataset_only"
+                        }
+                    ]
+                }
+            },
+            "required": ["type", "granularity"]
+        },
+        "dashboardAbsoluteGranularityDateFilter": {
+            "title": "Dashboard absolute granularity date filter",
+            "description": "A dashboard date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.",
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "title": {
+                            "type": "string",
+                            "description": "Optional title of the filter"
+                        },
+                        "type": {
+                            "type": "string",
+                            "enum": ["date_filter"]
+                        },
+                        "granularity": {
+                            "const": "WEEK"
+                        },
+                        "from": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$",
+                            "description": "First period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read."
+                        },
+                        "to": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$",
+                            "description": "Last period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read."
+                        },
+                        "mode": {
+                            "type": "string",
+                            "enum": ["readonly", "hidden", "active"],
+                            "description": "Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter."
+                        },
+                        "empty_values": {
+                            "type": "string",
+                            "enum": ["only", "include", "exclude"],
+                            "description": "Controls how empty values are handled in the filter."
+                        },
+                        "date": {
+                            "$ref": "#/$defs/identifier",
+                            "description": "An id of the date dataset to be used for date filter",
+                            "$semantic": [
+                                {
+                                    "type": "reference",
+                                    "source": "dateDataset.id"
+                                },
+                                {
+                                    "type": "one_date_dataset_only"
+                                }
+                            ]
+                        }
+                    },
+                    "required": ["type", "granularity"]
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "title": {
+                            "type": "string",
+                            "description": "Optional title of the filter"
+                        },
+                        "type": {
+                            "type": "string",
+                            "enum": ["date_filter"]
+                        },
+                        "granularity": {
+                            "const": "MONTH"
+                        },
+                        "from": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+                            "description": "First period. A month, for example 2026-03."
+                        },
+                        "to": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+                            "description": "Last period. A month, for example 2026-03."
+                        },
+                        "mode": {
+                            "type": "string",
+                            "enum": ["readonly", "hidden", "active"],
+                            "description": "Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter."
+                        },
+                        "empty_values": {
+                            "type": "string",
+                            "enum": ["only", "include", "exclude"],
+                            "description": "Controls how empty values are handled in the filter."
+                        },
+                        "date": {
+                            "$ref": "#/$defs/identifier",
+                            "description": "An id of the date dataset to be used for date filter",
+                            "$semantic": [
+                                {
+                                    "type": "reference",
+                                    "source": "dateDataset.id"
+                                },
+                                {
+                                    "type": "one_date_dataset_only"
+                                }
+                            ]
+                        }
+                    },
+                    "required": ["type", "granularity"]
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "title": {
+                            "type": "string",
+                            "description": "Optional title of the filter"
+                        },
+                        "type": {
+                            "type": "string",
+                            "enum": ["date_filter"]
+                        },
+                        "granularity": {
+                            "const": "QUARTER"
+                        },
+                        "from": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-[1-4]$",
+                            "description": "First period. A quarter, for example 2026-1."
+                        },
+                        "to": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-[1-4]$",
+                            "description": "Last period. A quarter, for example 2026-1."
+                        },
+                        "mode": {
+                            "type": "string",
+                            "enum": ["readonly", "hidden", "active"],
+                            "description": "Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter."
+                        },
+                        "empty_values": {
+                            "type": "string",
+                            "enum": ["only", "include", "exclude"],
+                            "description": "Controls how empty values are handled in the filter."
+                        },
+                        "date": {
+                            "$ref": "#/$defs/identifier",
+                            "description": "An id of the date dataset to be used for date filter",
+                            "$semantic": [
+                                {
+                                    "type": "reference",
+                                    "source": "dateDataset.id"
+                                },
+                                {
+                                    "type": "one_date_dataset_only"
+                                }
+                            ]
+                        }
+                    },
+                    "required": ["type", "granularity"]
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "title": {
+                            "type": "string",
+                            "description": "Optional title of the filter"
+                        },
+                        "type": {
+                            "type": "string",
+                            "enum": ["date_filter"]
+                        },
+                        "granularity": {
+                            "const": "YEAR"
+                        },
+                        "from": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}$",
+                            "description": "First period. A year, for example \"2026\". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal."
+                        },
+                        "to": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}$",
+                            "description": "Last period. A year, for example \"2026\". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal."
+                        },
+                        "mode": {
+                            "type": "string",
+                            "enum": ["readonly", "hidden", "active"],
+                            "description": "Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter."
+                        },
+                        "empty_values": {
+                            "type": "string",
+                            "enum": ["only", "include", "exclude"],
+                            "description": "Controls how empty values are handled in the filter."
+                        },
+                        "date": {
+                            "$ref": "#/$defs/identifier",
+                            "description": "An id of the date dataset to be used for date filter",
+                            "$semantic": [
+                                {
+                                    "type": "reference",
+                                    "source": "dateDataset.id"
+                                },
+                                {
+                                    "type": "one_date_dataset_only"
+                                }
+                            ]
+                        }
+                    },
+                    "required": ["type", "granularity"]
+                }
+            ]
+        },
+        "queryAbsoluteGranularityDateFilter": {
+            "title": "Absolute granularity date filter",
+            "description": "A visualisation date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.",
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "type": {
+                            "type": "string",
+                            "enum": ["date_filter"]
+                        },
+                        "using": {
+                            "type": "string",
+                            "description": "Date dataset identifier to use for this field.",
+                            "$semantic": {
+                                "type": "reference",
+                                "source": "dateDataset.id"
+                            }
+                        },
+                        "granularity": {
+                            "const": "WEEK"
+                        },
+                        "from": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$",
+                            "description": "First period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read."
+                        },
+                        "to": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$",
+                            "description": "Last period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read."
+                        },
+                        "with": {
+                            "type": "object",
+                            "description": "Attribute filters to apply together with this date filter.",
+                            "additionalProperties": false,
+                            "patternProperties": {
+                                "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
+                                    "$ref": "#/$defs/queryAttributeFilter"
+                                }
+                            }
+                        },
+                        "empty_values": {
+                            "type": "string",
+                            "enum": ["only", "include", "exclude"],
+                            "description": "Controls how empty values are handled in the filter."
+                        }
+                    },
+                    "required": ["type", "using", "granularity"]
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "type": {
+                            "type": "string",
+                            "enum": ["date_filter"]
+                        },
+                        "using": {
+                            "type": "string",
+                            "description": "Date dataset identifier to use for this field.",
+                            "$semantic": {
+                                "type": "reference",
+                                "source": "dateDataset.id"
+                            }
+                        },
+                        "granularity": {
+                            "const": "MONTH"
+                        },
+                        "from": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+                            "description": "First period. A month, for example 2026-03."
+                        },
+                        "to": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+                            "description": "Last period. A month, for example 2026-03."
+                        },
+                        "with": {
+                            "type": "object",
+                            "description": "Attribute filters to apply together with this date filter.",
+                            "additionalProperties": false,
+                            "patternProperties": {
+                                "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
+                                    "$ref": "#/$defs/queryAttributeFilter"
+                                }
+                            }
+                        },
+                        "empty_values": {
+                            "type": "string",
+                            "enum": ["only", "include", "exclude"],
+                            "description": "Controls how empty values are handled in the filter."
+                        }
+                    },
+                    "required": ["type", "using", "granularity"]
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "type": {
+                            "type": "string",
+                            "enum": ["date_filter"]
+                        },
+                        "using": {
+                            "type": "string",
+                            "description": "Date dataset identifier to use for this field.",
+                            "$semantic": {
+                                "type": "reference",
+                                "source": "dateDataset.id"
+                            }
+                        },
+                        "granularity": {
+                            "const": "QUARTER"
+                        },
+                        "from": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-[1-4]$",
+                            "description": "First period. A quarter, for example 2026-1."
+                        },
+                        "to": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-[1-4]$",
+                            "description": "Last period. A quarter, for example 2026-1."
+                        },
+                        "with": {
+                            "type": "object",
+                            "description": "Attribute filters to apply together with this date filter.",
+                            "additionalProperties": false,
+                            "patternProperties": {
+                                "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
+                                    "$ref": "#/$defs/queryAttributeFilter"
+                                }
+                            }
+                        },
+                        "empty_values": {
+                            "type": "string",
+                            "enum": ["only", "include", "exclude"],
+                            "description": "Controls how empty values are handled in the filter."
+                        }
+                    },
+                    "required": ["type", "using", "granularity"]
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "type": {
+                            "type": "string",
+                            "enum": ["date_filter"]
+                        },
+                        "using": {
+                            "type": "string",
+                            "description": "Date dataset identifier to use for this field.",
+                            "$semantic": {
+                                "type": "reference",
+                                "source": "dateDataset.id"
+                            }
+                        },
+                        "granularity": {
+                            "const": "YEAR"
+                        },
+                        "from": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}$",
+                            "description": "First period. A year, for example \"2026\". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal."
+                        },
+                        "to": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}$",
+                            "description": "Last period. A year, for example \"2026\". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal."
+                        },
+                        "with": {
+                            "type": "object",
+                            "description": "Attribute filters to apply together with this date filter.",
+                            "additionalProperties": false,
+                            "patternProperties": {
+                                "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
+                                    "$ref": "#/$defs/queryAttributeFilter"
+                                }
+                            }
+                        },
+                        "empty_values": {
+                            "type": "string",
+                            "enum": ["only", "include", "exclude"],
+                            "description": "Controls how empty values are handled in the filter."
+                        }
+                    },
+                    "required": ["type", "using", "granularity"]
+                }
+            ]
         }
     }
 }

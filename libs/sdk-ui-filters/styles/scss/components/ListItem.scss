@@ -1,4 +1,4 @@
-// (C) 2007-2025 GoodData Corporation
+// (C) 2007-2026 GoodData Corporation
 @use "sass:list";
 @use "sass:map";
 @use "@gooddata/sdk-ui-kit/styles/scss/typo-mixins";
@@ -19,6 +19,11 @@
 
         span {
             flex: 0 1 auto;
+        }
+
+        // a period title can be of any length: past this it is shortened instead of widening the list
+        .shortened {
+            max-width: 250px;
         }
 
         .gd-list-item-tooltip {

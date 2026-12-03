@@ -355,6 +355,15 @@ export type CopilotStatus = "idle" | "generating" | "building" | "waiting";
 // @alpha
 export function createCopilotState<TBuild extends string = CopilotBuildType>(): ICopilotSnapshot<TBuild>;
 
+// @public
+export type DashboardProposalOpenEvent = LinkHandlerEvent & {
+    type: "dashboard";
+    action: "open";
+    dashboard: IDashboard;
+    insights: IInsight[];
+    dashboardStatus: "draft" | "saved";
+};
+
 // @alpha (undocumented)
 export const dashboardSavedAction: ActionCreatorWithPayload<    {
 conversationId: string;
@@ -1137,6 +1146,9 @@ export const isChatUserMessageEvent: (event: ChatEvent) => event is ChatUserMess
 
 // @public
 export const isChatVisualizationErrorEvent: (event: ChatEvent) => event is ChatVisualizationErrorEvent;
+
+// @public
+export function isDashboardProposalOpenEvent(event: LinkHandlerEvent): event is DashboardProposalOpenEvent;
 
 // @alpha
 export interface IUseDashboardCopilotResult {

@@ -119,35 +119,103 @@ PAGE_TEMPLATE = {
     },
 }
 
+
+def _ref_v3(identifier, kind):
+    return {"identifier": {"id": identifier, "type": kind}}
+
+
+DOCUMENT_V3 = {
+    **DOCUMENT,
+    "version": "3",
+    "content": {
+        **DOCUMENT["content"],
+        "filters": [
+            {
+                "attributeFilter": {
+                    **REGION_FILTER["attributeFilter"],
+                    "displayForm": _ref_v3("region.name", "label"),
+                }
+            },
+            {
+                "dateFilter": {
+                    **DOCUMENT["content"]["filters"][1]["dateFilter"],
+                    "dataSet": _ref_v3("ship_date", "dataset"),
+                }
+            },
+        ],
+        "sections": [
+            {
+                "id": "revenue",
+                "title": "Revenue",
+                "pages": [
+                    {
+                        "id": "content",
+                        "layout": {
+                            "type": "row",
+                            "children": [
+                                {
+                                    "type": "visualization",
+                                    "id": "widget1",
+                                    "visualization": _ref_v3("revenue_by_month", "visualizationObject"),
+                                    "dateDataSet": _ref_v3("order_date", "dataset"),
+                                    "ignoreDocumentFilters": [
+                                        {
+                                            "type": "attributeFilterReference",
+                                            "displayForm": _ref_v3("region.name", "label"),
+                                        }
+                                    ],
+                                },
+                                {"type": "text", "id": "summary", "markdown": "no"},
+                            ],
+                        },
+                    },
+                    {"id": "appendix", "visible": False, "layout": {"type": "column", "children": []}},
+                ],
+            }
+        ],
+    },
+}
+
+DOCUMENT_TEMPLATE_V3 = {**DOCUMENT_TEMPLATE, "version": "3"}
+
+PAGE_TEMPLATE_V3 = {**PAGE_TEMPLATE, "version": "3"}
+
 CASES = [
-    (
-        DOCUMENT,
-        declarative_publisher_document_to_yaml_v2,
-        yaml_publisher_document_to_declarative_v2,
-        PublisherDocumentV2,
-    ),
+    (DOCUMENT, declarative_publisher_document_to_yaml_v2, PublisherDocumentV2),
+    (DOCUMENT_TEMPLATE, declarative_publisher_document_template_to_yaml_v2, PublisherDocumentTemplateV2),
+    (PAGE_TEMPLATE, declarative_publisher_page_template_to_yaml_v2, PublisherPageTemplateV2),
+]
+
+
+STORED_AS_VERSION_3 = [
+    (DOCUMENT, DOCUMENT_V3, declarative_publisher_document_to_yaml_v2, yaml_publisher_document_to_declarative_v2),
     (
         DOCUMENT_TEMPLATE,
+        DOCUMENT_TEMPLATE_V3,
         declarative_publisher_document_template_to_yaml_v2,
         yaml_publisher_document_template_to_declarative_v2,
-        PublisherDocumentTemplateV2,
     ),
     (
         PAGE_TEMPLATE,
+        PAGE_TEMPLATE_V3,
         declarative_publisher_page_template_to_yaml_v2,
         yaml_publisher_page_template_to_declarative_v2,
-        PublisherPageTemplateV2,
     ),
 ]
 
 
-@pytest.mark.parametrize(("stored", "to_yaml", "to_declarative", "_model"), CASES)
-def test_round_trips_through_yaml(stored, to_yaml, to_declarative, _model):
-    assert to_declarative(to_yaml(stored)["json"]) == stored
+@pytest.mark.parametrize(("stored_v2", "stored_v3", "to_yaml", "to_declarative"), STORED_AS_VERSION_3)
+def test_stores_version_2_read_through_yaml_as_version_3(stored_v2, stored_v3, to_yaml, to_declarative):
+    assert to_declarative(to_yaml(stored_v2)["json"]) == stored_v3
 
 
-@pytest.mark.parametrize(("stored", "to_yaml", "_to_declarative", "model"), CASES)
-def test_written_yaml_matches_the_schema_models(stored, to_yaml, _to_declarative, model):
+@pytest.mark.parametrize(("_stored_v2", "stored_v3", "to_yaml", "to_declarative"), STORED_AS_VERSION_3)
+def test_round_trips_version_3_through_yaml_unchanged(_stored_v2, stored_v3, to_yaml, to_declarative):
+    assert to_declarative(to_yaml(stored_v3)["json"]) == stored_v3
+
+
+@pytest.mark.parametrize(("stored", "to_yaml", "model"), CASES)
+def test_written_yaml_matches_the_schema_models(stored, to_yaml, model):
     model.model_validate(to_yaml(stored)["json"])
 
 
@@ -161,7 +229,14 @@ def test_written_yaml_states_its_version_and_quotes_what_yaml_1_1_would_retype()
 
 @pytest.mark.parametrize(
     ("stored", "kind"),
-    [(DOCUMENT, "document"), (DOCUMENT_TEMPLATE, "documentTemplate"), (PAGE_TEMPLATE, "pageTemplate")],
+    [
+        (DOCUMENT, "document"),
+        (DOCUMENT_TEMPLATE, "documentTemplate"),
+        (PAGE_TEMPLATE, "pageTemplate"),
+        (DOCUMENT_V3, "document"),
+        (DOCUMENT_TEMPLATE_V3, "documentTemplate"),
+        (PAGE_TEMPLATE_V3, "pageTemplate"),
+    ],
 )
 def test_validator_accepts_a_valid_entity(stored, kind):
     assert validate_publisher_entity_v2(stored, kind) == []

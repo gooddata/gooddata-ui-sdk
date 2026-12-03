@@ -10,6 +10,7 @@ import {
     type IFilterContextDefinition,
     dashboardFilterLocalIdentifier,
     isDashboardCommonDateFilter,
+    isDashboardCommonDateFilterOfAnyType,
     isDashboardDateFilter,
     isNoopAllTimeDashboardDateFilter,
 } from "@gooddata/sdk-model";
@@ -74,7 +75,9 @@ export function filtersToDeclarative(filters: DashboardFilters | undefined): Fil
     }
     // The filter context the shared convertor builds around them is thrown away, so what it is
     // named does not matter; only the filters inside it are what a document stores.
-    const { filterContext } = yamlFilterContextToDeclarative("report", filters);
+    const { filterContext } = yamlFilterContextToDeclarative("report", filters, {
+        fullDatePeriods: "absolute",
+    });
     const content = filterContext.content as IFilterContextDefinition | undefined;
     refusePeriodFilters(content?.filters ?? []);
     return content?.filters?.length ? referencesAsStored(content.filters) : undefined;
@@ -153,7 +156,9 @@ export function filtersToDeclarativeV2(
             assertPublisherGranularityV2(granularity, updateErrorContext(errorContext, { path: [key] }));
         }
     }
-    const { filterContext, attributeFilterConfigs } = yamlFilterContextToDeclarative("document", filters);
+    const { filterContext, attributeFilterConfigs } = yamlFilterContextToDeclarative("document", filters, {
+        fullDatePeriods: "absolute",
+    });
     const read = ((filterContext.content as IFilterContextDefinition | undefined)?.filters ?? []).map(
         withStoredWeek,
     );
@@ -232,7 +237,7 @@ export function assertDocumentDateFiltersNameDataSet(
     filters: FilterContextItem[],
     errorContext?: IErrorContext,
 ): void {
-    const index = filters.findIndex((filter) => isDashboardDateFilter(filter) && !filter.dateFilter.dataSet);
+    const index = filters.findIndex(isDashboardCommonDateFilterOfAnyType);
     if (index !== -1) {
         throw newError(
             CoreErrorCode.DateFilterWithoutDataSet,

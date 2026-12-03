@@ -13,13 +13,18 @@ import {
     type IFilter,
     type IWidget,
     idRef,
+    insightSetFilters,
     isDashboardDateFilterOfAnyType,
+    isInsightWidget,
     isParameterizedDateFilter,
     measureLocalId,
     newAttribute,
     newDashboardParameterizedDateFilter,
     newDefForItems,
     newMeasure,
+    newParameterizedDateFilter,
+    newRelativeDashboardDateFilter,
+    newRelativeDateFilter,
     objRefToString,
 } from "@gooddata/sdk-model";
 
@@ -30,13 +35,20 @@ import {
 } from "../../../tests/SimpleDashboard.test.helpers.js";
 import { type IDashboardDrillEvent } from "../../../types.js";
 import { drillToCustomUrl, drillToDashboard, keyDriverAnalysis } from "../../commands/drill.js";
+import { changeFilterContextSelectionByParams } from "../../commands/filters.js";
 import { createDashboardTab, switchDashboardTab } from "../../commands/tabs.js";
 import { type DashboardTester, preloadedTesterFactory } from "../../DashboardTester.js";
-import { type IDashboardKeyDriverCombinationItem } from "../../events/drill.js";
+import {
+    type IDashboardDrillToDashboardResolved,
+    type IDashboardKeyDriverCombinationItem,
+} from "../../events/drill.js";
 import { selectCatalogDateAttributes } from "../../store/catalog/catalogSelectors.js";
 import { selectExecutableDashboardFilters } from "../../store/filtering/dashboardFilterSelectors.js";
+import { insightsActions } from "../../store/insights/index.js";
+import { selectInsightByRef } from "../../store/insights/insightsSelectors.js";
 import { selectFilterContextFilters } from "../../store/tabs/filterContext/filterContextSelectors.js";
 import { tabsActions } from "../../store/tabs/index.js";
+import { selectAnalyticalWidgetByRef } from "../../store/tabs/layout/layoutSelectors.js";
 import { selectActiveTabLocalIdentifier } from "../../store/tabs/tabsSelectors.js";
 import { unavailableObjectsActions } from "../../store/unavailableObjects/index.js";
 
@@ -603,6 +615,135 @@ describe("drillToDashboardHandler parameter inheritance", () => {
             );
 
             expect(event.payload.filters).not.toContainEqual(period);
+        });
+    });
+
+    describe("date filter of the source visualization", () => {
+        const closed = ReferenceMd.DateDatasets.Closed.ref;
+        const parameter = idRef("period", "parameter");
+        // The drill leaves out the dashboard's own filter on the data set, which would replace the visualization's.
+        const drillWithVisualizationDateFilter: IDrillToDashboard = {
+            ...selfDrillDefinition,
+            ignoredDashboardFilters: ["closed_date"],
+            includedSourceInsightFiltersObjRefs: [{ type: "dateFilter", dataSet: closed }],
+        };
+
+        const setSourceVisualizationFilters = (filters: IFilter[]) => {
+            const widget = Tester.select(selectAnalyticalWidgetByRef(SimpleSortedTableWidgetRef));
+            const insight = isInsightWidget(widget)
+                ? Tester.select(selectInsightByRef(widget.insight))
+                : undefined;
+            if (!insight) {
+                throw new Error("The source widget has no insight.");
+            }
+            Tester.dispatch(insightsActions.upsertInsight(insightSetFilters(insight, filters)));
+        };
+
+        // Applies the drill as the drill to the same dashboard handler and the app's drill to another dashboard do.
+        const drillAndApply = async (drill: IDrillToDashboard) => {
+            const event: IDashboardDrillToDashboardResolved = await Tester.dispatchAndWaitFor(
+                drillToDashboard(drill, drillEvent),
+                "GDC.DASH/EVT.DRILL.DRILL_TO_DASHBOARD.RESOLVED",
+            );
+            await Tester.dispatchAndWaitFor(
+                changeFilterContextSelectionByParams({
+                    filters: event.payload.filters,
+                    attributeFilterConfigs: event.payload.attributeFilterConfigs,
+                }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+        };
+
+        beforeEach(async () => {
+            await preloadedTesterFactory(
+                (tester) => {
+                    Tester = tester;
+                },
+                SimpleDashboardIdentifier,
+                { customCapabilities: { supportsMultipleDateFilters: true } },
+            );
+            Tester.dispatch(
+                tabsActions.upsertDateFilter({
+                    type: "relative",
+                    granularity: "GDC.time.year",
+                    from: -1,
+                    to: -1,
+                    dataSet: closed,
+                    localIdentifier: "closed_date",
+                }),
+            );
+        });
+
+        it.each([
+            [
+                "a period",
+                newParameterizedDateFilter(closed, parameter),
+                newDashboardParameterizedDateFilter(parameter, {
+                    dataSet: closed,
+                    localIdentifier: "closed_date",
+                }),
+            ],
+            [
+                "a relative date filter",
+                newRelativeDateFilter(closed, "GDC.time.quarter", -2, -1),
+                newRelativeDashboardDateFilter("GDC.time.quarter", -2, -1, closed, "closed_date"),
+            ],
+        ])(
+            "sets the dashboard's date filter of the data set to %s of the visualization",
+            async (_desc, visualizationFilter, expected) => {
+                setSourceVisualizationFilters([visualizationFilter]);
+
+                await drillAndApply(drillWithVisualizationDateFilter);
+
+                expect(Tester.select(selectFilterContextFilters)).toContainEqual(expected);
+            },
+        );
+
+        it("sets the date filter of the data set on another tab to the visualization's period", async () => {
+            const sourceTabId = Tester.select(selectActiveTabLocalIdentifier);
+            await Tester.dispatchAndWaitFor(createDashboardTab("Tab 2"), "GDC.DASH/EVT.TAB.SWITCHED");
+            const targetTabId = Tester.select(selectActiveTabLocalIdentifier);
+            Tester.dispatch(
+                tabsActions.upsertDateFilter({
+                    type: "relative",
+                    granularity: "GDC.time.year",
+                    from: -1,
+                    to: -1,
+                    dataSet: closed,
+                    localIdentifier: "target_closed_date",
+                }),
+            );
+            if (!sourceTabId) {
+                throw new Error("The dashboard has no active tab.");
+            }
+            await Tester.dispatchAndWaitFor(switchDashboardTab(sourceTabId), "GDC.DASH/EVT.TAB.SWITCHED");
+            setSourceVisualizationFilters([newParameterizedDateFilter(closed, parameter)]);
+
+            await drillAndApply({
+                ...drillWithVisualizationDateFilter,
+                targetTabLocalIdentifier: targetTabId,
+            });
+
+            expect(Tester.select(selectActiveTabLocalIdentifier)).toEqual(targetTabId);
+            expect(Tester.select(selectFilterContextFilters)).toContainEqual(
+                newDashboardParameterizedDateFilter(parameter, {
+                    dataSet: closed,
+                    localIdentifier: "target_closed_date",
+                }),
+            );
+        });
+
+        it("keeps the dashboard's date filter when the drill leaves out the visualization's period", async () => {
+            setSourceVisualizationFilters([newParameterizedDateFilter(closed, parameter)]);
+
+            await drillAndApply({
+                ...drillWithVisualizationDateFilter,
+                includedSourceInsightFiltersObjRefs: [],
+            });
+
+            expect(Tester.select(selectFilterContextFilters)).toContainEqual(
+                newRelativeDashboardDateFilter("GDC.time.year", -1, -1, closed, "closed_date"),
+            );
         });
     });
 });
