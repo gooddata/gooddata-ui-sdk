@@ -60,6 +60,7 @@ export function SearchItemDetails({ item }: Props) {
                     arrowStyle={ARROW_STYLE}
                     resizeObserverThreshold={BUBBLE_RESIZE_OBSERVER_THRESHOLD}
                     keepBottomOnResize
+                    closeOnParentScroll={false}
                 >
                     {/* It's OK to have div inline, as this chunk is rendered through portal */}
                     <div className="gd-semantic-search__results-item__details__contents">

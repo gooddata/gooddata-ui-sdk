@@ -1125,7 +1125,7 @@ export interface IResolvedAttributeFilterValues {
     [elementRef: string]: string | undefined;
 }
 
-// @public (undocumented)
+// @public
 export interface IResolvedDateFilterValue {
     // (undocumented)
     from: string;

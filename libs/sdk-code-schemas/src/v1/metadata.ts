@@ -1594,18 +1594,24 @@ export type PublisherEntityDescriptionV2 = string;
  */
 export type PublisherEntityTagsV2 = string[];
 /**
- * The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute. Both ends are inclusive.
+ * The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute; period literals with WEEK, MONTH, QUARTER or YEAR make it whole weeks, months, quarters or years. Both ends are inclusive.
  */
-export type PublisherPeriodV2 = PublisherRelativePeriodV2 | PublisherAbsolutePeriodV2;
+export type PublisherPeriodV2 =
+    | PublisherRelativePeriodV2
+    | PublisherAbsolutePeriodV2
+    | PublisherAbsoluteGranularityPeriodV2;
 /**
  * Applies to every page without its own page_size.
  */
 export type PublisherPageSizeV2 = "widescreen";
 export type PublisherPageNodeIdV2 = string;
 /**
- * The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute. Both ends are inclusive.
+ * The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute; period literals with WEEK, MONTH, QUARTER or YEAR make it whole weeks, months, quarters or years. Both ends are inclusive.
  */
-export type PublisherPeriodV21 = PublisherRelativePeriodV2 | PublisherAbsolutePeriodV2;
+export type PublisherPeriodV21 =
+    | PublisherRelativePeriodV2
+    | PublisherAbsolutePeriodV2
+    | PublisherAbsoluteGranularityPeriodV2;
 /**
  * A theme color reference such as \{theme.palette.primary\}, \{theme.palette.info\} or \{theme.palette.complementary.c3\}, or #rgb, #rrggbb, #rrggbbaa, or rgb() with 3 or 4 arguments.
  */
@@ -15003,7 +15009,7 @@ export interface PublisherDocumentV2 {
     content: PublisherDocumentContentV2;
 }
 /**
- * The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute. Both ends are inclusive.
+ * The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute; period literals with WEEK, MONTH, QUARTER or YEAR make it whole weeks, months, quarters or years. Both ends are inclusive.
  */
 export interface PublisherRelativePeriodV2 {
     granularity:
@@ -15029,7 +15035,7 @@ export interface PublisherRelativePeriodV2 {
     to: number;
 }
 /**
- * The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute. Both ends are inclusive.
+ * The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute; period literals with WEEK, MONTH, QUARTER or YEAR make it whole weeks, months, quarters or years. Both ends are inclusive.
  */
 export interface PublisherAbsolutePeriodV2 {
     /**
@@ -15038,6 +15044,20 @@ export interface PublisherAbsolutePeriodV2 {
     from: string;
     /**
      * YYYY-MM-DD.
+     */
+    to: string;
+}
+/**
+ * The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute; period literals with WEEK, MONTH, QUARTER or YEAR make it whole weeks, months, quarters or years. Both ends are inclusive.
+ */
+export interface PublisherAbsoluteGranularityPeriodV2 {
+    granularity: "WEEK" | "MONTH" | "QUARTER" | "YEAR";
+    /**
+     * First period, a literal of the granularity: an ISO week YYYY-WW (2026-05), a month YYYY-MM (2026-03), a quarter YYYY-Q (2026-1) or a quoted year YYYY ("2026").
+     */
+    from: string;
+    /**
+     * Last period, in the format of from and not before it.
      */
     to: string;
 }

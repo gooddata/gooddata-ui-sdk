@@ -32901,6 +32901,59 @@
                 },
                 "description": "An absolute date range filter defined at a specific granularity. The 'from'/'to' literals must match the format of the chosen granularity (e.g. '2020' for YEAR, '2012-05' for MONTH, '2012-3' for QUARTER, '1996-01' for WEEK, '2010-10-30' for DAY, '2010-10-30 13' for HOUR, '2010-10-30 13:30' for MINUTE, '2010-10-30 13:30:45' for SECOND, or a plain ordinal like '6' for periodical granularities such as MONTH_OF_YEAR). At least one of 'from'/'to' must be provided; specifying only one yields an open-ended range. When both are provided, 'from' must not be after 'to'."
             },
+            "AbsoluteGranularityPublisherDocumentPeriod": {
+                "required": [
+                    "from",
+                    "granularity",
+                    "to",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "absoluteGranularity"
+                        ]
+                    }
+                },
+                "description": "A period of whole calendar weeks, months, quarters or years.",
+                "allOf": [
+                    {
+                        "type": "object",
+                        "properties": {
+                            "from": {
+                                "type": "string",
+                                "description": "First period, inclusive, in the format of `granularity`: an ISO 8601 week YYYY-WW (`2026-05`), a month YYYY-MM (`2026-03`), a quarter YYYY-Q (`2026-1`) or a year YYYY (`2026`).",
+                                "example": "2026-01"
+                            },
+                            "granularity": {
+                                "type": "string",
+                                "description": "Date granularity of the period.",
+                                "example": "GDC.time.month",
+                                "enum": [
+                                    "GDC.time.week",
+                                    "GDC.time.month",
+                                    "GDC.time.quarter",
+                                    "GDC.time.year"
+                                ]
+                            },
+                            "to": {
+                                "type": "string",
+                                "description": "Last period, inclusive, in the format of `from`; not before `from`.",
+                                "example": "2026-03"
+                            },
+                            "type": {
+                                "type": "string",
+                                "description": "Type of the period.",
+                                "enum": [
+                                    "absoluteGranularity"
+                                ]
+                            }
+                        }
+                    }
+                ]
+            },
             "AbsolutePublisherDocumentPeriod": {
                 "required": [
                     "from",
@@ -58782,17 +58835,21 @@
                             },
                             "period": {
                                 "type": "object",
-                                "description": "The period the document covers, absolute or relative to today.",
+                                "description": "The period the document covers: absolute days, whole calendar periods, or relative to today.",
                                 "discriminator": {
                                     "propertyName": "type",
                                     "mapping": {
                                         "absolute": "#/components/schemas/AbsolutePublisherDocumentPeriod",
+                                        "absoluteGranularity": "#/components/schemas/AbsoluteGranularityPublisherDocumentPeriod",
                                         "relative": "#/components/schemas/RelativePublisherDocumentPeriod"
                                     }
                                 },
                                 "oneOf": [
                                     {
                                         "$ref": "#/components/schemas/AbsolutePublisherDocumentPeriod"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/AbsoluteGranularityPublisherDocumentPeriod"
                                     },
                                     {
                                         "$ref": "#/components/schemas/RelativePublisherDocumentPeriod"
@@ -58898,17 +58955,21 @@
                             },
                             "period": {
                                 "type": "object",
-                                "description": "The period the document covers, absolute or relative to today.",
+                                "description": "The period the document covers: absolute days, whole calendar periods, or relative to today.",
                                 "discriminator": {
                                     "propertyName": "type",
                                     "mapping": {
                                         "absolute": "#/components/schemas/AbsolutePublisherDocumentPeriod",
+                                        "absoluteGranularity": "#/components/schemas/AbsoluteGranularityPublisherDocumentPeriod",
                                         "relative": "#/components/schemas/RelativePublisherDocumentPeriod"
                                     }
                                 },
                                 "oneOf": [
                                     {
                                         "$ref": "#/components/schemas/AbsolutePublisherDocumentPeriod"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/AbsoluteGranularityPublisherDocumentPeriod"
                                     },
                                     {
                                         "$ref": "#/components/schemas/RelativePublisherDocumentPeriod"
@@ -59720,17 +59781,21 @@
                             },
                             "period": {
                                 "type": "object",
-                                "description": "The period the document covers, absolute or relative to today.",
+                                "description": "The period the document covers: absolute days, whole calendar periods, or relative to today.",
                                 "discriminator": {
                                     "propertyName": "type",
                                     "mapping": {
                                         "absolute": "#/components/schemas/AbsolutePublisherDocumentPeriod",
+                                        "absoluteGranularity": "#/components/schemas/AbsoluteGranularityPublisherDocumentPeriod",
                                         "relative": "#/components/schemas/RelativePublisherDocumentPeriod"
                                     }
                                 },
                                 "oneOf": [
                                     {
                                         "$ref": "#/components/schemas/AbsolutePublisherDocumentPeriod"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/AbsoluteGranularityPublisherDocumentPeriod"
                                     },
                                     {
                                         "$ref": "#/components/schemas/RelativePublisherDocumentPeriod"
@@ -59819,17 +59884,21 @@
                             },
                             "period": {
                                 "type": "object",
-                                "description": "The period the document covers, absolute or relative to today.",
+                                "description": "The period the document covers: absolute days, whole calendar periods, or relative to today.",
                                 "discriminator": {
                                     "propertyName": "type",
                                     "mapping": {
                                         "absolute": "#/components/schemas/AbsolutePublisherDocumentPeriod",
+                                        "absoluteGranularity": "#/components/schemas/AbsoluteGranularityPublisherDocumentPeriod",
                                         "relative": "#/components/schemas/RelativePublisherDocumentPeriod"
                                     }
                                 },
                                 "oneOf": [
                                     {
                                         "$ref": "#/components/schemas/AbsolutePublisherDocumentPeriod"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/AbsoluteGranularityPublisherDocumentPeriod"
                                     },
                                     {
                                         "$ref": "#/components/schemas/RelativePublisherDocumentPeriod"
@@ -71838,6 +71907,58 @@
                     }
                 }
             },
+            "PublisherDocumentAbsoluteGranularityDateFilter": {
+                "required": [
+                    "dashboardAbsoluteGranularityDateFilter"
+                ],
+                "type": "object",
+                "properties": {
+                    "dashboardAbsoluteGranularityDateFilter": {
+                        "required": [
+                            "granularity"
+                        ],
+                        "type": "object",
+                        "properties": {
+                            "dataSet": {
+                                "$ref": "#/components/schemas/PublisherDocumentObjRef"
+                            },
+                            "emptyValueHandling": {
+                                "type": "string",
+                                "enum": [
+                                    "include",
+                                    "exclude",
+                                    "only"
+                                ]
+                            },
+                            "from": {
+                                "type": "string",
+                                "description": "First period, inclusive, in the format of `granularity`: an ISO 8601 week YYYY-WW (`2026-05`), a month YYYY-MM (`2026-03`), a quarter YYYY-Q (`2026-1`) or a year YYYY (`2026`). Without it, the range has no start. At least one of `from` and `to` is set.",
+                                "example": "2026-03"
+                            },
+                            "granularity": {
+                                "type": "string",
+                                "enum": [
+                                    "GDC.time.week",
+                                    "GDC.time.month",
+                                    "GDC.time.quarter",
+                                    "GDC.time.year"
+                                ]
+                            },
+                            "localIdentifier": {
+                                "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                                "type": "string",
+                                "description": "Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter."
+                            },
+                            "to": {
+                                "type": "string",
+                                "description": "Last period, inclusive, in the format of `from`; not before `from`. Without it, the range has no end.",
+                                "example": "2026-06"
+                            }
+                        }
+                    }
+                },
+                "description": "Filters a date dataset by whole weeks, months, quarters or years. A document filter always names its `dataSet`."
+            },
             "PublisherDocumentArbitraryAttributeFilter": {
                 "required": [
                     "arbitraryAttributeFilter"
@@ -73274,6 +73395,9 @@
                         "$ref": "#/components/schemas/PublisherDocumentDateFilter"
                     },
                     {
+                        "$ref": "#/components/schemas/PublisherDocumentAbsoluteGranularityDateFilter"
+                    },
+                    {
                         "$ref": "#/components/schemas/PublisherDocumentMeasureValueFilter"
                     }
                 ]
@@ -74529,17 +74653,21 @@
             },
             "PublisherDocumentPeriod": {
                 "type": "object",
-                "description": "The period the document covers, absolute or relative to today.",
+                "description": "The period the document covers: absolute days, whole calendar periods, or relative to today.",
                 "discriminator": {
                     "propertyName": "type",
                     "mapping": {
                         "absolute": "#/components/schemas/AbsolutePublisherDocumentPeriod",
+                        "absoluteGranularity": "#/components/schemas/AbsoluteGranularityPublisherDocumentPeriod",
                         "relative": "#/components/schemas/RelativePublisherDocumentPeriod"
                     }
                 },
                 "oneOf": [
                     {
                         "$ref": "#/components/schemas/AbsolutePublisherDocumentPeriod"
+                    },
+                    {
+                        "$ref": "#/components/schemas/AbsoluteGranularityPublisherDocumentPeriod"
                     },
                     {
                         "$ref": "#/components/schemas/RelativePublisherDocumentPeriod"

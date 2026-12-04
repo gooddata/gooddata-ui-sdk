@@ -132,6 +132,36 @@ describe("UiAsyncTable row click", () => {
         expect(getRowsContainer()).toHaveAttribute("aria-activedescendant", getRow("Second").id);
     });
 
+    it("keeps the menu cell active when Enter opens its menu", () => {
+        renderWithIntl(
+            <UiAsyncTable
+                items={[open]}
+                totalItemsCount={1}
+                columns={[
+                    ...columns,
+                    {
+                        getAccessibilityConfig: () => ({ ariaLabel: "Actions" }),
+                        renderMenu: (_i, close) => (
+                            <button type="button" onClick={close}>
+                                Edit
+                            </button>
+                        ),
+                    },
+                ]}
+                onItemClick={vi.fn()}
+            />,
+        );
+        const grid = getRowsContainer();
+        fireEvent.keyDown(grid, { key: "End", code: "End" });
+        const menuCellId = grid.getAttribute("aria-activedescendant");
+
+        fireEvent.keyDown(grid, { key: "Enter", code: "Enter" });
+
+        expect(screen.getByRole("button", { name: "Actions" })).toHaveAttribute("aria-expanded", "true");
+        expect(menuCellId).not.toBe(getRow("Open").id);
+        expect(grid).toHaveAttribute("aria-activedescendant", menuCellId);
+    });
+
     it("opens the row on a click on a control that states it has no popup", () => {
         const onItemClick = vi.fn<(item: IItem) => void>();
         renderWithIntl(

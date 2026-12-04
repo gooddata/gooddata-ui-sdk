@@ -1211,6 +1211,12 @@ export interface IFeatureFlags {
     enableAbsoluteDateFilterGranularity?: boolean;
 
     /**
+     * Enable the week granularity of the absolute (static) date filter. Without it, the week tab is hidden and
+     * a stored filter of whole weeks is shown as the days it covers.
+     */
+    enableWeekForAbsoluteDateFilterGranularity?: boolean;
+
+    /**
      * Enable computed attributes.
      */
     enableComputedAttributes?: boolean;
@@ -1319,4 +1325,9 @@ export interface IFeatureFlags {
      * Meant for developers and QA.
      */
     enableFeatureFlagOverrides?: boolean;
+
+    /**
+     * Enable catalog views: admin-defined folder trees of catalog objects shown in built-in surfaces.
+     */
+    enableCatalogViews?: boolean;
 }

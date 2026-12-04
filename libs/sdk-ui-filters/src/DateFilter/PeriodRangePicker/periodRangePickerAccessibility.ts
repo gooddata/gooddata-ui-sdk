@@ -99,6 +99,8 @@ export interface IPeriodRangeAccessibility {
     start: IPeriodRangeFieldAccessibility;
     end: IPeriodRangeFieldAccessibility;
     onFieldStateChange: (side: PeriodRangeSide, state: IPeriodRangeFieldState) => void;
+    /** Invoked on each edit the user types into a field. */
+    onFieldTyped: (side: PeriodRangeSide) => void;
     /** Whether a field's text is a date that does not exist; set for Day fields only. */
     isNonexistentDate?: (text: string) => boolean;
     /** Invoked when the user's own edit leaves a field's text empty. */
@@ -123,18 +125,23 @@ export interface IPeriodRangeAccessibility {
  * An empty or unparsable field shows its error only once it has been checked - when the user left it or
  * pressed Enter in it - never while it is still being typed into. Until then it shows no order error either,
  * as that would come from the last date the field parsed, not from its current text.
+ *
+ * The order error waits while the field is typed into too, as a half-typed date such as 1/1/2 (year 2) can land
+ * before the other field's date.
  */
 export function resolveFieldErrorKind({
     hasParseError,
     isNonexistentDate,
     isEmpty,
     isChecked,
+    isTyping,
     isDateOrderError,
 }: {
     hasParseError: boolean;
     isNonexistentDate: boolean;
     isEmpty: boolean;
     isChecked: boolean;
+    isTyping: boolean;
     isDateOrderError: boolean;
 }): PeriodRangeFieldErrorKind {
     if (hasParseError || isEmpty) {
@@ -146,7 +153,7 @@ export function resolveFieldErrorKind({
         }
         return isNonexistentDate ? "nonexistent" : "invalid";
     }
-    if (isDateOrderError) {
+    if (isDateOrderError && !isTyping) {
         return "order";
     }
     return undefined;

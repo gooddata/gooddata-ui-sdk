@@ -208,7 +208,32 @@ describe("save dashboard handler", () => {
             );
 
             expect(event.payload.originalDashboardId).toEqual(SimpleDashboardIdentifier);
+            expect(event.payload.newDashboard).toBe(false);
             expect(event.payload.savedInsights).toEqual([]);
+        });
+
+        it("does not create an AI dashboard when the existence check fails with a non-404 error", async () => {
+            const consoleError = vi.spyOn(console, "error");
+            const workspace = Tester.ctx.backend.workspace(Tester.ctx.workspace);
+            const dashboards = workspace.dashboards();
+            vi.spyOn(Tester.ctx.backend, "workspace").mockReturnValue(workspace);
+            vi.spyOn(workspace, "dashboards").mockReturnValue(dashboards);
+            vi.spyOn(dashboards, "getDashboard").mockRejectedValue(new Error("Access denied"));
+            const createDashboard = vi.spyOn(dashboards, "createDashboard");
+            const updateDashboard = vi.spyOn(dashboards, "updateDashboard");
+            Tester.dispatch(configActions.setAiMode("active"));
+            await Tester.dispatchAndWaitFor(
+                changeDashboardDefinition(AiDrafts[0]),
+                "GDC.DASH/EVT.DEFINITION_CHANGED",
+            );
+
+            await Tester.dispatchAndWaitFor(saveDashboard(), "GDC.DASH/EVT.COMMAND.FAILED");
+
+            expect(Tester.state().saving.error?.message).toBe("Access denied");
+            expect(createDashboard).not.toHaveBeenCalled();
+            expect(updateDashboard).not.toHaveBeenCalled();
+            expect(Tester.emittedEvents().some((event) => event.type === "GDC.DASH/EVT.SAVED")).toBe(false);
+            expect(consoleError).not.toHaveBeenCalled();
         });
 
         it.each([

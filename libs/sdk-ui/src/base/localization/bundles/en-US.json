@@ -3275,6 +3275,10 @@
         "text": "Certified by",
         "crowdinContext": "Certification user label shown in the certification tooltip when audit details are available."
     },
+    "uiKit.submenuHeader.tooltip.ariaLabel": {
+        "text": "More information",
+        "crowdinContext": "Screen reader label for the question mark icon next to a submenu or dialog header title. Focusing or hovering the icon shows a tooltip with an explanation."
+    },
     "shareDialog.olp.objectShareDialog.sharedWith": {
         "text": "Shared with",
         "crowdinContext": "Section heading above the list of grantees inside the OLP share dialog. Rendered in upper case by the UI."

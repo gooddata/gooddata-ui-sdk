@@ -115,6 +115,7 @@ vi.mock("../../../../model/store/tabs/parameters/parametersSelectors.js", () => 
 
 vi.mock("../../../../model/store/permissions/permissionsSelectors.js", () => ({
     selectCanCreateAutomation: () => true,
+    selectCanExportTabular: () => true,
     selectCanManageWorkspace: () => false,
     selectCanUseAiAssistant: () => false,
 }));
@@ -216,6 +217,12 @@ describe("useBuildAutomationsContext", () => {
         expect(result.current.dateFilterConfig.getGranularitiesForTab("missing-tab")).toEqual([]);
         expect(result.current.dateFilterConfig.getOptionsForTab("missing-tab")).toBeUndefined();
         expect(result.current.features.canCreateAutomation).toBe(true);
+    });
+
+    it("publishes whether the user can export tabular data", () => {
+        const { result } = renderHook(() => useBuildAutomationsContext());
+
+        expect(result.current.features.canExportTabular).toBe(true);
     });
 });
 

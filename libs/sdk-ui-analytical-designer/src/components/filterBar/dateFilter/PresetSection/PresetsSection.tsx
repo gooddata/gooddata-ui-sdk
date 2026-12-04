@@ -43,6 +43,7 @@ import {
     useResetPeriodWhenUnsupportedByDateDataset,
     useResetPresetWhenUnsupportedOneIsSelected,
     useResetRelativeRangeWhenUnsupportedOneIsSelected,
+    useShowHiddenWeeksAsDays,
     useSupportedDateFilterPresets,
 } from "./supportedPresetsHook.js";
 
@@ -91,6 +92,8 @@ export interface IPresetsSectionProps {
      * `enableAbsoluteDateFilterGranularity` setting). A filter that already has them keeps them without it.
      */
     isAbsoluteGranularityEnabled?: boolean;
+    /** Offers whole weeks too; without it, stored whole weeks show as days. */
+    isAbsoluteWeekEnabled?: boolean;
     /** reports whether the fields of the static period's period picker form a range that can be applied */
     onPeriodRangeValidityChange?: (isValid: boolean) => void;
 }
@@ -113,6 +116,7 @@ export function PresetsSection({
     isDisabled,
     activeCalendars,
     isAbsoluteGranularityEnabled = false,
+    isAbsoluteWeekEnabled = false,
     onPeriodRangeValidityChange,
 }: IPresetsSectionProps) {
     const { filterOption: currentFilterOption } = filter;
@@ -178,8 +182,19 @@ export function PresetsSection({
     useResetRelativeRangeWhenUnsupportedOneIsSelected(currentFilterOption, filteredGranularities, onChange);
 
     const absoluteGranularities = useMemo(
-        () => getAbsoluteGranularities(isAbsoluteGranularityEnabled, supportedChronologicalGranularities),
-        [isAbsoluteGranularityEnabled, supportedChronologicalGranularities],
+        () =>
+            getAbsoluteGranularities(
+                isAbsoluteGranularityEnabled,
+                supportedChronologicalGranularities,
+                isAbsoluteWeekEnabled,
+            ),
+        [isAbsoluteGranularityEnabled, supportedChronologicalGranularities, isAbsoluteWeekEnabled],
+    );
+    useShowHiddenWeeksAsDays(
+        filter,
+        absoluteGranularities,
+        { weekStart, isTimeForAbsoluteRangeEnabled, isSecondsForAbsoluteRangeEnabled },
+        onChange,
     );
 
     // the static period is days, or whole weeks, months, quarters or years

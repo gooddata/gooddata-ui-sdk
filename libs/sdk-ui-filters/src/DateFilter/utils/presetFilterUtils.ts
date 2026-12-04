@@ -10,7 +10,13 @@ import {
     isDateFilterGranularity,
 } from "@gooddata/sdk-model";
 
-import { type AbsoluteFormOption, switchAbsoluteFormTab } from "../AbsoluteDateFilterForm/conversions.js";
+import {
+    type AbsoluteFormOption,
+    type IAbsoluteGranularityToDaysOptions,
+    absoluteGranularityFormToDays,
+    isHiddenWeekOption,
+    switchAbsoluteFormTab,
+} from "../AbsoluteDateFilterForm/conversions.js";
 import {
     type DateFilterOption,
     type DateFilterRelativeOptionGroup,
@@ -381,17 +387,23 @@ export function ensureCompatibleGranularity<T extends IUiRelativeDateFilterFormL
  * @remarks
  * Days are shown on the day tab. When it is not available, the option resets to the empty option of the first
  * available tab. An option of whole periods is kept also when its tab is not available, so that a stored
- * selection is never lost. Empty availableGranularities means granularity switching isn't active at all.
+ * selection is never lost, except whole weeks: the week tab is hidden for now, so they become the days they
+ * cover. Empty availableGranularities means granularity switching isn't active at all.
  *
  * @param filterOption - The filter option to check/correct
  * @param availableGranularities - List of available granularities
+ * @param daysOptions - How whole weeks turn into days
  * @returns The filter option with a compatible granularity
  * @internal
  */
 export function ensureCompatibleAbsoluteGranularity(
     filterOption: AbsoluteFormOption,
     availableGranularities: DateFilterGranularity[],
+    daysOptions: IAbsoluteGranularityToDaysOptions = {},
 ): AbsoluteFormOption {
+    if (isHiddenWeekOption(filterOption, availableGranularities)) {
+        return absoluteGranularityFormToDays(filterOption, daysOptions);
+    }
     if (
         availableGranularities.length === 0 ||
         isUiAbsoluteGranularityDateFilterForm(filterOption) ||

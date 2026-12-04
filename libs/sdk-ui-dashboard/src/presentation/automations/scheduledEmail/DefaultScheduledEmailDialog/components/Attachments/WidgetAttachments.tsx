@@ -10,7 +10,7 @@ import { Message } from "@gooddata/sdk-ui-kit";
 import { AUTOMATION_ATTACHMENTS_GROUP_LABEL_ID } from "../../../../../constants/automations.js";
 import { type IScheduledEmailDialogWidgetAttachmentsProps } from "../../../types.js";
 
-import { partitionAttachments } from "./attachmentFormats.js";
+import { getWidgetAttachmentRestrictions, partitionAttachments } from "./attachmentFormats.js";
 import { AttachmentsList } from "./AttachmentsList.js";
 import { AttachmentsSelect } from "./AttachmentsSelect.js";
 import { AttachmentsWrapper } from "./AttachmentsWrapper.js";
@@ -24,8 +24,6 @@ const ALL_WIDGET_ATTACHMENTS: WidgetAttachmentType[] = [
     "CSV",
     "CSV_RAW",
 ];
-const SLIDE_WIDGET_ATTACHMENTS: WidgetAttachmentType[] = ["PDF", "PPTX"];
-const ACCESSIBILITY_MODE_EXCLUDED_WIDGET_ATTACHMENTS: WidgetAttachmentType[] = ["PDF_TABULAR"];
 
 export function WidgetAttachments({
     selectedAttachments,
@@ -40,6 +38,10 @@ export function WidgetAttachments({
     onCsvRawSettingsChange,
     isSlidesExportEnabled,
     isAccessibilityModeEnabled,
+    isRawExportEnabled = true,
+    isTabularExportEnabled = true,
+    isTabularPdfSupported = true,
+    isDataExportSupported = true,
     exportTemplates,
     slidesTemplateIds,
     onSlidesTemplateIdChange,
@@ -53,10 +55,14 @@ export function WidgetAttachments({
     } = partitionAttachments({
         all: ALL_WIDGET_ATTACHMENTS,
         selected: selectedAttachments,
-        excluded: [
-            ...(isSlidesExportEnabled ? [] : SLIDE_WIDGET_ATTACHMENTS),
-            ...(isAccessibilityModeEnabled ? ACCESSIBILITY_MODE_EXCLUDED_WIDGET_ATTACHMENTS : []),
-        ],
+        ...getWidgetAttachmentRestrictions({
+            isSlidesExportEnabled,
+            isAccessibilityModeEnabled,
+            isRawExportEnabled,
+            isTabularExportEnabled,
+            isTabularPdfSupported,
+            isDataExportSupported,
+        }),
     });
     const attachmentListRef = useRef<HTMLDivElement>(null);
     const addButtonRef = useRef<HTMLButtonElement | null>(null);

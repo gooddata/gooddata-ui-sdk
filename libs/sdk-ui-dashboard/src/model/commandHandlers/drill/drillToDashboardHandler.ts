@@ -23,7 +23,6 @@ import {
     dashboardMeasureValueFilterToMeasureValueFilter,
     filterContextItemsToDashboardFiltersByWidget,
     insightMeasures,
-    isDashboardAbsoluteGranularityDateFilter,
     isDashboardAttributeFilter,
     isDashboardAttributeFilterItem,
     isDashboardMeasureValueFilter,
@@ -35,7 +34,6 @@ import {
 } from "@gooddata/sdk-model";
 import { _compact, _isEmpty, _isEqual } from "@gooddata/util";
 
-import { ABSOLUTE_GRANULARITY_DATE_FILTER_DRILL_TO_DASHBOARD_NOT_SUPPORTED } from "../../../_staging/dashboard/absoluteGranularityDateFilters.js";
 import { type IDashboardFilter } from "../../../types.js";
 import { type IDrillToDashboard } from "../../commands/drill.js";
 import { switchDashboardTab } from "../../commands/tabs.js";
@@ -103,15 +101,9 @@ export function* drillToDashboardHandler(
     const drillingDateFilter: ReturnType<typeof selectDrillingDateFilter> | undefined = shouldUseDateFilter
         ? yield select(selectDrillingDateFilter)
         : undefined;
-    if (isDashboardAbsoluteGranularityDateFilter(drillingDateFilter)) {
-        console.warn(
-            `${ABSOLUTE_GRANULARITY_DATE_FILTER_DRILL_TO_DASHBOARD_NOT_SUPPORTED} The target dashboard keeps its date filter.`,
-        );
-    }
-    const commonDateFilter =
-        drillingDateFilter && !isDashboardAbsoluteGranularityDateFilter(drillingDateFilter)
-            ? removeIgnoredDashboardFilters([drillingDateFilter], ignoredDashboardFilterIds)[0]
-            : undefined;
+    const commonDateFilter = drillingDateFilter
+        ? removeIgnoredDashboardFilters([drillingDateFilter], ignoredDashboardFilterIds)[0]
+        : undefined;
 
     // get proper attr filters
     const isDrillingToSelf = areObjRefsEqual(ctx.dashboardRef, cmd.payload.drillDefinition.target);
@@ -285,11 +277,8 @@ function selectAllMeasureValueFilters(state: DashboardState): IDashboardMeasureV
     return selectFilterContextMeasureValueFilters(state);
 }
 
-// TODO INE: MC-5779 - date filters with dimension of the whole-period type are not passed through yet.
 function selectAllDraggableFilters(state: DashboardState): FilterContextItem[] {
-    return selectFilterContextDraggableFilterItemsOfAnyType(state).filter(
-        (filter) => !isDashboardAbsoluteGranularityDateFilter(filter),
-    );
+    return selectFilterContextDraggableFilterItemsOfAnyType(state);
 }
 
 function convertFilterItemsToFilters(

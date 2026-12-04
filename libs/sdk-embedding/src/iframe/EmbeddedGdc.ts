@@ -708,6 +708,13 @@ export interface IResolvedAttributeFilterValues {
 }
 
 /**
+ * First and last day of a date filter.
+ *
+ * @remarks
+ * An absolute date filter with granularity resolves to the first day of its `from` period and the last day
+ * of its `to` period, in the `yyyy-MM-dd` format. When its range is open on one side, the missing day is
+ * an empty string.
+ *
  * @public
  */
 export interface IResolvedDateFilterValue {

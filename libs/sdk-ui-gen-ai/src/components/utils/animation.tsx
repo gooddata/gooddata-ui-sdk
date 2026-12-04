@@ -9,7 +9,7 @@ import { UiAiThinkingIcon } from "@gooddata/sdk-ui-kit";
 /**
  * The shared "AI thinking" sparkle, centred in a box of the given size with the star at 60 % of it.
  */
-export function AIThinkingLoader({ size = 200, color = "#14B2E2" }) {
+export function AIThinkingLoader({ size = 200, color }: { size?: number; color?: string }) {
     return (
         <div className="gd-gen-ai-chat__animations--loader" style={{ width: size, height: size }}>
             <UiAiThinkingIcon size={size * 0.6} color={color} />

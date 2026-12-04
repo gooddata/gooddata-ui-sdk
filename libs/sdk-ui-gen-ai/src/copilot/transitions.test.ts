@@ -1261,13 +1261,31 @@ describe("pure copilot lifecycle", () => {
         const questionnaire = (state: ICopilotSnapshot<Build>, threadId = "thread") =>
             transition(transition(state, event(questions(threadId))), event(completed(threadId)));
 
-        it("shows building from the user message until the plain answer completes", () => {
-            let state = transition(built(), event(user()));
-            expect(selectCopilotStatus(state, scope)).toBe("building");
-            state = transition(state, event(completed()));
-            expect(selectCopilotStatus(state, scope)).toBe("idle");
-            expect(state.requests).toEqual([]);
-        });
+        it.each(["dashboard_builder", "dashboard_editor"] as const)(
+            "waits for %s activation before locking a built draft",
+            (name) => {
+                let state = transition(built(), event(user()));
+                expect(selectCopilotStatus(state, scope)).toBe("idle");
+                state = transition(
+                    state,
+                    event({ type: "chatReasoning", threadId: "thread", title: "Thinking" }),
+                );
+                state = transition(
+                    state,
+                    event({
+                        ...answer(),
+                        agent: { id: "builder", title: "Builder", effectiveSkills: [name] },
+                        skills: [{ name: "alert", title: "Alert" }],
+                    }),
+                );
+                expect(selectCopilotStatus(state, scope)).toBe("idle");
+                state = transition(state, event({ ...answer(), skills: [{ name, title: "Working" }] }));
+                expect(selectCopilotStatus(state, scope)).toBe("building");
+                state = transition(state, event(completed()));
+                expect(selectCopilotStatus(state, scope)).toBe("idle");
+                expect(state.requests).toEqual([]);
+            },
+        );
 
         it("leaves the builder idle for a user message from another chat", () => {
             const state = transition(built(), event(user("other", "other-local")));
@@ -1295,16 +1313,16 @@ describe("pure copilot lifecycle", () => {
         );
 
         it.each([true, false])(
-            "keeps the builder waiting while a questionnaire is open (new skill item: %s)",
+            "waits for a questionnaire only after skill activation (new skill item: %s)",
             (newSkill) => {
                 const state = questionnaire(turn(built(), newSkill));
-                expect(selectCopilotStatus(state, scope)).toBe("waiting");
+                expect(selectCopilotStatus(state, scope)).toBe(newSkill ? "waiting" : "idle");
                 expect(selectCopilotReplyThreadId(state, scope)).toBe("thread");
             },
         );
 
         it("shows building while the reply to a questionnaire streams", () => {
-            let state = questionnaire(turn(built(), false));
+            let state = questionnaire(turn(built(), true));
             state = transition(
                 state,
                 event({
@@ -1319,10 +1337,10 @@ describe("pure copilot lifecycle", () => {
             expect(selectCopilotStatus(state, scope)).toBe("building");
         });
 
-        it("shows building while a yes to an offered chart streams and places it", () => {
+        it("waits for definition application when accepting an offered chart without a new skill", () => {
             let state = transition(turn(built(), true), event(offeredChart()));
             state = turn(state, false);
-            expect(selectCopilotStatus(state, scope)).toBe("building");
+            expect(selectCopilotStatus(state, scope)).toBe("idle");
             state = applying(state, "placement");
             expect(selectCopilotStatus(state, scope)).toBe("building");
             state = transition(state, { kind: "applicationApplied", id: "placement", target });
@@ -2238,11 +2256,6 @@ describe("pure copilot lifecycle", () => {
                 ),
                 { kind: "applicationApplied", id: "application", target },
             );
-        const plainAnswer: ChatAssistantMessageEvent = {
-            type: "chatAssistantMessage",
-            threadId: "thread",
-            useCase: "GENERAL",
-        };
         const form = (state: ICopilotSnapshot<Build>) =>
             transition(transition(state, event(questions())), event(completed()));
         const typed = [event(questions("thread", null)), event(user())];
@@ -2280,15 +2293,15 @@ describe("pure copilot lifecycle", () => {
                 "building",
             ],
             [
-                "a builder form without a skill item, answered by typing",
-                () => form(transition(transition(inBuilder(), event(user())), event(plainAnswer))),
+                "an activated builder form answered by typing without another skill item",
+                () => form(transition(transition(inBuilder(), event(user())), event(skill()))),
                 typed,
                 scope,
                 "building",
             ],
             [
-                "a builder form without a skill item, answered through the form",
-                () => form(transition(transition(inBuilder(), event(user())), event(plainAnswer))),
+                "an activated builder form answered through the form without another skill item",
+                () => form(transition(transition(inBuilder(), event(user())), event(skill()))),
                 answered,
                 scope,
                 "building",

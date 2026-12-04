@@ -54,7 +54,8 @@ export function ConversationPublisherDocumentContent({
     }
 
     // gen-ai answers a draft that no longer resolves with an empty report part, whatever its version.
-    const summary = summarizePublisherDocument(part);
+    const weekStart = settings.weekStart === "Monday" ? "Monday" : "Sunday";
+    const summary = summarizePublisherDocument(part, weekStart);
     if (!summary) {
         return (
             <div className="gd-gen-ai-chat__conversation__item__content--error">

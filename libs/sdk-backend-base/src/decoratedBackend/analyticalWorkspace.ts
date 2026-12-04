@@ -14,6 +14,7 @@ import {
     type IWorkspaceAttributesService,
     type IWorkspaceAutomationService,
     type IWorkspaceCatalogFactory,
+    type IWorkspaceCatalogViewsService,
     type IWorkspaceComputedAttributesService,
     type IWorkspaceCustomApplicationSettingsService,
     type IWorkspaceDashboardsService,
@@ -290,6 +291,10 @@ export class AnalyticalWorkspaceDecorator implements IAnalyticalWorkspace {
 
     public localization(): IWorkspaceLocalizationService {
         return this.decorated.localization();
+    }
+
+    public catalogViews(): IWorkspaceCatalogViewsService {
+        return this.decorated.catalogViews();
     }
 
     public delete(): Promise<void> {

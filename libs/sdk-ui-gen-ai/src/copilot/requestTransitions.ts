@@ -11,14 +11,12 @@ import {
     matches,
     matchingRequestIndex,
     requestedGeneration,
-    sameTarget,
 } from "./transitionUtils.js";
 import {
     type ICopilotConfiguration,
     type ICopilotRegistration,
     type ICopilotRequest,
     type ICopilotSnapshot,
-    type ICopilotTarget,
 } from "./types.js";
 
 function finishedResponse(event: ChatEvent): boolean {
@@ -110,11 +108,6 @@ function userInputRequests<TBuild extends string>(
     const retained = pending?.applicationIds.length ? [pending] : [];
     const continuation = canContinueRequest(pending, event) ? pending : undefined;
     const generation = continuation?.generation ?? requestedGeneration(state);
-    // The answer to a follow-up activates no skill again, so only the user message can claim the builder.
-    const builder =
-        continuation || generation !== undefined
-            ? undefined
-            : builderFollowUpTarget(state, conversationId(event));
     const pendingClarificationIds =
         event.type === "chatUserAnswers"
             ? continuation?.pendingClarificationIds?.filter((id) => id !== event.interactionId)
@@ -126,12 +119,11 @@ function userInputRequests<TBuild extends string>(
             revision: state.revision + 1,
             conversationId: conversationId(event),
             threadId: event.threadId,
-            type: continuation?.type ?? builder?.type,
+            type: continuation?.type,
             generation,
-            intent: continuation?.intent ?? (builder ? "edit" : undefined),
+            intent: continuation?.intent,
             objectId:
                 continuation?.objectId ??
-                builder?.objectId ??
                 (generation !== undefined && state.context.type === generation
                     ? state.context.objectId
                     : undefined),
@@ -241,10 +233,9 @@ export function eventRegistration<TBuild extends string>(
     if (!canActivate) {
         return undefined;
     }
-    const registration =
-        configuration.registrations.find((entry) =>
-            event.skills?.some((skill) => entry.skills.includes(skill.name)),
-        ) ?? builderRegistration(state, pending, configuration);
+    const registration = configuration.registrations.find((entry) =>
+        event.skills?.some((skill) => entry.skills.includes(skill.name)),
+    );
     // An empty editor has no edit target; a late reply must not restart work after creation was cancelled.
     if (
         registration &&
@@ -256,28 +247,4 @@ export function eventRegistration<TBuild extends string>(
         return undefined;
     }
     return registration;
-}
-
-/** A follow-up from the conversation that filled the builder keeps that workflow without a new skill item. */
-function builderRegistration<TBuild extends string>(
-    state: ICopilotSnapshot<TBuild>,
-    pending: ICopilotRequest<TBuild> | undefined,
-    configuration: ICopilotConfiguration<TBuild>,
-): ICopilotRegistration<TBuild> | undefined {
-    const target =
-        pending && pending.type === undefined
-            ? builderFollowUpTarget(state, pending.conversationId)
-            : undefined;
-    return target ? configuration.registrations.find((entry) => entry.type === target.type) : undefined;
-}
-
-function builderFollowUpTarget<TBuild extends string>(
-    state: ICopilotSnapshot<TBuild>,
-    conversation: string | undefined,
-): ICopilotTarget<TBuild> | undefined {
-    const target = state.context.builderTarget;
-    const source = target
-        ? state.sources.find((entry) => sameTarget(entry.target, target))?.source
-        : undefined;
-    return target && conversation && source?.conversationId === conversation ? target : undefined;
 }

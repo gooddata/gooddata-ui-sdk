@@ -25,7 +25,12 @@ describe("changeDateFilterTitleHandler", () => {
             },
             SimpleDashboardIdentifier,
             {
-                initCommand: initializeDashboard({ settings: { enableAbsoluteDateFilterGranularity: true } }),
+                initCommand: initializeDashboard({
+                    settings: {
+                        enableAbsoluteDateFilterGranularity: true,
+                        enableWeekForAbsoluteDateFilterGranularity: true,
+                    },
+                }),
             },
         );
     });

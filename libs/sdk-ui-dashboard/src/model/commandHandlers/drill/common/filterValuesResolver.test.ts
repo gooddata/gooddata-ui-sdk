@@ -14,6 +14,7 @@ import {
 } from "@gooddata/sdk-backend-spi";
 import {
     type IAbsoluteDateFilter,
+    type IAbsoluteGranularityDateFilter,
     type INegativeAttributeFilter,
     type IPositiveAttributeFilter,
     type IRelativeDateFilter,
@@ -38,15 +39,104 @@ describe("resolveFilterValues", () => {
         expect(result).toMatchSnapshot();
     });
 
-    it("should skip an absolute granularity date filter without a backend", async () => {
+    it.each([
+        ["GDC.time.month", "2020-01", "2020-02", "2020-01-01", "2020-02-29"],
+        ["GDC.time.quarter", "2020-1", "2020-2", "2020-01-01", "2020-06-30"],
+        ["GDC.time.year", "2020", "2021", "2020-01-01", "2021-12-31"],
+    ] as const)(
+        "should resolve an absolute date filter of %s to its first and last day",
+        async (granularity, from, to, firstDay, lastDay) => {
+            const filter = newAbsoluteGranularityDateFilter(uriRef("gdc/md/dfuri"), granularity, from, to);
+
+            expect(await resolveFilterValues([filter])).toEqual({
+                dateFilters: [{ from: firstDay, to: lastDay }],
+                attributeFilters: {},
+            });
+        },
+    );
+
+    it.each([
+        ["Sunday", "2025-12-28", "2026-01-10"],
+        ["Monday", "2025-12-29", "2026-01-11"],
+    ] as const)(
+        "should resolve an absolute date filter of weeks that start on %s",
+        async (weekStart, firstDay, lastDay) => {
+            const filter = newAbsoluteGranularityDateFilter(
+                uriRef("gdc/md/dfuri"),
+                "GDC.time.week",
+                "2026-01",
+                "2026-02",
+            );
+
+            expect(await resolveFilterValues([filter], undefined, undefined, { weekStart })).toEqual({
+                dateFilters: [{ from: firstDay, to: lastDay }],
+                attributeFilters: {},
+            });
+        },
+    );
+
+    it.each([
+        [{ from: "2020-03" }, { from: "2020-03-01", to: "" }],
+        [{ to: "2020-03" }, { from: "", to: "2020-03-31" }],
+    ] as const)(
+        "should resolve the missing side of an open range %j to an empty string",
+        async (range, resolved) => {
+            const filter: IAbsoluteGranularityDateFilter = {
+                absoluteGranularityDateFilter: {
+                    dataSet: uriRef("gdc/md/dfuri"),
+                    granularity: "GDC.time.month",
+                    ...range,
+                },
+            };
+
+            expect(await resolveFilterValues([filter])).toEqual({
+                dateFilters: [resolved],
+                attributeFilters: {},
+            });
+        },
+    );
+
+    it.each([{ from: "2020-13", to: "2020-12" }, { from: "2020-01", to: "2020-13" }, { to: "2020-13" }])(
+        "should fail for the period of %j that is not valid",
+        async (range) => {
+            const filter: IAbsoluteGranularityDateFilter = {
+                absoluteGranularityDateFilter: {
+                    dataSet: uriRef("gdc/md/dfuri"),
+                    granularity: "GDC.time.month",
+                    ...range,
+                },
+            };
+
+            await expect(resolveFilterValues([filter])).rejects.toThrow(
+                "period '2020-13' of granularity 'GDC.time.month' cannot be resolved to a day",
+            );
+        },
+    );
+
+    it("should fail for a filter with whole weeks when the week start is missing", async () => {
         const filter = newAbsoluteGranularityDateFilter(
             uriRef("gdc/md/dfuri"),
+            "GDC.time.week",
+            "2026-01",
+            "2026-02",
+        );
+
+        await expect(resolveFilterValues([filter])).rejects.toThrow("weekStart needs to be provided");
+    });
+
+    it("should keep the resolved days in the order of the date filters", async () => {
+        const wholeMonths = newAbsoluteGranularityDateFilter(
+            uriRef("gdc/md/closed"),
             "GDC.time.month",
             "2020-01",
             "2020-02",
         );
-        const result = await resolveFilterValues([filter]);
-        expect(result).toEqual({ dateFilters: [], attributeFilters: {} });
+        const days = newAbsoluteDateFilter(uriRef("gdc/md/created"), "2021-05-01", "2021-05-31");
+
+        expect((await resolveFilterValues([wholeMonths, days])).dateFilters).toEqual([
+            { from: "2020-01-01", to: "2020-02-29" },
+            { from: "2021-05-01", to: "2021-05-31" },
+        ]);
     });
 
     it("should return resolved attribute filter elements by value", async () => {

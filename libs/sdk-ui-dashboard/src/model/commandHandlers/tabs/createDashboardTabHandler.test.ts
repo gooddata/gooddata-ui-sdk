@@ -43,7 +43,7 @@ describe("createDashboardTabHandler", () => {
         const effectiveDateFilterConfig = selectEffectiveDateFilterConfig(Tester!.state());
 
         expect(effectiveDateFilterConfig.absoluteForm).toEqual(
-            deriveAbsoluteFormGranularitiesFromRelativeForm(dateFilterConfig, true).absoluteForm,
+            deriveAbsoluteFormGranularitiesFromRelativeForm(dateFilterConfig, true, false).absoluteForm,
         );
     });
 });

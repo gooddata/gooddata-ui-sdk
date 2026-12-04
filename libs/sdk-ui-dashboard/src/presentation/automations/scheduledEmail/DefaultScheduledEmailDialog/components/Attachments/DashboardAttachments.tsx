@@ -17,6 +17,7 @@ import { AttachmentsWrapper } from "./AttachmentsWrapper.js";
 
 const ALL_DASHBOARD_ATTACHMENTS: DashboardAttachmentType[] = ["PDF", "PDF_SLIDES", "PPTX", "XLSX"];
 const SLIDE_DASHBOARD_ATTACHMENTS: DashboardAttachmentType[] = ["PDF_SLIDES", "PPTX"];
+const TABULAR_DASHBOARD_ATTACHMENTS: DashboardAttachmentType[] = ["XLSX"];
 
 export function DashboardAttachments({
     dashboardFilters,
@@ -26,6 +27,7 @@ export function DashboardAttachments({
     xlsxSettings,
     onXlsxSettingsChange,
     isSlidesExportEnabled,
+    isTabularExportEnabled = true,
     exportTemplates,
     slidesTemplateIds,
     onSlidesTemplateIdChange,
@@ -40,6 +42,7 @@ export function DashboardAttachments({
         all: ALL_DASHBOARD_ATTACHMENTS,
         selected: selectedAttachments,
         excluded: isSlidesExportEnabled ? [] : SLIDE_DASHBOARD_ATTACHMENTS,
+        notOffered: isTabularExportEnabled ? [] : TABULAR_DASHBOARD_ATTACHMENTS,
     });
     const attachmentListRef = useRef<HTMLDivElement>(null);
     const addButtonRef = useRef<HTMLButtonElement | null>(null);

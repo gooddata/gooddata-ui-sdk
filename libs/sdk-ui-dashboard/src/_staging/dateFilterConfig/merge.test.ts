@@ -31,7 +31,7 @@ describe("deriveAbsoluteFormGranularitiesFromRelativeForm", () => {
             selectedOption: absoluteForm.localIdentifier,
         };
 
-        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, false)).toEqual(config);
+        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, false, true)).toEqual(config);
     });
 
     it("should leave the config unchanged when there is no absoluteForm at all, regardless of the flag", () => {
@@ -41,7 +41,7 @@ describe("deriveAbsoluteFormGranularitiesFromRelativeForm", () => {
             selectedOption: allTime.localIdentifier,
         };
 
-        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, true)).toEqual(config);
+        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, true, true)).toEqual(config);
     });
 
     it("should seed the standard-calendar-period subset of relativeForm's granularities, in fixed order, excluding non-standard ones", () => {
@@ -75,7 +75,24 @@ describe("deriveAbsoluteFormGranularitiesFromRelativeForm", () => {
             },
         };
 
-        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, true)).toEqual(expected);
+        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, true, true)).toEqual(expected);
+    });
+
+    it("should leave the week out while the week granularity is not enabled", () => {
+        const config: IDateFilterConfig = {
+            ref: idRef("shouldHideWeek"),
+            absoluteForm,
+            relativeForm: {
+                ...relativeForm,
+                availableGranularities: ["GDC.time.date", "GDC.time.week_us", "GDC.time.month"],
+            },
+            selectedOption: absoluteForm.localIdentifier,
+        };
+
+        expect(
+            deriveAbsoluteFormGranularitiesFromRelativeForm(config, true, false).absoluteForm
+                ?.availableGranularities,
+        ).toEqual(["GDC.time.date", "GDC.time.month"]);
     });
 
     it("should seed an empty list when relativeForm is absent", () => {
@@ -93,7 +110,7 @@ describe("deriveAbsoluteFormGranularitiesFromRelativeForm", () => {
             },
         };
 
-        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, true)).toEqual(expected);
+        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, true, true)).toEqual(expected);
     });
 });
 

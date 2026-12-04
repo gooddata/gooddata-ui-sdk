@@ -3,7 +3,7 @@
 import { fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { type WeekStart } from "@gooddata/sdk-model";
+import { type DateFilterGranularity, type WeekStart } from "@gooddata/sdk-model";
 
 import {
     clickAbsoluteFormFilter,
@@ -17,9 +17,14 @@ import {
     getDateFilterButtonText,
     isDateFilterBodyVisible,
     isRelativeFormVisible,
+    openAbsoluteFormFilter,
     openRelativeFormFilter,
 } from "./extendedDateFilters.test.helpers.js";
-import { type DateFilterOption, type IUiAbsoluteDateFilterForm } from "./interfaces/index.js";
+import {
+    type DateFilterOption,
+    type IUiAbsoluteDateFilterForm,
+    type IUiAbsoluteGranularityDateFilterForm,
+} from "./interfaces/index.js";
 
 describe("DateFilter", () => {
     const weekFilter: IUiAbsoluteDateFilterForm = {
@@ -45,6 +50,63 @@ describe("DateFilter", () => {
             expect(getDateFilterButtonText()).toBe("04/05/2026 – 04/11/2026");
         },
     );
+
+    describe("stored whole weeks while the week tab is hidden", () => {
+        const absoluteForm = (
+            availableGranularities: DateFilterGranularity[],
+        ): IUiAbsoluteDateFilterForm => ({
+            type: "absoluteForm",
+            localIdentifier: "ABSOLUTE_FORM",
+            name: "",
+            visible: true,
+            availableGranularities,
+        });
+        const storedWeeks: IUiAbsoluteGranularityDateFilterForm = {
+            type: "absoluteGranularityForm",
+            localIdentifier: "ABSOLUTE_FORM",
+            name: "",
+            visible: true,
+            granularity: "GDC.time.week",
+            from: "2026-48",
+            to: "2026-48",
+        };
+        const withoutWeeks = absoluteForm(["GDC.time.date", "GDC.time.month"]);
+
+        it("names them by their days on the button", () => {
+            createDateFilter({
+                filterOptions: { absoluteForm: withoutWeeks },
+                selectedFilterOption: storedWeeks,
+                isAbsoluteDateFilterGranularityEnabled: true,
+            });
+
+            expect(getDateFilterButtonText()).toBe("11/22/2026 – 11/28/2026");
+        });
+
+        it("opens them on the day tab and applies them as days", () => {
+            const onApply = vi.fn<(option: DateFilterOption, excludeCurrentPeriod: boolean) => void>();
+            createDateFilter({
+                filterOptions: { absoluteForm: withoutWeeks },
+                selectedFilterOption: storedWeeks,
+                isAbsoluteDateFilterGranularityEnabled: true,
+                onApply,
+            });
+            openAbsoluteFormFilter();
+
+            expect(document.querySelector(".s-absolute-filter-form-granularity-tabs")).not.toHaveTextContent(
+                "Weeks",
+            );
+            clickApplyButton();
+            expect(onApply).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    type: "absoluteForm",
+                    granularity: "GDC.time.date",
+                    from: "2026-11-22",
+                    to: "2026-11-28",
+                }),
+                false,
+            );
+        });
+    });
 
     it.each([
         ["the default filter title", undefined, "Date range"],

@@ -65,6 +65,8 @@ export interface IMeasureDateFilterPickerProps {
      * `enableAbsoluteDateFilterGranularity` setting). A filter that already has them keeps them without it.
      */
     isAbsoluteGranularityEnabled?: boolean;
+    /** Offers whole weeks too in the static period. */
+    isAbsoluteWeekEnabled?: boolean;
     /**
      * The metric's stored additional date filters: its attribute filters on the date dataset's own
      * attributes, in the shape the filter bar's additional-filter components edit.
@@ -116,6 +118,7 @@ export function MeasureDateFilterPicker({
     weekStart,
     activeCalendars,
     isAbsoluteGranularityEnabled = false,
+    isAbsoluteWeekEnabled = false,
     additionalDateAttributeFilters = NO_ADDITIONAL_FILTERS,
     areAdditionalDateFiltersSupported = false,
     emptyDateValuesFilter,
@@ -232,6 +235,7 @@ export function MeasureDateFilterPicker({
                     isDisabled={isOtherFiltersDisabled}
                     activeCalendars={activeCalendars}
                     isAbsoluteGranularityEnabled={isAbsoluteGranularityEnabled}
+                    isAbsoluteWeekEnabled={isAbsoluteWeekEnabled}
                     onPeriodRangeValidityChange={setIsPeriodRangeValid}
                 />
                 {areAdditionalDateFiltersSupported ? (

@@ -103,6 +103,7 @@ export function* createDashboardTabHandler(ctx: DashboardContext, cmd: ICreateDa
     const dateFilterConfig = deriveAbsoluteFormGranularitiesFromRelativeForm(
         rawDateFilterConfig,
         !!settings.enableAbsoluteDateFilterGranularity,
+        !!settings.enableWeekForAbsoluteDateFilterGranularity,
     );
     const activeCalendars: ReturnType<typeof selectActiveCalendars> = yield select(selectActiveCalendars);
 

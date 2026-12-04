@@ -157,23 +157,36 @@ export const convertToRawExportRequest = (
     };
 };
 
+// The API reads execution settings without sampling back with 100 and accepts only a lower value on write.
+const withoutFullDataSampling = (settings: AutomationRawExportAutomationRequest["executionSettings"]) => {
+    if (settings?.dataSamplingPercentage === undefined || settings.dataSamplingPercentage < 100) {
+        return settings;
+    }
+    const { dataSamplingPercentage: _dataSamplingPercentage, ...writableSettings } = settings;
+    return writableSettings;
+};
+
 /**
- * Keeps a raw export as it is stored. Only the time zone and the delimiter follow the export definition.
+ * Keeps a raw export as it is stored. Only the time zone and the delimiter follow the export definition,
+ * and a data sampling of 100 % is left out, because the API does not accept it back.
  */
 export const convertToStoredRawExportRequest = (
     exportRequest: IExportDefinitionVisualizationObjectRequestPayload,
     stored: AutomationRawExportAutomationRequest,
 ): AutomationRawExportAutomationRequest => {
+    const storedSettings = withoutFullDataSampling(stored.executionSettings);
     const timezone = exportRequest.timezoneId;
     const delimiter = exportRequest.settings?.delimiter || undefined;
     if (
-        (stored.executionSettings?.timezone ?? undefined) === timezone &&
+        (storedSettings?.timezone ?? undefined) === timezone &&
         (stored.delimiter || undefined) === delimiter
     ) {
-        return stored;
+        return storedSettings === stored.executionSettings
+            ? stored
+            : { ...stored, executionSettings: storedSettings };
     }
 
-    const { timezone: _timezone, ...settings } = stored.executionSettings ?? {};
+    const { timezone: _timezone, ...settings } = storedSettings ?? {};
     const executionSettings = { ...settings, ...(timezone ? { timezone } : {}) };
     const { delimiter: _delimiter, ...storedWithoutDelimiter } = stored;
 

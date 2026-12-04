@@ -127,7 +127,7 @@ describe("sdk-code-schemas v1", () => {
     it("prefixes every v2 Publisher title nested inside a def too", () => {
         const titles = v2Defs().flatMap(([, def]) => titlesIn(def));
 
-        expect(titles).toHaveLength(60);
+        expect(titles).toHaveLength(61);
         expect(titles.filter((title) => !/^Publisher .+ V2$/.test(title))).toEqual([]);
     });
 

@@ -5,12 +5,11 @@ import {
     type IComputedAttributeMetadataObject,
     type IComputedAttributeMetadataObjectDefinition,
     idRef,
-    insightId,
-    insightTitle,
     isComputedAttributeMetadataObject,
 } from "@gooddata/sdk-model";
 
 import type { IAsCodeMutationPort, IAsCodeReference } from "../asCode/descriptor.js";
+import { listDependentObjects } from "../asCode/references.js";
 import type { ServerIdentity } from "../asCode/serverIdentity.js";
 import { convertComputedAttributeToCatalogItem } from "../catalogItem/converter.js";
 import type { ICatalogItemComputedAttribute } from "../catalogItem/types.js";
@@ -45,28 +44,19 @@ export function loadComputedAttribute(
         .getComputedAttribute(idRef(item.identifier, "computedAttribute"));
 }
 
-/** Insights, metrics, dashboards, computed attributes, and data filters referencing a computed attribute. @internal */
-export async function listComputedAttributeReferences(
+/**
+ * Objects that depend on a computed attribute: visualizations, metrics, other computed attributes,
+ * data filters, dashboards and documents. @internal
+ */
+export function listComputedAttributeReferences(
     backend: IAnalyticalBackend,
     workspace: string,
     item: ICatalogItemComputedAttribute,
 ): Promise<IAsCodeReference[]> {
-    const referencing = await backend
-        .workspace(workspace)
-        .computedAttributes()
-        .getComputedAttributeReferencingObjects(idRef(item.identifier, "computedAttribute"));
-    return [
-        ...(referencing.insights ?? []).map((insight) => ({
-            ...idRef(insightId(insight), "insight"),
-            title: insightTitle(insight),
-        })),
-        ...[
-            ...(referencing.measures ?? []),
-            ...(referencing.analyticalDashboards ?? []),
-            ...(referencing.computedAttributes ?? []),
-            ...(referencing.userDataFilters ?? []),
-        ].map(({ id, type, title }) => ({ ...idRef(id, type), title })),
-    ];
+    // A dashboard's filter context is internal to it; the dashboard itself is listed already.
+    return listDependentObjects(backend, workspace, idRef(item.identifier, "computedAttribute"), {
+        excludeTypes: ["filterContext"],
+    });
 }
 
 /**

@@ -14,6 +14,7 @@ import {
 import { type HChart, type HighchartsOptions } from "../lib/index.js";
 
 import { initChartPlugins } from "./chartPlugins.js";
+import { registerTextSpacingReflow } from "./textSpacingReflow.js";
 import "highcharts/esm/highcharts-more.js";
 import "highcharts/esm/modules/drilldown.js";
 import "highcharts/esm/modules/treemap.js";
@@ -54,6 +55,7 @@ export class Chart extends Component<IChartProps> {
 
     private chart!: HChart;
     private chartRef!: HTMLElement;
+    private unregisterTextSpacingReflow?: () => void;
 
     private id = `gd-highcharts-chart-${uuid()}`;
 
@@ -101,6 +103,7 @@ export class Chart extends Component<IChartProps> {
 
     public override componentWillUnmount(): void {
         window.removeEventListener(FOCUS_HIGHCHARTS_DATAPOINT_EVENT, this.focusDatapoint);
+        this.unregisterTextSpacingReflow?.();
 
         try {
             this.chart.destroy();
@@ -126,6 +129,8 @@ export class Chart extends Component<IChartProps> {
     }
 
     public createChart(config: HighchartsOptions): void {
+        this.unregisterTextSpacingReflow?.();
+        this.unregisterTextSpacingReflow = undefined;
         const chartConfig = (config as any).chart;
 
         try {
@@ -141,6 +146,7 @@ export class Chart extends Component<IChartProps> {
                 this.props.callback,
             );
             this.chart.id = this.id;
+            this.unregisterTextSpacingReflow = registerTextSpacingReflow(this.chart);
         } catch (error) {
             console.error("Chart could not be rendered with the current config.", error);
         }

@@ -5,9 +5,12 @@ import { invariant } from "ts-invariant";
 import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
 import {
     type DateFilterOfAnyType,
+    type DatePeriodLiteral,
+    type IAbsoluteGranularityDateFilter,
     type IAttributeElement,
     type IAttributeFilter,
     type IRelativeDateFilter,
+    type WeekStart,
     attributeElementsCount,
     filterAttributeElements,
     filterObjRef,
@@ -28,6 +31,8 @@ import {
     type ResolvableFilter,
 } from "../../../types/commonTypes.js";
 
+import { periodLiteralToFirstDay, periodLiteralToLastDay } from "./periodDays.js";
+
 const MAX_ELEMENTS_COUNT_PER_REQUEST = 500; // should cover all attribute filters created by UI where we have 500 elements limit
 
 /**
@@ -37,8 +42,12 @@ const MAX_ELEMENTS_COUNT_PER_REQUEST = 500; // should cover all attribute filter
  *  = all selected elements of attribute filter
  *  + from/to limits of relative date filter
  *  + from/to limits of absolute date filter
+ *  + first and last day of absolute date filter with granularity; an empty string stands for the
+ *    missing side of an open range. The resolution fails for a period that is not valid.
  *  @param backend - Analytical backend instance
  *  @param workspace - Workspace id
+ *  @param options - `weekStart` is the first day of the week; required when a filter has whole weeks,
+ *    as their days depend on it, and the resolution fails without it
  * @returns Map of resolved filter values per filter's identifier (date dimension ref or attribute DF ref)
  * @alpha
  */
@@ -46,6 +55,7 @@ export async function resolveFilterValues(
     filters: ResolvableFilter[],
     backend?: IAnalyticalBackend,
     workspace?: string,
+    options: { weekStart?: WeekStart } = {},
 ): Promise<IResolvedFilterValues> {
     const promises: Promise<IResolvedDateFilterValue | IResolvedAttributeFilterValues | undefined>[] =
         filters.map((filter) => {
@@ -57,11 +67,8 @@ export async function resolveFilterValues(
                 return Promise.resolve(resolved);
             }
 
-            // The drill event gets no days for this filter, because its periods are not resolved to days yet.
-            // The days of a week depend on the week start setting and an open range has no first or last day.
-            // Sending the periods instead would make the receiver read them as days.
             if (isAbsoluteGranularityDateFilter(filter)) {
-                return Promise.resolve(undefined);
+                return Promise.resolve(resolveAbsoluteGranularityDateFilterValues(filter, options.weekStart));
             }
 
             invariant(backend, `backend needs to be provided for this type of filter: ${filter}`);
@@ -98,6 +105,42 @@ export async function resolveFilterValues(
             return result;
         }, resolvedValuesMap);
     });
+}
+
+/**
+ * Stands for the missing side of an open range.
+ */
+const OPEN_RANGE_BOUNDARY = "";
+
+function resolveAbsoluteGranularityDateFilterValues(
+    filter: IAbsoluteGranularityDateFilter,
+    weekStart: WeekStart | undefined,
+): IResolvedDateFilterValue {
+    const { granularity, from, to } = filter.absoluteGranularityDateFilter;
+
+    return {
+        from: resolvedDay(filter, from, periodLiteralToFirstDay(granularity, from, weekStart)),
+        to: resolvedDay(filter, to, periodLiteralToLastDay(granularity, to, weekStart)),
+    };
+}
+
+/**
+ * A period that is not valid fails the resolution: neither its literal nor an empty string, which
+ * stands for an open range, is a day the receiver could use.
+ */
+function resolvedDay(
+    filter: IAbsoluteGranularityDateFilter,
+    period: DatePeriodLiteral | undefined,
+    day: string | undefined,
+): string {
+    if (period === undefined) {
+        return OPEN_RANGE_BOUNDARY;
+    }
+    invariant(
+        day,
+        `period '${period}' of granularity '${filter.absoluteGranularityDateFilter.granularity}' cannot be resolved to a day`,
+    );
+    return day;
 }
 
 async function resolveRelativeDateFilterValues(

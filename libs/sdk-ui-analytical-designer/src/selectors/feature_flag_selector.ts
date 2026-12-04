@@ -382,6 +382,12 @@ export const enableAbsoluteDateFilterGranularity = createSelector(
     (flags) => (flags?.enableAbsoluteDateFilterGranularity ?? false) as boolean,
 );
 
+// offers the week tab in the absolute date filter
+export const enableWeekForAbsoluteDateFilterGranularity = createSelector(
+    [getFeatureFlags],
+    (flags) => (flags?.enableWeekForAbsoluteDateFilterGranularity ?? false) as boolean,
+);
+
 export const enableImprovedMetricDateFilter = createSelector(
     [getFeatureFlags],
     (flags) => (flags?.enableImprovedMetricDateFilter ?? false) as boolean,

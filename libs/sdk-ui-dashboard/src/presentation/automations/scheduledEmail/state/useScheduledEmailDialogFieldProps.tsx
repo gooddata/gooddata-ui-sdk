@@ -2,7 +2,12 @@
 
 import { type KeyboardEvent } from "react";
 
-import { type DashboardAttachmentType, type WidgetAttachmentType } from "@gooddata/sdk-model";
+import {
+    type DashboardAttachmentType,
+    type WidgetAttachmentType,
+    insightVisualizationType,
+} from "@gooddata/sdk-model";
+import { getInsightVisualizationMeta } from "@gooddata/sdk-ui-ext";
 import { getTimezoneDisplayLabel } from "@gooddata/sdk-ui-kit";
 
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
@@ -158,9 +163,9 @@ export function useScheduledEmailDialogMessageProps(): IScheduledEmailDialogMess
 export function useScheduledEmailDialogWidgetAttachmentsProps(): IScheduledEmailDialogWidgetAttachmentsProps {
     const {
         settings,
-        features: { enableSlideshowExports },
+        features: { enableSlideshowExports, canExportTabular },
     } = useAutomationsContext();
-    const { exportTemplates } = useScheduledEmailDialogContext();
+    const { exportTemplates, insight } = useScheduledEmailDialogContext();
     const { selectedAttachments, xlsxSettings, pdfSettings, csvSettings, csvRawSettings, slidesTemplateIds } =
         useScheduledExportAttachments();
     const {
@@ -187,6 +192,11 @@ export function useScheduledEmailDialogWidgetAttachmentsProps(): IScheduledEmail
         onCsvRawSettingsChange,
         isSlidesExportEnabled: enableSlideshowExports,
         isAccessibilityModeEnabled: settings?.enableAccessibilityMode === true,
+        isRawExportEnabled: settings?.enableRawExports === true,
+        isTabularExportEnabled: canExportTabular,
+        // The widget's own type decides, not the "show as table" view of the user who edits the schedule.
+        isTabularPdfSupported: !!insight && insightVisualizationType(insight) === "table",
+        isDataExportSupported: !!insight && getInsightVisualizationMeta(insight, settings).supportsExport,
         exportTemplates,
         slidesTemplateIds,
         onSlidesTemplateIdChange,
@@ -202,7 +212,7 @@ export function useScheduledEmailDialogWidgetAttachmentsProps(): IScheduledEmail
  */
 export function useScheduledEmailDialogDashboardAttachmentsProps(): IScheduledEmailDialogDashboardAttachmentsProps {
     const {
-        features: { enableSlideshowExports },
+        features: { enableSlideshowExports, canExportTabular },
     } = useAutomationsContext();
     const { exportTemplates, dashboardFilters, isCrossFiltering } = useScheduledEmailDialogContext();
     const { selectedAttachments, xlsxSettings, slidesTemplateIds } = useScheduledExportAttachments();
@@ -219,6 +229,7 @@ export function useScheduledEmailDialogDashboardAttachmentsProps(): IScheduledEm
         xlsxSettings,
         onXlsxSettingsChange,
         isSlidesExportEnabled: enableSlideshowExports,
+        isTabularExportEnabled: canExportTabular,
         exportTemplates,
         slidesTemplateIds,
         onSlidesTemplateIdChange,

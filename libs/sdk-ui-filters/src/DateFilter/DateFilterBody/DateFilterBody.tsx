@@ -189,6 +189,16 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
         ],
     );
 
+    // A stored range of whole weeks the form does not offer becomes days stored as the form stores picked days.
+    const absoluteDaysOptions = useMemo(
+        () => ({
+            weekStart: props.weekStart,
+            isTimeForAbsoluteRangeEnabled: props.isTimeForAbsoluteRangeEnabled,
+            isSecondsForAbsoluteRangeEnabled: props.isSecondsForAbsoluteRangeEnabled,
+        }),
+        [props.weekStart, props.isTimeForAbsoluteRangeEnabled, props.isSecondsForAbsoluteRangeEnabled],
+    );
+
     const changeRoute = (newRoute: DateFilterRoute = null): void => {
         setRoute(newRoute);
     };
@@ -207,6 +217,7 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
             const correctedOption = ensureCompatibleAbsoluteGranularity(
                 baseOption,
                 filteredAbsoluteAvailableGranularities,
+                absoluteDaysOptions,
             );
 
             if (correctedOption !== baseOption) {
@@ -330,6 +341,7 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
             const correctedOption = ensureCompatibleAbsoluteGranularity(
                 selectedFilterOption,
                 filteredAbsoluteAvailableGranularities,
+                absoluteDaysOptions,
             );
             if (correctedOption !== selectedFilterOption) {
                 onSelectedFilterOptionChange(correctedOption);
@@ -342,6 +354,7 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
         selectedFilterOption,
         onSelectedFilterOptionChange,
         filteredAbsoluteAvailableGranularities,
+        absoluteDaysOptions,
     ]);
 
     // Keep the same behavior as `DateFilterBody`:

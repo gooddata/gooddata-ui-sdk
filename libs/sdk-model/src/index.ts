@@ -1486,6 +1486,15 @@ export type {
     IDeclarativeGranularitiesFormatting,
 } from "./ldm/declarativeModel/index.js";
 export type { ICustomApplicationSetting } from "./customApplicationSettings/index.js";
+export type {
+    CatalogViewObjectType,
+    ICatalogViewResolution,
+    ICatalogViewFolder,
+    ICatalogViewRoot,
+    ICatalogViewObject,
+    CatalogViewNode,
+    ICatalogViewOption,
+} from "./catalogView/index.js";
 
 export {
     type IExportTemplate,
@@ -2028,9 +2037,11 @@ export {
 export {
     type PublisherContentVersionV2,
     type IPublisherAbsolutePeriodV2,
+    type IPublisherAbsoluteGranularityPeriodV2,
     type IPublisherRelativePeriodV2,
     type PublisherPeriodV2,
     isPublisherAbsolutePeriodV2,
+    isPublisherAbsoluteGranularityPeriodV2,
     isPublisherRelativePeriodV2,
     type IPublisherDocumentDefaultsV2,
     type IPublisherDocumentStyleV2,

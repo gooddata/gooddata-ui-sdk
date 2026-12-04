@@ -73,6 +73,7 @@ export {
     getDateFilterTitleUsingTranslator,
 } from "./DateFilter/utils/Translations/DateFilterTitle.js";
 export { formatDateRangeParameterPeriod } from "./DateFilter/utils/Translations/DateRangeParameterPeriod.js";
+export { periodLiteralToFirstDay, periodLiteralToLastDay } from "./DateFilter/utils/periodLiterals.js";
 export {
     formatAbsoluteDateRange,
     getLocalizedIcuDateFormatPattern,
@@ -109,8 +110,13 @@ export {
     filterFiscalGranularities,
     getTabForPreset,
     ensureCompatibleGranularity,
+    ensureCompatibleAbsoluteGranularity,
     STANDARD_GRANULARITIES_WITH_FISCAL_EQUIVALENT,
 } from "./DateFilter/utils/presetFilterUtils.js";
+export type {
+    AbsoluteFormOption,
+    IAbsoluteGranularityToDaysOptions,
+} from "./DateFilter/AbsoluteDateFilterForm/conversions.js";
 // Canonical fiscal-granularity check lives in sdk-model; re-exported to preserve this package's public API.
 export { isFiscalGranularity } from "@gooddata/sdk-model";
 

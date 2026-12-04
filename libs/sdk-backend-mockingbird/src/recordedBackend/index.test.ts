@@ -130,5 +130,16 @@ describe("recordedBackend", () => {
                 await expect(load()).rejects.toBeInstanceOf(UnexpectedResponseError);
             });
         });
+
+        describe("catalogViews", () => {
+            it("resolves no active view and no available views", async () => {
+                const resolution = await recordedBackend(ReferenceRecordings.Recordings)
+                    .workspace("ws")
+                    .catalogViews()
+                    .resolveView(["attribute", "measure"]);
+
+                expect(resolution).toEqual({ availableViews: [] });
+            });
+        });
     });
 });

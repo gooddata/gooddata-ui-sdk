@@ -8,16 +8,19 @@ import {
     type ChatEvent,
 } from "../store/events.js";
 
-/** Built-in copilot workflows. Applications may supply their own string enum. @alpha */
+/**
+ * Built-in copilot workflows. Applications may supply their own string enum.
+ * @public
+ * */
 export enum CopilotBuildType {
     /** Dashboard creation and editing. */
     Dashboard = "dashboard",
 }
 
-/** Derived workflow progress, independent of host presentation. @alpha */
+/** Derived workflow progress, independent of host presentation. @public */
 export type CopilotStatus = "idle" | "generating" | "building" | "waiting";
 
-/** An object managed by a registered workflow. @alpha */
+/** An object managed by a registered workflow. @public */
 export interface ICopilotTarget<TBuild extends string = CopilotBuildType> {
     /** Registered workflow type. */
     readonly type: TBuild;
@@ -25,7 +28,7 @@ export interface ICopilotTarget<TBuild extends string = CopilotBuildType> {
     readonly objectId: string;
 }
 
-/** Host facts used to resolve events, never application services. @alpha */
+/** Host facts used to resolve events, never application services. @public */
 export interface ICopilotContext<TBuild extends string = CopilotBuildType> {
     /** Currently displayed workflow. */
     readonly type?: TBuild;
@@ -37,7 +40,7 @@ export interface ICopilotContext<TBuild extends string = CopilotBuildType> {
     readonly builderTarget?: ICopilotTarget<TBuild>;
 }
 
-/** Scope of a progress query. @alpha */
+/** Scope of a progress query. @public */
 export interface ICopilotScope<TBuild extends string = CopilotBuildType> {
     /** Workflow to query. */
     readonly type: TBuild;
@@ -49,7 +52,7 @@ export interface ICopilotScope<TBuild extends string = CopilotBuildType> {
     readonly isBuilder?: boolean;
 }
 
-/** Conversation that supplied an applied definition. @alpha */
+/** Conversation that supplied an applied definition. @public */
 export interface ICopilotSource {
     /** Local conversation identifier, distinct from the backend thread. */
     readonly conversationId: string;
@@ -57,7 +60,7 @@ export interface ICopilotSource {
     readonly threadId?: string;
 }
 
-/** Origin and intended target of a host definition application. @alpha */
+/** Origin and intended target of a host definition application. @public */
 export interface ICopilotApplicationSource<TBuild extends string = CopilotBuildType> {
     /** Intended object. The acknowledgement may supply its final identifier. */
     readonly target: ICopilotTarget<TBuild>;
@@ -67,7 +70,7 @@ export interface ICopilotApplicationSource<TBuild extends string = CopilotBuildT
     readonly threadId?: string;
 }
 
-/** Foreground interaction; background requests are tracked independently. @alpha */
+/** Foreground interaction; background requests are tracked independently. @public */
 export interface ICopilotInteraction<TBuild extends string = CopilotBuildType> {
     /** Local conversation. */
     readonly conversationId?: string;
@@ -83,7 +86,7 @@ export interface ICopilotInteraction<TBuild extends string = CopilotBuildType> {
     readonly build?: { readonly type: TBuild; readonly intent: "create" | "edit" };
 }
 
-/** A potentially editing response, including provisional requests without a skill. @alpha */
+/** A potentially editing response, including provisional requests without a skill. @public */
 export interface ICopilotRequest<TBuild extends string = CopilotBuildType> {
     /** Monotonic request revision, distinguishing follow-ups in the same conversation. */
     readonly revision: number;
@@ -111,7 +114,7 @@ export interface ICopilotRequest<TBuild extends string = CopilotBuildType> {
     readonly applicationIds: readonly string[];
 }
 
-/** An application awaiting an explicit host acknowledgement. @alpha */
+/** An application awaiting an explicit host acknowledgement. @public */
 export interface ICopilotApplication<
     TBuild extends string = CopilotBuildType,
 > extends ICopilotApplicationSource<TBuild> {
@@ -123,7 +126,7 @@ export interface ICopilotApplication<
     readonly requestRevision: number;
 }
 
-/** Read-only workflow state shared by headless and React consumers. @alpha */
+/** Read-only workflow state shared by headless and React consumers. @public */
 export interface ICopilotSnapshot<TBuild extends string = CopilotBuildType> {
     /** Last host facts. */
     readonly context: ICopilotContext<TBuild>;
@@ -156,7 +159,7 @@ export interface ICopilotSnapshot<TBuild extends string = CopilotBuildType> {
     readonly revision: number;
 }
 
-/** Pure definition target resolver and host effect for one workflow. @alpha */
+/** Pure definition target resolver and host effect for one workflow. @public */
 export interface ICopilotRegistration<TBuild extends string = CopilotBuildType> {
     /** Workflow activated by these skills. */
     readonly type: TBuild;
@@ -180,7 +183,7 @@ export interface ICopilotRegistration<TBuild extends string = CopilotBuildType> 
     ) => void;
 }
 
-/** Configuration of an isolated copilot instance. @alpha */
+/** Configuration of an isolated copilot instance. @public */
 export interface ICopilotConfiguration<TBuild extends string = CopilotBuildType> {
     /** Workflow registrations, in matching order. */
     readonly registrations: readonly ICopilotRegistration<TBuild>[];
@@ -188,7 +191,7 @@ export interface ICopilotConfiguration<TBuild extends string = CopilotBuildType>
     readonly onClarificationQuestions?: (event: ChatClarificationQuestionsEvent) => void;
 }
 
-/** Explicit, deterministic input to the workflow engine. @alpha */
+/** Explicit, deterministic input to the workflow engine. @public */
 export type CopilotInput<TBuild extends string = CopilotBuildType> =
     | { readonly kind: "event"; readonly event: ChatEvent }
     | { readonly kind: "context"; readonly context: ICopilotContext<TBuild> }

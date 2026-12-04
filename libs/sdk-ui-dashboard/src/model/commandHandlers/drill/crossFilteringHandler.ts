@@ -30,7 +30,7 @@ import {
 } from "../../store/drill/drillSelectors.js";
 import { drillActions } from "../../store/drill/index.js";
 import { selectAttributeFilterConfigsDisplayAsLabelMap } from "../../store/tabs/attributeFilterConfigs/attributeFilterConfigsSelectors.js";
-import { selectFilterContextDraggableFilterItems } from "../../store/tabs/filterContext/filterContextSelectors.js";
+import { selectFilterContextDraggableFilterItemsOfAnyType } from "../../store/tabs/filterContext/filterContextSelectors.js";
 import { tabsActions } from "../../store/tabs/index.js";
 import { selectActiveOrDefaultTabLocalIdentifier } from "../../store/tabs/tabsSelectors.js";
 import { type DashboardContext } from "../../types/commonTypes.js";
@@ -135,9 +135,8 @@ export function* crossFilteringHandler(ctx: DashboardContext, cmd: ICrossFilteri
     );
 
     const widgetRef = cmd.payload.drillEvent.widgetRef!;
-    // TODO INE: MC-5779 - date filters with dimension of the whole-period type are not counted here yet.
-    const currentFilters: ReturnType<typeof selectFilterContextDraggableFilterItems> = yield select(
-        selectFilterContextDraggableFilterItems,
+    const currentFilters: ReturnType<typeof selectFilterContextDraggableFilterItemsOfAnyType> = yield select(
+        selectFilterContextDraggableFilterItemsOfAnyType,
     );
     const dateAttributes: ReturnType<typeof selectCatalogDateAttributes> =
         yield select(selectCatalogDateAttributes);

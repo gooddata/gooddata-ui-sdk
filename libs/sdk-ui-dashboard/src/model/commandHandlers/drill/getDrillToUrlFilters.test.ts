@@ -31,7 +31,8 @@ describe("getDrillToUrlFiltersWithResolvedValues", () => {
         const gen = getDrillToUrlFiltersWithResolvedValues(ctx, idRef("widget"));
         gen.next(); // -> call(query, queryWidgetFilters)
         gen.next([dateFilter]); // provide effective filters -> select(enableFilterValuesResolution...)
-        gen.next(true); // flag on -> call(resolveFilterValues)
+        gen.next(true); // flag on -> select(selectWeekStart)
+        gen.next("Monday"); // -> call(resolveFilterValues)
 
         // Inject a failure at the resolveFilterValues call; it must propagate out of the saga.
         expect(() => gen.throw(new Error("backend rejected the filter"))).toThrow(
@@ -53,6 +54,12 @@ describe("getDrillToUrlFiltersWithResolvedValues", () => {
         gen.next();
         gen.next([dateFilter]);
         gen.next(true);
+        const resolution = gen.next("Monday");
+
+        // the week start of the workspace decides the days of a week filter
+        expect(resolution.value).toMatchObject({
+            payload: { args: [[dateFilter], undefined, undefined, { weekStart: "Monday" }] },
+        });
 
         const result = gen.next(resolvedFilterValues);
 

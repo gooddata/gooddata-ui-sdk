@@ -1,7 +1,14 @@
 // (C) 2026 GoodData Corporation
 
+import { type DatePeriodLiteral } from "../../base/dateGranularities.js";
+import {
+    isDatePeriodGranularity,
+    isValidDatePeriodLiteral,
+    isValidDatePeriodRange,
+} from "../../base/datePeriodLiterals.js";
 import { type IDashboardAttributeFilterConfig } from "../../dashboard/dashboard.js";
 import {
+    type IDashboardAbsoluteGranularityDateFilter,
     type IDashboardArbitraryAttributeFilter,
     type IDashboardAttributeFilter,
     type IDashboardAttributeFilterByDate,
@@ -61,6 +68,7 @@ import {
     uniqueArrayOf,
 } from "./checks.js";
 import {
+    type IPublisherAbsoluteGranularityPeriodV2,
     type IPublisherAbsolutePeriodV2,
     type IPublisherDocumentContentBaseV2,
     type IPublisherDocumentDefaultsV2,
@@ -459,6 +467,69 @@ const dateFilterKeys = {
     emptyValueHandling: optional(oneOf(["include", "exclude", "only"])),
 } satisfies KeyTable<DateFilterBody>;
 
+const datePeriodGranularity = satisfying(
+    isDatePeriodGranularity,
+    "a week, month, quarter or year granularity",
+);
+
+/**
+ * Runs `check`, then, when it found nothing, checks the ends of a range of periods: each one set is a
+ * literal of the granularity, at least one is set, and `from` is not after `to`.
+ */
+function withPeriodRange(check: Check): Check {
+    return (value, path, issues) => {
+        const issuesBefore = issues.length;
+        check(value, path, issues);
+        if (
+            issues.length > issuesBefore ||
+            !isPlainObject(value) ||
+            !isDatePeriodGranularity(value["granularity"])
+        ) {
+            return;
+        }
+        const { granularity, from, to } = value;
+        if (from === undefined && to === undefined) {
+            issues.push({ path, message: 'Expected at least one of "from" and "to".' });
+            return;
+        }
+        const invalid = (["from", "to"] as const).filter(
+            (edge) => value[edge] !== undefined && !isValidDatePeriodLiteral(granularity, value[edge]),
+        );
+        for (const edge of invalid) {
+            issues.push({
+                path: joinPath(path, edge),
+                message: `Expected a ${granularity} period literal, got ${describeValue(value[edge])}.`,
+            });
+        }
+        if (
+            invalid.length === 0 &&
+            from !== undefined &&
+            to !== undefined &&
+            !isValidDatePeriodRange(granularity, from, to)
+        ) {
+            issues.push({
+                path: joinPath(path, "from"),
+                message: `Expected a period not after ${describeValue(to)}, got ${describeValue(from)}.`,
+            });
+        }
+    };
+}
+
+// Both ends optional here; withPeriodRange requires one of them.
+type AbsoluteGranularityDateFilterBody = Omit<
+    IDashboardAbsoluteGranularityDateFilter["dashboardAbsoluteGranularityDateFilter"],
+    "from" | "to"
+> & { from?: DatePeriodLiteral; to?: DatePeriodLiteral };
+
+const absoluteGranularityDateFilterKeys = {
+    granularity: required(datePeriodGranularity),
+    from: optional(nonEmptyString),
+    to: optional(nonEmptyString),
+    dataSet: optional(ref),
+    localIdentifier: optional(id),
+    emptyValueHandling: optional(oneOf(["include", "exclude", "only"])),
+} satisfies KeyTable<AbsoluteGranularityDateFilterBody>;
+
 const measureValueFilter = objectOf<IDashboardMeasureValueFilter>()({
     dashboardMeasureValueFilter: required(
         objectOf<IDashboardMeasureValueFilter["dashboardMeasureValueFilter"]>()({
@@ -489,6 +560,13 @@ const filters = arrayOf(
             }),
             dateFilter: objectOf<IDashboardDateFilter>()({
                 dateFilter: required(objectOf<DateFilterBody>()(dateFilterKeys)),
+            }),
+            dashboardAbsoluteGranularityDateFilter: objectOf<IDashboardAbsoluteGranularityDateFilter>()({
+                dashboardAbsoluteGranularityDateFilter: required(
+                    withPeriodRange(
+                        objectOf<AbsoluteGranularityDateFilterBody>()(absoluteGranularityDateFilterKeys),
+                    ),
+                ),
             }),
             dashboardMeasureValueFilter: measureValueFilter,
         },
@@ -522,6 +600,16 @@ const documentFilters = arrayOf(
             }),
             dateFilter: objectOf<IDashboardDateFilter>()({
                 dateFilter: required(objectOf<Named<DateFilterBody>>()({ ...dateFilterKeys, ...named })),
+            }),
+            dashboardAbsoluteGranularityDateFilter: objectOf<IDashboardAbsoluteGranularityDateFilter>()({
+                dashboardAbsoluteGranularityDateFilter: required(
+                    withPeriodRange(
+                        objectOf<Named<AbsoluteGranularityDateFilterBody>>()({
+                            ...absoluteGranularityDateFilterKeys,
+                            ...named,
+                        }),
+                    ),
+                ),
             }),
             dashboardMeasureValueFilter: measureValueFilter,
         },
@@ -749,6 +837,14 @@ const periodVariants = {
         from: required(date),
         to: required(date),
     }),
+    absoluteGranularity: withPeriodRange(
+        objectOf<IPublisherAbsoluteGranularityPeriodV2>()({
+            type: required(oneOf(["absoluteGranularity"])),
+            granularity: required(datePeriodGranularity),
+            from: required(nonEmptyString),
+            to: required(nonEmptyString),
+        }),
+    ),
     relative: objectOf<IPublisherRelativePeriodV2>()({
         type: required(oneOf(["relative"])),
         granularity: required(dateFilterGranularity),
@@ -763,12 +859,12 @@ function period(value: unknown, path: string, issues: Issues): void {
         return;
     }
     const { type } = value;
-    if (type === "absolute" || type === "relative") {
+    if (type === "absolute" || type === "absoluteGranularity" || type === "relative") {
         periodVariants[type](value, path, issues);
     } else {
         issues.push({
             path: joinPath(path, "type"),
-            message: `Expected "absolute" or "relative", got ${describeValue(type)}.`,
+            message: `Expected "absolute", "absoluteGranularity" or "relative", got ${describeValue(type)}.`,
         });
     }
 }

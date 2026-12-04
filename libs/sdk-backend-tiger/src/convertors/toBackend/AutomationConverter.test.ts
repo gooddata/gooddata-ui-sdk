@@ -211,6 +211,46 @@ describe("convertAutomation (toBackend) — raw exports", () => {
         expect(cleared).toEqual({ ...stored.requestPayload, executionSettings: undefined });
     });
 
+    it("leaves a data sampling of 100 % out of a stored raw export", () => {
+        const stored = storedRawExport("Raw data ");
+        const withSettings = (
+            executionSettings: JsonApiAutomationInAttributesRawExportsInner["requestPayload"]["executionSettings"],
+        ) => ({ requestPayload: { ...stored.requestPayload, executionSettings } });
+        const inPrague = schedule(rawExport("", "Europe/Prague"));
+
+        const [sameTimezone] = convertedRawExports(inPrague, undefined, [
+            withSettings({ timezone: "Europe/Prague", dataSamplingPercentage: 100 }),
+        ]);
+        const [movedTimezone] = convertedRawExports(inPrague, undefined, [
+            withSettings({ timezone: "America/New_York", dataSamplingPercentage: 100 }),
+        ]);
+        const [noTimezone] = convertedRawExports(schedule(rawExport("")), undefined, [
+            withSettings({ dataSamplingPercentage: 100 }),
+        ]);
+
+        expect(sameTimezone).toEqual(stored.requestPayload);
+        expect(movedTimezone).toEqual(stored.requestPayload);
+        expect(noTimezone).toEqual({ ...stored.requestPayload, executionSettings: {} });
+    });
+
+    it("keeps a data sampling below 100 % of a stored raw export", () => {
+        const stored = storedRawExport("Raw data ");
+        const sampled = {
+            requestPayload: {
+                ...stored.requestPayload,
+                executionSettings: { timezone: "Europe/Prague", dataSamplingPercentage: 50 },
+            },
+        };
+
+        const [same] = convertedRawExports(schedule(rawExport("", "Europe/Prague")), undefined, [sampled]);
+        const [moved] = convertedRawExports(schedule(rawExport("", "America/New_York")), undefined, [
+            sampled,
+        ]);
+
+        expect(same).toBe(sampled.requestPayload);
+        expect(moved.executionSettings).toEqual({ timezone: "America/New_York", dataSamplingPercentage: 50 });
+    });
+
     it("moves a stored raw export to the delimiter of its export definition", () => {
         const stored = storedRawExport("Raw data ");
         const storedWithDelimiter = { requestPayload: { ...stored.requestPayload, delimiter: "," } };

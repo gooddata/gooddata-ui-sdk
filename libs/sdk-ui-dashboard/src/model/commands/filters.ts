@@ -1430,6 +1430,16 @@ export type ChangeFilterContextSelectionPayload = {
      * @internal
      */
     skipSync?: boolean;
+
+    /**
+     * When true, a date filter set to a period that the loaded periods lack is applied too, and the
+     * dashboard shows the period as removed. By default such a date filter keeps its value. Used for
+     * saved selections (filter views, filters restored from the browser), which can hold a period
+     * deleted after they were saved.
+     *
+     * @internal
+     */
+    applyUnavailablePeriods?: boolean;
 };
 
 /**
@@ -1524,6 +1534,14 @@ export type ChangeFilterContextSelectionParams = {
      * @internal
      */
     skipSync?: boolean;
+
+    /**
+     * When true, a date filter set to a period that the loaded periods lack is applied too.
+     * See {@link ChangeFilterContextSelectionPayload.applyUnavailablePeriods}.
+     *
+     * @internal
+     */
+    applyUnavailablePeriods?: boolean;
 };
 
 /**
@@ -1551,6 +1569,7 @@ export function changeFilterContextSelectionByParams({
     restorePerTabOriginals,
     setAsOriginalToo,
     skipSync,
+    applyUnavailablePeriods,
 }: ChangeFilterContextSelectionParams): ChangeFilterContextSelection {
     return {
         type: "GDC.DASH/CMD.FILTER_CONTEXT.CHANGE_SELECTION",
@@ -1564,6 +1583,7 @@ export function changeFilterContextSelectionByParams({
             restorePerTabOriginals,
             setAsOriginalToo,
             ...(skipSync ? { skipSync } : {}),
+            ...(applyUnavailablePeriods ? { applyUnavailablePeriods } : {}),
         },
     };
 }

@@ -34,6 +34,7 @@ import {
     useResetPeriodWhenUnsupportedByDateDataset,
     useResetPresetWhenUnsupportedOneIsSelected,
     useResetRelativeRangeWhenUnsupportedOneIsSelected,
+    useShowHiddenWeeksAsDays,
     useSupportedDateFilterPresets,
 } from "./supportedPresetsHook.js";
 
@@ -366,4 +367,53 @@ describe("useResetPeriodWhenUnsupportedByDateDataset", () => {
             expect(resetCallback).not.toBeCalled();
         },
     );
+});
+
+describe("useShowHiddenWeeksAsDays", () => {
+    const wholeWeeks: IDateFilterOption = {
+        filterOption: {
+            localIdentifier: "ABSOLUTE_GRANULARITY_FORM",
+            type: "absoluteGranularityForm",
+            name: "",
+            visible: true,
+            granularity: "GDC.time.week",
+            from: "2026-48",
+            to: "2026-48",
+        },
+        excludeCurrentPeriod: false,
+    };
+
+    it("turns whole weeks into the days they cover while the week tab is hidden", () => {
+        const resetCallback = vi.fn();
+        renderHook(() =>
+            useShowHiddenWeeksAsDays(
+                wholeWeeks,
+                ["GDC.time.date", "GDC.time.month"],
+                { weekStart: "Monday" },
+                resetCallback,
+            ),
+        );
+        expect(resetCallback).toHaveBeenCalledWith({
+            excludeCurrentPeriod: false,
+            filterOption: expect.objectContaining({
+                type: "absoluteForm",
+                granularity: "GDC.time.date",
+                from: "2026-11-23",
+                to: "2026-11-29",
+            }),
+        });
+    });
+
+    it("keeps whole weeks while the week tab is offered", () => {
+        const resetCallback = vi.fn();
+        renderHook(() =>
+            useShowHiddenWeeksAsDays(
+                wholeWeeks,
+                ["GDC.time.date", "GDC.time.week_us"],
+                { weekStart: "Monday" },
+                resetCallback,
+            ),
+        );
+        expect(resetCallback).not.toHaveBeenCalled();
+    });
 });

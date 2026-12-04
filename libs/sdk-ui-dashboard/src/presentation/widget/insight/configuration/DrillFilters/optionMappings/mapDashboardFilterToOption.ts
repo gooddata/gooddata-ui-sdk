@@ -21,9 +21,8 @@ import {
     dashboardMeasureValueFilterLocalIdentifier,
     isDashboardAttributeFilter,
     isDashboardAttributeFilterItem,
-    isDashboardDateFilter,
+    isDashboardDateFilterOfAnyType,
     isDashboardMeasureValueFilter,
-    isDashboardParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 
 import { type ObjRefMap } from "../../../../../../_staging/metadata/objRefMap.js";
@@ -130,8 +129,7 @@ export function mapDashboardFilterToOption({
         };
     }
 
-    // the drill does not pass a date filter with granularity yet, so it has no option
-    if (isDashboardDateFilter(dashboardFilter) || isDashboardParameterizedDateFilter(dashboardFilter)) {
+    if (isDashboardDateFilterOfAnyType(dashboardFilter)) {
         const localIdentifier = dashboardFilterLocalIdentifier(dashboardFilter);
 
         if (!localIdentifier) {

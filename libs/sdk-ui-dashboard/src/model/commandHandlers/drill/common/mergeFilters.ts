@@ -1,15 +1,14 @@
 // (C) 2026 GoodData Corporation
 
 import {
+    type DateFilterOfAnyType,
     type FilterContextItem,
     type IAttributeElements,
     type IAttributeFilter,
     type IAttributeFilterWithSelection,
     type IDashboardAttributeFilter,
     type IDashboardMeasureValueFilter,
-    type IDateFilter,
     type IMeasureValueFilter,
-    type IParameterizedDateFilter,
     areObjRefsEqual,
     filterAttributeElements,
     filterMeasureRef,
@@ -22,7 +21,7 @@ import {
     measureValueFilterConditions,
 } from "@gooddata/sdk-model";
 
-export type SourceFilter = IAttributeFilter | IDateFilter | IParameterizedDateFilter | IMeasureValueFilter;
+export type SourceFilter = IAttributeFilter | DateFilterOfAnyType | IMeasureValueFilter;
 
 /**
  * Merges dashboard filters with source filters by intersecting attribute element values

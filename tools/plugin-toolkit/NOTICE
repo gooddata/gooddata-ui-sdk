@@ -3,11 +3,11 @@ Copyright (c) 2017-2026 GoodData Corporation
 This product includes a number of subcomponents with separate copyright notices and license terms below. Your use of these subcomponents is subject to the terms and conditions of the subcomponent's license. This GoodData project does not necessarily use all the open source software referred to below and may also only use portions of a given package. With respect to the open source software listed in this document, if you (i) have any questions, (ii) wish to receive source code for packages under licenses that require their source code to be made available (such as the GNU Lesser Public License), or (iii) discover any errors or omissions in the licensing information provided, please contact us at legal@gooddata.com. Please identify in source code requests: (i) the packages for which you are requesting corresponding source, (ii) the GoodData product (including any available version) with which the package was provided; and (iii) an email address (if available) or postal address at which GoodData may contact you.
 
 --------------------------------------------------------------------------------
-Attribution Notice for @gooddata/plugin-toolkit (11.72.0-alpha.0)
+Attribution Notice for @gooddata/plugin-toolkit (11.72.0-alpha.1)
 Package License: LicenseRef-LICENSE
 Own License File: LICENSE
-Date generated: 2026-11-30
-Revision ID: a5f8cfcc754f077a2408c082b22b89c160a3fe78
+Date generated: 2026-12-03
+Revision ID: f3e6cb1515203480002c0780a94f04c9021653b5
 
 This notice lists the components that @gooddata/plugin-toolkit depends on, directly or through other
 packages, with the license and copyright information reported for each of them.
@@ -19,14 +19,14 @@ change those terms.
 Dependencies
 
 Local GoodData SDK components
-- @gooddata/api-client-tiger (11.72.0-alpha.0) [MIT] — Transitive
-- @gooddata/sdk-backend-base (11.72.0-alpha.0) [MIT] — Transitive
-- @gooddata/sdk-backend-spi (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/sdk-backend-tiger (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/sdk-code-convertors (11.72.0-alpha.0) [MIT] — Transitive
-- @gooddata/sdk-code-schemas (11.72.0-alpha.0) [MIT] — Transitive
-- @gooddata/sdk-model (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/util (11.72.0-alpha.0) [MIT] — Direct
+- @gooddata/api-client-tiger (11.72.0-alpha.1) [MIT] — Transitive
+- @gooddata/sdk-backend-base (11.72.0-alpha.1) [MIT] — Transitive
+- @gooddata/sdk-backend-spi (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/sdk-backend-tiger (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/sdk-code-convertors (11.72.0-alpha.1) [MIT] — Transitive
+- @gooddata/sdk-code-schemas (11.72.0-alpha.1) [MIT] — Transitive
+- @gooddata/sdk-model (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/util (11.72.0-alpha.1) [MIT] — Direct
 
 External components
 - @braintree/sanitize-url (6.0.4) [MIT] — Transitive
@@ -34,7 +34,6 @@ External components
 - @gooddata/emailjs-mime-codec-new (3.0.2) [MIT] — Transitive
 - @inquirer/external-editor (1.0.3) [MIT] — Transitive
 - @inquirer/figures (1.0.15) [MIT] — Transitive
-- @isaacs/fs-minipass (4.0.1) [ISC] — Transitive
 - @types/geojson (7946.0.16) [MIT] — Transitive
 - @types/node (24.12.0) [MIT] — Transitive
 - agent-base (6.0.2) [MIT] — Transitive
@@ -54,7 +53,6 @@ External components
 - chalk (4.1.2) [MIT] — Transitive
 - chalk (5.3.0) [MIT] — Direct
 - chardet (2.2.0) [MIT] — Transitive
-- chownr (3.0.0) [ISC] — Transitive
 - cli-cursor (3.1.0) [MIT] — Transitive
 - cli-spinners (2.9.2) [MIT] — Transitive
 - cli-width (4.1.0) [ISC] — Transitive
@@ -64,7 +62,7 @@ External components
 - columnify (1.6.0) [MIT] — Direct
 - combined-stream (1.0.8) [MIT] — Transitive
 - commander (8.3.0) [MIT] — Direct
-- cross-spawn (7.0.6) [MIT] — Direct
+- cross-spawn (7.1.2) [MIT] — Direct
 - date-fns (4.1.0) [MIT] — Transitive
 - date-fns-tz (3.2.0) [MIT] — Transitive
 - debug (4.4.3) [MIT] — Transitive
@@ -120,8 +118,6 @@ External components
 - mime-db (1.52.0) [MIT] — Transitive
 - mime-types (2.1.35) [MIT] — Transitive
 - mimic-fn (2.1.0) [MIT] — Transitive
-- minipass (7.1.3) [ISC] — Transitive
-- minizlib (3.1.0) [MIT] — Transitive
 - ms (2.1.3) [MIT] — Transitive
 - mute-stream (1.0.0) [ISC] — Transitive
 - object-code (2.0.0) [MIT] — Transitive
@@ -147,7 +143,7 @@ External components
 - stringify-object (3.3.0) [BSD-2-Clause] — Transitive
 - strip-ansi (6.0.1) [MIT] — Transitive
 - supports-color (7.2.0) [MIT] — Transitive
-- tar (7.5.22) [ISC] — Direct
+- tar (8.1.0) [ISC] — Direct
 - text-encoding (0.7.0) [Unlicense OR Apache-2.0] — Transitive
 - try (1.0.3) [MIT] — Transitive
 - ts-invariant (0.10.3) [MIT] — Transitive
@@ -161,7 +157,6 @@ External components
 - wcwidth (1.0.1) [MIT] — Transitive
 - which (2.0.2) [ISC] — Transitive
 - wrap-ansi (6.2.0) [MIT] — Transitive
-- yallist (5.0.0) [ISC] — Transitive
 - yaml (2.9.1) [ISC] — Transitive
 - yoctocolors-cjs (2.1.3) [MIT] — Transitive
 
@@ -170,7 +165,7 @@ Local GoodData SDK components
 ================================================================================
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/api-client-tiger (11.72.0-alpha.0)
+Package Title: @gooddata/api-client-tiger (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Transitive
 --------------------------------------------------------------------------------
@@ -188,7 +183,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-backend-base (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-backend-base (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Transitive
 --------------------------------------------------------------------------------
@@ -206,7 +201,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-backend-spi (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-backend-spi (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -224,7 +219,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-backend-tiger (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-backend-tiger (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -242,7 +237,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-code-convertors (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-code-convertors (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Transitive
 --------------------------------------------------------------------------------
@@ -260,7 +255,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-code-schemas (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-code-schemas (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Transitive
 --------------------------------------------------------------------------------
@@ -290,7 +285,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-model (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-model (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -308,7 +303,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/util (11.72.0-alpha.0)
+Package Title: @gooddata/util (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -496,36 +491,6 @@ OTHER DEALINGS IN THE SOFTWARE.
 * Copyrights *
 MIT
 - Copyright (c) 2025 Simon Boudrias
-
---------------------------------------------------------------------------------
-Package Title: @isaacs/fs-minipass (4.0.1)
-Package Locator: npm+@isaacs/fs-minipass$4.0.1
-Package Depth: Transitive
---------------------------------------------------------------------------------
-
-* Declared Licenses *
-ISC
-
-* License Header *
-The ISC License
-
-Copyright (c) Isaac Z. Schlueter and Contributors
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
-IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-
-* Copyrights *
-ISC
-- Copyright (c) Isaac Z. Schlueter and Contributors
 
 --------------------------------------------------------------------------------
 Package Title: @types/geojson (7946.0.16)
@@ -1176,32 +1141,6 @@ MIT
 - Copyright (c) 2018 Dmitry Shirokov
 
 --------------------------------------------------------------------------------
-Package Title: chownr (3.0.0)
-Package Locator: npm+chownr$3.0.0
-Package Depth: Transitive
---------------------------------------------------------------------------------
-
-* Declared Licenses *
-ISC
-
-* License Header *
-The ISC License
-
-Copyright (c) Isaac Z. Schlueter and Contributors
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
-IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-
---------------------------------------------------------------------------------
 Package Title: cli-cursor (3.1.0)
 Package Locator: npm+cli-cursor$3.1.0
 Package Depth: Transitive
@@ -1500,8 +1439,8 @@ MIT
 - Copyright (c) 2011 TJ Holowaychuk <tj@vision-media.ca>
 
 --------------------------------------------------------------------------------
-Package Title: cross-spawn (7.0.6)
-Package Locator: npm+cross-spawn$7.0.6
+Package Title: cross-spawn (7.1.2)
+Package Locator: npm+cross-spawn$7.1.2
 Package Depth: Direct
 --------------------------------------------------------------------------------
 
@@ -3613,75 +3552,6 @@ MIT
 - Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
 
 --------------------------------------------------------------------------------
-Package Title: minipass (7.1.3)
-Package Locator: npm+minipass$7.1.3
-Package Depth: Transitive
---------------------------------------------------------------------------------
-
-* Declared Licenses *
-ISC
-
-* License Header *
-The ISC License
-
-Copyright (c) npm, Inc. and Contributors
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
-IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-
---------------------------------------------------------------------------------
-Package Title: minizlib (3.1.0)
-Package Locator: npm+minizlib$3.1.0
-Package Depth: Transitive
---------------------------------------------------------------------------------
-
-* Declared Licenses *
-MIT
-
-* License Header *
-Minizlib was created by Isaac Z. Schlueter.
-It is a derivative work of the Node.js project.
-
-"""
-Copyright (c) 2017-2023 Isaac Z. Schlueter and Contributors
-Copyright (c) 2017-2023 Node.js contributors. All rights reserved.
-Copyright (c) 2017-2023 Joyent, Inc. and other Node contributors. All rights reserved.
-
-Permission is hereby granted, free of charge, to any person obtaining a
-copy of this software and associated documentation files (the "Software"),
-to deal in the Software without restriction, including without limitation
-the rights to use, copy, modify, merge, publish, distribute, sublicense,
-and/or sell copies of the Software, and to permit persons to whom the
-Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-"""
-
-* Copyrights *
-MIT
-- Copyright (c) 2017-2023 Isaac Z. Schlueter and Contributors
-- Copyright (c) 2017-2023 Node.js contributors. All rights reserved.
-- Copyright (c) 2017-2023 Joyent, Inc. and other Node contributors. All rights reserved.
-
---------------------------------------------------------------------------------
 Package Title: ms (2.1.3)
 Package Locator: npm+ms$2.1.3
 Package Depth: Transitive
@@ -4600,8 +4470,8 @@ MIT
 - Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
 
 --------------------------------------------------------------------------------
-Package Title: tar (7.5.22)
-Package Locator: npm+tar$7.5.22
+Package Title: tar (8.1.0)
+Package Locator: npm+tar$8.1.0
 Package Depth: Direct
 --------------------------------------------------------------------------------
 
@@ -5288,32 +5158,6 @@ SOFTWARE.
 * Copyrights *
 MIT
 - Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
-
---------------------------------------------------------------------------------
-Package Title: yallist (5.0.0)
-Package Locator: npm+yallist$5.0.0
-Package Depth: Transitive
---------------------------------------------------------------------------------
-
-* Declared Licenses *
-ISC
-
-* License Header *
-The ISC License
-
-Copyright (c) Isaac Z. Schlueter and Contributors
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
-IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 --------------------------------------------------------------------------------
 Package Title: yaml (2.9.1)

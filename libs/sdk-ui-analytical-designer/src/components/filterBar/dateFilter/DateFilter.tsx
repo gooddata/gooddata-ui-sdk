@@ -15,6 +15,7 @@ import { loadDateDatasetsToDateDropdown } from "../../../sagas/date_datasets/dat
 import {
     enableAbsoluteDateFilterGranularity,
     enableImprovedMetricDateFilter,
+    enableWeekForAbsoluteDateFilterGranularity,
 } from "../../../selectors/feature_flag_selector.js";
 import { setMigratedAdditionalFilters } from "../../../store/filter_bar/filter_bar_actions.js";
 import { type EmptyDateValuesFilterMode } from "../../../store/filter_bar/filter_bar_types.js";
@@ -88,6 +89,7 @@ export function DateFilter(ownProps: IDateFilterProps) {
     // with any period
     const isImprovedMetricDateFilterEnabled = useSelector(enableImprovedMetricDateFilter);
     const isAbsoluteGranularityEnabled = useSelector(enableAbsoluteDateFilterGranularity);
+    const isAbsoluteWeekEnabled = useSelector(enableWeekForAbsoluteDateFilterGranularity);
 
     const dispatch = useDispatch<AppDispatch>();
     const loadDateDatasets = useCallback(
@@ -344,6 +346,7 @@ export function DateFilter(ownProps: IDateFilterProps) {
                     isDisabled={isOtherFiltersDisabled}
                     activeCalendars={activeCalendars}
                     isAbsoluteGranularityEnabled={isAbsoluteGranularityEnabled}
+                    isAbsoluteWeekEnabled={isAbsoluteWeekEnabled}
                     onPeriodRangeValidityChange={setIsPeriodRangeValid}
                 />
                 {areGenericDateAttributeElementsSupported ? (

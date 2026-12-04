@@ -195,18 +195,22 @@ const hideAbsoluteFormGranularities: DashboardConfigMerger = (dashboardConfig) =
  *
  * @param config - date filter config
  * @param isAbsoluteDateFilterGranularityEnabled - whether the absolute date filter granularity feature is enabled
+ * @param isWeekEnabled - whether the week granularity is offered
  */
 export function deriveAbsoluteFormGranularitiesFromRelativeForm(
     config: IDateFilterConfig,
     isAbsoluteDateFilterGranularityEnabled: boolean,
+    isWeekEnabled: boolean,
 ): IDateFilterConfig {
     if (!isAbsoluteDateFilterGranularityEnabled || !config.absoluteForm) {
         return config;
     }
 
     const relativeGranularities = config.relativeForm?.availableGranularities ?? [];
-    const availableGranularities = DEFAULT_ABSOLUTE_DATE_FILTER_GRANULARITIES.filter((granularity) =>
-        relativeGranularities.includes(granularity),
+    const availableGranularities = DEFAULT_ABSOLUTE_DATE_FILTER_GRANULARITIES.filter(
+        (granularity) =>
+            relativeGranularities.includes(granularity) &&
+            (isWeekEnabled || granularity !== "GDC.time.week_us"),
     );
 
     return {

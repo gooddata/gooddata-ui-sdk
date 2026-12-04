@@ -1551,3 +1551,232 @@ describe("v2 Publisher granularities as code", () => {
         );
     });
 });
+
+describe("v2 Publisher whole weeks, months, quarters and years as code", () => {
+    const periods = [
+        ["weeks", "GDC.time.week", "WEEK", "2026-05", "2026-09"],
+        ["months", "GDC.time.month", "MONTH", "2026-01", "2026-03"],
+        ["quarters", "GDC.time.quarter", "QUARTER", "2026-1", "2026-2"],
+        ["years", "GDC.time.year", "YEAR", "2025", "2026"],
+    ] as const;
+
+    function documentWithPeriodText(period: string): AacPublisherDocumentV2 {
+        return viaText<AacPublisherDocumentV2>(
+            `type: document\nid: d\nversion: "2"\ntitle: D\nperiod: ${period}\ncontent:\n  pages: []\n`,
+        );
+    }
+
+    it.each(periods)("round-trips a period of %s", (_, granularity, yamlGranularity, from, to) => {
+        const stored = {
+            ...monthlyReview,
+            period: { type: "absoluteGranularity", granularity, from, to },
+        } as const;
+
+        const written = declarativePublisherDocumentToYamlV2(stored);
+        const read = documentViaYaml(stored);
+
+        expect(written.json.period).toEqual({ granularity: yamlGranularity, from, to });
+        expect(read.period).toEqual(stored.period);
+        expect(validateDeclarativePublisherEntityV2(read, "document")).toEqual([]);
+    });
+
+    it("quotes a year, so the text reads back as a period literal", () => {
+        const stored = {
+            ...monthlyReview,
+            period: { type: "absoluteGranularity", granularity: "GDC.time.year", from: "2025", to: "2026" },
+        } as const;
+
+        expect(declarativePublisherDocumentToYamlV2(stored).content).toMatch(/from: "2025"\n\s+to: "2026"/);
+    });
+
+    it("round-trips a template's default period of months", () => {
+        const defaults = {
+            period: {
+                type: "absoluteGranularity",
+                granularity: "GDC.time.month",
+                from: "2026-01",
+                to: "2026-06",
+            },
+        } as const;
+        const stored = { ...quarterlyTemplate, content: { ...quarterlyTemplate.content, defaults } };
+
+        expect(documentTemplateViaYaml(stored).content.defaults).toEqual(defaults);
+    });
+
+    it.each([
+        [
+            "an unquoted year",
+            "{granularity: YEAR, from: 2025, to: 2026}",
+            CoreErrorCode.InvalidDatePeriodLiteral,
+        ],
+        [
+            "a full date on months",
+            '{granularity: MONTH, from: "2026-01-01", to: "2026-03"}',
+            CoreErrorCode.InvalidDatePeriodLiteral,
+        ],
+        [
+            "a start after the end",
+            '{granularity: QUARTER, from: "2026-3", to: "2026-1"}',
+            CoreErrorCode.InvalidDatePeriodLiteral,
+        ],
+        ["a missing end", '{granularity: MONTH, from: "2026-01"}', CoreErrorCode.MissingRequiredKey],
+        [
+            "full dates on days",
+            '{granularity: DAY, from: "2026-01-01", to: "2026-01-31"}',
+            CoreErrorCode.InvalidDatePeriodLiteral,
+        ],
+    ])("rejects a period with %s", (_, period, code) => {
+        expect(thrownCode(() => yamlPublisherDocumentToDeclarativeV2(documentWithPeriodText(period)))).toBe(
+            code,
+        );
+    });
+
+    it("reports an unknown granularity before its bounds", () => {
+        const period = '{granularity: FORTNIGHT, from: "2026-01-01", to: "2026-01-31"}';
+
+        expect(thrownCode(() => yamlPublisherDocumentToDeclarativeV2(documentWithPeriodText(period)))).toBe(
+            CoreErrorCode.UnsupportedGranularity,
+        );
+    });
+
+    it.each(["SECOND", "DAY", "WEEK_US", "FISCAL_YEAR"])(
+        "points dates on %s at offsets, whole periods or a range of days",
+        (granularity) => {
+            const period = `{granularity: ${granularity}, from: "2026-01-01", to: "2026-01-31"}`;
+            const error = thrown(() => yamlPublisherDocumentToDeclarativeV2(documentWithPeriodText(period)));
+
+            expect(error?.code).toBe(CoreErrorCode.InvalidDatePeriodLiteral);
+            expect(error?.message).toBe(
+                `"2026-01-01" is not a valid ${granularity} period literal (an offset such as -1; whole periods ` +
+                    "take WEEK, MONTH, QUARTER or YEAR, and a range of days takes no granularity). in: period/from",
+            );
+        },
+    );
+
+    const monthsFilter = {
+        type: "date_filter",
+        date: "order_date",
+        granularity: "MONTH",
+        from: "2026-01",
+        to: "2026-03",
+    } as const;
+
+    const storedMonthsFilter = {
+        dashboardAbsoluteGranularityDateFilter: {
+            localIdentifier: "months",
+            granularity: "GDC.time.month",
+            from: "2026-01",
+            to: "2026-03",
+            dataSet: { identifier: { id: "order_date", type: "dataset" } },
+        },
+    };
+
+    type StoredContent = ReturnType<typeof yamlPublisherDocumentToDeclarativeV2>["content"];
+
+    const holders = [
+        {
+            name: "the document's filters",
+            written: (filters: AacDashboardFilters) => ({ pages: [], filters }),
+            filtersOf: (content: StoredContent) => content.filters,
+        },
+        {
+            name: "a page's filters",
+            written: (filters: AacDashboardFilters) => ({
+                pages: [{ id: "p", layout: { type: "row", children: [] }, filters }],
+            }),
+            filtersOf: (content: StoredContent) => content.pages?.[0].filters,
+        },
+        {
+            name: "a widget's filters",
+            written: (filters: AacDashboardFilters) => ({
+                pages: [
+                    {
+                        id: "p",
+                        layout: { type: "row", children: [{ type: "visualization", id: "chart", filters }] },
+                    },
+                ],
+            }),
+            filtersOf: (content: StoredContent) => {
+                const layout = content.pages?.[0].layout as
+                    | { children: Array<{ filters?: unknown }> }
+                    | undefined;
+                return layout?.children[0].filters;
+            },
+        },
+    ];
+
+    function documentWithFilters(content: unknown): AacPublisherDocumentV2 {
+        return {
+            ...declarativePublisherDocumentToYamlV2(monthlyReview).json,
+            content,
+        } as AacPublisherDocumentV2;
+    }
+
+    it.each(holders)("reads and writes back a filter of months in $name", ({ written, filtersOf }) => {
+        const yaml = documentWithFilters(written({ months: monthsFilter }));
+
+        const stored = yamlPublisherDocumentToDeclarativeV2(yaml);
+
+        expect(filtersOf(stored.content)).toEqual([storedMonthsFilter]);
+        expect(validateDeclarativePublisherEntityV2(stored, "document")).toEqual([]);
+        expect(declarativePublisherDocumentToYamlV2(stored).json.content).toEqual(yaml.content);
+    });
+
+    it.each(holders)("keeps a range open at one end in $name", ({ written, filtersOf }) => {
+        const { to: _, ...openEnded } = monthsFilter;
+        const yaml = documentWithFilters(written({ months: openEnded }));
+
+        const stored = yamlPublisherDocumentToDeclarativeV2(yaml);
+        const { to: __, ...openEndedBody } = storedMonthsFilter.dashboardAbsoluteGranularityDateFilter;
+
+        expect(filtersOf(stored.content)).toEqual([
+            { dashboardAbsoluteGranularityDateFilter: openEndedBody },
+        ]);
+        expect(validateDeclarativePublisherEntityV2(stored, "document")).toEqual([]);
+        expect(declarativePublisherDocumentToYamlV2(stored).json.content).toEqual(yaml.content);
+    });
+
+    it("keeps a filter of ISO weeks as ISO weeks", () => {
+        const weeks = { ...monthsFilter, granularity: "WEEK", from: "2026-01", to: "2026-53" };
+        const stored = yamlPublisherDocumentToDeclarativeV2(
+            documentWithFilters({ pages: [], filters: { weeks } }),
+        );
+
+        expect(stored.content.filters).toEqual([
+            {
+                dashboardAbsoluteGranularityDateFilter: {
+                    ...storedMonthsFilter.dashboardAbsoluteGranularityDateFilter,
+                    localIdentifier: "weeks",
+                    granularity: "GDC.time.week",
+                    from: "2026-01",
+                    to: "2026-53",
+                },
+            },
+        ]);
+        expect(validateDeclarativePublisherEntityV2(stored, "document")).toEqual([]);
+    });
+
+    it("rejects a document filter of months without its date dataset", () => {
+        const { date: _, ...withoutDate } = monthsFilter;
+
+        expect(
+            thrownCode(() =>
+                yamlPublisherDocumentToDeclarativeV2(
+                    documentWithFilters({ pages: [], filters: { months: withoutDate } }),
+                ),
+            ),
+        ).toBe(CoreErrorCode.DateFilterWithoutDataSet);
+    });
+
+    it("rejects a filter literal that does not fit its granularity", () => {
+        const quarters = { ...monthsFilter, granularity: "QUARTER" };
+
+        expect(
+            thrownCode(() =>
+                yamlPublisherDocumentToDeclarativeV2(
+                    documentWithFilters({ pages: [], filters: { quarters } }),
+                ),
+            ),
+        ).toBe(CoreErrorCode.InvalidDatePeriodLiteral);
+    });
+});

@@ -43,6 +43,7 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
     const field = side ? accessibility?.[side] : undefined;
     const isCalendarOpen = accessibility?.isCalendarOpen ?? false;
     const onFieldCleared = accessibility?.onFieldCleared;
+    const onFieldTyped = accessibility?.onFieldTyped;
     const onRequestOpen = accessibility?.onRequestOpen;
     const onEnterCommit = accessibility?.onEnterCommit;
     const onEscapeCommit = accessibility?.onEscapeCommit;
@@ -73,12 +74,15 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
     const handleChange = useCallback(
         (e: ChangeEvent<HTMLInputElement>) => {
             setTypedText(e.target.value);
+            if (side) {
+                onFieldTyped?.(side);
+            }
             onChange?.(e);
             if (side && e.target.value === "") {
                 onFieldCleared?.(side);
             }
         },
-        [onChange, side, onFieldCleared],
+        [onChange, side, onFieldTyped, onFieldCleared],
     );
 
     // rc-picker's own key handling (forwarded as onKeyDown) must still run first; stopping propagation

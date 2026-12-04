@@ -293,6 +293,7 @@ export class DashboardLoader implements IDashboardLoader {
         console.debug("Loading the dashboard...");
 
         const { config } = this.baseProps;
+        const isAiDashboard = isDashboard(dashboard) && !!config?.aiMode;
         let dashboardConfig = config;
 
         let dashboardWithPlugins: IDashboardWithReferences | undefined;
@@ -301,7 +302,7 @@ export class DashboardLoader implements IDashboardLoader {
                 dashboard,
                 references: config.references,
             };
-        } else {
+        } else if (!isAiDashboard) {
             dashboardWithPlugins =
                 dashboardRef &&
                 (await backend.workspace(workspace).dashboards().getDashboardWithReferences(
@@ -371,7 +372,8 @@ export class DashboardLoader implements IDashboardLoader {
             dashboard: isDashboard(dashboard) ? dashboard : dashboardWithPlugins?.dashboard,
             // do not pass persisted dashboard if we did not pass a dashboard object to the dashboard prop
             // it would be redundant as they are equal
-            persistedDashboard: isDashboard(dashboard) ? dashboardWithPlugins?.dashboard : undefined,
+            persistedDashboard:
+                !isAiDashboard && isDashboard(dashboard) ? dashboardWithPlugins?.dashboard : undefined,
         };
 
         /*

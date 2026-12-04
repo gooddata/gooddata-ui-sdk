@@ -391,6 +391,11 @@ export interface IScheduledEmailDialogDashboardAttachmentsProps {
      */
     isSlidesExportEnabled: boolean;
     /**
+     * Whether the user can export tabular data; when false, the tabular format (XLSX) is not
+     * offered. A schedule saved with it keeps it listed, so that it can be removed. Defaults to true.
+     */
+    isTabularExportEnabled?: boolean;
+    /**
      * Export templates offered in the template picker of the slide-based formats.
      */
     exportTemplates?: IExportTemplate[];
@@ -463,6 +468,28 @@ export interface IScheduledEmailDialogWidgetAttachmentsProps {
      * add-attachment options.
      */
     isAccessibilityModeEnabled: boolean;
+    /**
+     * Whether raw exports are turned on; when false, CSV_RAW is not offered. A schedule saved with
+     * it keeps it listed, so that it can be removed. Defaults to true.
+     */
+    isRawExportEnabled?: boolean;
+    /**
+     * Whether the user can export tabular data; when false, the tabular formats (PDF_TABULAR, XLSX,
+     * CSV, CSV_RAW) are not offered. A schedule saved with them keeps them listed, so that they can
+     * be removed. Defaults to true.
+     */
+    isTabularExportEnabled?: boolean;
+    /**
+     * Whether the widget's visualization is a table; when false, PDF_TABULAR is not offered. A
+     * schedule saved with it keeps it listed, so that it can be removed. Defaults to true.
+     */
+    isTabularPdfSupported?: boolean;
+    /**
+     * Whether the widget's visualization supports data export; when false, XLSX, CSV and CSV_RAW
+     * are not offered. A schedule saved with them keeps them listed, so that they can be removed.
+     * Defaults to true.
+     */
+    isDataExportSupported?: boolean;
     /**
      * Export templates offered in the template picker of the slide-based formats.
      */

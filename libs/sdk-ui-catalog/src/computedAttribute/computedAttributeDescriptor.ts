@@ -125,8 +125,8 @@ export const computedAttributeDescriptor = defineAsCodeDescriptor<
         }),
     // The catalog item carries no MAQL, so the full object is fetched for editing.
     seed: { load: loadComputedAttribute, loadError: capabilityMessages.loadError },
-    // Refuses the deletion while a visualization, metric, dashboard, computed
-    // attribute, or data filter still references it, and names those objects. The backend
+    // Refuses the deletion while a visualization, metric, dashboard, document, computed
+    // attribute, or data filter still depends on it, and names those objects. The backend
     // currently allows the delete (it would break the dependents silently), so the catalog is the guard.
     usageCheck: {
         mode: "block",

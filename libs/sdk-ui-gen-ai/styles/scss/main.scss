@@ -25,6 +25,16 @@
     box-sizing: border-box;
     padding-bottom: 10px;
 
+    .gd-ui-kit-submenu-header__title {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .gd-ui-kit-submenu-header__title-tooltip-icon {
+        flex-shrink: 0;
+    }
+
     .gd-ui-kit-paged-virtual-list {
         flex: 0 0 auto;
         height: 196px;

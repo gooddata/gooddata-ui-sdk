@@ -20,6 +20,7 @@ import {
     selectIsInEditMode,
 } from "@gooddata/sdk-ui-dashboard";
 
+import { type LinkHandlerEvent, isDashboardProposalOpenEvent } from "../components/ConfigContext.js";
 import { type GenAIAssistantProps } from "../components/GenAIChat.js";
 import { type GenAiStoreProps } from "../components/GenAiStore.js";
 import { makeUserItem } from "../model.js";
@@ -37,7 +38,7 @@ import { selectCopilotReplyThreadId } from "./selectors.js";
 import { CopilotBuildType, type ICopilotScope, type ICopilotTarget } from "./types.js";
 import { useCopilotSnapshot } from "./useCopilotSnapshot.js";
 
-/** Props and actions connecting one dashboard to a shared assistant store. @alpha */
+/** Props and actions connecting one dashboard to a shared assistant store. @public */
 export interface IUseDashboardCopilotResult {
     /** Hook-owned workflow handler, also usable by custom progress presentations. */
     copilot: CopilotHandler;
@@ -57,7 +58,9 @@ export interface IUseDashboardCopilotResult {
     dashboardProps: (props?: IDashboardProps) => IDashboardProps;
     /**
      * Get props for the assistant inside the shared GenAiStore. Keeps dashboardSelector controlled by
-     * the hook to maintain ambient context; other props pass through unchanged. Attach chat event
+     * the hook to maintain ambient context. Composes onLinkClick to remember a handled dashboard
+     * proposal's originating conversation for save synchronization; it does not prevent navigation or
+     * change the application's return value. Other props pass through unchanged. Attach chat event
      * handlers to the outer store using genAiStoreProps. Call without arguments for defaults.
      */
     assistantProps: (props?: GenAIAssistantProps) => GenAIAssistantProps;
@@ -95,9 +98,15 @@ export interface IUseDashboardCopilotResult {
  * Definitions are applied only to an initialized dashboard in edit mode. To generate a new dashboard,
  * mount an empty Dashboard in edit mode before calling `generateDashboard`; this hook does not navigate
  * or replace an existing saved dashboard. Remount the pair when changing backend or workspace.
+ * To open a proposal, handle `onLinkClick` through `assistantProps` and pass its dashboard to Dashboard's
+ * `dashboard` prop with `config.aiMode: "active"` and `config.references` set to
+ * `{ insights: event.insights, plugins: [] }`. Apply the active-mode fallback after composing
+ * `dashboardProps`, which controls AI workflow modes and otherwise returns an undefined mode when idle.
+ * The host opens the proposal; this hook does not navigate. Saves with a matching original dashboard ID
+ * are synchronized to the proposal's originating conversation when no hook-applied definition supplies the source.
  *
  * @returns Component props and actions for the connected dashboard and assistant.
- * @alpha
+ * @public
  */
 export function useDashboardCopilot(): IUseDashboardCopilotResult {
     const [dashboardSelector, setDashboardSelector] = useState<DashboardSelectorEvaluator | null>(null);
@@ -153,8 +162,20 @@ export function useDashboardCopilot(): IUseDashboardCopilotResult {
     );
 
     const assistantProps = useCallback<IUseDashboardCopilotResult["assistantProps"]>(
-        (props = {}) => ({ ...props, dashboardSelector }),
-        [dashboardSelector],
+        (props = {}) => ({
+            ...props,
+            dashboardSelector,
+            ...(props.onLinkClick
+                ? {
+                      onLinkClick: (event: LinkHandlerEvent) => {
+                          const result = props.onLinkClick!(event);
+                          connection.proposalOpened(event);
+                          return result;
+                      },
+                  }
+                : {}),
+        }),
+        [connection, dashboardSelector],
     );
 
     useEffect(() => {
@@ -201,6 +222,7 @@ function createDashboardConnection(
     let dashboardDispatch: DashboardDispatch | undefined;
     let chatDispatch: EnhancedStore["dispatch"] | undefined;
     const applications = new Map<string, ICopilotTarget>();
+    const proposalSources = new Map<string, string>();
 
     const copilot = new CopilotHandler({
         registrations: [
@@ -306,6 +328,11 @@ function createDashboardConnection(
 
     return {
         copilot,
+        proposalOpened: (event: LinkHandlerEvent) => {
+            if (active && isDashboardProposalOpenEvent(event) && event.conversationId) {
+                proposalSources.set(event.dashboard.identifier, event.conversationId);
+            }
+        },
         genAiStoreProps: {
             eventHandlers: [chatEventHandler],
             onDispatcher: (dispatch: EnhancedStore["dispatch"]) => {
@@ -359,11 +386,15 @@ function createDashboardConnection(
                     if (isDashboardSaved(event)) {
                         onAiModeChange(false);
                         const { dashboard, originalDashboardId, savedInsights } = event.payload;
-                        const source = copilot.getAppliedSource({
-                            type,
-                            objectId: originalDashboardId ?? dashboard.identifier,
-                        });
-                        if (source) {
+                        const source =
+                            copilot.getAppliedSource({
+                                type,
+                                objectId: originalDashboardId ?? dashboard.identifier,
+                            }) ??
+                            (originalDashboardId
+                                ? { conversationId: proposalSources.get(originalDashboardId) }
+                                : undefined);
+                        if (source?.conversationId) {
                             chatDispatch?.(
                                 dashboardSavedAction({
                                     conversationId: source.conversationId,

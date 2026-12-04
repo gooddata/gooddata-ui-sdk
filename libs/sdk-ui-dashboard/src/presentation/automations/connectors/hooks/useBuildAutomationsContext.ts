@@ -57,6 +57,7 @@ import {
 } from "../../../../model/store/meta/metaSelectors.js";
 import {
     selectCanCreateAutomation,
+    selectCanExportTabular,
     selectCanManageWorkspace,
     selectCanUseAiAssistant,
 } from "../../../../model/store/permissions/permissionsSelectors.js";
@@ -179,6 +180,7 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
     const canUseAiAssistant = useDashboardSelector(selectCanUseAiAssistant);
     const canManageWorkspace = useDashboardSelector(selectCanManageWorkspace);
     const enableSlideshowExports = useDashboardSelector(selectEnableSlideshowExports);
+    const canExportTabular = useDashboardSelector(selectCanExportTabular);
     const enableAutomationEvaluationMode = useDashboardSelector(selectEnableAutomationEvaluationMode);
     const enableScheduledExportMultipleAttachments = useDashboardSelector(
         selectEnableScheduledExportMultipleAttachments,
@@ -278,6 +280,7 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
             canUseAiAssistant,
             canManageWorkspace,
             enableSlideshowExports,
+            canExportTabular,
             enableAutomationEvaluationMode,
             enableScheduledExportMultipleAttachments,
         }),
@@ -288,6 +291,7 @@ export function useBuildAutomationsContext(): IAutomationsContextValue {
             canUseAiAssistant,
             canManageWorkspace,
             enableSlideshowExports,
+            canExportTabular,
             enableAutomationEvaluationMode,
             enableScheduledExportMultipleAttachments,
         ],

@@ -8,7 +8,14 @@ import {
     isChatConversationPublisherDocumentContent,
     isChatConversationPublisherDocumentContentV2,
 } from "@gooddata/sdk-backend-spi";
-import { isPublisherAbsolutePeriodV2, publisherDocumentContentSectionsV2 } from "@gooddata/sdk-model";
+import {
+    type PublisherPeriodV2,
+    type WeekStart,
+    isPublisherAbsoluteGranularityPeriodV2,
+    isPublisherAbsolutePeriodV2,
+    publisherDocumentContentSectionsV2,
+} from "@gooddata/sdk-model";
+import { periodLiteralToFirstDay, periodLiteralToLastDay } from "@gooddata/sdk-ui-filters";
 
 export type PublisherDocumentPart =
     | IChatConversationPublisherDocumentContent
@@ -29,13 +36,36 @@ export const PUBLISHER_DOCUMENT_FORMAT = "aac-v2" satisfies GenAIPublisherDocume
 export interface IPublisherDocumentSummary {
     title: string;
     /**
-     * Both `YYYY-MM-DD`. Absent for a period counted from today, which only the Publisher app resolves.
+     * Both `YYYY-MM-DD`, the days of a range of days or of whole weeks, months, quarters or years. Absent
+     * for a period counted from today, which only the Publisher app resolves.
      */
     period?: { from: string; to: string };
     pageCount: number;
 }
 
-export function summarizePublisherDocument(part: PublisherDocumentPart): IPublisherDocumentSummary | null {
+function periodDays(
+    period: PublisherPeriodV2,
+    weekStart: WeekStart,
+): { from: string; to: string } | undefined {
+    if (isPublisherAbsolutePeriodV2(period)) {
+        return { from: period.from, to: period.to };
+    }
+    if (isPublisherAbsoluteGranularityPeriodV2(period)) {
+        const from = periodLiteralToFirstDay(period.granularity, period.from, weekStart);
+        const to = periodLiteralToLastDay(period.granularity, period.to, weekStart);
+        return from === undefined || to === undefined ? undefined : { from, to };
+    }
+    return undefined;
+}
+
+/**
+ * @param part - the document part of a chat message
+ * @param weekStart - the workspace's, which decides the days of a period of whole weeks
+ */
+export function summarizePublisherDocument(
+    part: PublisherDocumentPart,
+    weekStart: WeekStart,
+): IPublisherDocumentSummary | null {
     if (isChatConversationPublisherDocumentContentV2(part)) {
         const publisherDocument = part.publisherDocument;
         if (!publisherDocument) {
@@ -44,11 +74,10 @@ export function summarizePublisherDocument(part: PublisherDocumentPart): IPublis
         const pages = publisherDocumentContentSectionsV2(publisherDocument.content).flatMap(
             (section) => section.pages,
         );
+        const period = periodDays(publisherDocument.period, weekStart);
         return {
             title: publisherDocument.title,
-            ...(isPublisherAbsolutePeriodV2(publisherDocument.period)
-                ? { period: { from: publisherDocument.period.from, to: publisherDocument.period.to } }
-                : {}),
+            ...(period ? { period } : {}),
             pageCount: pages.filter((page) => page.visible !== false).length,
         };
     }

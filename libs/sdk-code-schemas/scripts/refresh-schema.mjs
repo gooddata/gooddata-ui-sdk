@@ -108,8 +108,8 @@ async function processSchema(basedir, saveDir, rootSchema, name) {
         .code;
     // Write the un-narrowed schema to metadata.json — it's used for runtime validation
     // (e.g. Ajv). The narrowed schema (with oneOf explosion) is only for type generation
-    // and would cause combinatorial blowup in schema compilers. Strip the
-    // `x-mergeProperties` narrow-time extension key — it's only a hint for type generation.
+    // and would cause combinatorial blowup in schema compilers. Strip the extension keys —
+    // they are only hints for type generation.
     const runtimeSchema = stripExtensionKeys(structuredClone(mergedSchema));
     const schemaContent = (await oxfmt(schemaFilename, JSON.stringify(runtimeSchema), OXFMT_OPTIONS)).code;
 
@@ -355,6 +355,10 @@ function narrowThen(schema) {
     }
 }
 
+// `x-strict` makes the generated Pydantic field strict, so lax mode cannot coerce a
+// numeric string such as "2026" into an integer and pick the wrong union member.
+const EXTENSION_KEYS = new Set(["x-mergeProperties", "x-strict"]);
+
 function stripExtensionKeys(node) {
     if (Array.isArray(node)) {
         return node.map(stripExtensionKeys);
@@ -362,7 +366,7 @@ function stripExtensionKeys(node) {
     if (node && typeof node === "object") {
         const out = {};
         for (const [k, v] of Object.entries(node)) {
-            if (k === "x-mergeProperties") continue;
+            if (EXTENSION_KEYS.has(k)) continue;
             out[k] = stripExtensionKeys(v);
         }
         return out;

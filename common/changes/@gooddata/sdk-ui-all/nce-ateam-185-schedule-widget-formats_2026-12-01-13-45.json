@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: The scheduled export dialog now follows the widget-type and permission rules of the widget export menu when it offers formats. Formatted data (.pdf) is offered only for tables. Formatted data (.xlsx), Formatted data (.csv) and Raw data (.csv) are offered only for visualizations that support data export. Raw data (.csv) is offered only when raw exports are turned on, and the tabular formats, including the dashboard's Data (.xlsx), only to users who can export tabular data. A schedule saved with a format that is no longer offered keeps the format, lists it and can remove it. The scheduledExportCreated interaction now carries the exported objects and their formats in automation_attachments.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "nikola.cech@gooddata.com"
+}

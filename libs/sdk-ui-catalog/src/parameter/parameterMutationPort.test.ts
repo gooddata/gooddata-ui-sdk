@@ -272,19 +272,128 @@ describe("parameter references", () => {
             },
         };
         const periodRoot = { identifier: "most_recent_13_months", type: "parameter" };
+        const filterContext = { identifier: "sales.filterContext", type: "filterContext" };
         const dashboard = { identifier: "sales", type: "analyticalDashboard" };
         const { backend, getReferences } = createFakeBackend();
         getReferences.mockResolvedValueOnce({
             nodes: [
                 { ...periodRoot, title: "Most Recent 13 Months", isRoot: true },
+                { ...filterContext, title: "filterContext", isRoot: false },
                 { ...dashboard, title: "Sales", isRoot: false },
             ],
-            edges: [{ from: periodRoot, to: dashboard }],
+            edges: [
+                { from: periodRoot, to: filterContext },
+                { from: filterContext, to: dashboard },
+            ],
         });
 
         expect(await listParameterReferences(backend, "ws-1", period)).toEqual([
             { ...dashboard, title: "Sales" },
         ]);
         expect(getReferences).toHaveBeenCalledWith(periodRoot, { direction: "up" });
+    });
+
+    describe("filter contexts", () => {
+        const filterContext = { identifier: "fc.id", type: "filterContext" };
+        const sales = { identifier: "sales", type: "analyticalDashboard" };
+        const marketing = { identifier: "marketing", type: "analyticalDashboard" };
+
+        it("listParameterReferences leaves out a filter context that nothing uses", async () => {
+            const { backend, getReferences } = createFakeBackend();
+            getReferences.mockResolvedValueOnce({
+                nodes: [
+                    { ...root, title: "My Param", isRoot: true },
+                    { ...filterContext, title: "Filter context", isRoot: false },
+                ],
+                edges: [{ from: root, to: filterContext }],
+            });
+
+            expect(await listParameterReferences(backend, "ws-1", parameterItem)).toEqual([]);
+        });
+
+        it("listParameterReferences lists every dashboard that shares a filter context", async () => {
+            const { backend, getReferences } = createFakeBackend();
+            getReferences.mockResolvedValueOnce({
+                nodes: [
+                    { ...root, title: "My Param", isRoot: true },
+                    { ...filterContext, title: "Filter context", isRoot: false },
+                    { ...sales, title: "Sales", isRoot: false },
+                    { ...marketing, title: "Marketing", isRoot: false },
+                ],
+                edges: [
+                    { from: root, to: filterContext },
+                    { from: filterContext, to: sales },
+                    { from: filterContext, to: marketing },
+                ],
+            });
+
+            expect(await listParameterReferences(backend, "ws-1", parameterItem)).toEqual([
+                { ...sales, title: "Sales" },
+                { ...marketing, title: "Marketing" },
+            ]);
+        });
+
+        it("listParameterReferences lists the objects other than dashboards that use a filter context", async () => {
+            const automation = { identifier: "automation.id", type: "automation" };
+            const { backend, getReferences } = createFakeBackend();
+            getReferences.mockResolvedValueOnce({
+                nodes: [
+                    { ...root, title: "My Param", isRoot: true },
+                    { ...filterContext, title: "Filter context", isRoot: false },
+                    { ...automation, title: "Automation", isRoot: false },
+                ],
+                edges: [
+                    { from: root, to: filterContext },
+                    { from: filterContext, to: automation },
+                ],
+            });
+
+            expect(await listParameterReferences(backend, "ws-1", parameterItem)).toEqual([
+                { ...automation, title: "Automation" },
+            ]);
+        });
+
+        it("listParameterReferences lists a dashboard once across the filter contexts of its tabs", async () => {
+            const secondTabFilterContext = { identifier: "fc.tab2", type: "filterContext" };
+            const { backend, getReferences } = createFakeBackend();
+            getReferences.mockResolvedValueOnce({
+                nodes: [
+                    { ...root, title: "My Param", isRoot: true },
+                    { ...filterContext, title: "Filter context", isRoot: false },
+                    { ...secondTabFilterContext, title: "Filter context", isRoot: false },
+                    { ...sales, title: "Sales", isRoot: false },
+                ],
+                edges: [
+                    { from: root, to: filterContext },
+                    { from: root, to: secondTabFilterContext },
+                    { from: filterContext, to: sales },
+                    { from: secondTabFilterContext, to: sales },
+                ],
+            });
+
+            expect(await listParameterReferences(backend, "ws-1", parameterItem)).toEqual([
+                { ...sales, title: "Sales" },
+            ]);
+        });
+
+        it("listParameterReferences lists a dashboard once when it is a direct and an indirect user", async () => {
+            const { backend, getReferences } = createFakeBackend();
+            getReferences.mockResolvedValueOnce({
+                nodes: [
+                    { ...root, title: "My Param", isRoot: true },
+                    { ...filterContext, title: "Filter context", isRoot: false },
+                    { ...sales, title: "Sales", isRoot: false },
+                ],
+                edges: [
+                    { from: root, to: sales },
+                    { from: root, to: filterContext },
+                    { from: filterContext, to: sales },
+                ],
+            });
+
+            expect(await listParameterReferences(backend, "ws-1", parameterItem)).toEqual([
+                { ...sales, title: "Sales" },
+            ]);
+        });
     });
 });
