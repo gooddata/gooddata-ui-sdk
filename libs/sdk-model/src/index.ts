@@ -1634,6 +1634,7 @@ export type {
     IGenAIDashboardLiveFilters,
     IGenAIPublisherDocumentContext,
     IGenAIPublisherDocumentContextV2,
+    IGenAIPublisherDocumentPage,
     GenAISaveAsNewReason,
     IGenAIWidgetDescriptor,
     GenAIUserContextFilter,

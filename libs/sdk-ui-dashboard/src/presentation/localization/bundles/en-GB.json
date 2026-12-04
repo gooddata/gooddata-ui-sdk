@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Unable to export. Please resave the dashboard or contact your administrator.",
     "options.menu.unsupported.alertingOldWidget": "Unable to create an alert. Please resave the dashboard or contact your administrator.",
     "export.defaultTitle": "Untitled visualisation",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Partial results only.",
     "partial_data_warning.show_details": "Show details",
     "partial_data_warning.hide_details": "Hide details",

@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "No se puede exportar. Vuelva a guardar el panel de control o comuníquese con su administrador.",
     "options.menu.unsupported.alertingOldWidget": "No se ha podido crear una alerta. Vuelva a guardar el panel de control o póngase en contacto con su administrador.",
     "export.defaultTitle": "Visualización sin nombre",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Solo resultados parciales.",
     "partial_data_warning.show_details": "Mostrar detalles",
     "partial_data_warning.hide_details": "Ocultar detalles",

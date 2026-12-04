@@ -14,7 +14,11 @@ import { type ContextObjectListState, type IGenAIContextListItem, type SelectedC
 
 import { useAmbientContextItems, useUserContextItems } from "./hooks/useContextItems.js";
 
-const messages = { "gd.gen-ai.context.untitled": "Untitled", "gd.gen-ai.context.this": "This dashboard" };
+const messages = {
+    "gd.gen-ai.context.untitled": "Untitled",
+    "gd.gen-ai.context.this": "This dashboard",
+    "gd.gen-ai.context.whole_document": "Whole document",
+};
 
 const ambientDashboardRef = idRef("ambient-dashboard", "analyticalDashboard");
 

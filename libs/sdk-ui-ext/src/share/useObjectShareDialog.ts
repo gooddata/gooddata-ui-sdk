@@ -310,6 +310,7 @@ export function useObjectShareDialog({
     );
     const aboveCallerUserTooltip = intl.formatMessage(objectShareMessages.granteeAboveCallerUser);
     const aboveCallerGroupTooltip = intl.formatMessage(objectShareMessages.granteeAboveCallerGroup);
+    const soleEditorTooltip = intl.formatMessage(objectShareMessages.granteeSoleEditor);
 
     const rowLock = useCallback(
         (
@@ -322,14 +323,19 @@ export function useObjectShareDialog({
             if (state.roleLockedGranteeId === grantee.id) {
                 return { levels: levelsBelow("EDIT"), tooltip: coveredByWorkspacePermissionTooltip };
             }
+            if (state.soleEditorGranteeId === grantee.id) {
+                return { levels: levelsBelow("EDIT"), tooltip: soleEditorTooltip };
+            }
             return undefined;
         },
         [
             isRowAboveCaller,
             state.roleLockedGranteeId,
+            state.soleEditorGranteeId,
             aboveCallerUserTooltip,
             aboveCallerGroupTooltip,
             coveredByWorkspacePermissionTooltip,
+            soleEditorTooltip,
         ],
     );
 

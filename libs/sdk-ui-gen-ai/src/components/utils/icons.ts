@@ -46,7 +46,9 @@ const VISUALIZATION_TYPE_ICONS: Record<string, IconType> = {
     xirr: "visualizationXirr",
 };
 
-export function getIconByObject(object: Pick<IGenAIContextObject, "type" | "visualizationUrl">): {
+export function getIconByObject(
+    object: Pick<IGenAIContextObject, "type" | "visualizationUrl" | "pageNumber">,
+): {
     iconBefore?: IconType;
     iconColor?: ThemeColor;
 } {
@@ -67,6 +69,14 @@ export function getIconByObject(object: Pick<IGenAIContextObject, "type" | "visu
                 iconBefore: "file",
                 iconColor: "complementary-6",
             };
+        case "page":
+            // Only a hidden page has no number.
+            return object.pageNumber === undefined
+                ? {
+                      iconBefore: "invisible",
+                      iconColor: "complementary-6",
+                  }
+                : {};
         default:
             return {};
     }

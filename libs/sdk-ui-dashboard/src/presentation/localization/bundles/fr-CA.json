@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Impossible d’exporter. Veuillez réenregistrer le tableau de bord ou contacter votre administrateur.",
     "options.menu.unsupported.alertingOldWidget": "Impossible de créer une alerte. Veuillez réenregistrer le tableau de bord ou contacter votre administrateur.",
     "export.defaultTitle": "Visualisation sans titre",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Résultats partiels seulement.",
     "partial_data_warning.show_details": "Afficher les détails",
     "partial_data_warning.hide_details": "Masquer les détails",

@@ -818,6 +818,7 @@
     "uiKit.certification.tooltip.title": "Sertifikalı",
     "uiKit.certification.tooltip.certifiedAt": "Sertifikalandırılma tarihi",
     "uiKit.certification.tooltip.certifiedBy": "Sertifikalayan",
+    "uiKit.submenuHeader.tooltip.ariaLabel": "Daha fazla bilgi",
     "shareDialog.olp.objectShareDialog.sharedWith": "Paylaşıldı",
     "shareDialog.olp.objectShareDialog.add": "Ekle",
     "shareDialog.olp.objectShareDialog.generalAccess": "Genel erişim",

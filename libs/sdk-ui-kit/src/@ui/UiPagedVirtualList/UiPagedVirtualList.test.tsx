@@ -16,9 +16,11 @@ const identity = (item: string) => item;
 function Listbox({
     listboxProps,
     listItems = items,
+    getIsItemDisabled,
 }: {
     listboxProps?: IUiPagedVirtualListProps<string>["listboxProps"];
     listItems?: string[];
+    getIsItemDisabled?: (item: string) => boolean;
 }) {
     const scopedIdStoreValue = useScopedIdStoreValue(identity);
 
@@ -33,6 +35,7 @@ function Listbox({
                 skeletonItemsCount={0}
                 representAs="listbox"
                 listboxProps={{ "aria-label": "Items", ...listboxProps }}
+                getIsItemDisabled={getIsItemDisabled}
             >
                 {(item) => <div>{item}</div>}
             </UiPagedVirtualList>
@@ -62,6 +65,13 @@ describe("UiPagedVirtualList", () => {
             expect(list.getAttribute("tabindex")).toBe(representAs === "list" ? null : "0");
         },
     );
+
+    it("marks the disabled options of a listbox", () => {
+        render(<Listbox getIsItemDisabled={(item) => item === "Item 2"} />);
+
+        expect(screen.getByRole("option", { name: "Item 2" })).toHaveAttribute("aria-disabled", "true");
+        expect(screen.getByRole("option", { name: "Item 1" })).toHaveAttribute("aria-disabled", "false");
+    });
 
     it("adds the list padding above the first item and below the last item", () => {
         render(

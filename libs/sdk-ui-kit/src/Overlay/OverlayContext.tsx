@@ -87,11 +87,12 @@ export const useOverlayZIndex = (uuid: string): number | undefined => {
 /**
  * Registers a new overlay and returns its z-index
  *
+ * @param isOpen - registers only while open, so it stacks above overlays opened while it was closed
  * @returns the overlay's z-index
  *
  * @internal
  */
-export function useOverlayZIndexWithRegister() {
+export function useOverlayZIndexWithRegister(isOpen = true) {
     const [overlayId] = useState(uuid());
     const overlayController = useOverlayController();
     // Register on commit (before paint), then update local state so the
@@ -102,6 +103,9 @@ export function useOverlayZIndexWithRegister() {
     // itself).
     const [zIndex, setZIndex] = useState<number | undefined>(undefined);
     useLayoutEffect(() => {
+        if (!isOpen) {
+            return undefined;
+        }
         if (!overlayController) {
             setZIndex(FALLBACK_OVERLAY_Z_INDEX);
             return undefined;
@@ -109,6 +113,6 @@ export function useOverlayZIndexWithRegister() {
         overlayController.addOverlay(overlayId);
         setZIndex(overlayController.getZIndex(overlayId));
         return () => overlayController.removeOverlay(overlayId);
-    }, [overlayController, overlayId]);
+    }, [overlayController, overlayId, isOpen]);
     return zIndex ?? FALLBACK_OVERLAY_Z_INDEX;
 }

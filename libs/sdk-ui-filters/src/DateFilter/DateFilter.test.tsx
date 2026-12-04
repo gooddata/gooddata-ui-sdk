@@ -1,10 +1,18 @@
 // (C) 2026 GoodData Corporation
 
-import { fireEvent, waitFor } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { type DateFilterGranularity, type WeekStart } from "@gooddata/sdk-model";
+import {
+    type DashboardDateFilterOfAnyType,
+    type DateFilterGranularity,
+    type IRelativeDateFilterPresetOfGranularity,
+    type WeekStart,
+    newDashboardParameterizedDateFilter,
+    newRelativeDashboardDateFilter,
+} from "@gooddata/sdk-model";
 
+import { DateFilter, type IDateFilterProps } from "./DateFilter.js";
 import {
     clickAbsoluteFormFilter,
     clickApplyButton,
@@ -14,6 +22,8 @@ import {
     clickRelativeFormFilter,
     clickStaticFilter,
     createDateFilter,
+    defaultDateFilterOptions,
+    defaultProps,
     getDateFilterButtonText,
     isDateFilterBodyVisible,
     isRelativeFormVisible,
@@ -22,9 +32,11 @@ import {
 } from "./extendedDateFilters.test.helpers.js";
 import {
     type DateFilterOption,
+    type IDateFilterOptionsByType,
     type IUiAbsoluteDateFilterForm,
     type IUiAbsoluteGranularityDateFilterForm,
 } from "./interfaces/index.js";
+import { matchDateFilterToDateFilterOption } from "./utils/DateFilterOptionMapping.js";
 
 describe("DateFilter", () => {
     const weekFilter: IUiAbsoluteDateFilterForm = {
@@ -222,5 +234,135 @@ describe("DateFilter", () => {
         fireEvent.click(closeButton);
 
         expect(isDateFilterBodyVisible()).toBe(false);
+    });
+
+    describe("button when changes apply without Apply", () => {
+        const last30Days: IRelativeDateFilterPresetOfGranularity<"GDC.time.date"> = {
+            localIdentifier: "LAST_30_DAYS",
+            type: "relativePreset",
+            granularity: "GDC.time.date",
+            from: -29,
+            to: 0,
+            name: "",
+            visible: true,
+        };
+        // a date filter config that hides the relative form and "Last 7 days"
+        const filterOptions: IDateFilterOptionsByType = {
+            allTime: defaultDateFilterOptions.allTime,
+            relativeForm: {
+                localIdentifier: "RELATIVE_FORM",
+                type: "relativeForm",
+                granularity: "GDC.time.date",
+                name: "",
+                visible: false,
+            },
+            relativePreset: {
+                "GDC.time.date": [
+                    {
+                        localIdentifier: "LAST_7_DAYS",
+                        type: "relativePreset",
+                        granularity: "GDC.time.date",
+                        from: -6,
+                        to: 0,
+                        name: "",
+                        visible: false,
+                    },
+                    last30Days,
+                ],
+            },
+        };
+
+        const renderStoredFilter = (
+            storedFilter: DashboardDateFilterOfAnyType,
+            options = filterOptions,
+            props: Partial<IDateFilterProps> = {},
+        ) => {
+            const { dateFilterOption, excludeCurrentPeriod } = matchDateFilterToDateFilterOption(
+                storedFilter,
+                options,
+            );
+            createDateFilter({
+                filterOptions: options,
+                selectedFilterOption: dateFilterOption,
+                excludeCurrentPeriod,
+                workingSelectedFilterOption: dateFilterOption,
+                workingExcludeCurrentPeriod: excludeCurrentPeriod,
+                withoutApply: true,
+                ...props,
+            });
+        };
+
+        it.each([
+            [
+                "a period the filter does not offer",
+                newDashboardParameterizedDateFilter("period_id"),
+                "period_id",
+            ],
+            [
+                "a relative range the filter does not offer",
+                newRelativeDashboardDateFilter("GDC.time.date", -9, 0),
+                "Last 10 days",
+            ],
+            [
+                "a hidden preset without the current day",
+                newRelativeDashboardDateFilter("GDC.time.date", -7, -1),
+                "From 7 to 1 day ago",
+            ],
+        ])("names %s", (_case, storedFilter, expectedText) => {
+            renderStoredFilter(storedFilter);
+
+            expect(getDateFilterButtonText()).toBe(expectedText);
+        });
+
+        it("keeps naming a hidden option while the relative form is incomplete", () => {
+            renderStoredFilter(newDashboardParameterizedDateFilter("period_id"), defaultDateFilterOptions);
+            openRelativeFormFilter();
+
+            expect(getDateFilterButtonText()).toBe("period_id");
+        });
+
+        it("names a hidden option when the working selection changes back to it", () => {
+            const { dateFilterOption: period } = matchDateFilterToDateFilterOption(
+                newDashboardParameterizedDateFilter("period_id"),
+                filterOptions,
+            );
+            const props: IDateFilterProps = {
+                ...defaultProps,
+                filterOptions,
+                selectedFilterOption: period,
+                workingSelectedFilterOption: period,
+                withoutApply: true,
+            };
+            const { rerender } = render(<DateFilter {...props} />);
+            rerender(<DateFilter {...props} workingSelectedFilterOption={last30Days} />);
+            expect(getDateFilterButtonText()).toBe("Last 30 days");
+
+            rerender(<DateFilter {...props} />);
+
+            expect(getDateFilterButtonText()).toBe("period_id");
+        });
+
+        it("does not carry the exclusion of a hidden preset over to the picked option", async () => {
+            const onSelect = vi.fn<NonNullable<IDateFilterProps["onSelect"]>>();
+            renderStoredFilter(newRelativeDashboardDateFilter("GDC.time.date", -7, -1), filterOptions, {
+                onSelect,
+            });
+            clickDateFilterButton();
+            clickStaticFilter("last-30-days");
+
+            await waitFor(() =>
+                expect(onSelect).toHaveBeenCalledWith(
+                    expect.objectContaining({ localIdentifier: "LAST_30_DAYS" }),
+                    false,
+                ),
+            );
+        });
+
+        it("keeps the last valid option while the relative form is incomplete", () => {
+            createDateFilter({ withoutApply: true });
+            openRelativeFormFilter();
+
+            expect(getDateFilterButtonText()).toBe("All time");
+        });
     });
 });

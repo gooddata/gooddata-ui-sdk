@@ -49,6 +49,8 @@ export const objectShareMessages = defineMessages({
     granteeYou: { id: "objectShare.grantee.you" },
     roleNotePrefix: { id: "objectShare.adminNote.prefix" },
     granteeCoveredByWorkspacePermission: { id: "objectShare.grantee.coveredByWorkspacePermission" },
+    /** Tooltip on the caller's own row while they are the only one who can edit the object. */
+    granteeSoleEditor: { id: "objectShare.grantee.soleEditor" },
     emptyGrantees: { id: "objectShare.emptyGrantees" },
     emptyGranteesHint: { id: "objectShare.emptyGrantees.hint" },
     toastGranteeAdded: { id: "objectShare.toast.granteeAdded" },

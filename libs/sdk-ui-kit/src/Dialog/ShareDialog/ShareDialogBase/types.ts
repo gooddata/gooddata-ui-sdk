@@ -1,6 +1,6 @@
 // (C) 2021-2026 GoodData Corporation
 
-import { type MutableRefObject, type ReactNode } from "react";
+import { type MutableRefObject, type ReactNode, type RefObject } from "react";
 
 import {
     type AccessGranularPermission,
@@ -268,7 +268,10 @@ export interface IGranteeItemProps {
     isSharedObjectLocked: boolean;
     areGranularPermissionsSupported?: boolean;
     isGranteeShareLoading?: boolean;
-    onDelete: (grantee: GranteeItem) => void;
+    /** Whether this row holds the last EDIT on the object, see `findLastEditor`. */
+    isLastEditor?: boolean;
+    /** `returnFocusTo` is the row's permission button, for when the removal is not carried out. */
+    onDelete: (grantee: GranteeItem, returnFocusTo?: RefObject<HTMLElement | null>) => void;
     onChange?: (grantee: GranteeItem) => void;
 }
 
@@ -283,6 +286,7 @@ export interface IShareGranteeBaseProps {
     sharedObject: IAffectedSharedObject;
     grantees: GranteeItem[];
     isCurrentUserWorkspaceManager: boolean;
+    lastEditorId?: ObjRef;
     currentUserPermissions: CurrentUserPermissions;
     dashboardFilters?: FilterContextItem[];
     dashboardParameters?: IDashboardParameter[];
@@ -311,6 +315,8 @@ export interface IShareGranteeContentProps {
     isSharedObjectLocked: boolean;
     areGranularPermissionsSupported?: boolean;
     isGranteeShareLoading?: boolean;
+    isCurrentUserWorkspaceManager?: boolean;
+    lastEditorId?: ObjRef;
     applyShareGrantOnSelect?: boolean;
     headline: string;
     onAddGrantee: () => void;
@@ -365,6 +371,10 @@ export interface IGranteesListProps {
     isSharedObjectLocked: boolean;
     areGranularPermissionsSupported?: boolean;
     isGranteeShareLoading?: boolean;
+    /** Whether the current user manages the workspace, so removing their own row takes no access away. */
+    isCurrentUserWorkspaceManager?: boolean;
+    /** Who holds the last EDIT, which may not be lowered or removed. */
+    lastEditorId?: ObjRef;
     onDelete: (grantee: GranteeItem) => void;
     onChange?: (grantee: GranteeItem) => void;
 }

@@ -11,6 +11,7 @@ import {
 import type { IGenAIContextObject, SelectedContext, StoreContext } from "../types.js";
 
 import { addContextReference } from "./addContextReference.js";
+import { focusedPageAfterChange } from "./documentPages.js";
 import { isReferenceChanged } from "./isReferenceChanged.js";
 import { removeContextReference } from "./removeContextReference.js";
 import { viewObjectId, viewedPublisherDocument } from "./viewedPublisherDocument.js";
@@ -66,11 +67,13 @@ export function selectContextReferences(
     newContext = removeContextReference(newContext, context.ambientSelected?.dashboard);
     newContext = removeContextReference(newContext, context.ambientSelected?.publisherDocument);
     newContext = removeContextReference(newContext, context.ambientSelected?.visualization);
+    newContext = removeContextReference(newContext, context.ambientSelected?.page);
 
     if (newContext.ambientSelected?.activated) {
         newContext = addContextReference(newContext, newContext.ambientSelected?.dashboard);
         newContext = addContextReference(newContext, newContext.ambientSelected?.publisherDocument);
         newContext = addContextReference(newContext, newContext.ambientSelected?.visualization);
+        newContext = addContextReference(newContext, newContext.ambientSelected?.page);
     }
 
     return newContext;
@@ -90,12 +93,14 @@ export function updateAmbientContext(
     newContext = removeContextReference(newContext, context.ambientSelected?.dashboard);
     newContext = removeContextReference(newContext, context.ambientSelected?.publisherDocument);
     newContext = removeContextReference(newContext, context.ambientSelected?.visualization);
-    newContext = updateContextReference(newContext, ambient, referenceChanged, activated);
+    newContext = removeContextReference(newContext, context.ambientSelected?.page);
+    newContext = updateContextReference(newContext, context.ambient, ambient, referenceChanged, activated);
     return newContext;
 }
 
 function updateContextReference(
     newContext: StoreContext,
+    previousAmbient: IGenAIUserContext | undefined,
     ambient?: IGenAIUserContext,
     referenceChanged?: boolean,
     activated?: boolean,
@@ -114,6 +119,7 @@ function updateContextReference(
             ? viewReference("publisherDocument", publisherDocument.ref, publisherDocument.title)
             : undefined,
         ...(!dashboard || referenceChanged ? { visualization: undefined } : {}),
+        page: focusedPageAfterChange(newContext.ambientSelected?.page, previousAmbient?.view, ambient?.view),
         ...((dashboard || publisherDocument) && activated ? { activated: true } : {}),
     };
     newContext.ambientSelected = selected;
@@ -122,6 +128,7 @@ function updateContextReference(
         newContext = addContextReference(newContext, selected.dashboard);
         newContext = addContextReference(newContext, selected.publisherDocument);
         newContext = addContextReference(newContext, selected.visualization);
+        newContext = addContextReference(newContext, selected.page);
     }
 
     return newContext;

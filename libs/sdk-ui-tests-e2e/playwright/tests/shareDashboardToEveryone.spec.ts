@@ -205,6 +205,10 @@ test.describe(
                         .locator(".s-granular-permissions-overlay .gd-list-item")
                         .getByText("Remove")
                         .click();
+                    // Removing "All users" asks first
+                    const confirmDialog = page.getByTestId("s-share-dialog-remove-confirm");
+                    await confirmDialog.getByRole("button", { name: "Confirm", exact: true }).click();
+                    await expect(confirmDialog).toBeHidden();
 
                     // Save the sharing changes
                     await page.locator(".s-save").click();

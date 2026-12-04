@@ -56,18 +56,20 @@ export const applyExcludeCurrentPeriod = (
     }
 };
 
+const endsWithCurrentPeriod = (range: { from: number; to: number }) =>
+    range.to === 0 && range.from < range.to;
+
+/**
+ * Whether the range of the option ends with the current period, regardless of its visibility.
+ */
+export const hasExcludableRange = (dateFilterOption: DateFilterOption): boolean =>
+    isRelativeDateFilterPreset(dateFilterOption) && endsWithCurrentPeriod(dateFilterOption);
+
 /**
  * @beta
  */
-export const canExcludeCurrentPeriod = (dateFilterOption: DateFilterOption): boolean => {
-    if (!dateFilterOption.visible) {
-        return false;
-    }
-    if (isRelativeDateFilterPreset(dateFilterOption)) {
-        return dateFilterOption.to === 0 && dateFilterOption.from < dateFilterOption.to;
-    }
-    return false;
-};
+export const canExcludeCurrentPeriod = (dateFilterOption: DateFilterOption): boolean =>
+    dateFilterOption.visible && hasExcludableRange(dateFilterOption);
 
 /**
  * The numeric core of exclude-current-period: a current-period-ending range shifts back by one
@@ -80,9 +82,7 @@ export const excludeCurrentPeriodFromRange = (
     range: { from: number; to: number },
     excludeCurrentPeriod: boolean,
 ): { from: number; to: number } =>
-    excludeCurrentPeriod && range.to === 0 && range.from < range.to
-        ? { from: range.from - 1, to: -1 }
-        : range;
+    excludeCurrentPeriod && endsWithCurrentPeriod(range) ? { from: range.from - 1, to: -1 } : range;
 
 /**
  * Inverse of {@link excludeCurrentPeriodFromRange}: the current-period-ending range that would have

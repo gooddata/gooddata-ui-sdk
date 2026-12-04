@@ -759,14 +759,6 @@ describe("TigerWorkspacePublisherServiceV2 stored version", () => {
         ["updatePageTemplate", "EntitiesApi_UpdateEntityPageTemplates"],
     ];
 
-    const cases: Array<[SaveMethod, string, boolean | undefined, string]> = saves.flatMap(
-        ([method, endpointName]): Array<[SaveMethod, string, boolean | undefined, string]> => [
-            [method, endpointName, true, "3"],
-            [method, endpointName, false, "2"],
-            [method, endpointName, undefined, "2"],
-        ],
-    );
-
     function sentVersion(endpointName: string): unknown {
         const [, , request] = endpoint(endpointName).mock.calls[0] as [unknown, unknown, object];
         const [document] = Object.entries(request)
@@ -775,14 +767,11 @@ describe("TigerWorkspacePublisherServiceV2 stored version", () => {
         return document?.data.attributes.version;
     }
 
-    it.each(cases)(
-        "%s sends to %s with enablePublisherDocumentV3 %s the version %s",
-        async (method, endpointName, flag, version) => {
-            vi.mocked(getSettingsForCurrentUser).mockResolvedValue(settingsWith(flag));
+    it.each(saves)("%s writes version 3 to %s without the flag", async (method, endpointName) => {
+        vi.mocked(getSettingsForCurrentUser).mockResolvedValue(settingsWith(false));
 
-            await methodCases[method].call(newService());
+        await methodCases[method].call(newService());
 
-            expect(sentVersion(endpointName)).toBe(version);
-        },
-    );
+        expect(sentVersion(endpointName)).toBe("3");
+    });
 });

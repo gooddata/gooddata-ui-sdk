@@ -2691,6 +2691,10 @@
         "text": "Your workspace permissions let you edit and share all visualizations, so this can't be lowered or removed here.",
         "crowdinContext": "Tooltip on the disabled lower access levels and the disabled Remove access item of the user's own row in the visualization share dialog, when their workspace permission already lets them edit and share all visualizations."
     },
+    "objectShare.grantee.soleEditor": {
+        "text": "You are the only one with edit permission on this object. Give someone else edit permission first.",
+        "crowdinContext": "Tooltip on the disabled lower access levels and the disabled Remove access item of the user's own row in the share dialog, when nobody else has edit permission on the object. Someone else must be given edit permission before the user can lower or remove their own access."
+    },
     "objectShare.emptyGrantees": {
         "text": "Object has not been shared with anyone.",
         "crowdinContext": "First line of the placeholder in the share dialog's Shared with section when no user or group has been granted access yet. Followed by: Add users or user groups."

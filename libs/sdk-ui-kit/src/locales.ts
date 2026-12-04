@@ -49,6 +49,22 @@ export const granularPermissionMessageTooltips = defineMessages({
     cannotGrantHigher: { id: "shareDialog.share.granular.grantee.tooltip.cannotGrantHigher" },
     cannotGrantLowerForUser: { id: "shareDialog.share.granular.granularUser.tooltip.cannotGrantLower" },
     cannotGrantLowerForGroup: { id: "shareDialog.share.granular.granularGroup.tooltip.cannotGrantLower" },
+    lastEditorSelf: { id: "shareDialog.share.granular.grantee.tooltip.lastEditorSelf" },
+    lastEditorOther: { id: "shareDialog.share.granular.grantee.tooltip.lastEditorOther" },
+});
+
+export const removeGranteeConfirmMessages = defineMessages({
+    removeTitle: { id: "shareDialog.share.granular.removeConfirm.title" },
+    removeSelfTitle: { id: "shareDialog.share.granular.removeConfirm.self.title" },
+    restrictTitle: { id: "shareDialog.share.granular.removeConfirm.restrict.title" },
+    restrictSelfTitle: { id: "shareDialog.share.granular.removeConfirm.selfRestrict.title" },
+    confirm: { id: "shareDialog.share.granular.removeConfirm.confirm" },
+    restrict: { id: "shareDialog.share.granular.removeConfirm.restrict" },
+    loseAccess: { id: "shareDialog.share.granular.removeConfirm.loseAccess" },
+    workspaceStays: { id: "shareDialog.share.granular.removeConfirm.workspaceStays" },
+    selfLoseAccess: { id: "shareDialog.share.granular.removeConfirm.selfLoseAccess" },
+    selfLoseEditAccess: { id: "shareDialog.share.granular.removeConfirm.selfLoseEditAccess" },
+    selfRestrict: { id: "shareDialog.share.granular.removeConfirm.selfRestrict" },
 });
 
 export const commonDialogMessages = defineMessages({

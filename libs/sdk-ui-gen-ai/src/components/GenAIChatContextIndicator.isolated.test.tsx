@@ -154,7 +154,7 @@ describe("GenAIChatContextIndicator", () => {
             </IntlProvider>,
         );
 
-        expect(screen.getByRole("img", { name: "Document" })).toBeInTheDocument();
+        expect(screen.queryByRole("img", { name: "Document" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { expanded: false })).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByText("Q1 Report"));
@@ -183,7 +183,7 @@ describe("GenAIChatContextIndicator", () => {
             </IntlProvider>,
         );
 
-        expect(screen.getByRole("img", { name: "Document" })).toBeInTheDocument();
+        expect(screen.queryByRole("img", { name: "Document" })).not.toBeInTheDocument();
         fireEvent.click(screen.getByText("Draft report"));
 
         expect(dispatch).toHaveBeenCalledWith(

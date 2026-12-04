@@ -48,7 +48,7 @@ export function useFloatingPosition({
     shiftPadding = 8,
 }: IUseFloatingPositionOptions): IUseFloatingPositionResult {
     const floatingRef = useRef<HTMLElement>(null);
-    const registeredZIndex = useOverlayZIndexWithRegister();
+    const registeredZIndex = useOverlayZIndexWithRegister(isOpen);
 
     const placement = useMemo<Placement>(() => {
         if (alignPoints && alignPoints.length > 0) {

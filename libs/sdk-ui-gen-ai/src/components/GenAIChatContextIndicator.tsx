@@ -2,7 +2,7 @@
 
 import { type ReactNode, useCallback, useMemo } from "react";
 
-import { type MessageDescriptor, defineMessages, useIntl } from "react-intl";
+import { type IntlShape, type MessageDescriptor, defineMessages, useIntl } from "react-intl";
 import { useDispatch, useSelector } from "react-redux";
 
 import { Dropdown, UiChip, UiSkeleton, isActionKey, useIdPrefixed } from "@gooddata/sdk-ui-kit";
@@ -25,6 +25,7 @@ import { GenAiChatContextChooserBody } from "./GenAiChatContextChooserBody.js";
 import { useContextChangeAnnouncement } from "./hooks/useContextChangeAnnouncement.js";
 import { useAmbientContextItems } from "./hooks/useContextItems.js";
 import { getIconByObject, getTypeLabel } from "./utils/icons.js";
+import { pageChipLabel } from "./utils/pageLabels.js";
 
 const msgs = defineMessages({
     untitled: {
@@ -114,6 +115,10 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
     }, [setSearch]);
 
     const isSelected = Boolean(selectedContext || references.length > 0);
+    // A document of Publisher content v2 lists its pages to focus on, as a dashboard lists its widgets.
+    const hasDocumentPages = Boolean(
+        selectedContext?.publisherDocument && ambientContext?.view?.publisherDocumentV2,
+    );
     const getAmbientToggleLabel = (title: string) =>
         intl.formatMessage(selectedContext?.activated ? msgs.stopUsingContext : msgs.startUsingContext, {
             title,
@@ -127,7 +132,7 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
     return (
         <>
             <ContextWrapper groupLabel={msgs.groupLabel} groupLabelId={groupLabelId}>
-                {selectedContext?.dashboard || ambientLoading ? (
+                {selectedContext?.dashboard || ambientLoading || hasDocumentPages ? (
                     <Dropdown
                         alignPoints={[{ align: "tl bl", offset: { x: 0, y: 0 } }]}
                         closeOnEscape
@@ -148,20 +153,21 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
                                 );
                             }
 
-                            const item = selectedContext?.visualization ?? selectedContext?.dashboard;
+                            const item = selectedContext ? chipIconObject(selectedContext) : undefined;
                             if (!item || !selectedContext) {
                                 return null;
                             }
 
-                            const label = getSelectedTitle(selectedContext, emptyReferenceLabel);
+                            const label = getSelectedTitle(selectedContext, emptyReferenceLabel, intl);
                             const ambientToggleLabel = getAmbientToggleLabel(label);
+                            const icon = ambientChipIcon(item);
 
                             return (
                                 <UiChip
                                     isActionable
                                     isExpandable
                                     isActive={isOpen}
-                                    {...getIconByObject(item)}
+                                    {...icon}
                                     label={label}
                                     iconAction={selectedContext.activated ? "visible" : "invisible"}
                                     actionIconTooltip={ambientToggleLabel}
@@ -176,7 +182,9 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
                                     }}
                                     accessibilityConfig={{
                                         ...accessibilityConfig,
-                                        iconBeforeAriaLabel: getTypeLabel(item.type, intl),
+                                        iconBeforeAriaLabel: icon.iconBefore
+                                            ? getTypeLabel(item.type, intl)
+                                            : undefined,
                                         actionAriaLabel: ambientToggleLabel,
                                     }}
                                 />
@@ -193,6 +201,7 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
                                 onSearchChange={setSearch}
                                 ariaAttributes={ariaAttributes}
                                 closeDropdown={closeDropdown}
+                                fitToItems
                                 onSelect={(item) => {
                                     dispatch(
                                         selectedContextReferencesAction({
@@ -208,6 +217,16 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
                                                       visualization: item,
                                                   }
                                                 : {}),
+                                            ...(item.type === "publisherDocument"
+                                                ? {
+                                                      page: undefined,
+                                                  }
+                                                : {}),
+                                            ...(item.type === "page"
+                                                ? {
+                                                      page: item,
+                                                  }
+                                                : {}),
                                             activated: true,
                                         }),
                                     );
@@ -220,7 +239,6 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
                     <UiChip
                         isActionable
                         isExpandable={false}
-                        {...getIconByObject(selectedContext.publisherDocument)}
                         label={selectedContext.publisherDocument.title || emptyReferenceLabel}
                         iconAction={selectedContext.activated ? "visible" : "invisible"}
                         actionIconTooltip={getAmbientToggleLabel(
@@ -231,7 +249,6 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
                         onClick={onAmbientToggleHandler()}
                         onAction={onAmbientToggleHandler()}
                         accessibilityConfig={{
-                            iconBeforeAriaLabel: getTypeLabel(selectedContext.publisherDocument.type, intl),
                             actionAriaLabel: getAmbientToggleLabel(
                                 selectedContext.publisherDocument.title || emptyReferenceLabel,
                             ),
@@ -288,7 +305,27 @@ function ContextWrapper({ groupLabel, groupLabelId, children }: IContextWrapperP
 
 // utils
 
-function getSelectedTitle(selectedContext: SelectedContext, emptyReferenceLabel: string) {
+// The chip shows the icon of the dashboard's focused widget, but always the document's own.
+function chipIconObject(selectedContext: SelectedContext): IGenAIContextObject | undefined {
+    if (selectedContext.dashboard) {
+        return selectedContext.visualization ?? selectedContext.dashboard;
+    }
+    return selectedContext.publisherDocument;
+}
+
+// The open document is named by its title alone, with no type icon.
+function ambientChipIcon(item: IGenAIContextObject): ReturnType<typeof getIconByObject> {
+    return item.type === "publisherDocument" ? {} : getIconByObject(item);
+}
+
+function getSelectedTitle(selectedContext: SelectedContext, emptyReferenceLabel: string, intl: IntlShape) {
+    if (!selectedContext.dashboard && selectedContext.publisherDocument) {
+        return [
+            selectedContext.publisherDocument.title || emptyReferenceLabel,
+            ...(selectedContext.page ? [pageChipLabel(selectedContext.page, intl)] : []),
+        ].join(" / ");
+    }
+
     const label = [
         ...(selectedContext.dashboard ? [selectedContext.dashboard.title || emptyReferenceLabel] : []),
         ...(selectedContext.visualization

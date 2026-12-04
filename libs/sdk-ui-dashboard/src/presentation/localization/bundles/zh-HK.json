@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "無法匯出。 請重新儲存儀表板或聯繫您的管理員。",
     "options.menu.unsupported.alertingOldWidget": "無法創建警示。 請重新儲存控制面板或聯繫您的管理員。",
     "export.defaultTitle": "無標題可視化",
+    "export.filters.periodWithRange": "{title}（{range}）",
     "partial_data_warning.title": "只顯示部分結果。",
     "partial_data_warning.show_details": "顯示詳情",
     "partial_data_warning.hide_details": "隱藏詳情",

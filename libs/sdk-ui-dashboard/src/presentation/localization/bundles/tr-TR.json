@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Dışa aktarılamıyor. Lütfen panoyu yeniden kaydedin veya yöneticinizle iletişime geçin.",
     "options.menu.unsupported.alertingOldWidget": "Uyarı oluşturulamıyor. Lütfen panoyu yeniden kaydedin veya yöneticinizle iletişime geçin.",
     "export.defaultTitle": "Başlıksız görselleştirme",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Yalnızca kısmi sonuçlar.",
     "partial_data_warning.show_details": "Ayrıntıları göster",
     "partial_data_warning.hide_details": "Ayrıntıları gizle",

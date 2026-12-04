@@ -67,6 +67,10 @@ export function collectContextReferences(
             return;
         }
         obj.objects.forEach((item) => {
+            // The focused page shows in the document's chip.
+            if (item.type === "PAGE") {
+                return;
+            }
             const ref = item.ref;
             const id = isIdentifierRef(ref) ? ref.identifier : ref.uri;
 

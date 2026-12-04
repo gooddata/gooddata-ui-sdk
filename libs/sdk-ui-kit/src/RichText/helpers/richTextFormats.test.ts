@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { type RichTextFeature } from "../plugins/remark-markdown-features.js";
 
-import { getRichTextCharacters, getRichTextFormatsInRange } from "./richTextFormats.js";
+import { getRichTextCharacters, getRichTextFormatsInRange, getRichTextPlainText } from "./richTextFormats.js";
 
 const EMPHASIS: readonly RichTextFeature[] = ["emphasis"];
 const LISTS: readonly RichTextFeature[] = ["emphasis", "lists"];
@@ -207,5 +207,20 @@ describe("getRichTextCharacters", () => {
             .join(" ");
 
         expect({ drawn, spans, elements, entities }).toMatchSnapshot();
+    });
+});
+
+describe("getRichTextPlainText", () => {
+    it.each([
+        ["plain text", "Revenue by region", "Revenue by region"],
+        ["bold and italic", "Revenue **grew** _fast_", "Revenue grew fast"],
+        ["a link", "See [the report](https://example.com)", "See the report"],
+        ["a highlight and a strikethrough", "==New== ~~old~~ text", "New old text"],
+        ["a backslash line break", "Revenue\\\nby region", "Revenue by region"],
+        ["an escaped marker", "Q3 \\*draft\\*", "Q3 *draft*"],
+        ["entities", "Sales&nbsp;&amp; costs", "Sales & costs"],
+        ["surrounding whitespace", "  Revenue  ", "Revenue"],
+    ])("reads %s", (_name, markdown, expected) => {
+        expect(getRichTextPlainText(markdown, PROSE)).toBe(expected);
     });
 });

@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "エクスポートできません。ダッシュボードを再保存するか、管理者に連絡してください。",
     "options.menu.unsupported.alertingOldWidget": "アラートを作成できません。ダッシュボードを再度保存するか、管理者に連絡してください。",
     "export.defaultTitle": "無題のビジュアライゼーション",
+    "export.filters.periodWithRange": "{title}（{range}）",
     "partial_data_warning.title": "一部の結果のみ。",
     "partial_data_warning.show_details": "詳細を表示",
     "partial_data_warning.hide_details": "詳細を非表示",

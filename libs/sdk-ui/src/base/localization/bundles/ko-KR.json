@@ -818,6 +818,7 @@
     "uiKit.certification.tooltip.title": "인증됨",
     "uiKit.certification.tooltip.certifiedAt": "인증 일자",
     "uiKit.certification.tooltip.certifiedBy": "인증자",
+    "uiKit.submenuHeader.tooltip.ariaLabel": "추가 정보",
     "shareDialog.olp.objectShareDialog.sharedWith": "공유됨",
     "shareDialog.olp.objectShareDialog.add": "추가",
     "shareDialog.olp.objectShareDialog.generalAccess": "일반 액세스",

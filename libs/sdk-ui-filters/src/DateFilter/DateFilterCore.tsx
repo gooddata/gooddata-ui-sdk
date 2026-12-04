@@ -248,15 +248,12 @@ export function DateFilterCore({
         }
     };
 
-    const lastValidSelectedFilterOption = useLastValidValue(
-        selectedFilterOption,
-        _isEmpty(dropdownBodyProps.errors),
-    );
+    // A hidden option only fails the visibility check, so the button can still name it.
+    const canButtonShowSelection = _isEmpty(dropdownBodyProps.errors) || !selectedFilterOption.visible;
 
-    const lastValidExcludeCurrentPeriod = useLastValidValue(
-        excludeCurrentPeriod,
-        _isEmpty(dropdownBodyProps.errors),
-    );
+    const lastValidSelectedFilterOption = useLastValidValue(selectedFilterOption, canButtonShowSelection);
+
+    const lastValidExcludeCurrentPeriod = useLastValidValue(excludeCurrentPeriod, canButtonShowSelection);
 
     const handleKeyDown = useCallback(
         (event: KeyboardEvent, closeDropdown = () => {}) => {

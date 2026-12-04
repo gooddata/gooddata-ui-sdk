@@ -3147,6 +3147,58 @@
         "text": "You cannot remove or change permissions for this user group in this workspace. To edit the permissions, do so from the parent workspace.",
         "crowdinContext": "Error message shown when a user attempts to modify group permissions that are managed at a higher level and cannot be changed in the current workspace context."
     },
+    "shareDialog.share.granular.grantee.tooltip.lastEditorSelf": {
+        "text": "You are the only one with edit permission on this dashboard. Give someone else edit permission first.",
+        "crowdinContext": "Tooltip on the user's own row in the dashboard share dialog when nobody else has edit permission, so the user cannot lower or remove their own access. Someone else must be given edit permission first."
+    },
+    "shareDialog.share.granular.grantee.tooltip.lastEditorOther": {
+        "text": "This is the only edit permission on this dashboard. Give someone else edit permission first.",
+        "crowdinContext": "Tooltip on another user's or group's row in the dashboard share dialog when that row holds the only edit permission, so it cannot be lowered or removed. Someone else must be given edit permission first."
+    },
+    "shareDialog.share.granular.removeConfirm.title": {
+        "text": "Remove access?",
+        "crowdinContext": "Title of the confirm dialog shown when the user chooses Remove on another user's or group's row in the dashboard share dialog."
+    },
+    "shareDialog.share.granular.removeConfirm.self.title": {
+        "text": "Remove your access?",
+        "crowdinContext": "Title of the confirm dialog shown when the user chooses Remove on their own row in the dashboard share dialog."
+    },
+    "shareDialog.share.granular.removeConfirm.restrict.title": {
+        "text": "Restrict access?",
+        "crowdinContext": "Title of the confirm dialog shown when the user chooses Remove on the 'All users' row in the dashboard share dialog."
+    },
+    "shareDialog.share.granular.removeConfirm.selfRestrict.title": {
+        "text": "Restrict your access?",
+        "crowdinContext": "Title of the confirm dialog shown when the user removes their own access in the dashboard share dialog while 'All users' still gives them a lower level of access."
+    },
+    "shareDialog.share.granular.removeConfirm.confirm": {
+        "text": "Confirm",
+        "crowdinContext": "Label of the button that confirms removing access in the dashboard share dialog."
+    },
+    "shareDialog.share.granular.removeConfirm.restrict": {
+        "text": "This will restrict access to only the users and groups listed.",
+        "crowdinContext": "Body of the confirm dialog shown before removing the 'All users' row in the dashboard share dialog. Afterwards only the users and groups listed in the dialog have access."
+    },
+    "shareDialog.share.granular.removeConfirm.loseAccess": {
+        "text": "{name} will lose access to this dashboard.",
+        "crowdinContext": "Body of the confirm dialog shown before removing a user's or group's access in the dashboard share dialog, when nothing else gives them access. {name} is the user's or group's name."
+    },
+    "shareDialog.share.granular.removeConfirm.workspaceStays": {
+        "text": "This removes the individual grant. Access for all users stays active.",
+        "crowdinContext": "Body of the confirm dialog shown before removing a user's or group's access in the dashboard share dialog, when the dashboard is also shared with 'All users', so they keep access. 'All users' is the name of a row in the dialog."
+    },
+    "shareDialog.share.granular.removeConfirm.selfLoseAccess": {
+        "text": "You will lose access to this dashboard. You cannot find it again unless someone shares it with you.",
+        "crowdinContext": "Body of the confirm dialog shown when the user removes their own access in the dashboard share dialog and nothing else gives them access."
+    },
+    "shareDialog.share.granular.removeConfirm.selfLoseEditAccess": {
+        "text": "You will lose access to this dashboard. You cannot find it again unless someone shares it with you. You cannot edit or delete this dashboard.",
+        "crowdinContext": "Body of the confirm dialog shown when the user removes their own edit access in the dashboard share dialog and nothing else gives them access."
+    },
+    "shareDialog.share.granular.removeConfirm.selfRestrict": {
+        "text": "You will only have the access that all users have. You cannot set higher permissions for yourself.",
+        "crowdinContext": "Body of the confirm dialog shown when the user removes their own access in the dashboard share dialog while the dashboard is shared with 'All users' at a lower level, so the user keeps only that lower level."
+    },
     "shareDialog.share.granular.administrator.info": {
         "text": "<b>Note.</b> You and other administrators have full access to all dashboards.",
         "crowdinContext": "Informational message displayed to administrators, indicating they have full access privileges across all dashboards by default."

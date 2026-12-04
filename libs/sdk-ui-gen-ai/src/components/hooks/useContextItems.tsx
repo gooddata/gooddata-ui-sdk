@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 
-import { useIntl } from "react-intl";
+import { type IntlShape, useIntl } from "react-intl";
 import { useDispatch, useSelector } from "react-redux";
 
 import { type IGenAIUserContext, type ObjRef, serializeObjRef } from "@gooddata/sdk-model";
@@ -11,6 +11,8 @@ import {
     collectAvailableReferences,
     collectContextReferences,
 } from "../../context/collectContextReferences.js";
+import { documentPageReferences } from "../../context/documentPages.js";
+import { viewObjectId } from "../../context/viewedPublisherDocument.js";
 import {
     contextObjectsSearchSelector,
     contextObjectsSelector,
@@ -27,6 +29,8 @@ import {
     type IGenAIContextObject,
     type SelectedContext,
 } from "../../types.js";
+import { type ContextChooserItemData } from "../GenAiChatContextChooserBody.js";
+import { pageListLabel } from "../utils/pageLabels.js";
 
 export function useUserContextItems(
     ambientContext: IGenAIUserContext | undefined,
@@ -118,12 +122,13 @@ export function useAmbientContextItems(ambientContext: IGenAIUserContext | undef
     const dispatch = useDispatch();
     const emptyReferenceLabel = intl.formatMessage({ id: "gd.gen-ai.context.untitled" });
     const thisDashboardLabel = intl.formatMessage({ id: "gd.gen-ai.context.this" });
+    const wholeDocumentLabel = intl.formatMessage({ id: "gd.gen-ai.context.whole_document" });
     const search = useSelector(contextObjectsSearchSelector);
     const selected = useSelector(selectedContextSelector);
 
     const items = useMemo(() => {
         const matchesSearch = titleMatcher(search);
-        return collectAvailableReferences(ambientContext, emptyReferenceLabel)
+        const dashboardItems = collectAvailableReferences(ambientContext, emptyReferenceLabel)
             .map((item) => {
                 if (item.type === "dashboard") {
                     return {
@@ -134,7 +139,19 @@ export function useAmbientContextItems(ambientContext: IGenAIUserContext | undef
                 return item;
             })
             .filter(matchesSearch);
-    }, [search, ambientContext, emptyReferenceLabel, thisDashboardLabel]);
+        const documentItems = documentFocusItems(
+            ambientContext,
+            emptyReferenceLabel,
+            wholeDocumentLabel,
+            intl,
+        ).filter((item) =>
+            // A page is found by its number or its title, which its label in the list holds.
+            matchesSearch(
+                item.type === "page" ? { ...item, title: item.alternativeTitle ?? item.title } : item,
+            ),
+        );
+        return [...dashboardItems, ...documentItems];
+    }, [search, ambientContext, emptyReferenceLabel, thisDashboardLabel, wholeDocumentLabel, intl]);
 
     const setSearch = useCallback(
         (value: string) => {
@@ -151,11 +168,60 @@ export function useAmbientContextItems(ambientContext: IGenAIUserContext | undef
         items,
         search,
         setSearch,
-        selectedIds: [
-            selected?.visualization?.ref ? selected?.visualization?.ref : selected?.dashboard?.ref,
-        ].filter(Boolean) as ObjRef[],
+        selectedIds: focusedRefs(selected),
     };
 }
+
+function focusedRefs(selected: SelectedContext | undefined): ObjRef[] {
+    if (selected?.publisherDocument) {
+        return [selected.page?.ref ?? selected.publisherDocument.ref].filter(Boolean) as ObjRef[];
+    }
+    return [selected?.visualization?.ref ? selected?.visualization?.ref : selected?.dashboard?.ref].filter(
+        Boolean,
+    ) as ObjRef[];
+}
+
+/**
+ * The whole open document, then its pages in reading order, the hidden ones last and not selectable.
+ */
+function documentFocusItems(
+    ambientContext: IGenAIUserContext | undefined,
+    emptyReferenceLabel: string,
+    wholeDocumentLabel: string,
+    intl: IntlShape,
+): FocusOption[] {
+    const publisherDocument = ambientContext?.view?.publisherDocumentV2;
+    if (!publisherDocument) {
+        return [];
+    }
+
+    const pages = documentPageReferences(ambientContext.view);
+    const visiblePages = pages.filter((page) => page.pageNumber !== undefined);
+    const hiddenPages = pages.filter((page) => page.pageNumber === undefined);
+
+    return [
+        {
+            id: viewObjectId(publisherDocument.ref),
+            ref: publisherDocument.ref,
+            type: "publisherDocument",
+            where: "view.publisherDocument",
+            nesting: 0,
+            title: publisherDocument.title || emptyReferenceLabel,
+            alternativeTitle: wholeDocumentLabel,
+        },
+        ...visiblePages.map((page) => ({
+            ...page,
+            alternativeTitle: pageListLabel(page, intl),
+        })),
+        ...hiddenPages.map((page) => ({
+            ...page,
+            alternativeTitle: pageListLabel(page, intl),
+            isDisabled: true,
+        })),
+    ];
+}
+
+type FocusOption = ContextChooserItemData;
 
 function titleMatcher(search: string | undefined): (reference: IGenAIContextObject) => boolean {
     const normalized = (search || "").trim().toLowerCase();

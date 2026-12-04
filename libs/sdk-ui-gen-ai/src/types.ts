@@ -36,6 +36,10 @@ export type SelectedContext = {
      */
     visualization?: IGenAIContextObject;
     /**
+     * Page of the open document the user focused the assistant on.
+     */
+    page?: IGenAIContextObject;
+    /**
      * Whether the selected objects are activated.
      */
     activated?: boolean;
@@ -157,7 +161,7 @@ export interface IGenAIContextObject {
     ref?: ObjRef;
     title: string;
     nesting: number;
-    type: GenAIObjectType | "widget" | "publisherDocument";
+    type: GenAIObjectType | "widget" | "publisherDocument" | "page";
     where: "view.dashboard" | "view.publisherDocument" | "referencedObjects";
     context?: IGenAIObjectReference;
     insightRef?: ObjRef;
@@ -165,6 +169,10 @@ export interface IGenAIContextObject {
      * Visualization URL of the insight (e.g. `local:bar`).
      */
     visualizationUrl?: string;
+    /**
+     * Number of a page of the open document. Absent on a hidden page, which has none.
+     */
+    pageNumber?: number;
 }
 
 /**

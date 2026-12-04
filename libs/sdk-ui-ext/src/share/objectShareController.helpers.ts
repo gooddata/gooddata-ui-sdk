@@ -13,6 +13,7 @@ import {
     isGranularUserGroupAccess,
     objRefToString,
 } from "@gooddata/sdk-model";
+import type { GeneralAccessValue } from "@gooddata/sdk-ui-kit";
 
 import type {
     GranteeEdit,
@@ -297,6 +298,28 @@ export function removalChangesEffectiveLevel(
     grantee: Pick<IObjectShareGrantee, "level" | "inheritedLevel">,
 ): boolean {
     return grantee.inheritedLevel !== grantee.level;
+}
+
+/**
+ * Whether `self` holds the only EDIT on the object. The backend then refuses lowering or
+ * removing their direct EDIT: nobody else, no group and no all-workspace-members rule would
+ * keep EDIT, in this workspace or a parent one.
+ *
+ * @internal
+ */
+export function isSoleEditor(
+    self: Pick<IObjectShareGrantee, "id" | "directLevel" | "inheritedLevel">,
+    grantees: readonly IObjectShareGrantee[],
+    workspace: { generalAccess: GeneralAccessValue; workspaceLevel: ObjectSharePermissionLevel },
+): boolean {
+    if (self.directLevel !== "EDIT" || self.inheritedLevel === "EDIT") {
+        return false;
+    }
+    if (workspace.generalAccess === "WORKSPACE" && workspace.workspaceLevel === "EDIT") {
+        return false;
+    }
+    // A row still being written does not count, the backend has not seen it yet.
+    return !grantees.some((g) => g.id !== self.id && !g.pending && g.level === "EDIT");
 }
 
 /**

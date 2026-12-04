@@ -818,6 +818,7 @@
     "uiKit.certification.tooltip.title": "Sertifioitu",
     "uiKit.certification.tooltip.certifiedAt": "Sertifioitu",
     "uiKit.certification.tooltip.certifiedBy": "Sertifioinut",
+    "uiKit.submenuHeader.tooltip.ariaLabel": "Lisätietoja",
     "shareDialog.olp.objectShareDialog.sharedWith": "Jaettu",
     "shareDialog.olp.objectShareDialog.add": "Lisää",
     "shareDialog.olp.objectShareDialog.generalAccess": "Yleinen käyttöoikeus",

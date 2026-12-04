@@ -234,6 +234,21 @@ describe("collectContextReferences", () => {
 
         expect(collectContextReferences(context, selected)).toEqual([]);
     });
+
+    it("should skip the focused page, which the document's chip shows", () => {
+        const context: IGenAIUserContext = {
+            referencedObjects: [
+                {
+                    objects: [
+                        { ref: idRef("p2"), title: "Men", type: "PAGE" },
+                        { ref: idRef("m1"), title: "Revenue", type: "METRIC" },
+                    ],
+                },
+            ],
+        };
+
+        expect(collectContextReferences(context, undefined).map((reference) => reference.id)).toEqual(["m1"]);
+    });
 });
 
 describe("collectAvailableReferences", () => {

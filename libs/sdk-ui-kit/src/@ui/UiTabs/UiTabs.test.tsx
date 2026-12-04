@@ -1,5 +1,7 @@
 // (C) 2026 GoodData Corporation
 
+import { useState } from "react";
+
 import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -96,6 +98,117 @@ describe("UiTabs", () => {
         );
 
         expect(screen.getByTestId("s-tab-actions")).toBeInTheDocument();
+    });
+
+    it("should have working focus when the selected tab id doesn't match any tab", async () => {
+        const { user } = render(
+            <>
+                <UiTabs
+                    {...requiredProps}
+                    tabs={[
+                        { id: "1", label: "Tab 1" },
+                        { id: "2", label: "Tab 2" },
+                    ]}
+                    selectedTabId="missing"
+                />
+                <button>After</button>
+            </>,
+        );
+
+        await user.tab();
+
+        expect(screen.getByRole("tab", { name: "Tab 1" })).toHaveFocus();
+    });
+
+    it("should focus the selected tab when focus returns to the tab list after arrowing to another tab", async () => {
+        const { user } = render(
+            <>
+                <UiTabs
+                    {...requiredProps}
+                    tabs={[
+                        { id: "1", label: "Tab 1" },
+                        { id: "2", label: "Tab 2" },
+                        { id: "3", label: "Tab 3" },
+                    ]}
+                    selectedTabId="2"
+                />
+                <button>After</button>
+            </>,
+        );
+
+        await user.tab();
+        await user.keyboard("{ArrowRight}");
+        await user.tab(); // Focuses outside of tabs
+        await user.tab({ shift: true });
+
+        expect(screen.getByRole("tab", { name: "Tab 2" })).toHaveFocus();
+    });
+
+    it("should return focus to the actions button of a non-selected tab when its menu is closed with Escape", async () => {
+        const { user } = render(
+            <UiTabs
+                {...requiredProps}
+                tabs={[
+                    { id: "1", label: "Tab 1" },
+                    { id: "2", label: "Tab 2", actions: [{ id: "rename", label: "Rename" }] },
+                ]}
+                selectedTabId="1"
+            />,
+        );
+
+        await user.tab();
+        await user.keyboard("{ArrowRight}");
+        await user.tab(); // Focuses the actions button of Tab 2
+        await user.keyboard("{Enter}");
+        await user.keyboard("{Escape}");
+
+        expect(screen.getByRole("button", { name: "Actions for the current tab" })).toHaveFocus();
+    });
+
+    it("should focus the actions button of the selected tab when focus returns to the tab list after arrowing to another tab", async () => {
+        const { user } = render(
+            <>
+                <UiTabs
+                    {...requiredProps}
+                    tabs={[
+                        { id: "1", label: "Tab 1", actions: [{ id: "rename", label: "Rename" }] },
+                        { id: "2", label: "Tab 2" },
+                    ]}
+                    selectedTabId="1"
+                />
+                <button>After</button>
+            </>,
+        );
+
+        await user.tab();
+        await user.keyboard("{ArrowRight}");
+        await user.tab(); // Focuses outside of tabs
+        await user.tab({ shift: true });
+
+        expect(screen.getByRole("button", { name: "Actions for the current tab" })).toHaveFocus();
+    });
+
+    it("should keep focus on the selected tab when a tab is added before it", async () => {
+        function TabsWithAddButton() {
+            const [tabs, setTabs] = useState([{ id: "2", label: "Tab 2" }]);
+            return (
+                <>
+                    <UiTabs {...requiredProps} tabs={tabs} selectedTabId="2" />
+                    <button
+                        onMouseDown={(event) => event.preventDefault()} // Keeps focus in the tab list
+                        onClick={() => setTabs([{ id: "1", label: "Tab 1" }, ...tabs])}
+                    >
+                        Add tab
+                    </button>
+                </>
+            );
+        }
+        const { user } = render(<TabsWithAddButton />);
+
+        await user.tab();
+        await user.click(screen.getByRole("button", { name: "Add tab" }));
+
+        expect(screen.getByRole("tab", { name: "Tab 2" })).toHaveFocus();
     });
 
     describe("all-tabs dropdown", () => {

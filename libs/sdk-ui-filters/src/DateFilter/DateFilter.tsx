@@ -34,7 +34,7 @@ import {
     isUiRelativeDateFilterForm,
 } from "./interfaces/index.js";
 import { normalizeSelectedFilterOption } from "./utils/FilterOptionNormalization.js";
-import { canExcludeCurrentPeriod } from "./utils/PeriodExclusion.js";
+import { canExcludeCurrentPeriod, hasExcludableRange } from "./utils/PeriodExclusion.js";
 import { validateFilterOption } from "./validation/OptionValidation.js";
 
 /**
@@ -236,31 +236,22 @@ export interface IDateFilterState extends IDateFilterStatePropsIntersection {
 }
 
 function getStateFromProps(props: IDateFilterProps): IDateFilterState {
-    const canExcludeCurrent = canExcludeCurrentPeriod(props.selectedFilterOption);
     return {
         initSelectedFilterOption: props.selectedFilterOption,
-        selectedFilterOption: props.selectedFilterOption,
         initExcludeCurrentPeriod: props.excludeCurrentPeriod,
-        excludeCurrentPeriod: canExcludeCurrent ? props.excludeCurrentPeriod : false,
-        isExcludeCurrentPeriodEnabled: canExcludeCurrent,
         initWorkingSelectedFilterOption: props.workingSelectedFilterOption ?? props.selectedFilterOption,
         initWorkingExcludeCurrentPeriod: props.workingExcludeCurrentPeriod ?? props.excludeCurrentPeriod,
+        ...getStateFromSelectedOption(props.selectedFilterOption, props.excludeCurrentPeriod),
     };
 }
 
 function getStateFromWorkingProps(props: IDateFilterProps): IDateFilterState {
-    const selectedFilterOption = props.workingSelectedFilterOption ?? props.selectedFilterOption;
-    const canExcludeCurrent = canExcludeCurrentPeriod(selectedFilterOption);
     return {
         ...getStateFromProps(props),
-        selectedFilterOption: selectedFilterOption,
-        excludeCurrentPeriod: canExcludeCurrent
-            ? (props.workingExcludeCurrentPeriod ?? props.excludeCurrentPeriod)
-            : false,
-        initWorkingExcludeCurrentPeriod: props.workingExcludeCurrentPeriod ?? props.excludeCurrentPeriod,
-        initWorkingSelectedFilterOption: selectedFilterOption,
-        initExcludeCurrentPeriod: props.excludeCurrentPeriod,
-        isExcludeCurrentPeriodEnabled: canExcludeCurrent,
+        ...getStateFromSelectedOption(
+            props.workingSelectedFilterOption ?? props.selectedFilterOption,
+            props.workingExcludeCurrentPeriod ?? props.excludeCurrentPeriod,
+        ),
     };
 }
 
@@ -268,11 +259,11 @@ function getStateFromSelectedOption(
     selectedFilterOption: DateFilterOption,
     excludeCurrentPeriod: boolean,
 ): Pick<IDateFilterState, "selectedFilterOption" | "excludeCurrentPeriod" | "isExcludeCurrentPeriodEnabled"> {
-    const canExcludeCurrent = canExcludeCurrentPeriod(selectedFilterOption);
     return {
         selectedFilterOption,
-        excludeCurrentPeriod: canExcludeCurrent ? excludeCurrentPeriod : false,
-        isExcludeCurrentPeriodEnabled: canExcludeCurrent,
+        // A hidden preset keeps its stored exclude value, only its checkbox is disabled.
+        excludeCurrentPeriod: hasExcludableRange(selectedFilterOption) && excludeCurrentPeriod,
+        isExcludeCurrentPeriodEnabled: canExcludeCurrentPeriod(selectedFilterOption),
     };
 }
 
@@ -564,10 +555,16 @@ export const DateFilter: NamedExoticComponent<IDateFilterProps> = memo(function 
             // Recorded here - as the former updater did with its closure variable - so that the
             // effect above reports the option this change actually resolved to.
             pendingSelectRef.current = { selectedFilterOption: nextSelectedFilterOption };
+            // The user could not set the exclude value of a hidden option, so it does not carry over.
+            const isLeavingHiddenOption =
+                !prevState.selectedFilterOption.visible && nextSelectedFilterOption.visible;
 
             return {
                 ...prevState,
-                ...getStateFromSelectedOption(nextSelectedFilterOption, prevState.excludeCurrentPeriod),
+                ...getStateFromSelectedOption(
+                    nextSelectedFilterOption,
+                    !isLeavingHiddenOption && prevState.excludeCurrentPeriod,
+                ),
             };
         });
     };

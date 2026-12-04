@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Kan niet exporteren. Sla het dashboard opnieuw op of neem contact op met uw beheerder.",
     "options.menu.unsupported.alertingOldWidget": "Kan geen waarschuwing aanmaken. Sla het dashboard opnieuw op of neem contact op met uw beheerder.",
     "export.defaultTitle": "Visualisatie zonder titel",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Alleen gedeeltelijke resultaten.",
     "partial_data_warning.show_details": "Details tonen",
     "partial_data_warning.hide_details": "Details verbergen",

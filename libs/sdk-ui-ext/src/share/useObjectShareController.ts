@@ -14,6 +14,7 @@ import {
     NO_LABELS,
     changesEffectiveLevel,
     granularGranteeFor,
+    isSoleEditor,
     levelsAbove,
     levelsBelow,
     mergeDisabledLevels,
@@ -202,6 +203,11 @@ export function useObjectShareController(
         () => composeEffectiveWorkspaceAccess(generalAccess, workspaceLevel, workspaceInheritedLevel),
         [generalAccess, workspaceLevel, workspaceInheritedLevel],
     );
+
+    const ownRow = grantees.find((g) => g.isSelf);
+    // Applies to a workspace manager too: the backend checks the caller's own grant, not the role.
+    const soleEditorGranteeId =
+        !draft && ownRow && isSoleEditor(ownRow, grantees, effectiveWorkspace) ? ownRow.id : undefined;
 
     // ── Add-grantee subview ──────────────────────────────────────────────────────
 
@@ -392,6 +398,7 @@ export function useObjectShareController(
                 grantee.pending ||
                 !labelsResolved ||
                 granteeId === roleLockedGranteeId ||
+                granteeId === soleEditorGranteeId ||
                 !changesEffectiveLevel(grantee, level)
             ) {
                 return;
@@ -460,6 +467,7 @@ export function useObjectShareController(
             settleGranteeEdit,
             failGranteeEdit,
             roleLockedGranteeId,
+            soleEditorGranteeId,
         ],
     );
 
@@ -478,7 +486,8 @@ export function useObjectShareController(
                 grantee.pending ||
                 !labelsResolved ||
                 grantee.directLevel === undefined ||
-                granteeId === roleLockedGranteeId
+                granteeId === roleLockedGranteeId ||
+                granteeId === soleEditorGranteeId
             ) {
                 return;
             }
@@ -569,6 +578,7 @@ export function useObjectShareController(
             failGranteeEdit,
             setSelectedLabelIdsByGrantee,
             roleLockedGranteeId,
+            soleEditorGranteeId,
         ],
     );
 
@@ -852,7 +862,6 @@ export function useObjectShareController(
         // The policy follows the self row however many others are listed: what makes
         // it special is that the access is THEIRS. A manager is exempt, their access
         // comes from the role, so there is no ceiling to cap and no lockout to warn of.
-        const ownRow = grantees.find((g) => g.isSelf);
         const selfRow = isWorkspaceManager || roleLockedGranteeId ? undefined : ownRow;
         const selfManagedGranteeId = selfRow?.id;
         // The caller cannot grant above what they hold, and the server refuses such a write.
@@ -886,6 +895,7 @@ export function useObjectShareController(
             granteeControlsLocked,
             roleAccess,
             roleLockedGranteeId,
+            soleEditorGranteeId,
             ...effectiveWorkspace,
             workspaceInheritedLevel: workspaceInheritedLevel,
             workspaceLevelLocked: generalAccess !== "WORKSPACE" || workspaceInheritedLevel === "EDIT",
@@ -903,6 +913,8 @@ export function useObjectShareController(
         status,
         loadError,
         summary,
+        ownRow,
+        soleEditorGranteeId,
         selfIdentityResolved,
         isWorkspaceManager,
         roleAccess,

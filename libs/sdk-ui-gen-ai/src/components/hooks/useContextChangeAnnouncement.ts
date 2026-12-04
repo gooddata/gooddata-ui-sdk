@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { type IntlShape, defineMessages, useIntl } from "react-intl";
 
 import { type IGenAIContextObject, type SelectedContext } from "../../types.js";
+import { pageChipLabel } from "../utils/pageLabels.js";
 
 const msgs = defineMessages({
     added: {
@@ -46,7 +47,9 @@ export function useContextChangeAnnouncement(
         const announced = announcedReferences.current;
         const all = [
             ...(selected?.activated && selected.dashboard ? [selected.dashboard] : []),
-            ...(selected?.activated && selected.publisherDocument ? [selected.publisherDocument] : []),
+            ...(selected?.activated && selected.publisherDocument
+                ? [focusedDocument(selected.publisherDocument, selected.page, intl)]
+                : []),
             ...(selected?.activated && selected.visualization ? [selected.visualization] : []),
             ...references,
         ];
@@ -99,4 +102,20 @@ function getAnnouncement(
 
 function joinTitles(references: IGenAIContextObject[]): string {
     return references.map((reference) => reference.title).join(", ");
+}
+
+// A focused page and its document are announced as one, so picking another page reads as a switch.
+function focusedDocument(
+    publisherDocument: IGenAIContextObject,
+    page: IGenAIContextObject | undefined,
+    intl: IntlShape,
+): IGenAIContextObject {
+    if (!page) {
+        return publisherDocument;
+    }
+    return {
+        ...publisherDocument,
+        id: `${publisherDocument.id}/${page.id}`,
+        title: `${publisherDocument.title} / ${pageChipLabel(page, intl)}`,
+    };
 }

@@ -21,3 +21,13 @@ describe("getIconByObject", () => {
         expect(getIconByObject({ type: "widget", visualizationUrl }).iconBefore).toBe("visualization");
     });
 });
+
+describe("getIconByObject for a page", () => {
+    it("marks a hidden page, which has no number, with the crossed-out eye", () => {
+        expect(getIconByObject({ type: "page" }).iconBefore).toBe("invisible");
+    });
+
+    it("shows no icon on a numbered page", () => {
+        expect(getIconByObject({ type: "page", pageNumber: 2 }).iconBefore).toBeUndefined();
+    });
+});

@@ -2,13 +2,14 @@
 
 import { useCallback, useMemo, useState } from "react";
 
-import { areObjRefsEqual } from "@gooddata/sdk-model";
+import { type ObjRef, areObjRefsEqual } from "@gooddata/sdk-model";
 import { _isEqual } from "@gooddata/util";
 
 import { mapShareStatusToGroupAll } from "../shareDialogMappers.js";
 
 import { useGetAccessList } from "./backend/useGetAccessList.js";
 import { useShareDialogInteraction } from "./ComponentInteractionContext.js";
+import { findLastEditor } from "./removeGranteeConfirm.js";
 import {
     type DialogModeType,
     type GranteeItem,
@@ -43,6 +44,7 @@ interface IUseShareDialogStateReturnType {
     onLockChange: (isLocked: boolean) => void;
     onGranularGranteeShareChange?: (grantee: IGranularGrantee) => void;
     onGranularGranteeAddChange?: (grantee: IGranularGrantee) => void;
+    originalGranularGrantees: IGranularGrantee[];
 }
 
 /**
@@ -194,6 +196,7 @@ const useShareDialogState = (
         onGranularGranteeAddChange,
         onAddedGranteeDelete,
         onGranteeAdd,
+        originalGranularGrantees,
         ...granularGranteeHandlers,
     };
 };
@@ -222,6 +225,8 @@ export interface IUseShareDialogBaseReturnType {
     onUnderLenientControlChange: (isUnderLenientControl: boolean) => void;
     onGranularGranteeShareChange?: (grantee: IGranularGrantee) => void;
     onGranularGranteeAddChange?: (grantee: IGranularGrantee) => void;
+    /** Who holds the last EDIT, which may not be lowered or removed, see `findLastEditor`. */
+    lastEditorId: ObjRef | undefined;
 }
 
 /**
@@ -253,6 +258,7 @@ export const useShareDialogBase = (props: IShareDialogBaseProps): IUseShareDialo
         onUnderLenientControlChange,
         onGranularGranteeAddChange,
         onGranularGranteeShareChange,
+        originalGranularGrantees,
     } = useShareDialogState(isUnderLenientControl, isLocked, onSubmit, !!applyShareGrantOnSelect);
 
     const onLoadGranteesSuccess = useCallback(
@@ -341,6 +347,8 @@ export const useShareDialogBase = (props: IShareDialogBaseProps): IUseShareDialo
         return notInArrayFilter(grantees, granteesToDelete);
     }, [grantees, granteesToDelete]);
 
+    const lastEditorId = findLastEditor(sharedGrantees, originalGranularGrantees);
+
     const appliedGranteesWithOwner = useMemo(() => {
         const appliedGrantees = getAppliedGrantees(grantees, granteesToAdd, granteesToDelete);
         if (isGranteeUserInactive(owner) || areGranularPermissionsSupported) {
@@ -370,5 +378,6 @@ export const useShareDialogBase = (props: IShareDialogBaseProps): IUseShareDialo
         onGranularGranteeAddChange,
         isUnderLenientControlNow,
         isLockedNow,
+        lastEditorId,
     };
 };

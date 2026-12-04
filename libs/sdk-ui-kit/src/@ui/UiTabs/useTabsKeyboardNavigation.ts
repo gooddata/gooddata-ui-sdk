@@ -1,6 +1,6 @@
 // (C) 2025 GoodData Corporation
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { useAutoupdateRef } from "@gooddata/sdk-ui";
 
@@ -24,18 +24,18 @@ export function useTabsKeyboardNavigation<Item>({
     onSelect: (item: Item) => void;
     focusedIndex?: number;
 }) {
-    const [focusedIndex, setFocusedIndex] = useState<number>(focusedIndexProp ?? 0);
+    const defaultIndex = focusedIndexProp ?? 0;
+    const [position, setPosition] = useState({ index: defaultIndex, defaultIndex });
 
-    useEffect(() => {
-        if (focusedIndexProp !== undefined) {
-            setFocusedIndex(focusedIndexProp);
-        }
-    }, [focusedIndexProp]);
+    // Reset the position when the default index changes (e.g. another tab gets selected)
+    if (position.defaultIndex !== defaultIndex) {
+        setPosition({ index: defaultIndex, defaultIndex });
+    }
 
     // If the items change and we're suddenly focusing on a nonexistent item
-    if (focusedIndex > items.length - 1) {
-        setFocusedIndex(Math.max(0, items.length - 1));
-    }
+    const focusedIndex = Math.min(position.index, Math.max(0, items.length - 1));
+    const setFocusedIndex = (next: number | ((currentIndex: number) => number)) =>
+        setPosition({ index: typeof next === "function" ? next(focusedIndex) : next, defaultIndex });
 
     const focusedItem = items[focusedIndex];
 

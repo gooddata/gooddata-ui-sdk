@@ -19,6 +19,7 @@ import {
     type AccessGranularPermission,
     type IAvailableAccessGrantee,
     type IGranularAccessGrantee,
+    type IGranularUserAccess,
     type IUser,
     type IWorkspacePermissions,
     idRef,
@@ -4001,5 +4002,182 @@ describe("useObjectShareController visualization manager access", () => {
         });
 
         expect(svc.manageObjectPermissions).not.toHaveBeenCalled();
+    });
+});
+
+describe("useObjectShareController sole editor", () => {
+    const grant = (
+        ref: string,
+        permissions: AccessGranularPermission[],
+        inheritedPermissions: AccessGranularPermission[] = [],
+    ): IGranularUserAccess => ({
+        type: "granularUser",
+        user: { ref: idRef(ref), uri: `/${ref}`, login: ref, email: ref, fullName: ref },
+        permissions,
+        inheritedPermissions,
+    });
+    const OWN_EDIT = grant("self", ["EDIT", "VIEW"]);
+    const VIEWER = grant("u1", ["VIEW"]);
+
+    async function soleEditorFor(grants: AccessGranteeDetail[], manage: ManagePermission = false) {
+        const { result } = renderController(makeService(grants), TARGET, undefined, manage);
+        await waitFor(() => expect(result.current.state.grantees.find((g) => g.isSelf)).toBeDefined());
+        return result.current.state.soleEditorGranteeId;
+    }
+
+    it("marks the caller's own EDIT row when nobody else can edit", async () => {
+        expect(await soleEditorFor([OWN_EDIT, VIEWER])).toBe("user:self");
+    });
+
+    it("marks it for a workspace manager too, the backend checks their grant", async () => {
+        expect(await soleEditorFor([OWN_EDIT, VIEWER], { canManageProject: true })).toBe("user:self");
+    });
+
+    it.each([
+        ["another user has EDIT", [OWN_EDIT, grant("u1", ["EDIT", "VIEW"])]],
+        ["another user inherits EDIT", [OWN_EDIT, grant("u1", [], ["EDIT", "VIEW"])]],
+        [
+            "a group has EDIT",
+            [
+                OWN_EDIT,
+                {
+                    type: "granularGroup",
+                    userGroup: { ref: idRef("g1"), name: "Marketing" },
+                    permissions: ["EDIT", "VIEW"],
+                    inheritedPermissions: [],
+                },
+            ],
+        ],
+        [
+            "all workspace members have EDIT",
+            [
+                OWN_EDIT,
+                { type: "allWorkspaceUsers", permissions: ["EDIT", "VIEW"], inheritedPermissions: [] },
+            ],
+        ],
+        [
+            "all workspace members inherit EDIT",
+            [
+                OWN_EDIT,
+                { type: "allWorkspaceUsers", permissions: [], inheritedPermissions: ["EDIT", "VIEW"] },
+            ],
+        ],
+        ["the caller also inherits EDIT", [grant("self", ["EDIT", "VIEW"], ["EDIT", "VIEW"]), VIEWER]],
+        ["the caller's own grant is below EDIT", [grant("self", ["SHARE", "VIEW"]), VIEWER]],
+        ["the caller's EDIT is inherited only", [grant("self", [], ["EDIT", "VIEW"]), VIEWER]],
+    ] satisfies Array<[string, AccessGranteeDetail[]]>)("does not mark it when %s", async (_, grants) => {
+        expect(await soleEditorFor(grants)).toBeUndefined();
+    });
+
+    it("follows edits to the other rows", async () => {
+        const svc = makeService([OWN_EDIT, grant("u1", ["EDIT", "VIEW"])]);
+        const { result } = renderController(svc, TARGET);
+        await waitFor(() => expect(result.current.state.grantees.find((g) => g.isSelf)).toBeDefined());
+        expect(result.current.state.soleEditorGranteeId).toBeUndefined();
+
+        await act(async () => {
+            await result.current.actions.changePermissionLevel("user:u1", "VIEW");
+        });
+        expect(result.current.state.soleEditorGranteeId).toBe("user:self");
+
+        await act(async () => {
+            await result.current.actions.changePermissionLevel("user:u1", "EDIT");
+        });
+        expect(result.current.state.soleEditorGranteeId).toBeUndefined();
+    });
+
+    it("counts a row whose removal is in flight as gone", async () => {
+        const svc = makeService([OWN_EDIT, grant("u1", ["EDIT", "VIEW"])]);
+        const { result } = renderController(svc, TARGET);
+        await waitFor(() => expect(result.current.state.grantees.find((g) => g.isSelf)).toBeDefined());
+        let release: () => void = () => {};
+        const held = new Promise<void>((r) => (release = r));
+        svc.manageObjectPermissions.mockImplementationOnce(() => held);
+
+        let removal: Promise<void> = Promise.resolve();
+        act(() => {
+            removal = result.current.actions.removeGrantee("user:u1");
+        });
+        await waitFor(() =>
+            expect(result.current.state.grantees.find((g) => g.id === "user:u1")?.pending).toBe("removing"),
+        );
+        expect(result.current.state.soleEditorGranteeId).toBe("user:self");
+
+        await act(async () => {
+            release();
+            await removal;
+        });
+    });
+
+    it("refuses lowering or removing the sole editor's own grant", async () => {
+        const svc = makeService([OWN_EDIT, VIEWER]);
+        const { result } = renderController(svc, TARGET);
+        await waitFor(() => expect(result.current.state.soleEditorGranteeId).toBe("user:self"));
+
+        await act(async () => {
+            await result.current.actions.changePermissionLevel("user:self", "VIEW");
+            await result.current.actions.removeGrantee("user:self");
+        });
+
+        expect(svc.manageObjectPermissions).not.toHaveBeenCalled();
+        expect(result.current.state.grantees.find((g) => g.isSelf)?.level).toBe("EDIT");
+    });
+
+    it("keeps the lock while another editor is still being added", async () => {
+        const svc = makeService([OWN_EDIT, VIEWER]);
+        svc.getAvailableAssignees = vi.fn(async () => [
+            { type: "user", ref: idRef("u2"), name: "Marek", email: "marek@example.com", status: "ENABLED" },
+        ]);
+        const { result } = renderController(svc, TARGET);
+        await waitFor(() => expect(result.current.state.soleEditorGranteeId).toBe("user:self"));
+        let release: () => void = () => {};
+        const held = new Promise<void>((r) => (release = r));
+        svc.manageObjectPermissions.mockImplementationOnce(() => held);
+
+        act(() =>
+            result.current.actions.setPendingGrantees([
+                { id: "user:u2", ref: idRef("u2"), kind: "user", name: "Marek", permissionLevel: "EDIT" },
+            ]),
+        );
+        let adding: Promise<void> = Promise.resolve();
+        act(() => {
+            adding = result.current.actions.confirmAddGrantees();
+        });
+        await waitFor(() =>
+            expect(result.current.state.grantees.find((g) => g.id === "user:u2")?.pending).toBe("saving"),
+        );
+        expect(result.current.state.soleEditorGranteeId).toBe("user:self");
+
+        await act(async () => {
+            release();
+            await adding;
+        });
+        expect(result.current.state.soleEditorGranteeId).toBeUndefined();
+    });
+
+    it("is not set while drafting, nothing is saved yet", async () => {
+        const { result } = renderController(makeService(), undefined, {
+            draft: true,
+            initialDraft: {
+                granteeEdits: {
+                    "user:self": {
+                        kind: "added",
+                        pending: false,
+                        grantee: {
+                            id: "user:self",
+                            kind: "user",
+                            granteeRef: CURRENT_USER_REF,
+                            level: "EDIT",
+                            directLevel: "EDIT",
+                        },
+                    },
+                },
+                ruleEdit: undefined,
+            },
+        });
+        await waitFor(() => expect(result.current.state.status).toBe("success"));
+
+        expect(result.current.state.grantees[0]?.isSelf).toBe(true);
+        expect(result.current.state.soleEditorGranteeId).toBeUndefined();
     });
 });

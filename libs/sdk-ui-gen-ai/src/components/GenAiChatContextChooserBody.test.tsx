@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_LANGUAGE, DEFAULT_MESSAGES } from "../localization/translations.js";
 import { type IGenAIContextObject } from "../types.js";
 
-import { GenAiChatContextChooserBody } from "./GenAiChatContextChooserBody.js";
+import { type ContextChooserItemData, GenAiChatContextChooserBody } from "./GenAiChatContextChooserBody.js";
 
 const SEARCH_FIELD_VISIBILITY_THRESHOLD = 7;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -50,7 +50,7 @@ function getSkeletonItems() {
 }
 
 function renderBody(
-    inputItems: IGenAIContextObject[],
+    inputItems: ContextChooserItemData[],
     onSelect = vi.fn(),
     {
         isLoading = false,
@@ -239,6 +239,20 @@ describe("GenAiChatContextChooserBody", () => {
         fireEvent.click(screen.getByText("Sales Chart"));
 
         expect(onSelect).toHaveBeenCalledWith(item);
+    });
+
+    it("does not select a disabled item", () => {
+        const item = { ...createItem("page-1", "Hidden page", "page"), isDisabled: true };
+        const onSelect = vi.fn();
+
+        const { closeDropdown } = renderBody([item], onSelect);
+
+        expect(screen.getByRole("option", { name: "Hidden page" })).toHaveAttribute("aria-disabled", "true");
+
+        fireEvent.click(screen.getByText("Hidden page"));
+
+        expect(onSelect).not.toHaveBeenCalled();
+        expect(closeDropdown).not.toHaveBeenCalled();
     });
 
     it("keeps the paged list mounted when the current page has no selectable items but another page is available", () => {

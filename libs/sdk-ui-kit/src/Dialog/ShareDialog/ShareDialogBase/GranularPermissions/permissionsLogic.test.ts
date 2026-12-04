@@ -2,6 +2,8 @@
 
 import { describe, expect, it } from "vitest";
 
+import { uriRef } from "@gooddata/sdk-model";
+
 import { type CurrentUserPermissions } from "../../types.js";
 import { type IGranteePermissionsPossibilities, type IGranularGrantee } from "../types.js";
 
@@ -463,5 +465,81 @@ describe("permissions logic", () => {
                 });
             },
         );
+
+        describe("for the row holding the last edit permission", () => {
+            const LAST_EDITOR_SELF = "shareDialog.share.granular.grantee.tooltip.lastEditorSelf";
+            const LAST_EDITOR_OTHER = "shareDialog.share.granular.grantee.tooltip.lastEditorOther";
+            const ownEdit: IGranularGrantee = {
+                id: uriRef("self"),
+                type: "granularUser",
+                name: "Me",
+                isOwner: false,
+                isCurrentUser: true,
+                status: "Active",
+                permissions: ["EDIT"],
+                inheritedPermissions: [],
+            };
+
+            it("disables lowering and removal, and the whole menu, with the reason", () => {
+                expect(
+                    getGranteePossibilities(ownEdit, editUserPermissions, false, true),
+                ).toEqual<IGranteePermissionsPossibilities>({
+                    assign: {
+                        effective: "EDIT",
+                        items: [
+                            { id: "EDIT", hidden: false, enabled: true, tooltip: "" },
+                            { id: "SHARE", hidden: false, enabled: false, tooltip: LAST_EDITOR_SELF },
+                            { id: "VIEW", hidden: false, enabled: false, tooltip: LAST_EDITOR_SELF },
+                        ],
+                    },
+                    remove: { enabled: false, tooltip: LAST_EDITOR_SELF },
+                    change: { enabled: false, tooltip: LAST_EDITOR_SELF },
+                });
+            });
+
+            it.each([
+                ["another user", { ...ownEdit, isCurrentUser: false }],
+                [
+                    "a group",
+                    {
+                        id: uriRef("g"),
+                        type: "granularGroup",
+                        name: "G",
+                        permissions: ["EDIT"],
+                        inheritedPermissions: [],
+                    },
+                ],
+            ] satisfies Array<[string, IGranularGrantee]>)("explains it on %s's row", (_, grantee) => {
+                const possibilities = getGranteePossibilities(grantee, editUserPermissions, false, true);
+
+                expect(possibilities.remove).toEqual({ enabled: false, tooltip: LAST_EDITOR_OTHER });
+                expect(possibilities.change).toEqual({ enabled: false, tooltip: LAST_EDITOR_OTHER });
+            });
+
+            it("keeps a stronger reason already set on an option", () => {
+                const possibilities = getGranteePossibilities(
+                    { ...ownEdit, inheritedPermissions: ["SHARE"] },
+                    editUserPermissions,
+                    false,
+                    true,
+                );
+
+                expect(possibilities.assign.items.find((item) => item.id === "VIEW")?.tooltip).toBe(
+                    "shareDialog.share.granular.granularUser.tooltip.cannotGrantLower",
+                );
+                expect(possibilities.remove.tooltip).toBe(
+                    "shareDialog.share.granular.granularUser.tooltip.cannotRemoveFromParent",
+                );
+                expect(possibilities.change.tooltip).toBe(LAST_EDITOR_SELF);
+            });
+
+            it("leaves the row open when it is not the last edit permission", () => {
+                const possibilities = getGranteePossibilities(ownEdit, editUserPermissions, false, false);
+
+                expect(possibilities.remove).toEqual({ enabled: true, tooltip: "" });
+                expect(possibilities.change).toEqual({ enabled: true, tooltip: "" });
+                expect(possibilities.assign.items.every((item) => item.enabled)).toBe(true);
+            });
+        });
     });
 });

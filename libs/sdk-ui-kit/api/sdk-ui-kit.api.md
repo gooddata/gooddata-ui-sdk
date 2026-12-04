@@ -778,6 +778,9 @@ export function getRichTextCharacters(value: string, features: readonly RichText
 // @internal
 export function getRichTextFormatsInRange(value: string, range: IRichTextRange, features: readonly RichTextFeature[]): IRichTextFormatsInRange;
 
+// @internal
+export function getRichTextPlainText(value: string, features: readonly RichTextFeature[]): string;
+
 // @internal (undocumented)
 export const getSelectedMenuId: <T extends IUiMenuItemData = object, M = object>(context: IUiMenuContext<T, M>) => string | undefined;
 
@@ -3062,14 +3065,14 @@ export interface IGranteeItemProps {
     grantee: GranteeItem;
     // (undocumented)
     isGranteeShareLoading?: boolean;
+    isLastEditor?: boolean;
     // (undocumented)
     isSharedObjectLocked: boolean;
     // (undocumented)
     mode: DialogModeType;
     // (undocumented)
     onChange?: (grantee: GranteeItem) => void;
-    // (undocumented)
-    onDelete: (grantee: GranteeItem) => void;
+    onDelete: (grantee: GranteeItem, returnFocusTo?: RefObject<HTMLElement | null>) => void;
 }
 
 // @internal (undocumented)
@@ -5439,6 +5442,8 @@ export interface IShareGranteeBaseProps {
     // (undocumented)
     isUnderLenientControlNow: boolean;
     // (undocumented)
+    lastEditorId?: ObjRef;
+    // (undocumented)
     onAddGranteeButtonClick: () => void;
     // (undocumented)
     onCancel: () => void;
@@ -5473,11 +5478,15 @@ export interface IShareGranteeContentProps {
     // (undocumented)
     headline: string;
     // (undocumented)
+    isCurrentUserWorkspaceManager?: boolean;
+    // (undocumented)
     isGranteeShareLoading?: boolean;
     // (undocumented)
     isLoading: boolean;
     // (undocumented)
     isSharedObjectLocked: boolean;
+    // (undocumented)
+    lastEditorId?: ObjRef;
     // (undocumented)
     onAddGrantee: () => void;
     // (undocumented)
@@ -7908,6 +7917,7 @@ export interface IUiPagedVirtualListProps<T> {
     focusedAction?: string;
     // (undocumented)
     focusedItem?: T;
+    getIsItemDisabled?: (item: T) => boolean;
     // (undocumented)
     getIsItemSelected?: (item: T) => boolean;
     // (undocumented)
@@ -10694,7 +10704,7 @@ export const useOverlayController: () => OverlayController | undefined;
 export const useOverlayZIndex: (uuid: string) => number | undefined;
 
 // @internal
-export function useOverlayZIndexWithRegister(): number;
+export function useOverlayZIndexWithRegister(isOpen?: boolean): number;
 
 // @internal
 export function usePointerTrack(track: (event: PointerEvent_2<HTMLElement>) => void): IPointerTrackHandlers;
