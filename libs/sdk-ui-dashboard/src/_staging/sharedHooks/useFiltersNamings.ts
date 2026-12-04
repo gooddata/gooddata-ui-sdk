@@ -1,6 +1,6 @@
 // (C) 2024-2026 GoodData Corporation
 
-import { useIntl } from "react-intl";
+import { type IntlShape, defineMessages, useIntl } from "react-intl";
 import { v4 as uuidv4 } from "uuid";
 
 import {
@@ -32,11 +32,13 @@ import {
 import { type ILocale } from "@gooddata/sdk-ui";
 import {
     DateFilterHelpers,
+    type DateFilterOption,
     type TextFilterOperator,
     getAttributeFilterSubtitle,
     getLocalizedIcuDateFormatPattern,
     getMeasureValueFilterConditionLabel,
     getTextFilterStateText,
+    isUiPeriodPreset,
 } from "@gooddata/sdk-ui-filters";
 
 import { useDashboardSelector } from "../../model/react/DashboardStoreProvider.js";
@@ -85,10 +87,42 @@ type FilterNamingDependencies = {
     dateFilterOptions: ReturnType<typeof convertDateFilterConfigToDateFilterOptions>;
 };
 
+const messages = defineMessages({
+    periodWithRange: { id: "export.filters.periodWithRange" },
+    dateFilterTitle: { id: "dateFilterDropdown.title" },
+});
+
 const PERCENT_FORMAT_REGEX = /%/;
 
 function isPercentageFormat(format: string | undefined): boolean {
     return !!format && PERCENT_FORMAT_REGEX.test(format);
+}
+
+/**
+ * Names a period by its title and its range, the one the date filter shows next to the period.
+ */
+function withPeriodRange(
+    option: DateFilterOption,
+    intl: IntlShape,
+    dateFormat: string | undefined,
+    weekStart: WeekStart,
+): DateFilterOption {
+    if (!isUiPeriodPreset(option) || !option.period) {
+        return option;
+    }
+    const range = DateFilterHelpers.formatDateRangeParameterPeriod(
+        option.period,
+        intl,
+        dateFormat,
+        weekStart,
+    );
+    if (!range) {
+        return option;
+    }
+    return {
+        ...option,
+        name: intl.formatMessage(messages.periodWithRange, { title: option.name, range }),
+    };
 }
 
 /**
@@ -205,7 +239,7 @@ function transformFiltersToNamings(
                 dateFilterOptionInfo.excludeCurrentPeriod,
             );
             const subtitle = DateFilterHelpers.getDateFilterTitleUsingTranslator(
-                dateFilterOption!,
+                withPeriodRange(dateFilterOption!, intl, dateFormat, weekStart),
                 intl,
                 "full",
                 dateFormat,
@@ -232,7 +266,7 @@ function transformFiltersToNamings(
                     common: true,
                     all: isAllTimeDashboardDateFilter(b),
                     id: dashboardFilterLocalIdentifier(b) ?? uuidv4(),
-                    title: commonDateFilterTitle || intl.formatMessage({ id: "dateFilterDropdown.title" }),
+                    title: commonDateFilterTitle || intl.formatMessage(messages.dateFilterTitle),
                     subtitle,
                 };
             }

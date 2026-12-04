@@ -393,6 +393,7 @@ export function* changeFilterContextSelectionHandler(
         restorePerTabOriginals = false,
         setAsOriginalToo = false,
         skipSync = false,
+        applyUnavailablePeriods = false,
     } = cmd.payload;
 
     // Validate that the target tab exists if tabLocalIdentifier is provided
@@ -472,10 +473,8 @@ export function* changeFilterContextSelectionHandler(
             ) && !(matchByLocalIdentifier && addressesRestrictedFilter(filter)),
     );
 
-    const unavailablePeriodFilters: SagaReturnType<typeof selectUnavailablePeriodFilters> = yield call(
-        selectUnavailablePeriodFilters,
-        convertedFilters,
-    );
+    const unavailablePeriodFilters: SagaReturnType<typeof selectUnavailablePeriodFilters> =
+        applyUnavailablePeriods ? new Set() : yield call(selectUnavailablePeriodFilters, convertedFilters);
     unavailablePeriodFilters.forEach((filter) => {
         console.warn(
             "changeFilterContextSelection: ignoring a date filter set to a period that is not available.",

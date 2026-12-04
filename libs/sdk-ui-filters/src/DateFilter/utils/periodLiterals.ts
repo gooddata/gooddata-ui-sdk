@@ -113,6 +113,8 @@ export function periodLiteralToLastDate(
 
 /**
  * The first day of the period in the platform format, undefined for a literal that is not valid.
+ *
+ * @internal
  */
 export function periodLiteralToFirstDay(
     granularity: DatePeriodGranularity,
@@ -125,6 +127,8 @@ export function periodLiteralToFirstDay(
 
 /**
  * The last day of the period in the platform format, undefined for a literal that is not valid.
+ *
+ * @internal
  */
 export function periodLiteralToLastDay(
     granularity: DatePeriodGranularity,

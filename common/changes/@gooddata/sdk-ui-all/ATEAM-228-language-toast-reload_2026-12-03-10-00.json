@@ -1,0 +1,1 @@
+{"changes": [{"packageName": "@gooddata/sdk-ui-all", "comment": "sdk-ui-pluggable-host: The success toast now reliably appears after the page reloads following an interface language change.", "type": "none"}], "packageName": "@gooddata/sdk-ui-all"}

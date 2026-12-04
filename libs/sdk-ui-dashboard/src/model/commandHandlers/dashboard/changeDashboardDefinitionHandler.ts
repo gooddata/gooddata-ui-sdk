@@ -170,6 +170,7 @@ export function* changeDashboardDefinitionHandler(
     const workspaceDateFilterConfig = deriveAbsoluteFormGranularitiesFromRelativeForm(
         rawDateFilterConfig,
         !!settings.enableAbsoluteDateFilterGranularity,
+        !!settings.enableWeekForAbsoluteDateFilterGranularity,
     );
 
     for (const tab of tabsToProcess) {

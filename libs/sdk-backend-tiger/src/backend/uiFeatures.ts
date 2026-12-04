@@ -123,6 +123,7 @@ export const TigerFeatureDefinitions = {
     enableLineChartStyling: booleanFeature(true),
     enableDashboardPersistentFiltersAcrossTabs: booleanFeature(false),
     enableAbsoluteDateFilterGranularity: booleanFeature(false),
+    enableWeekForAbsoluteDateFilterGranularity: booleanFeature(false),
     enableComputedAttributes: booleanFeature(false),
     enableBusinessBriefingReportsApp: booleanFeature(false),
     enableReportsSubsections: booleanFeature(false),
@@ -146,6 +147,7 @@ export const TigerFeatureDefinitions = {
     enableAiAssistantEmbedding: booleanFeature(false),
     enableLocalizationValidations: booleanFeature(false),
     enableFeatureFlagOverrides: booleanFeature(false),
+    enableCatalogViews: booleanFeature(false),
 } as const;
 
 /**

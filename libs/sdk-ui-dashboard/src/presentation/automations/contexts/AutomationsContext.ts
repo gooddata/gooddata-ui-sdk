@@ -239,6 +239,8 @@ export interface IAutomationsContextValue {
         canManageWorkspace: boolean;
         /** Whether scheduled slideshow (PDF slides) exports are offered; from selectEnableSlideshowExports. */
         enableSlideshowExports: boolean;
+        /** Whether the current user may export tabular data (XLSX, CSV, tabular PDF); from selectCanExportTabular. */
+        canExportTabular: boolean;
         /** Whether the automation evaluation-mode setting is enabled; from selectEnableAutomationEvaluationMode. */
         enableAutomationEvaluationMode: boolean;
         /** Whether a scheduled export may send several attachments; from selectEnableScheduledExportMultipleAttachments. */

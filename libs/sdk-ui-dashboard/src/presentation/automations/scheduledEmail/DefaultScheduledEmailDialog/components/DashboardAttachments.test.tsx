@@ -122,4 +122,32 @@ describe("DashboardAttachments", () => {
         expect(screen.queryByText("Slide Deck (.pdf)")).not.toBeInTheDocument();
         expect(screen.getByText("Snapshot (.pdf)")).toBeInTheDocument();
     });
+
+    it("does not offer the data format to a user who cannot export tabular data", () => {
+        renderComponent({ isTabularExportEnabled: false });
+
+        openAddAttachments();
+
+        expect(screen.getByText("Snapshot (.pdf)")).toBeInTheDocument();
+        expect(screen.queryByText("Data (.xlsx)")).not.toBeInTheDocument();
+    });
+
+    it("lists a saved data format of a user who cannot export tabular data", () => {
+        const onDashboardAttachmentsChange = vi.fn();
+        renderComponent({
+            isTabularExportEnabled: false,
+            selectedAttachments: ["XLSX"],
+            onDashboardAttachmentsChange,
+        });
+
+        expect(screen.getByText("Data (.xlsx)")).toBeInTheDocument();
+
+        openAddAttachments();
+        const picker = document.querySelector(".gd-attachment-types-content") as HTMLElement;
+        expect(within(picker).queryByText("Data (.xlsx)")).not.toBeInTheDocument();
+        toggleFormat("Snapshot (.pdf)");
+        fireEvent.click(screen.getByText("Save"));
+
+        expect(onDashboardAttachmentsChange).toHaveBeenCalledWith(["PDF", "XLSX"], undefined);
+    });
 });

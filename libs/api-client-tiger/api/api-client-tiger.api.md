@@ -80,6 +80,21 @@ export type AbsoluteGranularityDateFilterAbsoluteGranularityDateFilterEmptyValue
 export type AbsoluteGranularityDateFilterAbsoluteGranularityDateFilterGranularityEnum = 'SECOND' | 'SECOND_OF_MINUTE' | 'SECOND_OF_DAY' | 'MINUTE' | 'MINUTE_OF_HOUR' | 'MINUTE_OF_DAY' | 'HOUR' | 'HOUR_OF_DAY' | 'DAY' | 'DAY_OF_WEEK' | 'DAY_OF_MONTH' | 'DAY_OF_QUARTER' | 'DAY_OF_YEAR' | 'WEEK' | 'WEEK_OF_YEAR' | 'MONTH' | 'MONTH_OF_YEAR' | 'QUARTER' | 'QUARTER_OF_YEAR' | 'YEAR' | 'FISCAL_DAY_OF_FISCAL_WEEK' | 'FISCAL_DAY_OF_FISCAL_MONTH' | 'FISCAL_DAY_OF_FISCAL_QUARTER' | 'FISCAL_DAY_OF_FISCAL_SEMESTER' | 'FISCAL_DAY_OF_FISCAL_YEAR' | 'FISCAL_WEEK' | 'FISCAL_WEEK_OF_FISCAL_MONTH' | 'FISCAL_WEEK_OF_FISCAL_QUARTER' | 'FISCAL_WEEK_OF_FISCAL_SEMESTER' | 'FISCAL_WEEK_OF_FISCAL_YEAR' | 'FISCAL_MONTH' | 'FISCAL_MONTH_OF_FISCAL_QUARTER' | 'FISCAL_MONTH_OF_FISCAL_SEMESTER' | 'FISCAL_MONTH_OF_FISCAL_YEAR' | 'FISCAL_QUARTER' | 'FISCAL_QUARTER_OF_FISCAL_SEMESTER' | 'FISCAL_QUARTER_OF_FISCAL_YEAR' | 'FISCAL_SEMESTER' | 'FISCAL_SEMESTER_OF_FISCAL_YEAR' | 'FISCAL_YEAR';
 
 // @public
+export interface AbsoluteGranularityPublisherDocumentPeriod {
+    'from': string;
+    'granularity': AbsoluteGranularityPublisherDocumentPeriodGranularityEnum;
+    'to': string;
+    // (undocumented)
+    'type': AbsoluteGranularityPublisherDocumentPeriodTypeEnum;
+}
+
+// @public (undocumented)
+export type AbsoluteGranularityPublisherDocumentPeriodGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
+
+// @public (undocumented)
+export type AbsoluteGranularityPublisherDocumentPeriodTypeEnum = 'absoluteGranularity';
+
+// @public
 export interface AbsolutePublisherDocumentPeriod {
     'from': string;
     'granularity': AbsolutePublisherDocumentPeriodGranularityEnum;
@@ -36627,6 +36642,8 @@ export interface JsonApiPublisherDocumentInAttributesContent {
 export type JsonApiPublisherDocumentInAttributesPeriod = ({
     type: 'absolute';
 } & AbsolutePublisherDocumentPeriod) | ({
+    type: 'absoluteGranularity';
+} & AbsoluteGranularityPublisherDocumentPeriod) | ({
     type: 'relative';
 } & RelativePublisherDocumentPeriod);
 
@@ -36689,6 +36706,8 @@ export interface JsonApiPublisherDocumentOutAttributesContent {
 export type JsonApiPublisherDocumentOutAttributesPeriod = ({
     type: 'absolute';
 } & AbsolutePublisherDocumentPeriod) | ({
+    type: 'absoluteGranularity';
+} & AbsoluteGranularityPublisherDocumentPeriod) | ({
     type: 'relative';
 } & RelativePublisherDocumentPeriod);
 
@@ -37189,6 +37208,8 @@ export interface JsonApiPublisherDocumentPatchAttributesContent {
 export type JsonApiPublisherDocumentPatchAttributesPeriod = ({
     type: 'absolute';
 } & AbsolutePublisherDocumentPeriod) | ({
+    type: 'absoluteGranularity';
+} & AbsoluteGranularityPublisherDocumentPeriod) | ({
     type: 'relative';
 } & RelativePublisherDocumentPeriod);
 
@@ -37245,6 +37266,8 @@ export interface JsonApiPublisherDocumentPostOptionalIdAttributesContent {
 export type JsonApiPublisherDocumentPostOptionalIdAttributesPeriod = ({
     type: 'absolute';
 } & AbsolutePublisherDocumentPeriod) | ({
+    type: 'absoluteGranularity';
+} & AbsoluteGranularityPublisherDocumentPeriod) | ({
     type: 'relative';
 } & RelativePublisherDocumentPeriod);
 
@@ -45820,6 +45843,31 @@ export type ProfileApiInterface = {
 };
 
 // @public
+export interface PublisherDocumentAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'dashboardAbsoluteGranularityDateFilter': PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter;
+}
+
+// @public (undocumented)
+export interface PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'dataSet'?: PublisherDocumentObjRef;
+    // (undocumented)
+    'emptyValueHandling'?: PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum;
+    'from'?: string;
+    // (undocumented)
+    'granularity': PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum;
+    'localIdentifier'?: string;
+    'to'?: string;
+}
+
+// @public (undocumented)
+export type PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum = 'include' | 'exclude' | 'only';
+
+// @public (undocumented)
+export type PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
+
+// @public
 export interface PublisherDocumentArbitraryAttributeFilter {
     // (undocumented)
     'arbitraryAttributeFilter': PublisherDocumentArbitraryAttributeFilterArbitraryAttributeFilter;
@@ -46399,7 +46447,7 @@ export interface PublisherDocumentDefaults {
 export type PublisherDocumentDefaultsPageSizeEnum = 'widescreen';
 
 // @public
-export type PublisherDocumentFilter = PublisherDocumentArbitraryAttributeFilter | PublisherDocumentAttributeFilter | PublisherDocumentDateFilter | PublisherDocumentMatchAttributeFilter | PublisherDocumentMeasureValueFilter;
+export type PublisherDocumentFilter = PublisherDocumentAbsoluteGranularityDateFilter | PublisherDocumentArbitraryAttributeFilter | PublisherDocumentAttributeFilter | PublisherDocumentDateFilter | PublisherDocumentMatchAttributeFilter | PublisherDocumentMeasureValueFilter;
 
 // @public
 export type PublisherDocumentFilterReference = ({
@@ -46922,6 +46970,8 @@ export type PublisherDocumentPageV3PageSizeEnum = 'widescreen';
 export type PublisherDocumentPeriod = ({
     type: 'absolute';
 } & AbsolutePublisherDocumentPeriod) | ({
+    type: 'absoluteGranularity';
+} & AbsoluteGranularityPublisherDocumentPeriod) | ({
     type: 'relative';
 } & RelativePublisherDocumentPeriod);
 

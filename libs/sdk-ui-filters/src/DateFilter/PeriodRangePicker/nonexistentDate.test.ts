@@ -20,6 +20,7 @@ describe("isNonexistentDate", () => {
         ["2-29-2026", "M/d/y"],
         ["2/29/2026", "MM/dd/yyyy"],
         ["02/28/2026", "M/d/y"],
+        ["2/30/20", "M/d/y"],
         ["garbage", "M/d/y"],
     ])("is false for %s in %s", (text, pattern) => {
         expect(isNonexistentDate(text, pattern, LOCALE)).toBe(false);

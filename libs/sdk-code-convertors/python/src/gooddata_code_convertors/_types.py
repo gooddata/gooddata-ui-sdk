@@ -1,5 +1,5 @@
 # (C) 2026 GoodData Corporation
-# schema-hash: b08e4f02722fd2b9d1c78a0a927d4a917ebe6d9901f0e728a501736fe2565701
+# schema-hash: 58f055b3ff34f52a3f05086841a58ca38f335a9043e21aa411ce2372e3be6c1f
 
 from __future__ import annotations
 
@@ -182,6 +182,7 @@ __all__ = [
     "PublisherPeriodV2",
     "PublisherPeriodV21",
     "PublisherPeriodV22",
+    "PublisherPeriodV23",
     "PublisherPxV2",
     "PublisherRadiusValueV2",
     "PublisherSectionV2",
@@ -1135,7 +1136,19 @@ PublisherPeriodV22 = TypedDict(
 )
 
 
-PublisherPeriodV2: TypeAlias = PublisherPeriodV21 | PublisherPeriodV22
+PublisherPeriodV23 = TypedDict(
+    'PublisherPeriodV23',
+    {
+        'granularity': Literal['WEEK', 'MONTH', 'QUARTER', 'YEAR'],
+        'from': str,
+        'to': str,
+    },
+)
+
+
+PublisherPeriodV2: TypeAlias = (
+    PublisherPeriodV21 | PublisherPeriodV22 | PublisherPeriodV23
+)
 
 
 PublisherPxV2: TypeAlias = float

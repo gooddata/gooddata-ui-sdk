@@ -1,4 +1,4 @@
-// (C) 2021-2025 GoodData Corporation
+// (C) 2021-2026 GoodData Corporation
 
 import { useMemo } from "react";
 
@@ -19,13 +19,14 @@ import { type IDashboardProps } from "./types.js";
  * @public
  */
 export function Dashboard(props: IDashboardProps) {
+    const resolvedProps = useResolvedDashboardProps(props);
     const workspaceStatus = useClientWorkspaceStatus();
     const clientWsIdentifiers = useClientWorkspaceIdentifiers();
     const isClientWorkspaceInitialized = useClientWorkspaceInitialized();
-    const backend = useBackendWithDashboardCorrelation(props.backend, props.dashboard);
+    const backend = useBackendWithDashboardCorrelation(resolvedProps.backend, resolvedProps.dashboard);
 
     if (!isClientWorkspaceInitialized) {
-        return <DashboardRenderer {...props} backend={backend} />;
+        return <DashboardRenderer {...resolvedProps} backend={backend} />;
     }
 
     const LoadingComponent = props.LoadingComponent ?? DefaultLoading;
@@ -38,7 +39,18 @@ export function Dashboard(props: IDashboardProps) {
         return <LoadingComponent />;
     }
 
-    return <DashboardRenderer workspace={clientWsIdentifiers.workspace} {...props} backend={backend} />;
+    return (
+        <DashboardRenderer workspace={clientWsIdentifiers.workspace} {...resolvedProps} backend={backend} />
+    );
+}
+
+function useResolvedDashboardProps(props: IDashboardProps): IDashboardProps {
+    return props.config?.aiMode && isDashboard(props.dashboard)
+        ? {
+              ...props,
+              persistedDashboard: props.persistedDashboard ?? props.dashboard,
+          }
+        : props;
 }
 
 function useBackendWithDashboardCorrelation(

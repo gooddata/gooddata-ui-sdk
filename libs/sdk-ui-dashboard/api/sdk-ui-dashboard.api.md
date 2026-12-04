@@ -516,6 +516,13 @@ export type AutomationDashboardUrlBuilder = (params: {
 // @beta
 export function AutomationDialogFormField(input: IAutomationDialogFormFieldProps): ReactElement;
 
+// @alpha
+export type AutomationInteractionAttachment = {
+    object_type: "dashboard" | "widget";
+    visualization_type?: string;
+    formats: Array<DashboardAttachmentType | WidgetAttachmentType>;
+};
+
 // @alpha (undocumented)
 export type AutomationInteractionData = {
     type: AutomationInteractionType;
@@ -525,6 +532,7 @@ export type AutomationInteractionData = {
     automation_name?: string;
     automation_source?: "dashboard" | "widget";
     automation_visualization_type?: string;
+    automation_attachments?: AutomationInteractionAttachment[];
     filter_context?: "default" | "edited";
     trigger_type?: IAlertTriggerMode;
 };
@@ -696,6 +704,7 @@ export type ChangeFilterContextSelectionParams = {
     restorePerTabOriginals?: boolean;
     setAsOriginalToo?: boolean;
     skipSync?: boolean;
+    applyUnavailablePeriods?: boolean;
 };
 
 // @public
@@ -708,6 +717,7 @@ export type ChangeFilterContextSelectionPayload = {
     restorePerTabOriginals?: boolean;
     setAsOriginalToo?: boolean;
     skipSync?: boolean;
+    applyUnavailablePeriods?: boolean;
 };
 
 // @alpha
@@ -3166,6 +3176,7 @@ export interface IAutomationsContextValue {
         canUseAiAssistant: boolean;
         canManageWorkspace: boolean;
         enableSlideshowExports: boolean;
+        canExportTabular: boolean;
         enableAutomationEvaluationMode: boolean;
         enableScheduledExportMultipleAttachments: boolean;
     };
@@ -8723,7 +8734,7 @@ export interface IResolvedAttributeFilterValues {
     [elementRef: string]: string | undefined | null;
 }
 
-// @alpha (undocumented)
+// @alpha
 export interface IResolvedDateFilterValue {
     // (undocumented)
     from: string;
@@ -8981,6 +8992,7 @@ export interface IScheduledEmailDialogDashboardAttachmentsProps {
     exportTemplates?: IExportTemplate[];
     isCrossFiltering: boolean;
     isSlidesExportEnabled: boolean;
+    isTabularExportEnabled?: boolean;
     onDashboardAttachmentsChange: (formats: DashboardAttachmentType[], filters?: FilterContextItem[]) => void;
     onSlidesTemplateIdChange?: (templateId: string | undefined, format: "PPTX" | "PDF_SLIDES" | "PDF") => void;
     onXlsxSettingsChange: (settings: IExportDefinitionVisualizationObjectSettings) => void;
@@ -9098,7 +9110,11 @@ export interface IScheduledEmailDialogWidgetAttachmentsProps {
     csvSettings: IExportDefinitionVisualizationObjectSettings;
     exportTemplates?: IExportTemplate[];
     isAccessibilityModeEnabled: boolean;
+    isDataExportSupported?: boolean;
+    isRawExportEnabled?: boolean;
     isSlidesExportEnabled: boolean;
+    isTabularExportEnabled?: boolean;
+    isTabularPdfSupported?: boolean;
     onCsvRawSettingsChange: (settings: IExportDefinitionVisualizationObjectSettings) => void;
     onCsvSettingsChange: (settings: IExportDefinitionVisualizationObjectSettings) => void;
     onPdfSettingsChange: (settings: IExportDefinitionVisualizationObjectSettings) => void;
@@ -11943,7 +11959,9 @@ export type ResolvedDateFilterValues = IResolvedDateFilterValue[];
 export type ResolvedEntitlements = IEntitlementDescriptor[];
 
 // @alpha
-export function resolveFilterValues(filters: ResolvableFilter[], backend?: IAnalyticalBackend, workspace?: string): Promise<IResolvedFilterValues>;
+export function resolveFilterValues(filters: ResolvableFilter[], backend?: IAnalyticalBackend, workspace?: string, options?: {
+    weekStart?: WeekStart;
+}): Promise<IResolvedFilterValues>;
 
 // @internal
 export const resolveMessages: (locale: string) => Promise<ITranslations>;
@@ -12172,6 +12190,9 @@ export const selectAdhocDateHierarchies: DashboardSelector<ICatalogDateAttribute
 
 // @internal
 export const selectAgGridToken: DashboardSelector<string | undefined>;
+
+// @alpha
+export const selectAlertingDialogContext: DashboardSelector<IAlertDialogContext>;
 
 // @internal (undocumented)
 export const selectAlertingDialogReturnFocusTo: DashboardSelector<string | undefined>;

@@ -1132,6 +1132,10 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
+    readonly enableWeekForAbsoluteDateFilterGranularity: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
     readonly enableComputedAttributes: {
         type: "BOOLEAN";
         defaultValue: boolean;
@@ -1221,6 +1225,10 @@ export const TigerFeatureDefinitions: {
         defaultValue: boolean;
     };
     readonly enableFeatureFlagOverrides: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
+    readonly enableCatalogViews: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };

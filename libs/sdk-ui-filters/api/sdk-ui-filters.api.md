@@ -78,6 +78,9 @@ import { WeekStart } from '@gooddata/sdk-model';
 // @public
 export type AbsoluteDateFilterOption = IUiAbsoluteDateFilterForm | IAbsoluteDateFilterPreset;
 
+// @internal
+export type AbsoluteFormOption = IUiAbsoluteDateFilterForm | IUiAbsoluteGranularityDateFilterForm;
+
 // @beta
 export const applyExcludeCurrentPeriod: (dateFilterOption: DateFilterOption | undefined, excludeCurrentPeriod: boolean) => DateFilterOption | undefined;
 
@@ -355,6 +358,9 @@ export type ElementsFilterControllerData = {
 export function EmptyElementsSearchBar(_props: IAttributeFilterElementsSearchBarProps): JSX.Element;
 
 // @internal
+export function ensureCompatibleAbsoluteGranularity(filterOption: AbsoluteFormOption, availableGranularities: DateFilterGranularity[], daysOptions?: IAbsoluteGranularityToDaysOptions): AbsoluteFormOption;
+
+// @internal
 export function ensureCompatibleGranularity<T extends IUiRelativeDateFilterFormLike>(filterOption: T, availableGranularities: DateFilterGranularity[], fiscalFirst: boolean): T;
 
 // @alpha
@@ -473,6 +479,13 @@ export function hasFiscalPresets(presets: DateFilterRelativeOptionGroup): boolea
 
 // @alpha
 export function hasStandardPresets(presets: DateFilterRelativeOptionGroup): boolean;
+
+// @internal
+export interface IAbsoluteGranularityToDaysOptions {
+    isSecondsForAbsoluteRangeEnabled?: boolean;
+    isTimeForAbsoluteRangeEnabled?: boolean;
+    weekStart?: WeekStart;
+}
 
 // @alpha
 export interface IArbitraryValuesInputProps {
@@ -1909,6 +1922,12 @@ export type OnSelectionCommittedCallbackPayload<T> = {
 
 // @public (undocumented)
 export type ParentFilterOverAttributeType = ObjRef | ((parentFilter: IAttributeFilter, index: number) => ObjRef);
+
+// @internal
+export function periodLiteralToFirstDay(granularity: DatePeriodGranularity, literal: DatePeriodLiteral | undefined, weekStart: WeekStart): DateString | undefined;
+
+// @internal
+export function periodLiteralToLastDay(granularity: DatePeriodGranularity, literal: DatePeriodLiteral | undefined, weekStart: WeekStart): DateString | undefined;
 
 // @alpha
 export function PeriodRangePicker(props: IPeriodRangePickerProps): JSX.Element;

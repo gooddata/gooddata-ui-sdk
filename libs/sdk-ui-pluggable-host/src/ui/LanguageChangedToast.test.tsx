@@ -101,4 +101,33 @@ describe("LanguageChangedToast", () => {
             "Great! We changed the language!",
         );
     });
+
+    it.each([
+        ["in the same millisecond as the change", 5],
+        ["slightly before the change, because of coarse clocks", 5.7],
+    ])("should show a success toast when the page starts loading %s", (_name, elapsedMs) => {
+        vi.useFakeTimers({ now: new Date("2026-10-26T12:00:00Z") });
+        rememberLanguageChange();
+
+        // The page after the reload: its start is estimated as Date.now() - performance.now()
+        vi.useFakeTimers({ now: Date.parse("2026-10-26T12:00:00Z") + 5 });
+        vi.spyOn(performance, "now").mockReturnValue(elapsedMs);
+        render(<LanguageChangedToast />);
+
+        expect(within(screen.getByRole("region")).getByRole("status")).toHaveTextContent(
+            "Great! We changed the language!",
+        );
+    });
+
+    it("should not show a success toast when the language changed after the page had started loading", () => {
+        vi.useFakeTimers({ now: new Date("2026-10-26T12:00:00Z") });
+        rememberLanguageChange();
+
+        // The page started 1 s before the change
+        vi.useFakeTimers({ now: Date.parse("2026-10-26T12:00:00Z") + 5 });
+        vi.spyOn(performance, "now").mockReturnValue(1005);
+        render(<LanguageChangedToast />);
+
+        expect(screen.queryByRole("region")).not.toBeInTheDocument();
+    });
 });

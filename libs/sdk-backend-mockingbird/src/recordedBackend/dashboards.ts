@@ -106,7 +106,7 @@ export class RecordedDashboards implements IWorkspaceDashboardsService {
         });
 
         if (idx >= 0) {
-            this.localDashboards = this.localDashboards.splice(idx, 1, dashboard);
+            this.localDashboards.splice(idx, 1, dashboard);
         } else {
             this.localDashboards.push(dashboard);
         }
@@ -229,7 +229,14 @@ export class RecordedDashboards implements IWorkspaceDashboardsService {
         return fullDashboard.then((dashboard) => dashboard.references);
     };
 
-    public createDashboard = (dashboard: IDashboardDefinition): Promise<IDashboard> => {
+    public createDashboard = (
+        dashboard: IDashboardDefinition,
+        generateNewObjectId = true,
+    ): Promise<IDashboard> => {
+        const dashboardToSave = {
+            ...dashboard,
+            ref: generateNewObjectId ? undefined : dashboard.ref,
+        };
         const emptyDashboard: IDashboardDefinition = {
             type: "IDashboard",
             description: "",
@@ -237,9 +244,10 @@ export class RecordedDashboards implements IWorkspaceDashboardsService {
             title: "",
             shareStatus: "private",
             isUnderStrictControl: true,
+            ref: dashboardToSave.ref,
         };
 
-        return this.updateDashboard(emptyDashboard as IDashboard, dashboard);
+        return this.updateDashboard(emptyDashboard as IDashboard, dashboardToSave);
     };
 
     public updateDashboard = async (

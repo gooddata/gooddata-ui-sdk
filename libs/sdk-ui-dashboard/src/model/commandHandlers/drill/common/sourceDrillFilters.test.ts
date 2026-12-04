@@ -54,7 +54,7 @@ describe("getIncludedSourceFiltersForDashboard", () => {
         warnSpy.mockRestore();
     });
 
-    it("skips an absolute date filter with granularity among the source insight filters", () => {
+    it("passes an absolute date filter with granularity among the source insight filters", () => {
         const insight = sourceInsight(
             [attributeFilter, dateFilter, granularityDateFilter],
             newMeasure(idRef("amount", "measure"), (m) => m.localId("m1")),
@@ -69,12 +69,11 @@ describe("getIncludedSourceFiltersForDashboard", () => {
             ],
         });
 
-        expect(result).toEqual([attributeFilter, dateFilter]);
-        expect(warnSpy).toHaveBeenCalledTimes(1);
-        expect(warnSpy).toHaveBeenCalledWith(expect.any(String), granularityDateFilter);
+        expect(result).toEqual([attributeFilter, dateFilter, granularityDateFilter]);
+        expect(warnSpy).not.toHaveBeenCalled();
     });
 
-    it("skips an absolute date filter with granularity among the source measure filters", () => {
+    it("passes an absolute date filter with granularity among the source measure filters", () => {
         const insight = sourceInsight(
             [],
             newMeasure(idRef("amount", "measure"), (m) =>
@@ -90,8 +89,7 @@ describe("getIncludedSourceFiltersForDashboard", () => {
             ],
         });
 
-        expect(result).toEqual([attributeFilter]);
-        expect(warnSpy).toHaveBeenCalledTimes(1);
-        expect(warnSpy).toHaveBeenCalledWith(expect.any(String), granularityDateFilter);
+        expect(result).toEqual([attributeFilter, granularityDateFilter]);
+        expect(warnSpy).not.toHaveBeenCalled();
     });
 });

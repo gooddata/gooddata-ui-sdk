@@ -64,6 +64,62 @@ describe("ensureCompatibleAbsoluteGranularity", () => {
         );
     });
 
+    describe("whole weeks while the week tab is hidden", () => {
+        const weekOption: IUiAbsoluteGranularityDateFilterForm = {
+            ...monthOption,
+            granularity: "GDC.time.week",
+            from: "2026-48",
+            to: "2026-49",
+            emptyValueHandling: "include",
+        };
+
+        it("turns them into the days they cover", () => {
+            expect(
+                ensureCompatibleAbsoluteGranularity(weekOption, ["GDC.time.date", "GDC.time.month"]),
+            ).toEqual({
+                localIdentifier: "ABSOLUTE_FORM",
+                type: "absoluteForm",
+                name: "",
+                visible: true,
+                granularity: "GDC.time.date",
+                from: "2026-11-22",
+                to: "2026-12-05",
+                emptyValueHandling: "include",
+            });
+        });
+
+        it("starts the weeks on the given day", () => {
+            expect(
+                ensureCompatibleAbsoluteGranularity(weekOption, ["GDC.time.date", "GDC.time.month"], {
+                    weekStart: "Monday",
+                }),
+            ).toMatchObject({ from: "2026-11-23", to: "2026-12-06" });
+        });
+
+        it.each([
+            [false, "2026-11-22 00:00", "2026-12-05 23:59"],
+            [true, "2026-11-22 00:00:00", "2026-12-05 23:59:59"],
+        ])(
+            "stores the days with the time of day when time is enabled (seconds: %s)",
+            (isSecondsForAbsoluteRangeEnabled, from, to) => {
+                expect(
+                    ensureCompatibleAbsoluteGranularity(weekOption, ["GDC.time.date", "GDC.time.month"], {
+                        isTimeForAbsoluteRangeEnabled: true,
+                        isSecondsForAbsoluteRangeEnabled,
+                    }),
+                ).toMatchObject({ from, to });
+            },
+        );
+
+        it("keeps them when the week tab is available", () => {
+            expect(ensureCompatibleAbsoluteGranularity(weekOption, availableGranularities)).toBe(weekOption);
+        });
+
+        it("keeps them when the day tab is not available either", () => {
+            expect(ensureCompatibleAbsoluteGranularity(weekOption, ["GDC.time.month"])).toBe(weekOption);
+        });
+    });
+
     it("preserves days when Day is available", () => {
         expect(ensureCompatibleAbsoluteGranularity(dayOption, availableGranularities)).toBe(dayOption);
     });

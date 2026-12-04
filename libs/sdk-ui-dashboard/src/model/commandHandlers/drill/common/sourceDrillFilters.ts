@@ -2,7 +2,6 @@
 
 import {
     type DateFilterOfAnyType,
-    type IAbsoluteGranularityDateFilter,
     type IAttributeFilter,
     type IDrillToDashboard,
     type IDrillToInsight,
@@ -13,14 +12,12 @@ import {
     filterMeasureRef,
     insightFilters,
     insightMeasures,
-    isAbsoluteGranularityDateFilter,
     isAttributeFilter,
     isDateFilterOfAnyType,
     isMeasureValueFilter,
     isRankingFilter,
 } from "@gooddata/sdk-model";
 
-import { ABSOLUTE_GRANULARITY_DATE_FILTER_DRILL_TO_DASHBOARD_NOT_SUPPORTED } from "../../../../_staging/dashboard/absoluteGranularityDateFilters.js";
 import {
     getSourceMeasureFiltersForDrillDefinition,
     isMatchingSourceInsightFilter,
@@ -75,34 +72,18 @@ export function getIncludedSourceFiltersForDashboard(
     drillDefinition: IDrillDefinitionWithIncludedSourceFilters,
 ): Array<SourceFilter> {
     const sourceInsightMeasures = sourceInsight ? insightMeasures(sourceInsight) : [];
-    const sourceMeasureFilters = getIncludedSourceMeasureFilters(sourceInsight, drillDefinition).filter(
-        isSourceFilterSupportedByDashboard,
-    );
+    const sourceMeasureFilters = getIncludedSourceMeasureFilters(sourceInsight, drillDefinition);
     const sourceInsightFilters = getIncludedSourceInsightFilters(
         sourceInsight,
         drillDefinition.includedSourceInsightFiltersObjRefs ?? [],
     )
-        .filter((filter): filter is SourceFilter | IAbsoluteGranularityDateFilter => {
+        .filter((filter): filter is SourceFilter => {
             return isAttributeFilter(filter) || isDateFilterOfAnyType(filter) || isMeasureValueFilter(filter);
         })
-        .filter(isSourceFilterSupportedByDashboard)
         .flatMap((filter) => normalizeSourceFilterForDashboard(filter, sourceInsightMeasures));
 
     // Keep the same precedence as drill-to-insight: measure filters win over source insight filters.
     return [...sourceMeasureFilters, ...sourceInsightFilters];
-}
-
-function isSourceFilterSupportedByDashboard<T extends IFilter>(
-    filter: T,
-): filter is Exclude<T, IAbsoluteGranularityDateFilter> {
-    if (isAbsoluteGranularityDateFilter(filter)) {
-        console.warn(
-            `${ABSOLUTE_GRANULARITY_DATE_FILTER_DRILL_TO_DASHBOARD_NOT_SUPPORTED} Skipping a source insight filter.`,
-            filter,
-        );
-        return false;
-    }
-    return true;
 }
 
 function normalizeSourceFilterForDashboard(

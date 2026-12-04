@@ -3204,7 +3204,7 @@
             },
             "publisherPeriodV2": {
                 "title": "Publisher Period V2",
-                "description": "The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute. Both ends are inclusive.",
+                "description": "The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute; period literals with WEEK, MONTH, QUARTER or YEAR make it whole weeks, months, quarters or years. Both ends are inclusive.",
                 "oneOf": [
                     {
                         "title": "Publisher Relative Period V2",
@@ -3256,6 +3256,25 @@
                             }
                         },
                         "required": ["from", "to"]
+                    },
+                    {
+                        "title": "Publisher Absolute Granularity Period V2",
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "granularity": { "type": "string", "enum": ["WEEK", "MONTH", "QUARTER", "YEAR"] },
+                            "from": {
+                                "type": "string",
+                                "pattern": "^\\d{4}(-\\d{1,2})?$",
+                                "description": "First period, a literal of the granularity: an ISO week YYYY-WW (2026-05), a month YYYY-MM (2026-03), a quarter YYYY-Q (2026-1) or a quoted year YYYY (\"2026\")."
+                            },
+                            "to": {
+                                "type": "string",
+                                "pattern": "^\\d{4}(-\\d{1,2})?$",
+                                "description": "Last period, in the format of from and not before it."
+                            }
+                        },
+                        "required": ["granularity", "from", "to"]
                     }
                 ]
             },

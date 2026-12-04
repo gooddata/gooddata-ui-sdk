@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-tiger: Updating an automation no longer fails with HTTP 400 when one of its raw exports is saved as it is stored. The API returns such an export with a data sampling of 100 % and does not accept that value back, so the update now leaves it out.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "nikola.cech@gooddata.com"
+}

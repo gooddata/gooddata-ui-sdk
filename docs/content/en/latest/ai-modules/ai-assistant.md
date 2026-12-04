@@ -538,8 +538,13 @@ export function Assistant({ onOpenProposal }: {
 ```
 
 Your application decides where to open the proposal, including whether to honor `newTab`. Pass the event to
-your dashboard runtime. See [Rendering a proposed dashboard](../ai-assistant-layout/#rendering-a-proposed-dashboard).
-Handling other object links remains application-specific.
+your dashboard runtime as `dashboard={event.dashboard}` with explicit `config.aiMode: "active"` and the
+referenced insights and plugins in `config.references` (use `{ insights: event.insights, plugins: [] }` for
+proposals without plugins). Set `config.initialRenderMode: "edit"` for editing and Save, subject to permissions.
+For automatic conversation ID synchronization after Save, handle Open through
+`useDashboardCopilot().assistantProps({ onLinkClick })` and keep that hook and its `GenAiStore` mounted.
+See [Rendering a proposed dashboard](../ai-assistant-layout/#rendering-a-proposed-dashboard) for the complete
+Open → render → Save example. Handling other object links remains application-specific.
 
 ### Object-link policy
 

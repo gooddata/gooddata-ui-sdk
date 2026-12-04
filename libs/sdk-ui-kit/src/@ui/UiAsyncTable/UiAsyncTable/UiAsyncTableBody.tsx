@@ -321,7 +321,7 @@ export function UiAsyncTableBody<T extends { id: string } | { ref: ObjRef }>({
                 return;
             }
             const activeCell = getActiveCell();
-            if (isInteractionMode && activeCell && isFromCellControl(activeCell, e.target as HTMLElement)) {
+            if (activeCell && isFromCellControl(activeCell, e.target as HTMLElement)) {
                 return;
             }
             const row = (e.target as HTMLElement).closest<HTMLElement>("[role='row'][aria-rowindex]");
@@ -345,7 +345,7 @@ export function UiAsyncTableBody<T extends { id: string } | { ref: ObjRef }>({
                 );
             }
         },
-        [focusRow, items.length, hasHeader, isHeaderNavigable, isInteractionMode, getActiveCell],
+        [focusRow, items.length, hasHeader, isHeaderNavigable, getActiveCell],
     );
     const handleGridBlur = useCallback(
         (e: FocusEvent) => {

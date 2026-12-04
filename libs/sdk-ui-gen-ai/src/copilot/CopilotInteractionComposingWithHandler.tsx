@@ -9,7 +9,7 @@ import { selectCopilotReasoningTitle, selectCopilotReplyThreadId, selectCopilotS
 import { type CopilotBuildType, type ICopilotScope } from "./types.js";
 import { useCopilotSnapshot } from "./useCopilotSnapshot.js";
 
-/** Composing presentation driven directly by an existing copilot instance. @alpha */
+/** Composing presentation driven directly by an existing copilot instance. @public */
 export interface ICopilotInteractionComposingWithHandlerProps<
     TBuild extends string = CopilotBuildType,
 > extends Omit<ICopilotInteractionComposingProps, "status" | "reasoningTitle" | "onReplyInChat"> {

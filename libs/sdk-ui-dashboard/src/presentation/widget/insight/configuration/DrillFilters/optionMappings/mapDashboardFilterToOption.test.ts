@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import {
     type FilterContextItem,
+    type IDashboardAbsoluteGranularityDateFilter,
     type IDashboardDateFilter,
     idRef,
     newDashboardParameterizedDateFilter,
@@ -26,6 +27,15 @@ const closedPreset: IDashboardDateFilter = {
         granularity: "GDC.time.year",
         from: -1,
         to: -1,
+        dataSet: closed,
+        localIdentifier: "closed_date",
+    },
+};
+const closedWholeMonths: IDashboardAbsoluteGranularityDateFilter = {
+    dashboardAbsoluteGranularityDateFilter: {
+        granularity: "GDC.time.month",
+        from: "2026-01",
+        to: "2026-03",
         dataSet: closed,
         localIdentifier: "closed_date",
     },
@@ -84,6 +94,37 @@ describe("mapDashboardFilterToOption", () => {
         expect(mapToDashboardOption(closedPreset, [closedPeriod])).toEqual({
             id: "closed_date",
             title: "Closed",
+        });
+    });
+
+    it("offers the common date filter set to whole periods", () => {
+        expect(
+            mapToDashboardOption({
+                dashboardAbsoluteGranularityDateFilter: {
+                    granularity: "GDC.time.month",
+                    from: "2026-01",
+                    to: "2026-03",
+                    localIdentifier: "date",
+                },
+            }),
+        ).toEqual({ id: "date", title: "Date range" });
+    });
+
+    it("offers the date filter of a date dataset set to whole periods the target dashboard has", () => {
+        expect(mapToDashboardOption(closedWholeMonths, [closedPreset])).toEqual({
+            id: "closed_date",
+            title: "Closed",
+        });
+    });
+
+    it("disables the whole periods of a date dataset the target dashboard does not filter by", () => {
+        expect(mapToDashboardOption(closedWholeMonths)).toEqual({
+            id: "closed_date",
+            title: "Closed",
+            disabled: {
+                message: "Cannot be enabled. Add this filter to the target dashboard first.",
+                selected: false,
+            },
         });
     });
 });

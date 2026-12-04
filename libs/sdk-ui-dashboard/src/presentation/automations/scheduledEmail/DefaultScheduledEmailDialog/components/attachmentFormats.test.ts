@@ -6,7 +6,11 @@ import { describe, expect, it } from "vitest";
 
 import { type DashboardAttachmentType, type WidgetAttachmentType } from "@gooddata/sdk-model";
 
-import { partitionAttachments } from "./Attachments/attachmentFormats.js";
+import {
+    type IWidgetAttachmentRules,
+    getWidgetAttachmentRestrictions,
+    partitionAttachments,
+} from "./Attachments/attachmentFormats.js";
 
 // Annotated so the generic is instantiated at the real unions — renaming a format in sdk-model
 // must break these tests rather than silently widening `T` to `string`.
@@ -91,5 +95,78 @@ describe("partitionAttachments", () => {
         expect(available).toEqual(WIDGET_ALL);
         expect(visibleSelected).toEqual(["PNG"]);
         expect(buildNextSelection(["PNG", "XLSX"])).toEqual(["PNG", "XLSX", "HTML"]);
+    });
+
+    it("lists a selected format that is no longer offered", () => {
+        const { available, visibleSelected, buildNextSelection } = partitionAttachments({
+            all: WIDGET_ALL,
+            selected: ["PDF_TABULAR", "PNG"],
+            notOffered: ["PDF_TABULAR"],
+        });
+
+        expect(available).toEqual(["PNG", "PPTX", "PDF", "XLSX", "CSV", "CSV_RAW"]);
+        expect(visibleSelected).toEqual(["PDF_TABULAR", "PNG"]);
+        expect(buildNextSelection(["PNG", "XLSX"])).toEqual(["PNG", "XLSX", "PDF_TABULAR"]);
+    });
+
+    it("hides a selected format that is both excluded and not offered", () => {
+        const { visibleSelected, buildNextSelection } = partitionAttachments({
+            all: WIDGET_ALL,
+            selected: ["PDF_TABULAR", "PNG"],
+            excluded: ["PDF_TABULAR"],
+            notOffered: ["PDF_TABULAR"],
+        });
+
+        expect(visibleSelected).toEqual(["PNG"]);
+        expect(buildNextSelection(["PNG"])).toEqual(["PNG", "PDF_TABULAR"]);
+    });
+});
+
+describe("getWidgetAttachmentRestrictions", () => {
+    const TABLE_WITH_EVERYTHING_ON: IWidgetAttachmentRules = {
+        isSlidesExportEnabled: true,
+        isAccessibilityModeEnabled: false,
+        isRawExportEnabled: true,
+        isTabularExportEnabled: true,
+        isTabularPdfSupported: true,
+        isDataExportSupported: true,
+    };
+
+    it("restricts nothing for a table when everything is turned on", () => {
+        expect(getWidgetAttachmentRestrictions(TABLE_WITH_EVERYTHING_ON)).toEqual({
+            excluded: [],
+            notOffered: [],
+        });
+    });
+
+    it.each<[string, Partial<IWidgetAttachmentRules>, WidgetAttachmentType[]]>([
+        ["slide exports are off", { isSlidesExportEnabled: false }, ["PDF", "PPTX"]],
+        ["Accessibility Mode is on", { isAccessibilityModeEnabled: true }, ["PDF_TABULAR"]],
+    ])("hides formats when %s", (_name, rules, excluded) => {
+        expect(getWidgetAttachmentRestrictions({ ...TABLE_WITH_EVERYTHING_ON, ...rules })).toEqual({
+            excluded,
+            notOffered: [],
+        });
+    });
+
+    // A format the dialog used to offer for every widget stays listed on a schedule saved with it.
+    it.each<[string, Partial<IWidgetAttachmentRules>, WidgetAttachmentType[]]>([
+        ["raw exports are off", { isRawExportEnabled: false }, ["CSV_RAW"]],
+        [
+            "the user cannot export tabular data",
+            { isTabularExportEnabled: false },
+            ["PDF_TABULAR", "XLSX", "CSV", "CSV_RAW"],
+        ],
+        ["the visualization is not a table", { isTabularPdfSupported: false }, ["PDF_TABULAR"]],
+        [
+            "the visualization has no data export",
+            { isDataExportSupported: false },
+            ["XLSX", "CSV", "CSV_RAW"],
+        ],
+    ])("stops offering formats without hiding them when %s", (_name, rules, notOffered) => {
+        expect(getWidgetAttachmentRestrictions({ ...TABLE_WITH_EVERYTHING_ON, ...rules })).toEqual({
+            excluded: [],
+            notOffered,
+        });
     });
 });

@@ -48,49 +48,14 @@ function mapToken(token: IMeasureExpressionToken): IExpressionToken {
     switch (token.type) {
         case "attributeElement":
             return createAttribute(token);
-        case "attributeHierarchy":
-        case "user":
-        case "userGroup":
-        case "dateHierarchyTemplate":
-        case "dateAttributeHierarchy":
-        case "variable":
-        case "measure":
-        case "filterContext":
-        case "displayForm":
-        case "tag":
-        case "insight":
-        case "dashboardPlugin":
-        case "attribute":
-        case "computedAttribute":
-        case "analyticalDashboard":
-        case "dataSet":
-        case "fact":
-        case "theme":
-        case "colorPalette":
-        case "workspaceTheme":
-        case "workspaceColorPalette":
-        case "exportDefinition":
-        case "automation":
-        case "filterView":
-        case "workspaceDataFilter":
-        case "workspaceDataFilterSetting":
-        case "notificationChannel":
-        case "memoryItem":
-        case "userDataFilter":
-        case "parameter":
-        case "reportPageLayout":
-        case "reportTemplate":
-        case "report":
-        case "document":
-        case "documentTemplate":
-        case "pageTemplate":
-            return createObject(token);
         case "text":
         case "number":
         case "quoted_text":
         case "bracket":
         case "comment":
             return createText(token);
+        default:
+            return createObject(token);
     }
 }
 

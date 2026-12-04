@@ -15,6 +15,7 @@ import {
     selectDashboardId,
 } from "@gooddata/sdk-ui-dashboard";
 
+import { type DashboardProposalOpenEvent, type LinkHandlerEvent } from "../components/ConfigContext.js";
 import { type GenAIAssistantProps } from "../components/GenAIChat.js";
 import {
     type ChatClarificationQuestionsEvent,
@@ -154,7 +155,11 @@ describe("useDashboardCopilot", () => {
         };
         const initialSelector = result.current.assistantProps().dashboardSelector;
         const customized = result.current.assistantProps(props);
-        expect(customized).toEqual({ ...props, dashboardSelector: initialSelector });
+        expect(customized).toEqual({
+            ...props,
+            dashboardSelector: initialSelector,
+            onLinkClick: expect.any(Function),
+        });
         expect(customized.slots).toBe(props.slots);
         expect(customized.dashboardSelector!(selectDashboardId)).toBe("dashboard");
         expect(result.current.assistantProps({ dashboardSelector: null }).dashboardSelector).toBe(
@@ -1481,6 +1486,139 @@ describe("useDashboardCopilot", () => {
     });
 
     describe("save attribution", () => {
+        const proposalOpen = (): DashboardProposalOpenEvent => ({
+            type: "dashboard",
+            action: "open",
+            id: dashboard.identifier,
+            workspaceId: "workspace",
+            itemUrl: "/dashboard",
+            newTab: false,
+            preventDefault: vi.fn(),
+            dashboard,
+            insights: [],
+            dashboardStatus: "draft",
+            conversationId: "proposal-local",
+            threadId: "proposal-thread",
+        });
+        const savedEvent = () => ({
+            type: "GDC.DASH/EVT.SAVED" as const,
+            payload: {
+                dashboard: { ...dashboard, identifier: "saved" },
+                originalDashboardId: "dashboard",
+                newDashboard: true,
+                savedInsights: [{ originalInsightId: "draft-insight", savedInsightId: "saved-insight" }],
+            },
+        });
+
+        it.each(
+            [undefined, "/custom-dashboard"].flatMap((returnValue) =>
+                [true, false].map((preventsDefault) => ({ returnValue, preventsDefault })),
+            ),
+        )(
+            "retains a directly opened proposal's conversation: return=$returnValue preventsDefault=$preventsDefault",
+            ({ returnValue, preventsDefault }) => {
+                const { result, dispatch, chatDispatch, chatEvent, dashboardEvent, rerender } = setup();
+                const event = proposalOpen();
+                const onLinkClick = vi.fn((link: LinkHandlerEvent) => {
+                    if (preventsDefault) {
+                        link.preventDefault();
+                    }
+                    return returnValue;
+                });
+                expect(result.current.assistantProps({ onLinkClick }).onLinkClick!(event)).toBe(returnValue);
+                expect(onLinkClick).toHaveBeenCalledExactlyOnceWith(event);
+                expect(event.preventDefault).toHaveBeenCalledTimes(preventsDefault ? 1 : 0);
+                dashboardEvent({ type: "GDC.DASH/EVT.DEINITIALIZED" });
+                act(() => result.current.dashboardProps().onStateChange!(dashboardState(), dispatch));
+                chatEvent({ ...userMessage, conversationId: "other-local", threadId: "other-thread" });
+                rerender();
+                expect(result.current.copilot.getAppliedSource(dashboardTarget)).toBeUndefined();
+
+                dashboardEvent(savedEvent());
+
+                expect(chatDispatch).toHaveBeenCalledExactlyOnceWith(
+                    dashboardSavedAction({
+                        conversationId: "proposal-local",
+                        originalDashboardId: "dashboard",
+                        savedDashboardId: "saved",
+                        savedInsights: savedEvent().payload.savedInsights,
+                    }),
+                );
+                expect(dispatch).not.toHaveBeenCalled();
+            },
+        );
+
+        it.each(["none", "copy", "generic", "visualization", "no-conversation", "no-handler"])(
+            "does not infer a save source for %s links",
+            (kind) => {
+                const { result, chatDispatch, chatEvent, dashboardEvent } = setup();
+                chatEvent(userMessage);
+                const event: LinkHandlerEvent = {
+                    ...proposalOpen(),
+                    ...(kind === "copy" ? { action: "copy" } : {}),
+                    ...(kind === "generic" ? { insights: undefined } : {}),
+                    ...(kind === "visualization" ? { type: "visualization" } : {}),
+                    ...(kind === "no-conversation" ? { conversationId: undefined } : {}),
+                };
+                if (kind !== "none") {
+                    result.current
+                        .assistantProps(kind === "no-handler" ? {} : { onLinkClick: vi.fn() })
+                        .onLinkClick?.(event);
+                }
+
+                dashboardEvent(savedEvent());
+
+                expect(chatDispatch).not.toHaveBeenCalled();
+                expect(event.preventDefault).not.toHaveBeenCalled();
+            },
+        );
+
+        it.each(["other", "missing"])("requires a matching original dashboard: %s", (original) => {
+            const { result, chatDispatch, dashboardEvent } = setup();
+            const event = proposalOpen();
+            result.current.assistantProps({ onLinkClick: vi.fn() }).onLinkClick!(event);
+            dashboardEvent({
+                ...savedEvent(),
+                payload: {
+                    ...savedEvent().payload,
+                    originalDashboardId: original === "missing" ? undefined : original,
+                },
+            });
+            expect(chatDispatch).not.toHaveBeenCalled();
+            expect(event.preventDefault).not.toHaveBeenCalled();
+        });
+
+        it("forwards callback errors without registering the proposal", () => {
+            const { result, chatDispatch, dashboardEvent } = setup();
+            const event = proposalOpen();
+            const onLinkClick = vi.fn(() => {
+                throw new Error("Open failed");
+            });
+            expect(() => result.current.assistantProps({ onLinkClick }).onLinkClick!(event)).toThrow(
+                "Open failed",
+            );
+            expect(onLinkClick).toHaveBeenCalledExactlyOnceWith(event);
+            dashboardEvent(savedEvent());
+            expect(chatDispatch).not.toHaveBeenCalled();
+        });
+
+        it("prefers the applied definition's source and dispatches only once", () => {
+            const { result, chatDispatch, dashboardEvent, apply } = setup();
+            result.current.assistantProps({ onLinkClick: vi.fn() }).onLinkClick!(proposalOpen());
+            dashboardEvent({ type: "GDC.DASH/EVT.DEFINITION_CHANGED", correlationId: apply() });
+
+            dashboardEvent(savedEvent());
+
+            expect(chatDispatch).toHaveBeenCalledExactlyOnceWith(
+                dashboardSavedAction({
+                    conversationId: "local",
+                    originalDashboardId: "dashboard",
+                    savedDashboardId: "saved",
+                    savedInsights: savedEvent().payload.savedInsights,
+                }),
+            );
+        });
+
         it.each(
             [true, false].flatMap((explicitOriginal) =>
                 ["omitted", "empty", "mapped"].map((references) => ({ explicitOriginal, references })),

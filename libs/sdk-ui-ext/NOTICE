@@ -3,11 +3,11 @@ Copyright (c) 2017-2026 GoodData Corporation
 This product includes a number of subcomponents with separate copyright notices and license terms below. Your use of these subcomponents is subject to the terms and conditions of the subcomponent's license. This GoodData project does not necessarily use all the open source software referred to below and may also only use portions of a given package. With respect to the open source software listed in this document, if you (i) have any questions, (ii) wish to receive source code for packages under licenses that require their source code to be made available (such as the GNU Lesser Public License), or (iii) discover any errors or omissions in the licensing information provided, please contact us at legal@gooddata.com. Please identify in source code requests: (i) the packages for which you are requesting corresponding source, (ii) the GoodData product (including any available version) with which the package was provided; and (iii) an email address (if available) or postal address at which GoodData may contact you.
 
 --------------------------------------------------------------------------------
-Attribution Notice for @gooddata/sdk-ui-ext (11.72.0-alpha.0)
+Attribution Notice for @gooddata/sdk-ui-ext (11.72.0-alpha.1)
 Package License: LicenseRef-LICENSE
 Own License File: LICENSE
-Date generated: 2026-11-30
-Revision ID: a5f8cfcc754f077a2408c082b22b89c160a3fe78
+Date generated: 2026-12-03
+Revision ID: f3e6cb1515203480002c0780a94f04c9021653b5
 
 This notice lists the components that @gooddata/sdk-ui-ext depends on, directly or through other
 packages, with the license and copyright information reported for each of them.
@@ -19,21 +19,21 @@ change those terms.
 Dependencies
 
 Local GoodData SDK components
-- @gooddata/sdk-backend-base (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/sdk-backend-spi (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/sdk-code-schemas (11.72.0-alpha.0) [MIT] — Transitive
-- @gooddata/sdk-embedding (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/sdk-model (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/sdk-ui (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/sdk-ui-charts (11.72.0-alpha.0) [LicenseRef-LICENSE] — Direct
-- @gooddata/sdk-ui-filters (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/sdk-ui-geo (11.72.0-alpha.0) [LicenseRef-LICENSE] — Direct
-- @gooddata/sdk-ui-kit (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/sdk-ui-pivot (11.72.0-alpha.0) [LicenseRef-LICENSE] — Direct
-- @gooddata/sdk-ui-semantic-search (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/sdk-ui-theme-provider (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/sdk-ui-vis-commons (11.72.0-alpha.0) [MIT] — Direct
-- @gooddata/util (11.72.0-alpha.0) [MIT] — Direct
+- @gooddata/sdk-backend-base (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/sdk-backend-spi (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/sdk-code-schemas (11.72.0-alpha.1) [MIT] — Transitive
+- @gooddata/sdk-embedding (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/sdk-model (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/sdk-ui (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/sdk-ui-charts (11.72.0-alpha.1) [LicenseRef-LICENSE] — Direct
+- @gooddata/sdk-ui-filters (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/sdk-ui-geo (11.72.0-alpha.1) [LicenseRef-LICENSE] — Direct
+- @gooddata/sdk-ui-kit (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/sdk-ui-pivot (11.72.0-alpha.1) [LicenseRef-LICENSE] — Direct
+- @gooddata/sdk-ui-semantic-search (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/sdk-ui-theme-provider (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/sdk-ui-vis-commons (11.72.0-alpha.1) [MIT] — Direct
+- @gooddata/util (11.72.0-alpha.1) [MIT] — Direct
 
 External components
 - @aaronhayes/react-use-hubspot-form (2.1.2) [MIT] — Transitive
@@ -80,7 +80,7 @@ External components
 - @formatjs/icu-skeleton-parser (2.1.11) [MIT] — Transitive
 - @formatjs/intl (4.1.20) [MIT] — Transitive
 - @gooddata/number-formatter (2.0.0) [MIT] — Transitive
-- @isaacs/nonrecursive-glob-match (1.0.3) [blueoak-1.0.0] — Transitive
+- @isaacs/nonrecursive-glob-match (1.1.0) [blueoak-1.0.0] — Transitive
 - @jridgewell/gen-mapping (0.3.13) [MIT] — Transitive
 - @jridgewell/resolve-uri (3.1.2) [MIT] — Transitive
 - @jridgewell/sourcemap-codec (1.6.0) [MIT] — Transitive
@@ -142,7 +142,6 @@ External components
 - @vtaits/use-lazy-ref (0.1.4) [MIT] — Transitive
 - ag-charts-types (13.1.0) [MIT] — Transitive
 - ag-grid-community (35.1.0) [MIT] — Transitive
-- ag-grid-enterprise (35.1.0) [Commercial] — Transitive
 - ag-grid-react (35.1.0) [MIT] — Transitive
 - argparse (2.0.1) [Python-2.0] — Transitive
 - babel-plugin-macros (3.1.0) [MIT] — Transitive
@@ -212,7 +211,6 @@ External components
 - hasown (2.0.4) [MIT] — Transitive
 - hast-util-to-jsx-runtime (2.3.6) [MIT] — Transitive
 - hast-util-whitespace (3.0.0) [MIT] — Transitive
-- highcharts (12.6.2) [Commercial] — Transitive
 - highcharts-react-official (3.2.2) [MIT] — Transitive
 - hoist-non-react-statics (3.3.2) [BSD-3-Clause] — Transitive
 - html-url-attributes (3.0.1) [MIT] — Transitive
@@ -286,7 +284,7 @@ External components
 - micromark-util-subtokenize (2.1.0) [MIT] — Transitive
 - micromark-util-symbol (2.0.1) [MIT] — Transitive
 - micromark-util-types (2.0.3) [MIT] — Transitive
-- minimatch (11.0.4) [MIT] — Transitive
+- minimatch (11.0.10) [MIT] — Transitive
 - minimist (1.2.8) [MIT] — Transitive
 - minipass (7.1.3) [ISC] — Transitive
 - moment (2.31.0) [MIT] — Direct
@@ -397,7 +395,7 @@ Local GoodData SDK components
 ================================================================================
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-backend-base (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-backend-base (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -415,7 +413,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-backend-spi (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-backend-spi (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -433,7 +431,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-code-schemas (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-code-schemas (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Transitive
 --------------------------------------------------------------------------------
@@ -463,7 +461,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-embedding (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-embedding (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -481,7 +479,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-model (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-model (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -499,7 +497,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-ui (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-ui (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -517,7 +515,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-ui-charts (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-ui-charts (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -557,7 +555,7 @@ THE FOREGOING LIMITATIONS SHALL APPLY TO THE MAXIMUM EXTENT PERMITTED BY APPLICA
 10. Governing Law These terms are governed by the laws of the State of California and the United States of America without regard to conflict of laws principles. You may not assign any part of this Agreement without the prior written consent of GoodData. Any attempted assignment without consent shall be void. These terms constitute the entire agreement between you and GoodData with respect to the Library and supersede all prior written or oral communications, understandings and agreements. Any waiver of these terms must be in writing to be effective. If any provision of these terms is found to be invalid or unenforceable, the remaining terms will continue to be valid and enforceable to the fullest extent permitted by law.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-ui-filters (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-ui-filters (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -575,7 +573,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-ui-geo (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-ui-geo (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -615,7 +613,7 @@ THE FOREGOING LIMITATIONS SHALL APPLY TO THE MAXIMUM EXTENT PERMITTED BY APPLICA
 10. Governing Law These terms are governed by the laws of the State of California and the United States of America without regard to conflict of laws principles. You may not assign any part of this Agreement without the prior written consent of GoodData. Any attempted assignment without consent shall be void. These terms constitute the entire agreement between you and GoodData with respect to the Library and supersede all prior written or oral communications, understandings and agreements. Any waiver of these terms must be in writing to be effective. If any provision of these terms is found to be invalid or unenforceable, the remaining terms will continue to be valid and enforceable to the fullest extent permitted by law.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-ui-kit (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-ui-kit (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -633,7 +631,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-ui-pivot (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-ui-pivot (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -673,7 +671,7 @@ THE FOREGOING LIMITATIONS SHALL APPLY TO THE MAXIMUM EXTENT PERMITTED BY APPLICA
 10. Governing Law These terms are governed by the laws of the State of California and the United States of America without regard to conflict of laws principles. You may not assign any part of this Agreement without the prior written consent of GoodData. Any attempted assignment without consent shall be void. These terms constitute the entire agreement between you and GoodData with respect to the Library and supersede all prior written or oral communications, understandings and agreements. Any waiver of these terms must be in writing to be effective. If any provision of these terms is found to be invalid or unenforceable, the remaining terms will continue to be valid and enforceable to the fullest extent permitted by law.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-ui-semantic-search (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-ui-semantic-search (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -691,7 +689,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-ui-theme-provider (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-ui-theme-provider (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -709,7 +707,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/sdk-ui-vis-commons (11.72.0-alpha.0)
+Package Title: @gooddata/sdk-ui-vis-commons (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -727,7 +725,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @gooddata/util (11.72.0-alpha.0)
+Package Title: @gooddata/util (11.72.0-alpha.1)
 Package Source: Local workspace
 Package Depth: Direct
 --------------------------------------------------------------------------------
@@ -2404,8 +2402,8 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
 --------------------------------------------------------------------------------
-Package Title: @isaacs/nonrecursive-glob-match (1.0.3)
-Package Locator: npm+@isaacs/nonrecursive-glob-match$1.0.3
+Package Title: @isaacs/nonrecursive-glob-match (1.1.0)
+Package Locator: npm+@isaacs/nonrecursive-glob-match$1.1.0
 Package Depth: Transitive
 --------------------------------------------------------------------------------
 
@@ -5068,18 +5066,6 @@ MIT
 - Copyright (c) 2015-2025 AG GRID LTD
 
 --------------------------------------------------------------------------------
-Package Title: ag-grid-enterprise (35.1.0)
-Package Locator: npm+ag-grid-enterprise$35.1.0
-Package Depth: Transitive
---------------------------------------------------------------------------------
-
-* Declared Licenses *
-Commercial
-
-* License Header *
-Commercial License
-
---------------------------------------------------------------------------------
 Package Title: ag-grid-react (35.1.0)
 Package Locator: npm+ag-grid-react$35.1.0
 Package Depth: Transitive
@@ -7689,32 +7675,6 @@ SOFTWARE.
 * Copyrights *
 MIT
 - Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
-
---------------------------------------------------------------------------------
-Package Title: highcharts (12.6.2)
-Package Locator: npm+highcharts$12.6.2
-Package Depth: Transitive
---------------------------------------------------------------------------------
-
-* Declared Licenses *
-Commercial
-
-* License Header *
-Commercial use of this software is governed by the Highsoft Standard License Agreement
-found at:
-
-https://www.highcharts.com/license
-
-Non-commercial use of this software is governed by the Highsoft End-User License Agreement (EULA)
-found at:
-
-https://www.highcharts.com/license-eula
-
-By installing or using this software, you agree to these terms.
-
-* Copyrights *
-Commercial
-- Copyright (c) 2009-2026 Highsoft AS
 
 --------------------------------------------------------------------------------
 Package Title: highcharts-react-official (3.2.2)
@@ -10508,8 +10468,8 @@ MIT
 - Copyright (c) Titus Wormer <tituswormer@gmail.com>
 
 --------------------------------------------------------------------------------
-Package Title: minimatch (11.0.4)
-Package Locator: npm+minimatch$11.0.4
+Package Title: minimatch (11.0.10)
+Package Locator: npm+minimatch$11.0.10
 Package Depth: Transitive
 --------------------------------------------------------------------------------
 

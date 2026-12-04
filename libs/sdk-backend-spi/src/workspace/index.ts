@@ -9,6 +9,7 @@ import { type IWorkspaceAnalyticsAsCodeService } from "./analyticsAsCode/index.j
 import { type IAttributeHierarchiesService } from "./attributeHierarchies/index.js";
 import { type IWorkspaceAttributesService } from "./attributes/index.js";
 import { type IWorkspaceAutomationService } from "./automations/index.js";
+import { type IWorkspaceCatalogViewsService } from "./catalogViews/index.js";
 import { type IWorkspaceComputedAttributesService } from "./computedAttributes/index.js";
 import { type IWorkspaceCustomApplicationSettingsService } from "./customApplicationSettings/index.js";
 import { type IWorkspaceDashboardsService } from "./dashboards/index.js";
@@ -255,6 +256,13 @@ export interface IAnalyticalWorkspace {
      * @alpha
      */
     localization(): IWorkspaceLocalizationService;
+
+    /**
+     * Returns service that resolves catalog views.
+     *
+     * @alpha
+     */
+    catalogViews(): IWorkspaceCatalogViewsService;
 
     /**
      * Delete the workspace.

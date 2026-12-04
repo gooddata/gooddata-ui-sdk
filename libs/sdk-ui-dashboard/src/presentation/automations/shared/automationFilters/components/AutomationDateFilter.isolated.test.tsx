@@ -90,6 +90,7 @@ function createAutomationsContextValue(
             canUseAiAssistant: false,
             canManageWorkspace: false,
             enableSlideshowExports: false,
+            canExportTabular: true,
             enableAutomationEvaluationMode: false,
             enableScheduledExportMultipleAttachments: false,
         },

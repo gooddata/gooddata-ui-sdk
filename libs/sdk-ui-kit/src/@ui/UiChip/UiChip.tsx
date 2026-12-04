@@ -52,7 +52,7 @@ export function UiChip({
             // Reset width to auto to calculate the width of the label and tag
             effectiveButtonRef.current.style.width = "auto";
             const width = effectiveButtonRef.current.getBoundingClientRect().width;
-            setStyleObj({ width });
+            setStyleObj(width > 0 ? { width } : undefined);
         }
     }, [label, tag, effectiveButtonRef]);
 

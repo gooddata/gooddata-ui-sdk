@@ -23,6 +23,7 @@ const messages = {
     "gd.gen-ai.context.search.ariaLabel": "Search context items",
     "gd.gen-ai.context.noMatchingData": "No matching items",
     "gd.gen-ai.context.noDataAvailable": "No items available",
+    "uiKit.submenuHeader.tooltip.ariaLabel": "More information",
 };
 
 function createItem(
@@ -102,6 +103,28 @@ describe("GenAiChatContextChooserBody", () => {
 
         fireEvent.click(screen.getByRole("button", { name: "Close add context" }));
         expect(closeDropdown).toHaveBeenCalled();
+    });
+
+    it("explains the chooser in the header tooltip", async () => {
+        render(
+            <IntlProvider locale="en" messages={messages}>
+                <GenAiChatContextChooserBody
+                    inputItems={[createItem("widget-1", "Sales Chart")]}
+                    title="Focus on"
+                    titleId="context-chooser-title"
+                    titleTooltip="Context helps focus AI responses."
+                    search=""
+                    onSearchChange={vi.fn()}
+                    ariaAttributes={{ id: "context-chooser-dialog", role: "dialog" }}
+                    onSelect={vi.fn()}
+                    closeDropdown={vi.fn()}
+                />
+            </IntlProvider>,
+        );
+
+        act(() => screen.getByRole("img", { name: "More information" }).focus());
+
+        expect(await screen.findByRole("tooltip")).toHaveTextContent("Context helps focus AI responses.");
     });
 
     it("uses listbox with option roles", () => {

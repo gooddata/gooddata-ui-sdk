@@ -453,6 +453,15 @@ export function PeriodRangePickerImpl({
         end: false,
     });
 
+    // Fields typed into since the user last left them or pressed Enter; their order error waits until then.
+    const [typingFields, setTypingFields] = useState<Record<PeriodRangeSide, boolean>>({
+        start: false,
+        end: false,
+    });
+    const handleFieldTyped = useCallback((side: PeriodRangeSide) => {
+        setTypingFields((prev) => (prev[side] ? prev : { ...prev, [side]: true }));
+    }, []);
+
     // Raw facts only each field's own input can observe (see IPeriodRangeFieldState). Unlike `liveValue`,
     // isBlank also catches clearing a field that held a valid value, before it's blurred. Lazily initialized
     // from the incoming range so the very first render/report already agrees.
@@ -497,6 +506,7 @@ export function PeriodRangePickerImpl({
             const raw = fieldRawStateRef.current[side];
             const isChecked = raw.hasParseError || raw.isBlank;
             setCheckedFields((prev) => (prev[side] === isChecked ? prev : { ...prev, [side]: isChecked }));
+            setTypingFields((prev) => (prev[side] ? { ...prev, [side]: false } : prev));
             if (raw.hasParseError) {
                 // Leaving `range` untouched keeps rc-picker's own controlled `value` prop untouched too, so
                 // it never resyncs and overwrites the garbled text still sitting in the field - a Date-shaped
@@ -550,6 +560,7 @@ export function PeriodRangePickerImpl({
             isNonexistentDate: fieldRawState.start.isNonexistentDate,
             isEmpty: fieldRawState.start.isBlank,
             isChecked: checkedFields.start,
+            isTyping: typingFields.start,
             isDateOrderError: isDateOrderError && lastEditedSide === "start",
         }),
         end: resolveFieldErrorKind({
@@ -557,6 +568,7 @@ export function PeriodRangePickerImpl({
             isNonexistentDate: fieldRawState.end.isNonexistentDate,
             isEmpty: fieldRawState.end.isBlank,
             isChecked: checkedFields.end,
+            isTyping: typingFields.end,
             isDateOrderError: isDateOrderError && lastEditedSide === "end",
         }),
     };
@@ -702,6 +714,7 @@ export function PeriodRangePickerImpl({
                 hintId,
             },
             onFieldStateChange: handleFieldStateChange,
+            onFieldTyped: handleFieldTyped,
             isNonexistentDate: checkNonexistentDate,
             onFieldCleared: handleFieldCleared,
             isCalendarOpen: open,
@@ -716,6 +729,7 @@ export function PeriodRangePickerImpl({
             fieldErrorKind.start,
             fieldErrorKind.end,
             handleFieldStateChange,
+            handleFieldTyped,
             checkNonexistentDate,
             handleFieldCleared,
             hintId,

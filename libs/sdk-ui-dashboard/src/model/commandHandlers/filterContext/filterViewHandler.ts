@@ -249,6 +249,9 @@ function* applyFilterViewSelection(
             // are authoritative; display form matching alone cannot tell apart filters that share
             // a display form
             matchByLocalIdentifier: true,
+            // a period deleted after the view was saved shows as removed, as when the dashboard
+            // opens with the view, instead of the filter silently keeping its value
+            applyUnavailablePeriods: true,
         }),
     );
 }

@@ -33,6 +33,7 @@ from gooddata_code_convertors.pydantic_models import (
     Fields,
     Interaction,
     Metadata,
+    PublisherPeriodV2,
     QueryField,
     QueryFilter,
     QuerySort,
@@ -309,6 +310,27 @@ def test_period_date_filter_models_keep_their_literal_patterns():
         for member in members
     )
     assert granularities == ["MONTH", "QUARTER", "WEEK", "YEAR"]
+
+
+def test_quoted_year_period_round_trips_as_whole_years():
+    """A quoted year is a whole-year period. Lax int coercion would keep the relative variant
+    and dump the years as numbers, which the TypeScript converter rejects."""
+    payload = {"granularity": "YEAR", "from": "2025", "to": "2026"}
+
+    period = PublisherPeriodV2.model_validate(payload)
+
+    assert type(period.root).__name__ == "PublisherPeriodV23"
+    assert period.model_dump(mode="json", by_alias=True, exclude_none=True) == payload
+
+
+def test_integer_period_offset_stays_relative():
+    payload = {"granularity": "YEAR", "from": -1, "to": 0}
+
+    dumped = PublisherPeriodV2.model_validate(payload).model_dump(
+        mode="json", by_alias=True, exclude_none=True
+    )
+
+    assert dumped == payload
 
 
 def test_unquoted_year_validates_as_a_relative_offset():

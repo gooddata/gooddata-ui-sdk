@@ -114,6 +114,7 @@ const nonSerializableEventsAndCommands: (DashboardEventType | DashboardCommandTy
     "layout/updateWidgetIdentities",
     "executionResults/upsertExecutionResult",
     "loadingSlice/setLoadingError",
+    "savingSlice/setSavingError",
     "automations/setAutomationsError",
 ];
 
@@ -384,6 +385,7 @@ export function createDashboardStore(config: IDashboardStoreConfig): IReduxedDas
                         "executionResults",
                         "automations.error",
                         "loading.error",
+                        "saving.error",
                     ],
                     // prolong the check limit, otherwise this will flood the logs on CI with non-actionable warnings
                     warnAfter: 4096,

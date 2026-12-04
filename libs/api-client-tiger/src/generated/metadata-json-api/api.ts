@@ -104,6 +104,28 @@ export type AbsoluteGranularityDateFilterAbsoluteGranularityDateFilterEmptyValue
 export type AbsoluteGranularityDateFilterAbsoluteGranularityDateFilterGranularityEnum = 'SECOND' | 'SECOND_OF_MINUTE' | 'SECOND_OF_DAY' | 'MINUTE' | 'MINUTE_OF_HOUR' | 'MINUTE_OF_DAY' | 'HOUR' | 'HOUR_OF_DAY' | 'DAY' | 'DAY_OF_WEEK' | 'DAY_OF_MONTH' | 'DAY_OF_QUARTER' | 'DAY_OF_YEAR' | 'WEEK' | 'WEEK_OF_YEAR' | 'MONTH' | 'MONTH_OF_YEAR' | 'QUARTER' | 'QUARTER_OF_YEAR' | 'YEAR' | 'FISCAL_DAY_OF_FISCAL_WEEK' | 'FISCAL_DAY_OF_FISCAL_MONTH' | 'FISCAL_DAY_OF_FISCAL_QUARTER' | 'FISCAL_DAY_OF_FISCAL_SEMESTER' | 'FISCAL_DAY_OF_FISCAL_YEAR' | 'FISCAL_WEEK' | 'FISCAL_WEEK_OF_FISCAL_MONTH' | 'FISCAL_WEEK_OF_FISCAL_QUARTER' | 'FISCAL_WEEK_OF_FISCAL_SEMESTER' | 'FISCAL_WEEK_OF_FISCAL_YEAR' | 'FISCAL_MONTH' | 'FISCAL_MONTH_OF_FISCAL_QUARTER' | 'FISCAL_MONTH_OF_FISCAL_SEMESTER' | 'FISCAL_MONTH_OF_FISCAL_YEAR' | 'FISCAL_QUARTER' | 'FISCAL_QUARTER_OF_FISCAL_SEMESTER' | 'FISCAL_QUARTER_OF_FISCAL_YEAR' | 'FISCAL_SEMESTER' | 'FISCAL_SEMESTER_OF_FISCAL_YEAR' | 'FISCAL_YEAR';
 
 /**
+ * A period of whole calendar weeks, months, quarters or years.
+ */
+export interface AbsoluteGranularityPublisherDocumentPeriod {
+    'type': AbsoluteGranularityPublisherDocumentPeriodTypeEnum;
+    /**
+     * First period, inclusive, in the format of `granularity`: an ISO 8601 week YYYY-WW (`2026-05`), a month YYYY-MM (`2026-03`), a quarter YYYY-Q (`2026-1`) or a year YYYY (`2026`).
+     */
+    'from': string;
+    /**
+     * Date granularity of the period.
+     */
+    'granularity': AbsoluteGranularityPublisherDocumentPeriodGranularityEnum;
+    /**
+     * Last period, inclusive, in the format of `from`; not before `from`.
+     */
+    'to': string;
+}
+
+export type AbsoluteGranularityPublisherDocumentPeriodTypeEnum = 'absoluteGranularity';
+export type AbsoluteGranularityPublisherDocumentPeriodGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
+
+/**
  * A period between two dates.
  */
 export interface AbsolutePublisherDocumentPeriod {
@@ -13362,9 +13384,9 @@ export interface JsonApiPublisherDocumentInAttributesContent {
 
 /**
  * @type JsonApiPublisherDocumentInAttributesPeriod
- * The period the document covers, absolute or relative to today.
+ * The period the document covers: absolute days, whole calendar periods, or relative to today.
  */
-export type JsonApiPublisherDocumentInAttributesPeriod = { type: 'absolute' } & AbsolutePublisherDocumentPeriod | { type: 'relative' } & RelativePublisherDocumentPeriod;
+export type JsonApiPublisherDocumentInAttributesPeriod = { type: 'absolute' } & AbsolutePublisherDocumentPeriod | { type: 'absoluteGranularity' } & AbsoluteGranularityPublisherDocumentPeriod | { type: 'relative' } & RelativePublisherDocumentPeriod;
 
 export interface JsonApiPublisherDocumentInDocument {
     'data': JsonApiPublisherDocumentIn;
@@ -13441,9 +13463,9 @@ export interface JsonApiPublisherDocumentOutAttributesContent {
 
 /**
  * @type JsonApiPublisherDocumentOutAttributesPeriod
- * The period the document covers, absolute or relative to today.
+ * The period the document covers: absolute days, whole calendar periods, or relative to today.
  */
-export type JsonApiPublisherDocumentOutAttributesPeriod = { type: 'absolute' } & AbsolutePublisherDocumentPeriod | { type: 'relative' } & RelativePublisherDocumentPeriod;
+export type JsonApiPublisherDocumentOutAttributesPeriod = { type: 'absolute' } & AbsolutePublisherDocumentPeriod | { type: 'absoluteGranularity' } & AbsoluteGranularityPublisherDocumentPeriod | { type: 'relative' } & RelativePublisherDocumentPeriod;
 
 export interface JsonApiPublisherDocumentOutDocument {
     'data': JsonApiPublisherDocumentOut;
@@ -13999,9 +14021,9 @@ export interface JsonApiPublisherDocumentPatchAttributesContent {
 
 /**
  * @type JsonApiPublisherDocumentPatchAttributesPeriod
- * The period the document covers, absolute or relative to today.
+ * The period the document covers: absolute days, whole calendar periods, or relative to today.
  */
-export type JsonApiPublisherDocumentPatchAttributesPeriod = { type: 'absolute' } & AbsolutePublisherDocumentPeriod | { type: 'relative' } & RelativePublisherDocumentPeriod;
+export type JsonApiPublisherDocumentPatchAttributesPeriod = { type: 'absolute' } & AbsolutePublisherDocumentPeriod | { type: 'absoluteGranularity' } & AbsoluteGranularityPublisherDocumentPeriod | { type: 'relative' } & RelativePublisherDocumentPeriod;
 
 export interface JsonApiPublisherDocumentPatchDocument {
     'data': JsonApiPublisherDocumentPatch;
@@ -14068,9 +14090,9 @@ export interface JsonApiPublisherDocumentPostOptionalIdAttributesContent {
 
 /**
  * @type JsonApiPublisherDocumentPostOptionalIdAttributesPeriod
- * The period the document covers, absolute or relative to today.
+ * The period the document covers: absolute days, whole calendar periods, or relative to today.
  */
-export type JsonApiPublisherDocumentPostOptionalIdAttributesPeriod = { type: 'absolute' } & AbsolutePublisherDocumentPeriod | { type: 'relative' } & RelativePublisherDocumentPeriod;
+export type JsonApiPublisherDocumentPostOptionalIdAttributesPeriod = { type: 'absolute' } & AbsolutePublisherDocumentPeriod | { type: 'absoluteGranularity' } & AbsoluteGranularityPublisherDocumentPeriod | { type: 'relative' } & RelativePublisherDocumentPeriod;
 
 export interface JsonApiPublisherDocumentPostOptionalIdDocument {
     'data': JsonApiPublisherDocumentPostOptionalId;
@@ -19162,6 +19184,34 @@ export interface ProfileLinks {
 }
 
 /**
+ * Filters a date dataset by whole weeks, months, quarters or years. A document filter always names its `dataSet`.
+ */
+export interface PublisherDocumentAbsoluteGranularityDateFilter {
+    'dashboardAbsoluteGranularityDateFilter': PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter;
+}
+
+export interface PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter {
+    'dataSet'?: PublisherDocumentObjRef;
+    'emptyValueHandling'?: PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum;
+    /**
+     * First period, inclusive, in the format of `granularity`: an ISO 8601 week YYYY-WW (`2026-05`), a month YYYY-MM (`2026-03`), a quarter YYYY-Q (`2026-1`) or a year YYYY (`2026`). Without it, the range has no start. At least one of `from` and `to` is set.
+     */
+    'from'?: string;
+    'granularity': PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum;
+    /**
+     * Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter.
+     */
+    'localIdentifier'?: string;
+    /**
+     * Last period, inclusive, in the format of `from`; not before `from`. Without it, the range has no end.
+     */
+    'to'?: string;
+}
+
+export type PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum = 'include' | 'exclude' | 'only';
+export type PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
+
+/**
  * Filters an attribute display form by arbitrary values.
  */
 export interface PublisherDocumentArbitraryAttributeFilter {
@@ -19733,7 +19783,7 @@ export type PublisherDocumentDefaultsPageSizeEnum = 'widescreen';
  * @type PublisherDocumentFilter
  * A filter in the dashboard filter grammar, wrapped in an object keyed by its kind.
  */
-export type PublisherDocumentFilter = PublisherDocumentArbitraryAttributeFilter | PublisherDocumentAttributeFilter | PublisherDocumentDateFilter | PublisherDocumentMatchAttributeFilter | PublisherDocumentMeasureValueFilter;
+export type PublisherDocumentFilter = PublisherDocumentAbsoluteGranularityDateFilter | PublisherDocumentArbitraryAttributeFilter | PublisherDocumentAttributeFilter | PublisherDocumentDateFilter | PublisherDocumentMatchAttributeFilter | PublisherDocumentMeasureValueFilter;
 
 /**
  * @type PublisherDocumentFilterReference
@@ -20241,9 +20291,9 @@ export type PublisherDocumentPageV3PageSizeEnum = 'widescreen';
 
 /**
  * @type PublisherDocumentPeriod
- * The period the document covers, absolute or relative to today.
+ * The period the document covers: absolute days, whole calendar periods, or relative to today.
  */
-export type PublisherDocumentPeriod = { type: 'absolute' } & AbsolutePublisherDocumentPeriod | { type: 'relative' } & RelativePublisherDocumentPeriod;
+export type PublisherDocumentPeriod = { type: 'absolute' } & AbsolutePublisherDocumentPeriod | { type: 'absoluteGranularity' } & AbsoluteGranularityPublisherDocumentPeriod | { type: 'relative' } & RelativePublisherDocumentPeriod;
 
 export interface PublisherDocumentRangeCondition {
     'range': PublisherDocumentRangeConditionRange;

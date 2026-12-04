@@ -242,6 +242,38 @@ describe("GenAIChatContextIndicator", () => {
         );
     });
 
+    it("shows the full dashboard and visualization name in the chip tooltip", async () => {
+        const dashboard: IGenAIContextObject = {
+            id: "dashboard-1",
+            ref: idRef("dashboard-1", "analyticalDashboard"),
+            title: "Revenue Dashboard",
+            nesting: 0,
+            type: "dashboard",
+            where: "view.dashboard",
+        };
+        const visualization: IGenAIContextObject = {
+            id: "insight-1",
+            ref: idRef("insight-1", "insight"),
+            title: "Spend - 2. Quarter",
+            nesting: 1,
+            type: "visualization",
+            where: "referencedObjects",
+        };
+        state = makeState(undefined, { activated: true, dashboard, visualization });
+
+        render(
+            <IntlProvider locale="en" messages={messages}>
+                <GenAIChatContextIndicator />
+            </IntlProvider>,
+        );
+
+        fireEvent.mouseEnter(screen.getByRole("button", { expanded: false }).parentElement!);
+
+        expect(await screen.findByRole("tooltip")).toHaveTextContent(
+            "Revenue Dashboard / Spend - 2. Quarter",
+        );
+    });
+
     it("toggles the dashboard on Enter without opening the chooser or moving focus to the input", () => {
         const dashboard: IGenAIContextObject = {
             id: "dashboard-1",

@@ -2,9 +2,11 @@
 
 import {
     type AccessGranularPermission,
+    type DashboardAttachmentType,
     type IAlertTriggerMode,
     type INotificationChannelMetadataObjectBase,
     type ShareStatus,
+    type WidgetAttachmentType,
 } from "@gooddata/sdk-model";
 
 import { type DashboardEventBody, type IDashboardEvent } from "./base.js";
@@ -152,6 +154,20 @@ export type AutomationInteractionType =
     | "alertCreated";
 
 /**
+ * One object a scheduled export sends, with the formats it is sent in.
+ *
+ * @alpha
+ */
+export type AutomationInteractionAttachment = {
+    object_type: "dashboard" | "widget";
+    /**
+     * Visualization type of a widget, when its visualization is known.
+     */
+    visualization_type?: string;
+    formats: Array<DashboardAttachmentType | WidgetAttachmentType>;
+};
+
+/**
  * @alpha
  */
 export type AutomationInteractionData = {
@@ -160,8 +176,30 @@ export type AutomationInteractionData = {
     destination_type?: INotificationChannelMetadataObjectBase["destinationType"];
     automation_id?: string;
     automation_name?: string;
+    /**
+     * Whether the automation targets a widget or the whole dashboard.
+     *
+     * @remarks
+     * For a created scheduled export, it describes only the first widget the export sends; see
+     * `automation_attachments` for every object.
+     */
     automation_source?: "dashboard" | "widget";
+    /**
+     * Visualization type of the widget the automation targets.
+     *
+     * @remarks
+     * For a created scheduled export, it describes only the first widget the export sends; see
+     * `automation_attachments` for every object.
+     */
     automation_visualization_type?: string;
+    /**
+     * Objects a created scheduled export sends, one item per object, with the formats of each.
+     *
+     * @remarks
+     * Unlike `automation_source` and `automation_visualization_type`, it covers a scheduled export
+     * that sends several widgets, or the dashboard and widgets together.
+     */
+    automation_attachments?: AutomationInteractionAttachment[];
     filter_context?: "default" | "edited";
     trigger_type?: IAlertTriggerMode;
 };

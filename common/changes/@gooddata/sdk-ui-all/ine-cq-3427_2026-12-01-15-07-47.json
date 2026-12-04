@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "comment": "Drills carry the absolute date filter with granularity; drill to URL resolves it to days (empty string for an open side), and resolveFilterValues takes options with weekStart.",
+            "type": "none",
+            "packageName": "@gooddata/sdk-ui-all"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "ivan.nejezchleb@gooddata.com"
+}

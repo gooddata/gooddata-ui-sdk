@@ -20,6 +20,7 @@ import {
     type IWorkspaceAttributesService,
     type IWorkspaceAutomationService,
     type IWorkspaceCatalogFactory,
+    type IWorkspaceCatalogViewsService,
     type IWorkspaceComputedAttributesService,
     type IWorkspaceCustomApplicationSettingsService,
     type IWorkspaceDashboardsService,
@@ -281,6 +282,12 @@ export class TigerWorkspace implements IAnalyticalWorkspace {
 
     public localization(): IWorkspaceLocalizationService {
         return new TigerWorkspaceLocalizationService(this.authCall, this.workspace);
+    }
+
+    public catalogViews(): IWorkspaceCatalogViewsService {
+        return {
+            resolveView: () => Promise.reject(new NotSupported("catalog views are not supported")),
+        };
     }
 
     public async delete(): Promise<void> {

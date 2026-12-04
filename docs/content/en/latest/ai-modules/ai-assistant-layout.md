@@ -245,16 +245,27 @@ or treat its presence as proof that the dashboard was saved. Render the `dashboa
 [proposal-open event](../ai-assistant/#dashboard-proposal-open-event) by value instead.
 
 Your application owns opening the proposal in its dashboard runtime. The proposal event does not save the
-dashboard or its insights. Passing an unsaved proposal to `Dashboard` does not by itself enable draft saving;
-there is no public `config.isDraft` option.
+dashboard or its insights. Pass `event.dashboard` to the public `Dashboard` prop `dashboard`, explicitly set
+`config.aiMode: "active"`, and pass
+`{ insights: event.insights, plugins: [] }` through `config.references` for proposals without plugins.
+Supply any referenced plugins as well. This initializes the snapshot without loading the dashboard by ID.
+Any truthy AI workflow mode enables this snapshot initialization for an `IDashboard` value. Omitted or `null`
+AI mode leaves normal initialization unchanged; string and reference inputs continue to load normally.
 
-For the existing AI-assisted dashboard editing and save integration, see `useDashboardCopilot` below.
-That integration is alpha; the event type does not introduce a separate public draft persistence workflow.
+Set `config.initialRenderMode: "edit"` to allow editing and Save; backend permissions still apply.
+AI mode must be enabled explicitly; supplying a snapshot alone does not enable it.
+Save updates the dashboard if it already exists and creates it otherwise. See the
+[Dashboard reference](../../dashboard-plugins/dashboard/#render-an-ai-generated-dashboard) for standalone usage.
 
 After a successful AI-assisted save, `DashboardSaved.payload` includes `originalDashboardId` (the proposal
 identifier) and `savedInsights` (the `originalInsightId` to `savedInsightId` mappings for newly persisted insights).
 Use the persisted identifiers for subsequent navigation. Do not mark the proposal saved before the save event:
 cancelling a dialog or failing to save does not constitute a successful save.
+
+The complete example below handles Open through `assistantProps({ onLinkClick })`, which records the proposal's
+originating conversation for save synchronization. Keep the same hook and `GenAiStore` mounted when opening a
+proposal; remount only `Dashboard` if a new editing session is needed. Opening a proposal does not require a
+manual save-sync action.
 
 ## Connect the assistant to a dashboard
 
@@ -264,8 +275,8 @@ definitions from the assistant in edit mode, tracks progress and clarification q
 saved dashboard and visualization identifiers with the originating conversation when you save the dashboard.
 
 {{% alert color="warning" title="Alpha API" %}}
-`useDashboardCopilot` and `CopilotInteractionComposingWithHandler` are `@alpha` and may change or be removed
-without a major version bump.
+`useDashboardCopilot` is `@public`. Its `copilot` and `composingProps` result members and
+`CopilotInteractionComposingWithHandler` remain `@alpha` and may change or be removed without a major version bump.
 {{% /alert %}}
 
 Call the hook once per dashboard and assistant pair. Put both components inside the same `GenAiStore`, but wrap
@@ -273,28 +284,32 @@ only the dashboard in `CopilotInteractionComposingWithHandler`. This keeps the c
 shows progress or waits for clarification answers.
 
 The example assumes an authenticated backend and workspace from `BackendProvider` and `WorkspaceProvider`.
-Use an agent with the dashboard editing skill enabled and replace `<dashboard-id>` with a dashboard you can edit.
-Supply your application's dashboard navigation handler through `onLinkClick`; the hook doesn't handle opening
-dashboard results from chat. See [Link clicks](../ai-assistant/#link-clicks) for the required handling.
+Use an agent with dashboard builder/editor skills and replace `<dashboard-id>` with a dashboard you can edit
+(or omit `dashboard` to start empty). The application handles proposal Open in the existing page and delegates
+other links to its navigation layer. This example opens proposals in the same pane, even for `newTab` requests;
+adapt this policy to your application. See [Link clicks](../ai-assistant/#link-clicks) for the event contract.
 
 ```tsx
-import { Dashboard, isDashboardSaved } from "@gooddata/sdk-ui-dashboard";
+import { useMemo, useState } from "react";
+
+import { Dashboard, type DashboardSaved, type IDashboardProps, isDashboardSaved } from "@gooddata/sdk-ui-dashboard";
 import {
     CopilotInteractionComposingWithHandler,
     GenAIAssistant,
     GenAiStore,
     type ChatUserMessageEvent,
-    type GenAiStoreProps,
+    type DashboardProposalOpenEvent,
+    type LinkHandlerEvent,
     isChatUserMessageEvent,
+    isDashboardProposalOpenEvent,
     useDashboardCopilot,
 } from "@gooddata/sdk-ui-gen-ai";
 
 import "@gooddata/sdk-ui-dashboard/styles/css/main.css";
 import "@gooddata/sdk-ui-gen-ai/styles/css/main.css";
-import "@gooddata/sdk-ui-gen-ai/styles/css/copilotInteractionComposing.css";
 
 type DashboardWithAssistantProps = {
-    onLinkClick: NonNullable<GenAiStoreProps["onLinkClick"]>;
+    onNavigateLink: (event: LinkHandlerEvent) => string | undefined;
 };
 
 const chatEventHandlers = [
@@ -304,20 +319,35 @@ const chatEventHandlers = [
     },
 ];
 
-const dashboardEventHandlers = [
-    {
-        eval: isDashboardSaved,
-        handler: () => console.log("Dashboard saved"),
-    },
-];
+function onDashboardSaved(event: DashboardSaved) {
+    const { dashboard, originalDashboardId, savedInsights } = event.payload;
+    console.log("Saved dashboard:", dashboard.identifier, originalDashboardId, savedInsights);
+}
 
-export function DashboardWithAssistant({ onLinkClick }: DashboardWithAssistantProps) {
+const dashboardEventHandlers = [{ eval: isDashboardSaved, handler: onDashboardSaved }];
+
+export function DashboardWithAssistant({ onNavigateLink }: DashboardWithAssistantProps) {
     const { genAiStoreProps, dashboardProps, assistantProps, composingProps } = useDashboardCopilot();
+    const [proposal, setProposal] = useState<DashboardProposalOpenEvent>();
+    const [revision, setRevision] = useState(0);
+    const references = useMemo<IDashboardProps["config"]["references"]>(
+        () => (proposal ? { insights: proposal.insights, plugins: [] } : undefined),
+        [proposal],
+    );
+    const connectedDashboardProps = dashboardProps({
+        dashboard: proposal?.dashboard ?? "<dashboard-id>",
+        config: {
+            initialRenderMode: "edit",
+            enableInsightEditing: true,
+            references,
+        },
+        eventHandlers: dashboardEventHandlers,
+        onStateChange: (state) => console.log("Dashboard state:", state),
+    });
 
     return (
         <GenAiStore
             {...genAiStoreProps({
-                onLinkClick,
                 eventHandlers: chatEventHandlers,
                 onDispatcher: (dispatch) => console.log("AI Assistant dispatcher:", dispatch),
             })}
@@ -326,18 +356,28 @@ export function DashboardWithAssistant({ onLinkClick }: DashboardWithAssistantPr
                 <div style={{ flex: 1, minWidth: 0, overflow: "auto" }}>
                     <CopilotInteractionComposingWithHandler {...composingProps}>
                         <Dashboard
-                            {...dashboardProps({
-                                dashboard: "<dashboard-id>",
-                                config: { initialRenderMode: "edit", enableInsightEditing: true },
-                                eventHandlers: dashboardEventHandlers,
-                                onStateChange: (state) => console.log("Dashboard state:", state),
-                            })}
+                            key={revision}
+                            {...connectedDashboardProps}
+                            config={{
+                                ...connectedDashboardProps.config,
+                                aiMode: connectedDashboardProps.config?.aiMode ?? (proposal ? "active" : undefined),
+                            }}
                         />
                     </CopilotInteractionComposingWithHandler>
                 </div>
                 <div style={{ width: 400, flexShrink: 0 }}>
                     <GenAIAssistant
                         {...assistantProps({
+                            allowNativeLinks: false,
+                            onLinkClick: (event) => {
+                                if (isDashboardProposalOpenEvent(event)) {
+                                    event.preventDefault();
+                                    setProposal(event);
+                                    setRevision((value) => value + 1);
+                                    return undefined;
+                                }
+                                return onNavigateLink(event);
+                            },
                             className: "my-assistant",
                             inputPlaceholder: "Ask about this dashboard",
                         })}
@@ -348,6 +388,22 @@ export function DashboardWithAssistant({ onLinkClick }: DashboardWithAssistantPr
     );
 }
 ```
+
+Click **Open** on a proposal, review or edit the rendered dashboard, then use its **Save** control. Opening
+another proposal replaces the editing session in this minimal example; a production application should
+confirm before discarding unsaved changes. Keep the proposal snapshot and its references stable while editing.
+
+`dashboardProps` controls `config.aiMode`, including returning `undefined` when idle before a definition is
+applied. Supplying `"active"` only inside the getter's input would be overwritten and could load an unsaved
+proposal by ID. The example merges the returned config after composition and falls back to `"active"` only
+while a proposal is open, preserving the hook's active workflow modes, references, and connected handlers.
+
+`onDashboardSaved` above is registered through `eventHandlers`; it is not a separate Dashboard prop. The hook's
+internal save handler runs before application handlers and synchronizes the persisted dashboard ID and newly
+saved insight IDs with the originating conversation. It uses the definition-application source when available,
+or the proposal Open source captured by `assistantProps({ onLinkClick })` for directly opened proposals.
+Do not bypass that wrapper or remount the hook/store on Open: doing so loses the source needed for synchronization.
+No manual `dashboardSavedAction` dispatch is needed.
 
 ### Customize the connected components
 
@@ -360,12 +416,15 @@ for the default connection, for example `assistantProps()`. Spread `composingPro
 - `dashboardProps({ eventHandlers, onStateChange, config })` retains the internal dashboard handlers and appends
   yours in the supplied order. Its `onStateChange` calls the internal callback first, then yours with the same
   state and dispatch. It preserves your configuration except for `config.aiMode`, which the copilot controls.
-- `assistantProps({ className, inputPlaceholder, slots })` passes assistant customizations through while keeping
-  `dashboardSelector` controlled by the hook, even if you supply your own selector or `null`.
+- `assistantProps({ onLinkClick, className, inputPlaceholder, slots })` passes assistant customizations through
+  while keeping `dashboardSelector` controlled by the hook, even if you supply your own selector or `null`.
+  Its `onLinkClick` wrapper records guarded proposal Open events by dashboard ID before calling your handler,
+  so a directly opened proposal can synchronize its saved IDs with the originating conversation.
 
 Other props pass through unchanged. Attach chat `eventHandlers` and `onDispatcher` to the outer store through
-`genAiStoreProps`, not the nested assistant. Don't override the returned connection props with later JSX props;
-doing so replaces the internal handlers or context instead of composing them.
+`genAiStoreProps`, not the nested assistant. Don't replace returned handlers or context with later JSX props;
+doing so disconnects the integration. For directly opened proposals, use the config merge shown above to add
+the explicit AI-mode fallback without discarding the returned configuration or workflow mode.
 
 Keep your `eventHandlers` arrays stable between renders. The getters cache each combined array by the supplied
 array's reference; a new dashboard handler array reinitializes the dashboard store. Declare static handlers

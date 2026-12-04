@@ -53,9 +53,12 @@ function parse(text: string, format: string, locale: string): Date {
 // text doesn't actually match the format. Formatting that Date back out and comparing it against the
 // original text catches this: a genuinely well-formed date round-trips unchanged, while a partial or
 // malformed one comes back different (or fails isValid() outright) and gets rejected here.
+//
+// A bare `y` pattern round-trips any year length, so 1/1/20 would pass as year 20. The shown format asks for
+// a 4-digit year (YYYY), so a year below 1000 is rejected too.
 export function parseStrict(text: string, format: string, locale: string): Date | null {
     const date = parse(text, format, locale);
-    if (!isValid(date)) {
+    if (!isValid(date) || date.getFullYear() < 1000) {
         return null;
     }
     const formattedDate = formatDate(date, format, {

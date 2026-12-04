@@ -52,6 +52,7 @@ import {
 import {
     enableAbsoluteDateFilterGranularity,
     enableImprovedMetricDateFilter,
+    enableWeekForAbsoluteDateFilterGranularity,
     getWeekStart,
 } from "../../selectors/feature_flag_selector.js";
 import { measureDateFilterSelector } from "../../selectors/measure_date_filter_selector.js";
@@ -140,6 +141,8 @@ export interface IMeasureDateFilterStateProps {
     isImprovedMetricDateFilterEnabled?: boolean;
     /** the shared picker offers whole weeks, months, quarters and years in the static period */
     isAbsoluteGranularityEnabled?: boolean;
+    /** the static period offers whole weeks too */
+    isAbsoluteWeekEnabled?: boolean;
     relativeDateFilterPresets?: DateFilterRelativeOptionGroup;
     /** the periods (DATE_RANGE parameters) the period select lists; none with the setting off */
     periodPresets?: readonly IUiPeriodPreset[];
@@ -246,6 +249,7 @@ export function MeasureDateFilterBase({
     dateDatasetRefsWithGranularities,
     isImprovedMetricDateFilterEnabled = false,
     isAbsoluteGranularityEnabled = false,
+    isAbsoluteWeekEnabled = false,
     relativeDateFilterPresets,
     periodPresets = NO_PERIOD_PRESETS,
     isTimeForAbsoluteRangeEnabled = false,
@@ -1015,6 +1019,7 @@ export function MeasureDateFilterBase({
                     weekStart={weekStart}
                     activeCalendars={activeCalendars}
                     isAbsoluteGranularityEnabled={isAbsoluteGranularityEnabled}
+                    isAbsoluteWeekEnabled={isAbsoluteWeekEnabled}
                     additionalDateAttributeFilters={storedAdditionalDateFilters}
                     areAdditionalDateFiltersSupported={areAdditionalDateFiltersSupported}
                     emptyDateValuesFilter={filter?.original?.emptyDateValuesFilter}
@@ -1174,6 +1179,7 @@ const mapStateToProps = (
     ...measureDateFilterSelector(state, ownProps),
     isImprovedMetricDateFilterEnabled: enableImprovedMetricDateFilter(state),
     isAbsoluteGranularityEnabled: enableAbsoluteDateFilterGranularity(state),
+    isAbsoluteWeekEnabled: enableWeekForAbsoluteDateFilterGranularity(state),
     relativeDateFilterPresets: selectRelativeDateFilterPresets(state),
     periodPresets: selectPeriodPresets(state),
     isTimeForAbsoluteRangeEnabled: supportsTimeGranularities(),

@@ -1,6 +1,6 @@
 {
     "name": "@gooddata/app-toolkit",
-    "version": "11.72.0-alpha.0",
+    "version": "11.72.0-alpha.1",
     "description": "CLI with useful tools for creating and maintaining GoodData web applications.",
     "license": "LicenseRef-LICENSE",
     "author": "GoodData",
@@ -45,11 +45,11 @@
         "@gooddata/util": "workspace:*",
         "chalk": "5.3.0",
         "commander": "8.3.0",
-        "cross-spawn": "7.0.6",
+        "cross-spawn": "7.1.2",
         "fs-extra": "10.1.0",
         "inquirer": "9.3.8",
         "lodash-es": "^4.17.23",
-        "tar": "7.5.22",
+        "tar": "8.1.0",
         "tslib": "2.8.1",
         "validate-npm-package-name": "5.0.1"
     },

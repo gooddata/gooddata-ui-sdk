@@ -77,6 +77,15 @@ for branch in "$remote_name/master" $(git branch -rl "$remote_name/rel/*") ; do
     fi
 done
 
+# Release branches before 11.64 use the front matter key cascade._target. Hugo 0.171 removed
+# it, so the build fails. Rename it to cascade.target, as on master. The branches stay frozen.
+# perl -pi, not sed -i: sed -i has a different syntax on macOS.
+for index_file in "$content_dir"/*/_index.md ; do
+    if [ -f "$index_file" ] ; then
+        perl -pi -e 's/^(\s*)_target:/$1target:/' "$index_file"
+    fi
+done
+
 if [ "$keep_master" != "keep_master" ] ; then
     # Production: /latest/ is the newest release, master's own tree is not published.
     echo "master docs will not be published, removing"

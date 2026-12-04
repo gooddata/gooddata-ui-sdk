@@ -82,6 +82,10 @@ TARGETS = [
         require_pydantic=True,
         extra_args=[
             "--output-model-type", "pydantic_v2.BaseModel",
+            # A schema property with `"x-strict": true` becomes `Field(..., strict=True)`. Lax
+            # mode would coerce a quoted year such as "2026" into an int, so the relative
+            # period would win the union over the whole-period one.
+            "--field-extra-keys-without-x-prefix", "x-strict",
             # NOTE: --collapse-root-models was tried to avoid wrapping shared string-pattern
             # definitions (e.g. "id") in their own `class Id(RootModel[str])` — but it makes
             # datamodel-code-generator concatenate some prefixed variants (e.g. "metric/...")

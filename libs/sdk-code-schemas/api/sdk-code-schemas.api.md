@@ -5588,6 +5588,27 @@ export const metadata_v1: {
                         };
                     };
                     required: string[];
+                } | {
+                    title: string;
+                    type: string;
+                    additionalProperties: boolean;
+                    properties: {
+                        granularity: {
+                            type: string;
+                            enum: string[];
+                        };
+                        from: {
+                            type: string;
+                            pattern: string;
+                            description: string;
+                        };
+                        to: {
+                            type: string;
+                            pattern: string;
+                            description: string;
+                        };
+                    };
+                    required: string[];
                 })[];
             };
             publisherDocumentContentV2: {
@@ -15739,6 +15760,16 @@ type PrimaryKey1 = string;
 // @public
 type PrimaryKey2 = string;
 
+// Warning: (ae-missing-release-tag) "PublisherAbsoluteGranularityPeriodV2" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+interface PublisherAbsoluteGranularityPeriodV2 {
+    from: string;
+    // (undocumented)
+    granularity: "WEEK" | "MONTH" | "QUARTER" | "YEAR";
+    to: string;
+}
+
 // Warning: (ae-missing-release-tag) "PublisherAbsolutePeriodV2" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -16556,12 +16587,12 @@ interface PublisherPageTemplateV2 {
 // Warning: (ae-missing-release-tag) "PublisherPeriodV2" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
-type PublisherPeriodV2 = PublisherRelativePeriodV2 | PublisherAbsolutePeriodV2;
+type PublisherPeriodV2 = PublisherRelativePeriodV2 | PublisherAbsolutePeriodV2 | PublisherAbsoluteGranularityPeriodV2;
 
 // Warning: (ae-missing-release-tag) "PublisherPeriodV21" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
-type PublisherPeriodV21 = PublisherRelativePeriodV2 | PublisherAbsolutePeriodV2;
+type PublisherPeriodV21 = PublisherRelativePeriodV2 | PublisherAbsolutePeriodV2 | PublisherAbsoluteGranularityPeriodV2;
 
 // Warning: (ae-missing-release-tag) "PublisherPxV2" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -19250,6 +19281,7 @@ declare namespace v1 {
         PublisherDocumentV2,
         PublisherRelativePeriodV2,
         PublisherAbsolutePeriodV2,
+        PublisherAbsoluteGranularityPeriodV2,
         PublisherDocumentContentV2,
         PublisherDocumentDefaultsV2,
         PublisherDocumentTakeawayDefaultsV2,

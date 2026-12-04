@@ -346,6 +346,41 @@ describe("a page's filters", () => {
         expect(content).toContain(`from: "2025-08-14 09:30:15"`);
         expect(content).toContain(`to: "2025-08-14 17:45:00"`);
     });
+
+    it("come back as whole months, on the page and in the document", () => {
+        const months: FilterContextItem = {
+            dashboardAbsoluteGranularityDateFilter: {
+                localIdentifier: "months",
+                granularity: "GDC.time.month",
+                from: "2026-01",
+                to: "2026-03",
+                dataSet: idRef("date", "dataSet"),
+            },
+        };
+        const { version: _, ...pageBody } = content;
+        const publisherDocument: IPublisherDocumentDefinitionV1 = {
+            type: "report",
+            title: "Whole months",
+            periodStart: "2026-01-01",
+            periodEnd: "2026-03-31",
+            content: {
+                version: "1",
+                pages: [{ ...pageBody, localIdentifier: "p1", filters: [months] }],
+                filters: [months],
+            },
+        };
+
+        const aacDocument = asDocument(publisherDocumentDefinitionToYaml(publisherDocument).json);
+
+        expect(aacDocument.filters?.["months"]).toEqual({
+            type: "date_filter",
+            granularity: "MONTH",
+            from: "2026-01",
+            to: "2026-03",
+            date: "date",
+        });
+        expect(yamlPublisherDocumentToDefinition(aacDocument)).toEqual(publisherDocument);
+    });
 });
 
 describe("a date filter set to a period", () => {

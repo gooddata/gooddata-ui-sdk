@@ -114,5 +114,16 @@ describe("dummyBackend", () => {
                 expect(await service.getMeasureReferencingObjects(idRef("", "measure"))).toEqual({});
             });
         });
+
+        describe("catalogViews", () => {
+            it("resolves no active view and no available views", async () => {
+                const resolution = await dummyBackend()
+                    .workspace(WORKSPACE_ID)
+                    .catalogViews()
+                    .resolveView(["attribute", "measure"]);
+
+                expect(resolution).toEqual({ availableViews: [] });
+            });
+        });
     });
 });

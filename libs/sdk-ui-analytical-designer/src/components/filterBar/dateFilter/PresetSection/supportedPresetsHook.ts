@@ -11,6 +11,8 @@ import {
 import {
     type DateFilterOption,
     type DateFilterRelativeOptionGroup,
+    type IAbsoluteGranularityToDaysOptions,
+    ensureCompatibleAbsoluteGranularity,
     isUiAbsoluteGranularityDateFilterForm,
     isUiRelativeDateFilterForm,
 } from "@gooddata/sdk-ui-filters";
@@ -179,4 +181,42 @@ export const useResetPeriodWhenUnsupportedByDateDataset = (
             resetCallback(defaultPreset);
         }
     }, [granularity, selectedDateDataset, dateDatasetRefsWithGranularities, resetCallback]);
+};
+
+/**
+ * Hook calls `resetCallback` with the days that stored whole weeks cover while the week tab is hidden.
+ *
+ * @param filter -
+ * @param absoluteGranularities - the granularity tabs of the static period
+ * @param daysOptions - the week start and time of day the days are stored with
+ * @param resetCallback -
+ */
+export const useShowHiddenWeeksAsDays = (
+    filter: IDateFilterOption,
+    absoluteGranularities: DateFilterGranularity[],
+    daysOptions: IAbsoluteGranularityToDaysOptions,
+    resetCallback: (filter: IDateFilterOption) => void,
+) => {
+    const { weekStart, isTimeForAbsoluteRangeEnabled, isSecondsForAbsoluteRangeEnabled } = daysOptions;
+    useEffect(() => {
+        const { filterOption } = filter;
+        if (!isUiAbsoluteGranularityDateFilterForm(filterOption)) {
+            return;
+        }
+        const days = ensureCompatibleAbsoluteGranularity(filterOption, absoluteGranularities, {
+            weekStart,
+            isTimeForAbsoluteRangeEnabled,
+            isSecondsForAbsoluteRangeEnabled,
+        });
+        if (days !== filterOption) {
+            resetCallback({ ...filter, filterOption: days });
+        }
+    }, [
+        filter,
+        absoluteGranularities,
+        weekStart,
+        isTimeForAbsoluteRangeEnabled,
+        isSecondsForAbsoluteRangeEnabled,
+        resetCallback,
+    ]);
 };

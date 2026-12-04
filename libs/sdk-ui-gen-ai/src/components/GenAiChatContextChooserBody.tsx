@@ -65,6 +65,7 @@ type GenAiChatContextChooserBodyProps = {
     inputItems: (IGenAIContextObject & { alternativeTitle?: string })[];
     title: string;
     titleId: string;
+    titleTooltip?: string;
     search: string;
     onSearchChange: (search: string) => void;
     selectedIds?: ObjRef[];
@@ -84,6 +85,7 @@ export function GenAiChatContextChooserBody({
     inputItems,
     title,
     titleId,
+    titleTooltip,
     search,
     selectedIds,
     onSearchChange,
@@ -151,6 +153,7 @@ export function GenAiChatContextChooserBody({
             <UiSubmenuHeader
                 title={title}
                 titleId={titleId}
+                tooltipText={titleTooltip}
                 height="medium"
                 onClose={closeDropdown}
                 closeAriaLabel={intl.formatMessage(msgs.close)}

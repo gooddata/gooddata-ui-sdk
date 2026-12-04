@@ -382,6 +382,12 @@ export const catalogItemMetadataObject: (catalogItem: CatalogItem) => MetadataOb
 // @public
 export type CatalogItemType = "attribute" | "measure" | "fact" | "dateDataset" | "attributeHierarchy" | "computedAttribute";
 
+// @alpha
+export type CatalogViewNode = ICatalogViewFolder | ICatalogViewObject;
+
+// @alpha
+export type CatalogViewObjectType = Extract<ObjectType, "attribute" | "computedAttribute" | "fact" | "measure" | "analyticalDashboard">;
+
 // @internal
 export type CertificationStatus = "CERTIFIED";
 
@@ -2061,6 +2067,41 @@ export interface ICatalogItemBase {
 export interface ICatalogMeasure extends IGroupableCatalogItemBase {
     measure: IMeasureMetadataObject;
     type: "measure";
+}
+
+// @alpha
+export interface ICatalogViewFolder {
+    // (undocumented)
+    items: CatalogViewNode[];
+    // (undocumented)
+    ref: IdentifierRef;
+    // (undocumented)
+    title: string;
+}
+
+// @alpha
+export interface ICatalogViewObject {
+    // (undocumented)
+    ref: Required<IdentifierRef>;
+}
+
+// @alpha
+export interface ICatalogViewOption {
+    // (undocumented)
+    ref: IdentifierRef;
+    // (undocumented)
+    title: string;
+}
+
+// @alpha
+export interface ICatalogViewResolution {
+    activeView?: ICatalogViewRoot;
+    availableViews: ICatalogViewOption[];
+}
+
+// @alpha
+export interface ICatalogViewRoot extends ICatalogViewFolder {
+    catchAll: boolean;
 }
 
 // @public
@@ -4112,6 +4153,7 @@ export interface IFeatureFlags {
     enableBusinessBriefingReportsApp?: boolean;
     enableCacheRetentionPolicy?: boolean;
     enableCatalogSmartSearchResults?: boolean;
+    enableCatalogViews?: boolean;
     enableCertification?: boolean;
     enableCollapsibleLeftSidebar?: boolean;
     enableColumnLevelPermissions?: boolean;
@@ -4236,6 +4278,7 @@ export interface IFeatureFlags {
     enableVisualizationFilteringByTags?: boolean;
     enableVisualizationFineTuning?: boolean;
     enableVisualizationPermissions?: boolean;
+    enableWeekForAbsoluteDateFilterGranularity?: boolean;
     enableWidgetExportPdf?: boolean;
     enableWorkspaceSettingsAppHeaderMenuItem?: boolean;
     // @alpha
@@ -6111,6 +6154,16 @@ export interface IProductionFeaturesConfig {
     // (undocumented)
     features?: IProductionFeatureConfig[];
     retiredEarlyAccessValues?: string[];
+}
+
+// @alpha
+export interface IPublisherAbsoluteGranularityPeriodV2 {
+    from: DatePeriodLiteral;
+    // (undocumented)
+    granularity: DatePeriodGranularity;
+    to: DatePeriodLiteral;
+    // (undocumented)
+    type: "absoluteGranularity";
 }
 
 // @alpha
@@ -8169,6 +8222,9 @@ export function isPreviousPeriodMeasure(obj: unknown): obj is IMeasure<IPrevious
 
 // @public
 export function isPreviousPeriodMeasureDefinition(obj: unknown): obj is IPreviousPeriodMeasureDefinition;
+
+// @alpha (undocumented)
+export function isPublisherAbsoluteGranularityPeriodV2(obj: unknown): obj is IPublisherAbsoluteGranularityPeriodV2;
 
 // @alpha (undocumented)
 export function isPublisherAbsolutePeriodV2(obj: unknown): obj is IPublisherAbsolutePeriodV2;
@@ -10259,7 +10315,7 @@ export type ObjectOrigin = "ALL" | "PARENTS" | "NATIVE";
 export type ObjectPermissionsObjectKind = "attribute" | "fact" | "label" | "measure" | "computedAttribute" | "insight";
 
 // @public
-export type ObjectType = "measure" | "fact" | "attribute" | "computedAttribute" | "displayForm" | "dataSet" | "tag" | "insight" | "variable" | "analyticalDashboard" | "theme" | "colorPalette" | "workspaceTheme" | "workspaceColorPalette" | "filterContext" | "dashboardPlugin" | "attributeHierarchy" | "user" | "userGroup" | "dateHierarchyTemplate" | "dateAttributeHierarchy" | "exportDefinition" | "automation" | "filterView" | "workspaceDataFilter" | "workspaceDataFilterSetting" | "userDataFilter" | "notificationChannel" | "memoryItem" | "parameter" | "reportPageLayout" | "reportTemplate" | "report" | "document" | "documentTemplate" | "pageTemplate";
+export type ObjectType = "measure" | "fact" | "attribute" | "computedAttribute" | "displayForm" | "dataSet" | "tag" | "insight" | "variable" | "analyticalDashboard" | "theme" | "colorPalette" | "workspaceTheme" | "workspaceColorPalette" | "filterContext" | "dashboardPlugin" | "attributeHierarchy" | "user" | "userGroup" | "dateHierarchyTemplate" | "dateAttributeHierarchy" | "exportDefinition" | "automation" | "filterView" | "workspaceDataFilter" | "workspaceDataFilterSetting" | "userDataFilter" | "notificationChannel" | "memoryItem" | "parameter" | "reportPageLayout" | "reportTemplate" | "report" | "document" | "documentTemplate" | "pageTemplate" | "catalogView";
 
 // @alpha
 export type ObjectVisibility = "RESTRICTED" | "WORKSPACE";
@@ -10576,7 +10632,7 @@ export const PublisherParagraphTypesV1: PublisherParagraphTypeV1[];
 export type PublisherParagraphTypeV1 = "largeText" | "normalText" | "smallText";
 
 // @alpha
-export type PublisherPeriodV2 = IPublisherAbsolutePeriodV2 | IPublisherRelativePeriodV2;
+export type PublisherPeriodV2 = IPublisherAbsolutePeriodV2 | IPublisherAbsoluteGranularityPeriodV2 | IPublisherRelativePeriodV2;
 
 // @alpha
 export type PublisherPxV2 = number;

@@ -1,7 +1,13 @@
 // (C) 2026 GoodData Corporation
 
 import type { IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
-import { type IParameterMetadataObjectDefinition, idRef, serializeObjRef } from "@gooddata/sdk-model";
+import {
+    type IParameterMetadataObjectDefinition,
+    type ObjRef,
+    idRef,
+    serializeObjRef,
+} from "@gooddata/sdk-model";
+import { _groupBy } from "@gooddata/util";
 
 import type { IAsCodeMutationPort, IAsCodeReference } from "../asCode/descriptor.js";
 import { convertParameterToCatalogItem } from "../catalogItem/converter.js";
@@ -22,7 +28,10 @@ export type IParameterMutationPort = IAsCodeMutationPort<
     ICatalogItemParameter
 >;
 
-/** Objects that reference a parameter directly. @internal */
+/**
+ * Objects that reference a parameter directly. A filter context counts as the objects that use it.
+ * @internal
+ */
 export async function listParameterReferences(
     backend: IAnalyticalBackend,
     workspace: string,
@@ -33,14 +42,12 @@ export async function listParameterReferences(
         .workspace(workspace)
         .references()
         .getReferences(root, { direction: "up" });
-    const rootKey = serializeObjRef(root);
-    const directKeys = new Set(
-        edges
-            .filter((edge) => serializeObjRef(edge.from) === rootKey)
-            .map((edge) => serializeObjRef(edge.to)),
-    );
+    const edgesByFrom = _groupBy(edges, (edge) => serializeObjRef(edge.from));
+    const usersOf = (ref: ObjRef) => (edgesByFrom[serializeObjRef(ref)] ?? []).map((edge) => edge.to);
+    const dependents = usersOf(root).flatMap((ref) => (ref.type === "filterContext" ? usersOf(ref) : [ref]));
+    const dependentKeys = new Set(dependents.map(serializeObjRef));
     return nodes
-        .filter((node) => directKeys.has(serializeObjRef(node)))
+        .filter((node) => dependentKeys.has(serializeObjRef(node)))
         .map(({ identifier, type, title }) => ({ identifier, type, title }));
 }
 

@@ -3,10 +3,12 @@
 import { type MouseEvent, type Ref } from "react";
 
 import cx from "classnames";
+import { useIntl } from "react-intl";
 
 import { QuestionMark } from "../../Icon/icons/QuestionMark.js";
 import { ShortenedText } from "../../ShortenedText/ShortenedText.js";
 import { Typography } from "../../Typography/Typography.js";
+import { useIdPrefixed } from "../../utils/useId.js";
 import { type SizeLarge, type SizeMedium, type SizeSmall } from "../@types/size.js";
 import { UiIconButton } from "../UiIconButton/UiIconButton.js";
 import { UiTooltip } from "../UiTooltip/UiTooltip.js";
@@ -94,28 +96,7 @@ export function UiSubmenuHeader({
                         {title}
                     </Typography>
                 )}
-                {tooltipText ? (
-                    <UiTooltip
-                        triggerBy={["hover", "focus"]}
-                        arrowPlacement="left"
-                        optimalPlacement
-                        content={
-                            <div className="gd-ui-kit-submenu-header__title-tooltip-content">
-                                {tooltipText}
-                            </div>
-                        }
-                        anchor={
-                            <QuestionMark
-                                className="gd-ui-kit-submenu-header__title-tooltip-icon"
-                                width={14}
-                                height={14}
-                                color="var(--gd-palette-complementary-6)"
-                            />
-                        }
-                        offset={10}
-                        anchorWrapperStyles={{ lineHeight: 0, width: "fit-content" }}
-                    />
-                ) : null}
+                {tooltipText ? <TitleTooltip tooltipText={tooltipText} /> : null}
             </div>
 
             {onClose ? (
@@ -130,5 +111,39 @@ export function UiSubmenuHeader({
                 />
             ) : null}
         </div>
+    );
+}
+
+function TitleTooltip({ tooltipText }: { tooltipText: string }) {
+    const intl = useIntl();
+    const tooltipId = useIdPrefixed("submenu-header-tooltip");
+
+    return (
+        <UiTooltip
+            id={tooltipId}
+            triggerBy={["hover", "focus"]}
+            arrowPlacement="left"
+            optimalPlacement
+            content={<div className="gd-ui-kit-submenu-header__title-tooltip-content">{tooltipText}</div>}
+            anchor={
+                <span
+                    className="gd-ui-kit-submenu-header__title-tooltip-anchor"
+                    role="img"
+                    tabIndex={0}
+                    aria-label={intl.formatMessage({ id: "uiKit.submenuHeader.tooltip.ariaLabel" })}
+                    aria-describedby={tooltipId}
+                >
+                    <QuestionMark
+                        className="gd-ui-kit-submenu-header__title-tooltip-icon"
+                        width={14}
+                        height={14}
+                        color="var(--gd-palette-complementary-6)"
+                        ariaHidden
+                    />
+                </span>
+            }
+            offset={10}
+            anchorWrapperStyles={{ lineHeight: 0, width: "fit-content" }}
+        />
     );
 }

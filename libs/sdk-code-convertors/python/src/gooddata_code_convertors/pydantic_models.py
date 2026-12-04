@@ -1,5 +1,5 @@
 # (C) 2026 GoodData Corporation
-# schema-hash: b08e4f02722fd2b9d1c78a0a927d4a917ebe6d9901f0e728a501736fe2565701
+# schema-hash: 58f055b3ff34f52a3f05086841a58ca38f335a9043e21aa411ce2372e3be6c1f
 
 from __future__ import annotations
 
@@ -156,6 +156,7 @@ __all__ = [
     "Granularity11",
     "Granularity12",
     "Granularity13",
+    "Granularity14",
     "Granularity2",
     "Granularity3",
     "Granularity4",
@@ -282,6 +283,7 @@ __all__ = [
     "PublisherPeriodV2",
     "PublisherPeriodV21",
     "PublisherPeriodV22",
+    "PublisherPeriodV23",
     "PublisherPxV2",
     "PublisherRadiusValueV2",
     "PublisherRadiusValueV21",
@@ -2987,9 +2989,14 @@ class PublisherPeriodV21(BaseModel):
     )
     granularity: Granularity13
     from_: int = Field(
-        ..., alias='from', description='Offset from the current period, for example -1.'
+        ...,
+        alias='from',
+        description='Offset from the current period, for example -1.',
+        strict=True,
     )
-    to: int = Field(..., description='Offset from the current period, for example -1.')
+    to: int = Field(
+        ..., description='Offset from the current period, for example -1.', strict=True
+    )
 
 
 class PublisherPeriodV22(BaseModel):
@@ -3004,10 +3011,34 @@ class PublisherPeriodV22(BaseModel):
     )
 
 
-class PublisherPeriodV2(RootModel[PublisherPeriodV21 | PublisherPeriodV22]):
-    root: PublisherPeriodV21 | PublisherPeriodV22 = Field(
+class Granularity14(Enum):
+    WEEK = 'WEEK'
+    MONTH = 'MONTH'
+    QUARTER = 'QUARTER'
+    YEAR = 'YEAR'
+
+
+class PublisherPeriodV23(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    granularity: Granularity14
+    from_: constr(pattern=r'^\d{4}(-\d{1,2})?$') = Field(
         ...,
-        description='The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute. Both ends are inclusive.',
+        alias='from',
+        description='First period, a literal of the granularity: an ISO week YYYY-WW (2026-05), a month YYYY-MM (2026-03), a quarter YYYY-Q (2026-1) or a quoted year YYYY ("2026").',
+    )
+    to: constr(pattern=r'^\d{4}(-\d{1,2})?$') = Field(
+        ..., description='Last period, in the format of from and not before it.'
+    )
+
+
+class PublisherPeriodV2(
+    RootModel[PublisherPeriodV21 | PublisherPeriodV22 | PublisherPeriodV23]
+):
+    root: PublisherPeriodV21 | PublisherPeriodV22 | PublisherPeriodV23 = Field(
+        ...,
+        description='The period the document reports on, in the date filter grammar without a dataset. Numbers for from and to make it relative; dates make it absolute; period literals with WEEK, MONTH, QUARTER or YEAR make it whole weeks, months, quarters or years. Both ends are inclusive.',
         title='Publisher Period V2',
     )
 

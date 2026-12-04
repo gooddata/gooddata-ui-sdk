@@ -92,6 +92,8 @@ export const selectIsAlertingDialogOpen: DashboardSelector<boolean> = createSele
 });
 
 /**
+ * The widget and the alert the alerting dialog is open for; an empty object when it is closed.
+ *
  * @alpha
  */
 export const selectAlertingDialogContext: DashboardSelector<IAlertDialogContext> = createSelector(

@@ -10,6 +10,7 @@ import {
 } from "@gooddata/sdk-model";
 
 import type { IAsCodeMutationPort, IAsCodeReference } from "../asCode/descriptor.js";
+import { listDependentObjects } from "../asCode/references.js";
 import type { ServerIdentity } from "../asCode/serverIdentity.js";
 import { convertMeasureToCatalogItem } from "../catalogItem/converter.js";
 import {
@@ -43,17 +44,13 @@ export function loadMetric(
     return getMeasureCatalogItem(backend, workspace, idRef(item.identifier, "measure"));
 }
 
-/** Objects that depend on a measure (insights, metrics, computed attributes, dashboards). @internal */
-export async function listMetricReferences(
+/** Objects that depend on a measure (insights, metrics, computed attributes, dashboards, documents). @internal */
+export function listMetricReferences(
     backend: IAnalyticalBackend,
     workspace: string,
     item: ICatalogItemMeasure,
 ): Promise<IAsCodeReference[]> {
-    const { nodes } = await backend
-        .workspace(workspace)
-        .references()
-        .getReferences(idRef(item.identifier, "measure"), { direction: "up" });
-    return nodes.filter((node) => !node.isRoot).map(({ isRoot: _isRoot, ...reference }) => reference);
+    return listDependentObjects(backend, workspace, idRef(item.identifier, "measure"));
 }
 
 /**

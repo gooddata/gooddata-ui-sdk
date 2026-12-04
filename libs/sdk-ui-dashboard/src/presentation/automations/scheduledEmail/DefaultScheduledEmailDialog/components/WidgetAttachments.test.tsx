@@ -58,6 +58,13 @@ function getAttachmentPicker(): HTMLElement {
     return picker;
 }
 
+function getOfferedFormats(): string[] {
+    openAddAttachments();
+    return Array.from(getAttachmentPicker().querySelectorAll(".gd-attachment-type-label")).map(
+        (label) => label.textContent,
+    );
+}
+
 function toggleFormat(label: string) {
     // Scope to the picker's checkbox list so we hit the checkbox, not a matching chip label.
     const picker = getAttachmentPicker();
@@ -151,5 +158,141 @@ describe("WidgetAttachments", () => {
         expect(within(picker).queryByText("Formatted data (.pdf)")).not.toBeInTheDocument();
         expect(within(picker).getByText("Snapshot (.png)")).toBeInTheDocument();
         expect(within(picker).getByText("Formatted data (.xlsx)")).toBeInTheDocument();
+    });
+
+    it("offers a table all seven formats", () => {
+        renderComponent();
+
+        expect(getOfferedFormats()).toEqual([
+            "Snapshot (.png)",
+            "Single Slide (.pptx)",
+            "Single Slide (.pdf)",
+            "Formatted data (.pdf)",
+            "Formatted data (.xlsx)",
+            "Formatted data (.csv)",
+            "Raw data (.csv)",
+        ]);
+    });
+
+    it("offers a chart six formats, without tabular PDF", () => {
+        renderComponent({ isTabularPdfSupported: false });
+
+        expect(getOfferedFormats()).toEqual([
+            "Snapshot (.png)",
+            "Single Slide (.pptx)",
+            "Single Slide (.pdf)",
+            "Formatted data (.xlsx)",
+            "Formatted data (.csv)",
+            "Raw data (.csv)",
+        ]);
+    });
+
+    it("offers no data format for a visualization without data export", () => {
+        renderComponent({ isTabularPdfSupported: false, isDataExportSupported: false });
+
+        expect(getOfferedFormats()).toEqual([
+            "Snapshot (.png)",
+            "Single Slide (.pptx)",
+            "Single Slide (.pdf)",
+        ]);
+    });
+
+    it("does not offer raw data when raw exports are off", () => {
+        renderComponent({ isRawExportEnabled: false });
+
+        const offered = getOfferedFormats();
+        expect(offered).not.toContain("Raw data (.csv)");
+        expect(offered).toContain("Formatted data (.csv)");
+    });
+
+    it("offers no tabular format to a user who cannot export tabular data", () => {
+        renderComponent({ isTabularExportEnabled: false });
+
+        expect(getOfferedFormats()).toEqual([
+            "Snapshot (.png)",
+            "Single Slide (.pptx)",
+            "Single Slide (.pdf)",
+        ]);
+    });
+
+    it("lists a saved tabular PDF of a chart and keeps it when another format is added", () => {
+        const onWidgetAttachmentsChange = vi.fn();
+        renderComponent({
+            isTabularPdfSupported: false,
+            selectedAttachments: ["PDF_TABULAR"],
+            onWidgetAttachmentsChange,
+        });
+
+        expect(screen.getByText("Formatted data (.pdf)")).toBeInTheDocument();
+        expect(getOfferedFormats()).not.toContain("Formatted data (.pdf)");
+
+        toggleFormat("Snapshot (.png)");
+        fireEvent.click(screen.getByText("Save"));
+
+        expect(onWidgetAttachmentsChange).toHaveBeenCalledWith(["PNG", "PDF_TABULAR"]);
+    });
+
+    it("removes a saved tabular PDF of a chart for good", async () => {
+        const user = userEvent.setup();
+        const onWidgetAttachmentsChange = vi.fn();
+        renderComponent({
+            isTabularPdfSupported: false,
+            selectedAttachments: ["PDF_TABULAR", "PNG"],
+            onWidgetAttachmentsChange,
+        });
+
+        await user.click(screen.getByRole("button", { name: "Delete PDF_TABULAR attachment" }));
+
+        expect(onWidgetAttachmentsChange).toHaveBeenCalledWith(["PNG"]);
+        expect(screen.queryByText("Formatted data (.pdf)")).not.toBeInTheDocument();
+        expect(getOfferedFormats()).not.toContain("Formatted data (.pdf)");
+    });
+
+    it("lists a saved raw data format while raw exports are off and lets the user remove it", async () => {
+        const user = userEvent.setup();
+        const onWidgetAttachmentsChange = vi.fn();
+        renderComponent({
+            isRawExportEnabled: false,
+            selectedAttachments: ["CSV_RAW"],
+            onWidgetAttachmentsChange,
+        });
+
+        expect(screen.getByText("Raw data (.csv)")).toBeInTheDocument();
+        expect(screen.queryByText("No attachments to display.")).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Delete CSV_RAW attachment" }));
+
+        expect(onWidgetAttachmentsChange).toHaveBeenCalledWith([]);
+        expect(getOfferedFormats()).not.toContain("Raw data (.csv)");
+    });
+
+    it("lists the saved tabular formats of a user who cannot export tabular data", () => {
+        const onWidgetAttachmentsChange = vi.fn();
+        renderComponent({
+            isTabularExportEnabled: false,
+            selectedAttachments: ["PDF_TABULAR", "XLSX", "CSV", "CSV_RAW"],
+            onWidgetAttachmentsChange,
+        });
+
+        for (const format of [
+            "Formatted data (.pdf)",
+            "Formatted data (.xlsx)",
+            "Formatted data (.csv)",
+            "Raw data (.csv)",
+        ]) {
+            expect(screen.getByText(format)).toBeInTheDocument();
+        }
+
+        openAddAttachments();
+        toggleFormat("Snapshot (.png)");
+        fireEvent.click(screen.getByText("Save"));
+
+        expect(onWidgetAttachmentsChange).toHaveBeenCalledWith([
+            "PNG",
+            "PDF_TABULAR",
+            "XLSX",
+            "CSV",
+            "CSV_RAW",
+        ]);
     });
 });

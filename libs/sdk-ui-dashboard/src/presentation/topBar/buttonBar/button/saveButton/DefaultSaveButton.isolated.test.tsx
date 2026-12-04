@@ -31,18 +31,20 @@ vi.mock("../../../../../model/react/DashboardStoreProvider.js", () => ({
 
 function renderWithSaveButtonState({
     aiMode,
+    isEditing = true,
     isDashboardDirty = false,
     canSaveDashboard = false,
     hasAnalyticalWidgets = true,
 }: {
     aiMode?: DashboardConfig["aiMode"];
+    isEditing?: boolean;
     isDashboardDirty?: boolean;
     canSaveDashboard?: boolean;
     hasAnalyticalWidgets?: boolean;
 } = {}) {
     const state = { config: { config: { aiMode } } } as DashboardState;
     const selectorValues = new Map<unknown, boolean>([
-        [selectIsInEditMode, true],
+        [selectIsInEditMode, isEditing],
         [selectIsAiLoading, selectIsAiLoading(state)],
         [selectIsAiBuilding, selectIsAiBuilding(state)],
         [selectIsAiMode, selectIsAiMode(state)],
@@ -63,6 +65,12 @@ describe("useSaveButtonProps", () => {
 
         expect(props.isEnabled).toBe(true);
         expect(props.buttonTitle).toBe(messages.controlButtonsSaveAndPublishTitle);
+    });
+
+    it("does not show Save for an AI dashboard in view mode", () => {
+        const props = renderWithSaveButtonState({ aiMode: "active", isEditing: false });
+
+        expect(props.isVisible).toBe(false);
     });
 
     it("keeps a non-AI dashboard without changes disabled", () => {

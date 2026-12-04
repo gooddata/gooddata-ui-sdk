@@ -73,7 +73,8 @@ export type ObjectType =
     | "report"
     | "document"
     | "documentTemplate"
-    | "pageTemplate";
+    | "pageTemplate"
+    | "catalogView";
 
 /**
  * Model object reference using object's unique identifier.

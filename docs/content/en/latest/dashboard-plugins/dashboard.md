@@ -37,7 +37,8 @@ Not all APIs of the Dashboard component are stable yet. Check the API maturity a
 or `beta` level can have breaking changes in future releases.
 {{% /alert %}}
 
-The Dashboard component renders dashboards created and saved in GoodData Cloud or GoodData.CN.
+The Dashboard component renders dashboards created and saved in GoodData Cloud or GoodData.CN, as well as
+AI-generated dashboard snapshots supplied through `dashboard` with `config.aiMode` enabled.
 
 The Dashboard component:
 
@@ -72,6 +73,62 @@ export const EmbeddedReactDashboard = () => {
     return <Dashboard dashboard={dashboardRef} />;
 };
 ```
+
+## Render an AI-generated dashboard
+
+Pass an `IDashboard` snapshot to `dashboard` and explicitly set the public `config.aiMode` to `"active"`
+to initialize an AI-generated snapshot, including an unsaved proposal. Any truthy AI workflow mode initializes
+an `IDashboard` value from the supplied snapshot without fetching the dashboard by its ID. Other initialization
+requests, such as permissions and workspace settings, still occur. When `config.aiMode` is omitted or `null`,
+existing dashboard initialization is unchanged. String and reference inputs continue to load normally,
+including when AI mode is enabled.
+
+Supply all referenced insights and plugins through `config.references`. For a proposal without plugins,
+pass `{ insights: proposal.insights, plugins: [] }`. Keep the snapshot and references stable between renders and replace
+them only when opening another proposal, not on ordinary dashboard state updates.
+
+```tsx
+import { type DashboardProposalOpenEvent } from "@gooddata/sdk-ui-gen-ai";
+import { Dashboard, type DashboardSaved, isDashboardSaved } from "@gooddata/sdk-ui-dashboard";
+
+import "@gooddata/sdk-ui-dashboard/styles/css/main.css";
+
+function onDashboardSaved(event: DashboardSaved) {
+    const { dashboard, originalDashboardId, savedInsights } = event.payload;
+    console.log("Saved dashboard:", dashboard.identifier, originalDashboardId, savedInsights);
+}
+
+const eventHandlers = [{ eval: isDashboardSaved, handler: onDashboardSaved }];
+
+export function ProposedDashboard({ proposal }: { proposal: DashboardProposalOpenEvent }) {
+    return (
+        <Dashboard
+            dashboard={proposal.dashboard}
+            config={{
+                aiMode: "active",
+                initialRenderMode: "edit",
+                references: { insights: proposal.insights, plugins: [] },
+            }}
+            eventHandlers={eventHandlers}
+        />
+    );
+}
+```
+
+Opening the snapshot does not persist it. With `config.aiMode: "active"`, Save updates a dashboard that
+already exists or creates it if it does not. AI mode is explicit; supplying a snapshot alone does not enable
+it. Set `config.initialRenderMode: "edit"` to allow editing and Save. Backend permissions still apply;
+AI mode does not grant edit or save permissions.
+
+The `onDashboardSaved` function above is an application event handler registered through `eventHandlers`,
+not a separate component prop. It runs only after a successful save. `event.payload.dashboard` is the
+persisted dashboard, `originalDashboardId` identifies the original proposal, and `savedInsights` maps newly
+persisted insight IDs from `originalInsightId` to `savedInsightId`. Use the persisted IDs for subsequent
+navigation; a cancelled dialog or failed save must not mark the proposal saved.
+
+For a complete Open → render → Save integration, including conversation ID
+synchronization with `useDashboardCopilot`, see
+[Rendering a proposed dashboard](../../ai-modules/ai-assistant-layout/#rendering-a-proposed-dashboard).
 
 ## Selectors
 

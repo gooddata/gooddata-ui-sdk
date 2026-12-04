@@ -46,7 +46,7 @@ function freeze<T>(value: T): T {
  * after subscribers observe the committed state; application callbacks require an explicit
  * success or interruption acknowledgement. No application store or React setup is required.
  *
- * @alpha
+ * @public
  */
 export class CopilotHandler<TBuild extends string = CopilotBuildType> {
     private state: ICopilotSnapshot<TBuild> = freeze(createCopilotState<TBuild>());

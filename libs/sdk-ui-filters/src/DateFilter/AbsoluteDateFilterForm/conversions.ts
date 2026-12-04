@@ -5,6 +5,7 @@ import {
     type DatePeriodGranularity,
     type DateString,
     type EmptyValues,
+    type WeekStart,
 } from "@gooddata/sdk-model";
 
 import {
@@ -18,6 +19,7 @@ import {
 } from "../constants/Platform.js";
 import { type IDateRange } from "../DateRangePicker/types.js";
 import {
+    type DateFilterOption,
     type IUiAbsoluteDateFilterForm,
     type IUiAbsoluteGranularityDateFilterForm,
     isUiAbsoluteGranularityDateFilterForm,
@@ -27,6 +29,7 @@ import {
     convertDateToPlatformDateString,
     convertPlatformDateStringToDate,
 } from "../utils/DateConversions.js";
+import { periodLiteralToFirstDay, periodLiteralToLastDay } from "../utils/periodLiterals.js";
 
 export const dateRangeToDateFilterValue = (
     range: IDateRange,
@@ -79,6 +82,8 @@ export const dateFilterValueToDateRange = (
 
 /**
  * An option of the absolute form: days, or whole periods of a granularity.
+ *
+ * @internal
  */
 export type AbsoluteFormOption = IUiAbsoluteDateFilterForm | IUiAbsoluteGranularityDateFilterForm;
 
@@ -127,6 +132,61 @@ export const switchAbsoluteFormTab = (
     return granularity
         ? { ...common, type: "absoluteGranularityForm", granularity }
         : { ...common, type: "absoluteForm", granularity: "GDC.time.date" };
+};
+
+/**
+ * Whether the option holds whole weeks while the week tab is not offered.
+ */
+export const isHiddenWeekOption = (
+    option: DateFilterOption | undefined,
+    availableGranularities: DateFilterGranularity[],
+): option is IUiAbsoluteGranularityDateFilterForm =>
+    isUiAbsoluteGranularityDateFilterForm(option) &&
+    option.granularity === "GDC.time.week" &&
+    availableGranularities.includes("GDC.time.date") &&
+    !availableGranularities.includes("GDC.time.week_us");
+
+/**
+ * How whole periods turn into days.
+ *
+ * @internal
+ */
+export interface IAbsoluteGranularityToDaysOptions {
+    /** Which day a week starts on, Sunday by default. */
+    weekStart?: WeekStart;
+    /** Whether the days carry the start and end time of day, as days picked in the form do. */
+    isTimeForAbsoluteRangeEnabled?: boolean;
+    /** Whether those times carry seconds. */
+    isSecondsForAbsoluteRangeEnabled?: boolean;
+}
+
+/**
+ * The days covered by whole periods: from the first day of the first period to the last day of the last one,
+ * stored as days picked in the form are. The identity and the handling of empty values are kept.
+ */
+export const absoluteGranularityFormToDays = (
+    option: IUiAbsoluteGranularityDateFilterForm,
+    {
+        weekStart = "Sunday",
+        isTimeForAbsoluteRangeEnabled = false,
+        isSecondsForAbsoluteRangeEnabled = false,
+    }: IAbsoluteGranularityToDaysOptions = {},
+): IUiAbsoluteDateFilterForm => {
+    const { localIdentifier, name, visible, emptyValueHandling, granularity } = option;
+    return {
+        ...periodRangeToDateFilterValue({
+            range: {
+                from: periodLiteralToFirstDay(granularity, option.from, weekStart),
+                to: periodLiteralToLastDay(granularity, option.to, weekStart),
+            },
+            localIdentifier,
+            isTimeForAbsoluteRangeEnabled,
+            emptyValueHandling,
+            isSecondsForAbsoluteRangeEnabled,
+        }),
+        name,
+        visible,
+    };
 };
 
 /**

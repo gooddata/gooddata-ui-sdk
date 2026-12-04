@@ -44,7 +44,7 @@ function createFakeBackend() {
     const updateComputedAttribute = vi.fn().mockResolvedValue(saved);
     const deleteComputedAttribute = vi.fn().mockResolvedValue(undefined);
     const getComputedAttribute = vi.fn().mockResolvedValue(saved);
-    const getComputedAttributeReferencingObjects = vi.fn().mockResolvedValue({ measures: [] });
+    const getReferences = vi.fn().mockResolvedValue({ nodes: [], edges: [] });
     const backend = {
         workspace: () => ({
             computedAttributes: () => ({
@@ -52,7 +52,9 @@ function createFakeBackend() {
                 updateComputedAttribute,
                 deleteComputedAttribute,
                 getComputedAttribute,
-                getComputedAttributeReferencingObjects,
+            }),
+            references: () => ({
+                getReferences,
             }),
         }),
     } as unknown as IAnalyticalBackend;
@@ -61,7 +63,7 @@ function createFakeBackend() {
         createComputedAttribute,
         updateComputedAttribute,
         deleteComputedAttribute,
-        getComputedAttributeReferencingObjects,
+        getReferences,
     };
 }
 
@@ -170,30 +172,64 @@ describe("computedAttributeMutationPort adapter", () => {
 });
 
 describe("computed attribute references", () => {
-    it("returns the referencing insights, metrics, dashboards, computed attributes, and data filters", async () => {
-        const { backend, getComputedAttributeReferencingObjects } = createFakeBackend();
-        getComputedAttributeReferencingObjects.mockResolvedValueOnce({
-            insights: [{ insight: { identifier: "viz.rep", title: "Rep performance" } }],
-            measures: [{ id: "metric.abc", type: "measure", title: "Metric ABC" }],
-            analyticalDashboards: [
-                { id: "dash.sales", type: "analyticalDashboard", title: "Sales overview" },
+    it("asks the dependency graph for the dependents of the computed attribute", async () => {
+        const { backend, getReferences } = createFakeBackend();
+
+        await listComputedAttributeReferences(backend, "ws-1", computedAttributeItem);
+
+        expect(getReferences).toHaveBeenCalledWith(
+            { identifier: "rep_performance", type: "computedAttribute" },
+            { direction: "up" },
+        );
+    });
+
+    it("returns every dependent except the computed attribute itself, including documents", async () => {
+        const { backend, getReferences } = createFakeBackend();
+        getReferences.mockResolvedValueOnce({
+            nodes: [
+                { identifier: "rep_performance", type: "computedAttribute", title: "Rep", isRoot: true },
+                { identifier: "viz.rep", type: "insight", title: "Rep performance", isRoot: false },
+                { identifier: "metric.abc", type: "measure", title: "Metric ABC", isRoot: false },
+                { identifier: "dash.sales", type: "analyticalDashboard", title: "Sales", isRoot: false },
+                { identifier: "ca.band", type: "computedAttribute", title: "Band tier", isRoot: false },
+                { identifier: "udf.region", type: "userDataFilter", title: "Region", isRoot: false },
+                { identifier: "doc.report", type: "document", title: "Weekly report", isRoot: false },
             ],
-            computedAttributes: [{ id: "ca.band", type: "computedAttribute", title: "Band tier" }],
-            userDataFilters: [{ id: "udf.region", type: "userDataFilter", title: "Region filter" }],
+            edges: [],
         });
 
         expect(await listComputedAttributeReferences(backend, "ws-1", computedAttributeItem)).toEqual([
             { identifier: "viz.rep", type: "insight", title: "Rep performance" },
             { identifier: "metric.abc", type: "measure", title: "Metric ABC" },
-            { identifier: "dash.sales", type: "analyticalDashboard", title: "Sales overview" },
+            { identifier: "dash.sales", type: "analyticalDashboard", title: "Sales" },
             { identifier: "ca.band", type: "computedAttribute", title: "Band tier" },
-            { identifier: "udf.region", type: "userDataFilter", title: "Region filter" },
+            { identifier: "udf.region", type: "userDataFilter", title: "Region" },
+            { identifier: "doc.report", type: "document", title: "Weekly report" },
         ]);
     });
 
-    it("reports nothing when the response carries neither array", async () => {
-        const { backend, getComputedAttributeReferencingObjects } = createFakeBackend();
-        getComputedAttributeReferencingObjects.mockResolvedValueOnce({});
+    it("leaves out dashboard filter contexts, keeping the dashboard that owns them", async () => {
+        const { backend, getReferences } = createFakeBackend();
+        getReferences.mockResolvedValueOnce({
+            nodes: [
+                { identifier: "rep_performance", type: "computedAttribute", title: "Rep", isRoot: true },
+                { identifier: "dash.sales", type: "analyticalDashboard", title: "Sales", isRoot: false },
+                { identifier: "dash.sales_fc", type: "filterContext", title: "Sales fc", isRoot: false },
+            ],
+            edges: [],
+        });
+
+        expect(await listComputedAttributeReferences(backend, "ws-1", computedAttributeItem)).toEqual([
+            { identifier: "dash.sales", type: "analyticalDashboard", title: "Sales" },
+        ]);
+    });
+
+    it("reports nothing when only the computed attribute itself is in the graph", async () => {
+        const { backend, getReferences } = createFakeBackend();
+        getReferences.mockResolvedValueOnce({
+            nodes: [{ identifier: "rep_performance", type: "computedAttribute", title: "Rep", isRoot: true }],
+            edges: [],
+        });
 
         expect(await listComputedAttributeReferences(backend, "ws-1", computedAttributeItem)).toEqual([]);
     });

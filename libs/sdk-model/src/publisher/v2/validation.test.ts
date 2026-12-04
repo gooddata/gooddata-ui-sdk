@@ -924,8 +924,44 @@ describe("entity structure", () => {
             { type: "relative", granularity: "GDC.time.month", from: -1.5, to: 0 },
             "period.from",
         ],
+        [
+            "an absolute granularity period with a day granularity",
+            { type: "absoluteGranularity", granularity: "GDC.time.date", from: "2026-01", to: "2026-03" },
+            "period.granularity",
+        ],
+        [
+            "an absolute granularity period with a full date",
+            { type: "absoluteGranularity", granularity: "GDC.time.month", from: "2026-01-01", to: "2026-03" },
+            "period.from",
+        ],
+        [
+            "an absolute granularity period with week 53 in a year without it",
+            { type: "absoluteGranularity", granularity: "GDC.time.week", from: "2025-01", to: "2025-53" },
+            "period.to",
+        ],
+        [
+            "an absolute granularity period that ends before it starts",
+            { type: "absoluteGranularity", granularity: "GDC.time.quarter", from: "2026-3", to: "2026-1" },
+            "period.from",
+        ],
+        [
+            "an absolute granularity period without an end",
+            { type: "absoluteGranularity", granularity: "GDC.time.year", from: "2026" },
+            "period.to",
+        ],
     ])("rejects %s", (_, period, path) => {
         expect(paths(validatePublisherEntityV2({ ...document, period }))).toEqual([path]);
+    });
+
+    it.each([
+        ["weeks", "GDC.time.week", "2026-05", "2026-53"],
+        ["months", "GDC.time.month", "2026-01", "2026-03"],
+        ["quarters", "GDC.time.quarter", "2026-1", "2026-2"],
+        ["years", "GDC.time.year", "2025", "2026"],
+    ])("accepts an absolute granularity period of %s", (_, granularity, from, to) => {
+        const period = { type: "absoluteGranularity", granularity, from, to };
+
+        expect(validatePublisherEntityV2({ ...document, period })).toEqual([]);
     });
 
     it("rejects an unknown period type", () => {
@@ -937,7 +973,10 @@ describe("entity structure", () => {
         };
 
         expect(validatePublisherEntityV2({ ...document, period })).toEqual([
-            { path: "period.type", message: 'Expected "absolute" or "relative", got "absolut".' },
+            {
+                path: "period.type",
+                message: 'Expected "absolute", "absoluteGranularity" or "relative", got "absolut".',
+            },
         ]);
     });
 
@@ -1255,6 +1294,54 @@ describe("filters as the backend reads them", () => {
 
     it("keeps an entity's own reference as the model writes it", () => {
         expect(validatePublisherEntityV2({ ...document, ref: { identifier: "northwind" } })).toEqual([]);
+    });
+});
+
+describe("absolute granularity date filters", () => {
+    function monthsFilterWith(keys: Record<string, unknown>): unknown {
+        return {
+            dashboardAbsoluteGranularityDateFilter: {
+                localIdentifier: "months",
+                dataSet: { identifier: "ship_date", type: "dataSet" },
+                granularity: "GDC.time.month",
+                from: "2026-01",
+                to: "2026-03",
+                ...keys,
+            },
+        };
+    }
+
+    it.each([
+        ["a closed range", {}],
+        ["a range open at the end", { to: undefined }],
+        ["a range open at the start", { from: undefined }],
+        ["empty values included", { emptyValueHandling: "include" }],
+    ])("accepts a document filter with %s", (_, keys) => {
+        expect(documentFilterPaths(monthsFilterWith(keys))).toEqual([]);
+    });
+
+    it.each([
+        ["a day granularity", { granularity: "GDC.time.date" }, "granularity"],
+        ["a full date", { from: "2026-01-01" }, "from"],
+        ["a quarter literal on months", { to: "2026-1" }, "to"],
+        ["a start after the end", { from: "2026-04" }, "from"],
+        ["no end at all", { from: undefined, to: undefined }, ""],
+        ["another key", { type: "absolute" }, "type"],
+        ["no localIdentifier", { localIdentifier: undefined }, "localIdentifier"],
+    ])("rejects a document filter with %s", (_, keys, key) => {
+        const path = ["filters[0].dashboardAbsoluteGranularityDateFilter", key].filter(Boolean).join(".");
+
+        expect(documentFilterPaths(monthsFilterWith(keys))).toEqual([path]);
+    });
+
+    it("accepts an unnamed filter on a page and on a widget", () => {
+        const unnamed = monthsFilterWith({ localIdentifier: undefined });
+        const filtered = {
+            filters: [unnamed],
+            layout: { type: "visualization", id: "widget1", filters: [unnamed] },
+        };
+
+        expect(validatePublisherPageBodyV2(filtered)).toEqual([]);
     });
 });
 

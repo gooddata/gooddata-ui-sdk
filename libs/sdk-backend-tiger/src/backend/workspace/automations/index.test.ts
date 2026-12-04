@@ -115,6 +115,29 @@ describe("TigerWorkspaceAutomationService", () => {
         ]);
     });
 
+    it("does not send back the data sampling of 100 % the API returns with a stored raw export", async () => {
+        const returnedRawExport = {
+            requestPayload: {
+                ...storedRawExport.requestPayload,
+                executionSettings: { dataSamplingPercentage: 100 },
+            },
+        };
+        request.mockResolvedValue({
+            data: {
+                data: {
+                    ...storedAutomation,
+                    attributes: { title: "Schedule", rawExports: [returnedRawExport] },
+                },
+            },
+        });
+
+        await service.updateAutomation(schedule(rawExport("")));
+
+        expect(sentAutomation().attributes?.rawExports).toEqual([
+            { requestPayload: { ...storedRawExport.requestPayload, executionSettings: {} } },
+        ]);
+    });
+
     it("does not read the automation when every raw export has an execution", async () => {
         await service.updateAutomation(schedule(rawExport("w1")), undefined, { w1: { execution } });
 

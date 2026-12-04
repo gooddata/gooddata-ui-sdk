@@ -275,6 +275,7 @@ function* getTabsFilterConfigs(
     const dateFilterConfig = deriveAbsoluteFormGranularitiesFromRelativeForm(
         config.dateFilterConfig,
         !!config.settings.enableAbsoluteDateFilterGranularity,
+        !!config.settings.enableWeekForAbsoluteDateFilterGranularity,
     );
     for (const tab of tabs) {
         const effectiveDateFilterConfig: IDateFilterMergeResult = yield call(
@@ -539,6 +540,7 @@ function* initializeNewDashboard(
     const dateFilterConfig = deriveAbsoluteFormGranularitiesFromRelativeForm(
         config.dateFilterConfig,
         !!config.settings.enableAbsoluteDateFilterGranularity,
+        !!config.settings.enableWeekForAbsoluteDateFilterGranularity,
     );
 
     const { initActions, dashboard, insights }: SagaReturnType<typeof actionsToInitializeNewDashboard> =

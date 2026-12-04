@@ -374,6 +374,8 @@ describe("PeriodRangePicker", () => {
             openPicker();
             const [startInput] = getFields();
             typeIntoField(startInput, "9/2026");
+            expect(getPreview()).not.toBeInTheDocument();
+            fireEvent.blur(startInput);
             expect(describedByText(startInput)).toContain("end period can't be before the start period");
             expect(getPreview()).not.toBeInTheDocument();
         });
@@ -1515,14 +1517,14 @@ describe("PeriodRangePicker", () => {
             typeIntoField(startInput, "2026-03-10");
             tabToNextField(startInput, endInput);
             typeIntoField(endInput, "2026-03-01");
+            expect(endInput).toHaveAttribute("aria-invalid", "false");
 
+            fireEvent.keyDown(endInput, { key: "Enter", code: "Enter" });
             // Only the last-edited field (end) carries the order error, matching the classic DateRangePicker's
             // single-field behavior - not both fields at once.
             expect(startInput).toHaveAttribute("aria-invalid", "false");
             expect(endInput).toHaveAttribute("aria-invalid", "true");
-            expect(describedByText(endInput)).toBeTruthy();
-
-            fireEvent.keyDown(endInput, { key: "Enter", code: "Enter" });
+            expect(describedByText(endInput)).toBe("Error: The end period can't be before the start period.");
             expect(onRangeChange).toHaveBeenLastCalledWith({ from: undefined, to: "2026-03-01" });
             expect(onRangeChange).not.toHaveBeenCalledWith({ from: "2026-03-10", to: "2026-03-01" });
         });
@@ -1910,6 +1912,7 @@ describe("PeriodRangePicker", () => {
             openPicker();
             const [startInput] = getFields();
             typeIntoField(startInput, "2026-03-10");
+            fireEvent.blur(startInput);
             expect(describedByText(startInput)).toBe(
                 "Error: The end period can't be before the start period.",
             );
@@ -1921,7 +1924,72 @@ describe("PeriodRangePicker", () => {
             const [, endInput] = getFields();
             fireEvent.focus(endInput);
             typeIntoField(endInput, "2026-03-01");
+            fireEvent.blur(endInput);
             expect(describedByText(endInput)).toBe("Error: The end period can't be before the start period.");
+        });
+
+        it("shows no order message until the field is left", () => {
+            renderPicker("GDC.time.year", { from: "2025", to: "2026" });
+            openPicker();
+            const [, endInput] = getFields();
+            fireEvent.focus(endInput);
+            typeIntoField(endInput, "2024");
+            expect(describedByText(endInput)).toBe("Date format: YYYY");
+            expect(endInput).toHaveAttribute("aria-invalid", "false");
+
+            fireEvent.blur(endInput);
+            expect(describedByText(endInput)).toBe("Error: The end period can't be before the start period.");
+
+            fireEvent.focus(endInput);
+            typeIntoField(endInput, "2023");
+            expect(describedByText(endInput)).toBe("Date format: YYYY");
+        });
+
+        it("shows the format message for a Day whose year has fewer than 4 digits", () => {
+            const { onRangeChange } = renderPicker(
+                "GDC.time.date",
+                { from: undefined, to: undefined },
+                false,
+                undefined,
+                "M/d/y",
+            );
+            openPicker();
+            const [startInput] = getFields();
+            typeIntoField(startInput, "1/1/20");
+            fireEvent.blur(startInput);
+            expect(describedByText(startInput)).toBe("Error: Invalid start date — use M/D/YYYY format.");
+            expect(startInput).toHaveAttribute("aria-invalid", "true");
+            expect(onRangeChange).not.toHaveBeenCalled();
+        });
+
+        it("shows no order message while the year of a Day is still being typed", () => {
+            // 1/1/2 parses as a date in year 2, which is before the start date.
+            renderPicker(
+                "GDC.time.date",
+                { from: "2026-03-02", to: "2026-03-10" },
+                false,
+                undefined,
+                "M/d/y",
+            );
+            openPicker();
+            const [, endInput] = getFields();
+            fireEvent.focus(endInput);
+            for (const text of ["1/1/2", "1/1/20", "1/1/202", "1/1/2027"]) {
+                typeIntoField(endInput, text);
+                expect(describedByText(endInput)).toBe("Date format: M/D/YYYY");
+            }
+        });
+
+        it("shows the order message at once for a start period picked after typing", () => {
+            // After a start pick rc-picker moves focus to the end field, which leaves the start field.
+            renderPicker("GDC.time.month", { from: "2026-03", to: "2026-05" });
+            openPicker();
+            const [startInput] = getFields();
+            typeIntoField(startInput, "9/202");
+            pressCell("9/2026");
+            expect(describedByText(startInput)).toBe(
+                "Error: The end period can't be before the start period.",
+            );
         });
 
         it.each([

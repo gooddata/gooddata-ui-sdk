@@ -22,6 +22,7 @@ import { useDashboardSelector } from "../DashboardStoreProvider.js";
 import { useDashboardAutomations } from "../useDashboardAutomations/useDashboardAutomations.js";
 import { useDashboardUserInteraction } from "../useDashboardUserInteraction.js";
 
+import { getAutomationInteractionAttachments } from "./automationInteractionAttachments.js";
 import { useDashboardScheduledEmailsCommands } from "./useDashboardScheduledEmailsCommands.js";
 
 /**
@@ -114,6 +115,11 @@ export const useDashboardScheduledEmailsDialog = () => {
                 automation_name: scheduledEmail.title,
                 automation_source: widgetId ? "widget" : "dashboard",
                 ...(insight ? { automation_visualization_type: insight?.insight.visualizationUrl } : {}),
+                automation_attachments: getAutomationInteractionAttachments(
+                    scheduledEmail,
+                    allWidgets,
+                    allInsights,
+                ),
                 ...(insight ? {} : { filter_context: dashboardFilters.length > 0 ? "edited" : "default" }),
             });
         },

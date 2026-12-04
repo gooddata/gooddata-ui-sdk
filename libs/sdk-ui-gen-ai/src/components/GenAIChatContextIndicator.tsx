@@ -165,7 +165,7 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
                                     label={label}
                                     iconAction={selectedContext.activated ? "visible" : "invisible"}
                                     actionIconTooltip={ambientToggleLabel}
-                                    tooltip={intl.formatMessage(msgs.context)}
+                                    tooltip={label}
                                     variant={selectedContext.activated ? "normal" : "inactive"}
                                     onClick={toggleDropdown}
                                     onAction={onAmbientToggleHandler()}
@@ -188,6 +188,7 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
                                 selectedIds={selectedIds}
                                 title={addContextLabel}
                                 titleId={titleId}
+                                titleTooltip={intl.formatMessage(msgs.context)}
                                 search={search}
                                 onSearchChange={setSearch}
                                 ariaAttributes={ariaAttributes}

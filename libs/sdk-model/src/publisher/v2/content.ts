@@ -2,6 +2,7 @@
 
 import { _isEmpty } from "@gooddata/util";
 
+import { type DatePeriodGranularity, type DatePeriodLiteral } from "../../base/dateGranularities.js";
 import { type IDashboardAttributeFilterConfig } from "../../dashboard/dashboard.js";
 import { type FilterContextItem } from "../../dashboard/filterContext.js";
 import { type DateFilterGranularity } from "../../dateFilterConfig/index.js";
@@ -34,6 +35,24 @@ export interface IPublisherAbsolutePeriodV2 {
 }
 
 /**
+ * Whole weeks, months, quarters or years. Both ends are inclusive.
+ *
+ * @alpha
+ */
+export interface IPublisherAbsoluteGranularityPeriodV2 {
+    type: "absoluteGranularity";
+    granularity: DatePeriodGranularity;
+    /**
+     * A period literal of `granularity`, see {@link DatePeriodLiteral}.
+     */
+    from: DatePeriodLiteral;
+    /**
+     * A period literal of `granularity`, not before `from`.
+     */
+    to: DatePeriodLiteral;
+}
+
+/**
  * Both ends are inclusive.
  *
  * @alpha
@@ -53,13 +72,25 @@ export interface IPublisherRelativePeriodV2 {
  *
  * @alpha
  */
-export type PublisherPeriodV2 = IPublisherAbsolutePeriodV2 | IPublisherRelativePeriodV2;
+export type PublisherPeriodV2 =
+    | IPublisherAbsolutePeriodV2
+    | IPublisherAbsoluteGranularityPeriodV2
+    | IPublisherRelativePeriodV2;
 
 /**
  * @alpha
  */
 export function isPublisherAbsolutePeriodV2(obj: unknown): obj is IPublisherAbsolutePeriodV2 {
     return !_isEmpty(obj) && (obj as IPublisherAbsolutePeriodV2).type === "absolute";
+}
+
+/**
+ * @alpha
+ */
+export function isPublisherAbsoluteGranularityPeriodV2(
+    obj: unknown,
+): obj is IPublisherAbsoluteGranularityPeriodV2 {
+    return !_isEmpty(obj) && (obj as IPublisherAbsoluteGranularityPeriodV2).type === "absoluteGranularity";
 }
 
 /**

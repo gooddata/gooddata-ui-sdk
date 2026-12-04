@@ -576,13 +576,18 @@ describe("useDashboardCopilot prop getter combinations", () => {
             const firstOutput = result.current.assistantProps(first);
             const secondOutput = result.current.assistantProps(second);
             const repeated = result.current.assistantProps(first);
+            const linkHandlerMatcher = expect.any(Function);
 
             for (const [input, output] of [
                 [first, firstOutput],
                 [second, secondOutput],
                 [first, repeated],
             ]) {
-                expect(output).toEqual({ ...input, dashboardSelector: controlledSelector });
+                expect(output).toEqual({
+                    ...input,
+                    dashboardSelector: controlledSelector,
+                    ...(input.onLinkClick ? { onLinkClick: linkHandlerMatcher } : {}),
+                });
                 expect(output.slots).toBe(input.slots);
                 expect(output.eventHandlers).toBe(input.eventHandlers);
                 expect(output.includeTags).toBe(input.includeTags);
@@ -601,7 +606,6 @@ describe("useDashboardCopilot prop getter combinations", () => {
             expect(result.current.assistantProps({})).toEqual({ dashboardSelector: controlledSelector });
             expect(firstOutput.onModeChange).toBe(onModeChange);
             expect(firstOutput.onDispatcher).toBe(onDispatcher);
-            expect(firstOutput.onLinkClick).toBe(onLinkClick);
             firstOutput.onModeChange!("fullscreen");
             firstOutput.onDispatcher!(chatDispatch);
             const link = freeze<LinkHandlerEvent>({

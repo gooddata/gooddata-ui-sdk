@@ -181,6 +181,7 @@ const AUTOMATIONS_FIXTURE: IAutomationsContextValue = {
         canUseAiAssistant: false,
         canManageWorkspace: false,
         enableSlideshowExports: false,
+        canExportTabular: true,
         enableAutomationEvaluationMode: false,
         enableScheduledExportMultipleAttachments: false,
     },

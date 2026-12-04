@@ -24,7 +24,7 @@ const messages = defineMessages({
     },
 });
 
-/** Configuration of the workflow-independent composing presentation. @alpha */
+/** Configuration of the workflow-independent composing presentation. @public */
 export interface ICopilotInteractionComposingProps {
     /** Content that remains mounted and visible regardless of composing progress. */
     children: ReactNode;

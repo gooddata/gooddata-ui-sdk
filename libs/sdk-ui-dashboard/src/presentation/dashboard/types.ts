@@ -846,8 +846,20 @@ export interface IDashboardBaseProps {
      * identifier - this is same as using `idRef(objectIdentifier)`.
      *
      * If you do not specify dashboard to render, a new default empty dashboard will be rendered.
-     * To render an AI-proposed draft, supply the dashboard by value and set `config.references`.
-     * Use `config.initialRenderMode: "edit"` to allow saving it.
+     *
+     * To render an AI-proposed snapshot, including an unsaved proposal, supply it by value and set
+     * `config.aiMode: "active"`. This initializes from the supplied snapshot without loading the
+     * dashboard by identifier. Supply all referenced insights and plugins through `config.references`.
+     * Other non-null AI workflow modes also use the supplied snapshot. With AI mode disabled or a
+     * dashboard identifier or reference supplied instead of a snapshot, normal backend loading applies.
+     *
+     * AI-assisted Save updates the dashboard if it already exists and creates it otherwise.
+     * Set `config.initialRenderMode: "edit"` to allow editing and saving; backend permissions still apply.
+     *
+     * Subscribe to {@link DashboardSaved} through `eventHandlers` for the persisted dashboard
+     * and insight identifier mappings.
+     * Opening a snapshot does not persist it. Keep the snapshot stable across renders and replace
+     * it when opening another proposal, not when receiving ordinary dashboard state updates.
      */
     dashboard?: string | ObjRef | IDashboard;
 

@@ -287,12 +287,12 @@ export type ChatVisualizationErrorEvent = BaseEvent & {
 // @public (undocumented)
 export const clearThreadAction: ActionCreatorWithoutPayload<"messages/clearThreadAction">;
 
-// @alpha
+// @public
 export enum CopilotBuildType {
     Dashboard = "dashboard"
 }
 
-// @alpha
+// @public
 export class CopilotHandler<TBuild extends string = CopilotBuildType> {
     constructor(configuration: ICopilotConfiguration<TBuild>);
     cancelGeneration: (type: TBuild) => void;
@@ -315,7 +315,7 @@ export class CopilotHandler<TBuild extends string = CopilotBuildType> {
     subscribe: (listener: () => void) => (() => void);
 }
 
-// @alpha
+// @public
 export type CopilotInput<TBuild extends string = CopilotBuildType> = {
     readonly kind: "event";
     readonly event: ChatEvent;
@@ -349,7 +349,7 @@ export function CopilotInteractionComposing(input: ICopilotInteractionComposingP
 // @alpha
 export function CopilotInteractionComposingWithHandler<TBuild extends string = CopilotBuildType>(input: ICopilotInteractionComposingWithHandlerProps<TBuild>): JSX.Element;
 
-// @alpha
+// @public
 export type CopilotStatus = "idle" | "generating" | "building" | "waiting";
 
 // @alpha
@@ -622,27 +622,27 @@ export interface IChatMessagesGroup {
     type: "reasoning" | "user" | "assistant" | "error" | "system";
 }
 
-// @alpha
+// @public
 export interface ICopilotApplication<TBuild extends string = CopilotBuildType> extends ICopilotApplicationSource<TBuild> {
     readonly id: string;
     readonly requestRevision: number;
     readonly revision: number;
 }
 
-// @alpha
+// @public
 export interface ICopilotApplicationSource<TBuild extends string = CopilotBuildType> {
     readonly conversationId?: string;
     readonly target: ICopilotTarget<TBuild>;
     readonly threadId?: string;
 }
 
-// @alpha
+// @public
 export interface ICopilotConfiguration<TBuild extends string = CopilotBuildType> {
     readonly onClarificationQuestions?: (event: ChatClarificationQuestionsEvent) => void;
     readonly registrations: readonly ICopilotRegistration<TBuild>[];
 }
 
-// @alpha
+// @public
 export interface ICopilotContext<TBuild extends string = CopilotBuildType> {
     readonly builderTarget?: ICopilotTarget<TBuild>;
     readonly isEditing?: boolean;
@@ -650,7 +650,7 @@ export interface ICopilotContext<TBuild extends string = CopilotBuildType> {
     readonly type?: TBuild;
 }
 
-// @alpha
+// @public
 export interface ICopilotInteraction<TBuild extends string = CopilotBuildType> {
     readonly build?: {
         readonly type: TBuild;
@@ -663,7 +663,7 @@ export interface ICopilotInteraction<TBuild extends string = CopilotBuildType> {
     readonly waitingForUserInput: boolean;
 }
 
-// @alpha
+// @public
 export interface ICopilotInteractionComposingProps {
     children: ReactNode;
     isVisible?: () => boolean;
@@ -673,14 +673,14 @@ export interface ICopilotInteractionComposingProps {
     status: CopilotStatus;
 }
 
-// @alpha
+// @public
 export interface ICopilotInteractionComposingWithHandlerProps<TBuild extends string = CopilotBuildType> extends Omit<ICopilotInteractionComposingProps, "status" | "reasoningTitle" | "onReplyInChat"> {
     copilot: CopilotHandler<TBuild>;
     onReplyInChat?: (threadId?: string) => void;
     scope: ICopilotScope<TBuild>;
 }
 
-// @alpha
+// @public
 export interface ICopilotRegistration<TBuild extends string = CopilotBuildType> {
     readonly onApplyDefinition: (event: ChatDefinitionReceivedEvent, applicationId: string, target: ICopilotTarget<TBuild>) => void;
     readonly resolveDefinition: (event: ChatDefinitionReceivedEvent, context: ICopilotContext<TBuild>, snapshot: ICopilotSnapshot<TBuild>) => ICopilotTarget<TBuild> | undefined;
@@ -688,7 +688,7 @@ export interface ICopilotRegistration<TBuild extends string = CopilotBuildType> 
     readonly type: TBuild;
 }
 
-// @alpha
+// @public
 export interface ICopilotRequest<TBuild extends string = CopilotBuildType> {
     readonly applicationIds: readonly string[];
     readonly awaitingClarification?: boolean;
@@ -704,7 +704,7 @@ export interface ICopilotRequest<TBuild extends string = CopilotBuildType> {
     readonly type?: TBuild;
 }
 
-// @alpha
+// @public
 export interface ICopilotScope<TBuild extends string = CopilotBuildType> {
     readonly isBuilder?: boolean;
     readonly isEditing?: boolean;
@@ -712,7 +712,7 @@ export interface ICopilotScope<TBuild extends string = CopilotBuildType> {
     readonly type: TBuild;
 }
 
-// @alpha
+// @public
 export interface ICopilotSnapshot<TBuild extends string = CopilotBuildType> {
     readonly applications: readonly ICopilotApplication<TBuild>[];
     readonly cancelledRequests?: readonly {
@@ -733,13 +733,13 @@ export interface ICopilotSnapshot<TBuild extends string = CopilotBuildType> {
     }[];
 }
 
-// @alpha
+// @public
 export interface ICopilotSource {
     readonly conversationId: string;
     readonly threadId?: string;
 }
 
-// @alpha
+// @public
 export interface ICopilotTarget<TBuild extends string = CopilotBuildType> {
     readonly objectId: string;
     readonly type: TBuild;
@@ -1150,7 +1150,7 @@ export const isChatVisualizationErrorEvent: (event: ChatEvent) => event is ChatV
 // @public
 export function isDashboardProposalOpenEvent(event: LinkHandlerEvent): event is DashboardProposalOpenEvent;
 
-// @alpha
+// @public
 export interface IUseDashboardCopilotResult {
     assistantProps: (props?: GenAIAssistantProps) => GenAIAssistantProps;
     cancelGeneration: () => void;
@@ -1298,7 +1298,7 @@ export function transitionCopilot<TBuild extends string = CopilotBuildType>(stat
 // @alpha
 export function useCopilotSnapshot<TBuild extends string = CopilotBuildType>(handler: CopilotHandler<TBuild>): ICopilotSnapshot<TBuild>;
 
-// @alpha
+// @public
 export function useDashboardCopilot(): IUseDashboardCopilotResult;
 
 // @beta

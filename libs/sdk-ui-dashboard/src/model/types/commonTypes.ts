@@ -353,7 +353,13 @@ export type DashboardConfig = {
      * sidebar, and external assistant panels remain interactive.
      * `undefined` or `null` disables AI mode.
      *
-     * @internal
+     * When the Dashboard component receives a dashboard definition by value, an enabled AI mode
+     * initializes from that snapshot without loading the dashboard by identifier. Supply its referenced
+     * insights and plugins through `config.references`. Dashboard identifiers and references still load
+     * normally. AI-assisted Save updates an existing dashboard or creates it if it does not exist.
+     * Set `initialRenderMode: "edit"` to allow editing and saving; backend permissions still apply.
+     *
+     * @public
      */
     aiMode?: "active" | "generating" | "waiting" | "building" | null;
 
@@ -786,6 +792,13 @@ export interface IResolvedAttributeFilterValues {
 }
 
 /**
+ * First and last day of a date filter.
+ *
+ * @remarks
+ * An absolute date filter with granularity resolves to the first day of its `from` period and the last day
+ * of its `to` period, in the `yyyy-MM-dd` format. When its range is open on one side, the missing day is
+ * an empty string.
+ *
  * @alpha
  */
 export interface IResolvedDateFilterValue {
@@ -816,12 +829,6 @@ export interface IResolvedFilterValues {
  * @remarks
  * Excludes {@link @gooddata/sdk-model#IMeasureValueFilter} — measure value filters carry static
  * comparison values, not values that need to be resolved against the backend.
- *
- * TODO INE: drill payload coverage of MVF will be finalised in
- * https://gooddata.atlassian.net/browse/CQ-2285 (drill-to-dashboard) and
- * https://gooddata.atlassian.net/browse/CQ-2286 (drill-to-URL); audit callers of
- * `resolveFilterValues` and any signatures previously typed as `IDashboardFilter[]`
- * when those tickets land.
  *
  * @alpha
  */

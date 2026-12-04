@@ -186,6 +186,48 @@ describe("useScheduledEmailDialogWidgetAttachmentsProps", () => {
 
         expect(result.current.selectedAttachments).toContain("HTML");
     });
+
+    function renderWidgetAttachmentsProps(
+        visualizationUrl: string,
+        automationsContext: typeof AUTOMATIONS_CONTEXT = AUTOMATIONS_CONTEXT,
+    ) {
+        const insight = { insight: { ...SENTINEL_INSIGHT.insight, visualizationUrl } };
+        return renderHook(() => useScheduledEmailDialogWidgetAttachmentsProps(), {
+            wrapper: ({ children }: { children: ReactNode }) => (
+                <BlockProviders
+                    automationsContext={automationsContext}
+                    dialogContext={{ ...SCHEDULED_EMAIL_DIALOG_CONTEXT, widget: SENTINEL_WIDGET, insight }}
+                >
+                    {children}
+                </BlockProviders>
+            ),
+        }).result.current;
+    }
+
+    it.each([
+        { visualizationUrl: "local:table", isTabularPdfSupported: true, isDataExportSupported: true },
+        { visualizationUrl: "local:column", isTabularPdfSupported: false, isDataExportSupported: true },
+        { visualizationUrl: "local:xirr", isTabularPdfSupported: false, isDataExportSupported: false },
+    ])(
+        "tells what the $visualizationUrl visualization of the widget supports",
+        ({ visualizationUrl, ...supported }) => {
+            expect(renderWidgetAttachmentsProps(visualizationUrl)).toMatchObject(supported);
+        },
+    );
+
+    it("takes raw exports from the settings and tabular exports from the user's permission", () => {
+        expect(renderWidgetAttachmentsProps("local:table")).toMatchObject({
+            isRawExportEnabled: false,
+            isTabularExportEnabled: true,
+        });
+        expect(
+            renderWidgetAttachmentsProps("local:table", {
+                ...AUTOMATIONS_CONTEXT,
+                settings: { enableRawExports: true },
+                features: { ...AUTOMATIONS_CONTEXT.features, canExportTabular: false },
+            }),
+        ).toMatchObject({ isRawExportEnabled: true, isTabularExportEnabled: false });
+    });
 });
 
 const IN_PLATFORM_CHANNEL: INotificationChannelIdentifier = {

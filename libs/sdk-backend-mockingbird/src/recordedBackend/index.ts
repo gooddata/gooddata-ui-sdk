@@ -46,6 +46,7 @@ import {
     type IWorkspaceAttributesService,
     type IWorkspaceAutomationService,
     type IWorkspaceCatalogFactory,
+    type IWorkspaceCatalogViewsService,
     type IWorkspaceComputedAttributesService,
     type IWorkspaceCustomApplicationSettingsService,
     type IWorkspaceDashboardsService,
@@ -697,6 +698,9 @@ function recordedWorkspace(
         },
         localization(): IWorkspaceLocalizationService {
             return recordedLocalizationService();
+        },
+        catalogViews(): IWorkspaceCatalogViewsService {
+            return { resolveView: () => Promise.resolve({ availableViews: [] }) };
         },
         delete(): Promise<void> {
             return Promise.resolve();

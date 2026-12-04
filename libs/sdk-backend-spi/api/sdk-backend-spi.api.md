@@ -10,6 +10,7 @@ import type { AgentCustomSkill } from '@gooddata/sdk-model';
 import type { AttributeHierarchy } from '@gooddata/sdk-code-schemas/v1';
 import { CatalogItem } from '@gooddata/sdk-model';
 import { CatalogItemType } from '@gooddata/sdk-model';
+import { CatalogViewObjectType } from '@gooddata/sdk-model';
 import type { ComputedAttribute } from '@gooddata/sdk-code-schemas/v1';
 import type { Dashboard } from '@gooddata/sdk-code-schemas/v1';
 import { DashboardFiltersApplyMode } from '@gooddata/sdk-model';
@@ -57,6 +58,7 @@ import { ICatalogDateDataset } from '@gooddata/sdk-model';
 import { ICatalogFact } from '@gooddata/sdk-model';
 import { ICatalogGroup } from '@gooddata/sdk-model';
 import { ICatalogMeasure } from '@gooddata/sdk-model';
+import { ICatalogViewResolution } from '@gooddata/sdk-model';
 import { IColorPalette } from '@gooddata/sdk-model';
 import { IColorPaletteDefinition } from '@gooddata/sdk-model';
 import { IColorPaletteMetadataObject } from '@gooddata/sdk-model';
@@ -461,6 +463,8 @@ export interface IAnalyticalWorkspace {
     // @alpha
     automations(): IWorkspaceAutomationService;
     catalog(): IWorkspaceCatalogFactory;
+    // @alpha
+    catalogViews(): IWorkspaceCatalogViewsService;
     computedAttributes(): IWorkspaceComputedAttributesService;
     // @alpha
     customApplicationSettings(): IWorkspaceCustomApplicationSettingsService;
@@ -3441,6 +3445,13 @@ export interface IWorkspaceCatalogMethods {
     facts(): ICatalogFact[];
     groups(): ICatalogGroup[];
     measures(): ICatalogMeasure[];
+}
+
+// @alpha
+export interface IWorkspaceCatalogViewsService {
+    resolveView(types: CatalogViewObjectType[], options?: {
+        surface?: string;
+    }): Promise<ICatalogViewResolution>;
 }
 
 // @public

@@ -14,7 +14,10 @@ import {
 
 import { queryWidgetFilters } from "../../queries/widgets.js";
 import { query } from "../../store/_infra/queryCall.js";
-import { selectEnableFilterValuesResolutionInDrillEvents } from "../../store/config/configSelectors.js";
+import {
+    selectEnableFilterValuesResolutionInDrillEvents,
+    selectWeekStart,
+} from "../../store/config/configSelectors.js";
 import { type DashboardContext, type FiltersInfo, type ResolvableFilter } from "../../types/commonTypes.js";
 
 import { resolveFilterValues } from "./common/filterValuesResolver.js";
@@ -42,12 +45,14 @@ export function* getDrillToUrlFiltersWithResolvedValues(
         const resolvableFilters: ResolvableFilter[] = filters.filter(
             (f): f is ResolvableFilter => isAttributeFilter(f) || isDateFilterOfAnyType(f),
         );
+        const weekStart: SagaReturnType<typeof selectWeekStart> = yield select(selectWeekStart);
         try {
             const resolvedFilterValues: SagaReturnType<typeof resolveFilterValues> = yield call(
                 resolveFilterValues,
                 resolvableFilters,
                 ctx.backend,
                 ctx.workspace,
+                { weekStart },
             );
 
             return { filters, resolvedFilterValues };

@@ -14,6 +14,7 @@ import {
     type IWidget,
     idRef,
     insightSetFilters,
+    isAbsoluteGranularityDateFilter,
     isDashboardDateFilterOfAnyType,
     isInsightWidget,
     isParameterizedDateFilter,
@@ -28,7 +29,6 @@ import {
     objRefToString,
 } from "@gooddata/sdk-model";
 
-import { ABSOLUTE_GRANULARITY_DATE_FILTER_DRILL_TO_DASHBOARD_NOT_SUPPORTED } from "../../../_staging/dashboard/absoluteGranularityDateFilters.js";
 import {
     SimpleDashboardIdentifier,
     SimpleSortedTableWidgetRef,
@@ -489,8 +489,7 @@ describe("drillToDashboardHandler parameter inheritance", () => {
             );
         });
 
-        it("skips the common date filter of the new type with a warning so the target keeps its date filter", async () => {
-            const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        it("passes the common date filter of the new type to the target", async () => {
             Tester.dispatch(
                 tabsActions.upsertDateFilter({
                     type: "absoluteGranularity",
@@ -500,12 +499,35 @@ describe("drillToDashboardHandler parameter inheritance", () => {
                 }),
             );
 
-            const filters = await resolvedFilters();
+            expect(await resolvedFilters()).toContainEqual({
+                dashboardAbsoluteGranularityDateFilter: expect.objectContaining({
+                    granularity: "GDC.time.month",
+                    from: "2026-01",
+                    to: "2026-03",
+                }),
+            });
+        });
 
-            expect(filters.filter(isDashboardDateFilterOfAnyType)).toEqual([]);
-            expect(warnSpy).toHaveBeenCalledExactlyOnceWith(
-                `${ABSOLUTE_GRANULARITY_DATE_FILTER_DRILL_TO_DASHBOARD_NOT_SUPPORTED} The target dashboard keeps its date filter.`,
+        it("does not pass the common date filter of the new type the drill ignores", async () => {
+            Tester.dispatch(
+                tabsActions.upsertDateFilter({
+                    type: "absoluteGranularity",
+                    granularity: "GDC.time.month",
+                    from: "2026-01",
+                    to: "2026-03",
+                    localIdentifier: "common_date",
+                }),
             );
+
+            const event = await Tester.dispatchAndWaitFor(
+                drillToDashboard(
+                    { ...otherDashboardDrill, ignoredDashboardFilters: ["common_date"] },
+                    drillEvent,
+                ),
+                "GDC.DASH/EVT.DRILL.DRILL_TO_DASHBOARD.RESOLVED",
+            );
+
+            expect(event.payload.filters.filter(isDashboardDateFilterOfAnyType)).toEqual([]);
         });
 
         it("passes the common period to the target", async () => {
@@ -744,6 +766,110 @@ describe("drillToDashboardHandler parameter inheritance", () => {
             expect(Tester.select(selectFilterContextFilters)).toContainEqual(
                 newRelativeDashboardDateFilter("GDC.time.year", -1, -1, closed, "closed_date"),
             );
+        });
+    });
+
+    describe("date filter of the new type of a date dataset of the source dashboard", () => {
+        const wholeMonths = {
+            dashboardAbsoluteGranularityDateFilter: expect.objectContaining({
+                granularity: "GDC.time.month",
+                from: "2026-01",
+                to: "2026-03",
+                dataSet: ReferenceMd.DateDatasets.Closed.ref,
+                localIdentifier: "closed_date",
+            }),
+        };
+        const otherDashboardDrill: IDrillToDashboard = {
+            ...selfDrillDefinition,
+            target: idRef("other-dashboard", "analyticalDashboard"),
+        };
+
+        // The recorded backend resolves every widget to one fixed filter; resolve to the given ones instead.
+        const resolveWidgetFiltersTo = (resolve: (filters: IFilter[]) => IFilter[]) => {
+            const workspace = Tester.ctx.backend.workspace.bind(Tester.ctx.backend);
+            vi.spyOn(Tester.ctx.backend, "workspace").mockImplementation((id) => {
+                const analyticalWorkspace = workspace(id);
+                return {
+                    ...analyticalWorkspace,
+                    dashboards: () =>
+                        Object.assign(analyticalWorkspace.dashboards(), {
+                            getResolvedFiltersForWidgetWithMultipleDateFilters: (
+                                _widget: IWidget,
+                                _commonDateFilters: IDateFilter[],
+                                otherFilters: IFilter[],
+                            ) => Promise.resolve(resolve(otherFilters)),
+                        }),
+                };
+            });
+        };
+
+        beforeEach(async () => {
+            await preloadedTesterFactory(
+                (tester) => {
+                    Tester = tester;
+                },
+                SimpleDashboardIdentifier,
+                { customCapabilities: { supportsMultipleDateFilters: true } },
+            );
+            Tester.dispatch(
+                tabsActions.upsertDateFilter({
+                    type: "absoluteGranularity",
+                    granularity: "GDC.time.month",
+                    from: "2026-01",
+                    to: "2026-03",
+                    dataSet: ReferenceMd.DateDatasets.Closed.ref,
+                    localIdentifier: "closed_date",
+                }),
+            );
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it("passes the filter to the drill to the same dashboard", async () => {
+            const event = await Tester.dispatchAndWaitFor(
+                drillToDashboard(selfDrillDefinition, drillEvent),
+                "GDC.DASH/EVT.DRILL.DRILL_TO_DASHBOARD.RESOLVED",
+            );
+
+            expect(event.payload.filters).toContainEqual(wholeMonths);
+        });
+
+        it("does not pass the filter the drill ignores", async () => {
+            const event = await Tester.dispatchAndWaitFor(
+                drillToDashboard(
+                    { ...selfDrillDefinition, ignoredDashboardFilters: ["closed_date"] },
+                    drillEvent,
+                ),
+                "GDC.DASH/EVT.DRILL.DRILL_TO_DASHBOARD.RESOLVED",
+            );
+
+            expect(event.payload.filters).not.toContainEqual(wholeMonths);
+        });
+
+        it("passes the filter the source widget does not ignore to another dashboard", async () => {
+            resolveWidgetFiltersTo((filters) => filters);
+
+            const event = await Tester.dispatchAndWaitFor(
+                drillToDashboard(otherDashboardDrill, drillEvent),
+                "GDC.DASH/EVT.DRILL.DRILL_TO_DASHBOARD.RESOLVED",
+            );
+
+            expect(event.payload.filters).toContainEqual(wholeMonths);
+        });
+
+        it("does not pass the filter the source widget ignores to another dashboard", async () => {
+            resolveWidgetFiltersTo((filters) =>
+                filters.filter((filter) => !isAbsoluteGranularityDateFilter(filter)),
+            );
+
+            const event = await Tester.dispatchAndWaitFor(
+                drillToDashboard(otherDashboardDrill, drillEvent),
+                "GDC.DASH/EVT.DRILL.DRILL_TO_DASHBOARD.RESOLVED",
+            );
+
+            expect(event.payload.filters).not.toContainEqual(wholeMonths);
         });
     });
 });
