@@ -3,8 +3,9 @@
 import {
     type FilterContextItem,
     dashboardAttributeFilterItemDisplayForm,
+    dashboardFilterObjRef,
     isDashboardAttributeFilterItem,
-    isDashboardDateFilter,
+    isDashboardDateFilterOfAnyType,
 } from "../../dashboard/filterContext.js";
 import { type ObjRef, areObjRefsEqual, isIdentifierRef } from "../../objRef/index.js";
 
@@ -206,8 +207,8 @@ function filterIssues(filters: FilterContextItem[], path: string): IPublisherVal
             if (!addIfNew(dashboardAttributeFilterItemDisplayForm(filter), displayForms)) {
                 issues.push({ path: filterPath, message: "At most one filter per attribute display form." });
             }
-        } else if (isDashboardDateFilter(filter)) {
-            const { dataSet } = filter.dateFilter;
+        } else if (isDashboardDateFilterOfAnyType(filter)) {
+            const dataSet = dashboardFilterObjRef(filter);
             if (dataSet === undefined) {
                 issues.push({ path: filterPath, message: "A document date filter names its dataSet." });
             } else if (!addIfNew(dataSet, dataSets)) {

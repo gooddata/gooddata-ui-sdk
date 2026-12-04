@@ -201,6 +201,7 @@ export interface ICatalogItemBase extends ICatalogItemRef {
 
 // @public
 export interface ICatalogItemComputedAttribute extends ICatalogItemBase {
+    permissions?: AccessGranularPermission[];
     // (undocumented)
     type: "computedAttribute";
 }

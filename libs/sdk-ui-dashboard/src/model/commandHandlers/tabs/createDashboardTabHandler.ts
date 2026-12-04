@@ -10,11 +10,11 @@ import {
     type IDateFilterConfig,
     type IFilterContextDefinition,
     type ScreenSize,
+    deriveAbsoluteFormGranularitiesFromRelativeForm,
 } from "@gooddata/sdk-model";
 
 import { createDefaultFilterContext } from "../../../_staging/dashboard/defaultFilterContext.js";
 import { DEFAULT_FISCAL_DATE_FILTER_PRESET } from "../../../_staging/dateFilterConfig/defaultConfig.js";
-import { deriveAbsoluteFormGranularitiesFromRelativeForm } from "../../../_staging/dateFilterConfig/merge.js";
 import { configHasFiscalPresets } from "../../../_staging/dateFilterConfig/validation.js";
 import { type ICreateDashboardTab, switchDashboardTab } from "../../commands/tabs.js";
 import { type IDashboardTabSwitched, dashboardTabCreated } from "../../events/tabs.js";

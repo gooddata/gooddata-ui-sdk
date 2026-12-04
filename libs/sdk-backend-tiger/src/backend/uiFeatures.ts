@@ -112,6 +112,7 @@ export const TigerFeatureDefinitions = {
     enableDashboardVisualizationDelete: booleanFeature(false),
     enableAiAgenticSuggestions: booleanFeature(false),
     enableAiAgenticMultiConversations: booleanFeature(false),
+    enableAiConversationExplorer: booleanFeature(false),
     enableGenAiReasoningEffort: booleanFeature(false),
     enableGenAiInteractionIntelligence: booleanFeature(false),
     enableGenAiInteractionIntelligence_timeline: booleanFeature(false),

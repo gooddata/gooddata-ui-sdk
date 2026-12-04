@@ -67,7 +67,7 @@ export function convertComputedAttributeFromBackend(
     included: JsonApiComputedAttributeOutIncludes[] = [],
 ): IComputedAttributeMetadataObject {
     const object = isJsonApiComputedAttributeOutDocument(data) ? data.data : data;
-    const { id, attributes, relationships } = object as JsonApiComputedAttributeOut;
+    const { id, attributes, relationships, meta } = object as JsonApiComputedAttributeOut;
     const title = attributes.title ?? "";
     const description = attributes.description ?? "";
 
@@ -104,6 +104,7 @@ export function convertComputedAttributeFromBackend(
                 attributes,
                 convertUserIdentifier(relationships?.certifiedBy, included),
             ),
+            permissions: meta?.permissions,
         }),
     };
 }

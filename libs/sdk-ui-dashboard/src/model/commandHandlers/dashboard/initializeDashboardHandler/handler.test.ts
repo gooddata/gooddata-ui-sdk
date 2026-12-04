@@ -9,6 +9,7 @@ import {
     type FilterContextItem,
     type IDashboard,
     type IFilterContext,
+    deriveAbsoluteFormGranularitiesFromRelativeForm,
     idRef,
     newDashboardParameterizedDateFilter,
 } from "@gooddata/sdk-model";
@@ -19,7 +20,6 @@ import {
     relativeForm,
 } from "../../../../_staging/dateFilterConfig/dateFilterConfig.test.helpers.js";
 import { defaultDateFilterConfig } from "../../../../_staging/dateFilterConfig/defaultConfig.js";
-import { deriveAbsoluteFormGranularitiesFromRelativeForm } from "../../../../_staging/dateFilterConfig/merge.js";
 import {
     EmptyDashboardIdentifier,
     EmptyDashboardWithReferences,

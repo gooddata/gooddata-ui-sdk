@@ -1,8 +1,5 @@
 // (C) 2020-2026 GoodData Corporation
 
-import { tz } from "@date-fns/tz";
-import { format } from "date-fns";
-import { enUS } from "date-fns/locale";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { defaultDateFormatter } from "./defaultDateFormatter.js";
@@ -35,7 +32,7 @@ describe("createDefaultDateFormatter localization", () => {
         expect(() => defaultDateFormatter(DATE, "surely this is not a granularity" as any)).toThrow();
     });
 
-    it("should throw when invalid pattern is provided", () => {
+    it("should throw when the pattern has fields date-fns can't render", () => {
         expect(() =>
             defaultDateFormatter(
                 DATE,
@@ -44,6 +41,10 @@ describe("createDefaultDateFormatter localization", () => {
                 "surely this is not a valid formatting pattern",
             ),
         ).toThrow();
+    });
+
+    it("should throw when date-fns fails to format by the pattern", () => {
+        expect(() => defaultDateFormatter(DATE, "GDC.time.date", "en-US", "nnn")).toThrow();
     });
 
     it("should use default locale and pattern", () => {
@@ -91,40 +92,13 @@ describe("createDefaultDateFormatter localization", () => {
         ).toBe("05.08.2025, 14:30 GMT-7");
     });
 
-    it("should render the timezone of the long localized time patterns", () => {
+    it("should not format by the date-fns localized patterns", () => {
         const testDate = new Date(Date.UTC(2025, 0, 5, 14, 30, 0));
 
-        expect(defaultDateFormatter(testDate, "GDC.time.second", "en-US", "ppp", "US/Pacific")).toBe(
-            defaultDateFormatter(testDate, "GDC.time.second", "en-US", "h:mm:ss a z", "US/Pacific"),
-        );
-        expect(defaultDateFormatter(testDate, "GDC.time.second", "en-US", "pppp", "US/Pacific")).toBe(
-            defaultDateFormatter(testDate, "GDC.time.second", "en-US", "h:mm:ss a zzzz", "US/Pacific"),
-        );
-        expect(defaultDateFormatter(testDate, "GDC.time.second", "en-US", "ppp", "US/Pacific")).toBe(
-            "2:30:00 PM PST",
-        );
-        expect(defaultDateFormatter(testDate, "GDC.time.second", "de-DE", "PPPPpppp", "US/Pacific")).toBe(
-            "Sonntag, 5. Januar 2025 um 14:30:00 Nordamerikanische Westküsten-Normalzeit",
-        );
-        // the short localized patterns have no timezone and render the fields as they are
-        expect(defaultDateFormatter(testDate, "GDC.time.minute", "en-US", "Pp", "US/Pacific")).toBe(
-            "01/05/2025, 2:30 PM",
-        );
-        expect(defaultDateFormatter(testDate, "GDC.time.minute", "en-US", "'ppp' p", "US/Pacific")).toBe(
-            "ppp 2:30 PM",
-        );
-    });
-
-    it("should expand the localized patterns the same way date-fns does", () => {
-        const testDate = new Date(Date.UTC(2025, 0, 5, 14, 30, 0));
-        const formatOptions = { in: tz("UTC"), locale: enUS };
-
-        // widths beyond 4 fall back to the full width
-        for (const pattern of ["PPPPP", "PPPPPpp", "P pp", "'P' PP"]) {
-            expect(defaultDateFormatter(testDate, "GDC.time.minute", "en-US", pattern)).toBe(
-                format(testDate, pattern, formatOptions),
-            );
-        }
+        expect(() =>
+            defaultDateFormatter(testDate, "GDC.time.second", "en-US", "ppp", "US/Pacific"),
+        ).toThrow();
+        expect(() => defaultDateFormatter(testDate, "GDC.time.minute", "en-US", "Pp")).toThrow();
     });
 
     it("should show no timezone when the value has none", () => {
@@ -133,7 +107,6 @@ describe("createDefaultDateFormatter localization", () => {
         // the value is a wall-clock of a timezone that is not known, naming any (UTC, browser) would be wrong
         expect(defaultDateFormatter(testDate, "GDC.time.hour", "en-US", "h a z")).toBe("2 PM");
         expect(defaultDateFormatter(testDate, "GDC.time.hour", "en-US", "h a (zzzz)")).toBe("2 PM ()");
-        expect(defaultDateFormatter(testDate, "GDC.time.second", "en-US", "ppp")).toBe("2:30:00 PM");
         expect(defaultDateFormatter(testDate, "GDC.time.hour", "en-US", "h a 'z'")).toBe("2 PM z");
         // the quoted literals stay whole, only the tokens outside of them are stripped
         expect(defaultDateFormatter(testDate, "GDC.time.hour", "en-US", "'zone' h a z")).toBe("zone 2 PM");

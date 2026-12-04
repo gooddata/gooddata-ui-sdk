@@ -6,7 +6,7 @@ import type { IConfiguration } from "../types.js";
 
 const importXPlugin: IPackage = {
     name: "eslint-plugin-import-x",
-    version: "4.17.1",
+    version: "4.18.1",
 };
 
 const commonConfiguration = {

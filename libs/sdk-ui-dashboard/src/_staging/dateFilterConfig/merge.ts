@@ -3,7 +3,6 @@
 import stringify from "json-stable-stringify";
 
 import {
-    DEFAULT_ABSOLUTE_DATE_FILTER_GRANULARITIES,
     type IAbsoluteDateFilterPreset,
     type IDashboardDateFilterConfig,
     type IDateFilterConfig,
@@ -185,42 +184,6 @@ const hideAbsoluteFormGranularities: DashboardConfigMerger = (dashboardConfig) =
           }
         : projectConfigWithoutAbsoluteForm;
 };
-
-/**
- * Establishes the absolute form's granularity baseline from the feature flag, before any dashboard-level
- * merging happens.
- *
- * TODO: MC-5360: Backend doesn't support absolute form granularities yet. Therefore, we are using the
- * granularities from the relative form as a temporary solution. This should be replaced in the future.
- *
- * @param config - date filter config
- * @param isAbsoluteDateFilterGranularityEnabled - whether the absolute date filter granularity feature is enabled
- * @param isWeekEnabled - whether the week granularity is offered
- */
-export function deriveAbsoluteFormGranularitiesFromRelativeForm(
-    config: IDateFilterConfig,
-    isAbsoluteDateFilterGranularityEnabled: boolean,
-    isWeekEnabled: boolean,
-): IDateFilterConfig {
-    if (!isAbsoluteDateFilterGranularityEnabled || !config.absoluteForm) {
-        return config;
-    }
-
-    const relativeGranularities = config.relativeForm?.availableGranularities ?? [];
-    const availableGranularities = DEFAULT_ABSOLUTE_DATE_FILTER_GRANULARITIES.filter(
-        (granularity) =>
-            relativeGranularities.includes(granularity) &&
-            (isWeekEnabled || granularity !== "GDC.time.week_us"),
-    );
-
-    return {
-        ...config,
-        absoluteForm: {
-            ...config.absoluteForm,
-            availableGranularities,
-        },
-    };
-}
 
 /**
  * Merges the date filter config with the dashboard-level overrides. The overrides may hide some presets

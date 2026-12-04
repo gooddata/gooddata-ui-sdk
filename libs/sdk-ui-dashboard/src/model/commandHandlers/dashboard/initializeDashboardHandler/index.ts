@@ -21,6 +21,7 @@ import {
     type IWidget,
     type ObjRef,
     areObjRefsEqual,
+    deriveAbsoluteFormGranularitiesFromRelativeForm,
     isDrillToInsight,
     isInsightWidget,
     isVisualizationSwitcherWidget,
@@ -33,7 +34,6 @@ import {
     createDisplayFormMap,
     createDisplayFormMapFromCatalog,
 } from "../../../../_staging/catalog/displayFormMap.js";
-import { deriveAbsoluteFormGranularitiesFromRelativeForm } from "../../../../_staging/dateFilterConfig/merge.js";
 import { type RenderMode } from "../../../../types.js";
 import { type InitializeDashboard } from "../../../commands/dashboard.js";
 import { changeDashboardTimezoneOverride } from "../../../commands/timezone.js";

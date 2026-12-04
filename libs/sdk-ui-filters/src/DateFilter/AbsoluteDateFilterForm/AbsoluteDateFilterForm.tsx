@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { type ReactNode, type RefObject } from "react";
+import { type ReactNode, type RefObject, useRef } from "react";
 
 import { type DayPickerProps } from "react-day-picker";
 
@@ -166,10 +166,21 @@ export function AbsoluteDateFilterForm({
         );
     };
 
+    // The range each tab had when the user left it, so going back to the tab shows it again.
+    const leftTabRanges = useRef<
+        Partial<Record<DateFilterGranularity, Pick<AbsoluteFormOption, "from" | "to">>>
+    >({});
+
     const handleGranularityChange = (granularity: DateFilterGranularity): void => {
-        if (granularity !== selectedGranularity) {
-            onSelectedFilterOptionChange(switchAbsoluteFormTab(selectedFilterOption, granularity));
+        if (granularity === selectedGranularity) {
+            return;
         }
+        const { from, to } = selectedFilterOption;
+        leftTabRanges.current[selectedGranularity] = { from, to };
+        onSelectedFilterOptionChange({
+            ...switchAbsoluteFormTab(selectedFilterOption, granularity),
+            ...leftTabRanges.current[granularity],
+        });
     };
 
     // TODO MC-5322: time granularity is not supported in the new picker yet - the hour/minute/second can't be

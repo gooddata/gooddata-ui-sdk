@@ -224,6 +224,35 @@ describe("canEditCatalogItem", () => {
             expect(canEditCatalogItem(perms, item)).toBe(false);
         });
     });
+
+    describe("computed attribute", () => {
+        const creator = buildPermissions({ canAnalyzeWorkspace: true, canCreateComputedAttribute: true });
+
+        it("lets a non-manager edit a computed attribute they have EDIT on, such as their own", () => {
+            const item = buildItem({ type: "computedAttribute", permissions: ["EDIT", "SHARE", "VIEW"] });
+            expect(canEditCatalogItem(creator, item, computedAttributeFlag)).toBe(true);
+        });
+
+        it("keeps a computed attribute without EDIT read-only, even for a user who may create them", () => {
+            const item = buildItem({ type: "computedAttribute", permissions: ["VIEW"] });
+            expect(canEditCatalogItem(creator, item, computedAttributeFlag)).toBe(false);
+        });
+
+        it("keeps a computed attribute whose permissions were not loaded read-only for a non-manager", () => {
+            const item = buildItem({ type: "computedAttribute" });
+            expect(canEditCatalogItem(creator, item, computedAttributeFlag)).toBe(false);
+        });
+
+        it("lets a workspace manager edit a computed attribute regardless of its own permissions", () => {
+            const item = buildItem({ type: "computedAttribute" });
+            expect(canEditCatalogItem(buildPermissions({ canManageProject: true }), item)).toBe(true);
+        });
+
+        it("keeps an inherited computed attribute read-only, also with EDIT", () => {
+            const item = buildItem({ type: "computedAttribute", permissions: ["EDIT"], isLocked: true });
+            expect(canEditCatalogItem(creator, item, computedAttributeFlag)).toBe(false);
+        });
+    });
 });
 
 describe("canShareCatalogItem", () => {

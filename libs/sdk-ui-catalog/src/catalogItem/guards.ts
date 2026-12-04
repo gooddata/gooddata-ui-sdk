@@ -103,7 +103,7 @@ export function isCatalogItemHidable(item: ICatalogItem | undefined | null): ite
 export function isCatalogItemWithPermissions(
     item: ICatalogItem | undefined | null,
 ): item is ICatalogItemWithPermissions {
-    return isCatalogItemInsight(item) || isCatalogItemMeasure(item);
+    return isCatalogItemInsight(item) || isCatalogItemMeasure(item) || isCatalogItemComputedAttribute(item);
 }
 
 /**

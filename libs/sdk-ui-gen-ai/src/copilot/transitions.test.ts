@@ -1287,6 +1287,25 @@ describe("pure copilot lifecycle", () => {
             },
         );
 
+        it.each([
+            { name: "no builder target", builderTarget: undefined },
+            {
+                name: "a target for another workflow",
+                builderTarget: { type: Build.Document, objectId: "document" },
+            },
+            { name: "a target without an ID", builderTarget: { type: Build.Board, objectId: "" } },
+        ])("does not activate an empty editor with $name", ({ builderTarget }) => {
+            let state = transition(createCopilotState<Build>(), {
+                kind: "context",
+                context: { type: Build.Board, isEditing: true, builderTarget },
+            });
+            state = transition(state, event(user()));
+            state = transition(state, event(skill()));
+
+            expect(selectCopilotStatus(state, scope)).toBe("idle");
+            expect(state.interaction.build).toBeUndefined();
+        });
+
         it("leaves the builder idle for a user message from another chat", () => {
             const state = transition(built(), event(user("other", "other-local")));
             expect(selectCopilotStatus(state, scope)).toBe("idle");

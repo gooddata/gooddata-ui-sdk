@@ -69,7 +69,11 @@ export function createComputedAttributeMutationAdapter(
     const computedAttributes = () => backend.workspace(workspace).computedAttributes();
     return {
         async create(definition) {
-            const saved = await computedAttributes().createComputedAttribute(definition);
+            // create is the only write that can return permissions, and the new computed attribute
+            // is opened straight from its result
+            const saved = await computedAttributes().createComputedAttribute(definition, {
+                loadPermissions: true,
+            });
             return convertComputedAttributeToCatalogItem(saved);
         },
         async update(base, definition) {

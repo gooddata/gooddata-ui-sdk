@@ -166,6 +166,12 @@ export {
 } from "./types/refTypeMapping.js";
 export { type IOriginInfoWithId, getIdOrigin } from "./convertors/fromBackend/ObjectInheritance.js";
 export { dateAttributeIdToSdkGranularity } from "./convertors/fromBackend/dateGranularityConversions.js";
+export {
+    type IDateFormatOverrideError,
+    MAX_DATE_FORMAT_PATTERN_LENGTH,
+    formatDateFormatOverrideErrors,
+    validateDateFormatOverride,
+} from "./utils/dateFormatOverrideValidator.js";
 export { toAfmExecution } from "./convertors/toBackend/afm/toAfmResultSpec.js";
 export {
     type ExecutionProgressEventType,

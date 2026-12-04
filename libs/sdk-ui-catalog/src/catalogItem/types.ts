@@ -152,6 +152,8 @@ export interface ICatalogItemParameter extends ICatalogItemBase {
  */
 export interface ICatalogItemComputedAttribute extends ICatalogItemBase {
     type: "computedAttribute";
+    /** Object-level permissions, only when the query asked for them. Undefined otherwise. */
+    permissions?: AccessGranularPermission[];
 }
 
 /**
@@ -221,7 +223,10 @@ export type ICatalogItemTextGenerable = Extract<
  * Catalog items that carry the current user's own object-level permissions.
  * @internal
  */
-export type ICatalogItemWithPermissions = Extract<ICatalogItem, { type: "insight" | "measure" }>;
+export type ICatalogItemWithPermissions = Extract<
+    ICatalogItem,
+    { type: "insight" | "measure" | "computedAttribute" }
+>;
 
 export type ICatalogItemFeedOptions = Omit<ICatalogItemQueryOptions, "origin" | "tags">;
 

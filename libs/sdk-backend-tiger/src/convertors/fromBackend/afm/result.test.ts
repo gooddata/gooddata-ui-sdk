@@ -204,7 +204,7 @@ describe("getTransformDimensionHeaders for computed attributes", () => {
 
         expect(
             formattedNames(
-                { format: { ...dateFormat, pattern: "dd.MM.yyyy HH:mm Z" }, dataType: "TIMESTAMP_TZ" },
+                { format: { ...dateFormat, pattern: "dd.MM.yyyy HH:mm n" }, dataType: "TIMESTAMP_TZ" },
                 ["2026-03-15 14:05:09"],
             ),
         ).toEqual(["2026-03-15 14:05:09"]);
@@ -212,17 +212,50 @@ describe("getTransformDimensionHeaders for computed attributes", () => {
         warn.mockRestore();
     });
 
-    it("should keep failing on an unsupported token in the format of a date attribute", () => {
-        expect(() =>
+    it("should format values of a date attribute by the default pattern when its format cannot be applied", () => {
+        const warn = vi.spyOn(invariant, "warn").mockImplementation(() => {});
+
+        expect(
             formattedNames(
                 {
-                    format: { ...dateFormat, pattern: "dd.MM.yyyy Z" },
+                    format: { ...dateFormat, pattern: "dd.MM.yyyy n" },
                     granularity: "DAY",
                     ref: idRef("label_1", "displayForm"),
                 },
-                ["2026-03-15"],
+                ["2026-03-15", "2026-03-16"],
             ),
-        ).toThrow();
+        ).toEqual(["2026-03-15", "2026-03-16"]);
+        expect(warn).toHaveBeenCalledOnce();
+        warn.mockRestore();
+    });
+
+    it("should format values of a date attribute by the default pattern when date-fns can't render a field", () => {
+        const warn = vi.spyOn(invariant, "warn").mockImplementation(() => {});
+
+        expect(
+            formattedNames(
+                {
+                    format: { ...dateFormat, pattern: "EEEE '#'F 'in' MMMM" },
+                    granularity: "DAY",
+                    ref: idRef("label_1", "displayForm"),
+                },
+                ["2026-03-17"],
+            ),
+        ).toEqual(["2026-03-17"]);
+        expect(warn).toHaveBeenCalledOnce();
+        warn.mockRestore();
+    });
+
+    it("should keep the raw values of a computed attribute when date-fns can't render a field", () => {
+        const warn = vi.spyOn(invariant, "warn").mockImplementation(() => {});
+
+        expect(
+            formattedNames({ format: { ...dateFormat, pattern: "EEEE '#'F 'in' MMMM" }, dataType: "DATE" }, [
+                "2026-03-17",
+            ]),
+        ).toEqual(["2026-03-17"]);
+        expect(warn).toHaveBeenCalledOnce();
+        warn.mockRestore();
     });
 
     it("should not format values of a computed attribute without a format or of a non-date data type", () => {

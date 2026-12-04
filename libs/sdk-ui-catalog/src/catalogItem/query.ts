@@ -259,6 +259,7 @@ export function getComputedAttributesQuery({
     certification,
     pageSize = PAGE_SIZE,
 }: ICatalogItemQueryOptions) {
+    // Each computed attribute's own EDIT decides whether a non-manager may edit it.
     return backend
         .workspace(workspace)
         .computedAttributes()
@@ -266,6 +267,7 @@ export function getComputedAttributesQuery({
         .withPage(0)
         .withSize(pageSize)
         .withInclude(["createdBy", "modifiedBy", "certifiedBy"])
+        .withMetaInclude(["permissions"])
         .withSorting(["title,asc"])
         .withOrigin(origin)
         .withFilter({

@@ -408,6 +408,15 @@ class TigerWorkspaceElementsQuery implements IElementsQuery {
 
         // resolved from the first response; the same for every page of the query
         let numberFormat: string | undefined;
+        // When the format cannot be applied, values of a computed attribute are shown raw and values of a date
+        // attribute are formatted by the default pattern. One formatter serves every page, so a failing format
+        // is applied and reported only once.
+        const isComputedAttribute = isComputedAttributeRef(ref);
+        const dateValueFormatter = guardDateValueFormatter(
+            createDateValueFormatter(this.dateFormatter),
+            ref.identifier,
+            isComputedAttribute ? "rawValue" : "defaultPattern",
+        );
 
         const paging = await ServerPaging.for(
             async ({ offset, limit, cacheId }) => {
@@ -443,9 +452,7 @@ class TigerWorkspaceElementsQuery implements IElementsQuery {
 
                 // Only date attributes carry a granularity, date computed attributes do not carry it yet and
                 // fall back to a default one. Values of other attributes and of granularities the SDK does not
-                // model are not formatted. The format of a computed attribute is written by its author, so its
-                // values are shown raw when it cannot be applied; other formats come from the backend and fail.
-                const isComputedAttribute = isComputedAttributeRef(ref);
+                // model are not formatted.
                 const sdkGranularity = dateValueGranularity(granularity, dataType, isComputedAttribute);
                 if (granularity && !isSupportedTigerGranularity(granularity)) {
                     invariant.warn(
@@ -457,9 +464,6 @@ class TigerWorkspaceElementsQuery implements IElementsQuery {
                 // the same timezone handling as for the values in execution results
                 const timezone = format?.timezone;
                 const shouldFormatTitle = !!(sdkGranularity && format);
-                const dateValueFormatter = isComputedAttribute
-                    ? guardDateValueFormatter(createDateValueFormatter(this.dateFormatter), ref.identifier)
-                    : createDateValueFormatter(this.dateFormatter);
                 const dateValueNormalizer = createDateValueNormalizer();
 
                 return {

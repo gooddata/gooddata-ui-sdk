@@ -207,6 +207,7 @@ export function convertComputedAttributeToCatalogItem(
         updatedAt: updatedAt ? parseBackendDate(updatedAt) : null,
         isLocked: computedAttribute.isLocked ?? false,
         isEditable: true,
+        permissions: computedAttribute.permissions,
     };
 }
 

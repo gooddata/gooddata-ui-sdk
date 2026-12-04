@@ -2,13 +2,12 @@
 
 import { describe, expect, it } from "vitest";
 
-import { idRef } from "@gooddata/sdk-model";
+import { deriveAbsoluteFormGranularitiesFromRelativeForm, idRef } from "@gooddata/sdk-model";
 
 import {
     absoluteForm,
     relativeForm,
 } from "../../../_staging/dateFilterConfig/dateFilterConfig.test.helpers.js";
-import { deriveAbsoluteFormGranularitiesFromRelativeForm } from "../../../_staging/dateFilterConfig/merge.js";
 import { initializeDashboard } from "../../commands/dashboard.js";
 import { createDashboardTab } from "../../commands/tabs.js";
 import { type DashboardTester, preloadedTesterFactory } from "../../DashboardTester.js";

@@ -1243,6 +1243,8 @@ class DummyOrganization implements IOrganization {
             setAiRateLimit: () => Promise.resolve(),
             deleteAiRateLimit: () => Promise.resolve(),
             getAiRateLimit: () => Promise.resolve(undefined),
+            setConversationRetentionDays: () => Promise.resolve(),
+            getConversationRetentionDays: () => Promise.resolve(undefined),
             getMetadataLocale: () => Promise.resolve(undefined),
             getDataLocale: () => Promise.resolve(undefined),
             getEmbeddingOrigins: () => Promise.resolve({}),

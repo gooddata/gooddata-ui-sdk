@@ -298,6 +298,25 @@ export interface IOrganizationSettingsService {
     getAiRateLimit(): Promise<IAiRateLimit | undefined>;
 
     /**
+     * Sets how many days AI Assistant conversations are retained for the organization.
+     *
+     * @param days - retention period in days.
+     *
+     * @returns promise
+     * @alpha
+     */
+    setConversationRetentionDays(days: number): Promise<void>;
+
+    /**
+     * Returns the conversation retention period in days owned by the organization (without resolving
+     * inherited defaults). Returns `undefined` when the organization has no override.
+     *
+     * @returns promise
+     * @alpha
+     */
+    getConversationRetentionDays(): Promise<number | undefined>;
+
+    /**
      * Returns the metadata locale set on the organization (without resolving inherited defaults).
      * Returns `undefined` when the organization has none.
      *

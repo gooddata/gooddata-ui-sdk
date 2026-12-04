@@ -247,6 +247,56 @@ describe("validatePublisherDocumentContentV2", () => {
         expect(issues).toEqual([]);
     });
 
+    it("accepts a date filter of whole months and rejects a second one on the same dataset", () => {
+        const wholeMonths = {
+            dashboardAbsoluteGranularityDateFilter: {
+                granularity: "GDC.time.month",
+                from: "2026-01",
+                to: "2026-03",
+                dataSet: { identifier: "order_date", type: "dataSet" },
+                localIdentifier: "order_date_months",
+            },
+        };
+
+        expect(validatePublisherDocumentContentV2({ pages: [], filters: [wholeMonths] })).toEqual([]);
+        expect(
+            paths(
+                validatePublisherDocumentContentV2({
+                    pages: [],
+                    filters: [
+                        wholeMonths,
+                        {
+                            dashboardAbsoluteGranularityDateFilter: {
+                                ...wholeMonths.dashboardAbsoluteGranularityDateFilter,
+                                localIdentifier: "order_date_again",
+                            },
+                        },
+                    ],
+                }),
+            ),
+        ).toEqual(["filters[1]"]);
+    });
+
+    it("rejects a whole-period date filter without a dataSet", () => {
+        expect(
+            paths(
+                validatePublisherDocumentContentV2({
+                    pages: [],
+                    filters: [
+                        {
+                            dashboardAbsoluteGranularityDateFilter: {
+                                granularity: "GDC.time.year",
+                                from: "2026",
+                                to: "2026",
+                                localIdentifier: "year",
+                            },
+                        },
+                    ],
+                }),
+            ),
+        ).toEqual(["filters[0]"]);
+    });
+
     it("rejects a date filter without a dataSet", () => {
         const issues = validatePublisherDocumentContentV2({
             pages: [],
@@ -978,6 +1028,35 @@ describe("entity structure", () => {
                 message: 'Expected "absolute", "absoluteGranularity" or "relative", got "absolut".',
             },
         ]);
+    });
+
+    it("accepts a period of whole months", () => {
+        expect(
+            validatePublisherEntityV2({
+                ...document,
+                period: {
+                    type: "absoluteGranularity",
+                    granularity: "GDC.time.month",
+                    from: "2026-01",
+                    to: "2026-03",
+                },
+            }),
+        ).toEqual([]);
+    });
+
+    it.each([
+        [
+            "a month that does not exist",
+            { type: "absoluteGranularity", granularity: "GDC.time.month", from: "2026-13", to: "2026-03" },
+            "period.from",
+        ],
+        [
+            "an end before the start",
+            { type: "absoluteGranularity", granularity: "GDC.time.quarter", from: "2026-3", to: "2026-1" },
+            "period.from",
+        ],
+    ])("rejects an absolute granularity period with %s", (_, period, path) => {
+        expect(paths(validatePublisherEntityV2({ ...document, period }))).toEqual([path]);
     });
 
     it("accepts February 29 in a leap year", () => {

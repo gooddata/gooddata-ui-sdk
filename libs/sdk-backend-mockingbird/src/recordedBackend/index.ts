@@ -881,6 +881,8 @@ function recordedOrganization(organizationId: string, implConfig: RecordedBacken
                 setAiRateLimit: () => Promise.resolve(),
                 deleteAiRateLimit: () => Promise.resolve(),
                 getAiRateLimit: () => Promise.resolve(undefined),
+                setConversationRetentionDays: () => Promise.resolve(),
+                getConversationRetentionDays: () => Promise.resolve(undefined),
                 getMetadataLocale: () => Promise.resolve(undefined),
                 getDataLocale: () => Promise.resolve(undefined),
                 getEmbeddingOrigins: () => Promise.resolve({}),

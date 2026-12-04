@@ -14,9 +14,9 @@ import {
     type IDateFilterConfig,
     type IFilterContextDefinition,
     areObjRefsEqual,
+    deriveAbsoluteFormGranularitiesFromRelativeForm,
 } from "@gooddata/sdk-model";
 
-import { deriveAbsoluteFormGranularitiesFromRelativeForm } from "../../../_staging/dateFilterConfig/merge.js";
 import { type IChangeDashboardDefinition } from "../../commands/dashboard.js";
 import { type IDashboardDefinitionChanged, dashboardDefinitionChanged } from "../../events/dashboard.js";
 import {

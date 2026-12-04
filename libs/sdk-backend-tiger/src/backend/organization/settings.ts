@@ -179,6 +179,17 @@ export class OrganizationSettingsService
         return unwrapSettingContent(content) as IAiRateLimit | undefined;
     }
 
+    public async setConversationRetentionDays(days: number): Promise<void> {
+        return this.setSetting("CONVERSATION_RETENTION_DAYS", { value: days });
+    }
+
+    public async getConversationRetentionDays(): Promise<number | undefined> {
+        const settings = await this.getSettingByType("CONVERSATION_RETENTION_DAYS");
+        const content = settings.data.data[0]?.attributes?.content;
+        const days = unwrapSettingContent(content);
+        return typeof days === "number" ? days : undefined;
+    }
+
     public async getMetadataLocale(): Promise<string | undefined> {
         return this.getOwnedLocale("METADATA_LOCALE");
     }

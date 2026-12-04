@@ -72,6 +72,13 @@ export function canEditCatalogItem(
         );
     }
 
+    // A computed attribute is edited through its own EDIT permission, which the backend grants to its
+    // creator and to whom it is shared with for editing. Creating computed attributes alone grants
+    // no edit of existing ones.
+    if (isCatalogItemComputedAttribute(item)) {
+        return item.permissions?.includes("EDIT") ?? false;
+    }
+
     // A visualization is edited through its own EDIT permission.
     if (isCatalogItemInsight(item)) {
         return canEditVisualization(

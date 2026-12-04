@@ -128,7 +128,11 @@ describe.each([
 
 describe("guardDateValueFormatter", () => {
     it("should format the values when the format can be applied", () => {
-        const formatter = guardDateValueFormatter(createDateValueFormatter(defaultDateFormatter), "date.day");
+        const formatter = guardDateValueFormatter(
+            createDateValueFormatter(defaultDateFormatter),
+            "date.day",
+            "rawValue",
+        );
 
         expect(formatter("2026-03-15", "GDC.time.date", "en-US", "dd.MM.yyyy")).toBe("15.03.2026");
     });
@@ -138,7 +142,11 @@ describe("guardDateValueFormatter", () => {
         const dateFormatter = vi.fn(() => {
             throw new Error("unsupported pattern");
         });
-        const formatter = guardDateValueFormatter(createDateValueFormatter(dateFormatter), "date.day");
+        const formatter = guardDateValueFormatter(
+            createDateValueFormatter(dateFormatter),
+            "date.day",
+            "rawValue",
+        );
 
         expect(formatter("2026-03-15", "GDC.time.date", "en-US", "dd.MM.yyyy Z")).toBe("2026-03-15");
         expect(formatter("2026-03-16", "GDC.time.date", "en-US", "dd.MM.yyyy Z")).toBe("2026-03-16");
@@ -147,6 +155,34 @@ describe("guardDateValueFormatter", () => {
         // the format fails the same way for every value, so it is not applied again
         expect(dateFormatter).toHaveBeenCalledTimes(1);
         expect(warn).toHaveBeenCalledTimes(1);
+        warn.mockRestore();
+    });
+});
+
+describe("guardDateValueFormatter with the default pattern fallback", () => {
+    it("should format the values by their pattern when it can be applied", () => {
+        const formatter = guardDateValueFormatter(
+            createDateValueFormatter(defaultDateFormatter),
+            "date.day",
+            "defaultPattern",
+        );
+
+        expect(formatter("2026-03-15", "GDC.time.date", "en-US", "dd.MM.yyyy")).toBe("15.03.2026");
+    });
+
+    it("should format the values by the default pattern and warn once when the pattern cannot be applied", () => {
+        const warn = vi.spyOn(invariant, "warn").mockImplementation(() => {});
+        const formatter = guardDateValueFormatter(
+            createDateValueFormatter(defaultDateFormatter),
+            "date.day",
+            "defaultPattern",
+        );
+
+        expect(formatter("2026-03-15", "GDC.time.date", "en-US", "nnn")).toBe("2026-03-15");
+        expect(formatter("2026-03-16", "GDC.time.date", "en-US", "nnn")).toBe("2026-03-16");
+        expect(formatter("2026-03-04", "GDC.time.date", "de-DE", "nnn")).toBe("2026-03-04");
+        expect(warn).toHaveBeenCalledTimes(1);
+
         warn.mockRestore();
     });
 });

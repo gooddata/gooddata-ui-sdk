@@ -1,5 +1,6 @@
 // (C) 2026 GoodData Corporation
 
+import { type AccessGranularPermission } from "../../../accessControl/index.js";
 import { type IAuditable, type IObjectCertification } from "../../../base/metadata.js";
 import { type IAttributeDisplayFormMetadataObject } from "../attributeDisplayForm/index.js";
 import { type IDataSetMetadataObject } from "../dataSet/index.js";
@@ -124,6 +125,13 @@ export type IComputedAttributeMetadataObject = IMetadataObject &
          * @internal
          */
         certification?: IObjectCertification;
+
+        /**
+         * Object-level permissions the current user has for this computed attribute.
+         * Only populated when the backend was asked for them, undefined otherwise.
+         * @alpha
+         */
+        permissions?: AccessGranularPermission[];
     };
 
 /**

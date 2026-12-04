@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { type KeyboardEvent, forwardRef } from "react";
+import { type KeyboardEvent, forwardRef, useRef } from "react";
 
 import { type DateFilterGranularity } from "@gooddata/sdk-model";
 
@@ -41,22 +41,35 @@ export const RelativeDateFilterForm = forwardRef<HTMLDivElement, IRelativeDateFi
         },
         ref,
     ) => {
+        const selectedGranularity = selectedFilterOption.granularity ?? "GDC.time.date";
+
+        // The offsets each tab had when the user left it, so going back to the tab shows them again.
+        const leftTabOffsets = useRef<
+            Partial<Record<DateFilterGranularity, Pick<IUiRelativeDateFilterForm, "from" | "to">>>
+        >({});
+
+        const handleGranularityChange = (granularity: DateFilterGranularity) => {
+            if (granularity === selectedGranularity) {
+                return;
+            }
+            const { from, to } = selectedFilterOption;
+            leftTabOffsets.current[selectedGranularity] = { from, to };
+            onSelectedFilterOptionChange({
+                ...selectedFilterOption,
+                from: undefined,
+                to: undefined,
+                ...leftTabOffsets.current[granularity],
+                granularity,
+            });
+        };
+
         return (
             <>
                 <div ref={ref}>
                     <GranularityTabs
                         availableGranularities={availableGranularities}
-                        selectedGranularity={selectedFilterOption.granularity ?? "GDC.time.date"}
-                        onSelectedGranularityChange={(granularity) =>
-                            onSelectedFilterOptionChange({
-                                ...selectedFilterOption,
-                                ...(selectedFilterOption.granularity !== granularity && {
-                                    from: undefined,
-                                    to: undefined,
-                                }),
-                                granularity,
-                            })
-                        }
+                        selectedGranularity={selectedGranularity}
+                        onSelectedGranularityChange={handleGranularityChange}
                         accessibilityConfig={{
                             ariaControls: relativeDateFilterId,
                         }}

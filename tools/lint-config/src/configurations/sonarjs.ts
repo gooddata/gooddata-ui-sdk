@@ -4,7 +4,7 @@ import type { IOverride, IPackage, Rules } from "../types.js";
 
 export const sonarjsPlugin: IPackage = {
     name: "eslint-plugin-sonarjs",
-    version: "4.2.2",
+    version: "4.2.3",
 };
 
 export const sonarjsRules: Rules<"sonarjs"> = {

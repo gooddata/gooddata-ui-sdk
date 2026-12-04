@@ -108,6 +108,8 @@ function loadsOwnPermissions(
             return metricPermissions;
         case "insight":
             return visualizationPermissions;
+        case "computedAttribute":
+            return true;
         default:
             return false;
     }
@@ -217,6 +219,7 @@ async function loadObjectDefinition(
                     },
                     {
                         loadUserData: true,
+                        loadPermissions: true,
                     },
                 )
                 .then(convertComputedAttributeToCatalogItem);

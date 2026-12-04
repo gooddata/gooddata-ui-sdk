@@ -236,12 +236,13 @@ export function eventRegistration<TBuild extends string>(
     const registration = configuration.registrations.find((entry) =>
         event.skills?.some((skill) => entry.skills.includes(skill.name)),
     );
-    // An empty editor has no edit target; a late reply must not restart work after creation was cancelled.
+    // An empty editor without a matching builder target has no edit target; a late reply must not restart work after creation was cancelled.
     if (
         registration &&
         state.context.type === registration.type &&
         state.context.isEditing &&
         !state.context.objectId &&
+        !(state.context.builderTarget?.type === registration.type && state.context.builderTarget.objectId) &&
         buildIntent(state, registration.type, pending) === "edit"
     ) {
         return undefined;
