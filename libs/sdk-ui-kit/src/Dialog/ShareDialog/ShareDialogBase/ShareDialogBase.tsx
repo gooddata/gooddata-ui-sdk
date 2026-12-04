@@ -64,6 +64,7 @@ export function ShareDialogBase(props: IShareDialogBaseProps) {
         onUnderLenientControlChange,
         onGranularGranteeAddChange,
         onGranularGranteeShareChange,
+        lastEditorId,
     } = useShareDialogBase(props);
 
     const previouslyFocusedRef = useRef<HTMLElement>(document.activeElement as HTMLHtmlElement);
@@ -96,6 +97,7 @@ export function ShareDialogBase(props: IShareDialogBaseProps) {
                         onUnderLenientControlChange={onUnderLenientControlChange}
                         onGranularGranteeChange={onGranularGranteeShareChange as any}
                         isCurrentUserWorkspaceManager={isCurrentUserWorkspaceManager}
+                        lastEditorId={lastEditorId}
                     />
                 ) : (
                     <AddGranteeBase

@@ -1074,7 +1074,7 @@ export type GenAINegativeAttributeFilter = {
 };
 
 // @internal
-export type GenAIObjectReferenceType = "WIDGET" | "METRIC" | "ATTRIBUTE" | "DASHBOARD";
+export type GenAIObjectReferenceType = "WIDGET" | "METRIC" | "ATTRIBUTE" | "DASHBOARD" | "PAGE";
 
 // @public
 export type GenAIObjectType = "dataset" | "attribute" | "label" | "fact" | "date" | "metric" | "visualization" | "dashboard" | "document" | "parameter";
@@ -4477,8 +4477,16 @@ export interface IGenAIPublisherDocumentContext {
 // @internal
 export interface IGenAIPublisherDocumentContextV2 {
     definition?: IPublisherDocumentDefinitionV2;
+    pages?: IGenAIPublisherDocumentPage[];
     ref?: ObjRef;
     saveAsNewReason?: GenAISaveAsNewReason;
+    title?: string;
+}
+
+// @internal
+export interface IGenAIPublisherDocumentPage {
+    id: string;
+    number?: number;
     title?: string;
 }
 

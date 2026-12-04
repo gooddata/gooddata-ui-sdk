@@ -17,6 +17,8 @@ export function ShareGranteeContent({
     currentUserPermissions,
     isSharedObjectLocked,
     isGranteeShareLoading,
+    isCurrentUserWorkspaceManager,
+    lastEditorId,
     applyShareGrantOnSelect,
     headline,
     onAddGrantee,
@@ -44,6 +46,8 @@ export function ShareGranteeContent({
                     onChange={onChange}
                     onDelete={onDelete}
                     isGranteeShareLoading={isGranteeShareLoading}
+                    isCurrentUserWorkspaceManager={isCurrentUserWorkspaceManager}
+                    lastEditorId={lastEditorId}
                 />
             )}
         </>

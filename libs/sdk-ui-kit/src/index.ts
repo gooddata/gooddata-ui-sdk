@@ -830,6 +830,7 @@ export { ALL_RICH_TEXT_FEATURES, type RichTextFeature } from "./RichText/plugins
 export {
     getRichTextCharacters,
     getRichTextFormatsInRange,
+    getRichTextPlainText,
     type IRichTextCharacter,
     type IRichTextCharacters,
     type IRichTextElementSpan,

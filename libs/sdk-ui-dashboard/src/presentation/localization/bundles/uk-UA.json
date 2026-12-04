@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Не вдалося виконати експорт. Повторно збережіть інформаційну панель або зверніться до адміністратора.",
     "options.menu.unsupported.alertingOldWidget": "Неможливо створити оповіщення. Повторно збережіть dashboard або зверніться до адміністратора.",
     "export.defaultTitle": "Візуалізація без назви",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Лише часткові результати.",
     "partial_data_warning.show_details": "Показати подробиці",
     "partial_data_warning.hide_details": "Приховати подробиці",

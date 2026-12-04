@@ -818,6 +818,7 @@
     "uiKit.certification.tooltip.title": "認定済み",
     "uiKit.certification.tooltip.certifiedAt": "認定日",
     "uiKit.certification.tooltip.certifiedBy": "認定者",
+    "uiKit.submenuHeader.tooltip.ariaLabel": "詳細情報",
     "shareDialog.olp.objectShareDialog.sharedWith": "シェア相手",
     "shareDialog.olp.objectShareDialog.add": "追加",
     "shareDialog.olp.objectShareDialog.generalAccess": "一般アクセス",

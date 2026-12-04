@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Impossibile esportare. Salvare nuovamente la dashboard o contattare l'amministratore.",
     "options.menu.unsupported.alertingOldWidget": "Non è in grado di creare un avviso. Siete pregati di salvare nuovamente il dashboard o contattare l'amministratore.",
     "export.defaultTitle": "Visualizzazione senza titolo",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Solo risultati parziali.",
     "partial_data_warning.show_details": "Mostra dettagli",
     "partial_data_warning.hide_details": "Nascondi dettagli",

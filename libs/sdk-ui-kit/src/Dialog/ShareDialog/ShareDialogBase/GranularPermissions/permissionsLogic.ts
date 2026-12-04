@@ -1,4 +1,4 @@
-// (C) 2023-2025 GoodData Corporation
+// (C) 2023-2026 GoodData Corporation
 
 import { invariant } from "ts-invariant";
 
@@ -35,6 +35,11 @@ export const getEffectivePermission = (
 
     return effectivePermission;
 };
+
+const noChangeAvailableTooltipId = (grantee: IGranularGrantee) =>
+    isGranularGranteeUser(grantee)
+        ? granularPermissionMessageTooltips.noChangeAvailableForUser.id
+        : granularPermissionMessageTooltips.noChangeAvailableForGroup.id;
 
 const disableWithTooltip = (possibility: IGranteePermissionsPossibility, tooltip: string) => {
     possibility.enabled = false;
@@ -89,6 +94,7 @@ export const getGranteePossibilities = (
     grantee: IGranularGrantee,
     currentUserPermissions: CurrentUserPermissions,
     isSharedObjectLocked: boolean,
+    isLastEditor = false,
 ): IGranteePermissionsPossibilities => {
     const granteeEffectivePermission = getEffectivePermission(
         grantee.permissions,
@@ -133,6 +139,21 @@ export const getGranteePossibilities = (
         );
     }
 
+    // the last EDIT cannot be lowered or removed, nobody could edit the object then
+    const lastEditorTooltipId =
+        isGranularGranteeUser(grantee) && grantee.isCurrentUser
+            ? granularPermissionMessageTooltips.lastEditorSelf.id
+            : granularPermissionMessageTooltips.lastEditorOther.id;
+    if (isLastEditor) {
+        const tooltipId = lastEditorTooltipId;
+        permissionTypeItems
+            .filter((item) => item.id !== "EDIT" && item.enabled)
+            .forEach((item) => disableWithTooltip(item, tooltipId));
+        if (remove.enabled) {
+            disableWithTooltip(remove, tooltipId);
+        }
+    }
+
     // disable all permissions change if all assignment options are disabled and also the Remove option is disabled
     if (
         change.enabled &&
@@ -141,12 +162,7 @@ export const getGranteePossibilities = (
             (item) => !item.enabled || item.hidden || item.id === granteeEffectivePermission,
         )
     ) {
-        disableWithTooltip(
-            change,
-            isGranularGranteeUser(grantee)
-                ? granularPermissionMessageTooltips.noChangeAvailableForUser.id
-                : granularPermissionMessageTooltips.noChangeAvailableForGroup.id,
-        );
+        disableWithTooltip(change, isLastEditor ? lastEditorTooltipId : noChangeAvailableTooltipId(grantee));
     }
 
     return {

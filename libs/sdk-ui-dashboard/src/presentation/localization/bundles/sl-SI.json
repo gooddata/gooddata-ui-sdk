@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Ni mogoče izvoziti. Znova shranite nadzorno ploščo ali se obrnite na administratorja.",
     "options.menu.unsupported.alertingOldWidget": "Ni mogoče ustvariti obvestila. Prosimo, znova shranite nadzorno ploščo ali se obrnite na svojega administratorja.",
     "export.defaultTitle": "Neimenovana vizualizacija",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Samo delni rezultati.",
     "partial_data_warning.show_details": "Prikaži podrobnosti",
     "partial_data_warning.hide_details": "Skrij podrobnosti",

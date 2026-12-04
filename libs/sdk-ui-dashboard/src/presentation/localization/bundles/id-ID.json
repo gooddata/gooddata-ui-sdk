@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Tidak dapat mengekspor. Harap simpan ulang dasbor atau hubungi administrator Anda.",
     "options.menu.unsupported.alertingOldWidget": "Tidak dapat membuat peringatan. Harap simpan ulang dasbor atau hubungi administrator Anda.",
     "export.defaultTitle": "Visualisasi tanpa judul",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Hanya hasil parsial.",
     "partial_data_warning.show_details": "Tampilkan detail",
     "partial_data_warning.hide_details": "Sembunyikan detail",

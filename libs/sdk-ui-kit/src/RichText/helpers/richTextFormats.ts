@@ -225,6 +225,29 @@ export function getRichTextCharacters(
     return found;
 }
 
+/**
+ * The text the rich text draws, without its markup: a line break reads as a space.
+ *
+ * @remarks
+ * Read with the parser the rich text renders with, so it matches what is drawn.
+ *
+ * @internal
+ */
+export function getRichTextPlainText(value: string, features: readonly RichTextFeature[]): string {
+    const processor = unified().use(remarkParse).use(remarkMarkdownFeatures(features));
+    return plainText(processor.parse(value)).replace(/\s+/g, " ").trim();
+}
+
+function plainText(node: Nodes): string {
+    if (node.type === "break") {
+        return " ";
+    }
+    if (node.type === "text") {
+        return node.value;
+    }
+    return "children" in node ? node.children.map(plainText).join("") : "";
+}
+
 // An escape comes first, so an ampersand it escapes starts no entity.
 const ESCAPE_OR_ENTITY = /\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|&(?:#\d+|#x[\da-f]+|[a-z][\da-z]*);/gi;
 

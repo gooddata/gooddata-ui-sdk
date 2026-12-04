@@ -818,6 +818,7 @@
     "uiKit.certification.tooltip.title": "Được chứng nhận",
     "uiKit.certification.tooltip.certifiedAt": "Được chứng nhận lúc",
     "uiKit.certification.tooltip.certifiedBy": "Được chứng nhận bởi",
+    "uiKit.submenuHeader.tooltip.ariaLabel": "Thông tin thêm",
     "shareDialog.olp.objectShareDialog.sharedWith": "Được chia sẻ với",
     "shareDialog.olp.objectShareDialog.add": "Thêm",
     "shareDialog.olp.objectShareDialog.generalAccess": "Quyền truy cập chung",

@@ -818,6 +818,7 @@
     "uiKit.certification.tooltip.title": "Certificirano",
     "uiKit.certification.tooltip.certifiedAt": "Certificirano dne",
     "uiKit.certification.tooltip.certifiedBy": "Certificiral/-a",
+    "uiKit.submenuHeader.tooltip.ariaLabel": "Več informacij",
     "shareDialog.olp.objectShareDialog.sharedWith": "Deli z",
     "shareDialog.olp.objectShareDialog.add": "Dodaj",
     "shareDialog.olp.objectShareDialog.generalAccess": "Splošni dostop",

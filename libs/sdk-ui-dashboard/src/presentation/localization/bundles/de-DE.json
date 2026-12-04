@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Export nicht möglich. Bitte speichern Sie das Dashboard erneut oder wenden Sie sich an Ihren Administrator.",
     "options.menu.unsupported.alertingOldWidget": "Alarm kann nicht erstellt werden. Bitte speichern Sie das Dashboard erneut oder wenden Sie sich an Ihren Administrator.",
     "export.defaultTitle": "Unbenannte Visualisierung",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Nur Teilergebnisse.",
     "partial_data_warning.show_details": "Details anzeigen",
     "partial_data_warning.hide_details": "Details ausblenden",

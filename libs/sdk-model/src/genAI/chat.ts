@@ -213,6 +213,30 @@ export interface IGenAIPublisherDocumentContextV2 {
      * Why the user cannot save over the document. Absent when the document saves in place.
      */
     saveAsNewReason?: GenAISaveAsNewReason;
+    /**
+     * Pages of `definition` in reading order, named as the editor shows them, for the user to focus the
+     * assistant on one. Never sent to the backend, which reads the pages from `definition`.
+     */
+    pages?: IGenAIPublisherDocumentPage[];
+}
+
+/**
+ * A page of the open Publisher document, as the user sees it.
+ * @internal
+ */
+export interface IGenAIPublisherDocumentPage {
+    /**
+     * Page id in the document definition.
+     */
+    id: string;
+    /**
+     * Page number among the pages a reader gets. Absent on a hidden page, which has none.
+     */
+    number?: number;
+    /**
+     * Plain text of the page title, with variables resolved. Absent when the page has no title.
+     */
+    title?: string;
 }
 
 /**
@@ -414,7 +438,7 @@ export interface IGenAIActiveObject {
  * Type of a referenced object.
  * @internal
  */
-export type GenAIObjectReferenceType = "WIDGET" | "METRIC" | "ATTRIBUTE" | "DASHBOARD";
+export type GenAIObjectReferenceType = "WIDGET" | "METRIC" | "ATTRIBUTE" | "DASHBOARD" | "PAGE";
 
 /**
  * A reference to an object in the user context.

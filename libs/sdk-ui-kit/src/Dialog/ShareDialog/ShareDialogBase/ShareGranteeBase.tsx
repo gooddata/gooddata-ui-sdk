@@ -43,6 +43,7 @@ export function ShareGranteeBase({
     onLockChange,
     onUnderLenientControlChange,
     isCurrentUserWorkspaceManager,
+    lastEditorId,
     onShareLinkCopy,
 }: IShareGranteeBaseProps) {
     const {
@@ -114,6 +115,8 @@ export function ShareGranteeBase({
                     onDelete={onGranteeDelete}
                     onChange={onGranularGranteeChange}
                     isGranteeShareLoading={isGranteeShareLoading}
+                    isCurrentUserWorkspaceManager={isCurrentUserWorkspaceManager}
+                    lastEditorId={lastEditorId}
                     applyShareGrantOnSelect={!!applyShareGrantOnSelect}
                     headline={dialogLabels.shareGrantHeadline}
                 />

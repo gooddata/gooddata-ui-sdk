@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "無法導出。請重新儲存儀表板或聯絡您的管理員。",
     "options.menu.unsupported.alertingOldWidget": "無法建立警報。請重新儲存儀表板或聯絡您的管理員。",
     "export.defaultTitle": "無標題可視化",
+    "export.filters.periodWithRange": "{title}（{range}）",
     "partial_data_warning.title": "僅顯示部分結果。",
     "partial_data_warning.show_details": "顯示詳細資料",
     "partial_data_warning.hide_details": "隱藏詳細資料",

@@ -11,6 +11,7 @@ import { GranteeGroupIcon } from "../GranteeIcons.js";
 import {
     type DialogModeType,
     type GranteeItem,
+    type IGranteeItemProps,
     type IGranteeRules,
     type IGranularGranteeGroup,
 } from "../types.js";
@@ -25,10 +26,11 @@ interface IGranularGranteeGroupItemProps {
     currentUserPermissions: CurrentUserPermissions;
     isSharedObjectLocked: boolean;
     isGranteeShareLoading?: boolean;
+    isLastEditor?: boolean;
     mode: DialogModeType;
     id?: string;
     onChange?: (grantee: GranteeItem) => void;
-    onDelete: (grantee: GranteeItem) => void;
+    onDelete: IGranteeItemProps["onDelete"];
 }
 
 export function GranularGranteeGroupItem({
@@ -40,6 +42,7 @@ export function GranularGranteeGroupItem({
     mode,
     id,
     isGranteeShareLoading,
+    isLastEditor,
 }: IGranularGranteeGroupItemProps) {
     const { isDropdownOpen, toggleDropdown } = usePermissionsDropdownState();
     const { permissionsDropdownOpenInteraction } = useShareDialogInteraction();
@@ -56,8 +59,8 @@ export function GranularGranteeGroupItem({
 
     const label = useMemo(() => getGranteeLabel(grantee, intl), [grantee, intl]);
     const granteePossibilities = useMemo(
-        () => getGranteePossibilities(grantee, currentUserPermissions, isSharedObjectLocked),
-        [grantee, currentUserPermissions, isSharedObjectLocked],
+        () => getGranteePossibilities(grantee, currentUserPermissions, isSharedObjectLocked, isLastEditor),
+        [grantee, currentUserPermissions, isSharedObjectLocked, isLastEditor],
     );
 
     const handleToggleDropdown = useCallback(() => {

@@ -174,7 +174,7 @@ const availableGranularities: DateFilterGranularity[] = [
     "GDC.time.minute",
 ];
 
-const defaultProps: IDateFilterProps = {
+export const defaultProps: IDateFilterProps = {
     excludeCurrentPeriod: false,
     selectedFilterOption: defaultDateFilterOptions.allTime!,
     filterOptions: defaultDateFilterOptions,

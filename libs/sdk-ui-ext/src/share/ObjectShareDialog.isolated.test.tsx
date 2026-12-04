@@ -197,6 +197,7 @@ function makeController(
         granteeControlsLocked: false,
         roleAccess: undefined,
         roleLockedGranteeId: undefined,
+        soleEditorGranteeId: undefined,
         generalAccess: "RESTRICTED",
         workspaceLevel: "VIEW",
         workspaceInheritedLevel: undefined,
@@ -1110,5 +1111,50 @@ describe("ObjectShareDialog visualization manager access", () => {
         const row = captured.controls.at(-1);
         expect(row?.disabledLevels).toBeUndefined();
         expect(row?.isRemoveDisabled).toBe(false);
+    });
+});
+
+describe("ObjectShareDialog sole editor", () => {
+    const SOLE_EDITOR_TOOLTIP = MESSAGES["objectShare.grantee.soleEditor"];
+    const OWN_EDIT = { ...SELF_GRANTEE, level: "EDIT" as const, directLevel: "EDIT" as const };
+
+    it("locks lowering and removing the caller's own row, with the reason", () => {
+        renderDialog(
+            makeController({
+                soleEditorGranteeId: OWN_EDIT.id,
+                selfManagedGranteeId: OWN_EDIT.id,
+                grantees: [OWN_EDIT],
+            }),
+        );
+
+        const row = captured.controls.at(-1);
+        expect(row?.disabledLevels).toEqual(["SHARE", "VIEW"]);
+        expect(row?.disabledLevelTooltips?.SHARE).toBe(SOLE_EDITOR_TOOLTIP);
+        expect(row?.disabledLevelTooltips?.VIEW).toBe(SOLE_EDITOR_TOOLTIP);
+        expect(row?.isRemoveDisabled).toBe(true);
+        expect(row?.removeDisabledTooltip).toBe(SOLE_EDITOR_TOOLTIP);
+    });
+
+    it("leaves the caller's own row open when it is not the sole editor", () => {
+        renderDialog(makeController({ selfManagedGranteeId: OWN_EDIT.id, grantees: [OWN_EDIT] }));
+
+        const row = captured.controls.at(-1);
+        expect(row?.disabledLevels).toBeUndefined();
+        expect(row?.isRemoveDisabled).toBe(false);
+    });
+
+    it("keeps the visualization manager reason when both apply", () => {
+        renderDialog(
+            makeController({
+                roleAccess: "visualizationManager",
+                roleLockedGranteeId: OWN_EDIT.id,
+                soleEditorGranteeId: OWN_EDIT.id,
+                grantees: [OWN_EDIT],
+            }),
+        );
+
+        expect(captured.controls.at(-1)?.removeDisabledTooltip).toBe(
+            MESSAGES["objectShare.grantee.coveredByWorkspacePermission"],
+        );
     });
 });

@@ -818,6 +818,7 @@
     "uiKit.certification.tooltip.title": "Tersertifikasi",
     "uiKit.certification.tooltip.certifiedAt": "Disertifikasi pada",
     "uiKit.certification.tooltip.certifiedBy": "Disertifikasi oleh",
+    "uiKit.submenuHeader.tooltip.ariaLabel": "Informasi selengkapnya",
     "shareDialog.olp.objectShareDialog.sharedWith": "Dibagikan dengan",
     "shareDialog.olp.objectShareDialog.add": "Tambahkan",
     "shareDialog.olp.objectShareDialog.generalAccess": "Akses umum",

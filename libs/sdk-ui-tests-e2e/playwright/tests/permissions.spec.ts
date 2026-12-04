@@ -290,6 +290,11 @@ test.describe(
                         const permissionsDropdown = page.locator(".s-granular-permissions-overlay");
                         await permissionsDropdown.locator(".gd-list-item").getByText("Remove").click();
 
+                        // Removing access asks first
+                        const confirmDialog = page.getByTestId("s-share-dialog-remove-confirm");
+                        await confirmDialog.getByRole("button", { name: "Confirm", exact: true }).click();
+                        await expect(confirmDialog).toBeHidden();
+
                         // Save the share dialog
                         await page.locator(".s-save").click();
 

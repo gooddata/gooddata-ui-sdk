@@ -818,6 +818,7 @@
     "uiKit.certification.tooltip.title": "ได้รับการรับรอง",
     "uiKit.certification.tooltip.certifiedAt": "รับรองเมื่อ",
     "uiKit.certification.tooltip.certifiedBy": "รับรองโดย",
+    "uiKit.submenuHeader.tooltip.ariaLabel": "ข้อมูลเพิ่มเติม",
     "shareDialog.olp.objectShareDialog.sharedWith": "แชร์กับ",
     "shareDialog.olp.objectShareDialog.add": "เพิ่ม",
     "shareDialog.olp.objectShareDialog.generalAccess": "การเข้าถึงทั่วไป",

@@ -8,7 +8,12 @@ import { useIntl } from "react-intl";
 import { type CurrentUserPermissions } from "../../types.js";
 import { useShareDialogInteraction } from "../ComponentInteractionContext.js";
 import { GranteeUserIcon } from "../GranteeIcons.js";
-import { type DialogModeType, type GranteeItem, type IGranularGranteeUser } from "../types.js";
+import {
+    type DialogModeType,
+    type GranteeItem,
+    type IGranteeItemProps,
+    type IGranularGranteeUser,
+} from "../types.js";
 import { getGranteeItemTestId, getGranteeLabel } from "../utils.js";
 
 import { GranularPermissionsDropdownWithBubble } from "./GranularPermissionsDropdown.js";
@@ -20,10 +25,11 @@ interface IGranularGranteeUserItemProps {
     currentUserPermissions: CurrentUserPermissions;
     isSharedObjectLocked: boolean;
     isGranteeShareLoading?: boolean;
+    isLastEditor?: boolean;
     mode: DialogModeType;
     id?: string;
     onChange?: (grantee: GranteeItem) => void;
-    onDelete: (grantee: GranteeItem) => void;
+    onDelete: IGranteeItemProps["onDelete"];
 }
 
 export function GranularGranteeUserItem({
@@ -35,6 +41,7 @@ export function GranularGranteeUserItem({
     mode,
     id,
     isGranteeShareLoading,
+    isLastEditor,
 }: IGranularGranteeUserItemProps) {
     const { email } = grantee;
     const { isDropdownOpen, toggleDropdown } = usePermissionsDropdownState();
@@ -56,8 +63,8 @@ export function GranularGranteeUserItem({
     const renderSubtitle = useMemo(() => email && email !== label, [email, label]);
 
     const granteePossibilities = useMemo(
-        () => getGranteePossibilities(grantee, currentUserPermissions, isSharedObjectLocked),
-        [grantee, currentUserPermissions, isSharedObjectLocked],
+        () => getGranteePossibilities(grantee, currentUserPermissions, isSharedObjectLocked, isLastEditor),
+        [grantee, currentUserPermissions, isSharedObjectLocked, isLastEditor],
     );
 
     const handleToggleDropdown = useCallback(() => {

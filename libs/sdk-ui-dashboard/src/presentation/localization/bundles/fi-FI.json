@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Ei voida viedä. Tallenna ohjauspaneeli uudelleen tai ota yhteyttä järjestelmänvalvojaan.",
     "options.menu.unsupported.alertingOldWidget": "Hälytystä ei voida luoda. Tallenna ohjauspaneeli uudelleen tai ota yhteyttä järjestelmänvalvojaan.",
     "export.defaultTitle": "Nimetön visualisointi",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Vain osittaiset tulokset.",
     "partial_data_warning.show_details": "Näytä tiedot",
     "partial_data_warning.hide_details": "Piilota tiedot",

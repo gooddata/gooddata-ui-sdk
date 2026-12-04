@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "내보낼 수 없습니다. 대시보드를 다시 저장하거나 관리자에게 문의하세요.",
     "options.menu.unsupported.alertingOldWidget": "경고를 생성할 수 없습니다. 대시보드를 다시 저장하거나 관리자에게 문의하세요.",
     "export.defaultTitle": "제목 없는 시각화",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "부분 결과만 표시됩니다.",
     "partial_data_warning.show_details": "세부 정보 표시",
     "partial_data_warning.hide_details": "세부 정보 숨기기",

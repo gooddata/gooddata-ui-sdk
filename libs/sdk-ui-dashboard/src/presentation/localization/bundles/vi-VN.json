@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Không thể xuất. Vui lòng lưu lại bảng điều khiển hoặc liên hệ quản trị viên của bạn.",
     "options.menu.unsupported.alertingOldWidget": "Không thể tạo cảnh báo. Vui lòng lưu lại bảng điều khiển hoặc liên hệ quản trị viên của bạn.",
     "export.defaultTitle": "Trực quan hóa không có tiêu đề",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Chỉ có kết quả một phần.",
     "partial_data_warning.show_details": "Hiển thị chi tiết",
     "partial_data_warning.hide_details": "Ẩn chi tiết",

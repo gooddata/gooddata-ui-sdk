@@ -231,6 +231,26 @@
         "text": "Whole dashboard",
         "crowdinContext": "Label for the dashboard context item that refers to the whole dashboard"
     },
+    "gd.gen-ai.context.whole_document": {
+        "text": "Whole document",
+        "crowdinContext": "Item of the 'Focus on' list in the AI assistant that focuses it on the whole open report document instead of one of its pages"
+    },
+    "gd.gen-ai.context.page": {
+        "text": "Page {number}",
+        "crowdinContext": "Name of the report page the AI assistant focuses on, shown after the document name in the context chip above the prompt, for example 'Status H1 2026 / Page 2'. {number} is the page number"
+    },
+    "gd.gen-ai.context.page.titled": {
+        "text": "Page {number}: {title}",
+        "crowdinContext": "Item of the 'Focus on' list in the AI assistant for one page of the open report document. {number} is the page number, {title} the text of the page title, for example 'Page 1: Revenue'"
+    },
+    "gd.gen-ai.context.page.untitled": {
+        "text": "Page {number}: No title",
+        "crowdinContext": "Item of the 'Focus on' list in the AI assistant for a page of the open report document that has no title. {number} is the page number"
+    },
+    "gd.gen-ai.context.page.noTitle": {
+        "text": "No title",
+        "crowdinContext": "Name of a hidden page of the open report document that has no title, in the 'Focus on' list and the context chip of the AI assistant. A hidden page has no page number"
+    },
     "gd.gen-ai.context.list.ariaLabel": {
         "text": "Available context items",
         "crowdinContext": "Accessible name for the list of dashboards and visualizations that can be added to the AI chatbot context"

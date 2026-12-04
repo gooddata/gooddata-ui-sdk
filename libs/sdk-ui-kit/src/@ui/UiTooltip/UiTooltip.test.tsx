@@ -4,6 +4,10 @@ import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+import { Overlay } from "../../Overlay/Overlay.js";
+import { OverlayControllerProvider } from "../../Overlay/OverlayContext.js";
+import { OverlayController } from "../../Overlay/OverlayController.js";
+
 import { UiTooltip } from "./UiTooltip.js";
 
 const MODIFIER = "gd-ui-kit-tooltip--defaultMaxWidth";
@@ -11,6 +15,10 @@ const MODIFIER = "gd-ui-kit-tooltip--defaultMaxWidth";
 function renderTooltip(props: Partial<Parameters<typeof UiTooltip>[0]> = {}) {
     render(<UiTooltip isOpen anchor={<button>anchor</button>} content="content" {...props} />);
     return screen.getByRole(props.accessibilityConfig?.role ?? "tooltip");
+}
+
+function getZIndex(element: HTMLElement | null) {
+    return Number(element?.style.zIndex);
 }
 
 describe("UiTooltip", () => {
@@ -111,5 +119,58 @@ describe("UiTooltip", () => {
         screen.getByRole("button", { name: "anchor" }).focus();
         await userEvent.keyboard("{Escape}");
         expect(onContainerEscape).toHaveBeenCalledTimes(1);
+    });
+
+    describe("stacking", () => {
+        function Page({
+            controller,
+            isTooltipOpen,
+            isOverlayOpen,
+        }: {
+            controller: OverlayController;
+            isTooltipOpen: boolean;
+            isOverlayOpen: boolean;
+        }) {
+            return (
+                <OverlayControllerProvider overlayController={controller}>
+                    <UiTooltip isOpen={isTooltipOpen} anchor={<span>anchor</span>} content="tooltip" />
+                    {isOverlayOpen ? <Overlay className="s-overlay">overlay</Overlay> : null}
+                </OverlayControllerProvider>
+            );
+        }
+
+        function getOverlayZIndex() {
+            return getZIndex(document.querySelector<HTMLElement>(".s-overlay"));
+        }
+
+        it("opens above an overlay opened while it was closed", () => {
+            const controller = OverlayController.getInstance(7000);
+
+            const { rerender } = render(
+                <Page controller={controller} isTooltipOpen={false} isOverlayOpen={false} />,
+            );
+            rerender(<Page controller={controller} isTooltipOpen={false} isOverlayOpen />);
+            rerender(<Page controller={controller} isTooltipOpen isOverlayOpen />);
+
+            expect(getZIndex(screen.getByRole("tooltip"))).toBeGreaterThan(getOverlayZIndex());
+        });
+
+        it("takes no stacking slot while closed", () => {
+            const controller = OverlayController.getInstance(7000);
+            const { rerender, unmount } = render(
+                <Page controller={controller} isTooltipOpen={false} isOverlayOpen={false} />,
+            );
+            rerender(<Page controller={controller} isTooltipOpen={false} isOverlayOpen />);
+            const withClosedTooltip = getOverlayZIndex();
+            unmount();
+
+            render(
+                <OverlayControllerProvider overlayController={OverlayController.getInstance(7000)}>
+                    <Overlay className="s-overlay">overlay</Overlay>
+                </OverlayControllerProvider>,
+            );
+
+            expect(withClosedTooltip).toBe(getOverlayZIndex());
+        });
     });
 });

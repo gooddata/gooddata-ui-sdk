@@ -10,6 +10,7 @@ import { useDebouncedState } from "@gooddata/sdk-ui";
 import {
     DEFAULT_ITEM_HEIGHT,
     DETAILED_ANNOUNCEMENT_THRESHOLD,
+    type IAlignPoint,
     Input,
     NoData,
     ScopedIdStore,
@@ -30,6 +31,11 @@ const SEARCH_FIELD_VISIBILITY_THRESHOLD = 7;
 const SEARCH_DEBOUNCE_MS = 300;
 const MAX_VISIBLE_ITEMS = 7;
 const LOADING_SKELETON_ITEMS_COUNT = MAX_VISIBLE_ITEMS;
+const ITEM_ICON_WIDTH_AND_GAP = 26;
+const ITEM_TOOLTIP_ALIGN_POINTS: IAlignPoint[] = [
+    { align: "cr cl" },
+    { align: "cl cr", offset: { x: -ITEM_ICON_WIDTH_AND_GAP, y: 0 } },
+];
 
 const msgs = defineMessages({
     close: {
@@ -61,8 +67,16 @@ const msgs = defineMessages({
     },
 });
 
+/**
+ * An object the user can pick, as the list shows it.
+ */
+export type ContextChooserItemData = IGenAIContextObject & {
+    alternativeTitle?: string;
+    isDisabled?: boolean;
+};
+
 type GenAiChatContextChooserBodyProps = {
-    inputItems: (IGenAIContextObject & { alternativeTitle?: string })[];
+    inputItems: ContextChooserItemData[];
     title: string;
     titleId: string;
     titleTooltip?: string;
@@ -79,6 +93,10 @@ type GenAiChatContextChooserBodyProps = {
     };
     onSelect: (item: IGenAIContextObject) => void;
     closeDropdown: () => void;
+    /**
+     * Size the popup to its items instead of keeping one height while results load.
+     */
+    fitToItems?: boolean;
 };
 
 export function GenAiChatContextChooserBody({
@@ -95,6 +113,7 @@ export function GenAiChatContextChooserBody({
     ariaAttributes,
     onSelect,
     closeDropdown,
+    fitToItems = false,
 }: GenAiChatContextChooserBodyProps) {
     const intl = useIntl();
     const listboxId = useId();
@@ -115,7 +134,10 @@ export function GenAiChatContextChooserBody({
     );
 
     const handleSelect = useCallback(
-        (item: IGenAIContextObject) => {
+        (item: ContextChooserItemData) => {
+            if (item.isDisabled) {
+                return;
+            }
             onSelect(item);
             closeDropdown();
         },
@@ -147,7 +169,9 @@ export function GenAiChatContextChooserBody({
         <div
             {...ariaAttributes}
             aria-labelledby={titleId}
-            className="gd-gen-ai-chat__context-chooser"
+            className={cx("gd-gen-ai-chat__context-chooser", {
+                "gd-gen-ai-chat__context-chooser--fit-to-items": fitToItems,
+            })}
             data-testid="context_chooser_menu"
         >
             <UiSubmenuHeader
@@ -209,6 +233,8 @@ export function GenAiChatContextChooserBody({
                         representAs="listbox"
                         closeDropdown={closeDropdown}
                         onKeyDownConfirm={handleSelect}
+                        getIsItemSelected={(item) => isSelected(item, selectedIds)}
+                        getIsItemDisabled={(item) => Boolean(item.isDisabled)}
                         listboxProps={{
                             id: listboxId,
                             "aria-label": intl.formatMessage(msgs.listAriaLabel),
@@ -217,7 +243,7 @@ export function GenAiChatContextChooserBody({
                         {(item) => (
                             <ContextChooserItem
                                 item={item}
-                                selected={selectedIds?.some((r) => areObjRefsEqual(r, item.ref))}
+                                selected={isSelected(item, selectedIds)}
                                 onSelect={() => handleSelect(item)}
                             />
                         )}
@@ -239,22 +265,30 @@ function ContextChooserItem({
     selected,
     onSelect,
 }: {
-    item: IGenAIContextObject & { alternativeTitle?: string };
+    item: ContextChooserItemData;
     selected?: boolean;
     onSelect: () => void;
 }) {
-    const icon = getIconByObject(item);
+    // The document heads the list of its own pages, so it is listed by name alone.
+    const icon: ReturnType<typeof getIconByObject> =
+        item.type === "publisherDocument" ? {} : getIconByObject(item);
 
     return (
         <div
             className={cx("gd-list-item", {
                 "gd-list-item--selected": selected,
+                "is-disabled": item.isDisabled,
             })}
             onClick={onSelect}
-            aria-selected={selected}
         >
             {icon.iconBefore ? <UiIcon size={16} type={icon.iconBefore} color={icon.iconColor} /> : null}
-            <ShortenedText ellipsisPosition="end">{item.alternativeTitle ?? item.title}</ShortenedText>
+            <ShortenedText ellipsisPosition="end" tooltipAlignPoints={ITEM_TOOLTIP_ALIGN_POINTS}>
+                {item.alternativeTitle ?? item.title}
+            </ShortenedText>
         </div>
     );
+}
+
+function isSelected(item: ContextChooserItemData, selectedIds: ObjRef[] | undefined): boolean {
+    return selectedIds?.some((ref) => areObjRefsEqual(ref, item.ref)) ?? false;
 }

@@ -818,6 +818,7 @@
     "uiKit.certification.tooltip.title": "Gecertificeerd",
     "uiKit.certification.tooltip.certifiedAt": "Gecertificeerd op",
     "uiKit.certification.tooltip.certifiedBy": "Gecertificeerd door",
+    "uiKit.submenuHeader.tooltip.ariaLabel": "Meer informatie",
     "shareDialog.olp.objectShareDialog.sharedWith": "Gedeeld met",
     "shareDialog.olp.objectShareDialog.add": "Toevoegen",
     "shareDialog.olp.objectShareDialog.generalAccess": "Algemene toegang",

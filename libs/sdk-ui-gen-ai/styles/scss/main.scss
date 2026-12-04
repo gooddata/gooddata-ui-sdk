@@ -24,6 +24,9 @@
     height: 271px;
     box-sizing: border-box;
     padding-bottom: 10px;
+    // Popups render outside the app root, so they do not inherit its font smoothing.
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 
     .gd-ui-kit-submenu-header__title {
         display: flex;
@@ -44,6 +47,19 @@
         height: 168px;
     }
 
+    &--fit-to-items {
+        height: auto;
+
+        .gd-ui-kit-paged-virtual-list {
+            height: auto;
+        }
+
+        // Seven rows while searching, so the popup keeps its height as the results narrow.
+        &:has(.gd-list-searchfield) .gd-ui-kit-paged-virtual-list {
+            height: 196px;
+        }
+    }
+
     .gd-list-searchfield {
         margin: 0 10px;
     }
@@ -51,6 +67,7 @@
     .gd-list-item {
         justify-content: flex-start;
         gap: 10px;
+        line-height: 18px;
 
         .gd-ui-kit-icon {
             flex: 0 0 auto;
@@ -71,6 +88,16 @@
         &--selected {
             color: var(--gd-palette-primary-base);
             font-weight: bold;
+        }
+
+        &.is-disabled {
+            gap: 5px;
+            cursor: default;
+
+            &:hover {
+                color: kit-variables.$gd-color-text;
+                background: none;
+            }
         }
     }
 }

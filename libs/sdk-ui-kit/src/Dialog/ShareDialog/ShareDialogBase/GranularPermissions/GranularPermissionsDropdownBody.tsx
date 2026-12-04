@@ -86,7 +86,7 @@ export function GranularPermissionsDropdownBody({
     id,
 }: IGranularPermissionsDropdownBodyProps) {
     const intl = useIntl();
-    const { permissionsChangeInteraction, permissionsRemoveInteraction } = useShareDialogInteraction();
+    const { permissionsChangeInteraction } = useShareDialogInteraction();
     const dropdownRef = useRef<HTMLDivElement>(null);
     const selectedItemRef = useRef<HTMLDivElement>(null);
 
@@ -106,14 +106,9 @@ export function GranularPermissionsDropdownBody({
                 inheritedPermissions: [],
             };
             onDelete(changedGrantee);
-            permissionsRemoveInteraction(
-                grantee,
-                mode === "ShareGrantee",
-                granteePossibilities.assign.effective,
-            );
             toggleDropdown();
         }
-    }, [grantee, onDelete, toggleDropdown, mode, granteePossibilities, permissionsRemoveInteraction]);
+    }, [grantee, onDelete, toggleDropdown, granteePossibilities]);
 
     const handleOnChange = useCallback(
         (changedGrantee: IGranularGrantee) => {

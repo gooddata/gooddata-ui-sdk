@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-filters: With `withoutApply`, the date filter button names a selected option that is hidden from the option list, such as a stored period or a preset the filter does not offer, instead of showing an empty value. A hidden preset keeps its stored exclude-current-period value, so its disabled checkbox shows it ticked.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

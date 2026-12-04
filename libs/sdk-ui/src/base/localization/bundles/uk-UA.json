@@ -818,6 +818,7 @@
     "uiKit.certification.tooltip.title": "Сертифіковано",
     "uiKit.certification.tooltip.certifiedAt": "Сертифіковано",
     "uiKit.certification.tooltip.certifiedBy": "Сертифіковано користувачем",
+    "uiKit.submenuHeader.tooltip.ariaLabel": "Докладніша інформація",
     "shareDialog.olp.objectShareDialog.sharedWith": "Спільний доступ надано",
     "shareDialog.olp.objectShareDialog.add": "Додати",
     "shareDialog.olp.objectShareDialog.generalAccess": "Загальний доступ",

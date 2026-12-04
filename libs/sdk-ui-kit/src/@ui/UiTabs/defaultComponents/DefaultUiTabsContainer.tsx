@@ -1,11 +1,10 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useCombineRefs } from "@gooddata/sdk-ui";
 import { type EmptyObject } from "@gooddata/util";
 
-import { useFocusWithinContainer } from "../../hooks/useFocusWithinContainer.js";
 import { ScopedIdStore, useScopedIdStoreValue } from "../../hooks/useScopedId.js";
 import { UiTabsBem } from "../bem.js";
 import { getTypedUiTabsContextStore } from "../context.js";
@@ -53,11 +52,18 @@ export function DefaultUiTabsContainer<
         [onTabSelect],
     );
 
-    const { onKeyDown, focusedItem } = useTabsKeyboardNavigation({
+    const selectedIndex = Math.max(
+        0,
+        tabs.findIndex((t) => t.id === selectedTabId),
+    );
+    const { onKeyDown, focusedItem, focusedIndex, setFocusedIndex } = useTabsKeyboardNavigation({
         items: tabs,
         onSelect: handleSelectTab,
-        focusedIndex: tabs.findIndex((t) => t.id === selectedTabId) ?? 0,
+        focusedIndex: selectedIndex,
     });
+
+    const [isFocusWithin, setIsFocusWithin] = useState(false);
+    const tabStopItem = isFocusWithin ? focusedItem : tabs[selectedIndex];
 
     const scopedIdStoreValue = useScopedIdStoreValue<IUiTab<TTabProps, TTabActionProps> | undefined>(
         (item) => item?.id ?? "",
@@ -66,18 +72,34 @@ export function DefaultUiTabsContainer<
         ? (focusedItem.tabId ?? scopedIdStoreValue.makeId({ item: focusedItem, specifier: "tab" }))
         : "";
 
-    const { containerRef: focusContainerRef } = useFocusWithinContainer(focusedTabId);
-
     const focusedItemContainerId = scopedIdStoreValue.makeId({
         item: focusedItem,
         specifier: "tab-scroll-target",
     });
+    const selectedItemContainerId = scopedIdStoreValue.makeId({
+        item: tabs[selectedIndex],
+        specifier: "tab-scroll-target",
+    });
+
+    const focusContainerRef = useRef<HTMLElement>(null);
+
+    useEffect(() => {
+        const container = focusContainerRef.current;
+        const isFocusInFocusedTab = container?.children[focusedIndex]?.contains(document.activeElement);
+
+        if (container?.contains(document.activeElement) && !isFocusInFocusedTab) {
+            document.getElementById(focusedTabId)?.focus();
+            document
+                .getElementById(focusedItemContainerId)
+                ?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+        }
+    }, [focusedIndex, focusedTabId, focusedItemContainerId]);
 
     useEffect(() => {
         document
-            .getElementById(focusedItemContainerId)
+            .getElementById(selectedItemContainerId)
             ?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-    }, [focusedItemContainerId, selectedTabId, isOverflowing]);
+    }, [selectedItemContainerId, selectedIndex, isOverflowing]);
 
     return (
         <div
@@ -91,6 +113,20 @@ export function DefaultUiTabsContainer<
                 className={UiTabsBem.e("container")}
                 ref={useCombineRefs(resizeContainerRef, focusContainerRef)}
                 onKeyDown={onKeyDown}
+                onFocus={(event) => {
+                    setIsFocusWithin(true);
+                    const index = Array.from(event.currentTarget.children).findIndex((tabElement) =>
+                        tabElement.contains(event.target),
+                    );
+                    if (index >= 0) {
+                        setFocusedIndex(index);
+                    }
+                }}
+                onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                        setIsFocusWithin(false);
+                    }
+                }}
                 id={scopedIdStoreValue.containerId}
                 tabIndex={-1}
                 aria-label={accessibilityConfig?.ariaLabel}
@@ -104,7 +140,7 @@ export function DefaultUiTabsContainer<
                         const isSelected = selectedTabId === tab.id;
                         const onSelect = () => onTabSelect(tab);
                         const onDoubleClick = () => onTabDoubleClick?.(tab);
-                        const isFocused = focusedItem === tab;
+                        const isFocused = tabStopItem === tab;
 
                         return (
                             <Tab

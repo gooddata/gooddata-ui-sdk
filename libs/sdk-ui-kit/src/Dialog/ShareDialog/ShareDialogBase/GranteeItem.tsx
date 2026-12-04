@@ -178,6 +178,7 @@ export function GranteeItemComponent({
     currentUserPermissions,
     isSharedObjectLocked,
     isGranteeShareLoading,
+    isLastEditor,
     onDelete,
     onChange,
 }: IGranteeItemProps) {
@@ -194,6 +195,7 @@ export function GranteeItemComponent({
                 mode={mode}
                 id={granularGranteeItemId}
                 isGranteeShareLoading={isGranteeShareLoading}
+                isLastEditor={isLastEditor}
             />
         );
     } else if (isGranularGranteeGroup(grantee) || isGranteeRules(grantee)) {
@@ -207,6 +209,7 @@ export function GranteeItemComponent({
                 mode={mode}
                 id={granularGranteeItemId}
                 isGranteeShareLoading={isGranteeShareLoading}
+                isLastEditor={isLastEditor}
             />
         );
     } else if (isGranteeUser(grantee)) {

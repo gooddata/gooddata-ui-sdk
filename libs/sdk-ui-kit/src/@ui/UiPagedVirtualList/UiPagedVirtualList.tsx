@@ -77,6 +77,11 @@ export interface IUiPagedVirtualListProps<T> {
     focusedItem?: T;
     focusedAction?: string;
     getIsItemSelected?: (item: T) => boolean;
+    /**
+     * Marks an option of a listbox as disabled, so assistive technology reads it as unavailable.
+     * The list still focuses it; the caller ignores its selection.
+     */
+    getIsItemDisabled?: (item: T) => boolean;
     itemHeightGetter?: (index: number) => number;
     onScroll?: () => void;
     onFocus?: (e: FocusEvent) => void;
@@ -113,6 +118,7 @@ function UiPagedVirtualListNotWrapped<T>(
         focusedAction,
         listboxProps,
         getIsItemSelected,
+        getIsItemDisabled,
         itemHeightGetter,
         onScroll,
         onFocus,
@@ -262,6 +268,8 @@ function UiPagedVirtualListNotWrapped<T>(
                                       role: "option",
                                       "aria-selected":
                                           getIsItemSelected && item ? getIsItemSelected(item) : undefined,
+                                      "aria-disabled":
+                                          getIsItemDisabled && item ? getIsItemDisabled(item) : undefined,
                                       "aria-posinset": virtualRow.index + 1,
                                       "aria-setsize": items?.length ?? 0,
                                       tabIndex:

@@ -156,6 +156,11 @@ export interface IObjectShareControllerState {
      * EDIT, and nothing on it may change.
      */
     roleLockedGranteeId: string | undefined;
+    /**
+     * Id of the caller's own row while it holds the only EDIT on the object (see `isSoleEditor`).
+     * The backend refuses lowering or removing that grant until someone else can edit.
+     */
+    soleEditorGranteeId: string | undefined;
     generalAccess: GeneralAccessValue;
     /**
      * Permission level of the all-workspace-members rule when general access is

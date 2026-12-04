@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "ไม่สามารถส่งออกได้ โปรดบันทึกแดชบอร์ดอีกครั้งหรือติดต่อผู้ดูแลระบบของคุณ",
     "options.menu.unsupported.alertingOldWidget": "ไม่สามารถสร้างการแจ้งเตือนได้ โปรดบันทึกแดชบอร์ดอีกครั้งหรือติดต่อผู้ดูแลระบบของคุณ",
     "export.defaultTitle": "การแสดงภาพข้อมูลไม่มีชื่อ",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "แสดงผลลัพธ์เพียงบางส่วนเท่านั้น.",
     "partial_data_warning.show_details": "แสดงรายละเอียด",
     "partial_data_warning.hide_details": "ซ่อนรายละเอียด",

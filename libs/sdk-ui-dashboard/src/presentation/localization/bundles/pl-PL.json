@@ -376,6 +376,7 @@
     "options.menu.unsupported.oldWidgetExport": "Nie można wyeksportować. Proszę ponownie zapisać pulpit nawigacyjny lub skontaktować się z administratorem.",
     "options.menu.unsupported.alertingOldWidget": "Nie można utworzyć alertu. Proszę ponownie zapisać pulpit nawigacyjny lub skontaktować się z administratorem.",
     "export.defaultTitle": "Wizualizacja bez tytułu",
+    "export.filters.periodWithRange": "{title} ({range})",
     "partial_data_warning.title": "Tylko częściowe wyniki.",
     "partial_data_warning.show_details": "Pokaż szczegóły",
     "partial_data_warning.hide_details": "Ukryj szczegóły",

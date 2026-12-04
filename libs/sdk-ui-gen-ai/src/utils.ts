@@ -220,6 +220,8 @@ export function convertReferenceTypeToGenAiType(type: GenAIObjectReferenceType):
             return "attribute";
         case "DASHBOARD":
             return "dashboard";
+        case "PAGE":
+            return "page";
         default:
             return "dashboard";
     }
@@ -237,6 +239,8 @@ export function convertGenAiTypeToReferenceType(type: IGenAIContextObject["type"
             return "ATTRIBUTE";
         case "dashboard":
             return "DASHBOARD";
+        case "page":
+            return "PAGE";
         default:
             return "DASHBOARD";
     }
