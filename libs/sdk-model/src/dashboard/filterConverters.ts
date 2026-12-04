@@ -429,7 +429,14 @@ function dashboardParameterizedDateFilterToDateFilterByDateDataSet(
     return newParameterizedDateFilter(dateDataSet, parameter, { localIdentifier, emptyValueHandling });
 }
 
-function dashboardAbsoluteGranularityDateFilterToDateFilterByDateDataSet(
+/**
+ * Converts {@link IDashboardAbsoluteGranularityDateFilter} to {@link IAbsoluteGranularityDateFilter} instance.
+ *
+ * @param filter - filter context absolute date filter with granularity to convert
+ * @param dateDataSet - date data set to define {@link IAbsoluteGranularityDateFilter}
+ * @alpha
+ */
+export function dashboardAbsoluteGranularityDateFilterToDateFilterByDateDataSet(
     filter: IDashboardAbsoluteGranularityDateFilter,
     dateDataSet: ObjRef,
 ): IAbsoluteGranularityDateFilter {

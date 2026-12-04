@@ -196,7 +196,32 @@ describe("TigerWorkspaceElementsQuery", () => {
             warn.mockRestore();
         });
 
-        it("keeps failing on a format of a date attribute that cannot be applied", async () => {
+        it("formats values of a date attribute by the default pattern when its pattern cannot be applied", async () => {
+            const warn = vi.spyOn(invariant, "warn").mockImplementation(() => {});
+            respond({ granularity: "DAY", format });
+            const Elements = factory.constructor as typeof TigerWorkspaceElements;
+            const patternFailingFactory = new Elements(
+                authCall,
+                "workspace",
+                (_value, _granularity, _locale, pattern) => {
+                    if (pattern === format.pattern) {
+                        throw new Error("unsupported pattern");
+                    }
+                    return `fallback ${pattern}`;
+                },
+            );
+
+            const result = await patternFailingFactory
+                .forDisplayForm(idRef("some_label", "displayForm"))
+                .query();
+
+            expect(result.items.map((item) => item.formattedTitle)).toEqual(["fallback y-MM-dd"]);
+            expect(warn).toHaveBeenCalledOnce();
+            warn.mockRestore();
+        });
+
+        it("keeps failing when a date attribute cannot be formatted even by the default pattern", async () => {
+            const warn = vi.spyOn(invariant, "warn").mockImplementation(() => {});
             respond({ granularity: "DAY", format });
             const Elements = factory.constructor as typeof TigerWorkspaceElements;
             const failingFactory = new Elements(authCall, "workspace", () => {
@@ -206,6 +231,7 @@ describe("TigerWorkspaceElementsQuery", () => {
             await expect(
                 failingFactory.forDisplayForm(idRef("some_label", "displayForm")).query(),
             ).rejects.toThrow();
+            warn.mockRestore();
         });
 
         it.each([

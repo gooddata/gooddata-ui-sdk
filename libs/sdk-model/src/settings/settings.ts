@@ -1150,6 +1150,11 @@ export interface IFeatureFlags {
     enableAiAgenticMultiConversations?: boolean;
 
     /**
+     * Enable the conversation explorer and its settings (conversation data retention) in AI Hub.
+     */
+    enableAiConversationExplorer?: boolean;
+
+    /**
      * Enable the reasoning-effort selector in the AI Assistant chat input.
      */
     enableGenAiReasoningEffort?: boolean;

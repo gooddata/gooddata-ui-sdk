@@ -80,8 +80,20 @@ describe("computedAttributeMutationPort adapter", () => {
             expression: MAQL,
         });
 
-        expect(createComputedAttribute).toHaveBeenCalledWith(expect.objectContaining({ expression: MAQL }));
+        expect(createComputedAttribute).toHaveBeenCalledWith(expect.objectContaining({ expression: MAQL }), {
+            loadPermissions: true,
+        });
         expect(result).toMatchObject({ type: "computedAttribute", identifier: "rep_performance" });
+    });
+
+    it("create carries the new computed attribute's permissions, so its creator can edit it at once", async () => {
+        const { backend, createComputedAttribute } = createFakeBackend();
+        createComputedAttribute.mockResolvedValue({ ...saved, permissions: ["EDIT", "SHARE", "VIEW"] });
+        const adapter = createComputedAttributeMutationAdapter(backend, "ws-1");
+
+        const result = await adapter.create({ type: "computedAttribute", title: "New", expression: MAQL });
+
+        expect(result.permissions).toEqual(["EDIT", "SHARE", "VIEW"]);
     });
 
     it("update persists the definition's content with the loaded object's identity", async () => {

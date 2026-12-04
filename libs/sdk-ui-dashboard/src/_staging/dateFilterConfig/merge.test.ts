@@ -8,6 +8,7 @@ import {
     DEFAULT_ABSOLUTE_DATE_FILTER_GRANULARITIES,
     type IDashboardDateFilterConfig,
     type IDateFilterConfig,
+    deriveAbsoluteFormGranularitiesFromRelativeForm,
     idRef,
 } from "@gooddata/sdk-model";
 
@@ -20,7 +21,7 @@ import {
     relativeForm,
     year2019,
 } from "./dateFilterConfig.test.helpers.js";
-import { deriveAbsoluteFormGranularitiesFromRelativeForm, mergeDateFilterConfigs } from "./merge.js";
+import { mergeDateFilterConfigs } from "./merge.js";
 
 describe("deriveAbsoluteFormGranularitiesFromRelativeForm", () => {
     it("should leave the config unchanged when disabled", () => {

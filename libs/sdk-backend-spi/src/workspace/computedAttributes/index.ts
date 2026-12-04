@@ -53,6 +53,21 @@ export interface IComputedAttributeReferencing {
 }
 
 /**
+ * Options for saving a computed attribute.
+ *
+ * @public
+ */
+export interface ISaveComputedAttributeOptions {
+    /**
+     * Ask the backend to return the computed attribute's object-level permissions.
+     *
+     * @remarks
+     * Defaults to false. Only honoured when creating; the update endpoint does not offer it.
+     */
+    loadPermissions?: boolean;
+}
+
+/**
  * Options for getting a computed attribute.
  *
  * @public
@@ -66,6 +81,14 @@ export interface IGetComputedAttributeOptions {
      * Defaults to false.
      */
     loadUserData?: boolean;
+
+    /**
+     * Ask the backend to return the computed attribute's object-level permissions.
+     *
+     * @remarks
+     * Defaults to false.
+     */
+    loadPermissions?: boolean;
 }
 
 /**
@@ -78,10 +101,12 @@ export interface IWorkspaceComputedAttributesService {
      * Create and save computed attribute for the provided definition.
      *
      * @param computedAttribute - computed attribute definition
+     * @param options - options for saving the computed attribute
      * @returns promise of created computed attribute
      */
     createComputedAttribute(
         computedAttribute: IComputedAttributeMetadataObjectDefinition,
+        options?: ISaveComputedAttributeOptions,
     ): Promise<IComputedAttributeMetadataObject>;
 
     /**
@@ -205,6 +230,14 @@ export interface IComputedAttributesQuery {
      * @returns computed attributes query
      */
     withInclude(include: string[]): IComputedAttributesQuery;
+
+    /**
+     * Sets meta include for the query.
+     *
+     * @param metaInclude - meta include to apply
+     * @returns computed attributes query
+     */
+    withMetaInclude(metaInclude: string[]): IComputedAttributesQuery;
 
     /**
      * Sets origin for the query.

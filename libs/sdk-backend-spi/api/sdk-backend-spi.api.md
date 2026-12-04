@@ -1207,6 +1207,7 @@ export interface IComputedAttributesQuery {
     query(): Promise<IComputedAttributesQueryResult>;
     withFilter(filter: IFilterBaseOptions): IComputedAttributesQuery;
     withInclude(include: string[]): IComputedAttributesQuery;
+    withMetaInclude(metaInclude: string[]): IComputedAttributesQuery;
     // @beta
     withMethod(method: QueryMethod): IComputedAttributesQuery;
     withOrigin(origin: ObjectOrigin | (string & {})): IComputedAttributesQuery;
@@ -1923,6 +1924,7 @@ export interface IGetAutomationsQueryOptions {
 
 // @public
 export interface IGetComputedAttributeOptions {
+    loadPermissions?: boolean;
     loadUserData?: boolean;
 }
 
@@ -2721,6 +2723,8 @@ export interface IOrganizationSettingsService {
     // @alpha
     getAiRateLimit(): Promise<IAiRateLimit | undefined>;
     // @alpha
+    getConversationRetentionDays(): Promise<number | undefined>;
+    // @alpha
     getDataLocale(): Promise<string | undefined>;
     // @alpha
     getEmbeddingOrigins(): Promise<IOrganizationEmbeddingOrigins>;
@@ -2735,6 +2739,8 @@ export interface IOrganizationSettingsService {
     setAlertDefault(value: IAlertDefault): Promise<void>;
     setAttachmentSizeLimit(size: number): Promise<void>;
     setColorPalette(colorPaletteId: string): Promise<void>;
+    // @alpha
+    setConversationRetentionDays(days: number): Promise<void>;
     // @alpha
     setDashboardFiltersApplyMode(dashboardFiltersApplyMode: DashboardFiltersApplyMode): Promise<void>;
     setDateFormat(dateFormat: string): Promise<void>;
@@ -3050,6 +3056,11 @@ export function isAbortError(obj: unknown): obj is AbortError;
 
 // @public
 export function isAnalyticalBackendError(obj: unknown): obj is AnalyticalBackendError;
+
+// @public
+export interface ISaveComputedAttributeOptions {
+    loadPermissions?: boolean;
+}
 
 // @public
 export interface ISaveMeasureOptions {
@@ -3473,7 +3484,7 @@ export interface IWorkspaceCatalogWithAvailableItemsFactoryOptions extends IWork
 
 // @public
 export interface IWorkspaceComputedAttributesService {
-    createComputedAttribute(computedAttribute: IComputedAttributeMetadataObjectDefinition): Promise<IComputedAttributeMetadataObject>;
+    createComputedAttribute(computedAttribute: IComputedAttributeMetadataObjectDefinition, options?: ISaveComputedAttributeOptions): Promise<IComputedAttributeMetadataObject>;
     deleteComputedAttribute(ref: ObjRef): Promise<void>;
     getComputedAttribute(ref: ObjRef, options?: IGetComputedAttributeOptions): Promise<IComputedAttributeMetadataObject>;
     getComputedAttributeExpressionTokens(ref: ObjRef): Promise<IMeasureExpressionToken[]>;

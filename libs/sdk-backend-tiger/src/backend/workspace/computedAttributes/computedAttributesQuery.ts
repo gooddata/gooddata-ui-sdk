@@ -22,6 +22,10 @@ import { type TigerAuthenticatedCallGuard } from "../../../types/index.js";
 import { buildFilterQuery } from "../../common/filtering.js";
 import { buildSortQuery } from "../../common/sorting.js";
 
+type ComputedAttributeMetaInclude = NonNullable<
+    EntitiesApiGetAllEntitiesComputedAttributesRequest["metaInclude"]
+>[number];
+
 export class ComputedAttributesQuery implements IComputedAttributesQuery {
     private size = 50;
     private page = 0;
@@ -30,6 +34,7 @@ export class ComputedAttributesQuery implements IComputedAttributesQuery {
     private include: EntitiesApiGetAllEntitiesComputedAttributesRequest["include"] = undefined;
     private origin: ObjectOrigin | undefined = undefined;
     private method: QueryMethod = "GET";
+    private metaInclude: ComputedAttributeMetaInclude[] | undefined = undefined;
     private totalCount: number | undefined = undefined;
 
     constructor(
@@ -79,6 +84,12 @@ export class ComputedAttributesQuery implements IComputedAttributesQuery {
         return this;
     }
 
+    withMetaInclude(metaInclude: string[]): IComputedAttributesQuery {
+        // NOTE: Unsupported meta include values handling is delegated to the backend
+        this.metaInclude = metaInclude as ComputedAttributeMetaInclude[];
+        return this;
+    }
+
     query(): Promise<IComputedAttributesQueryResult> {
         return ServerPaging.for(
             async ({ limit, offset }) => {
@@ -88,8 +99,12 @@ export class ComputedAttributesQuery implements IComputedAttributesQuery {
                 /**
                  * For backend performance reasons, we do not want to ask for paging info each time.
                  */
+                const metaIncludeSet: Set<ComputedAttributeMetaInclude> = new Set([
+                    ...(this.totalCount === undefined ? (["page"] as const) : []),
+                    ...(this.metaInclude ?? []),
+                ]);
                 const metaInclude: EntitiesApiGetAllEntitiesComputedAttributesRequest["metaInclude"] =
-                    this.totalCount === undefined ? (["page"] as const) : undefined;
+                    metaIncludeSet.size > 0 ? [...metaIncludeSet] : undefined;
 
                 const items = await this.authCall((client) => {
                     if (this.method === "POST") {

@@ -251,6 +251,14 @@ describe("convertComputedAttributeToCatalogItem", () => {
             expect.objectContaining({ status: "CERTIFIED", message: "Trusted attribute" }),
         );
     });
+
+    it("should carry the computed attribute object-level permissions", () => {
+        expect(
+            convertComputedAttributeToCatalogItem({ ...computedAttribute, permissions: ["EDIT", "VIEW"] })
+                .permissions,
+        ).toEqual(["EDIT", "VIEW"]);
+        expect(convertComputedAttributeToCatalogItem(computedAttribute).permissions).toBeUndefined();
+    });
 });
 
 function createInsight(overrides: Partial<IInsight["insight"]> = {}): IInsight {

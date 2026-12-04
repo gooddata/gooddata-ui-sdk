@@ -22,6 +22,7 @@ import type {
     IComputedAttributeReferencing,
     IGetComputedAttributeOptions,
     IMeasureExpressionToken,
+    ISaveComputedAttributeOptions,
     IWorkspaceComputedAttributesService,
 } from "@gooddata/sdk-backend-spi";
 import {
@@ -58,6 +59,7 @@ export class TigerWorkspaceComputedAttributes implements IWorkspaceComputedAttri
 
     async createComputedAttribute(
         computedAttribute: IComputedAttributeMetadataObjectDefinition,
+        options: ISaveComputedAttributeOptions = {},
     ): Promise<IComputedAttributeMetadataObject> {
         const attributes = convertComputedAttributeToBackend(computedAttribute);
         const result = await this.authCall((client) => {
@@ -70,6 +72,7 @@ export class TigerWorkspaceComputedAttributes implements IWorkspaceComputedAttri
                         attributes,
                     },
                 },
+                ...(options.loadPermissions ? { metaInclude: ["permissions" as const] } : {}),
             });
         });
 
@@ -165,6 +168,7 @@ export class TigerWorkspaceComputedAttributes implements IWorkspaceComputedAttri
                 objectId: id,
                 workspaceId: this.workspace,
                 include: options.loadUserData ? ["createdBy", "modifiedBy", "certifiedBy"] : [],
+                ...(options.loadPermissions ? { metaInclude: ["permissions" as const] } : {}),
             }),
         );
 

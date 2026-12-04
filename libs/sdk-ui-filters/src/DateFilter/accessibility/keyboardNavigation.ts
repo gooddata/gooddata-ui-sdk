@@ -209,16 +209,16 @@ export const createGranularityTabsKeyboardHandler = ({
                     (previousElement as HTMLElement)?.focus();
                 }
             },
+            // Under a roving tabindex only the selected tab is focusable, so the first and last tabs come from
+            // `items`, like the arrow keys above, not from the focusable elements.
             onFocusFirst: () => {
                 if (shouldHandleKeyboardNavigation(tabGranularityRef, activeElement, ActiveElementRole.TAB)) {
-                    const { firstElement } = getFocusableElements(tabGranularityRef.current);
-                    firstElement?.focus();
+                    (items[0] as HTMLElement | undefined)?.focus();
                 }
             },
             onFocusLast: () => {
                 if (shouldHandleKeyboardNavigation(tabGranularityRef, activeElement, ActiveElementRole.TAB)) {
-                    const { lastElement } = getFocusableElements(tabGranularityRef.current);
-                    lastElement?.focus();
+                    (items[items.length - 1] as HTMLElement | undefined)?.focus();
                 }
             },
         });

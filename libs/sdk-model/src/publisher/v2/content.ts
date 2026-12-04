@@ -35,7 +35,7 @@ export interface IPublisherAbsolutePeriodV2 {
 }
 
 /**
- * Whole weeks, months, quarters or years. Both ends are inclusive.
+ * Whole weeks, months, quarters or years, both ends inclusive.
  *
  * @alpha
  */

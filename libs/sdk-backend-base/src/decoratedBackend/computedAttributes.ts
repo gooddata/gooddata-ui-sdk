@@ -5,6 +5,7 @@ import {
     type IComputedAttributesQuery,
     type IGetComputedAttributeOptions,
     type IMeasureExpressionToken,
+    type ISaveComputedAttributeOptions,
     type IWorkspaceComputedAttributesService,
 } from "@gooddata/sdk-backend-spi";
 import {
@@ -24,8 +25,9 @@ export abstract class DecoratedWorkspaceComputedAttributesService implements IWo
 
     public createComputedAttribute(
         computedAttribute: IComputedAttributeMetadataObjectDefinition,
+        options?: ISaveComputedAttributeOptions,
     ): Promise<IComputedAttributeMetadataObject> {
-        return this.decorated.createComputedAttribute(computedAttribute);
+        return this.decorated.createComputedAttribute(computedAttribute, options);
     }
 
     public updateComputedAttribute(

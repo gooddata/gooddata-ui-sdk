@@ -198,6 +198,16 @@ export function isSupportedTigerGranularity(
     return granularity in TigerToSdkGranularityMap;
 }
 
+/**
+ * Whether a string is a granularity of the backend that the client knows, supported by the SDK or not.
+ */
+export function isKnownTigerGranularity(key: string): key is JsonApiAttributeOutAttributesGranularityEnum {
+    return (
+        key in TigerToSdkGranularityMap ||
+        (UNSUPPORTED_TIGER_GRANULARITIES as readonly string[]).includes(key)
+    );
+}
+
 const SdkToTigerGranularityMap: SdkToTiger = {
     "GDC.time.year": "YEAR",
     "GDC.time.quarter": "QUARTER",

@@ -152,6 +152,9 @@ export type FeatureFlagOverrideRule<K extends OverridableFeatureFlag = Overridab
     userId?: string;
 } : never;
 
+// @alpha
+export function formatDateFormatOverrideErrors(errors: IDateFormatOverrideError[]): string;
+
 export { GdStorageFile }
 
 export { GenerateLdmRequest }
@@ -409,6 +412,15 @@ export interface IDataSourceUpsertRequest {
     username?: string;
 }
 
+// @alpha
+export interface IDateFormatOverrideError {
+    granularity: string;
+    kind: "key" | "pattern" | "field" | "fieldWidth";
+    message: string;
+    position?: number;
+    token?: string;
+}
+
 // @internal @deprecated (undocumented)
 export interface IEntitlement {
     // (undocumented)
@@ -607,6 +619,9 @@ export type JwtIsAboutToExpireHandler = (setJwt: SetJwtCallback) => void;
 
 // @internal
 export const LocalFeatureFlagOverrides: Partial<ITigerFeatureFlags>;
+
+// @alpha
+export const MAX_DATE_FORMAT_PATTERN_LENGTH = 100;
 
 // @alpha (undocumented)
 export const objectTypeToTigerIdType: { [objectType in TigerCompatibleObjectType]: TigerObjectType; };
@@ -1088,6 +1103,10 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
+    readonly enableAiConversationExplorer: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
     readonly enableGenAiReasoningEffort: {
         type: "BOOLEAN";
         defaultValue: boolean;
@@ -1341,6 +1360,9 @@ export class TigerTokenAuthProvider extends TigerAuthProviderBase {
 export function toAfmExecution(def: IExecutionDefinition): AfmExecution;
 
 export { UploadFileResponse }
+
+// @alpha
+export function validateDateFormatOverride(formats: Record<string, unknown>): IDateFormatOverrideError[];
 
 // @internal
 export function validateEmbeddingOriginWithToken(input: IValidateEmbeddingOriginWithTokenParams): Promise<boolean>;

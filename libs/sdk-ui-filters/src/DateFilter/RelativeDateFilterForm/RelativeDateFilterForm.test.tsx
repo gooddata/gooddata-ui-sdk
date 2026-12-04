@@ -1,5 +1,7 @@
 // (C) 2019-2026 GoodData Corporation
 
+import { useState } from "react";
+
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -123,5 +125,41 @@ describe("RelativeDateFilterForm", () => {
         expect(onSelectedFilterOptionChange).toHaveBeenLastCalledWith(
             expect.objectContaining({ from: -1440 }),
         );
+    });
+    it("shows the offsets a granularity tab had again when the user goes back to it", () => {
+        function StatefulForm() {
+            const [option, setOption] = useState<IRelativeDateFilterFormProps["selectedFilterOption"]>({
+                ...relativeFormOption,
+                granularity: "GDC.time.month",
+                from: -2,
+                to: 0,
+            });
+            return (
+                <IntlWrapper locale="en-US">
+                    <RelativeDateFilterForm
+                        availableGranularities={availableGranularities}
+                        selectedFilterOption={option}
+                        onSelectedFilterOptionChange={(next) => setOption(next as typeof option)}
+                        isMobile={false}
+                    />
+                </IntlWrapper>
+            );
+        }
+        render(<StatefulForm />);
+        const getFieldValues = () =>
+            screen
+                .getAllByPlaceholderText("Type or select")
+                .map((input) => (input as HTMLInputElement).value);
+
+        fireEvent.click(screen.getByText("Years"));
+        expect(getFieldValues()).toEqual(["", ""]);
+        fireEvent.change(screen.getAllByPlaceholderText("Type or select")[0], { target: { value: "-3" } });
+        fireEvent.click(screen.getByText("3 years ago"));
+
+        fireEvent.click(screen.getByText("Months"));
+        expect(getFieldValues()).toEqual(["2 months ago", "this month"]);
+
+        fireEvent.click(screen.getByText("Years"));
+        expect(getFieldValues()).toEqual(["3 years ago", ""]);
     });
 });

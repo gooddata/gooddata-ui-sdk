@@ -15,6 +15,7 @@ import {
 } from "@gooddata/sdk-model";
 import { withIntlForTest } from "@gooddata/sdk-ui";
 
+import { switchAbsoluteFormTab } from "../AbsoluteDateFilterForm/conversions.js";
 import { DEFAULT_DATE_FORMAT } from "../constants/Platform.js";
 import {
     DateFilterButtonLocalized,
@@ -474,6 +475,75 @@ describe("ExtendedDateFilterBody", () => {
             });
         });
 
+        it("shows the range a granularity tab had again when the user goes back to it", async () => {
+            const storedMonths: IUiAbsoluteGranularityDateFilterForm = {
+                localIdentifier: "ABSOLUTE_FORM",
+                type: "absoluteGranularityForm",
+                name: "",
+                visible: true,
+                granularity: "GDC.time.month",
+                from: "2026-03",
+                to: "2026-05",
+            };
+            const getFields = () =>
+                Array.from(document.querySelectorAll<HTMLInputElement>(".rc-picker input"));
+            const expectFieldValues = (values: string[]) =>
+                waitFor(() => expect(getFields().map((input) => input.value)).toEqual(values));
+
+            renderStatefulDateFilterBody({
+                filterOptions: { absoluteForm },
+                selectedFilterOption: storedMonths,
+                isAbsoluteDateFilterGranularityEnabled: true,
+            });
+            fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
+
+            fireEvent.click(document.querySelector<HTMLElement>(".s-granularity-year")!);
+            await expectFieldValues(["", ""]);
+            const [startYear, endYear] = getFields();
+            fireEvent.focus(startYear);
+            fireEvent.change(startYear, { target: { value: "2025" } });
+            fireEvent.blur(startYear);
+            fireEvent.focus(endYear);
+            fireEvent.change(endYear, { target: { value: "2026" } });
+            fireEvent.blur(endYear);
+
+            fireEvent.click(document.querySelector<HTMLElement>(".s-granularity-month")!);
+            await expectFieldValues(["3/2026", "5/2026"]);
+
+            fireEvent.click(document.querySelector<HTMLElement>(".s-granularity-year")!);
+            await expectFieldValues(["2025", "2026"]);
+        });
+
+        it("shows the days again when the user goes back to the Days tab", async () => {
+            const storedDays: IUiAbsoluteDateFilterForm = {
+                ...absoluteForm,
+                from: "2026-03-01 00:00",
+                to: "2026-03-31 23:59",
+            };
+            const expectFieldValues = (values: string[]) =>
+                waitFor(() =>
+                    expect(
+                        Array.from(document.querySelectorAll<HTMLInputElement>(".rc-picker input")).map(
+                            (input) => input.value,
+                        ),
+                    ).toEqual(values),
+                );
+
+            renderStatefulDateFilterBody({
+                filterOptions: { absoluteForm },
+                selectedFilterOption: storedDays,
+                isAbsoluteDateFilterGranularityEnabled: true,
+            });
+            fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
+            await expectFieldValues(["03/01/2026", "03/31/2026"]);
+
+            fireEvent.click(document.querySelector<HTMLElement>(".s-granularity-month")!);
+            await expectFieldValues(["", ""]);
+
+            fireEvent.click(document.querySelector<HTMLElement>(".s-granularity-day")!);
+            await expectFieldValues(["03/01/2026", "03/31/2026"]);
+        });
+
         it.each([
             [true, "false"],
             [false, "true"],
@@ -734,28 +804,28 @@ describe("ExtendedDateFilterBody", () => {
             expect(document.querySelector(".s-absolute-filter-form-granularity-tabs")).toBeInTheDocument();
         });
 
-        it("jumps to the selected granularity tab with Home/End without navigating back to the option list", () => {
+        it("moves focus to the first and last granularity tab with Home/End without navigating back to the option list", () => {
             renderDateFilterBody({
                 filterOptions: { absoluteForm },
-                selectedFilterOption: absoluteForm,
+                selectedFilterOption: switchAbsoluteFormTab(absoluteForm, "GDC.time.month"),
                 isAbsoluteDateFilterGranularityEnabled: true,
             });
 
             fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
 
-            // Roving tabindex is keyed off the *selected* granularity (day, by default here), not the
-            // currently focused tab - so Home/End both land on it, same as in the relative form.
-            const quarterTab = document.querySelector<HTMLElement>(".s-granularity-quarter");
-            expect(quarterTab).toBeInTheDocument();
-            quarterTab!.focus();
+            // Month is selected, so it is the one focusable tab of the roving tabindex, and neither the first
+            // tab (year) nor the last one (day).
+            const monthTab = document.querySelector<HTMLElement>(".s-granularity-month");
+            expect(monthTab).toHaveAttribute("tabindex", "0");
+            monthTab!.focus();
 
-            fireEvent.keyDown(quarterTab!, { key: "End", code: "End" });
+            fireEvent.keyDown(monthTab!, { key: "End", code: "End" });
             expect(document.activeElement).toHaveClass("s-granularity-day");
             expect(document.querySelector(".s-absolute-filter-form-granularity-tabs")).toBeInTheDocument();
 
-            quarterTab!.focus();
-            fireEvent.keyDown(quarterTab!, { key: "Home", code: "Home" });
-            expect(document.activeElement).toHaveClass("s-granularity-day");
+            monthTab!.focus();
+            fireEvent.keyDown(monthTab!, { key: "Home", code: "Home" });
+            expect(document.activeElement).toHaveClass("s-granularity-year");
             expect(document.querySelector(".s-absolute-filter-form-granularity-tabs")).toBeInTheDocument();
         });
     });
@@ -821,28 +891,27 @@ describe("ExtendedDateFilterBody", () => {
             expect(document.querySelector(".s-relative-filter-form-granularity-tabs")).toBeInTheDocument();
         });
 
-        it("jumps to the selected granularity tab with Home/End without navigating back to the option list", () => {
+        it("moves focus to the first and last granularity tab with Home/End without navigating back to the option list", () => {
             renderDateFilterBody({
                 filterOptions: { relativeForm },
-                selectedFilterOption: relativeForm,
+                selectedFilterOption: { ...relativeForm, granularity: "GDC.time.month" },
                 availableGranularities: ["GDC.time.date", "GDC.time.month", "GDC.time.quarter"],
             });
 
             fireEvent.click(screen.getByRole("button", { name: /Relative period/i }));
 
-            // Roving tabindex is keyed off the *selected* granularity (day, by default here), not the
-            // currently focused tab - same as in the absolute form.
-            const quarterTab = document.querySelector<HTMLElement>(".s-granularity-quarter");
-            expect(quarterTab).toBeInTheDocument();
-            quarterTab!.focus();
+            // Tabs render quarter, month, day. Month is selected, so it is neither the first nor the last tab.
+            const monthTab = document.querySelector<HTMLElement>(".s-granularity-month");
+            expect(monthTab).toHaveAttribute("tabindex", "0");
+            monthTab!.focus();
 
-            fireEvent.keyDown(quarterTab!, { key: "End", code: "End" });
+            fireEvent.keyDown(monthTab!, { key: "End", code: "End" });
             expect(document.activeElement).toHaveClass("s-granularity-day");
             expect(document.querySelector(".s-relative-filter-form-granularity-tabs")).toBeInTheDocument();
 
-            quarterTab!.focus();
-            fireEvent.keyDown(quarterTab!, { key: "Home", code: "Home" });
-            expect(document.activeElement).toHaveClass("s-granularity-day");
+            monthTab!.focus();
+            fireEvent.keyDown(monthTab!, { key: "Home", code: "Home" });
+            expect(document.activeElement).toHaveClass("s-granularity-quarter");
             expect(document.querySelector(".s-relative-filter-form-granularity-tabs")).toBeInTheDocument();
         });
     });

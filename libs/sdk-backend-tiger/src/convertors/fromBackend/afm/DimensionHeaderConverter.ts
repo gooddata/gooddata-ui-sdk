@@ -176,6 +176,20 @@ function getTransformedBaseHeader(
     throw new Error(`Unexpected type of ResultHeader: ${header}`);
 }
 
+function getGroupDateValueFormatter(
+    formatter: DateParseFormatter,
+    dateFormatProps: DateAttributeFormatProps | undefined,
+): DateParseFormatter {
+    if (!dateFormatProps) {
+        return formatter;
+    }
+    return guardDateValueFormatter(
+        formatter,
+        dateFormatProps.identifier,
+        dateFormatProps.isComputedAttribute ? "rawValue" : "defaultPattern",
+    );
+}
+
 export function getTransformDimensionHeaders(
     dimensions: IDimensionDescriptor[],
     dateFormatter: DateFormatter,
@@ -207,9 +221,10 @@ export function getTransformDimensionHeaders(
                     dimensions[dimensionIndex].headers[headerGroupIndex],
                 );
 
-                const groupDateValueFormatter = dateFormatProps?.isComputedAttribute
-                    ? guardDateValueFormatter(dateValueFormatter, dateFormatProps.identifier)
-                    : dateValueFormatter;
+                const groupDateValueFormatter = getGroupDateValueFormatter(
+                    dateValueFormatter,
+                    dateFormatProps,
+                );
 
                 const baseHeaders = headerGroup.headers.map((header, index): IResultHeader => {
                     return getTransformedBaseHeader(
@@ -259,9 +274,10 @@ export function getTransformForecastHeaders(
                     used = true;
 
                     const data = fillData(forecastResults?.attribute, forecastConfig.forecastPeriod);
-                    const groupDateValueFormatter = dateFormatProps?.isComputedAttribute
-                        ? guardDateValueFormatter(dateValueFormatter, dateFormatProps.identifier)
-                        : dateValueFormatter;
+                    const groupDateValueFormatter = getGroupDateValueFormatter(
+                        dateValueFormatter,
+                        dateFormatProps,
+                    );
 
                     return data.map((header): IResultAttributeHeader => {
                         return attributeHeaderItem(

@@ -494,6 +494,9 @@ export type CsvDelimiterPresetId = keyof typeof CSV_DELIMITER_PRESETS;
 export type CsvDelimiterValidationError = "singleCharacter" | "unsupportedCharacter";
 
 // @alpha
+export function dashboardAbsoluteGranularityDateFilterToDateFilterByDateDataSet(filter: IDashboardAbsoluteGranularityDateFilter, dateDataSet: ObjRef): IAbsoluteGranularityDateFilter;
+
+// @alpha
 export function dashboardAbsoluteGranularityDateFilterToDateFilterByWidget(filter: IDashboardAbsoluteGranularityDateFilter, widget?: Partial<IFilterableWidget>): IAbsoluteGranularityDateFilter;
 
 // @alpha
@@ -867,6 +870,9 @@ export function defWithPostProcessing(definition: IExecutionDefinition, postProc
 
 // @public
 export function defWithSorting(definition: IExecutionDefinition, sorts: ISortItem[]): IExecutionDefinition;
+
+// @internal
+export function deriveAbsoluteFormGranularitiesFromRelativeForm(config: IDateFilterConfig, isAbsoluteDateFilterGranularityEnabled: boolean, isWeekEnabled: boolean): IDateFilterConfig;
 
 // @public
 export function deserializeObjRef(val: string): ObjRef | ObjRefInScope;
@@ -2189,6 +2195,7 @@ export type IComputedAttributeMetadataObject = IMetadataObject & IComputedAttrib
     isLocked?: boolean;
     dataSet?: IDataSetMetadataObject;
     certification?: IObjectCertification;
+    permissions?: AccessGranularPermission[];
 };
 
 // @public (undocumented)
@@ -4135,6 +4142,7 @@ export interface IFeatureFlags {
     enableAiAgenticMultiConversations?: boolean;
     enableAiAgenticSuggestions?: boolean;
     enableAiContextSetup?: boolean;
+    enableAiConversationExplorer?: boolean;
     enableAIDataSetting?: boolean;
     enableAiLlmAnthropicProvider?: boolean;
     enableAiLlmGooddataProvider?: boolean;

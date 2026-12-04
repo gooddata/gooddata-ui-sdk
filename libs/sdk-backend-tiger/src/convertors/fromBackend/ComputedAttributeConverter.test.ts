@@ -102,9 +102,19 @@ describe("computed attribute converters", () => {
             "nullValue",
             "locale",
             "isHidden",
+            "permissions",
         ]) {
             expect(result).not.toHaveProperty(key);
         }
+    });
+
+    it("reads the object-level permissions from the meta", () => {
+        const result = convertComputedAttributeFromBackend({
+            ...backendComputedAttribute(),
+            meta: { permissions: ["EDIT", "SHARE", "VIEW"] },
+        });
+
+        expect(result.permissions).toEqual(["EDIT", "SHARE", "VIEW"]);
     });
 
     it("sends optional keys only when the definition sets them", () => {

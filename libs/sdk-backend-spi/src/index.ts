@@ -353,6 +353,7 @@ export type { IWorkspaceFactsService, IFactsQuery, IFactsQueryResult } from "./w
 export type {
     IWorkspaceComputedAttributesService,
     IGetComputedAttributeOptions,
+    ISaveComputedAttributeOptions,
     IComputedAttributesQuery,
     IComputedAttributesQueryResult,
     IComputedAttributeReferencing,

@@ -182,6 +182,20 @@ describe("useCatalogItemFeed – metric permissions", () => {
     });
 });
 
+describe("useCatalogItemFeed – computed attribute permissions", () => {
+    it("asks the computed attributes endpoint for object-level permissions", async () => {
+        const { result, stub } = renderFeed({
+            flags: { enableParameters: false, enableComputedAttributes: true },
+        });
+        await waitForStatus(result, "success");
+
+        // a non-manager may edit a computed attribute only through its own EDIT
+        expect(stub.builders[ObjectTypes.COMPUTED_ATTRIBUTE].withMetaInclude).toHaveBeenCalledWith([
+            "permissions",
+        ]);
+    });
+});
+
 describe("useCatalogItemFeed – endpoint selection", () => {
     it("with empty types and parameters gate off, selects all endpoints except parameters", async () => {
         const { result, stub } = renderFeed();

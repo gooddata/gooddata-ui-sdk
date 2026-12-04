@@ -1,9 +1,8 @@
 // (C) 2020-2026 GoodData Corporation
 
 import { TZDate, tz } from "@date-fns/tz";
-import { type Locale, format } from "date-fns";
+import { format } from "date-fns";
 import { format as formatWithTimeZoneTokens } from "date-fns-tz";
-import { longFormatters } from "date-fns/format";
 import {
     cs,
     de,
@@ -33,6 +32,7 @@ import {
 
 import { UnexpectedError } from "@gooddata/sdk-backend-spi";
 import { type DateAttributeGranularity } from "@gooddata/sdk-model";
+import { ICU_DATE_PATTERN_FORMAT_OPTIONS, translateIcuDatePattern } from "@gooddata/sdk-model/internal";
 
 const defaultLocaleCode = "en-US";
 
@@ -106,28 +106,6 @@ const localeConversions = {
 
 export type FormattingLocale = keyof typeof localeConversions;
 
-type PatternTransform = (pattern: string) => string;
-
-/**
- * This function replaces week and year tokens in date format patterns by their ISO representations. Backend returns
- * US weeks and we have to make sure that localized formatting does not change the week or year number in case
- * the week is represented differently in some locale. This ISO transformation ensures that last and first week
- * of year do not shift.
- */
-const replaceWeekAndYearTokensByIsoTokens = (pattern: string) => {
-    const searchForWeekPatternRegExp = /(w)(?=(?:[^']|'[^']*')*$)/g; // search for occurence of w not enclosed by ''
-    const searchForYearPatternRegExp = /(y|Y)(?=(?:[^']|'[^']*')*$)/g; // search for occurence of y and Y not enclosed by ''
-
-    return pattern.replace(searchForWeekPatternRegExp, "I").replace(searchForYearPatternRegExp, "R");
-};
-
-const granularityPatternTransformations: {
-    [granularity in DateAttributeGranularity]?: PatternTransform;
-} = {
-    "GDC.time.week_us": replaceWeekAndYearTokensByIsoTokens,
-    "GDC.time.week_in_year": replaceWeekAndYearTokensByIsoTokens,
-};
-
 const utc = tz("UTC");
 
 /**
@@ -144,25 +122,6 @@ const hasTimeZoneTokens = (pattern: string): boolean =>
     (pattern.match(timeZoneTokensRegExp) ?? []).some((match) => match[0] !== "'");
 
 /**
- * Matches the localized tokens of a date-fns pattern (P, p and their combinations) and the quoted sections
- * they must not be matched in. Taken over from date-fns, which does not export it.
- */
-const localizedTokensRegExp = /P+p+|P+|p+|''|'(''|[^'])+('|$)|./g;
-
-/**
- * Expands the localized tokens of a date-fns pattern (P, p, PPPPpppp...) into the patterns of the locale with
- * the formatters date-fns uses when formatting. The expansion of the long time tokens (ppp, pppp) contains a
- * timezone token, which the timezone rendering must see.
- */
-const expandLocalizedTokens = (pattern: string, locale: Locale): string =>
-    (pattern.match(localizedTokensRegExp) ?? [])
-        .map((token) => {
-            const longFormatter = longFormatters[token[0] as keyof typeof longFormatters];
-            return longFormatter ? longFormatter(token, locale.formatLong) : token;
-        })
-        .join("");
-
-/**
  * Removes the timezone tokens from the pattern, with the whitespace that separated them, for the cases when
  * no timezone can be rendered: a value without a timezone or a timezone the browser does not know. Showing
  * no timezone is preferred to showing a wrong one.
@@ -174,9 +133,10 @@ const stripTimeZoneTokens = (pattern: string): string =>
         .trim();
 
 /**
- * Date formatter capable of formatting dates by a specific formatting pattern. The tokens of the pattern
- * have to be supported by date-fns library. When no pattern is provided, formatter will use granularity
- * to find the default formatting pattern. Formatted date is also translated based on the provided locale.
+ * Date formatter capable of formatting dates by an ICU formatting pattern, which is translated for date-fns
+ * by {@link translateIcuDatePattern}. When no pattern is provided, formatter will use granularity to find
+ * the default formatting pattern. It throws for a pattern with fields date-fns can't render, so that
+ * the caller decides what to show. Formatted date is also translated based on the provided locale.
  * Default locale is 'en-US' with corresponding default formatting patterns.
  *
  * @remarks
@@ -188,7 +148,7 @@ const stripTimeZoneTokens = (pattern: string): string =>
  *
  * @param value - date to be formatted; its UTC fields are formatted
  * @param granularity - date attribute granularity for default patterns
- * @param pattern - pattern constructed from date-time tokens
+ * @param pattern - ICU date pattern
  * @param locale - code of locale for dynamic values translation
  * @param timezone - timezone the backend computed the value in, rendered by the timezone tokens of the pattern
  * @alpha
@@ -215,24 +175,19 @@ export const defaultDateFormatter = (
         throw new UnexpectedError(`No format pattern for the "${granularity}" granularity available.`);
     }
 
-    const transformFormatPattern =
-        granularityPatternTransformations[granularity] ?? (((v) => v) as PatternTransform);
-    const transformedFormatPattern = expandLocalizedTokens(
-        transformFormatPattern(formatPattern),
-        convertedLocale,
-    );
+    const datePattern = translateIcuDatePattern(formatPattern, granularity);
+    if (datePattern === undefined) {
+        throw new UnexpectedError(`Unable to format date by "${formatPattern}" formatting pattern.`);
+    }
 
     const formatOptions = {
         in: utc,
         locale: convertedLocale,
-        useAdditionalDayOfYearTokens: true, // for day of year formatting
-        useAdditionalWeekYearTokens: true, // for week formatting
-        weekStartsOn: 0, // hardcoded to US value as backend returns US weeks
-        firstWeekContainsDate: 1, // hardocded to US value as backend returns US weeks - otherwise this could influence first and last week of year
+        ...ICU_DATE_PATTERN_FORMAT_OPTIONS,
     } as const;
 
     try {
-        if (hasTimeZoneTokens(transformedFormatPattern)) {
+        if (hasTimeZoneTokens(datePattern)) {
             // The timezone tokens need the instant the wall-clock denotes in the backend timezone. It is
             // computed from the fields by TZDate, never from a browser-local Date, which could not represent
             // a wall-clock falling into the daylight saving gap of the browser timezone.
@@ -251,19 +206,17 @@ export const defaultDateFormatter = (
             if (!instant || Number.isNaN(instant.getTime())) {
                 // Without a timezone (or with one the browser does not know, which makes the TZDate invalid)
                 // the tokens cannot be rendered; the value is shown without them rather than in a wrong zone.
-                return format(value, stripTimeZoneTokens(transformedFormatPattern), formatOptions);
+                return format(value, stripTimeZoneTokens(datePattern), formatOptions);
             }
-            return formatWithTimeZoneTokens(value, transformedFormatPattern, {
+            return formatWithTimeZoneTokens(value, datePattern, {
                 ...formatOptions,
                 timeZone: timezone,
                 originalDate: instant.getTime(),
             });
         }
 
-        return format(value, transformedFormatPattern, formatOptions);
+        return format(value, datePattern, formatOptions);
     } catch {
-        throw new UnexpectedError(
-            `Unable to format date by "${transformedFormatPattern}" formatting pattern.`,
-        );
+        throw new UnexpectedError(`Unable to format date by "${datePattern}" formatting pattern.`);
     }
 };
