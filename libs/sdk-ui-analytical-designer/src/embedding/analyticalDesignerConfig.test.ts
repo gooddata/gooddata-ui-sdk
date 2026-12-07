@@ -14,6 +14,8 @@ import {
     routeTargetKey,
     toRouteConfig,
 } from "./analyticalDesignerConfig.js";
+import { type IAnalyticalDesignerConfig } from "./analyticalDesignerTypes.js";
+import { type AdHiddenAction } from "./buildEmbeddedHash.js";
 
 const insight = { insight: { identifier: "insight-from-object", uri: "/insights/1" } } as IInsight;
 
@@ -108,7 +110,7 @@ describe("toRouteConfig", () => {
             insightId: "insight-1",
             sourceDashboardId: "",
             sourceInsightId: undefined,
-            hideActions: ["save"],
+            hideActions: ["save", "openInAnalyticalDesigner"],
             displayActions: ["cancel"],
             allowDashboardLinks: true,
             isEmbeddedFromKD: true,
@@ -118,6 +120,22 @@ describe("toRouteConfig", () => {
             includeObjectsWithTags: ["a"],
             excludeObjectsWithTags: ["b"],
         });
+    });
+
+    it.each<[string, IAnalyticalDesignerConfig, AdHiddenAction[] | undefined]>([
+        ["hides Open in Analytical Designer by default", {}, ["openInAnalyticalDesigner"]],
+        [
+            "shows Open in Analytical Designer when the host displays it",
+            { displayedActions: ["openInAnalyticalDesigner"] },
+            undefined,
+        ],
+        [
+            "keeps the hidden actions of the host that hides Open in Analytical Designer",
+            { hiddenActions: ["openInAnalyticalDesigner", "save"] },
+            ["openInAnalyticalDesigner", "save"],
+        ],
+    ])("%s", (_name, config, expected) => {
+        expect(toRouteConfig({}, config).hideActions).toEqual(expected);
     });
 });
 

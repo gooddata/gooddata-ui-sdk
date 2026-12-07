@@ -30,6 +30,7 @@ export type {
     ExecutionDecoratorFactory,
     SecuritySettingsDecoratorFactory,
     WorkspaceSettingsDecoratorFactory,
+    UserSettingsDecoratorFactory,
     AutomationsDecoratorFactory,
     AttributesDecoratorFactory,
     ComputedAttributesDecoratorFactory,
@@ -67,6 +68,7 @@ export {
 } from "./decoratedBackend/catalog.js";
 
 export { DecoratedSecuritySettingsService } from "./decoratedBackend/securitySettings.js";
+export { DecoratedUserSettingsService } from "./decoratedBackend/userSettings.js";
 
 export { DecoratedOrganizationExportTemplatesService } from "./decoratedBackend/organizationExportTemplates.js";
 

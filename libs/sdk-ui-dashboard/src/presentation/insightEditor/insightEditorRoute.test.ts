@@ -18,6 +18,7 @@ const base: IInsightEditorRouteInput = {
     isEmbedded: false,
     canManageWorkspace: false,
     canCreateVisualization: true,
+    hostConfig: undefined,
 };
 
 describe("getInsightEditorRoute", () => {
@@ -63,6 +64,52 @@ describe("getInsightEditorRoute", () => {
             hiddenActions: ["open", "clear", "export", "openInAnalyticalDesigner"],
             allowDashboardLinks: false,
         });
+    });
+
+    it("adds the header actions of the host to the actions of the flow", () => {
+        const route = getInsightEditorRoute({
+            ...base,
+            hostConfig: {
+                hiddenActions: ["export", "save"],
+                displayedActions: ["openInAnalyticalDesigner"],
+            },
+        });
+        expect(route.config).toMatchObject({
+            hiddenActions: ["open", "clear", "export", "save"],
+            displayedActions: ["openInAnalyticalDesigner"],
+        });
+    });
+
+    it("keeps open in Analytical Designer hidden when embedded, also when the host displays it", () => {
+        const route = getInsightEditorRoute({
+            ...base,
+            isEmbedded: true,
+            hostConfig: { displayedActions: ["openInAnalyticalDesigner"] },
+        });
+        expect(route.config.hiddenActions).toContain("openInAnalyticalDesigner");
+    });
+
+    it.each<[string, Partial<IInsightEditorRouteInput>]>([
+        ["create", { target: { type: "new" }, widgetInsightRef: undefined }],
+        ["explore", { isEditMode: false }],
+    ])("hides open in Analytical Designer in the %s flow when embedded", (_flow, input) => {
+        const route = getInsightEditorRoute({
+            ...base,
+            ...input,
+            isEmbedded: true,
+            hostConfig: { displayedActions: ["openInAnalyticalDesigner"] },
+        });
+        expect(route.config.hiddenActions).toContain("openInAnalyticalDesigner");
+    });
+
+    it("keeps the cancel action of the create flow next to the actions of the host", () => {
+        const route = getInsightEditorRoute({
+            ...base,
+            target: { type: "new" },
+            widgetInsightRef: undefined,
+            hostConfig: { displayedActions: ["openInAnalyticalDesigner"] },
+        });
+        expect(route.config.displayedActions).toEqual(["cancel", "openInAnalyticalDesigner"]);
     });
 
     it("explores a copy of the widget insight in view mode", () => {

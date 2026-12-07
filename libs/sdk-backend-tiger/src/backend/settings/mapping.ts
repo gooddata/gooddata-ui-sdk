@@ -68,6 +68,7 @@ const TYPE_TO_KEY_MAP = {
     REGISTERED_PLUGGABLE_APPLICATIONS: "registeredPluggableApplications",
     ENABLE_DRILL_TO_URL_BY_DEFAULT: "enableDrillToUrlByDefault",
     METRIC_FORMAT_OVERRIDE: "metricFormatOverride",
+    DATE_FORMAT_OVERRIDE: "dateFormatOverride",
     MAX_ZOOM_LEVEL: "maxZoomLevel",
     ACTIVE_CALENDARS: "activeCalendars",
     ENABLE_AI_ON_DATA: "enableAiOnData",

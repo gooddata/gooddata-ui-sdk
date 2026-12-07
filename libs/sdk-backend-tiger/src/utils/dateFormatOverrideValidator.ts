@@ -1,6 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 import { type JsonApiAttributeOutAttributesGranularityEnum as BackendGranularity } from "@gooddata/api-client-tiger";
+import { DATE_FORMAT_OVERRIDE_GRANULARITIES, type DateFormatOverrideGranularity } from "@gooddata/sdk-model";
 import { ICU_FIELD_LETTERS, type IIcuPatternField, tokenizeIcuPattern } from "@gooddata/sdk-model/internal";
 
 import { isKnownTigerGranularity } from "../convertors/fromBackend/dateGranularityConversions.js";
@@ -47,8 +48,12 @@ const DATE_GRANULARITIES = [
     "MONTH",
     "WEEK",
     "DAY",
-] as const satisfies readonly BackendGranularity[];
-const TIME_GRANULARITIES = ["HOUR", "MINUTE", "SECOND"] as const satisfies readonly BackendGranularity[];
+] as const satisfies readonly DateFormatOverrideGranularity[];
+const TIME_GRANULARITIES = [
+    "HOUR",
+    "MINUTE",
+    "SECOND",
+] as const satisfies readonly DateFormatOverrideGranularity[];
 const CALENDAR_GRANULARITIES = [...DATE_GRANULARITIES, ...TIME_GRANULARITIES];
 
 const NUMBER_GRANULARITIES = [
@@ -61,12 +66,12 @@ const NUMBER_GRANULARITIES = [
     "HOUR_OF_DAY",
     "MINUTE_OF_HOUR",
     "SECOND_OF_MINUTE",
-] as const satisfies readonly BackendGranularity[];
+] as const satisfies readonly DateFormatOverrideGranularity[];
 
-const SUPPORTED_GRANULARITIES = [...CALENDAR_GRANULARITIES, ...NUMBER_GRANULARITIES];
+const SUPPORTED_GRANULARITIES = DATE_FORMAT_OVERRIDE_GRANULARITIES satisfies readonly BackendGranularity[];
 
 type NumberGranularity = (typeof NUMBER_GRANULARITIES)[number];
-type SupportedGranularity = (typeof SUPPORTED_GRANULARITIES)[number];
+type SupportedGranularity = DateFormatOverrideGranularity;
 
 const NUMBER_GRANULARITY_FIELDS: Record<NumberGranularity, string[]> = {
     WEEK_OF_YEAR: ["w"],
@@ -134,8 +139,10 @@ const quoteAll = (texts: string[], separator: string) => texts.map((text) => `'$
 
 type FieldRule = (field: IIcuPatternField, granularity: SupportedGranularity) => string | undefined;
 
-const isOneOf = <T extends BackendGranularity>(granularities: readonly T[], key: string): key is T =>
-    (granularities as readonly string[]).includes(key);
+const isOneOf = <T extends DateFormatOverrideGranularity>(
+    granularities: readonly T[],
+    key: string,
+): key is T => (granularities as readonly string[]).includes(key);
 
 const reject =
     (letters: string[], granularities: readonly SupportedGranularity[], reason: string): FieldRule =>
@@ -366,7 +373,7 @@ function entryErrors(key: string, pattern: unknown): IDateFormatOverrideError[] 
  * client renders the same way. A numeric weekday suggests 'ccc' instead of the backend's 'eee', which the
  * editor does not allow. Every error is returned, not only the first one.
  *
- * @param formats - map of backend granularity names, such as "DAY", to ICU date patterns
+ * @param formats - the `formats` of an `IDateFormatOverrideSetting`, or unchecked input with any keys and values
  * @returns the errors; an empty array when the map is valid
  * @alpha
  */

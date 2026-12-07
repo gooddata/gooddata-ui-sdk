@@ -69,6 +69,7 @@ import { IAlertRelativeOperator } from '@gooddata/sdk-model';
 import { IAlertTriggerInterval } from '@gooddata/sdk-model';
 import { IAlertTriggerMode } from '@gooddata/sdk-model';
 import { IAnalyticalBackend } from '@gooddata/sdk-backend-spi';
+import { IAnalyticalDesignerConfig } from '@gooddata/sdk-ui-analytical-designer';
 import { IAttribute } from '@gooddata/sdk-model';
 import { IAttributeDescriptorBody } from '@gooddata/sdk-model';
 import { IAttributeDisplayFormMetadataObject } from '@gooddata/sdk-model';
@@ -1199,6 +1200,7 @@ export type DashboardConfig = {
     allowUnfinishedFeatures?: boolean;
     allowCreateInsightRequest?: boolean;
     enableInsightEditing?: boolean;
+    insightEditorConfig?: Pick<IAnalyticalDesignerConfig, "hiddenActions" | "displayedActions">;
     initialRenderMode?: RenderMode;
     hideSaveAsNewButton?: boolean;
     hideShareButton?: boolean;

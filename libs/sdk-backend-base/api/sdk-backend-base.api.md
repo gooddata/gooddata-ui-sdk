@@ -73,6 +73,7 @@ import { IDashboardWithReferences } from '@gooddata/sdk-backend-spi';
 import { IDataSetMetadataObject } from '@gooddata/sdk-model';
 import { IDataView } from '@gooddata/sdk-backend-spi';
 import { IDateFilter } from '@gooddata/sdk-model';
+import { IDateFormatOverrideSetting } from '@gooddata/sdk-model';
 import { IDefaultExportTemplate } from '@gooddata/sdk-model';
 import { IDimension } from '@gooddata/sdk-model';
 import { IDimensionDescriptor } from '@gooddata/sdk-model';
@@ -166,6 +167,8 @@ import { ISeparators } from '@gooddata/sdk-model';
 import { ISettings } from '@gooddata/sdk-model';
 import { ISortItem } from '@gooddata/sdk-model';
 import { IUser } from '@gooddata/sdk-model';
+import { IUserSettings } from '@gooddata/sdk-backend-spi';
+import { IUserSettingsService } from '@gooddata/sdk-backend-spi';
 import { IUserWorkspaceSettings } from '@gooddata/sdk-backend-spi';
 import { IVariableMetadataObject } from '@gooddata/sdk-model';
 import { IVisualizationClass } from '@gooddata/sdk-model';
@@ -654,6 +657,39 @@ export abstract class DecoratedSecuritySettingsService implements ISecuritySetti
     scope: string;
 }
 
+// @alpha
+export abstract class DecoratedUserSettingsService implements IUserSettingsService {
+    protected constructor(decorated: IUserSettingsService);
+    // (undocumented)
+    protected readonly decorated: IUserSettingsService;
+    // (undocumented)
+    deleteColorPalette(): Promise<void>;
+    // (undocumented)
+    deleteDateFormatOverride(): Promise<void>;
+    // (undocumented)
+    deleteFormatLocale(): Promise<void>;
+    // (undocumented)
+    deleteLocale(): Promise<void>;
+    // (undocumented)
+    deleteTheme(): Promise<void>;
+    // (undocumented)
+    getSettings(): Promise<IUserSettings>;
+    // (undocumented)
+    setColorPalette(colorPalette: string | ObjRef): Promise<void>;
+    // (undocumented)
+    setDateFormatOverride(override: IDateFormatOverrideSetting): Promise<void>;
+    // (undocumented)
+    setFormatLocale(locale: string): Promise<void>;
+    // (undocumented)
+    setLocale(locale: string): Promise<void>;
+    // (undocumented)
+    setMetadataLocale(locale: string): Promise<void>;
+    // (undocumented)
+    setSeparators(separators: ISeparators): Promise<void>;
+    // (undocumented)
+    setTheme(theme: string | ObjRef): Promise<void>;
+}
+
 // @alpha (undocumented)
 export abstract class DecoratedWorkspaceCatalog implements IWorkspaceCatalog {
     protected constructor(decorated: IWorkspaceCatalog);
@@ -972,11 +1008,15 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
     // (undocumented)
     deleteDashboardFiltersApplyMode(): Promise<void>;
     // (undocumented)
+    deleteDateFormatOverride(): Promise<void>;
+    // (undocumented)
     deleteDefaultExportTemplate(): Promise<void>;
     // (undocumented)
     deleteEnableDrillToUrlByDefault(): Promise<void>;
     // (undocumented)
     deleteExportCsvCustomDelimiter(): Promise<void>;
+    // (undocumented)
+    deleteFormatLocale(): Promise<void>;
     // (undocumented)
     deleteMetricFormatOverride(): Promise<void>;
     // (undocumented)
@@ -1007,6 +1047,8 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
     setDashboardFiltersApplyMode(dashboardFiltersApplyMode: DashboardFiltersApplyMode): Promise<void>;
     // (undocumented)
     setDateFormat(dateFormat: string): Promise<void>;
+    // (undocumented)
+    setDateFormatOverride(override: IDateFormatOverrideSetting): Promise<void>;
     // (undocumented)
     setDefaultExportTemplate(value: IDefaultExportTemplate): Promise<void>;
     // (undocumented)
@@ -1049,6 +1091,7 @@ export type DecoratorFactories = {
     catalog?: CatalogDecoratorFactory;
     securitySettings?: SecuritySettingsDecoratorFactory;
     workspaceSettings?: WorkspaceSettingsDecoratorFactory;
+    userSettings?: UserSettingsDecoratorFactory;
     attributes?: AttributesDecoratorFactory;
     computedAttributes?: ComputedAttributesDecoratorFactory;
     automations?: AutomationsDecoratorFactory;
@@ -1688,6 +1731,9 @@ export type TelemetryData = {
 
 // @public
 export function transformResultHeaders(resultHeaders: IResultHeader[][][], resultHeaderTransformer?: ResultHeaderTransformer, postProcessing?: IPostProcessing): IResultHeader[][][];
+
+// @alpha (undocumented)
+export type UserSettingsDecoratorFactory = (settings: IUserSettingsService) => IUserSettingsService;
 
 // @alpha
 export function validatePluginUrlIsSane(url: string): string | undefined;

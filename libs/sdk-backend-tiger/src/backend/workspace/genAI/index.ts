@@ -4,6 +4,7 @@ import { SmartFunctionsAi_ResolveLlmProviders } from "@gooddata/api-client-tiger
 import {
     type GenAiApiGenerateTakeawayRequest,
     type GenAiApiGenerateTakeawayResponse,
+    type GenAiApiSummarizeDashboardResponse,
     type GenAiApiSummarizeRequest,
     type GenAiApiSummarizeResponse,
     type GenAiApiSummarizeVisualizationsRequest,
@@ -197,7 +198,9 @@ function convertSummaryFilters(filters: IFilter[]) {
         .filter(Boolean) as GenAiApiSummarizeVisualizationsRequest["filterContext"];
 }
 
-function convertSummaryResponse(data: GenAiApiSummarizeResponse): IDashboardSummary {
+function convertSummaryResponse(
+    data: GenAiApiSummarizeResponse | GenAiApiSummarizeDashboardResponse,
+): IDashboardSummary {
     return {
         summary: data.summary,
         filterContext: data.filterContext as unknown as IDashboardSummary["filterContext"],

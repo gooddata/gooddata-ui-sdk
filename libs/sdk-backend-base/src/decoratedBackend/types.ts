@@ -5,6 +5,7 @@ import {
     type IGeoService,
     type IOrganizationExportTemplatesService,
     type ISecuritySettingsService,
+    type IUserSettingsService,
     type IWorkspaceAnalyticsAsCodeService,
     type IWorkspaceAttributesService,
     type IWorkspaceAutomationService,
@@ -38,6 +39,11 @@ export type CatalogDecoratorFactory = (catalog: IWorkspaceCatalogFactory) => IWo
 export type SecuritySettingsDecoratorFactory = (
     securitySettings: ISecuritySettingsService,
 ) => ISecuritySettingsService;
+
+/**
+ * @alpha
+ */
+export type UserSettingsDecoratorFactory = (settings: IUserSettingsService) => IUserSettingsService;
 
 /**
  * @alpha
@@ -176,6 +182,7 @@ export type DecoratorFactories = {
     catalog?: CatalogDecoratorFactory;
     securitySettings?: SecuritySettingsDecoratorFactory;
     workspaceSettings?: WorkspaceSettingsDecoratorFactory;
+    userSettings?: UserSettingsDecoratorFactory;
     attributes?: AttributesDecoratorFactory;
     computedAttributes?: ComputedAttributesDecoratorFactory;
     automations?: AutomationsDecoratorFactory;

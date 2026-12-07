@@ -353,6 +353,14 @@ export const selectEnableInsightEditing: DashboardSelector<boolean> = createSele
 );
 
 /**
+ * Returns the header actions of the embedded Analytical Designer that the host hides or displays.
+ *
+ * @internal
+ */
+export const selectInsightEditorConfig: DashboardSelector<ResolvedDashboardConfig["insightEditorConfig"]> =
+    createSelector(selectConfig, (state) => state.insightEditorConfig);
+
+/**
  * Returns whether the dashboard is in AI mode.
  *
  * @internal

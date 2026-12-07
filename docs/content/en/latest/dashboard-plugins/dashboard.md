@@ -244,6 +244,7 @@ All configuration properties are optional. For most of them, the Dashboard compo
 | `mapboxToken` | `string` | The map access token used by geo pushpin charts. |
 | `isReadOnly` | `boolean` | If `true`, the dashboard is embedded in read-only mode, which disables any user interaction that would alter backend state (creating or changing alerts, creating scheduled emails, and so on). Defaults to `false`. |
 | `enableInsightEditing` | `boolean` | `@alpha`. If `true`, users explore, edit, and create visualizations in Analytical Designer on top of the dashboard. See [Edit visualizations on a dashboard](../edit-visualizations-on-dashboard/). Defaults to `false`. |
+| `insightEditorConfig` | `Pick<IAnalyticalDesignerConfig, "hiddenActions" \| "displayedActions">` | `@alpha`. Header actions of Analytical Designer to hide or to show when `enableInsightEditing` is `true`. The dashboard adds them to the actions it sets for each flow. |
 
 All configuration options are in `DashboardConfig`.
 

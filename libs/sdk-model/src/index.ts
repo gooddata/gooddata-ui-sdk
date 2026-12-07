@@ -1173,6 +1173,9 @@ export {
     type IProductionFeatureConfig,
     type IProductionFeaturesConfig,
     type IMetricFormatOverrideSetting,
+    type DateFormatOverrideGranularity,
+    DATE_FORMAT_OVERRIDE_GRANULARITIES,
+    type IDateFormatOverrideSetting,
     type ObjectVisibility,
     isSeparators,
 } from "./settings/settings.js";

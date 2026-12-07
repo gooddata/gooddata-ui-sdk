@@ -248,6 +248,7 @@ const CONFIG_DEFAULTS: Required<
         | "allowUnfinishedFeatures"
         | "allowCreateInsightRequest"
         | "enableInsightEditing"
+        | "insightEditorConfig"
         | "initialRenderMode"
         | "hideSaveAsNewButton"
         | "hideShareButton"
@@ -270,6 +271,7 @@ const CONFIG_DEFAULTS: Required<
     allowUnfinishedFeatures: false,
     allowCreateInsightRequest: false,
     enableInsightEditing: false,
+    insightEditorConfig: {},
     initialRenderMode: "view",
     hideSaveAsNewButton: false,
     hideShareButton: false,

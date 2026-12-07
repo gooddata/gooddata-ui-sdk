@@ -43,6 +43,9 @@ import { ShareStatus } from '@gooddata/sdk-model';
 export function AnalyticalDesigner(props: IAnalyticalDesignerProps): ReactElement;
 
 // @alpha
+export type AnalyticalDesignerDisplayedAction = "cancel" | "openInAnalyticalDesigner";
+
+// @alpha
 export type AnalyticalDesignerEvent<T extends AnalyticalDesignerEventType = AnalyticalDesignerEventType> = {
     [K in T]: {
         type: K;
@@ -103,7 +106,7 @@ export interface IAnalyticalDesignerConfig {
     allowDashboardLinks?: boolean;
     asOfDate?: string;
     colorPalette?: IColorPalette;
-    displayedActions?: Array<"cancel">;
+    displayedActions?: AnalyticalDesignerDisplayedAction[];
     excludeObjectsWithTags?: string[];
     formatLocale?: string;
     hiddenActions?: AnalyticalDesignerHiddenAction[];

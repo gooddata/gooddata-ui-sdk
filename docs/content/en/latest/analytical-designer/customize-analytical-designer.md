@@ -47,6 +47,8 @@ List the actions to hide in `config.hiddenActions`. Set `config.isReadOnly` to h
 
 The **Cancel** action is hidden by default. Show it with `displayedActions: ["cancel"]`, and handle the `insightEditingCancelled` event in `onEvent`.
 
+The **Open in Analytical Designer** action is also hidden by default. It opens the visualization at `/workspace/<workspace-id>/analyze` on the origin of your application. Show it with `displayedActions: ["openInAnalyticalDesigner"]` only when your application serves Analytical Designer at that path.
+
 ## Filter the catalog
 
 Show only the catalog items with one of the tags in `config.includeObjectsWithTags`, or hide the items with one of the tags in `config.excludeObjectsWithTags`:

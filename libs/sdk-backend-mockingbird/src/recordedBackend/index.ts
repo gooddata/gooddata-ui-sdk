@@ -82,6 +82,7 @@ import {
     type IColorPaletteDefinition,
     type IColorPaletteMetadataObject,
     type ICspDirective,
+    type IDateFormatOverrideSetting,
     type IIpAllowlistDefinition,
     type ILlmProvider,
     type IMetricFormatOverrideSetting,
@@ -302,6 +303,9 @@ function recordedWorkspace(
                 async setFormatLocale(): Promise<void> {
                     return Promise.resolve();
                 },
+                async deleteFormatLocale(): Promise<void> {
+                    return Promise.resolve();
+                },
                 async setSeparators(): Promise<void> {
                     return Promise.resolve();
                 },
@@ -384,6 +388,12 @@ function recordedWorkspace(
                     return Promise.resolve();
                 },
                 async deleteMetricFormatOverride(): Promise<void> {
+                    return Promise.resolve();
+                },
+                async setDateFormatOverride(_override: IDateFormatOverrideSetting): Promise<void> {
+                    return Promise.resolve();
+                },
+                async deleteDateFormatOverride(): Promise<void> {
                     return Promise.resolve();
                 },
                 async setActiveCalendars(): Promise<void> {
@@ -860,6 +870,7 @@ function recordedOrganization(organizationId: string, implConfig: RecordedBacken
                 setLocale: () => Promise.resolve(),
                 setMetadataLocale: () => Promise.resolve(),
                 setFormatLocale: () => Promise.resolve(),
+                deleteFormatLocale: () => Promise.resolve(),
                 setSeparators: () => Promise.resolve(),
                 setActiveLlmEndpoint: () => Promise.resolve(),
                 setActiveLlmProvider: () => Promise.resolve(),
@@ -897,6 +908,8 @@ function recordedOrganization(organizationId: string, implConfig: RecordedBacken
                 setAttachmentSizeLimit: () => Promise.resolve(),
                 setMaxZoomLevel: () => Promise.resolve(),
                 setMetricFormatOverride: () => Promise.resolve(),
+                setDateFormatOverride: () => Promise.resolve(),
+                deleteDateFormatOverride: () => Promise.resolve(),
                 setActiveCalendars: () => Promise.resolve(),
                 setExportCsvCustomDelimiter: () => Promise.resolve(),
                 deleteExportCsvCustomDelimiter: () => Promise.resolve(),
@@ -1200,11 +1213,14 @@ function recordedUserService(implConfig: RecordedBackendConfig): IUserService {
                 deleteLocale: () => Promise.resolve(),
                 setMetadataLocale: () => Promise.resolve(),
                 setFormatLocale: () => Promise.resolve(),
+                deleteFormatLocale: () => Promise.resolve(),
                 setSeparators: () => Promise.resolve(),
                 setTheme: () => Promise.resolve(),
                 deleteTheme: () => Promise.resolve(),
                 setColorPalette: () => Promise.resolve(),
                 deleteColorPalette: () => Promise.resolve(),
+                setDateFormatOverride: () => Promise.resolve(),
+                deleteDateFormatOverride: () => Promise.resolve(),
             };
         },
     };

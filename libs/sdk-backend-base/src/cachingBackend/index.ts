@@ -48,6 +48,7 @@ import {
     type IOutliersResult,
     type IPreparedExecution,
     type ISecuritySettingsService,
+    type IUserSettingsService,
     type IUserWorkspaceSettings,
     type IWorkspaceAnalyticsAsCodeService,
     type IWorkspaceAttributesService,
@@ -82,6 +83,7 @@ import {
     type IComputedAttributeMetadataObject,
     type IComputedAttributeMetadataObjectDefinition,
     type IDataSetMetadataObject,
+    type IDateFormatOverrideSetting,
     type IDefaultExportTemplate,
     type IExecutionDefinition,
     type IExportTemplate,
@@ -152,9 +154,11 @@ import {
     type ObjectPermissionsDecoratorFactory,
     type OrganizationExportTemplatesDecoratorFactory,
     type SecuritySettingsDecoratorFactory,
+    type UserSettingsDecoratorFactory,
     type WorkspaceExportTemplatesDecoratorFactory,
     type WorkspaceSettingsDecoratorFactory,
 } from "../decoratedBackend/types.js";
+import { DecoratedUserSettingsService } from "../decoratedBackend/userSettings.js";
 import { DecoratedWorkspaceExportTemplatesService } from "../decoratedBackend/workspaceExportTemplates.js";
 import { DecoratedWorkspaceSettingsService } from "../decoratedBackend/workspaceSettings.js";
 import { mergeBbox } from "../toolkit/geoItems.js";
@@ -910,6 +914,11 @@ class WithWorkspaceSettingsCaching extends DecoratedWorkspaceSettingsService {
         this.invalidateCache();
     }
 
+    public override async deleteFormatLocale(): Promise<void> {
+        await super.deleteFormatLocale();
+        this.invalidateCache();
+    }
+
     public override async setSeparators(separators: ISeparators): Promise<void> {
         await super.setSeparators(separators);
         this.invalidateCache();
@@ -1060,6 +1069,16 @@ class WithWorkspaceSettingsCaching extends DecoratedWorkspaceSettingsService {
         this.invalidateCache();
     }
 
+    public override async setDateFormatOverride(override: IDateFormatOverrideSetting): Promise<void> {
+        await super.setDateFormatOverride(override);
+        this.invalidateCache();
+    }
+
+    public override async deleteDateFormatOverride(): Promise<void> {
+        await super.deleteDateFormatOverride();
+        this.invalidateCache();
+    }
+
     private invalidateCache = (): void => {
         const entry = this.getOrCreateWorkspaceEntry(this.workspace);
         entry.workspaceSettings.clear();
@@ -1083,6 +1102,80 @@ class WithWorkspaceSettingsCaching extends DecoratedWorkspaceSettingsService {
         }
 
         return cacheEntry;
+    };
+}
+
+class WithUserSettingsInvalidation extends DecoratedUserSettingsService {
+    constructor(
+        decorated: IUserSettingsService,
+        private readonly ctx: CachingContext,
+    ) {
+        super(decorated);
+    }
+
+    public override async setLocale(locale: string): Promise<void> {
+        await super.setLocale(locale);
+        this.invalidateCache();
+    }
+
+    public override async deleteLocale(): Promise<void> {
+        await super.deleteLocale();
+        this.invalidateCache();
+    }
+
+    public override async setMetadataLocale(locale: string): Promise<void> {
+        await super.setMetadataLocale(locale);
+        this.invalidateCache();
+    }
+
+    public override async setFormatLocale(locale: string): Promise<void> {
+        await super.setFormatLocale(locale);
+        this.invalidateCache();
+    }
+
+    public override async deleteFormatLocale(): Promise<void> {
+        await super.deleteFormatLocale();
+        this.invalidateCache();
+    }
+
+    public override async setSeparators(separators: ISeparators): Promise<void> {
+        await super.setSeparators(separators);
+        this.invalidateCache();
+    }
+
+    public override async setTheme(theme: string | ObjRef): Promise<void> {
+        await super.setTheme(theme);
+        this.invalidateCache();
+    }
+
+    public override async deleteTheme(): Promise<void> {
+        await super.deleteTheme();
+        this.invalidateCache();
+    }
+
+    public override async setColorPalette(colorPalette: string | ObjRef): Promise<void> {
+        await super.setColorPalette(colorPalette);
+        this.invalidateCache();
+    }
+
+    public override async deleteColorPalette(): Promise<void> {
+        await super.deleteColorPalette();
+        this.invalidateCache();
+    }
+
+    public override async setDateFormatOverride(override: IDateFormatOverrideSetting): Promise<void> {
+        await super.setDateFormatOverride(override);
+        this.invalidateCache();
+    }
+
+    public override async deleteDateFormatOverride(): Promise<void> {
+        await super.deleteDateFormatOverride();
+        this.invalidateCache();
+    }
+
+    // User settings apply in every workspace. Clear the current-user entry of each cached workspace.
+    private invalidateCache = (): void => {
+        this.ctx.caches.workspaceSettings?.forEach((entry) => entry.userWorkspaceSettings.clear());
     };
 }
 
@@ -3088,6 +3181,10 @@ function cachedWorkspaceSettings(ctx: CachingContext): WorkspaceSettingsDecorato
     return (original, workspace) => new WithWorkspaceSettingsCaching(original, ctx, workspace);
 }
 
+function userSettingsInvalidation(ctx: CachingContext): UserSettingsDecoratorFactory {
+    return (original) => new WithUserSettingsInvalidation(original, ctx);
+}
+
 function cachedAttributes(ctx: CachingContext): AttributesDecoratorFactory {
     return (original, workspace) => new WithAttributesCaching(original, ctx, workspace);
 }
@@ -4008,6 +4105,7 @@ export function withCaching(
         ? cachedWorkspaceExportTemplates(ctx)
         : undefined;
     const workspaceSettings = workspaceSettingsCaching ? cachedWorkspaceSettings(ctx) : (v: any) => v;
+    const userSettings = workspaceSettingsCaching ? userSettingsInvalidation(ctx) : undefined;
     const geo = geoCaching ? cachedGeo(ctx) : undefined;
     const analyticsAsCode = analyticsAsCodeInvalidation(ctx);
 
@@ -4022,6 +4120,7 @@ export function withCaching(
         attributes,
         computedAttributes,
         workspaceSettings,
+        userSettings,
         automations,
         insights,
         facts,

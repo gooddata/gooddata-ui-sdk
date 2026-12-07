@@ -18,6 +18,7 @@ import {
     type ObjRef,
 } from "@gooddata/sdk-model";
 import { type ILocale } from "@gooddata/sdk-ui";
+import { type IAnalyticalDesignerConfig } from "@gooddata/sdk-ui-analytical-designer";
 
 import { type IDashboardFilter, type IMenuButtonItemsVisibility, type RenderMode } from "../../types.js";
 
@@ -307,6 +308,18 @@ export type DashboardConfig = {
      * @alpha
      */
     enableInsightEditing?: boolean;
+
+    /**
+     * Header actions of the embedded Analytical Designer to hide or to display.
+     *
+     * @remarks
+     * The dashboard adds these actions to the actions it sets for each flow.
+     * Analytical Designer hides the `openInAnalyticalDesigner` action unless `displayedActions` has it.
+     * The dashboard hides it in every flow when `isEmbedded` is true.
+     *
+     * @alpha
+     */
+    insightEditorConfig?: Pick<IAnalyticalDesignerConfig, "hiddenActions" | "displayedActions">;
 
     /**
      * Specify which render mode will be use d for initial rendering.

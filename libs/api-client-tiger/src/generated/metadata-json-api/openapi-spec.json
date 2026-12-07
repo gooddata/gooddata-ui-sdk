@@ -32700,6 +32700,651 @@
                     "description": "Minimal permission required to use this endpoint."
                 }
             }
+        },
+        "/api/v1/entities/workspaces/{workspaceId}/catalogViews": {
+            "get": {
+                "tags": [
+                    "Catalog Views",
+                    "entities",
+                    "catalog-view-controller"
+                ],
+                "summary": "Get all Catalog Views",
+                "operationId": "getAllEntities@CatalogViews",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "origin",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "description": "Defines scope of origin of objects. All by default.",
+                            "default": "ALL",
+                            "enum": [
+                                "ALL",
+                                "PARENTS",
+                                "NATIVE"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter",
+                        "in": "query",
+                        "description": "Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title=='Some Title';description=='desc'). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty=='Value 123').",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "title==someString;description==someString;root.id==321"
+                    },
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "description": "Array of included collections or individual relationships. Includes are separated by commas (e.g. include=entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \"ALL\" is present, all possible includes are used (include=ALL).\n\n__WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.",
+                        "required": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "catalogViews",
+                                    "root",
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "example": "root"
+                    },
+                    {
+                        "$ref": "#/components/parameters/page"
+                    },
+                    {
+                        "$ref": "#/components/parameters/size"
+                    },
+                    {
+                        "$ref": "#/components/parameters/sort"
+                    },
+                    {
+                        "name": "X-GDC-VALIDATE-RELATIONS",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "metaInclude",
+                        "in": "query",
+                        "description": "Include Meta objects.",
+                        "required": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "uniqueItems": true,
+                            "type": "array",
+                            "description": "Included meta objects",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "origin",
+                                    "page",
+                                    "all",
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "example": "metaInclude=origin,page,all"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Request successfully processed",
+                        "content": {
+                            "application/vnd.gooddata.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutList"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutList"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "VIEW"
+                    ],
+                    "description": "Contains minimal permission level required to view this object type."
+                }
+            },
+            "post": {
+                "tags": [
+                    "Catalog Views",
+                    "entities",
+                    "catalog-view-controller"
+                ],
+                "summary": "Post Catalog Views",
+                "operationId": "createEntity@CatalogViews",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "description": "Array of included collections or individual relationships. Includes are separated by commas (e.g. include=entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \"ALL\" is present, all possible includes are used (include=ALL).\n\n__WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.",
+                        "required": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "catalogViews",
+                                    "root",
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "example": "root"
+                    },
+                    {
+                        "name": "metaInclude",
+                        "in": "query",
+                        "description": "Include Meta objects.",
+                        "required": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "uniqueItems": true,
+                            "type": "array",
+                            "description": "Included meta objects",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "origin",
+                                    "all",
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "example": "metaInclude=origin,all"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/vnd.gooddata.api+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JsonApiCatalogViewPostOptionalIdDocument"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JsonApiCatalogViewPostOptionalIdDocument"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Request successfully processed",
+                        "content": {
+                            "application/vnd.gooddata.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Contains minimal permission level required to manage this object type."
+                }
+            }
+        },
+        "/api/v1/entities/workspaces/{workspaceId}/catalogViews/search": {
+            "post": {
+                "tags": [
+                    "Catalog Views",
+                    "entities",
+                    "catalog-view-controller"
+                ],
+                "summary": "The search endpoint",
+                "operationId": "searchEntities@CatalogViews",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "origin",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "description": "Defines scope of origin of objects. All by default.",
+                            "default": "ALL",
+                            "enum": [
+                                "ALL",
+                                "PARENTS",
+                                "NATIVE"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "X-GDC-VALIDATE-RELATIONS",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Search request body with filter, pagination, and sorting options",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EntitySearchBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Request successfully processed",
+                        "content": {
+                            "application/vnd.gooddata.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutList"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutList"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "VIEW"
+                    ],
+                    "description": "Contains minimal permission level required to view this object type."
+                }
+            }
+        },
+        "/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}": {
+            "get": {
+                "tags": [
+                    "Catalog Views",
+                    "entities",
+                    "catalog-view-controller"
+                ],
+                "summary": "Get a Catalog View",
+                "operationId": "getEntity@CatalogViews",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter",
+                        "in": "query",
+                        "description": "Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title=='Some Title';description=='desc'). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty=='Value 123').",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "title==someString;description==someString;root.id==321"
+                    },
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "description": "Array of included collections or individual relationships. Includes are separated by commas (e.g. include=entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \"ALL\" is present, all possible includes are used (include=ALL).\n\n__WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.",
+                        "required": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "catalogViews",
+                                    "root",
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "example": "root"
+                    },
+                    {
+                        "name": "X-GDC-VALIDATE-RELATIONS",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "metaInclude",
+                        "in": "query",
+                        "description": "Include Meta objects.",
+                        "required": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "uniqueItems": true,
+                            "type": "array",
+                            "description": "Included meta objects",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "origin",
+                                    "all",
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "example": "metaInclude=origin,all"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Request successfully processed",
+                        "content": {
+                            "application/vnd.gooddata.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "VIEW"
+                    ],
+                    "description": "Contains minimal permission level required to view this object type."
+                }
+            },
+            "put": {
+                "tags": [
+                    "Catalog Views",
+                    "entities",
+                    "catalog-view-controller"
+                ],
+                "summary": "Put a Catalog View",
+                "operationId": "updateEntity@CatalogViews",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter",
+                        "in": "query",
+                        "description": "Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title=='Some Title';description=='desc'). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty=='Value 123').",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "title==someString;description==someString;root.id==321"
+                    },
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "description": "Array of included collections or individual relationships. Includes are separated by commas (e.g. include=entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \"ALL\" is present, all possible includes are used (include=ALL).\n\n__WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.",
+                        "required": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "catalogViews",
+                                    "root",
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "example": "root"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/vnd.gooddata.api+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JsonApiCatalogViewInDocument"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JsonApiCatalogViewInDocument"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Request successfully processed",
+                        "content": {
+                            "application/vnd.gooddata.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Contains minimal permission level required to manage this object type."
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Catalog Views",
+                    "entities",
+                    "catalog-view-controller"
+                ],
+                "summary": "Delete a Catalog View",
+                "operationId": "deleteEntity@CatalogViews",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/Deleted"
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Contains minimal permission level required to manage this object type."
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Catalog Views",
+                    "entities",
+                    "catalog-view-controller"
+                ],
+                "summary": "Patch a Catalog View",
+                "operationId": "patchEntity@CatalogViews",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter",
+                        "in": "query",
+                        "description": "Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title=='Some Title';description=='desc'). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty=='Value 123').",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "title==someString;description==someString;root.id==321"
+                    },
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "description": "Array of included collections or individual relationships. Includes are separated by commas (e.g. include=entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \"ALL\" is present, all possible includes are used (include=ALL).\n\n__WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.",
+                        "required": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "catalogViews",
+                                    "root",
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "example": "root"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/vnd.gooddata.api+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JsonApiCatalogViewPatchDocument"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JsonApiCatalogViewPatchDocument"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Request successfully processed",
+                        "content": {
+                            "application/vnd.gooddata.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Contains minimal permission level required to manage this object type."
+                }
+            }
         }
     },
     "components": {
@@ -36820,6 +37465,13 @@
                             "$ref": "#/components/schemas/DeclarativeAttributeHierarchy"
                         }
                     },
+                    "catalogViews": {
+                        "type": "array",
+                        "description": "A list of catalog views and their folders available in the model.",
+                        "items": {
+                            "$ref": "#/components/schemas/DeclarativeCatalogView"
+                        }
+                    },
                     "computedAttributes": {
                         "type": "array",
                         "description": "A list of computed attributes available in the model.",
@@ -37298,6 +37950,101 @@
                     }
                 },
                 "description": "A custom fiscal calendar definition."
+            },
+            "DeclarativeCatalogView": {
+                "required": [
+                    "id",
+                    "title"
+                ],
+                "type": "object",
+                "properties": {
+                    "catchAll": {
+                        "type": "boolean",
+                        "description": "Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true."
+                    },
+                    "description": {
+                        "maxLength": 10000,
+                        "type": "string",
+                        "description": "Catalog view description."
+                    },
+                    "id": {
+                        "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
+                        "type": "string",
+                        "description": "Catalog view ID.",
+                        "example": "sales"
+                    },
+                    "objectTypes": {
+                        "type": "array",
+                        "description": "The object types that the view can hold. A top-level view has at least one, a folder has none.",
+                        "items": {
+                            "type": "string",
+                            "description": "A type of object that a catalog view can hold.",
+                            "enum": [
+                                "attribute",
+                                "computedAttribute",
+                                "fact",
+                                "metric",
+                                "dashboard"
+                            ]
+                        }
+                    },
+                    "orderMode": {
+                        "type": "string",
+                        "description": "How the content of the view or folder is ordered.",
+                        "enum": [
+                            "ascending",
+                            "descending",
+                            "manual"
+                        ]
+                    },
+                    "root": {
+                        "$ref": "#/components/schemas/DeclarativeCatalogViewIdentifier"
+                    },
+                    "tags": {
+                        "uniqueItems": true,
+                        "type": "array",
+                        "description": "A list of tags.",
+                        "example": [
+                            "Sales"
+                        ],
+                        "items": {
+                            "type": "string",
+                            "description": "A list of tags.",
+                            "example": "[\"Sales\"]"
+                        }
+                    },
+                    "title": {
+                        "maxLength": 255,
+                        "type": "string",
+                        "description": "Catalog view title.",
+                        "example": "Sales"
+                    }
+                },
+                "description": "A catalog view or a folder of a catalog view."
+            },
+            "DeclarativeCatalogViewIdentifier": {
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
+                        "type": "string",
+                        "description": "Catalog view ID.",
+                        "example": "sales"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "A type.",
+                        "example": "catalogView",
+                        "enum": [
+                            "catalogView"
+                        ]
+                    }
+                },
+                "description": "A catalog view identifier."
             },
             "DeclarativeColorPalette": {
                 "required": [
@@ -39191,7 +39938,8 @@
                             "WEBHOOK",
                             "SMTP",
                             "DEFAULT_SMTP",
-                            "IN_PLATFORM"
+                            "IN_PLATFORM",
+                            "S3"
                         ]
                     },
                     "id": {
@@ -40080,6 +40828,7 @@
                             "SORT_CASE_SENSITIVE",
                             "SORT_COLLATION",
                             "METRIC_FORMAT_OVERRIDE",
+                            "DATE_FORMAT_OVERRIDE",
                             "ENABLE_AI_ON_DATA",
                             "ENABLE_AI_DATA_OBFUSCATION",
                             "ENABLE_AI_TRACE_OBFUSCATION",
@@ -42250,7 +42999,8 @@
                                     "workspaceTheme",
                                     "workspaceColorPalette",
                                     "fiscalCalendar",
-                                    "fiscalCalendarGranularity"
+                                    "fiscalCalendarGranularity",
+                                    "catalogView"
                                 ]
                             }
                         }
@@ -46464,6 +47214,553 @@
                 "oneOf": [
                     {
                         "$ref": "#/components/schemas/JsonApiAutomationLinkage"
+                    }
+                ]
+            },
+            "JsonApiCatalogViewIn": {
+                "required": [
+                    "attributes",
+                    "id",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "attributes": {
+                        "required": [
+                            "title"
+                        ],
+                        "type": "object",
+                        "properties": {
+                            "areRelationsValid": {
+                                "type": "boolean"
+                            },
+                            "catchAll": {
+                                "type": "boolean",
+                                "description": "Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true."
+                            },
+                            "description": {
+                                "maxLength": 10000,
+                                "type": "string"
+                            },
+                            "objectTypes": {
+                                "type": "array",
+                                "description": "The object types that the view can hold. A top-level view has at least one, a folder has none.",
+                                "items": {
+                                    "type": "string",
+                                    "description": "A type of object that a catalog view can hold.",
+                                    "enum": [
+                                        "attribute",
+                                        "computedAttribute",
+                                        "fact",
+                                        "metric",
+                                        "dashboard"
+                                    ]
+                                }
+                            },
+                            "orderMode": {
+                                "type": "string",
+                                "description": "How the content of the view or folder is ordered.",
+                                "enum": [
+                                    "ascending",
+                                    "descending",
+                                    "manual"
+                                ]
+                            },
+                            "tags": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "title": {
+                                "maxLength": 255,
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "id": {
+                        "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
+                        "type": "string",
+                        "description": "API identifier of an object",
+                        "example": "id1"
+                    },
+                    "relationships": {
+                        "type": "object",
+                        "properties": {
+                            "root": {
+                                "required": [
+                                    "data"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "data": {
+                                        "$ref": "#/components/schemas/JsonApiCatalogViewToOneLinkage"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Object type",
+                        "example": "catalogView",
+                        "enum": [
+                            "catalogView"
+                        ]
+                    }
+                },
+                "description": "JSON:API representation of catalogView entity."
+            },
+            "JsonApiCatalogViewInDocument": {
+                "required": [
+                    "data"
+                ],
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/JsonApiCatalogViewIn"
+                    }
+                }
+            },
+            "JsonApiCatalogViewLinkage": {
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "catalogView"
+                        ]
+                    }
+                },
+                "description": "The \\\"type\\\" and \\\"id\\\" to non-empty members."
+            },
+            "JsonApiCatalogViewOut": {
+                "required": [
+                    "attributes",
+                    "id",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "attributes": {
+                        "required": [
+                            "title"
+                        ],
+                        "type": "object",
+                        "properties": {
+                            "areRelationsValid": {
+                                "type": "boolean"
+                            },
+                            "catchAll": {
+                                "type": "boolean",
+                                "description": "Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true."
+                            },
+                            "description": {
+                                "maxLength": 10000,
+                                "type": "string"
+                            },
+                            "objectTypes": {
+                                "type": "array",
+                                "description": "The object types that the view can hold. A top-level view has at least one, a folder has none.",
+                                "items": {
+                                    "type": "string",
+                                    "description": "A type of object that a catalog view can hold.",
+                                    "enum": [
+                                        "attribute",
+                                        "computedAttribute",
+                                        "fact",
+                                        "metric",
+                                        "dashboard"
+                                    ]
+                                }
+                            },
+                            "orderMode": {
+                                "type": "string",
+                                "description": "How the content of the view or folder is ordered.",
+                                "enum": [
+                                    "ascending",
+                                    "descending",
+                                    "manual"
+                                ]
+                            },
+                            "tags": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "title": {
+                                "maxLength": 255,
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "id": {
+                        "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
+                        "type": "string",
+                        "description": "API identifier of an object",
+                        "example": "id1"
+                    },
+                    "meta": {
+                        "type": "object",
+                        "properties": {
+                            "origin": {
+                                "required": [
+                                    "originId",
+                                    "originType"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "originId": {
+                                        "type": "string",
+                                        "description": "defines id of the workspace where the entity comes from"
+                                    },
+                                    "originType": {
+                                        "type": "string",
+                                        "description": "defines type of the origin of the entity",
+                                        "enum": [
+                                            "NATIVE",
+                                            "PARENT"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "relationships": {
+                        "type": "object",
+                        "properties": {
+                            "root": {
+                                "required": [
+                                    "data"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "data": {
+                                        "$ref": "#/components/schemas/JsonApiCatalogViewToOneLinkage"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Object type",
+                        "example": "catalogView",
+                        "enum": [
+                            "catalogView"
+                        ]
+                    }
+                },
+                "description": "JSON:API representation of catalogView entity."
+            },
+            "JsonApiCatalogViewOutDocument": {
+                "required": [
+                    "data"
+                ],
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/JsonApiCatalogViewOut"
+                    },
+                    "included": {
+                        "uniqueItems": true,
+                        "type": "array",
+                        "description": "Included resources",
+                        "items": {
+                            "$ref": "#/components/schemas/JsonApiCatalogViewOutWithLinks"
+                        }
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/ObjectLinks"
+                    },
+                    "meta": {
+                        "type": "object",
+                        "properties": {
+                            "restricted": {
+                                "uniqueItems": true,
+                                "type": "array",
+                                "description": "References withheld from `included` because the caller may not view them. Their `relationships` entries are kept, so a client can render a placeholder instead of treating the reference as missing. Empty when the caller may view every reference in the payload; absent entirely when no object-level permissions apply to the request.",
+                                "items": {
+                                    "$ref": "#/components/schemas/RestrictedObject"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "JsonApiCatalogViewOutList": {
+                "required": [
+                    "data"
+                ],
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "uniqueItems": true,
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/JsonApiCatalogViewOutWithLinks"
+                        }
+                    },
+                    "included": {
+                        "uniqueItems": true,
+                        "type": "array",
+                        "description": "Included resources",
+                        "items": {
+                            "$ref": "#/components/schemas/JsonApiCatalogViewOutWithLinks"
+                        }
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/ListLinks"
+                    },
+                    "meta": {
+                        "type": "object",
+                        "properties": {
+                            "page": {
+                                "$ref": "#/components/schemas/PageMetadata"
+                            },
+                            "restricted": {
+                                "uniqueItems": true,
+                                "type": "array",
+                                "description": "References withheld from `included` because the caller may not view them. Their `relationships` entries are kept, so a client can render a placeholder instead of treating the reference as missing. Empty when the caller may view every reference in the payload; absent entirely when no object-level permissions apply to the request.",
+                                "items": {
+                                    "$ref": "#/components/schemas/RestrictedObject"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "A JSON:API document with a list of resources"
+            },
+            "JsonApiCatalogViewOutWithLinks": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/JsonApiCatalogViewOut"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ObjectLinksContainer"
+                    }
+                ]
+            },
+            "JsonApiCatalogViewPatch": {
+                "required": [
+                    "attributes",
+                    "id",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "areRelationsValid": {
+                                "type": "boolean"
+                            },
+                            "catchAll": {
+                                "type": "boolean",
+                                "description": "Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true."
+                            },
+                            "description": {
+                                "maxLength": 10000,
+                                "type": "string"
+                            },
+                            "objectTypes": {
+                                "type": "array",
+                                "description": "The object types that the view can hold. A top-level view has at least one, a folder has none.",
+                                "items": {
+                                    "type": "string",
+                                    "description": "A type of object that a catalog view can hold.",
+                                    "enum": [
+                                        "attribute",
+                                        "computedAttribute",
+                                        "fact",
+                                        "metric",
+                                        "dashboard"
+                                    ]
+                                }
+                            },
+                            "orderMode": {
+                                "type": "string",
+                                "description": "How the content of the view or folder is ordered.",
+                                "enum": [
+                                    "ascending",
+                                    "descending",
+                                    "manual"
+                                ]
+                            },
+                            "tags": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "title": {
+                                "maxLength": 255,
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "id": {
+                        "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
+                        "type": "string",
+                        "description": "API identifier of an object",
+                        "example": "id1"
+                    },
+                    "relationships": {
+                        "type": "object",
+                        "properties": {
+                            "root": {
+                                "required": [
+                                    "data"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "data": {
+                                        "$ref": "#/components/schemas/JsonApiCatalogViewToOneLinkage"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Object type",
+                        "example": "catalogView",
+                        "enum": [
+                            "catalogView"
+                        ]
+                    }
+                },
+                "description": "JSON:API representation of patching catalogView entity."
+            },
+            "JsonApiCatalogViewPatchDocument": {
+                "required": [
+                    "data"
+                ],
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/JsonApiCatalogViewPatch"
+                    }
+                }
+            },
+            "JsonApiCatalogViewPostOptionalId": {
+                "required": [
+                    "attributes",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "attributes": {
+                        "required": [
+                            "title"
+                        ],
+                        "type": "object",
+                        "properties": {
+                            "areRelationsValid": {
+                                "type": "boolean"
+                            },
+                            "catchAll": {
+                                "type": "boolean",
+                                "description": "Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true."
+                            },
+                            "description": {
+                                "maxLength": 10000,
+                                "type": "string"
+                            },
+                            "objectTypes": {
+                                "type": "array",
+                                "description": "The object types that the view can hold. A top-level view has at least one, a folder has none.",
+                                "items": {
+                                    "type": "string",
+                                    "description": "A type of object that a catalog view can hold.",
+                                    "enum": [
+                                        "attribute",
+                                        "computedAttribute",
+                                        "fact",
+                                        "metric",
+                                        "dashboard"
+                                    ]
+                                }
+                            },
+                            "orderMode": {
+                                "type": "string",
+                                "description": "How the content of the view or folder is ordered.",
+                                "enum": [
+                                    "ascending",
+                                    "descending",
+                                    "manual"
+                                ]
+                            },
+                            "tags": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "title": {
+                                "maxLength": 255,
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "id": {
+                        "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
+                        "type": "string",
+                        "description": "API identifier of an object",
+                        "example": "id1"
+                    },
+                    "relationships": {
+                        "type": "object",
+                        "properties": {
+                            "root": {
+                                "required": [
+                                    "data"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "data": {
+                                        "$ref": "#/components/schemas/JsonApiCatalogViewToOneLinkage"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Object type",
+                        "example": "catalogView",
+                        "enum": [
+                            "catalogView"
+                        ]
+                    }
+                },
+                "description": "JSON:API representation of catalogView entity."
+            },
+            "JsonApiCatalogViewPostOptionalIdDocument": {
+                "required": [
+                    "data"
+                ],
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/JsonApiCatalogViewPostOptionalId"
+                    }
+                }
+            },
+            "JsonApiCatalogViewToOneLinkage": {
+                "description": "References to other resource objects in a to-one (\\\"relationship\\\"). Relationships can be specified by including a member in a resource's links object.",
+                "nullable": true,
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/JsonApiCatalogViewLinkage"
                     }
                 ]
             },
@@ -56536,7 +57833,8 @@
                                     "WEBHOOK",
                                     "SMTP",
                                     "DEFAULT_SMTP",
-                                    "IN_PLATFORM"
+                                    "IN_PLATFORM",
+                                    "S3"
                                 ]
                             },
                             "name": {
@@ -56662,6 +57960,9 @@
                                         "$ref": "#/components/schemas/InPlatform"
                                     },
                                     {
+                                        "$ref": "#/components/schemas/S3"
+                                    },
+                                    {
                                         "$ref": "#/components/schemas/Smtp"
                                     },
                                     {
@@ -56784,6 +58085,9 @@
                                         "$ref": "#/components/schemas/InPlatform"
                                     },
                                     {
+                                        "$ref": "#/components/schemas/S3"
+                                    },
+                                    {
                                         "$ref": "#/components/schemas/Smtp"
                                     },
                                     {
@@ -56799,7 +58103,8 @@
                                     "WEBHOOK",
                                     "SMTP",
                                     "DEFAULT_SMTP",
-                                    "IN_PLATFORM"
+                                    "IN_PLATFORM",
+                                    "S3"
                                 ]
                             },
                             "inPlatformNotification": {
@@ -56938,6 +58243,9 @@
                                         "$ref": "#/components/schemas/InPlatform"
                                     },
                                     {
+                                        "$ref": "#/components/schemas/S3"
+                                    },
+                                    {
                                         "$ref": "#/components/schemas/Smtp"
                                     },
                                     {
@@ -57038,6 +58346,9 @@
                                     },
                                     {
                                         "$ref": "#/components/schemas/InPlatform"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/S3"
                                     },
                                     {
                                         "$ref": "#/components/schemas/Smtp"
@@ -57884,6 +59195,7 @@
                                     "SORT_CASE_SENSITIVE",
                                     "SORT_COLLATION",
                                     "METRIC_FORMAT_OVERRIDE",
+                                    "DATE_FORMAT_OVERRIDE",
                                     "ENABLE_AI_ON_DATA",
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
@@ -57999,6 +59311,7 @@
                                     "SORT_CASE_SENSITIVE",
                                     "SORT_COLLATION",
                                     "METRIC_FORMAT_OVERRIDE",
+                                    "DATE_FORMAT_OVERRIDE",
                                     "ENABLE_AI_ON_DATA",
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
@@ -58139,6 +59452,7 @@
                                             "SORT_CASE_SENSITIVE",
                                             "SORT_COLLATION",
                                             "METRIC_FORMAT_OVERRIDE",
+                                            "DATE_FORMAT_OVERRIDE",
                                             "ENABLE_AI_ON_DATA",
                                             "ENABLE_AI_DATA_OBFUSCATION",
                                             "ENABLE_AI_TRACE_OBFUSCATION",
@@ -58245,6 +59559,7 @@
                                     "SORT_CASE_SENSITIVE",
                                     "SORT_COLLATION",
                                     "METRIC_FORMAT_OVERRIDE",
+                                    "DATE_FORMAT_OVERRIDE",
                                     "ENABLE_AI_ON_DATA",
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
@@ -65813,6 +67128,7 @@
                                     "SORT_CASE_SENSITIVE",
                                     "SORT_COLLATION",
                                     "METRIC_FORMAT_OVERRIDE",
+                                    "DATE_FORMAT_OVERRIDE",
                                     "ENABLE_AI_ON_DATA",
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
@@ -65925,6 +67241,7 @@
                                     "SORT_CASE_SENSITIVE",
                                     "SORT_COLLATION",
                                     "METRIC_FORMAT_OVERRIDE",
+                                    "DATE_FORMAT_OVERRIDE",
                                     "ENABLE_AI_ON_DATA",
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
@@ -69169,6 +70486,7 @@
                                     "SORT_CASE_SENSITIVE",
                                     "SORT_COLLATION",
                                     "METRIC_FORMAT_OVERRIDE",
+                                    "DATE_FORMAT_OVERRIDE",
                                     "ENABLE_AI_ON_DATA",
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
@@ -69281,6 +70599,7 @@
                                     "SORT_CASE_SENSITIVE",
                                     "SORT_COLLATION",
                                     "METRIC_FORMAT_OVERRIDE",
+                                    "DATE_FORMAT_OVERRIDE",
                                     "ENABLE_AI_ON_DATA",
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
@@ -69459,6 +70778,7 @@
                                     "SORT_CASE_SENSITIVE",
                                     "SORT_COLLATION",
                                     "METRIC_FORMAT_OVERRIDE",
+                                    "DATE_FORMAT_OVERRIDE",
                                     "ENABLE_AI_ON_DATA",
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
@@ -69570,6 +70890,7 @@
                                     "SORT_CASE_SENSITIVE",
                                     "SORT_COLLATION",
                                     "METRIC_FORMAT_OVERRIDE",
+                                    "DATE_FORMAT_OVERRIDE",
                                     "ENABLE_AI_ON_DATA",
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
@@ -71092,6 +72413,9 @@
                     },
                     {
                         "$ref": "#/components/schemas/InPlatform"
+                    },
+                    {
+                        "$ref": "#/components/schemas/S3"
                     }
                 ]
             },
@@ -76771,6 +78095,7 @@
                             "SORT_CASE_SENSITIVE",
                             "SORT_COLLATION",
                             "METRIC_FORMAT_OVERRIDE",
+                            "DATE_FORMAT_OVERRIDE",
                             "ENABLE_AI_ON_DATA",
                             "ENABLE_AI_DATA_OBFUSCATION",
                             "ENABLE_AI_TRACE_OBFUSCATION",
@@ -76915,6 +78240,107 @@
                 },
                 "description": "Footer section of the slide",
                 "nullable": true
+            },
+            "S3": {
+                "required": [
+                    "type"
+                ],
+                "type": "object",
+                "description": "S3 destination for exported files. The properties bucket, region and auth are required on create and update.",
+                "allOf": [
+                    {
+                        "type": "object",
+                        "properties": {
+                            "auth": {
+                                "$ref": "#/components/schemas/S3Auth"
+                            },
+                            "bucket": {
+                                "maxLength": 63,
+                                "minLength": 3,
+                                "type": "string",
+                                "description": "Name of the bucket.",
+                                "example": "acme-exports"
+                            },
+                            "endpoint": {
+                                "maxLength": 2048,
+                                "pattern": "^$|^https\\://.*",
+                                "type": "string",
+                                "description": "Endpoint of an S3-compatible store. Leave empty for AWS. An empty string in a PATCH removes the stored endpoint.",
+                                "nullable": true,
+                                "example": "https://s3.example.com"
+                            },
+                            "prefix": {
+                                "maxLength": 255,
+                                "type": "string",
+                                "description": "Key prefix under which all files are written. No leading or trailing slash. An empty string in a PATCH removes the stored prefix.",
+                                "nullable": true,
+                                "example": "gooddata/exports"
+                            },
+                            "region": {
+                                "maxLength": 32,
+                                "pattern": "[a-z0-9]+(-[a-z0-9]+)*",
+                                "type": "string",
+                                "description": "Region of the bucket.",
+                                "example": "eu-west-1"
+                            },
+                            "type": {
+                                "type": "string",
+                                "description": "The destination type.",
+                                "enum": [
+                                    "S3"
+                                ]
+                            }
+                        }
+                    }
+                ]
+            },
+            "S3AccessKeyAuth": {
+                "required": [
+                    "type"
+                ],
+                "type": "object",
+                "description": "Authentication with the access key of an IAM user.",
+                "allOf": [
+                    {
+                        "type": "object",
+                        "properties": {
+                            "accessKeyId": {
+                                "maxLength": 128,
+                                "type": "string",
+                                "description": "The access key ID.",
+                                "example": "AKIAIOSFODNN7EXAMPLE"
+                            },
+                            "hasSecretAccessKey": {
+                                "type": "boolean",
+                                "description": "Flag indicating if the destination has a secret access key.",
+                                "nullable": true,
+                                "readOnly": true
+                            },
+                            "secretAccessKey": {
+                                "maxLength": 255,
+                                "type": "string",
+                                "description": "The secret access key.",
+                                "nullable": true,
+                                "writeOnly": true
+                            },
+                            "type": {
+                                "type": "string",
+                                "description": "The authentication type.",
+                                "enum": [
+                                    "ACCESS_KEY"
+                                ]
+                            }
+                        }
+                    }
+                ]
+            },
+            "S3Auth": {
+                "type": "object",
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/S3AccessKeyAuth"
+                    }
+                ]
             },
             "ScheduleCacheRetention": {
                 "required": [

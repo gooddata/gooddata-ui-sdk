@@ -190,6 +190,7 @@ import {
     type IDataSetMetadataObject,
     type IDataset,
     type IDateFilter,
+    type IDateFormatOverrideSetting,
     type IDefaultExportTemplate,
     type IDimension,
     type IExecutionConfig,
@@ -1223,6 +1224,7 @@ class DummyOrganization implements IOrganization {
             setLocale: () => Promise.resolve(),
             setMetadataLocale: () => Promise.resolve(),
             setFormatLocale: () => Promise.resolve(),
+            deleteFormatLocale: () => Promise.resolve(),
             setSeparators: () => Promise.resolve(),
             setActiveLlmEndpoint: () => Promise.resolve(),
             setActiveLlmProvider: () => Promise.resolve(),
@@ -1262,6 +1264,8 @@ class DummyOrganization implements IOrganization {
             deleteExportCsvCustomDelimiter: () => Promise.resolve(),
             setMaxZoomLevel: () => Promise.resolve(),
             setMetricFormatOverride: () => Promise.resolve(),
+            setDateFormatOverride: () => Promise.resolve(),
+            deleteDateFormatOverride: () => Promise.resolve(),
             setActiveCalendars: () => Promise.resolve(),
             setGeoIconSheet: () => Promise.resolve(),
             deleteGeoIconSheet: () => Promise.resolve(),
@@ -1506,6 +1510,10 @@ class DummyWorkspaceSettingsService implements IWorkspaceSettingsService {
         return Promise.resolve();
     }
 
+    deleteFormatLocale(): Promise<void> {
+        return Promise.resolve();
+    }
+
     setSeparators(_separators: ISeparators): Promise<void> {
         return Promise.resolve();
     }
@@ -1631,6 +1639,14 @@ class DummyWorkspaceSettingsService implements IWorkspaceSettingsService {
     }
 
     deleteMetricFormatOverride(): Promise<void> {
+        return Promise.resolve();
+    }
+
+    setDateFormatOverride(_override: IDateFormatOverrideSetting): Promise<void> {
+        return Promise.resolve();
+    }
+
+    deleteDateFormatOverride(): Promise<void> {
         return Promise.resolve();
     }
 }

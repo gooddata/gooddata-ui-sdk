@@ -106,7 +106,7 @@ When you pass all of them, Analytical Designer starts without a request of its o
 | `formatLocale`, `separators` | How numbers and dates are formatted. The defaults come from the settings. |
 | `isReadOnly` | Hides the actions that change the visualization: save, save as, and create new. |
 | `hiddenActions` | Header actions to hide: `"open"`, `"clear"`, `"export"`, `"save"`, `"saveAs"`, and `"openInAnalyticalDesigner"`. |
-| `displayedActions` | Header actions to show that are hidden by default: `"cancel"`. |
+| `displayedActions` | Header actions to show that are hidden by default: `"cancel"` and `"openInAnalyticalDesigner"`. |
 | `includeObjectsWithTags`, `excludeObjectsWithTags` | Show only the catalog items with one of the tags, or hide the ones with one of the tags. |
 | `asOfDate` | Date that relative date filters are computed from, in the `YYYY-MM-DD` format. |
 | `allowDashboardLinks` | Whether the drill-to-dashboard configuration can link dashboards. |

@@ -635,6 +635,9 @@ export type DataSourceUserPermission = "MANAGE" | "USE";
 // @public
 export type DataValue = null | string | number;
 
+// @alpha
+export const DATE_FORMAT_OVERRIDE_GRANULARITIES: readonly ["YEAR", "QUARTER", "MONTH", "WEEK", "DAY", "HOUR", "MINUTE", "SECOND", "WEEK_OF_YEAR", "DAY_OF_WEEK", "DAY_OF_MONTH", "DAY_OF_YEAR", "MONTH_OF_YEAR", "QUARTER_OF_YEAR", "HOUR_OF_DAY", "MINUTE_OF_HOUR", "SECOND_OF_MINUTE"];
+
 // @public
 export type DateAttributeGranularity = "GDC.time.year" | "GDC.time.fiscal_year" | "GDC.time.week_us" | "GDC.time.week_in_year" | "GDC.time.week_in_quarter" | "GDC.time.week" | "GDC.time.euweek_in_year" | "GDC.time.euweek_in_quarter" | "GDC.time.quarter" | "GDC.time.fiscal_quarter" | "GDC.time.quarter_in_year" | "GDC.time.month" | "GDC.time.fiscal_month" | "GDC.time.month_in_quarter" | "GDC.time.month_in_year" | "GDC.time.day_in_year" | "GDC.time.day_in_quarter" | "GDC.time.day_in_month" | "GDC.time.day_in_week" | "GDC.time.day_in_euweek" | "GDC.time.date" | "GDC.time.hour" | "GDC.time.hour_in_day" | "GDC.time.minute" | "GDC.time.minute_in_hour" | "GDC.time.minute_in_day" | "GDC.time.second" | "GDC.time.second_in_minute" | "GDC.time.second_in_day";
 
@@ -679,6 +682,9 @@ export type DateFilterRelativeType = "relative";
 
 // @beta
 export type DateFilterType = DateFilterRelativeType | DateFilterAbsoluteType;
+
+// @alpha
+export type DateFormatOverrideGranularity = (typeof DATE_FORMAT_OVERRIDE_GRANULARITIES)[number];
 
 // @public
 export const DateGranularity: {
@@ -3252,6 +3258,11 @@ export interface IDateFilterOption {
     visible: boolean;
 }
 
+// @alpha
+export interface IDateFormatOverrideSetting {
+    formats: Partial<Record<DateFormatOverrideGranularity, string>>;
+}
+
 // @alpha (undocumented)
 export interface IDateHierarchyReference {
     // (undocumented)
@@ -4168,6 +4179,7 @@ export interface IFeatureFlags {
     enableComputedAttributes?: boolean;
     enableConditionalFormatting?: boolean;
     enableCreateVisualizationWorkspacePermission?: boolean;
+    enableCustomDateFormat?: boolean;
     enableCustomGeoCollection?: boolean;
     // @alpha
     enableCustomTooltip?: boolean;
@@ -5986,6 +5998,8 @@ export interface IPermanentSettings {
     dataLocale?: string;
     // @alpha
     dateFilterConfig?: IDateFilterConfig;
+    // @alpha
+    dateFormatOverride?: IDateFormatOverrideSetting;
     // @beta
     defaultExportTemplate?: IDefaultExportTemplate;
     // @alpha

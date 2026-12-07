@@ -81,6 +81,8 @@ In edit mode, the creation panel has a **Visualization** item. When the user dra
 | New, from the creation panel | Saves the visualization and puts it into the placeholder. | **Open**, **Export**, and **Save as** are hidden. **Cancel** is shown. |
 | New, from the visualization list | Saves the visualization. It appears in the visualization list, and the user adds it to the layout from there. | **Open**, **Export**, and **Save as** are hidden. **Cancel** is shown. |
 
+**Open in Analytical Designer** is hidden in all flows. To show it, set `insightEditorConfig: { displayedActions: ["openInAnalyticalDesigner"] }` in the dashboard config. Do this only when your application serves Analytical Designer at `/workspace/<workspace-id>/analyze`. When `isEmbedded` is `true`, the dashboard always hides this action. To hide more header actions in all flows, add them to `insightEditorConfig.hiddenActions`.
+
 When a visualization is saved but cannot be added to the dashboard, the dashboard shows a message and removes the placeholder. The visualization stays saved.
 
 Escape closes the topmost layer first, for example an open dropdown. When Escape or a click outside reaches the editor itself, Analytical Designer closes. If the user has unsaved changes in an edited visualization or a metric, it asks for confirmation first.

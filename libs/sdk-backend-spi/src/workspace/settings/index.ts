@@ -5,6 +5,7 @@ import {
     type IActiveCalendars,
     type IAiRateLimit,
     type IAlertDefault,
+    type IDateFormatOverrideSetting,
     type IDefaultExportTemplate,
     type IFiscalYear,
     type IMetricFormatOverrideSetting,
@@ -72,6 +73,13 @@ export interface IWorkspaceSettingsService {
      * @returns promise
      */
     setFormatLocale(locale: string): Promise<void>;
+
+    /**
+     * Deletes the format locale of the current workspace, so the inherited value applies.
+     *
+     * @returns promise
+     */
+    deleteFormatLocale(): Promise<void>;
 
     /**
      * Set separators for the current workspace
@@ -380,4 +388,22 @@ export interface IWorkspaceSettingsService {
      * @returns promise
      */
     deleteMetricFormatOverride(): Promise<void>;
+
+    /**
+     * Sets custom date format for the current workspace.
+     *
+     * @param override - mapping of date granularities to ICU date patterns.
+     *
+     * @returns promise
+     * @alpha
+     */
+    setDateFormatOverride(override: IDateFormatOverrideSetting): Promise<void>;
+
+    /**
+     * Deletes custom date format from workspace settings, returning to the inherited format.
+     *
+     * @returns promise
+     * @alpha
+     */
+    deleteDateFormatOverride(): Promise<void>;
 }
