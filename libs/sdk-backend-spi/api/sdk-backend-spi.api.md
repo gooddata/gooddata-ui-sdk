@@ -101,6 +101,7 @@ import { IDataSourceScanRequest } from '@gooddata/sdk-model';
 import { IDataSourceScanResult } from '@gooddata/sdk-model';
 import type { IDateFilter } from '@gooddata/sdk-model';
 import { IDateFilterConfig } from '@gooddata/sdk-model';
+import { IDateFormatOverrideSetting } from '@gooddata/sdk-model';
 import { IDateHierarchyTemplate } from '@gooddata/sdk-model';
 import { IDeclarativeLogicalModel } from '@gooddata/sdk-model';
 import { IDefaultExportTemplate } from '@gooddata/sdk-model';
@@ -2713,10 +2714,13 @@ export interface IOrganizationSettingsService {
     // @alpha
     deleteAiRateLimit(): Promise<void>;
     deleteColorPalette(): Promise<void>;
+    // @alpha
+    deleteDateFormatOverride(): Promise<void>;
     // @beta
     deleteDefaultExportTemplate(): Promise<void>;
     // @alpha
     deleteExportCsvCustomDelimiter(): Promise<void>;
+    deleteFormatLocale(): Promise<void>;
     // @alpha
     deleteGeoIconSheet(): Promise<void>;
     deleteTheme(): Promise<void>;
@@ -2744,6 +2748,8 @@ export interface IOrganizationSettingsService {
     // @alpha
     setDashboardFiltersApplyMode(dashboardFiltersApplyMode: DashboardFiltersApplyMode): Promise<void>;
     setDateFormat(dateFormat: string): Promise<void>;
+    // @alpha
+    setDateFormatOverride(override: IDateFormatOverrideSetting): Promise<void>;
     // @beta
     setDefaultExportTemplate(value: IDefaultExportTemplate): Promise<void>;
     // @alpha
@@ -3296,10 +3302,15 @@ export { IUserSettings }
 // @public
 export interface IUserSettingsService {
     deleteColorPalette(): Promise<void>;
+    // @alpha
+    deleteDateFormatOverride(): Promise<void>;
+    deleteFormatLocale(): Promise<void>;
     deleteLocale(): Promise<void>;
     deleteTheme(): Promise<void>;
     getSettings(): Promise<IUserSettings>;
     setColorPalette(colorPalette: string | ObjRef): Promise<void>;
+    // @alpha
+    setDateFormatOverride(override: IDateFormatOverrideSetting): Promise<void>;
     setFormatLocale(locale: string): Promise<void>;
     setLocale(locale: string): Promise<void>;
     setMetadataLocale(locale: string): Promise<void>;
@@ -3812,12 +3823,15 @@ export interface IWorkspaceSettingsService {
     deleteColorPalette(): Promise<void>;
     // @alpha
     deleteDashboardFiltersApplyMode(): Promise<void>;
+    // @alpha
+    deleteDateFormatOverride(): Promise<void>;
     // @beta
     deleteDefaultExportTemplate(): Promise<void>;
     // @alpha
     deleteEnableDrillToUrlByDefault(): Promise<void>;
     // @alpha
     deleteExportCsvCustomDelimiter(): Promise<void>;
+    deleteFormatLocale(): Promise<void>;
     deleteMetricFormatOverride(): Promise<void>;
     deleteTheme(): Promise<void>;
     // @alpha
@@ -3838,6 +3852,8 @@ export interface IWorkspaceSettingsService {
     // @alpha
     setDashboardFiltersApplyMode(dashboardFiltersApplyMode: DashboardFiltersApplyMode): Promise<void>;
     setDateFormat(dateFormat: string): Promise<void>;
+    // @alpha
+    setDateFormatOverride(override: IDateFormatOverrideSetting): Promise<void>;
     // @beta
     setDefaultExportTemplate(value: IDefaultExportTemplate): Promise<void>;
     // @alpha

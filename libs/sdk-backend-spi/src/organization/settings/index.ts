@@ -5,6 +5,7 @@ import {
     type IActiveCalendars,
     type IAiRateLimit,
     type IAlertDefault,
+    type IDateFormatOverrideSetting,
     type IDefaultExportTemplate,
     type IFiscalYear,
     type IMetricFormatOverrideSetting,
@@ -73,6 +74,13 @@ export interface IOrganizationSettingsService {
      * @returns promise
      */
     setFormatLocale(locale: string): Promise<void>;
+
+    /**
+     * Deletes the format locale of the organization, so the inherited value applies.
+     *
+     * @returns promise
+     */
+    deleteFormatLocale(): Promise<void>;
 
     /**
      * Set separators for the organization
@@ -429,6 +437,25 @@ export interface IOrganizationSettingsService {
      * @returns promise
      */
     setMetricFormatOverride(override: IMetricFormatOverrideSetting): Promise<void>;
+
+    /**
+     * Sets custom date format for organization.
+     *
+     * @param override - mapping of date granularities to ICU date patterns.
+     *
+     * @returns promise
+     * @alpha
+     */
+    setDateFormatOverride(override: IDateFormatOverrideSetting): Promise<void>;
+
+    /**
+     * Deletes custom date format from organization settings, returning to the format of the format
+     * locale.
+     *
+     * @returns promise
+     * @alpha
+     */
+    deleteDateFormatOverride(): Promise<void>;
 
     /**
      * Sets the maximum zoom level allowed for geo visualizations in the organization.

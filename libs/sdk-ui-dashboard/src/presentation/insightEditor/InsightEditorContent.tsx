@@ -20,6 +20,7 @@ import { useDashboardEventDispatch } from "../../model/react/useDashboardEventDi
 import {
     selectAgGridToken,
     selectColorPalette,
+    selectInsightEditorConfig,
     selectIsEmbedded,
     selectIsWhiteLabeled,
     selectLocale,
@@ -218,6 +219,7 @@ function useRoute(target: InsightEditorTarget, isEditMode: boolean) {
     const isEmbedded = useDashboardSelector(selectIsEmbedded);
     const canManageWorkspace = useDashboardSelector(selectCanManageWorkspace);
     const canCreateVisualization = useDashboardSelector(selectCanCreateVisualization);
+    const hostConfig = useDashboardSelector(selectInsightEditorConfig);
 
     const widgetInsightRef = useMemo(
         () => (widgetInsight ? insightRef(widgetInsight) : undefined),
@@ -236,6 +238,7 @@ function useRoute(target: InsightEditorTarget, isEditMode: boolean) {
                 isEmbedded,
                 canManageWorkspace,
                 canCreateVisualization,
+                hostConfig,
             }),
         [
             target,
@@ -246,6 +249,7 @@ function useRoute(target: InsightEditorTarget, isEditMode: boolean) {
             isEmbedded,
             canManageWorkspace,
             canCreateVisualization,
+            hostConfig,
         ],
     );
 }

@@ -3169,7 +3169,8 @@
                                     "workspaceTheme",
                                     "workspaceColorPalette",
                                     "fiscalCalendar",
-                                    "fiscalCalendarGranularity"
+                                    "fiscalCalendarGranularity",
+                                    "catalogView"
                                 ]
                             }
                         }
@@ -3558,6 +3559,9 @@
                     },
                     {
                         "$ref": "#/components/schemas/InPlatform"
+                    },
+                    {
+                        "$ref": "#/components/schemas/S3"
                     }
                 ]
             },
@@ -4435,6 +4439,102 @@
                         "$ref": "#/components/schemas/Relative"
                     }
                 }
+            },
+            "S3": {
+                "required": [
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "auth": {
+                        "$ref": "#/components/schemas/S3Auth"
+                    },
+                    "bucket": {
+                        "maxLength": 63,
+                        "minLength": 3,
+                        "type": "string",
+                        "description": "Name of the bucket.",
+                        "example": "acme-exports"
+                    },
+                    "endpoint": {
+                        "maxLength": 2048,
+                        "pattern": "^$|^https\\://.*",
+                        "type": "string",
+                        "description": "Endpoint of an S3-compatible store. Leave empty for AWS. An empty string in a PATCH removes the stored endpoint.",
+                        "nullable": true,
+                        "example": "https://s3.example.com"
+                    },
+                    "prefix": {
+                        "maxLength": 255,
+                        "type": "string",
+                        "description": "Key prefix under which all files are written. No leading or trailing slash. An empty string in a PATCH removes the stored prefix.",
+                        "nullable": true,
+                        "example": "gooddata/exports"
+                    },
+                    "region": {
+                        "maxLength": 32,
+                        "pattern": "[a-z0-9]+(-[a-z0-9]+)*",
+                        "type": "string",
+                        "description": "Region of the bucket.",
+                        "example": "eu-west-1"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "The destination type.",
+                        "enum": [
+                            "S3"
+                        ]
+                    }
+                },
+                "description": "S3 destination for exported files. The properties bucket, region and auth are required on create and update."
+            },
+            "S3AccessKeyAuth": {
+                "required": [
+                    "type"
+                ],
+                "type": "object",
+                "description": "Authentication with the access key of an IAM user.",
+                "allOf": [
+                    {
+                        "type": "object",
+                        "properties": {
+                            "accessKeyId": {
+                                "maxLength": 128,
+                                "type": "string",
+                                "description": "The access key ID.",
+                                "example": "AKIAIOSFODNN7EXAMPLE"
+                            },
+                            "hasSecretAccessKey": {
+                                "type": "boolean",
+                                "description": "Flag indicating if the destination has a secret access key.",
+                                "nullable": true,
+                                "readOnly": true
+                            },
+                            "secretAccessKey": {
+                                "maxLength": 255,
+                                "type": "string",
+                                "description": "The secret access key.",
+                                "nullable": true,
+                                "writeOnly": true
+                            },
+                            "type": {
+                                "type": "string",
+                                "description": "The authentication type.",
+                                "enum": [
+                                    "ACCESS_KEY"
+                                ]
+                            }
+                        }
+                    }
+                ]
+            },
+            "S3Auth": {
+                "type": "object",
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/S3AccessKeyAuth"
+                    }
+                ]
             },
             "Settings": {
                 "type": "object",

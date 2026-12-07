@@ -51,6 +51,13 @@ export type AnalyticalDesignerHiddenAction =
     | "openInAnalyticalDesigner";
 
 /**
+ * An action of the Analytical Designer header that is hidden until a host displays it.
+ *
+ * @alpha
+ */
+export type AnalyticalDesignerDisplayedAction = "cancel" | "openInAnalyticalDesigner";
+
+/**
  * Callbacks that forward the Analytical Designer telemetry into the host's pipeline.
  *
  * @alpha
@@ -172,8 +179,12 @@ export interface IAnalyticalDesignerConfig {
 
     /**
      * Header actions to show that are hidden by default.
+     *
+     * @remarks
+     * The `openInAnalyticalDesigner` action opens the visualization at `/workspace/<workspace>/analyze`
+     * of the current page. Display it only when that page serves Analytical Designer.
      */
-    displayedActions?: Array<"cancel">;
+    displayedActions?: AnalyticalDesignerDisplayedAction[];
 
     /**
      * Whether the drill-to-dashboard configuration can link dashboards.

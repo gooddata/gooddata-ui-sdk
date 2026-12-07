@@ -10,6 +10,7 @@ import {
     type IActiveCalendars,
     type IAiRateLimit,
     type IAlertDefault,
+    type IDateFormatOverrideSetting,
     type IDefaultExportTemplate,
     type IFiscalYear,
     type IMetricFormatOverrideSetting,
@@ -44,6 +45,10 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
 
     async setFormatLocale(locale: string): Promise<void> {
         return this.decorated.setFormatLocale(locale);
+    }
+
+    async deleteFormatLocale(): Promise<void> {
+        return this.decorated.deleteFormatLocale();
     }
 
     async setSeparators(separators: ISeparators): Promise<void> {
@@ -172,5 +177,13 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
 
     async deleteMetricFormatOverride(): Promise<void> {
         return this.decorated.deleteMetricFormatOverride();
+    }
+
+    async setDateFormatOverride(override: IDateFormatOverrideSetting): Promise<void> {
+        return this.decorated.setDateFormatOverride(override);
+    }
+
+    async deleteDateFormatOverride(): Promise<void> {
+        return this.decorated.deleteDateFormatOverride();
     }
 }

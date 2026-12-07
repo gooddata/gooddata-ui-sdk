@@ -18,6 +18,62 @@ export interface IMetricFormatOverrideSetting {
 }
 
 /**
+ * Date granularities that a custom date format can be set for.
+ *
+ * @remarks
+ * The values are the backend granularity names, not the `GDC.time.*` names of
+ * {@link DateAttributeGranularity}. Calendar granularities come first, then the numbered ones.
+ * Fiscal granularities have no custom format.
+ *
+ * @alpha
+ */
+export const DATE_FORMAT_OVERRIDE_GRANULARITIES = [
+    "YEAR",
+    "QUARTER",
+    "MONTH",
+    "WEEK",
+    "DAY",
+    "HOUR",
+    "MINUTE",
+    "SECOND",
+    "WEEK_OF_YEAR",
+    "DAY_OF_WEEK",
+    "DAY_OF_MONTH",
+    "DAY_OF_YEAR",
+    "MONTH_OF_YEAR",
+    "QUARTER_OF_YEAR",
+    "HOUR_OF_DAY",
+    "MINUTE_OF_HOUR",
+    "SECOND_OF_MINUTE",
+] as const;
+
+/**
+ * Date granularity that a custom date format can be set for.
+ *
+ * @remarks
+ * One of {@link DATE_FORMAT_OVERRIDE_GRANULARITIES}.
+ *
+ * @alpha
+ */
+export type DateFormatOverrideGranularity = (typeof DATE_FORMAT_OVERRIDE_GRANULARITIES)[number];
+
+/**
+ * Describes custom date format configuration.
+ *
+ * @alpha
+ */
+export interface IDateFormatOverrideSetting {
+    /**
+     * Mapping of date granularity to an ICU date pattern.
+     *
+     * @remarks
+     * A granularity without a pattern uses the pattern of the effective format locale.
+     * An empty map hides the patterns inherited from a higher level.
+     */
+    formats: Partial<Record<DateFormatOverrideGranularity, string>>;
+}
+
+/**
  * Scope of an export template referenced by the default export template setting.
  *
  * @remarks
@@ -445,6 +501,12 @@ export interface IPermanentSettings {
     currencyFormatOverride?: string | null;
 
     /**
+     * Custom date format configuration.
+     * @alpha
+     */
+    dateFormatOverride?: IDateFormatOverrideSetting;
+
+    /**
      * LLM endpoint id as default for the platform.
      */
     llmEndpoint?: ILlmEndpoint;
@@ -554,6 +616,11 @@ export interface IFeatureFlags {
      * Enables UI and API support for metric type selection and metric format overrides management.
      */
     enableMetricFormatOverrides?: boolean;
+
+    /**
+     * Enables custom date formats set by the date format override setting.
+     */
+    enableCustomDateFormat?: boolean;
 
     /**
      * Enables column-level (object-level) permissions: the backend enforces per-object

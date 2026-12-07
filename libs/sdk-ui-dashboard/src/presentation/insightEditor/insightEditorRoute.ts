@@ -1,10 +1,13 @@
 // (C) 2020-2026 GoodData Corporation
 
 import { type ObjRef } from "@gooddata/sdk-model";
+import {
+    type AnalyticalDesignerDisplayedAction,
+    type AnalyticalDesignerHiddenAction,
+} from "@gooddata/sdk-ui-analytical-designer";
 
+import { type DashboardConfig } from "../../model/types/commonTypes.js";
 import { type InsightEditorTarget } from "../../model/types/insightEditorTypes.js";
-
-type HiddenAction = "open" | "clear" | "export" | "save" | "saveAs" | "openInAnalyticalDesigner";
 
 export interface IInsightEditorRouteInput {
     target: InsightEditorTarget;
@@ -19,6 +22,7 @@ export interface IInsightEditorRouteInput {
     isEmbedded: boolean;
     canManageWorkspace: boolean;
     canCreateVisualization: boolean;
+    hostConfig: DashboardConfig["insightEditorConfig"];
 }
 
 /**
@@ -28,8 +32,8 @@ export interface IInsightEditorRoute {
     insight: ObjRef | undefined;
     config: {
         isEmbedded: boolean;
-        hiddenActions: HiddenAction[];
-        displayedActions?: Array<"cancel">;
+        hiddenActions: AnalyticalDesignerHiddenAction[];
+        displayedActions?: AnalyticalDesignerDisplayedAction[];
         sourceDashboard?: string;
         sourceInsight?: ObjRef;
         allowDashboardLinks?: boolean;
@@ -37,20 +41,44 @@ export interface IInsightEditorRoute {
 }
 
 export function getInsightEditorRoute(input: IInsightEditorRouteInput): IInsightEditorRoute {
+    const route = getFlowRoute(input);
+    const { hostConfig, isEmbedded } = input;
+    const hostHiddenActions: AnalyticalDesignerHiddenAction[] = [
+        ...(hostConfig?.hiddenActions ?? []),
+        ...(isEmbedded ? (["openInAnalyticalDesigner"] as const) : []),
+    ];
+    const hostDisplayedActions = hostConfig?.displayedActions ?? [];
+    if (!hostHiddenActions.length && !hostDisplayedActions.length) {
+        return route;
+    }
+    const { hiddenActions, displayedActions, ...rest } = route.config;
+    const mergedDisplayedActions = union(displayedActions, hostDisplayedActions);
+    return {
+        ...route,
+        config: {
+            ...rest,
+            hiddenActions: union(hiddenActions, hostHiddenActions),
+            ...(mergedDisplayedActions.length ? { displayedActions: mergedDisplayedActions } : {}),
+        },
+    };
+}
+
+function union<T>(first: T[] | undefined, second: T[]): T[] {
+    return [...new Set([...(first ?? []), ...second])];
+}
+
+function getFlowRoute(input: IInsightEditorRouteInput): IInsightEditorRoute {
     const { target, widgetInsightRef, isEditMode, isEmbedded } = input;
     const externalInsightRef = target.type === "insight" ? target.ref : undefined;
     const isEmbeddedFromDashboard = !isEmbedded;
 
     if (externalInsightRef || (widgetInsightRef && isEditMode)) {
-        const hiddenActions: HiddenAction[] = ["open", "clear", "export"];
+        const hiddenActions: AnalyticalDesignerHiddenAction[] = ["open", "clear", "export"];
         const canSaveInsight = input.canManageWorkspace || !input.isWidgetInsightLocked;
         if (!canSaveInsight) {
             hiddenActions.push("save");
         } else if (!input.canCreateVisualization) {
             hiddenActions.push("saveAs");
-        }
-        if (isEmbedded) {
-            hiddenActions.push("openInAnalyticalDesigner");
         }
 
         return {

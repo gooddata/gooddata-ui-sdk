@@ -703,6 +703,10 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
+    readonly enableCustomDateFormat: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
     readonly enableColumnLevelPermissions: {
         type: "BOOLEAN";
         defaultValue: boolean;

@@ -31,11 +31,15 @@ export function convertNotificationChannelIdentifierFromBackend(
     if (!channel.attributes?.destinationType) {
         return undefined;
     }
+    const destinationType = convertJsonApiNotificationChannelOutAttributesDestinationTypeEnum(
+        channel.attributes.destinationType,
+    );
+    if (!destinationType) {
+        return undefined;
+    }
     return {
         type: "notificationChannel",
-        destinationType: convertJsonApiNotificationChannelOutAttributesDestinationTypeEnum(
-            channel.attributes.destinationType,
-        ),
+        destinationType,
         id: channel.id,
         title: channel.attributes?.name ?? undefined,
         description: channel.attributes?.description ?? undefined,
@@ -45,7 +49,7 @@ export function convertNotificationChannelIdentifierFromBackend(
 
 export const convertJsonApiNotificationChannelOutAttributesDestinationTypeEnum = (
     destinationType: JsonApiNotificationChannelOutAttributesDestinationTypeEnum,
-): NotificationChannelDestinationType => {
+): NotificationChannelDestinationType | undefined => {
     switch (destinationType) {
         case "DEFAULT_SMTP":
         case "SMTP":
@@ -54,6 +58,8 @@ export const convertJsonApiNotificationChannelOutAttributesDestinationTypeEnum =
             return "inPlatform";
         case "WEBHOOK":
             return "webhook";
+        case "S3":
+            return undefined;
     }
 };
 
@@ -82,6 +88,7 @@ export function convertNotificationChannelFromBackend(
         case "IN_PLATFORM": {
             return convertInPlatformNotificationChannelFromBackend(channel);
         }
+        case "S3":
         case undefined:
         case null:
             return undefined;

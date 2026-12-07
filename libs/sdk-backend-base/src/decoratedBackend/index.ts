@@ -21,6 +21,7 @@ import { AnalyticalWorkspaceDecorator } from "./analyticalWorkspace.js";
 import { OrganizationDecorator } from "./organization.js";
 import { OrganizationsDecorator } from "./organizations.js";
 import { type DecoratorFactories } from "./types.js";
+import { UserServiceDecorator } from "./user.js";
 
 class BackendWithDecoratedServices implements IAnalyticalBackend {
     public capabilities: IBackendCapabilities;
@@ -80,7 +81,7 @@ class BackendWithDecoratedServices implements IAnalyticalBackend {
     }
 
     public currentUser(): IUserService {
-        return this.decorated.currentUser();
+        return new UserServiceDecorator(this.decorated.currentUser(), this.factories);
     }
 
     public workspace(id: string): IAnalyticalWorkspace {

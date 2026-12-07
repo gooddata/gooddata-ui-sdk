@@ -11,6 +11,7 @@
 export { AnalyticalDesigner } from "./embedding/AnalyticalDesigner.js";
 export {
     type AnalyticalDesignerEvent,
+    type AnalyticalDesignerDisplayedAction,
     type AnalyticalDesignerEventType,
     type AnalyticalDesignerHiddenAction,
     type IAnalyticalDesignerApi,

@@ -3,7 +3,12 @@
 import { v4 as uuidv4 } from "uuid";
 
 import { UnexpectedError } from "@gooddata/sdk-backend-spi";
-import { type IAlertDefault, type IMetricFormatOverrideSetting, type ISeparators } from "@gooddata/sdk-model";
+import {
+    type IAlertDefault,
+    type IDateFormatOverrideSetting,
+    type IMetricFormatOverrideSetting,
+    type ISeparators,
+} from "@gooddata/sdk-model";
 
 import { type TigerOrganizationSettingsType, type TigerSettingsType } from "../../types/index.js";
 
@@ -32,6 +37,10 @@ export class TigerSettingsService<T> {
         return this.setSetting("FORMAT_LOCALE", { value: locale });
     }
 
+    public async deleteFormatLocale(): Promise<void> {
+        return this.deleteSettingByType("FORMAT_LOCALE");
+    }
+
     public async setSeparators(separators: ISeparators): Promise<void> {
         return this.setSetting("SEPARATORS", separators);
     }
@@ -42,6 +51,14 @@ export class TigerSettingsService<T> {
 
     public async setMetricFormatOverride(override: IMetricFormatOverrideSetting): Promise<void> {
         return this.setSetting("METRIC_FORMAT_OVERRIDE", override);
+    }
+
+    public async setDateFormatOverride(override: IDateFormatOverrideSetting): Promise<void> {
+        return this.setSetting("DATE_FORMAT_OVERRIDE", override);
+    }
+
+    public async deleteDateFormatOverride(): Promise<void> {
+        return this.deleteSettingByType("DATE_FORMAT_OVERRIDE");
     }
 
     protected async setSetting(type: TigerAnySettingsType, content: any): Promise<void> {

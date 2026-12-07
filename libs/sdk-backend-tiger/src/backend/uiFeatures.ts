@@ -12,6 +12,7 @@ const jsonFeature = <T>(defaultValue?: T) => ({ type: "JSON" as const, defaultVa
  */
 export const TigerFeatureDefinitions = {
     enableMetricFormatOverrides: booleanFeature(false),
+    enableCustomDateFormat: booleanFeature(false),
     enableColumnLevelPermissions: booleanFeature(false),
     enableMetricPermissions: booleanFeature(false),
     enableCreateVisualizationWorkspacePermission: booleanFeature(false),

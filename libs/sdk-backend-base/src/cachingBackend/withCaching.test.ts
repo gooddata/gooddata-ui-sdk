@@ -22,6 +22,8 @@ import {
     type IMeasureReferencing,
     type IPagedResource,
     type IPreparedExecution,
+    type IUserService,
+    type IUserSettingsService,
     type IWorkspaceAnalyticsAsCodeService,
     type IWorkspaceAttributesService,
     type IWorkspaceComputedAttributesService,
@@ -1485,6 +1487,65 @@ describe("withCaching", () => {
             const second = backend.workspace("test").settings().getSettingsForCurrentUser();
 
             expect(second).not.toBe(first);
+        });
+
+        function backendWithUserSettings(settings: Partial<IUserSettingsService>): IAnalyticalBackend {
+            const userService = { settings: () => settings as IUserSettingsService } as IUserService;
+            return { ...defaultBackend, currentUser: () => userService };
+        }
+
+        it("clears user workspace settings after a user-level write", async () => {
+            const backend = withCachingForTests(
+                backendWithUserSettings({ setDateFormatOverride: () => Promise.resolve() }),
+            );
+
+            const first = backend.workspace("test").settings().getSettingsForCurrentUser();
+            await backend
+                .currentUser()
+                .settings()
+                .setDateFormatOverride({ formats: { DAY: "yyyy" } });
+            const second = backend.workspace("test").settings().getSettingsForCurrentUser();
+
+            expect(second).not.toBe(first);
+        });
+
+        it("clears user workspace settings of every cached workspace after a user-level write", async () => {
+            const backend = withCachingForTests(
+                backendWithUserSettings({ setTheme: () => Promise.resolve() }),
+                undefined,
+                { maxWorkspaceSettings: 2 },
+            );
+
+            const firstTest = backend.workspace("test").settings().getSettingsForCurrentUser();
+            const firstOther = backend.workspace("other").settings().getSettingsForCurrentUser();
+            await backend.currentUser().settings().setTheme("dark");
+
+            expect(backend.workspace("test").settings().getSettingsForCurrentUser()).not.toBe(firstTest);
+            expect(backend.workspace("other").settings().getSettingsForCurrentUser()).not.toBe(firstOther);
+        });
+
+        it("keeps user workspace settings after a failed user-level write", async () => {
+            const backend = withCachingForTests(
+                backendWithUserSettings({ deleteDateFormatOverride: () => Promise.reject(new Error("x")) }),
+            );
+
+            const first = backend.workspace("test").settings().getSettingsForCurrentUser();
+            await expect(backend.currentUser().settings().deleteDateFormatOverride()).rejects.toThrow();
+            const second = backend.workspace("test").settings().getSettingsForCurrentUser();
+
+            expect(second).toBe(first);
+        });
+
+        it("keeps workspace settings after a user-level write", async () => {
+            const backend = withCachingForTests(
+                backendWithUserSettings({ setLocale: () => Promise.resolve() }),
+            );
+
+            const first = backend.workspace("test").settings().getSettings();
+            await backend.currentUser().settings().setLocale("de-DE");
+            const second = backend.workspace("test").settings().getSettings();
+
+            expect(second).toBe(first);
         });
     });
 

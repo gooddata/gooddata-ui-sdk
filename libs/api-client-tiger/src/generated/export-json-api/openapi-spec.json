@@ -3575,7 +3575,8 @@
                                     "workspaceTheme",
                                     "workspaceColorPalette",
                                     "fiscalCalendar",
-                                    "fiscalCalendarGranularity"
+                                    "fiscalCalendarGranularity",
+                                    "catalogView"
                                 ]
                             }
                         }

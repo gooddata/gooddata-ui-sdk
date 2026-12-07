@@ -3,6 +3,7 @@
 import { DEFAULT_REPORT_ID } from "../constants/route_params.js";
 
 export type AdHiddenAction = "open" | "clear" | "export" | "save" | "saveAs" | "openInAnalyticalDesigner";
+export type AdDisplayedAction = "cancel" | "openInAnalyticalDesigner";
 
 /**
  * Route configuration of an in-process embedded AD — the same knobs the embedded AD URL carries in
@@ -23,7 +24,7 @@ export interface IAdEmbeddedRouteConfig {
     /** Insight to open as an unsaved draft copy (explore flow). */
     sourceInsightId?: string;
     hideActions?: AdHiddenAction[];
-    displayActions?: Array<"cancel">;
+    displayActions?: AdDisplayedAction[];
     allowDashboardLinks?: boolean;
     isEmbeddedFromKD?: boolean;
     thousandSeparator?: string;

@@ -1176,7 +1176,7 @@ export interface AutomationIdentifierRefIdentifier {
     'type': AutomationIdentifierRefIdentifierTypeEnum;
 }
 
-export type AutomationIdentifierRefIdentifierTypeEnum = 'analyticalDashboard' | 'attribute' | 'attributeHierarchy' | 'dashboardPlugin' | 'dataset' | 'fact' | 'aggregatedFact' | 'label' | 'metric' | 'computedAttribute' | 'userDataFilter' | 'parameter' | 'exportDefinition' | 'automation' | 'automationResult' | 'memoryItem' | 'knowledgeRecommendation' | 'prompt' | 'visualizationObject' | 'filterContext' | 'workspaceSettings' | 'customApplicationSetting' | 'workspaceDataFilter' | 'workspaceDataFilterSetting' | 'filterView' | 'reportPageLayout' | 'reportTemplate' | 'report' | 'pageTemplate' | 'document' | 'documentTemplate' | 'workspaceExportTemplate' | 'workspaceTheme' | 'workspaceColorPalette' | 'fiscalCalendar' | 'fiscalCalendarGranularity';
+export type AutomationIdentifierRefIdentifierTypeEnum = 'analyticalDashboard' | 'attribute' | 'attributeHierarchy' | 'dashboardPlugin' | 'dataset' | 'fact' | 'aggregatedFact' | 'label' | 'metric' | 'computedAttribute' | 'userDataFilter' | 'parameter' | 'exportDefinition' | 'automation' | 'automationResult' | 'memoryItem' | 'knowledgeRecommendation' | 'prompt' | 'visualizationObject' | 'filterContext' | 'workspaceSettings' | 'customApplicationSetting' | 'workspaceDataFilter' | 'workspaceDataFilterSetting' | 'filterView' | 'reportPageLayout' | 'reportTemplate' | 'report' | 'pageTemplate' | 'document' | 'documentTemplate' | 'workspaceExportTemplate' | 'workspaceTheme' | 'workspaceColorPalette' | 'fiscalCalendar' | 'fiscalCalendarGranularity' | 'catalogView';
 
 /**
  * Export request object describing the export properties and metadata for image exports.
@@ -1370,7 +1370,7 @@ export interface AutomationNotification {
 /**
  * @type AutomationNotificationChannelDestination
  */
-export type AutomationNotificationChannelDestination = AutomationDefaultSmtp | AutomationInPlatform | AutomationSmtp | AutomationWebhook;
+export type AutomationNotificationChannelDestination = AutomationDefaultSmtp | AutomationInPlatform | AutomationS3 | AutomationSmtp | AutomationWebhook;
 
 export interface AutomationNotificationContent {
     'type': string;
@@ -1775,6 +1775,59 @@ export type AutomationRelativeDateFilterRelativeDateFilterGranularityEnum = 'SEC
 export interface AutomationRelativeWrapper {
     'relative': AutomationRelative;
 }
+
+/**
+ * S3 destination for exported files. The properties bucket, region and auth are required on create and update.
+ */
+export interface AutomationS3 {
+    'auth'?: AutomationS3AccessKeyAuth;
+    /**
+     * Name of the bucket.
+     */
+    'bucket'?: string;
+    /**
+     * Endpoint of an S3-compatible store. Leave empty for AWS. An empty string in a PATCH removes the stored endpoint.
+     */
+    'endpoint'?: string | null;
+    /**
+     * Key prefix under which all files are written. No leading or trailing slash. An empty string in a PATCH removes the stored prefix.
+     */
+    'prefix'?: string | null;
+    /**
+     * Region of the bucket.
+     */
+    'region'?: string;
+    /**
+     * The destination type.
+     */
+    'type': AutomationS3TypeEnum;
+}
+
+export type AutomationS3TypeEnum = 'S3';
+
+/**
+ * Authentication with the access key of an IAM user.
+ */
+export interface AutomationS3AccessKeyAuth {
+    /**
+     * The access key ID.
+     */
+    'accessKeyId'?: string;
+    /**
+     * Flag indicating if the destination has a secret access key.
+     */
+    'hasSecretAccessKey'?: boolean | null;
+    /**
+     * The secret access key.
+     */
+    'secretAccessKey'?: string | null;
+    /**
+     * The authentication type.
+     */
+    'type': AutomationS3AccessKeyAuthTypeEnum;
+}
+
+export type AutomationS3AccessKeyAuthTypeEnum = 'ACCESS_KEY';
 
 /**
  * Additional settings.

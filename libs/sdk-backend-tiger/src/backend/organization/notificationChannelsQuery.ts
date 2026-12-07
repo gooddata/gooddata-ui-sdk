@@ -24,6 +24,8 @@ import {
 import { convertNotificationChannelTypesToBackend } from "../../convertors/toBackend/NotificationChannelsConvertor.js";
 import { type TigerAuthenticatedCallGuard } from "../../types/index.js";
 
+const SUPPORTED_DESTINATION_TYPES: NotificationChannelDestinationType[] = ["webhook", "smtp", "inPlatform"];
+
 export class NotificationChannelsQuery implements INotificationChannelsQuery {
     private size = 100;
     private page = 0;
@@ -164,12 +166,11 @@ export class NotificationChannelsQuery implements INotificationChannelsQuery {
             andFilters.push(`title=containsic=${this.filter.title}`); // contains + ignore case
         }
 
-        if (this.types.length > 0) {
-            const convertedTypes = convertNotificationChannelTypesToBackend(this.types);
-            convertedTypes.forEach((type) => {
-                orFilters.push(`destinationType==${type}`);
-            });
-        }
+        // Ask only for the supported types. Filtering the results instead breaks server paging.
+        const types = this.types.length > 0 ? this.types : SUPPORTED_DESTINATION_TYPES;
+        convertNotificationChannelTypesToBackend(types).forEach((type) => {
+            orFilters.push(`destinationType==${type}`);
+        });
 
         const allFilters = [...andFilters, ...orFilters];
         const allFiltersString = andFilters.length > 0 ? `(${andFilters.join(" and ")})` : "";

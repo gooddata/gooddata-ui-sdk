@@ -14,7 +14,7 @@ import {
 import { type IBootstrapData } from "../actions/app_context_actions.js";
 
 import { type IAnalyticalDesignerConfig, type IAnalyticalDesignerProps } from "./analyticalDesignerTypes.js";
-import { type IAdEmbeddedRouteConfig } from "./buildEmbeddedHash.js";
+import { type AdHiddenAction, type IAdEmbeddedRouteConfig } from "./buildEmbeddedHash.js";
 
 /** The identifiers AD builds its route from, resolved from the identifiers and refs of the props. */
 export interface IResolvedRouteIdentifiers {
@@ -102,7 +102,7 @@ export function toRouteConfig(
         insightId: identifiers.insightId,
         sourceDashboardId: identifiers.sourceDashboardId,
         sourceInsightId: identifiers.sourceInsightId,
-        hideActions: config.hiddenActions,
+        hideActions: toHiddenActions(config),
         displayActions: config.displayedActions,
         allowDashboardLinks: config.allowDashboardLinks,
         isEmbeddedFromKD: config.isEmbedded,
@@ -112,6 +112,17 @@ export function toRouteConfig(
         includeObjectsWithTags: config.includeObjectsWithTags,
         excludeObjectsWithTags: config.excludeObjectsWithTags,
     };
+}
+
+function toHiddenActions(config: IAnalyticalDesignerConfig): AdHiddenAction[] | undefined {
+    const hiddenActions = config.hiddenActions ?? [];
+    if (
+        config.displayedActions?.includes("openInAnalyticalDesigner") ||
+        hiddenActions.includes("openInAnalyticalDesigner")
+    ) {
+        return config.hiddenActions;
+    }
+    return [...hiddenActions, "openInAnalyticalDesigner"];
 }
 
 /**

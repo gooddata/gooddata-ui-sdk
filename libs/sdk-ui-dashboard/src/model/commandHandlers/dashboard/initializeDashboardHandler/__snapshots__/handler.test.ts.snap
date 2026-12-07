@@ -481,6 +481,7 @@ exports[`initialize dashboard handler > for any dashboard > should resolve confi
   "hideSaveAsNewButton": false,
   "hideShareButton": false,
   "initialRenderMode": "view",
+  "insightEditorConfig": {},
   "isEmbedded": false,
   "isExport": false,
   "isReadOnly": false,

@@ -974,7 +974,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SummarizeResponse"
+                                    "$ref": "#/components/schemas/SummarizeDashboardResponse"
                                 }
                             }
                         }
@@ -4587,6 +4587,18 @@
                 ],
                 "title": "ComparisonMeasureValueOperator"
             },
+            "ComparisonOperator": {
+                "type": "string",
+                "enum": [
+                    "GREATER_THAN",
+                    "GREATER_THAN_OR_EQUAL_TO",
+                    "LESS_THAN",
+                    "LESS_THAN_OR_EQUAL_TO",
+                    "EQUAL_TO",
+                    "NOT_EQUAL_TO"
+                ],
+                "title": "ComparisonOperator"
+            },
             "ComplexColorItem": {
                 "anyOf": [
                     {
@@ -7575,6 +7587,62 @@
                 ],
                 "title": "DashboardAbsoluteDateFilter"
             },
+            "DashboardArbitraryAttributeFilterBody": {
+                "properties": {
+                    "displayForm": {
+                        "$ref": "#/components/schemas/DashboardFilterObjectRef"
+                    },
+                    "localIdentifier": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Localidentifier"
+                    },
+                    "negativeSelection": {
+                        "type": "boolean",
+                        "title": "Negativeselection",
+                        "default": false
+                    },
+                    "values": {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Values"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "displayForm",
+                    "values"
+                ],
+                "title": "DashboardArbitraryAttributeFilterBody"
+            },
+            "DashboardArbitraryAttributeFilterItem": {
+                "properties": {
+                    "arbitraryAttributeFilter": {
+                        "$ref": "#/components/schemas/DashboardArbitraryAttributeFilterBody"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "arbitraryAttributeFilter"
+                ],
+                "title": "DashboardArbitraryAttributeFilterItem"
+            },
             "DashboardAttributeFilter": {
                 "anyOf": [
                     {
@@ -7855,6 +7923,294 @@
                 ],
                 "title": "DashboardAttributeFilter2"
             },
+            "DashboardAttributeFilterBody": {
+                "properties": {
+                    "attributeElements": {
+                        "$ref": "#/components/schemas/DashboardFilterAttributeElements"
+                    },
+                    "displayForm": {
+                        "$ref": "#/components/schemas/DashboardFilterObjectRef"
+                    },
+                    "localIdentifier": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Localidentifier"
+                    },
+                    "negativeSelection": {
+                        "type": "boolean",
+                        "title": "Negativeselection",
+                        "default": false
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "displayForm",
+                    "attributeElements"
+                ],
+                "title": "DashboardAttributeFilterBody"
+            },
+            "DashboardAttributeFilterItem": {
+                "properties": {
+                    "attributeFilter": {
+                        "$ref": "#/components/schemas/DashboardAttributeFilterBody"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "attributeFilter"
+                ],
+                "title": "DashboardAttributeFilterItem"
+            },
+            "DashboardDateFilterBody": {
+                "properties": {
+                    "dataSet": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardFilterObjectRef"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "emptyValueHandling": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardEmptyValueHandling"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "from": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "From"
+                    },
+                    "granularity": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardDateGranularity"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "localIdentifier": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Localidentifier"
+                    },
+                    "to": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "To"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/DateFilterType"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "type"
+                ],
+                "title": "DashboardDateFilterBody"
+            },
+            "DashboardDateFilterItem": {
+                "properties": {
+                    "dateFilter": {
+                        "$ref": "#/components/schemas/DashboardDateFilterBody"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "dateFilter"
+                ],
+                "title": "DashboardDateFilterItem"
+            },
+            "DashboardDateGranularity": {
+                "type": "string",
+                "enum": [
+                    "GDC.time.second",
+                    "GDC.time.second_in_minute",
+                    "GDC.time.second_in_day",
+                    "GDC.time.minute",
+                    "GDC.time.hour",
+                    "GDC.time.minute_in_day",
+                    "GDC.time.date",
+                    "GDC.time.week",
+                    "GDC.time.week_us",
+                    "GDC.time.month",
+                    "GDC.time.quarter",
+                    "GDC.time.year",
+                    "GDC.time.minute_in_hour",
+                    "GDC.time.hour_in_day",
+                    "GDC.time.day_in_week",
+                    "GDC.time.day_in_euweek",
+                    "GDC.time.day_in_month",
+                    "GDC.time.day_in_quarter",
+                    "GDC.time.day_in_year",
+                    "GDC.time.week_in_year",
+                    "GDC.time.euweek_in_year",
+                    "GDC.time.month_in_year",
+                    "GDC.time.quarter_in_year",
+                    "GDC.time.fiscal_week",
+                    "GDC.time.fiscal_month",
+                    "GDC.time.fiscal_quarter",
+                    "GDC.time.fiscal_semester",
+                    "GDC.time.fiscal_year",
+                    "GDC.time.fiscal_day_in_fiscal_week",
+                    "GDC.time.fiscal_day_in_fiscal_month",
+                    "GDC.time.fiscal_day_in_fiscal_quarter",
+                    "GDC.time.fiscal_day_in_fiscal_semester",
+                    "GDC.time.fiscal_day_in_fiscal_year",
+                    "GDC.time.fiscal_week_in_fiscal_month",
+                    "GDC.time.fiscal_week_in_fiscal_quarter",
+                    "GDC.time.fiscal_week_in_fiscal_semester",
+                    "GDC.time.fiscal_week_in_fiscal_year",
+                    "GDC.time.fiscal_month_in_fiscal_quarter",
+                    "GDC.time.fiscal_month_in_fiscal_semester",
+                    "GDC.time.fiscal_month_in_fiscal_year",
+                    "GDC.time.fiscal_quarter_in_fiscal_semester",
+                    "GDC.time.fiscal_quarter_in_fiscal_year",
+                    "GDC.time.fiscal_semester_in_fiscal_year"
+                ],
+                "title": "DashboardDateGranularity"
+            },
+            "DashboardEmptyValueHandling": {
+                "type": "string",
+                "enum": [
+                    "include",
+                    "exclude",
+                    "only"
+                ],
+                "title": "DashboardEmptyValueHandling",
+                "description": "How a date filter treats rows without a date, as the filter context stores it."
+            },
+            "DashboardFilterAttributeElements": {
+                "properties": {
+                    "uris": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Uris"
+                    },
+                    "values": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Values"
+                    }
+                },
+                "type": "object",
+                "title": "DashboardFilterAttributeElements",
+                "description": "The selected elements, by value or by URI. ``null`` and ``\"\"`` are real elements: an empty value."
+            },
+            "DashboardFilterComparison": {
+                "properties": {
+                    "operator": {
+                        "$ref": "#/components/schemas/ComparisonOperator"
+                    },
+                    "treatNullValuesAs": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Treatnullvaluesas"
+                    },
+                    "value": {
+                        "type": "number",
+                        "title": "Value"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "operator",
+                    "value"
+                ],
+                "title": "DashboardFilterComparison"
+            },
+            "DashboardFilterComparisonCondition": {
+                "properties": {
+                    "comparison": {
+                        "$ref": "#/components/schemas/DashboardFilterComparison"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "comparison"
+                ],
+                "title": "DashboardFilterComparisonCondition"
+            },
             "DashboardFilterGroup": {
                 "properties": {
                     "filters": {
@@ -7877,6 +8233,84 @@
                     "filters"
                 ],
                 "title": "DashboardFilterGroup"
+            },
+            "DashboardFilterObjectId": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Id"
+                    },
+                    "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Type"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "DashboardFilterObjectId"
+            },
+            "DashboardFilterObjectRef": {
+                "properties": {
+                    "identifier": {
+                        "$ref": "#/components/schemas/DashboardFilterObjectId"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "identifier"
+                ],
+                "title": "DashboardFilterObjectRef"
+            },
+            "DashboardFilterRange": {
+                "properties": {
+                    "from": {
+                        "type": "number",
+                        "title": "From"
+                    },
+                    "operator": {
+                        "$ref": "#/components/schemas/RangeOperator"
+                    },
+                    "to": {
+                        "type": "number",
+                        "title": "To"
+                    },
+                    "treatNullValuesAs": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Treatnullvaluesas"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "operator",
+                    "from",
+                    "to"
+                ],
+                "title": "DashboardFilterRange"
+            },
+            "DashboardFilterRangeCondition": {
+                "properties": {
+                    "range": {
+                        "$ref": "#/components/schemas/DashboardFilterRange"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "range"
+                ],
+                "title": "DashboardFilterRangeCondition"
             },
             "DashboardFilters": {
                 "patternProperties": {
@@ -7946,6 +8380,126 @@
                 ],
                 "title": "DashboardIdUpdateRequest",
                 "description": "PATCH /conversations/{conversationId}/dashboards/{dashboardId} body."
+            },
+            "DashboardMatchAttributeFilterBody": {
+                "properties": {
+                    "caseSensitive": {
+                        "type": "boolean",
+                        "title": "Casesensitive",
+                        "default": false
+                    },
+                    "displayForm": {
+                        "$ref": "#/components/schemas/DashboardFilterObjectRef"
+                    },
+                    "literal": {
+                        "type": "string",
+                        "title": "Literal"
+                    },
+                    "localIdentifier": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Localidentifier"
+                    },
+                    "negativeSelection": {
+                        "type": "boolean",
+                        "title": "Negativeselection",
+                        "default": false
+                    },
+                    "operator": {
+                        "$ref": "#/components/schemas/MatchOperator"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "displayForm",
+                    "operator",
+                    "literal"
+                ],
+                "title": "DashboardMatchAttributeFilterBody"
+            },
+            "DashboardMatchAttributeFilterItem": {
+                "properties": {
+                    "matchAttributeFilter": {
+                        "$ref": "#/components/schemas/DashboardMatchAttributeFilterBody"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "matchAttributeFilter"
+                ],
+                "title": "DashboardMatchAttributeFilterItem"
+            },
+            "DashboardMeasureValueFilterBody": {
+                "properties": {
+                    "conditions": {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/DashboardFilterComparisonCondition"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DashboardFilterRangeCondition"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Conditions",
+                        "default": []
+                    },
+                    "dimensionality": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "$ref": "#/components/schemas/DashboardFilterObjectRef"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Dimensionality"
+                    },
+                    "localIdentifier": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Localidentifier"
+                    },
+                    "measure": {
+                        "$ref": "#/components/schemas/DashboardFilterObjectRef"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "measure"
+                ],
+                "title": "DashboardMeasureValueFilterBody"
+            },
+            "DashboardMeasureValueFilterItem": {
+                "properties": {
+                    "dashboardMeasureValueFilter": {
+                        "$ref": "#/components/schemas/DashboardMeasureValueFilterBody"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "dashboardMeasureValueFilter"
+                ],
+                "title": "DashboardMeasureValueFilterItem"
             },
             "DashboardMetricValueFilter": {
                 "properties": {
@@ -8035,6 +8589,62 @@
                     "using"
                 ],
                 "title": "DashboardMetricValueFilter"
+            },
+            "DashboardParameterizedDateFilterBody": {
+                "properties": {
+                    "dataSet": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardFilterObjectRef"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "emptyValueHandling": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardEmptyValueHandling"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "localIdentifier": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Localidentifier"
+                    },
+                    "parameter": {
+                        "$ref": "#/components/schemas/DashboardFilterObjectRef"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "parameter"
+                ],
+                "title": "DashboardParameterizedDateFilterBody"
+            },
+            "DashboardParameterizedDateFilterItem": {
+                "properties": {
+                    "dashboardParameterizedDateFilter": {
+                        "$ref": "#/components/schemas/DashboardParameterizedDateFilterBody"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "dashboardParameterizedDateFilter"
+                ],
+                "title": "DashboardParameterizedDateFilterItem"
             },
             "DashboardParameters": {
                 "items": {
@@ -8694,6 +9304,14 @@
                     "FISCAL_MONTH"
                 ],
                 "title": "DateFilterGranularity"
+            },
+            "DateFilterType": {
+                "type": "string",
+                "enum": [
+                    "relative",
+                    "absolute"
+                ],
+                "title": "DateFilterType"
             },
             "DateGranularity": {
                 "type": "string",
@@ -10307,6 +10925,15 @@
                     "matchType"
                 ],
                 "title": "MatchAttributeFilterBody"
+            },
+            "MatchOperator": {
+                "type": "string",
+                "enum": [
+                    "contains",
+                    "startsWith",
+                    "endsWith"
+                ],
+                "title": "MatchOperator"
             },
             "MatchType-Input": {
                 "type": "string",
@@ -13225,6 +13852,14 @@
                 ],
                 "title": "RangeMeasureValueOperator"
             },
+            "RangeOperator": {
+                "type": "string",
+                "enum": [
+                    "BETWEEN",
+                    "NOT_BETWEEN"
+                ],
+                "title": "RangeOperator"
+            },
             "RankingFilter": {
                 "properties": {
                     "rankingFilter": {
@@ -14986,7 +15621,7 @@
                             }
                         ],
                         "title": "Documentformat",
-                        "description": "The Publisher document format the client reads, and the format the turn's drafts are kept in: `aac-v1` or `aac-v2`. Any other value is rejected. Without it, the turn uses `aac-v2` when the `enablePublisherV2` feature flag is on for the organization, else `aac-v1`. A draft kept in the other format cannot be continued in this turn."
+                        "description": "The Publisher document format the client reads, and the format the turn's drafts are kept in: `aac-v1` or `aac-v2`. Any other value is rejected. Without it, the turn uses `aac-v2`. A draft kept in the other format cannot be continued in this turn."
                     },
                     "pinnedSkills": {
                         "anyOf": [
@@ -15598,6 +16233,80 @@
                 "title": "Suggestions",
                 "description": "Follow-up suggestions emitted by the assistant alongside its terminal multipart message.\n\nCarried on the assistant ``MultipartContent`` so suggestions are persisted in\nconversation history and stream on the same SSE event as the response that\nproduced them."
             },
+            "SummarizeDashboardResponse": {
+                "properties": {
+                    "filterContext": {
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/DashboardDateFilterItem"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DashboardParameterizedDateFilterItem"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DashboardAttributeFilterItem"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DashboardArbitraryAttributeFilterItem"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DashboardMatchAttributeFilterItem"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DashboardMeasureValueFilterItem"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Filtercontext",
+                        "description": "The dashboard filters the summary applied: the request's `filterContext`, or the saved filters."
+                    },
+                    "generatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Generatedat"
+                    },
+                    "summary": {
+                        "type": "string",
+                        "title": "Summary"
+                    },
+                    "tabId": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "TabId"
+                    },
+                    "visualizationsExcluded": {
+                        "items": {
+                            "$ref": "#/components/schemas/VisualizationExcludedResponse"
+                        },
+                        "type": "array",
+                        "title": "Visualizationsexcluded"
+                    },
+                    "visualizationsIncluded": {
+                        "items": {
+                            "$ref": "#/components/schemas/VisualizationIncludedResponse"
+                        },
+                        "type": "array",
+                        "title": "Visualizationsincluded"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "summary",
+                    "filterContext",
+                    "visualizationsIncluded",
+                    "visualizationsExcluded",
+                    "generatedAt"
+                ],
+                "title": "SummarizeDashboardResponse"
+            },
             "SummarizeRequest": {
                 "properties": {
                     "dashboardId": {
@@ -15611,43 +16320,22 @@
                                 "items": {
                                     "oneOf": [
                                         {
-                                            "$ref": "#/components/schemas/PositiveAttributeFilter"
+                                            "$ref": "#/components/schemas/DashboardDateFilterItem"
                                         },
                                         {
-                                            "$ref": "#/components/schemas/NegativeAttributeFilter"
+                                            "$ref": "#/components/schemas/DashboardParameterizedDateFilterItem"
                                         },
                                         {
-                                            "$ref": "#/components/schemas/MatchAttributeFilter-Input"
+                                            "$ref": "#/components/schemas/DashboardAttributeFilterItem"
                                         },
                                         {
-                                            "$ref": "#/components/schemas/AbsoluteDateFilter"
+                                            "$ref": "#/components/schemas/DashboardArbitraryAttributeFilterItem"
                                         },
                                         {
-                                            "$ref": "#/components/schemas/AbsoluteGranularityDateFilter"
+                                            "$ref": "#/components/schemas/DashboardMatchAttributeFilterItem"
                                         },
                                         {
-                                            "$ref": "#/components/schemas/RelativeDateFilter"
-                                        },
-                                        {
-                                            "$ref": "#/components/schemas/AllTimeDateFilter"
-                                        },
-                                        {
-                                            "$ref": "#/components/schemas/ParameterizedDateFilter"
-                                        },
-                                        {
-                                            "$ref": "#/components/schemas/RankingFilter"
-                                        },
-                                        {
-                                            "$ref": "#/components/schemas/ComparisonMeasureValueFilter"
-                                        },
-                                        {
-                                            "$ref": "#/components/schemas/RangeMeasureValueFilter"
-                                        },
-                                        {
-                                            "$ref": "#/components/schemas/CompoundMeasureValueFilter"
-                                        },
-                                        {
-                                            "$ref": "#/components/schemas/InlineFilterDefinition"
+                                            "$ref": "#/components/schemas/DashboardMeasureValueFilterItem"
                                         }
                                     ]
                                 },
@@ -15658,7 +16346,7 @@
                             }
                         ],
                         "title": "Filtercontext",
-                        "description": "AFM filters in the same shape consumed by the AFM execute endpoint, merged on top of each visualization's stored filters using the type-aware merge rules. Omit or send `null` to fall back to the dashboard's saved filter context. Send `[]` to explicitly apply no request filters."
+                        "description": "Dashboard filters as the user set them, in the shape of a dashboard filter context: `dateFilter`, `dashboardParameterizedDateFilter`, `attributeFilter`, `arbitraryAttributeFilter`, `matchAttributeFilter` and `dashboardMeasureValueFilter` items. They replace the dashboard's saved filters, and each visualization gets them the way its dashboard widget applies dashboard filters: a filter the widget ignores is skipped. A date filter without `dataSet` is the dashboard's common date filter, at most one per request: each visualization applies it on its widget's date dataset, and a widget with date filtering switched off skips it. A date filter with `dataSet` is skipped only by a widget that ignores that dataset. Copy `localIdentifier` from the dashboard's filter so that an ignore on the label the filter is shown as matches it. Omit or send `null` to apply the dashboard's saved filters. Send `[]` to apply no dashboard filters."
                     },
                     "formatHint": {
                         "anyOf": [

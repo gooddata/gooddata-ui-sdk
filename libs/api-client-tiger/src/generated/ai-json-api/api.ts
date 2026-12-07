@@ -783,6 +783,19 @@ export const AiComparisonMeasureValueOperator = {
 export type AiComparisonMeasureValueOperator = typeof AiComparisonMeasureValueOperator[keyof typeof AiComparisonMeasureValueOperator];
 
 
+
+export const AiComparisonOperator = {
+    GREATER_THAN: 'GREATER_THAN',
+    GREATER_THAN_OR_EQUAL_TO: 'GREATER_THAN_OR_EQUAL_TO',
+    LESS_THAN: 'LESS_THAN',
+    LESS_THAN_OR_EQUAL_TO: 'LESS_THAN_OR_EQUAL_TO',
+    EQUAL_TO: 'EQUAL_TO',
+    NOT_EQUAL_TO: 'NOT_EQUAL_TO'
+} as const;
+
+export type AiComparisonOperator = typeof AiComparisonOperator[keyof typeof AiComparisonOperator];
+
+
 export interface AiComplexColorItem {
 }
 
@@ -1298,6 +1311,17 @@ export interface AiDashboardAbsoluteDateFilter {
 }
 
 
+export interface AiDashboardArbitraryAttributeFilterBody {
+    'displayForm': AiDashboardFilterObjectRef;
+    'localIdentifier'?: string | null;
+    'negativeSelection'?: boolean;
+    'values': Array<string | null>;
+}
+
+export interface AiDashboardArbitraryAttributeFilterItem {
+    'arbitraryAttributeFilter': AiDashboardArbitraryAttributeFilterBody;
+}
+
 /**
  * A dashboard attribute filter
  */
@@ -1367,6 +1391,114 @@ export interface AiDashboardAttributeFilter2ParentsInner {
     'using': string;
 }
 
+export interface AiDashboardAttributeFilterBody {
+    'attributeElements': AiDashboardFilterAttributeElements;
+    'displayForm': AiDashboardFilterObjectRef;
+    'localIdentifier'?: string | null;
+    'negativeSelection'?: boolean;
+}
+
+export interface AiDashboardAttributeFilterItem {
+    'attributeFilter': AiDashboardAttributeFilterBody;
+}
+
+export interface AiDashboardDateFilterBody {
+    'dataSet'?: AiDashboardFilterObjectRef | null;
+    'emptyValueHandling'?: AiDashboardEmptyValueHandling | null;
+    'from'?: AiFrom | null;
+    'granularity'?: AiDashboardDateGranularity | null;
+    'localIdentifier'?: string | null;
+    'to'?: AiTo | null;
+    'type': AiDateFilterType;
+}
+
+
+export interface AiDashboardDateFilterItem {
+    'dateFilter': AiDashboardDateFilterBody;
+}
+
+
+export const AiDashboardDateGranularity = {
+    GDC_TIME_SECOND: 'GDC.time.second',
+    GDC_TIME_SECOND_IN_MINUTE: 'GDC.time.second_in_minute',
+    GDC_TIME_SECOND_IN_DAY: 'GDC.time.second_in_day',
+    GDC_TIME_MINUTE: 'GDC.time.minute',
+    GDC_TIME_HOUR: 'GDC.time.hour',
+    GDC_TIME_MINUTE_IN_DAY: 'GDC.time.minute_in_day',
+    GDC_TIME_DATE: 'GDC.time.date',
+    GDC_TIME_WEEK: 'GDC.time.week',
+    GDC_TIME_WEEK_US: 'GDC.time.week_us',
+    GDC_TIME_MONTH: 'GDC.time.month',
+    GDC_TIME_QUARTER: 'GDC.time.quarter',
+    GDC_TIME_YEAR: 'GDC.time.year',
+    GDC_TIME_MINUTE_IN_HOUR: 'GDC.time.minute_in_hour',
+    GDC_TIME_HOUR_IN_DAY: 'GDC.time.hour_in_day',
+    GDC_TIME_DAY_IN_WEEK: 'GDC.time.day_in_week',
+    GDC_TIME_DAY_IN_EUWEEK: 'GDC.time.day_in_euweek',
+    GDC_TIME_DAY_IN_MONTH: 'GDC.time.day_in_month',
+    GDC_TIME_DAY_IN_QUARTER: 'GDC.time.day_in_quarter',
+    GDC_TIME_DAY_IN_YEAR: 'GDC.time.day_in_year',
+    GDC_TIME_WEEK_IN_YEAR: 'GDC.time.week_in_year',
+    GDC_TIME_EUWEEK_IN_YEAR: 'GDC.time.euweek_in_year',
+    GDC_TIME_MONTH_IN_YEAR: 'GDC.time.month_in_year',
+    GDC_TIME_QUARTER_IN_YEAR: 'GDC.time.quarter_in_year',
+    GDC_TIME_FISCAL_WEEK: 'GDC.time.fiscal_week',
+    GDC_TIME_FISCAL_MONTH: 'GDC.time.fiscal_month',
+    GDC_TIME_FISCAL_QUARTER: 'GDC.time.fiscal_quarter',
+    GDC_TIME_FISCAL_SEMESTER: 'GDC.time.fiscal_semester',
+    GDC_TIME_FISCAL_YEAR: 'GDC.time.fiscal_year',
+    GDC_TIME_FISCAL_DAY_IN_FISCAL_WEEK: 'GDC.time.fiscal_day_in_fiscal_week',
+    GDC_TIME_FISCAL_DAY_IN_FISCAL_MONTH: 'GDC.time.fiscal_day_in_fiscal_month',
+    GDC_TIME_FISCAL_DAY_IN_FISCAL_QUARTER: 'GDC.time.fiscal_day_in_fiscal_quarter',
+    GDC_TIME_FISCAL_DAY_IN_FISCAL_SEMESTER: 'GDC.time.fiscal_day_in_fiscal_semester',
+    GDC_TIME_FISCAL_DAY_IN_FISCAL_YEAR: 'GDC.time.fiscal_day_in_fiscal_year',
+    GDC_TIME_FISCAL_WEEK_IN_FISCAL_MONTH: 'GDC.time.fiscal_week_in_fiscal_month',
+    GDC_TIME_FISCAL_WEEK_IN_FISCAL_QUARTER: 'GDC.time.fiscal_week_in_fiscal_quarter',
+    GDC_TIME_FISCAL_WEEK_IN_FISCAL_SEMESTER: 'GDC.time.fiscal_week_in_fiscal_semester',
+    GDC_TIME_FISCAL_WEEK_IN_FISCAL_YEAR: 'GDC.time.fiscal_week_in_fiscal_year',
+    GDC_TIME_FISCAL_MONTH_IN_FISCAL_QUARTER: 'GDC.time.fiscal_month_in_fiscal_quarter',
+    GDC_TIME_FISCAL_MONTH_IN_FISCAL_SEMESTER: 'GDC.time.fiscal_month_in_fiscal_semester',
+    GDC_TIME_FISCAL_MONTH_IN_FISCAL_YEAR: 'GDC.time.fiscal_month_in_fiscal_year',
+    GDC_TIME_FISCAL_QUARTER_IN_FISCAL_SEMESTER: 'GDC.time.fiscal_quarter_in_fiscal_semester',
+    GDC_TIME_FISCAL_QUARTER_IN_FISCAL_YEAR: 'GDC.time.fiscal_quarter_in_fiscal_year',
+    GDC_TIME_FISCAL_SEMESTER_IN_FISCAL_YEAR: 'GDC.time.fiscal_semester_in_fiscal_year'
+} as const;
+
+export type AiDashboardDateGranularity = typeof AiDashboardDateGranularity[keyof typeof AiDashboardDateGranularity];
+
+
+/**
+ * How a date filter treats rows without a date, as the filter context stores it.
+ */
+
+export const AiDashboardEmptyValueHandling = {
+    INCLUDE: 'include',
+    EXCLUDE: 'exclude',
+    ONLY: 'only'
+} as const;
+
+export type AiDashboardEmptyValueHandling = typeof AiDashboardEmptyValueHandling[keyof typeof AiDashboardEmptyValueHandling];
+
+
+/**
+ * The selected elements, by value or by URI. ``null`` and ``\"\"`` are real elements: an empty value.
+ */
+export interface AiDashboardFilterAttributeElements {
+    'uris'?: Array<string | null> | null;
+    'values'?: Array<string | null> | null;
+}
+
+export interface AiDashboardFilterComparison {
+    'operator': AiComparisonOperator;
+    'treatNullValuesAs'?: number | null;
+    'value': number;
+}
+
+
+export interface AiDashboardFilterComparisonCondition {
+    'comparison': AiDashboardFilterComparison;
+}
+
 export interface AiDashboardFilterGroup {
     /**
      * Dashboard filters that cannot contain filter groups - only attribute, date, text, and metric value filters
@@ -1379,6 +1511,27 @@ export interface AiDashboardFilterGroup {
     'type': AiType8;
 }
 
+
+export interface AiDashboardFilterObjectId {
+    'id': string;
+    'type': string;
+}
+
+export interface AiDashboardFilterObjectRef {
+    'identifier': AiDashboardFilterObjectId;
+}
+
+export interface AiDashboardFilterRange {
+    'from': number;
+    'operator': AiRangeOperator;
+    'to': number;
+    'treatNullValuesAs'?: number | null;
+}
+
+
+export interface AiDashboardFilterRangeCondition {
+    'range': AiDashboardFilterRange;
+}
 
 /**
  * PATCH /conversations/{conversationId}/dashboards/{dashboardId} body.
@@ -1413,6 +1566,36 @@ export interface AiDashboardInput {
 export interface AiDashboardInputPluginsInner {
     'id': string;
     'parameters'?: AiParameters | null;
+}
+
+export interface AiDashboardMatchAttributeFilterBody {
+    'caseSensitive'?: boolean;
+    'displayForm': AiDashboardFilterObjectRef;
+    'literal': string;
+    'localIdentifier'?: string | null;
+    'negativeSelection'?: boolean;
+    'operator': AiMatchOperator;
+}
+
+
+export interface AiDashboardMatchAttributeFilterItem {
+    'matchAttributeFilter': AiDashboardMatchAttributeFilterBody;
+}
+
+export interface AiDashboardMeasureValueFilterBody {
+    'conditions'?: Array<AiDashboardMeasureValueFilterBodyConditionsInner>;
+    'dimensionality'?: Array<AiDashboardFilterObjectRef> | null;
+    'localIdentifier'?: string | null;
+    'measure': AiDashboardFilterObjectRef;
+}
+
+export interface AiDashboardMeasureValueFilterBodyConditionsInner {
+    'comparison': AiDashboardFilterComparison;
+    'range': AiDashboardFilterRange;
+}
+
+export interface AiDashboardMeasureValueFilterItem {
+    'dashboardMeasureValueFilter': AiDashboardMeasureValueFilterBody;
 }
 
 export interface AiDashboardMetricValueFilter {
@@ -1458,6 +1641,18 @@ export interface AiDashboardOutput {
 export interface AiDashboardOutputPluginsInner {
     'id': string;
     'parameters'?: AiParameters | null;
+}
+
+export interface AiDashboardParameterizedDateFilterBody {
+    'dataSet'?: AiDashboardFilterObjectRef | null;
+    'emptyValueHandling'?: AiDashboardEmptyValueHandling | null;
+    'localIdentifier'?: string | null;
+    'parameter': AiDashboardFilterObjectRef;
+}
+
+
+export interface AiDashboardParameterizedDateFilterItem {
+    'dashboardParameterizedDateFilter': AiDashboardParameterizedDateFilterBody;
 }
 
 export interface AiDashboardParametersInner {
@@ -1722,6 +1917,15 @@ export type AiDateFilterGranularityOutput = typeof AiDateFilterGranularityOutput
 
 
 
+export const AiDateFilterType = {
+    RELATIVE: 'relative',
+    ABSOLUTE: 'absolute'
+} as const;
+
+export type AiDateFilterType = typeof AiDateFilterType[keyof typeof AiDateFilterType];
+
+
+
 export const AiDateGranularity = {
     SECOND: 'SECOND',
     SECOND_OF_MINUTE: 'SECOND_OF_MINUTE',
@@ -1896,6 +2100,9 @@ export interface AiFormat {
 
 
 export interface AiFrom {
+}
+
+export interface AiFrom1 {
 }
 
 
@@ -2512,6 +2719,16 @@ export interface AiMatchAttributeFilterInput {
 export interface AiMatchAttributeFilterOutput {
     'matchAttributeFilter': AiMatchAttributeFilterBodyOutput;
 }
+
+
+export const AiMatchOperator = {
+    CONTAINS: 'contains',
+    STARTS_WITH: 'startsWith',
+    ENDS_WITH: 'endsWith'
+} as const;
+
+export type AiMatchOperator = typeof AiMatchOperator[keyof typeof AiMatchOperator];
+
 
 
 export const AiMatchTypeInput = {
@@ -3582,6 +3799,15 @@ export const AiRangeMeasureValueOperator = {
 export type AiRangeMeasureValueOperator = typeof AiRangeMeasureValueOperator[keyof typeof AiRangeMeasureValueOperator];
 
 
+
+export const AiRangeOperator = {
+    BETWEEN: 'BETWEEN',
+    NOT_BETWEEN: 'NOT_BETWEEN'
+} as const;
+
+export type AiRangeOperator = typeof AiRangeOperator[keyof typeof AiRangeOperator];
+
+
 export interface AiRankingFilter {
     'rankingFilter': AiRankingFilterBody;
 }
@@ -4438,6 +4664,23 @@ export interface AiSuggestions {
     'followUpQuestion': string;
 }
 
+export interface AiSummarizeDashboardResponse {
+    /**
+     * The dashboard filters the summary applied: the request\'s `filterContext`, or the saved filters.
+     */
+    'filterContext': Array<AiSummarizeDashboardResponseFilterContextInner>;
+    'generatedAt': string;
+    'summary': string;
+    'tabId'?: string | null;
+    'visualizationsExcluded': Array<AiVisualizationExcludedResponse>;
+    'visualizationsIncluded': Array<AiVisualizationIncludedResponse>;
+}
+
+/**
+ * @type AiSummarizeDashboardResponseFilterContextInner
+ */
+export type AiSummarizeDashboardResponseFilterContextInner = AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
+
 export interface AiSummarizeRequest {
     'dashboardId': string;
     'filterContext'?: Array<AiSummarizeRequestFilterContextInner> | null;
@@ -4449,7 +4692,7 @@ export interface AiSummarizeRequest {
 /**
  * @type AiSummarizeRequestFilterContextInner
  */
-export type AiSummarizeRequestFilterContextInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterInput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+export type AiSummarizeRequestFilterContextInner = AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
 
 export interface AiSummarizeResponse {
     'filterContext': Array<AiSummarizeResponseFilterContextInner>;
@@ -4669,6 +4912,9 @@ export type AiTitle2 = false
 
 
 export interface AiTo {
+}
+
+export interface AiTo1 {
 }
 
 export interface AiTotalItem {
@@ -6016,9 +6262,9 @@ export type AiVisualizationMetricValueComparisonFilterTypeEnum = 'metric_value_f
 export interface AiVisualizationMetricValueRangeFilter {
     'condition': AiMetricValueFilterConditionRange;
     'dimensionality'?: Array<string> | null;
-    'from': AiFrom;
+    'from': AiFrom1;
     'nullValuesAsZero': boolean;
-    'to': AiTo;
+    'to': AiTo1;
     'type': AiVisualizationMetricValueRangeFilterTypeEnum;
     'using': string;
 }
@@ -9264,7 +9510,7 @@ export async function DashboardSummaryAi_SummarizeDashboard(
     requestParameters: DashboardSummaryAiSummarizeDashboardRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<AiSummarizeResponse> {
+): AxiosPromise<AiSummarizeDashboardResponse> {
     const localVarAxiosArgs = await DashboardSummaryAiAxiosParamCreator_SummarizeDashboard(
         requestParameters.workspaceId, requestParameters.aiSummarizeRequest, 
         options || {},
@@ -9314,7 +9560,7 @@ export interface DashboardSummaryAiInterface {
      * @throws {RequiredError}
      * @memberof DashboardSummaryAiInterface
      */
-    summarizeDashboard(requestParameters: DashboardSummaryAiSummarizeDashboardRequest, options?: AxiosRequestConfig): AxiosPromise<AiSummarizeResponse>;
+    summarizeDashboard(requestParameters: DashboardSummaryAiSummarizeDashboardRequest, options?: AxiosRequestConfig): AxiosPromise<AiSummarizeDashboardResponse>;
 
     /**
      * Note: This API is an experimental and is going to change. Please, use it accordingly. Generates a natural-language summary of an explicit set of visualizations, which need not belong to any one dashboard. The filter context is required: with no dashboard there is no saved filter context to fall back on.
