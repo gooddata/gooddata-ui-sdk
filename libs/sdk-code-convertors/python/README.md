@@ -46,8 +46,8 @@ Two parallel sets of Python types are generated from the same AAC JSON Schema:
 **Gotcha:** shared string-pattern fields (e.g. every entity's `id`) are wrapped in their own
 `RootModel[str]` class in `pydantic_models` rather than being plain `str` — access the value
 via `.root` (e.g. `dashboard.id.root`). This is a deliberate trade-off: collapsing them into
-plain `str` fields breaks import entirely, because pydantic-core's Rust regex engine can't
-compile this schema's negative-lookahead patterns once collapsed. `_types`' `TypedDict`s are
+plain `str` fields also inlines named unions that callers import (e.g. `DashboardFilters`), so
+it would be a breaking change. `_types`' `TypedDict`s are
 unaffected (`Dashboard["id"]` is a plain `str` there, since `TypedDict` has no runtime pattern validation
 to trip over).
 
@@ -80,3 +80,25 @@ to trip over).
 ### Utilities
 
 - `build_afm_execution`
+- `build_afm_filters` — the AFM filters of an AAC query's `filter_by`, as `build_afm_execution` builds them
+- `VisualisationType` — the `Literal` of every chart type (`"table"`, `"bar_chart"`, ...)
+
+## Performance
+
+Each converter call starts the JS runtime in a fresh WASM instance, which takes ~9 ms, while
+the conversion itself takes well under 1 ms. To run several conversions, pass them to
+`call_batch`, which runs them all in one instance and costs about as much as one call:
+
+```python
+from gooddata_code_convertors import ConversionError, call_batch
+
+results = call_batch([
+    ("buildAfmExecution", [entities, query_a]),
+    ("buildAfmExecution", [entities, query_b]),
+])
+# One entry per call, in order: the result, or the ConversionError that call raised
+```
+
+The functions are named as in the TypeScript package (`buildAfmExecution`, not
+`build_afm_execution`). The compiled WASM module is kept in wasmtime's on-disk cache, so
+only the first process on a machine pays the ~250 ms compile.

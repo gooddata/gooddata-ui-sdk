@@ -211,7 +211,7 @@ export { declarativePluginToYaml } from "./from/declarativePluginToYaml.js";
 export { declarativeAttributeHierarchyToYaml } from "./from/declarativeAttributeHierarchyToYaml.js";
 
 // Execution
-export { buildAfmExecution } from "./execution/buildAfmExecution.js";
+export { buildAfmExecution, buildAfmFilters } from "./execution/buildAfmExecution.js";
 
 // Constants
 export {

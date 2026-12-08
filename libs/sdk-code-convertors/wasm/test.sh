@@ -92,6 +92,11 @@ run_test "yamlDashboardToDeclarative generates filter context id" \
     '{"function":"yamlDashboardToDeclarative","args":[[],{"type":"dashboard","id":"d1","sections":[{"widgets":[{"size":12,"item":{"visualization":"vis/chart1"}}]}]}]}' \
     '"result".*"filterContext"'
 
+# Test 5: a batch runs every call in one run and keeps a failing call in its place
+run_test "batch returns one response per call" \
+    '{"calls":[{"function":"nonExistentFunction","args":[]},{"function":"yamlMetricToDeclarative","args":[{"id":"m","title":"M","maql":"SELECT 1"}]}]}' \
+    '"results":\[\{"error":"Unknown function: nonExistentFunction".*\},\{"result":'
+
 echo ""
 echo "Results: $PASS passed, $FAIL failed"
 

@@ -319,6 +319,7 @@ __all__ = [
     "Visualisation7",
     "Visualisation8",
     "Visualisation9",
+    "VisualisationType",
     "VisualizationSlot",
     "VisualizationWidget",
     "Widget",
@@ -3033,6 +3034,9 @@ Visualisation: TypeAlias = (
     | Visualisation22
     | Visualisation23
 )
+
+
+VisualisationType: TypeAlias = Literal['table', 'bar_chart', 'column_chart', 'line_chart', 'area_chart', 'scatter_chart', 'bubble_chart', 'pie_chart', 'donut_chart', 'treemap_chart', 'pyramid_chart', 'funnel_chart', 'heatmap_chart', 'bullet_chart', 'waterfall_chart', 'dependency_wheel_chart', 'sankey_chart', 'headline_chart', 'combo_chart', 'geo_chart', 'geo_area_chart', 'repeater_chart', 'radar_chart']
 
 
 Metadata: TypeAlias = Union[

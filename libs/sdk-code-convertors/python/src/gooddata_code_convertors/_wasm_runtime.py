@@ -11,7 +11,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
-from wasmtime import Config, Engine, Linker, Module, Store, WasiConfig
+from wasmtime import Config, Engine, Linker, Module, Store, WasiConfig, WasmtimeError
 
 def _find_wasm_binary() -> Path:
     """Locate the WASM binary: packaged in wheel, or via env override for development."""
@@ -59,7 +59,14 @@ def _ensure_loaded() -> tuple[Engine, Module, Linker]:
                     f"WASM binary not found at {_WASM_PATH}. "
                     "Build it with: cd sdk/libs/sdk-code-convertors && npm run build-wasm"
                 )
-            engine = Engine(Config())
+            config = Config()
+            try:
+                # Compiling the module takes ~250 ms; wasmtime's own on-disk cache
+                # makes that a one-off per machine instead of a cost per process.
+                config.cache = True
+            except WasmtimeError:
+                pass  # no usable cache location (e.g. no home dir): compile every time
+            engine = Engine(config)
             module = Module.from_file(engine, str(_WASM_PATH))
             linker = Linker(engine)
             linker.define_wasi()
@@ -115,52 +122,89 @@ def call(function_name: str, *args: Any) -> Any:
             value JSON cannot carry, such as a datetime. A date is passed as its
             YYYY-MM-DD text.
     """
-    engine, module, linker = _ensure_loaded()
+    return _unwrap(_run(_encode_payload({"function": function_name, "args": list(args)})))
 
+
+def call_batch(calls: list[tuple[str, list[Any]]]) -> list[Any]:
+    """Execute several converter functions in one WASM run.
+
+    Starting the JS runtime costs far more than a conversion (~9 ms against well
+    under 1 ms), so a batch of N calls costs about as much as a single call.
+
+    Args:
+        calls: (function name, argument list) pairs. A name is the converter's name in
+            the TypeScript package, e.g. "buildAfmExecution"; these names are part of
+            the package's API.
+
+    Returns:
+        One entry per call, in order: the call's result, or the ConversionError it
+        raised. A failing call does not stop the others.
+
+    Raises:
+        ConversionError: If a function name is unknown, as call() raises it, or an
+            argument holds a value JSON cannot carry.
+    """
+    if not calls:
+        return []
+    payload = _encode_payload(
+        {"calls": [{"function": name, "args": list(args)} for name, args in calls]}
+    )
+    responses = _run(payload)["results"]
+    # An unknown name is the caller's mistake, not a failed conversion: raise it, as call() does.
+    for response in responses:
+        if "available" in response:
+            _unwrap(response)
+    results: list[Any] = []
+    for response in responses:
+        try:
+            results.append(_unwrap(response))
+        except ConversionError as error:
+            results.append(error)
+    return results
+
+
+def _encode_payload(payload: Any) -> str:
     try:
-        payload = json.dumps(
-            {"function": function_name, "args": list(args)}, default=_encode_yaml_value
-        )
+        return json.dumps(payload, default=_encode_yaml_value)
     except TypeError as error:
         raise ConversionError(f"Cannot convert the input: {error}.") from error
 
-    # Use delete=False so WASI can open the files by path (Windows locks
-    # NamedTemporaryFile with delete=True, blocking other handles).
-    stdin_path = stdout_path = None
-    try:
-        stdin_tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False)
-        stdin_path = stdin_tmp.name
-        stdout_tmp = tempfile.NamedTemporaryFile(mode="r", suffix=".json", delete=False)
-        stdout_path = stdout_tmp.name
 
-        stdin_tmp.write(payload)
-        stdin_tmp.close()
-        stdout_tmp.close()
+def _unwrap(response: dict) -> Any:
+    if "error" in response:
+        raise ConversionError(response["error"], response.get("stack"))
+    return response["result"]
+
+
+def _run(payload: str) -> Any:
+    """Run the WASM module once on a JSON payload and return its parsed JSON output."""
+    engine, module, linker = _ensure_loaded()
+
+    output = bytearray()
+    # Use delete=False so WASI can open the file by path (Windows locks
+    # NamedTemporaryFile with delete=True, blocking other handles).
+    stdin_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as stdin_tmp:
+            stdin_path = stdin_tmp.name
+            stdin_tmp.write(payload)
 
         store = Store(engine)
         wasi = WasiConfig()
         wasi.stdin_file = stdin_path
-        wasi.stdout_file = stdout_path
+        # Collect stdout in memory instead of a second temp file.
+        wasi.stdout_custom = output.extend
         wasi.inherit_stderr()
         store.set_wasi(wasi)
 
         instance = linker.instantiate(store, module)
         start = instance.exports(store)["_start"]
         start(store)
-
-        with open(stdout_path, "r") as f:
-            output = f.read()
     finally:
-        for path in (stdin_path, stdout_path):
-            if path:
-                try:
-                    os.unlink(path)
-                except OSError:
-                    pass
+        if stdin_path:
+            try:
+                os.unlink(stdin_path)
+            except OSError:
+                pass
 
-    result = json.loads(output)
-
-    if "error" in result:
-        raise ConversionError(result["error"], result.get("stack"))
-
-    return result["result"]
+    return json.loads(output.decode("utf-8"))

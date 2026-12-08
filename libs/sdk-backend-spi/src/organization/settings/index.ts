@@ -458,6 +458,14 @@ export interface IOrganizationSettingsService {
     deleteDateFormatOverride(): Promise<void>;
 
     /**
+     * Gets the custom date format stored on the organization itself, without the inherited value.
+     *
+     * @returns promise with the custom date format, or undefined when the organization has none
+     * @alpha
+     */
+    getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined>;
+
+    /**
      * Sets the maximum zoom level allowed for geo visualizations in the organization.
      *
      * @param level - maximum zoom level, or null to clear the limit.

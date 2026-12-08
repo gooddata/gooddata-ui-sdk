@@ -138,3 +138,51 @@ def test_conversion_error_on_unknown_function():
 
     with pytest.raises(ConversionError, match="Unknown function"):
         call("nonExistentFunction")
+
+
+def test_call_batch_runs_every_call_in_order():
+    from gooddata_code_convertors import call_batch
+
+    declarative = yaml_metric_to_declarative(SAMPLE_METRIC)
+    results = call_batch(
+        [
+            ("yamlMetricToDeclarative", [SAMPLE_METRIC]),
+            ("yamlMetricToDeclarative", [None]),
+            ("declarativeMetricToYaml", [declarative]),
+        ]
+    )
+
+    assert results[0] == declarative
+    # A failing call is returned in its place and does not stop the others
+    assert isinstance(results[1], ConversionError)
+    assert results[2] == declarative_metric_to_yaml(declarative)
+
+
+def test_call_batch_raises_on_an_unknown_function():
+    from gooddata_code_convertors import call_batch
+
+    with pytest.raises(ConversionError, match="Unknown function: nonExistentFunction"):
+        call_batch([("yamlMetricToDeclarative", [SAMPLE_METRIC]), ("nonExistentFunction", [])])
+
+
+def test_call_batch_of_nothing():
+    from gooddata_code_convertors import call_batch
+
+    assert call_batch([]) == []
+
+
+def test_build_afm_filters_matches_build_afm_execution():
+    from gooddata_code_convertors import build_afm_execution, build_afm_filters
+
+    filter_by = {
+        "f1": {"type": "text_filter", "using": "label/region", "condition": "is", "values": ["US"]},
+    }
+    query = {
+        "fields": {"m1": {"using": "metric/revenue"}},
+        "metrics": [{"field": "m1"}],
+        "filter_by": filter_by,
+    }
+
+    expected = build_afm_execution([], query)["execution"]["execution"]["filters"]
+    assert build_afm_filters([], filter_by) == expected
+    assert build_afm_filters([], None) == []

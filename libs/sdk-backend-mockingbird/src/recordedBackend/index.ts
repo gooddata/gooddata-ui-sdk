@@ -395,6 +395,9 @@ function recordedWorkspace(
                 async deleteDateFormatOverride(): Promise<void> {
                     return Promise.resolve();
                 },
+                async getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined> {
+                    return Promise.resolve(undefined);
+                },
                 async setActiveCalendars(): Promise<void> {
                     return Promise.resolve();
                 },
@@ -909,6 +912,7 @@ function recordedOrganization(organizationId: string, implConfig: RecordedBacken
                 setMetricFormatOverride: () => Promise.resolve(),
                 setDateFormatOverride: () => Promise.resolve(),
                 deleteDateFormatOverride: () => Promise.resolve(),
+                getDateFormatOverride: () => Promise.resolve(undefined),
                 setActiveCalendars: () => Promise.resolve(),
                 setExportCsvCustomDelimiter: () => Promise.resolve(),
                 deleteExportCsvCustomDelimiter: () => Promise.resolve(),
@@ -1220,6 +1224,7 @@ function recordedUserService(implConfig: RecordedBackendConfig): IUserService {
                 deleteColorPalette: () => Promise.resolve(),
                 setDateFormatOverride: () => Promise.resolve(),
                 deleteDateFormatOverride: () => Promise.resolve(),
+                getDateFormatOverride: () => Promise.resolve(undefined),
             };
         },
     };

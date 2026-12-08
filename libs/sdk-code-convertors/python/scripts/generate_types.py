@@ -1,8 +1,10 @@
 # (C) 2026 GoodData Corporation
 # /// script
-# dependencies = ["datamodel-code-generator[ruff]==0.83.0"]
-# requires-python = ">=3.10"
+# dependencies = ["datamodel-code-generator[ruff]==0.108.0"]
+# requires-python = ">=3.11"
 # ///
+# The generator itself needs Python 3.11+ (datamodel-code-generator 0.93+); the code it
+# writes still targets 3.10 (--target-python-version below).
 
 """Generate Python types from the AAC JSON Schema: static TypedDicts and, separately,
 real runtime-validating Pydantic models.
@@ -92,16 +94,44 @@ TARGETS = [
             # with our schema's negative-lookahead patterns (`(?!\.)`), which pydantic-core's
             # Rust regex engine cannot compile (no look-around support) — SchemaError at import
             # time. Left uncollapsed: callers of those specific fields access `.root` to get the
-            # str (see python/README.md). Revisit if a future datamodel-code-generator/
-            # pydantic-core release fixes this.
+            # str (see python/README.md). With datamodel-code-generator 0.108.0 the collapsed
+            # module imports again, but collapsing also inlines named unions callers import
+            # (e.g. DashboardFilters), so turning it on is a breaking change of its own.
             #
-            # --generate-schema-validators is a no-op for this schema: every if/then/else
-            # branch here is a pure type-discriminator ($ref selection by `type`), already
-            # fully expressed by the generated Union/RootModel — not a conditional-required-
-            # property rule, which is the only thing that flag actually emits validators for.
+            # --generate-schema-validators is off. Since datamodel-code-generator 0.107 it is no
+            # longer a no-op for this schema: it adds runtime checks the models skip today
+            # (uniqueItems, min/maxProperties, conditional required groups, const JSON types).
+            # Turning it on rejects payloads the models accept now, so it is a decision of its
+            # own, not part of a generator bump.
         ],
     ),
 ]
+
+
+def add_visualisation_type_alias(source: str) -> str:
+    """Add `VisualisationType`, the Literal of every chart type, after the Visualisation union.
+
+    The TypedDict output has one class per chart type, each with a one-value `type`
+    Literal, but no name for the set of chart types that consumers can import. The
+    pydantic output has no such union, so it is left as it is.
+    """
+    union = re.search(r"^Visualisation: TypeAlias = \(\n((?:    \|? ?\w+\n)+)\)\n", source, re.MULTILINE)
+    if not union:
+        return source
+    types = []
+    for member in re.findall(r"\w+", union.group(1)):
+        # Class syntax, or the functional syntax used when a key is not an identifier
+        body = re.search(
+            rf"^class {member}\(TypedDict\):\n    type: Literal\[('\w+')\]\n"
+            rf"|^{member} = TypedDict\(\n    '{member}',\n    \{{\n        'type': Literal\[('\w+')\],\n",
+            source,
+            re.MULTILINE,
+        )
+        if not body:
+            raise ValueError(f"{member} in the Visualisation union has no one-value `type` Literal")
+        types.append(body.group(1) or body.group(2))
+    alias = "\n\nVisualisationType: TypeAlias = Literal[{}]\n".format(", ".join(types))
+    return source[: union.end()] + alias + source[union.end() :]
 
 
 def post_process(source: str, schema_hash: str, *, require_pydantic: bool = False) -> str:
@@ -112,16 +142,7 @@ def post_process(source: str, schema_hash: str, *, require_pydantic: bool = Fals
         source,
     )
 
-    # Remove duplicate TypedDict import from typing_extensions when typing already has it.
-    # Keep NotRequired from typing_extensions (needed for Python 3.10).
-    source = source.replace(
-        "from typing_extensions import NotRequired, TypedDict\n",
-        "from typing_extensions import NotRequired\n",
-    )
-    source = source.replace(
-        "from typing_extensions import TypedDict\n",
-        "",
-    )
+    source = add_visualisation_type_alias(source)
 
     # Generate __all__ so `from _types import *` only exports domain types,
     # not stdlib re-exports like Any, Literal, TypedDict, etc.

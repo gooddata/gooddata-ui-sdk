@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-tiger: `formatDateFormatOverrideSample` formats a date by a custom date pattern the same way dashboards render values of the granularity, so a custom date format editor can preview it. sdk-backend-spi: `getDateFormatOverride` of the organization, workspace and user settings services gets the custom date format stored on that level, without the inherited value.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

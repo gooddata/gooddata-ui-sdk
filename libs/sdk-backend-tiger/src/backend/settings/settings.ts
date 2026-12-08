@@ -10,6 +10,7 @@ import {
     type ISeparators,
 } from "@gooddata/sdk-model";
 
+import { unwrapSettingContent } from "../../convertors/fromBackend/SettingsConverter.js";
 import { type TigerOrganizationSettingsType, type TigerSettingsType } from "../../types/index.js";
 
 /**
@@ -59,6 +60,17 @@ export class TigerSettingsService<T> {
 
     public async deleteDateFormatOverride(): Promise<void> {
         return this.deleteSettingByType("DATE_FORMAT_OVERRIDE");
+    }
+
+    public async getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined> {
+        try {
+            const { data } = await this.getSettingByType("DATE_FORMAT_OVERRIDE");
+            return unwrapSettingContent(data.data[0]?.attributes?.content) as
+                | IDateFormatOverrideSetting
+                | undefined;
+        } catch (error: any) {
+            throw convertApiError(error);
+        }
     }
 
     protected async setSetting(type: TigerAnySettingsType, content: any): Promise<void> {

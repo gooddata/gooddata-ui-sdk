@@ -124,4 +124,12 @@ export interface IUserSettingsService {
      * @alpha
      */
     deleteDateFormatOverride(): Promise<void>;
+
+    /**
+     * Gets the custom date format stored on the current user itself, without the inherited value.
+     *
+     * @returns promise with the custom date format, or undefined when the current user has none
+     * @alpha
+     */
+    getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined>;
 }

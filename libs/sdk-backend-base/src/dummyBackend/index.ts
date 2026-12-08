@@ -1266,6 +1266,7 @@ class DummyOrganization implements IOrganization {
             setMetricFormatOverride: () => Promise.resolve(),
             setDateFormatOverride: () => Promise.resolve(),
             deleteDateFormatOverride: () => Promise.resolve(),
+            getDateFormatOverride: () => Promise.resolve(undefined),
             setActiveCalendars: () => Promise.resolve(),
             setGeoIconSheet: () => Promise.resolve(),
             deleteGeoIconSheet: () => Promise.resolve(),
@@ -1648,6 +1649,10 @@ class DummyWorkspaceSettingsService implements IWorkspaceSettingsService {
 
     deleteDateFormatOverride(): Promise<void> {
         return Promise.resolve();
+    }
+
+    getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined> {
+        return Promise.resolve(undefined);
     }
 }
 

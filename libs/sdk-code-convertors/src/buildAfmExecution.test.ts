@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Query } from "@gooddata/sdk-code-schemas/v1";
 
-import { buildAfmExecution } from "./execution/buildAfmExecution.js";
+import { buildAfmExecution, buildAfmFilters } from "./execution/buildAfmExecution.js";
 import type { ExportEntities } from "./types.js";
 
 const emptyEntities: ExportEntities = [];
@@ -503,5 +503,23 @@ describe("buildAfmExecution legacy empty string with: filter of a date filter", 
         expect((measures[0].definition as any).measure.filters).toEqual([
             { relativeDateFilter: { ...relative.relativeDateFilter, emptyValueHandling: "ONLY" } },
         ]);
+    });
+});
+
+describe("buildAfmFilters", () => {
+    it("returns the filters buildAfmExecution puts in its execution", () => {
+        const query = buildQueryWithFilters({
+            f1: { type: "text_filter", using: "label/region", condition: "is", values: ["US"] },
+            f2: { type: "date_filter", using: "dataset/date", granularity: "YEAR", from: -1, to: 0 },
+        });
+
+        const { execution } = buildAfmExecution(emptyEntities, query);
+
+        expect(execution.execution.filters).toHaveLength(2);
+        expect(buildAfmFilters(emptyEntities, query.filter_by)).toEqual(execution.execution.filters);
+    });
+
+    it("returns no filters for a query without filter_by", () => {
+        expect(buildAfmFilters(emptyEntities, undefined)).toEqual([]);
     });
 });
