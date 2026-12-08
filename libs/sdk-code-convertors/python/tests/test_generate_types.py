@@ -61,3 +61,44 @@ def test_drops_an_else_branch_that_carries_keys_beside_its_not():
             }
         ]
     }
+
+
+def test_visualisation_type_lists_every_chart_type_of_the_union():
+    source = (
+        "class Visualisation1(TypedDict):\n"
+        "    type: Literal['table']\n"
+        "    id: Identifier\n"
+        "\n\n"
+        "Visualisation2 = TypedDict(\n"
+        "    'Visualisation2',\n"
+        "    {\n"
+        "        'type': Literal['bar_chart'],\n"
+        "        'id': Identifier,\n"
+        "    },\n"
+        ")\n"
+        "\n\n"
+        "Visualisation: TypeAlias = (\n"
+        "    Visualisation1\n"
+        "    | Visualisation2\n"
+        ")\n"
+    )
+
+    result = generate_types.add_visualisation_type_alias(source)
+
+    assert "VisualisationType: TypeAlias = Literal['table', 'bar_chart']\n" in result
+
+
+def test_visualisation_type_matches_the_typescript_list():
+    from typing import get_args
+
+    from gooddata_code_convertors import VisualisationType
+
+    import re
+
+    conts = (Path(__file__).resolve().parents[2] / "src" / "conts.ts").read_text()
+    array = re.search(r"export const VisualisationsTypes = \[(.*?)\];", conts, re.DOTALL)
+    assert array, "VisualisationsTypes not found in src/conts.ts"
+    ts_types = re.findall(r'"(\w+)"', array.group(1))
+
+    assert set(get_args(VisualisationType)) == set(ts_types)
+    assert len(ts_types) == len(set(ts_types))

@@ -2732,6 +2732,8 @@ export interface IOrganizationSettingsService {
     // @alpha
     getDataLocale(): Promise<string | undefined>;
     // @alpha
+    getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined>;
+    // @alpha
     getEmbeddingOrigins(): Promise<IOrganizationEmbeddingOrigins>;
     // @alpha
     getMetadataLocale(): Promise<string | undefined>;
@@ -3308,6 +3310,8 @@ export interface IUserSettingsService {
     deleteFormatLocale(): Promise<void>;
     deleteLocale(): Promise<void>;
     deleteTheme(): Promise<void>;
+    // @alpha
+    getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined>;
     getSettings(): Promise<IUserSettings>;
     setColorPalette(colorPalette: string | ObjRef): Promise<void>;
     // @alpha
@@ -3837,6 +3841,8 @@ export interface IWorkspaceSettingsService {
     deleteTheme(): Promise<void>;
     // @alpha
     getAiRateLimit(): Promise<IAiRateLimit | undefined>;
+    // @alpha
+    getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined>;
     // @alpha
     getEnableDrillToUrlByDefault(): Promise<boolean | undefined>;
     // @alpha

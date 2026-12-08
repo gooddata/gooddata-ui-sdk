@@ -673,6 +673,8 @@ export abstract class DecoratedUserSettingsService implements IUserSettingsServi
     // (undocumented)
     deleteTheme(): Promise<void>;
     // (undocumented)
+    getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined>;
+    // (undocumented)
     getSettings(): Promise<IUserSettings>;
     // (undocumented)
     setColorPalette(colorPalette: string | ObjRef): Promise<void>;
@@ -1023,6 +1025,8 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
     deleteTheme(): Promise<void>;
     // (undocumented)
     getAiRateLimit(): Promise<IAiRateLimit | undefined>;
+    // (undocumented)
+    getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined>;
     // (undocumented)
     getEnableDrillToUrlByDefault(): Promise<boolean | undefined>;
     // (undocumented)

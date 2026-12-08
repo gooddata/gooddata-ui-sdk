@@ -104,6 +104,26 @@ export function buildAfmExecution(entities: ExportEntities, query: Query): ToExe
     };
 }
 
+/**
+ * Converts an AaC query's `filter_by` into the AFM filters that {@link buildAfmExecution} puts
+ * in its execution.
+ *
+ * @remarks
+ * When a metric value or ranking filter's `using` names a query field, the filter refers to the
+ * metric by that field key, which buildAfmExecution uses as the metric's local identifier: an
+ * execution built elsewhere must use the same local identifiers.
+ *
+ * @alpha
+ */
+export function buildAfmFilters(
+    entities: ExportEntities,
+    filterBy: QueryFilters | undefined,
+    // AFM["filters"], not FilterDefinition[]: the generated FilterDefinition alias carries a
+    // `@type` TSDoc tag that fails this package's API Extractor run.
+): AFM["filters"] {
+    return buildFilters(entities, filterBy, { path: ["filter_by"] });
+}
+
 function buildFields(entities: ExportEntities, query: Query) {
     return Object.keys(query.fields || {}).reduce(
         (acc, field) => {
@@ -247,7 +267,7 @@ function buildExecution(entities: ExportEntities, query: Query): AFM {
                 return null;
             })
             .filter((a) => a !== null) as MeasureItem[],
-        filters: buildFilters(entities, query.filter_by, { path: ["filter_by"] }),
+        filters: buildAfmFilters(entities, query.filter_by),
         auxMeasures: [],
     };
 }

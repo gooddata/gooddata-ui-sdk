@@ -4,6 +4,7 @@
 
 ```ts
 
+import { AFM } from '@gooddata/api-client-tiger';
 import { AfmExecution } from '@gooddata/api-client-tiger';
 import { AfmObjectIdentifier } from '@gooddata/api-client-tiger';
 import { AfmObjectIdentifierParameter } from '@gooddata/api-client-tiger';
@@ -686,6 +687,9 @@ export enum BucketsType {
 
 // @public (undocumented)
 export function buildAfmExecution(entities: ExportEntities, query: Query): ToExecutionResults;
+
+// @alpha
+export function buildAfmFilters(entities: ExportEntities, filterBy: QueryFilters | undefined): AFM["filters"];
 
 // @internal (undocumented)
 export function buildAttributeLabels(labels?: Attribute["labels"], isAuxiliaryDataset?: boolean): DeclarativeLabel[];

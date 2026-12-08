@@ -406,4 +406,12 @@ export interface IWorkspaceSettingsService {
      * @alpha
      */
     deleteDateFormatOverride(): Promise<void>;
+
+    /**
+     * Gets the custom date format stored on the current workspace itself, without the inherited value.
+     *
+     * @returns promise with the custom date format, or undefined when the current workspace has none
+     * @alpha
+     */
+    getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined>;
 }

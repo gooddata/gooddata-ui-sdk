@@ -17,6 +17,7 @@ import { AuthenticationFlow } from '@gooddata/sdk-backend-spi';
 import { AxiosRequestConfig } from 'axios';
 import { DataSourceParameter } from '@gooddata/api-client-tiger';
 import { DateAttributeGranularity } from '@gooddata/sdk-model';
+import { DateFormatOverrideGranularity } from '@gooddata/sdk-model';
 import { DeclarativeAnalytics } from '@gooddata/api-client-tiger';
 import { DeclarativeModel } from '@gooddata/api-client-tiger';
 import { DeclarativeWorkspaceDataFilters } from '@gooddata/api-client-tiger';
@@ -154,6 +155,9 @@ export type FeatureFlagOverrideRule<K extends OverridableFeatureFlag = Overridab
 
 // @alpha
 export function formatDateFormatOverrideErrors(errors: IDateFormatOverrideError[]): string;
+
+// @alpha
+export function formatDateFormatOverrideSample(granularity: DateFormatOverrideGranularity, pattern: string, locale: string, value: Date, timezone?: string): string | undefined;
 
 export { GdStorageFile }
 

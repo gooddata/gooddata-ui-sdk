@@ -63,4 +63,8 @@ export abstract class DecoratedUserSettingsService implements IUserSettingsServi
     public deleteDateFormatOverride(): Promise<void> {
         return this.decorated.deleteDateFormatOverride();
     }
+
+    public getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined> {
+        return this.decorated.getDateFormatOverride();
+    }
 }

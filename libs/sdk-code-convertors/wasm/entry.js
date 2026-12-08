@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 // WASM entry point: reads JSON from stdin, runs conversion, writes JSON to stdout
-// Protocol: { "function": "yamlDatasetToDeclarative", "args": [...] }
+// Protocol: { "function": "yamlDatasetToDeclarative", "args": [...] }, or a batch: { "calls": [...] }
 
 import { getRandomValues, randomUUID } from "./crypto-shim.js";
 
@@ -15,6 +15,7 @@ if (typeof globalThis.crypto === "undefined") {
 
 import {
     buildAfmExecution,
+    buildAfmFilters,
     declarativeAttributeHierarchyToYaml,
     declarativeDashboardToYaml,
     declarativeComputedAttributeToYaml,
@@ -75,6 +76,7 @@ const converters = {
     validateDeclarativePublisherEntityV2: validateDeclarativePublisherEntityWithOptionalKindV2,
     fillPublisherIdsV2,
     buildAfmExecution,
+    buildAfmFilters,
 };
 
 // Read all stdin
@@ -96,26 +98,27 @@ for (const chunk of chunks) {
 
 const input = JSON.parse(new TextDecoder().decode(inputBytes));
 
-const fn = converters[input.function];
-if (fn) {
-    try {
-        const result = fn(...(input.args || []));
-        const output = JSON.stringify({ result });
-        const outputBytes = new TextEncoder().encode(output);
-        /* oxlint-disable-next-line eslint(no-undef) */
-        Javy.IO.writeSync(1, outputBytes);
-    } catch (e) {
-        const error = JSON.stringify({ error: e.message, stack: e.stack });
-        const errorBytes = new TextEncoder().encode(error);
-        /* oxlint-disable-next-line eslint(no-undef) */
-        Javy.IO.writeSync(1, errorBytes);
+// Returns the call's response as JSON text. The result is serialised inside the try, so a
+// result JSON cannot carry (a cycle, a BigInt, a throwing toJSON) is this call's error
+// instead of a crash that loses every response of a batch.
+function run(call) {
+    const fn = converters[call.function];
+    if (!fn) {
+        return JSON.stringify({
+            error: `Unknown function: ${call.function}`,
+            available: Object.keys(converters),
+        });
     }
-} else {
-    const error = JSON.stringify({
-        error: `Unknown function: ${input.function}`,
-        available: Object.keys(converters),
-    });
-    const errorBytes = new TextEncoder().encode(error);
-    /* oxlint-disable-next-line eslint(no-undef) */
-    Javy.IO.writeSync(1, errorBytes);
+    try {
+        return JSON.stringify({ result: fn(...(call.args || [])) });
+    } catch (e) {
+        return JSON.stringify({ error: e.message, stack: e.stack });
+    }
 }
+
+// Starting the runtime costs far more than a conversion, so a caller with several
+// conversions sends them in one run: { "calls": [{ "function": ..., "args": [...] }, ...] }
+// gets { "results": [<the single-call response of each call>, ...] }, in order.
+const output = Array.isArray(input.calls) ? `{"results":[${input.calls.map(run).join(",")}]}` : run(input);
+/* oxlint-disable-next-line eslint(no-undef) */
+Javy.IO.writeSync(1, new TextEncoder().encode(output));

@@ -186,4 +186,8 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
     async deleteDateFormatOverride(): Promise<void> {
         return this.decorated.deleteDateFormatOverride();
     }
+
+    async getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined> {
+        return this.decorated.getDateFormatOverride();
+    }
 }

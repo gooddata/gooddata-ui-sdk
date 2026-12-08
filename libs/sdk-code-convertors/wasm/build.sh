@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PACKAGE_DIR="$(dirname "$SCRIPT_DIR")"
 WASM_DIR="$SCRIPT_DIR"
 
-JAVY_VERSION="8.0.0"
+JAVY_VERSION="9.1.0"
 JAVY_BIN="$WASM_DIR/.bin/javy"
 
 # Detect platform

@@ -9,7 +9,7 @@ YAML-to-Declarative functions accept parsed YAML dicts (e.g. from yaml.safe_load
 not raw YAML strings. Declarative-to-YAML functions accept Declarative API dicts.
 """
 
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from gooddata_code_convertors._types import *  # noqa: F401,F403 — generated TypedDict types
 from gooddata_code_convertors._types import __all__ as _types_all
@@ -18,13 +18,17 @@ from gooddata_code_convertors._types import __all__ as _types_all
 # Metric, ...) and would silently collide with the TypedDict versions above. Exposed as
 # a submodule instead — `gooddata_code_convertors.pydantic_models.Dashboard` or
 # `from gooddata_code_convertors.pydantic_models import Dashboard`.
-from gooddata_code_convertors import pydantic_models
-from gooddata_code_convertors._wasm_runtime import ConversionError, call as _call
+# It is imported on first use (see __getattr__): it takes ~300 ms, most of the import time.
+if TYPE_CHECKING:
+    from gooddata_code_convertors import pydantic_models
+from gooddata_code_convertors._wasm_runtime import ConversionError, call as _call, call_batch
 
 __all__ = [
     *_types_all,
     "pydantic_models",
     "ConversionError",
+    # Several conversions in one WASM run
+    "call_batch",
     # YAML -> Declarative
     "yaml_dataset_to_declarative",
     "yaml_date_dataset_to_declarative",
@@ -58,6 +62,7 @@ __all__ = [
     "fill_publisher_ids_v2",
     # Utilities
     "build_afm_execution",
+    "build_afm_filters",
     # Former names of the publisher document converters
     "yaml_report_document_to_declarative",
     "declarative_report_to_yaml",
@@ -246,3 +251,25 @@ def fill_publisher_ids_v2(content: str) -> dict:
 def build_afm_execution(*args) -> dict:
     """Build an AFM execution request."""
     return _call("buildAfmExecution", *args)
+
+
+def build_afm_filters(entities: list, filter_by: dict | None) -> list[dict]:
+    """Convert an AAC query's filter_by into the AFM filters build_afm_execution puts in its execution.
+
+    When a metric value or ranking filter's `using` names a query field, the filter refers to
+    the metric by that field key, which build_afm_execution uses as the metric's local identifier.
+    """
+    return _call("buildAfmFilters", entities, filter_by)
+
+
+# Hidden from type checkers: the package ships py.typed, and a module-level __getattr__
+# would make them accept any attribute as Any. The TYPE_CHECKING import above types
+# pydantic_models for them instead.
+if not TYPE_CHECKING:
+
+    def __getattr__(name: str):
+        if name == "pydantic_models":
+            import importlib
+
+            return importlib.import_module(f"{__name__}.pydantic_models")
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
