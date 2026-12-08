@@ -85,11 +85,13 @@ export function withObjectExportFormats<TFormat extends DashboardAttachmentType 
 
 /**
  * Applies the export-content timezone to every export definition of the automation. Undefined
- * removes the timezone so the backend derives it at run time from the stored dashboard.
+ * removes the timezone so the backend derives it at run time from the stored dashboard; widget
+ * exports, for which the backend cannot read the dashboard, get `widgetExportsDefaultTimezoneId`.
  */
 export function withExportDefinitionsTimezone(
     automation: IAutomationMetadataObjectDefinition,
     timezoneId: string | undefined,
+    widgetExportsDefaultTimezoneId?: string,
 ): IAutomationMetadataObjectDefinition {
     if (!automation.exportDefinitions?.length) {
         return automation;
@@ -100,8 +102,13 @@ export function withExportDefinitionsTimezone(
             // a shallow copy mutated in place: rest-destructuring the payload union would lose
             // the member TypeScript correlates with `definition` and force a cast
             const requestPayload = { ...definition.requestPayload };
-            if (timezoneId) {
-                requestPayload.timezoneId = timezoneId;
+            const definitionTimezoneId =
+                timezoneId ??
+                (isExportDefinitionVisualizationObjectRequestPayload(requestPayload)
+                    ? widgetExportsDefaultTimezoneId
+                    : undefined);
+            if (definitionTimezoneId) {
+                requestPayload.timezoneId = definitionTimezoneId;
             } else {
                 delete requestPayload.timezoneId;
             }
@@ -111,13 +118,19 @@ export function withExportDefinitionsTimezone(
 }
 
 /**
- * The export-content timezone stored with the automation, read from its export definitions.
- * All definitions of one automation carry the same value, so the first one is authoritative.
+ * The export-content timezone stored with the automation, read from the export definitions of the
+ * dialog's object (see {@link isExportDefinitionOfDialogObject}), else from the first one. Widget
+ * exports of a dashboard schedule at Default carry a timezone that the dashboard exports do not.
  */
 export function getExportDefinitionsTimezone(
     automation: IAutomationMetadataObjectDefinition | undefined,
+    dialogWidgetId?: string,
 ): string | undefined {
-    return automation?.exportDefinitions?.[0]?.requestPayload.timezoneId;
+    const exportDefinitions = automation?.exportDefinitions ?? [];
+    const dialogObjectDefinition = exportDefinitions.find((exportDefinition) =>
+        isExportDefinitionOfDialogObject(exportDefinition, dialogWidgetId),
+    );
+    return (dialogObjectDefinition ?? exportDefinitions[0])?.requestPayload.timezoneId;
 }
 
 export function newDashboardExportDefinitionMetadataObjectDefinition({
@@ -272,4 +285,31 @@ export function newWidgetExportDefinitionMetadataObjectDefinition({
             ...(timezoneId ? { timezoneId } : {}),
         },
     };
+}
+
+function getRawExportWidgetIds(automation: IAutomationMetadataObjectDefinition | undefined): string[] {
+    return (
+        automation?.exportDefinitions?.flatMap(({ requestPayload }) =>
+            isExportDefinitionVisualizationObjectRequestPayload(requestPayload) &&
+            requestPayload.format === "CSV_RAW" &&
+            requestPayload.content.widget
+                ? [requestPayload.content.widget]
+                : [],
+        ) ?? []
+    );
+}
+
+/**
+ * The widgets whose raw CSV exports get a newly prepared execution when the schedule is saved: the
+ * widget the dialog is opened for, and every widget whose raw export was added in the dialog. Any other
+ * raw export keeps the execution stored with it.
+ */
+export function getRawExportWidgetIdsToPrepare(
+    automation: IAutomationMetadataObjectDefinition,
+    storedAutomation: IAutomationMetadataObjectDefinition | undefined,
+    dialogWidgetId: string | undefined,
+): string[] {
+    const storedWidgetIds = new Set(getRawExportWidgetIds(storedAutomation));
+    const addedWidgetIds = getRawExportWidgetIds(automation).filter((id) => !storedWidgetIds.has(id));
+    return [...new Set([...(dialogWidgetId ? [dialogWidgetId] : []), ...addedWidgetIds])];
 }

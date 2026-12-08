@@ -2,9 +2,9 @@
 
 import { describe, expect, it } from "vitest";
 
+import { render } from "../../../../test/render.js";
 import { useDashboardDispatch } from "../../../model/react/DashboardStoreProvider.js";
 import { configActions } from "../../../model/store/config/index.js";
-import { render } from "../tests/render.test.utils.js";
 
 import { DashboardInteractionLock } from "./DashboardInteractionLock.js";
 

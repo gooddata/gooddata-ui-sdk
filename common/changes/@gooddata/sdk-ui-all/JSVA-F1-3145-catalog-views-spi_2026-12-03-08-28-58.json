@@ -1,7 +1,7 @@
 {
     "changes": [
         {
-            "comment": "sdk-model, sdk-backend-spi, sdk-backend-base, sdk-backend-mockingbird, sdk-backend-tiger: Add `\"catalogView\"` to `ObjectType`, catalog view types and the `catalogViews().resolveView` workspace service. Recorded and dummy backends resolve no views, tiger and custom backends do not support it yet.",
+            "comment": "sdk-model, sdk-backend-spi, sdk-backend-base, sdk-backend-mockingbird, sdk-backend-tiger: Add `\"catalogCollection\"` to `ObjectType`, catalog collection types and the `catalogCollections().resolveCollection` workspace service. Recorded and dummy backends resolve no collections, tiger and custom backends do not support it yet.",
             "type": "none",
             "packageName": "@gooddata/sdk-ui-all"
         }

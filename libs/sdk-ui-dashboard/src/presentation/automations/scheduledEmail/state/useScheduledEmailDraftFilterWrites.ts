@@ -7,6 +7,7 @@ import {
     type IAutomationMetadataObject,
     type IAutomationMetadataObjectDefinition,
     type IAutomationVisibleFilter,
+    type IExportDefinitionVisualizationObjectRequestPayload,
     type IInsight,
     type IWidget,
     isExportDefinitionDashboardRequestPayload,
@@ -45,6 +46,9 @@ export interface IUseScheduledEmailDraftFilterWritesProps {
 /**
  * Owns the scheduled-export draft's filter writes: reconciling a new flat or per-tab filter
  * selection into the edited automation's export definitions and metadata.
+ *
+ * With a widget, the selection is written to the widget's exports and to exports without a widget;
+ * exports of other widgets keep their filters, as they do without a widget.
  *
  * @internal
  */
@@ -132,7 +136,8 @@ export function useScheduledEmailDraftFilterWrites({
                             if (
                                 isExportDefinitionVisualizationObjectRequestPayload(
                                     exportDefinition.requestPayload,
-                                )
+                                ) &&
+                                isExportOfWidgetOrNone(exportDefinition.requestPayload, widget.identifier)
                             ) {
                                 const appliedFilters = widgetExportFilters(
                                     exportDefinition.requestPayload.format,
@@ -280,4 +285,11 @@ export function useScheduledEmailDraftFilterWrites({
     );
 
     return { applyFiltersToDraft, applyFiltersByTabToDraft };
+}
+
+function isExportOfWidgetOrNone(
+    { content }: IExportDefinitionVisualizationObjectRequestPayload,
+    widgetId: string,
+): boolean {
+    return !content.widget || content.widget === widgetId;
 }

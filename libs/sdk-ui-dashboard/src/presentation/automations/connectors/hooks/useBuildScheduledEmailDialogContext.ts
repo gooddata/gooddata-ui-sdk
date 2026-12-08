@@ -25,13 +25,20 @@ import {
     selectAutomationCommonDateFilterId,
     selectDashboardHiddenFilters,
 } from "../../../../model/store/filtering/dashboardFilterSelectors.js";
+import { selectInsightsMap } from "../../../../model/store/insights/insightsSelectors.js";
 import { selectDashboardId, selectDashboardTitle } from "../../../../model/store/meta/metaSelectors.js";
 import { selectEffectiveAttributeFiltersModeMap } from "../../../../model/store/tabs/attributeFilterConfigs/attributeFilterConfigsSelectors.js";
 import { selectEffectiveDateFilterMode } from "../../../../model/store/tabs/dateFilterConfig/dateFilterConfigSelectors.js";
 import { selectEffectiveDateFiltersModeMap } from "../../../../model/store/tabs/dateFilterConfigs/dateFilterConfigsSelectors.js";
+import { selectAllTabsInsightWidgetContexts } from "../../../../model/store/tabs/layout/layoutSelectors.js";
 import { selectExportEffectiveParameters } from "../../../../model/store/tabs/parameters/parametersSelectors.js";
+import { selectActiveTabLocalIdentifier } from "../../../../model/store/tabs/tabsSelectors.js";
 import { getWidgetTitle } from "../../../../model/utils/dashboardItemUtils.js";
-import type { IScheduledEmailDialogContextValue } from "../../contexts/ScheduledEmailDialogContext.js";
+import type {
+    IScheduledEmailDialogAttachmentWidget,
+    IScheduledEmailDialogContextValue,
+} from "../../contexts/ScheduledEmailDialogContext.js";
+import { getRawExportWidgetIdsToPrepare } from "../../scheduledEmail/state/exportDefinitions.js";
 
 import { useCommandAsPromise, useDeleteAutomation } from "./useCommandAsPromise.js";
 
@@ -64,6 +71,20 @@ export function useBuildScheduledEmailDialogContext(
     const commonDateFilterMode = useDashboardSelector(selectEffectiveDateFilterMode);
     const dateFiltersModeMap = useDashboardSelector(selectEffectiveDateFiltersModeMap);
     const attributeFiltersModeMap = useDashboardSelector(selectEffectiveAttributeFiltersModeMap);
+    const insightWidgetContexts = useDashboardSelector(selectAllTabsInsightWidgetContexts);
+    const insightsMap = useDashboardSelector(selectInsightsMap);
+    const activeTabLocalIdentifier = useDashboardSelector(selectActiveTabLocalIdentifier);
+
+    const attachmentWidgets = useMemo(
+        (): IScheduledEmailDialogAttachmentWidget[] =>
+            insightWidgetContexts.map(({ tab, widget }) => ({
+                widget,
+                insight: insightsMap.get(widget.insight),
+                tabId: tab.localIdentifier,
+                isOnActiveTab: tab.localIdentifier === activeTabLocalIdentifier,
+            })),
+        [insightWidgetContexts, insightsMap, activeTabLocalIdentifier],
+    );
 
     const widgetTitle = useMemo(() => {
         if (widget) {
@@ -85,11 +106,14 @@ export function useBuildScheduledEmailDialogContext(
     });
 
     const widgetId = widget?.identifier;
-    // Only the widget the dialog is opened for gets a new raw export execution; the others keep the stored one.
     const saveScheduledEmail = useCallback(
         (scheduledEmail: IAutomationMetadataObject) =>
-            saveScheduledEmailCommand(scheduledEmail, undefined, widgetId ? [widgetId] : []),
-        [saveScheduledEmailCommand, widgetId],
+            saveScheduledEmailCommand(
+                scheduledEmail,
+                undefined,
+                getRawExportWidgetIdsToPrepare(scheduledEmail, scheduledExportToEdit, widgetId),
+            ),
+        [saveScheduledEmailCommand, widgetId, scheduledExportToEdit],
     );
 
     const deleteScheduledEmail = useDeleteAutomation();
@@ -116,6 +140,7 @@ export function useBuildScheduledEmailDialogContext(
             deleteScheduledEmail,
             scheduledExportToEdit,
             notificationChannels,
+            attachmentWidgets,
             isLoading,
         }),
         [
@@ -139,6 +164,7 @@ export function useBuildScheduledEmailDialogContext(
             deleteScheduledEmail,
             scheduledExportToEdit,
             notificationChannels,
+            attachmentWidgets,
             isLoading,
         ],
     );

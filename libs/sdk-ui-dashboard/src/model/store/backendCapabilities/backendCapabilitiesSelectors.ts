@@ -37,6 +37,7 @@ export const selectSupportsElementsQueryParentFiltering: DashboardSelector<boole
  * Selector for {@link @gooddata/sdk-backend-spi#IBackendCapabilities.supportsKpiWidget}
  *
  * @internal
+ * @deprecated No backend supports the KPI widget any more. The selector will be removed in the next major release.
  */
 export const selectSupportsKpiWidgetCapability: DashboardSelector<boolean> = createSelector(
     selectBackendCapabilities,

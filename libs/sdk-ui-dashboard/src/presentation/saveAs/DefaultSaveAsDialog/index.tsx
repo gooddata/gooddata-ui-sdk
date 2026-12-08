@@ -68,15 +68,8 @@ export function DefaultSaveAsDialog({
         [onError],
     );
 
-    const {
-        locale,
-        dashboardTitle,
-        isKpiWidgetEnabled,
-        isDashboardSaving,
-        isDashboardLoaded,
-        handleSaveAs,
-        isInEditMode,
-    } = useSaveAs({ onSubmit, onSubmitSuccess: onSuccess, onSubmitError: handleSubmitError });
+    const { locale, dashboardTitle, isDashboardSaving, isDashboardLoaded, handleSaveAs, isInEditMode } =
+        useSaveAs({ onSubmit, onSubmitSuccess: onSuccess, onSubmitError: handleSubmitError });
 
     const handleSubmit = useCallback(
         (title: string, switchToCopy?: boolean, useOriginalFilterContext?: boolean) => {
@@ -99,7 +92,6 @@ export function DefaultSaveAsDialog({
         <SaveAsDialogRenderer
             locale={locale}
             dashboardTitle={dashboardTitle}
-            isKpiWidgetEnabled={isKpiWidgetEnabled}
             isDashboardLoaded={isDashboardLoaded}
             isDashboardSaving={isDashboardSaving}
             isInEditMode={isInEditMode}

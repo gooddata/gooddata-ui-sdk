@@ -7,6 +7,8 @@ import {
     type FilterContextItem,
     type IAutomationMetadataObject,
     type IAutomationMetadataObjectDefinition,
+    type IExportDefinitionMetadataObjectDefinition,
+    type IInsight,
     type IInsightWidget,
     type INotificationChannelMetadataObject,
     idRef,
@@ -18,6 +20,11 @@ import {
 
 const runCreateMock = vi.fn();
 const runSaveMock = vi.fn();
+
+const { insightWidgetContexts, insights } = vi.hoisted(() => ({
+    insightWidgetContexts: [] as { tab: { localIdentifier: string }; widget: IInsightWidget }[],
+    insights: new Map<string, IInsight>(),
+}));
 
 vi.mock("@gooddata/sdk-ui", () => ({
     useBackendStrict: vi.fn(() => ({ workspace: () => ({ automations: () => ({}) }) })),
@@ -89,6 +96,17 @@ vi.mock("../../../../model/store/tabs/attributeFilterConfigs/attributeFilterConf
 
 vi.mock("../../../../model/store/tabs/tabsSelectors.js", () => ({
     selectTabs: () => [],
+    selectActiveTabLocalIdentifier: () => "tab-1",
+}));
+
+vi.mock("../../../../model/store/tabs/layout/layoutSelectors.js", () => ({
+    selectAllTabsInsightWidgetContexts: () => insightWidgetContexts,
+}));
+
+vi.mock("../../../../model/store/insights/insightsSelectors.js", () => ({
+    selectInsightsMap: () => ({
+        get: (ref: { identifier: string }) => insights.get(ref.identifier),
+    }),
 }));
 
 vi.mock("../../../../model/store/tabs/parameters/parametersSelectors.js", () => ({
@@ -252,6 +270,55 @@ describe("useBuildScheduledEmailDialogContext", () => {
         expect(saveScheduledEmailCmd).toHaveBeenLastCalledWith(expect.anything(), undefined, ["widget-1"]);
     });
 
+    it("saveScheduledEmail also asks for a new raw export execution of a widget whose raw export was added", () => {
+        const scheduledExportToEdit = {
+            id: "se-4",
+            exportDefinitions: [rawExport("widget-3")],
+        } as IAutomationMetadataObject;
+        const { result } = renderHook(() =>
+            useBuildScheduledEmailDialogContext({
+                ...BASE_OPTS,
+                widget: newWidget("widget-1"),
+                scheduledExportToEdit,
+            }),
+        );
+
+        act(() => {
+            void result.current.saveScheduledEmail({
+                ...scheduledExportToEdit,
+                exportDefinitions: [rawExport("widget-3"), rawExport("widget-2"), rawExport("widget-1")],
+            } as IAutomationMetadataObject);
+        });
+
+        expect(saveScheduledEmailCmd).toHaveBeenLastCalledWith(expect.anything(), undefined, [
+            "widget-1",
+            "widget-2",
+        ]);
+    });
+
+    it("provides the insight widgets of every tab with their insights, tabs and whether they are on the open tab", () => {
+        const insight = { insight: { identifier: "insight-1" } } as IInsight;
+        insights.set("insight-1", insight);
+        insightWidgetContexts.push(
+            { tab: { localIdentifier: "tab-1" }, widget: newWidget("widget-1") },
+            { tab: { localIdentifier: "tab-2" }, widget: newWidget("widget-2", "insight-2") },
+        );
+
+        const { result } = renderHook(() => useBuildScheduledEmailDialogContext(BASE_OPTS));
+
+        expect(result.current.attachmentWidgets).toEqual([
+            { widget: newWidget("widget-1"), insight, tabId: "tab-1", isOnActiveTab: true },
+            {
+                widget: newWidget("widget-2", "insight-2"),
+                insight: undefined,
+                tabId: "tab-2",
+                isOnActiveTab: false,
+            },
+        ]);
+        insightWidgetContexts.length = 0;
+        insights.clear();
+    });
+
     it("createScheduledEmail rejects with error when the command fails", async () => {
         const { result } = renderHook(() => useBuildScheduledEmailDialogContext(BASE_OPTS));
 
@@ -273,3 +340,30 @@ describe("useBuildScheduledEmailDialogContext", () => {
         await expect(promise!).rejects.toThrow("Backend failure");
     });
 });
+
+function newWidget(identifier: string, insightIdentifier = "insight-1"): IInsightWidget {
+    return {
+        type: "insight",
+        insight: idRef(insightIdentifier, "insight"),
+        ref: idRef(identifier),
+        uri: `/${identifier}`,
+        identifier,
+        title: identifier,
+        description: "",
+        ignoreDashboardFilters: [],
+        drills: [],
+    };
+}
+
+function rawExport(widget: string): IExportDefinitionMetadataObjectDefinition {
+    return {
+        type: "exportDefinition",
+        title: widget,
+        requestPayload: {
+            type: "visualizationObject",
+            fileName: widget,
+            format: "CSV_RAW",
+            content: { visualizationObject: "insight-1", widget },
+        },
+    };
+}

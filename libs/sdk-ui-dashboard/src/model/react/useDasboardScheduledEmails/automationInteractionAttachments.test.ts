@@ -61,12 +61,16 @@ const dashboardExport = (format: "PDF" | "XLSX") =>
         content: { dashboard: "dashboard" },
     });
 
-const widgetExport = (widgetId: string | undefined, format: "PNG" | "XLSX" | "CSV_RAW") =>
+const widgetExport = (
+    widgetId: string | undefined,
+    format: "PNG" | "XLSX" | "CSV_RAW",
+    visualizationObject = "insight",
+) =>
     exportDefinition({
         type: "visualizationObject",
         fileName: "widget",
         format,
-        content: { visualizationObject: "insight", widget: widgetId, dashboard: "dashboard" },
+        content: { visualizationObject, widget: widgetId, dashboard: "dashboard" },
     });
 
 const schedule = (exportDefinitions: IExportDefinitionMetadataObject[]): IAutomationMetadataObject => ({
@@ -134,6 +138,23 @@ describe("getAutomationInteractionAttachments", () => {
             ),
         ).toEqual([
             { object_type: "widget", formats: ["PNG"] },
+            { object_type: "widget", formats: ["CSV_RAW"] },
+        ]);
+    });
+
+    it("groups the exports stored without a widget by their visualization object", () => {
+        expect(
+            getAutomationInteractionAttachments(
+                schedule([
+                    widgetExport(undefined, "CSV_RAW", "insight-1"),
+                    widgetExport(undefined, "CSV_RAW", "insight-2"),
+                    widgetExport(undefined, "XLSX", "insight-1"),
+                ]),
+                WIDGETS,
+                INSIGHTS,
+            ),
+        ).toEqual([
+            { object_type: "widget", formats: ["CSV_RAW", "XLSX"] },
             { object_type: "widget", formats: ["CSV_RAW"] },
         ]);
     });

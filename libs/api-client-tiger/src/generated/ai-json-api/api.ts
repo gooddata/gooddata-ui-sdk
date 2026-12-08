@@ -607,7 +607,7 @@ export interface AiCertificationInfo {
 
 export interface AiChartFill {
     'pattern_name_mapping'?: { [key: string]: AiPatternNameMapping; } | null;
-    'type'?: AiType57 | null;
+    'type'?: AiType69 | null;
 }
 
 
@@ -1311,6 +1311,92 @@ export interface AiDashboardAbsoluteDateFilter {
 }
 
 
+/**
+ * A dashboard date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export interface AiDashboardAbsoluteGranularityDateFilter {
+    'date'?: string;
+    'empty_values'?: AiEmptyValues;
+    'from'?: string;
+    'granularity': AiDashboardAbsoluteGranularityDateFilterGranularityEnum;
+    'mode'?: AiMode;
+    'title'?: string;
+    'to'?: string;
+    'type': AiType1;
+}
+
+export type AiDashboardAbsoluteGranularityDateFilterGranularityEnum = 'YEAR';
+
+export interface AiDashboardAbsoluteGranularityDateFilter1 {
+    'date'?: string;
+    'empty_values'?: AiEmptyValues | null;
+    'from'?: string | null;
+    'granularity': AiDashboardAbsoluteGranularityDateFilter1GranularityEnum;
+    'mode'?: AiMode | null;
+    'title'?: string | null;
+    'to'?: string | null;
+    'type': AiType1;
+}
+
+export type AiDashboardAbsoluteGranularityDateFilter1GranularityEnum = 'WEEK';
+
+export interface AiDashboardAbsoluteGranularityDateFilter2 {
+    'date'?: string;
+    'empty_values'?: AiEmptyValues | null;
+    'from'?: string | null;
+    'granularity': AiDashboardAbsoluteGranularityDateFilter2GranularityEnum;
+    'mode'?: AiMode | null;
+    'title'?: string | null;
+    'to'?: string | null;
+    'type': AiType1;
+}
+
+export type AiDashboardAbsoluteGranularityDateFilter2GranularityEnum = 'MONTH';
+
+export interface AiDashboardAbsoluteGranularityDateFilter3 {
+    'date'?: string;
+    'empty_values'?: AiEmptyValues | null;
+    'from'?: string | null;
+    'granularity': AiDashboardAbsoluteGranularityDateFilter3GranularityEnum;
+    'mode'?: AiMode | null;
+    'title'?: string | null;
+    'to'?: string | null;
+    'type': AiType1;
+}
+
+export type AiDashboardAbsoluteGranularityDateFilter3GranularityEnum = 'QUARTER';
+
+export interface AiDashboardAbsoluteGranularityDateFilter4 {
+    'date'?: string;
+    'empty_values'?: AiEmptyValues | null;
+    'from'?: string | null;
+    'granularity': AiDashboardAbsoluteGranularityDateFilter4GranularityEnum;
+    'mode'?: AiMode | null;
+    'title'?: string | null;
+    'to'?: string | null;
+    'type': AiType1;
+}
+
+export type AiDashboardAbsoluteGranularityDateFilter4GranularityEnum = 'YEAR';
+
+/**
+ * Whole weeks, months, quarters or years. ``from`` and ``to`` are period literals, and one may be left out.
+ */
+export interface AiDashboardAbsoluteGranularityDateFilterBody {
+    'dataSet'?: AiDashboardFilterObjectRef | null;
+    'emptyValueHandling'?: AiDashboardEmptyValueHandling | null;
+    'from'?: string | null;
+    'granularity': AiDashboardAbsoluteGranularityDateFilterBodyGranularityEnum;
+    'localIdentifier'?: string | null;
+    'to'?: string | null;
+}
+
+export type AiDashboardAbsoluteGranularityDateFilterBodyGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
+
+export interface AiDashboardAbsoluteGranularityDateFilterItem {
+    'dashboardAbsoluteGranularityDateFilter': AiDashboardAbsoluteGranularityDateFilterBody;
+}
+
 export interface AiDashboardArbitraryAttributeFilterBody {
     'displayForm': AiDashboardFilterObjectRef;
     'localIdentifier'?: string | null;
@@ -1328,13 +1414,13 @@ export interface AiDashboardArbitraryAttributeFilterItem {
 export interface AiDashboardAttributeFilter {
     'display_as'?: string;
     'metric_filters'?: Array<string>;
-    'mode'?: AiMode2;
+    'mode'?: AiMode8;
     'multiselect'?: boolean;
     'parents'?: Array<AiDashboardAttributeFilter2ParentsInner>;
     'selection_type'?: AiSelectionType;
     'state'?: AiDashboardStateMultiselect;
     'title'?: string;
-    'type': AiType3;
+    'type': AiType9;
     'using': AiUsing2;
 }
 
@@ -1342,13 +1428,13 @@ export interface AiDashboardAttributeFilter {
 export interface AiDashboardAttributeFilter1 {
     'display_as'?: string | null;
     'metric_filters'?: Array<string> | null;
-    'mode'?: AiMode2 | null;
+    'mode'?: AiMode8 | null;
     'multiselect'?: boolean | null;
     'parents'?: Array<AiDashboardAttributeFilter1ParentsInner> | null;
     'selection_type'?: AiSelectionType | null;
     'state'?: AiDashboardStateSelect | null;
     'title'?: string | null;
-    'type': AiType3;
+    'type': AiType9;
     'using': AiUsing1;
 }
 
@@ -1368,13 +1454,13 @@ export interface AiDashboardAttributeFilter1ParentsInner {
 export interface AiDashboardAttributeFilter2 {
     'display_as'?: string | null;
     'metric_filters'?: Array<string> | null;
-    'mode'?: AiMode2 | null;
+    'mode'?: AiMode8 | null;
     'multiselect'?: boolean | null;
     'parents'?: Array<AiDashboardAttributeFilter2ParentsInner> | null;
     'selection_type'?: AiSelectionType | null;
     'state'?: AiDashboardStateMultiselect | null;
     'title'?: string | null;
-    'type': AiType3;
+    'type': AiType9;
     'using': AiUsing2;
 }
 
@@ -1508,7 +1594,7 @@ export interface AiDashboardFilterGroup {
      * Display title for the filter group
      */
     'title': string;
-    'type': AiType8;
+    'type': AiType14;
 }
 
 
@@ -1556,7 +1642,7 @@ export interface AiDashboardInput {
     'tags'?: Array<string>;
     'timezone_config'?: AiTimezoneConfig | null;
     'title'?: string;
-    'type': AiType58;
+    'type': AiType70;
     'user_filters_reset'?: boolean | null;
     'user_filters_save'?: boolean | null;
     'version'?: AiVersion4 | null;
@@ -1601,10 +1687,10 @@ export interface AiDashboardMeasureValueFilterItem {
 export interface AiDashboardMetricValueFilter {
     'conditions'?: Array<AiMvfCondition> | null;
     'dimensionality'?: Array<AiDashboardMetricValueFilterDimensionalityInner> | null;
-    'mode'?: AiMode6 | null;
+    'mode'?: AiMode12 | null;
     'null_values_as_zero'?: boolean | null;
     'title'?: string | null;
-    'type': AiType7;
+    'type': AiType13;
     /**
      * A metric identifier in the form of metric/{id}.
      */
@@ -1631,7 +1717,7 @@ export interface AiDashboardOutput {
     'tags'?: Array<string>;
     'timezone_config'?: AiTimezoneConfig | null;
     'title'?: string;
-    'type': AiType58;
+    'type': AiType70;
     'user_filters_reset'?: boolean | null;
     'user_filters_save'?: boolean | null;
     'version'?: AiVersion4 | null;
@@ -1657,12 +1743,12 @@ export interface AiDashboardParameterizedDateFilterItem {
 
 export interface AiDashboardParametersInner {
     'id': string;
-    'mode'?: AiMode6;
+    'mode'?: AiMode12;
     'title'?: string;
     /**
      * The data type of the parameter. Must match the type in the parameter definition.
      */
-    'type': AiType23;
+    'type': AiType34;
     'value'?: number;
 }
 
@@ -1731,6 +1817,16 @@ export interface AiDashboardPatchReferences {
      */
     'visualizations': Array<object>;
 }
+
+export interface AiDashboardPeriodDateFilter {
+    'date'?: string;
+    'empty_values'?: AiEmptyValues | null;
+    'mode'?: AiMode | null;
+    'parameter': string;
+    'title'?: string | null;
+    'type': AiType1;
+}
+
 
 export interface AiDashboardRef {
     /**
@@ -1814,11 +1910,11 @@ export interface AiDashboardTextFilter {
     'condition': AiCondition1;
     'display_as'?: string;
     'metric_filters'?: Array<string>;
-    'mode'?: AiMode2;
+    'mode'?: AiMode8;
     'parents'?: Array<AiDashboardTextFilter2ParentsInner>;
     'selection_type'?: AiSelectionType;
     'title'?: string;
-    'type': AiType5;
+    'type': AiType11;
     'using': AiUsing4;
     'values': Array<string>;
     'value': string;
@@ -1830,11 +1926,11 @@ export interface AiDashboardTextFilter1 {
     'condition': AiCondition;
     'display_as'?: string | null;
     'metric_filters'?: Array<string> | null;
-    'mode'?: AiMode2 | null;
+    'mode'?: AiMode8 | null;
     'parents'?: Array<AiDashboardTextFilter1ParentsInner> | null;
     'selection_type'?: AiSelectionType | null;
     'title'?: string | null;
-    'type': AiType5;
+    'type': AiType11;
     'using': AiUsing3;
     'values': Array<string | null>;
 }
@@ -1857,11 +1953,11 @@ export interface AiDashboardTextFilter2 {
     'condition': AiCondition1;
     'display_as'?: string | null;
     'metric_filters'?: Array<string> | null;
-    'mode'?: AiMode2 | null;
+    'mode'?: AiMode8 | null;
     'parents'?: Array<AiDashboardTextFilter2ParentsInner> | null;
     'selection_type'?: AiSelectionType | null;
     'title'?: string | null;
-    'type': AiType5;
+    'type': AiType11;
     'using': AiUsing4;
     'value': string;
 }
@@ -1878,6 +1974,16 @@ export interface AiDashboardTextFilter2ParentsInner {
      */
     'using': string;
 }
+
+export interface AiDashboardUnboundedDateFilter {
+    'date'?: string;
+    'empty_values'?: AiEmptyValues | null;
+    'granularity': AiDateFilterGranularityOutput;
+    'mode'?: AiMode | null;
+    'title'?: string | null;
+    'type': AiType1;
+}
+
 
 export interface AiDataLabels {
 }
@@ -2160,6 +2266,15 @@ export interface AiFunctionResultContent {
 
 export type AiFunctionResultContentTypeEnum = 'toolResult';
 
+/**
+ * The body of a summary or takeaway error.
+ */
+export interface AiGenerationErrorResponse {
+    'code'?: string | null;
+    'detail': string;
+    'visualizationsExcluded'?: Array<AiVisualizationExcludedResponse> | null;
+}
+
 
 export const AiGooddataCodeConvertorsPydanticModelsDateFilterGranularity = {
     SECOND: 'SECOND',
@@ -2230,7 +2345,18 @@ export type AiGranularity = typeof AiGranularity[keyof typeof AiGranularity];
 
 
 
-export const AiGranularity2 = {
+export const AiGranularity1 = {
+    SECOND: 'SECOND',
+    MINUTE: 'MINUTE',
+    HOUR: 'HOUR',
+    DAY: 'DAY'
+} as const;
+
+export type AiGranularity1 = typeof AiGranularity1[keyof typeof AiGranularity1];
+
+
+
+export const AiGranularity11 = {
     MINUTE: 'minute',
     HOUR: 'hour',
     DAY: 'day',
@@ -2240,7 +2366,7 @@ export const AiGranularity2 = {
     YEAR: 'year'
 } as const;
 
-export type AiGranularity2 = typeof AiGranularity2[keyof typeof AiGranularity2];
+export type AiGranularity11 = typeof AiGranularity11[keyof typeof AiGranularity11];
 
 
 
@@ -2599,7 +2725,7 @@ export interface AiLayerItem {
     'metrics'?: Array<AiBucketItem>;
     'segment_by'?: Array<AiBucketItem>;
     'title'?: string;
-    'type': AiType54;
+    'type': AiType66;
     'view_by'?: Array<string>;
 }
 
@@ -2624,7 +2750,7 @@ export interface AiLayerItemBase {
     'metrics'?: Array<AiBucketItem> | null;
     'segment_by'?: Array<AiBucketItem> | null;
     'title'?: string;
-    'type'?: AiType54 | null;
+    'type'?: AiType66 | null;
     'view_by'?: Array<string> | null;
 }
 
@@ -2896,7 +3022,17 @@ export type AiMode = typeof AiMode[keyof typeof AiMode];
 
 
 
-export const AiMode2 = {
+export const AiMode12 = {
+    READONLY: 'readonly',
+    HIDDEN: 'hidden',
+    ACTIVE: 'active'
+} as const;
+
+export type AiMode12 = typeof AiMode12[keyof typeof AiMode12];
+
+
+
+export const AiMode8 = {
     READONLY: 'readonly',
     HIDDEN: 'hidden',
     ACTIVE: 'active',
@@ -2905,17 +3041,7 @@ export const AiMode2 = {
     ACTIVE2: 'active'
 } as const;
 
-export type AiMode2 = typeof AiMode2[keyof typeof AiMode2];
-
-
-
-export const AiMode6 = {
-    READONLY: 'readonly',
-    HIDDEN: 'hidden',
-    ACTIVE: 'active'
-} as const;
-
-export type AiMode6 = typeof AiMode6[keyof typeof AiMode6];
+export type AiMode8 = typeof AiMode8[keyof typeof AiMode8];
 
 
 export interface AiMultipartContent {
@@ -3003,12 +3129,12 @@ export interface AiNotificationChannelRef {
 
 export interface AiNumberDashboardParameter {
     'id': string;
-    'mode'?: AiMode6 | null;
+    'mode'?: AiMode12 | null;
     'title'?: string;
     /**
      * The data type of the parameter. Must match the type in the parameter definition.
      */
-    'type': AiType23;
+    'type': AiType34;
     'value'?: number | null;
 }
 
@@ -3311,10 +3437,88 @@ export interface AiQuery {
     'sort_by'?: Array<AiQuerySort>;
 }
 
+/**
+ * A visualisation date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected.
+ */
+export interface AiQueryAbsoluteGranularityDateFilter {
+    'empty_values'?: AiEmptyValues;
+    'from'?: string;
+    'granularity': AiQueryAbsoluteGranularityDateFilterGranularityEnum;
+    'to'?: string;
+    'type': AiType27;
+    /**
+     * Date dataset identifier to use for this field.
+     */
+    'using': string;
+    'with'?: object;
+}
+
+export type AiQueryAbsoluteGranularityDateFilterGranularityEnum = 'YEAR';
+
+export interface AiQueryAbsoluteGranularityDateFilter1 {
+    'empty_values'?: AiEmptyValues | null;
+    'from'?: string | null;
+    'granularity': AiQueryAbsoluteGranularityDateFilter1GranularityEnum;
+    'to'?: string | null;
+    'type': AiType27;
+    /**
+     * Date dataset identifier to use for this field.
+     */
+    'using': string;
+    'with'?: object | null;
+}
+
+export type AiQueryAbsoluteGranularityDateFilter1GranularityEnum = 'WEEK';
+
+export interface AiQueryAbsoluteGranularityDateFilter2 {
+    'empty_values'?: AiEmptyValues | null;
+    'from'?: string | null;
+    'granularity': AiQueryAbsoluteGranularityDateFilter2GranularityEnum;
+    'to'?: string | null;
+    'type': AiType27;
+    /**
+     * Date dataset identifier to use for this field.
+     */
+    'using': string;
+    'with'?: object | null;
+}
+
+export type AiQueryAbsoluteGranularityDateFilter2GranularityEnum = 'MONTH';
+
+export interface AiQueryAbsoluteGranularityDateFilter3 {
+    'empty_values'?: AiEmptyValues | null;
+    'from'?: string | null;
+    'granularity': AiQueryAbsoluteGranularityDateFilter3GranularityEnum;
+    'to'?: string | null;
+    'type': AiType27;
+    /**
+     * Date dataset identifier to use for this field.
+     */
+    'using': string;
+    'with'?: object | null;
+}
+
+export type AiQueryAbsoluteGranularityDateFilter3GranularityEnum = 'QUARTER';
+
+export interface AiQueryAbsoluteGranularityDateFilter4 {
+    'empty_values'?: AiEmptyValues | null;
+    'from'?: string | null;
+    'granularity': AiQueryAbsoluteGranularityDateFilter4GranularityEnum;
+    'to'?: string | null;
+    'type': AiType27;
+    /**
+     * Date dataset identifier to use for this field.
+     */
+    'using': string;
+    'with'?: object | null;
+}
+
+export type AiQueryAbsoluteGranularityDateFilter4GranularityEnum = 'YEAR';
+
 export interface AiQueryAttributeFilter {
     'display_as'?: string | null;
     'state'?: AiState | null;
-    'type': AiType11;
+    'type': AiType18;
     'using': AiUsing5;
 }
 
@@ -3326,24 +3530,28 @@ export interface AiQueryAttributeSort {
      * Sort direction.
      */
     'direction': AiDirection;
-    'type': AiType48;
+    'type': AiType60;
 }
 
 
+/**
+ * Relative filters use numeric from and to. A day or datetime range omits granularity or sets DAY, HOUR, MINUTE or SECOND and uses full dates. Whole weeks, months, quarters and years set WEEK, MONTH, QUARTER or YEAR and use period literals.
+ */
 export interface AiQueryDateFilter {
     'empty_values'?: AiEmptyValues;
     'from'?: string;
-    /**
-     * A granularity to use in relative date filter
-     */
-    'granularity': AiGranularity;
+    'granularity': AiGranularity1;
     'to'?: string;
-    'type': AiType9;
+    'type': AiType15;
     /**
      * Date dataset identifier to use for this field.
      */
     'using': string;
     'with'?: object;
+    /**
+     * An id of the date range parameter (period) the filter uses.
+     */
+    'parameter': string;
 }
 
 
@@ -3355,7 +3563,7 @@ export interface AiQueryDateFilter1 {
      */
     'granularity': AiGranularity;
     'to'?: number | null;
-    'type': AiType9;
+    'type': AiType15;
     /**
      * Date dataset identifier to use for this field.
      */
@@ -3367,8 +3575,24 @@ export interface AiQueryDateFilter1 {
 export interface AiQueryDateFilter2 {
     'empty_values'?: AiEmptyValues | null;
     'from'?: string | null;
+    'granularity'?: AiGranularity1 | null;
     'to'?: string | null;
-    'type': AiType9;
+    'type': AiType15;
+    /**
+     * Date dataset identifier to use for this field.
+     */
+    'using': string;
+    'with'?: object | null;
+}
+
+
+export interface AiQueryDateFilter3 {
+    'empty_values'?: AiEmptyValues | null;
+    /**
+     * An id of the date range parameter (period) the filter uses.
+     */
+    'parameter': string;
+    'type': AiType15;
     /**
      * Date dataset identifier to use for this field.
      */
@@ -3405,7 +3629,7 @@ export interface AiQueryField {
     /**
      * Type of relative period metric related to another metric in list.
      */
-    'type': AiType47;
+    'type': AiType59;
     'period'?: number;
 }
 
@@ -3465,7 +3689,7 @@ export interface AiQueryField6 {
     /**
      * Type of relative period metric related to another metric in list.
      */
-    'type': AiType46;
+    'type': AiType58;
     /**
      * Identifier to use for this field.
      */
@@ -3483,7 +3707,7 @@ export interface AiQueryField7 {
     /**
      * Type of relative period metric related to another metric in list.
      */
-    'type': AiType47;
+    'type': AiType59;
     /**
      * Identifier to use for this field.
      */
@@ -3497,17 +3721,18 @@ export interface AiQueryFilter {
      * From value to use in condition for this filter.
      */
     'from': number;
-    /**
-     * A granularity to use in relative date filter
-     */
-    'granularity': AiGranularity;
+    'granularity': AiGranularity1;
     /**
      * To value to use in condition for this filter.
      */
     'to': number;
-    'type': AiType18;
+    'type': AiType25;
     'using': AiUsing13;
     'with'?: object;
+    /**
+     * An id of the date range parameter (period) the filter uses.
+     */
+    'parameter': string;
     'display_as'?: string;
     'state'?: AiState;
     'case_sensitive'?: boolean;
@@ -3539,7 +3764,7 @@ export interface AiQueryMetricSort {
      */
     'direction': AiDirection;
     'metrics': Array<AiQueryMetricSortMetricsInner>;
-    'type': AiType49;
+    'type': AiType61;
 }
 
 
@@ -3554,7 +3779,7 @@ export interface AiQueryMetricValueFilter {
     'conditions': Array<AiMvfCondition>;
     'dimensionality'?: Array<AiQueryMetricValueFilter4DimensionalityInner>;
     'null_values_as_zero'?: boolean;
-    'type': AiType14;
+    'type': AiType21;
     'using': AiUsing11;
     /**
      * Condition to use for this filter.
@@ -3579,7 +3804,7 @@ export interface AiQueryMetricValueFilter1 {
     'conditions': Array<AiMvfCondition>;
     'dimensionality'?: Array<AiQueryMetricValueFilter1DimensionalityInner> | null;
     'null_values_as_zero'?: boolean | null;
-    'type': AiType14;
+    'type': AiType21;
     'using': AiUsing8;
 }
 
@@ -3594,7 +3819,7 @@ export interface AiQueryMetricValueFilter2 {
     'condition': AiCondition7;
     'dimensionality'?: Array<AiQueryMetricValueFilter2DimensionalityInner> | null;
     'null_values_as_zero'?: boolean | null;
-    'type': AiType14;
+    'type': AiType21;
     'using': AiUsing9;
     /**
      * Value to use in condition for this filter.
@@ -3621,7 +3846,7 @@ export interface AiQueryMetricValueFilter3 {
      * To value to use in condition for this filter.
      */
     'to': number;
-    'type': AiType14;
+    'type': AiType21;
     'using': AiUsing10;
 }
 
@@ -3632,7 +3857,7 @@ export interface AiQueryMetricValueFilter3DimensionalityInner {
 export interface AiQueryMetricValueFilter4 {
     'conditions'?: Array<AiMvfCondition> | null;
     'dimensionality'?: Array<AiQueryMetricValueFilter4DimensionalityInner> | null;
-    'type': AiType14;
+    'type': AiType21;
     'using': AiUsing11;
 }
 
@@ -3656,7 +3881,7 @@ export interface AiQueryRankingFilter {
      * Number of top N values to use in this filter.
      */
     'top': number;
-    'type': AiType18;
+    'type': AiType25;
     'using': AiUsing13;
 }
 
@@ -3669,7 +3894,7 @@ export interface AiQueryRankingFilter1 {
     'bottom': number;
     'strict_limit_of_rows'?: boolean | null;
     'top'?: number | null;
-    'type': AiType18;
+    'type': AiType25;
     'using': AiUsing12;
 }
 
@@ -3682,7 +3907,7 @@ export interface AiQueryRankingFilter2 {
      * Number of top N values to use in this filter.
      */
     'top': number;
-    'type': AiType18;
+    'type': AiType25;
     'using': AiUsing13;
 }
 
@@ -3694,7 +3919,7 @@ export interface AiQuerySort {
      * Sort direction.
      */
     'direction': AiDirection;
-    'type': AiType49;
+    'type': AiType61;
     'metrics': Array<AiQueryMetricSortMetricsInner>;
 }
 
@@ -3703,7 +3928,7 @@ export interface AiQueryTextFilter {
     'case_sensitive'?: boolean;
     'condition': AiCondition6;
     'display_as'?: string;
-    'type': AiType12;
+    'type': AiType19;
     'using': AiUsing15;
     'values': Array<string>;
     'value': string;
@@ -3714,7 +3939,7 @@ export interface AiQueryTextFilter1 {
     'case_sensitive'?: boolean | null;
     'condition': AiCondition5;
     'display_as'?: string | null;
-    'type': AiType12;
+    'type': AiType19;
     'using': AiUsing14;
     'values': Array<string | null>;
 }
@@ -3724,7 +3949,7 @@ export interface AiQueryTextFilter2 {
     'case_sensitive'?: boolean | null;
     'condition': AiCondition6;
     'display_as'?: string | null;
-    'type': AiType12;
+    'type': AiType19;
     'using': AiUsing15;
     'value': string;
 }
@@ -3856,7 +4081,7 @@ export type AiReasoningContentTypeEnum = 'reasoning';
 
 export interface AiRelative {
     'from': number;
-    'granularity': AiGranularity2;
+    'granularity': AiGranularity11;
     'to': number;
 }
 
@@ -4579,11 +4804,11 @@ export interface AiSkillRoutingDetail {
 export type AiSkillRoutingDetailCategoryEnum = 'skillRouting';
 
 /**
- * Skills that became available to the agent before a model call.  Replay returns it with the itemId, itemIndex and createdAt it streamed with. Replay omits it for a failed model call and for turns stored without skill data.
+ * Skills that became available to the agent, or came back into use, before a model call.  Replay returns it with the itemId, itemIndex and createdAt it streamed with. Replay omits it for a failed model call and for turns stored without skill data.
  */
 export interface AiSkillsActivatedContent {
     /**
-     * Skills that turned on, sorted by name. Never empty: no change means no item. Each model call is compared with the previous call of the same turn. The first call of a turn is compared with the conversation\'s stored skills. Stored skills change only when the agent selects skills itself, never on a pinned turn. A pinned skill is reported on every turn that pins it. So is a skill added for the user\'s open dashboard or visualization. The turn after a pinned turn reports nothing for the stored skills it returns to.
+     * Skills that turned on or came back into use, sorted by name. Never empty. Each model call is compared with the previous call of the same turn. The first call of a turn is compared with the conversation\'s stored skills. Stored skills change only when the agent selects skills itself, never on a pinned turn. A pinned skill is reported on every turn that pins it. So is a skill added for the user\'s open dashboard or visualization. A stored skill comes back into use once per turn, after the turn calls its own tool. A tool is its own when no other selectable skill has it. An MCP-backed skill counts only while it is selected. The search_objects tool is always the search skill\'s own. So a later turn that drafts a dashboard reports dashboard_builder before its answer. With the default agent, a question answered with a chart reports no dashboard skill.
      */
     'skills': Array<AiSkillRef>;
     /**
@@ -4616,12 +4841,12 @@ export interface AiStepTokens {
 
 export interface AiStringDashboardParameter {
     'id': string;
-    'mode'?: AiMode6 | null;
+    'mode'?: AiMode12 | null;
     'title'?: string;
     /**
      * The data type of the parameter. Must match the type in the parameter definition.
      */
-    'type': AiType22;
+    'type': AiType33;
     'value'?: string | null;
 }
 
@@ -4664,12 +4889,25 @@ export interface AiSuggestions {
     'followUpQuestion': string;
 }
 
+export interface AiSummarizeDashboard422Response {
+    'detail': string;
+    'code'?: string;
+    'visualizationsExcluded'?: Array<AiVisualizationExcludedResponse>;
+}
+
 export interface AiSummarizeDashboardResponse {
     /**
      * The dashboard filters the summary applied: the request\'s `filterContext`, or the saved filters.
      */
     'filterContext': Array<AiSummarizeDashboardResponseFilterContextInner>;
     'generatedAt': string;
+    /**
+     * `true` when no included visualization has data for the filters. Then no summary is written and nothing is charged.
+     */
+    'noData': boolean;
+    /**
+     * The summary text. When `noData` is `true` it holds a fixed notice instead of a summary; that notice is deprecated, so read `noData` rather than the text.
+     */
     'summary': string;
     'tabId'?: string | null;
     'visualizationsExcluded': Array<AiVisualizationExcludedResponse>;
@@ -4679,7 +4917,7 @@ export interface AiSummarizeDashboardResponse {
 /**
  * @type AiSummarizeDashboardResponseFilterContextInner
  */
-export type AiSummarizeDashboardResponseFilterContextInner = AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
+export type AiSummarizeDashboardResponseFilterContextInner = AiDashboardAbsoluteGranularityDateFilterItem | AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
 
 export interface AiSummarizeRequest {
     'dashboardId': string;
@@ -4692,11 +4930,18 @@ export interface AiSummarizeRequest {
 /**
  * @type AiSummarizeRequestFilterContextInner
  */
-export type AiSummarizeRequestFilterContextInner = AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
+export type AiSummarizeRequestFilterContextInner = AiDashboardAbsoluteGranularityDateFilterItem | AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
 
 export interface AiSummarizeResponse {
     'filterContext': Array<AiSummarizeResponseFilterContextInner>;
     'generatedAt': string;
+    /**
+     * `true` when no included visualization has data for the filters. Then no summary is written and nothing is charged.
+     */
+    'noData': boolean;
+    /**
+     * The summary text. When `noData` is `true` it holds a fixed notice instead of a summary; that notice is deprecated, so read `noData` rather than the text.
+     */
     'summary': string;
     'tabId'?: string | null;
     'visualizationsExcluded': Array<AiVisualizationExcludedResponse>;
@@ -4707,6 +4952,12 @@ export interface AiSummarizeResponse {
  * @type AiSummarizeResponseFilterContextInner
  */
 export type AiSummarizeResponseFilterContextInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterOutput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+
+export interface AiSummarizeVisualizations422Response {
+    'detail': string;
+    'code'?: string;
+    'visualizationsExcluded'?: Array<AiVisualizationExcludedResponse>;
+}
 
 /**
  * Visualizations to summarize without a dashboard.  No layout to read a tab from and no saved filters to fall back on, so both fields are required.
@@ -4919,7 +5170,7 @@ export interface AiTo1 {
 
 export interface AiTotalItem {
     'title'?: string;
-    'type': AiType53;
+    'type': AiType65;
     /**
      * Local metric identifier to use for this total.
      */
@@ -4936,106 +5187,185 @@ export type AiType1 = typeof AiType1[keyof typeof AiType1];
 
 
 
+export const AiType100 = {
+    SANKEY_CHART: 'sankey_chart'
+} as const;
+
+export type AiType100 = typeof AiType100[keyof typeof AiType100];
+
+
+
+export const AiType101 = {
+    HEADLINE_CHART: 'headline_chart'
+} as const;
+
+export type AiType101 = typeof AiType101[keyof typeof AiType101];
+
+
+
+export const AiType102 = {
+    COMBO_CHART: 'combo_chart'
+} as const;
+
+export type AiType102 = typeof AiType102[keyof typeof AiType102];
+
+
+
+export const AiType103 = {
+    GEO_CHART: 'geo_chart'
+} as const;
+
+export type AiType103 = typeof AiType103[keyof typeof AiType103];
+
+
+
+export const AiType104 = {
+    GEO_AREA_CHART: 'geo_area_chart'
+} as const;
+
+export type AiType104 = typeof AiType104[keyof typeof AiType104];
+
+
+
+export const AiType105 = {
+    REPEATER_CHART: 'repeater_chart'
+} as const;
+
+export type AiType105 = typeof AiType105[keyof typeof AiType105];
+
+
+
+export const AiType106 = {
+    RADAR_CHART: 'radar_chart'
+} as const;
+
+export type AiType106 = typeof AiType106[keyof typeof AiType106];
+
+
+
 export const AiType11 = {
-    ATTRIBUTE_FILTER: 'attribute_filter'
+    TEXT_FILTER: 'text_filter'
 } as const;
 
 export type AiType11 = typeof AiType11[keyof typeof AiType11];
 
 
 
-export const AiType12 = {
-    TEXT_FILTER: 'text_filter',
-    TEXT_FILTER2: 'text_filter'
+export const AiType13 = {
+    METRIC_VALUE_FILTER: 'metric_value_filter'
 } as const;
 
-export type AiType12 = typeof AiType12[keyof typeof AiType12];
+export type AiType13 = typeof AiType13[keyof typeof AiType13];
 
 
 
 export const AiType14 = {
-    METRIC_VALUE_FILTER: 'metric_value_filter'
+    FILTER_GROUP: 'filter_group'
 } as const;
 
 export type AiType14 = typeof AiType14[keyof typeof AiType14];
 
 
 
+export const AiType15 = {
+    DATE_FILTER: 'date_filter'
+} as const;
+
+export type AiType15 = typeof AiType15[keyof typeof AiType15];
+
+
+
 export const AiType18 = {
-    RANKING_FILTER: 'ranking_filter',
-    RANKING_FILTER2: 'ranking_filter'
+    ATTRIBUTE_FILTER: 'attribute_filter'
 } as const;
 
 export type AiType18 = typeof AiType18[keyof typeof AiType18];
 
 
 
-export const AiType22 = {
+export const AiType19 = {
+    TEXT_FILTER: 'text_filter',
+    TEXT_FILTER2: 'text_filter'
+} as const;
+
+export type AiType19 = typeof AiType19[keyof typeof AiType19];
+
+
+
+export const AiType21 = {
+    METRIC_VALUE_FILTER: 'metric_value_filter'
+} as const;
+
+export type AiType21 = typeof AiType21[keyof typeof AiType21];
+
+
+
+export const AiType25 = {
+    RANKING_FILTER: 'ranking_filter',
+    RANKING_FILTER2: 'ranking_filter'
+} as const;
+
+export type AiType25 = typeof AiType25[keyof typeof AiType25];
+
+
+
+export const AiType27 = {
+    DATE_FILTER: 'date_filter'
+} as const;
+
+export type AiType27 = typeof AiType27[keyof typeof AiType27];
+
+
+
+export const AiType33 = {
     STRING: 'STRING'
 } as const;
 
-export type AiType22 = typeof AiType22[keyof typeof AiType22];
+export type AiType33 = typeof AiType33[keyof typeof AiType33];
 
 
 
-export const AiType23 = {
+export const AiType34 = {
     NUMBER: 'NUMBER'
 } as const;
 
-export type AiType23 = typeof AiType23[keyof typeof AiType23];
+export type AiType34 = typeof AiType34[keyof typeof AiType34];
 
 
 
-export const AiType3 = {
-    ATTRIBUTE_FILTER: 'attribute_filter',
-    ATTRIBUTE_FILTER2: 'attribute_filter'
-} as const;
-
-export type AiType3 = typeof AiType3[keyof typeof AiType3];
-
-
-
-export const AiType46 = {
+export const AiType58 = {
     PREVIOUS_YEAR: 'PREVIOUS_YEAR'
 } as const;
 
-export type AiType46 = typeof AiType46[keyof typeof AiType46];
+export type AiType58 = typeof AiType58[keyof typeof AiType58];
 
 
 
-export const AiType47 = {
+export const AiType59 = {
     PREVIOUS_PERIOD: 'PREVIOUS_PERIOD'
 } as const;
 
-export type AiType47 = typeof AiType47[keyof typeof AiType47];
+export type AiType59 = typeof AiType59[keyof typeof AiType59];
 
 
 
-export const AiType48 = {
+export const AiType60 = {
     ATTRIBUTE_SORT: 'attribute_sort'
 } as const;
 
-export type AiType48 = typeof AiType48[keyof typeof AiType48];
+export type AiType60 = typeof AiType60[keyof typeof AiType60];
 
 
 
-export const AiType49 = {
+export const AiType61 = {
     METRIC_SORT: 'metric_sort'
 } as const;
 
-export type AiType49 = typeof AiType49[keyof typeof AiType49];
+export type AiType61 = typeof AiType61[keyof typeof AiType61];
 
 
 
-export const AiType5 = {
-    TEXT_FILTER: 'text_filter'
-} as const;
-
-export type AiType5 = typeof AiType5[keyof typeof AiType5];
-
-
-
-export const AiType53 = {
+export const AiType65 = {
     SUM: 'SUM',
     AVG: 'AVG',
     MAX: 'MAX',
@@ -5044,151 +5374,39 @@ export const AiType53 = {
     NAT: 'NAT'
 } as const;
 
-export type AiType53 = typeof AiType53[keyof typeof AiType53];
+export type AiType65 = typeof AiType65[keyof typeof AiType65];
 
 
 
-export const AiType54 = {
+export const AiType66 = {
     PUSHPIN: 'pushpin',
     AREA: 'area'
 } as const;
 
-export type AiType54 = typeof AiType54[keyof typeof AiType54];
+export type AiType66 = typeof AiType66[keyof typeof AiType66];
 
 
 
-export const AiType57 = {
+export const AiType69 = {
     SOLID: 'solid',
     PATTERN: 'pattern',
     OUTLINE: 'outline'
 } as const;
 
-export type AiType57 = typeof AiType57[keyof typeof AiType57];
+export type AiType69 = typeof AiType69[keyof typeof AiType69];
 
 
 
-export const AiType58 = {
+export const AiType70 = {
     DASHBOARD: 'dashboard'
 } as const;
 
-export type AiType58 = typeof AiType58[keyof typeof AiType58];
-
-
-
-export const AiType7 = {
-    METRIC_VALUE_FILTER: 'metric_value_filter'
-} as const;
-
-export type AiType7 = typeof AiType7[keyof typeof AiType7];
-
-
-
-export const AiType72 = {
-    TABLE: 'table'
-} as const;
-
-export type AiType72 = typeof AiType72[keyof typeof AiType72];
-
-
-
-export const AiType73 = {
-    BAR_CHART: 'bar_chart'
-} as const;
-
-export type AiType73 = typeof AiType73[keyof typeof AiType73];
-
-
-
-export const AiType74 = {
-    COLUMN_CHART: 'column_chart'
-} as const;
-
-export type AiType74 = typeof AiType74[keyof typeof AiType74];
-
-
-
-export const AiType75 = {
-    LINE_CHART: 'line_chart'
-} as const;
-
-export type AiType75 = typeof AiType75[keyof typeof AiType75];
-
-
-
-export const AiType76 = {
-    AREA_CHART: 'area_chart'
-} as const;
-
-export type AiType76 = typeof AiType76[keyof typeof AiType76];
-
-
-
-export const AiType77 = {
-    SCATTER_CHART: 'scatter_chart'
-} as const;
-
-export type AiType77 = typeof AiType77[keyof typeof AiType77];
-
-
-
-export const AiType78 = {
-    BUBBLE_CHART: 'bubble_chart'
-} as const;
-
-export type AiType78 = typeof AiType78[keyof typeof AiType78];
-
-
-
-export const AiType79 = {
-    PIE_CHART: 'pie_chart'
-} as const;
-
-export type AiType79 = typeof AiType79[keyof typeof AiType79];
-
-
-
-export const AiType8 = {
-    FILTER_GROUP: 'filter_group'
-} as const;
-
-export type AiType8 = typeof AiType8[keyof typeof AiType8];
-
-
-
-export const AiType80 = {
-    DONUT_CHART: 'donut_chart'
-} as const;
-
-export type AiType80 = typeof AiType80[keyof typeof AiType80];
-
-
-
-export const AiType81 = {
-    TREEMAP_CHART: 'treemap_chart'
-} as const;
-
-export type AiType81 = typeof AiType81[keyof typeof AiType81];
-
-
-
-export const AiType82 = {
-    PYRAMID_CHART: 'pyramid_chart'
-} as const;
-
-export type AiType82 = typeof AiType82[keyof typeof AiType82];
-
-
-
-export const AiType83 = {
-    FUNNEL_CHART: 'funnel_chart'
-} as const;
-
-export type AiType83 = typeof AiType83[keyof typeof AiType83];
+export type AiType70 = typeof AiType70[keyof typeof AiType70];
 
 
 
 export const AiType84 = {
-    HEATMAP_CHART: 'heatmap_chart'
+    TABLE: 'table'
 } as const;
 
 export type AiType84 = typeof AiType84[keyof typeof AiType84];
@@ -5196,7 +5414,7 @@ export type AiType84 = typeof AiType84[keyof typeof AiType84];
 
 
 export const AiType85 = {
-    BULLET_CHART: 'bullet_chart'
+    BAR_CHART: 'bar_chart'
 } as const;
 
 export type AiType85 = typeof AiType85[keyof typeof AiType85];
@@ -5204,7 +5422,7 @@ export type AiType85 = typeof AiType85[keyof typeof AiType85];
 
 
 export const AiType86 = {
-    WATERFALL_CHART: 'waterfall_chart'
+    COLUMN_CHART: 'column_chart'
 } as const;
 
 export type AiType86 = typeof AiType86[keyof typeof AiType86];
@@ -5212,7 +5430,7 @@ export type AiType86 = typeof AiType86[keyof typeof AiType86];
 
 
 export const AiType87 = {
-    DEPENDENCY_WHEEL_CHART: 'dependency_wheel_chart'
+    LINE_CHART: 'line_chart'
 } as const;
 
 export type AiType87 = typeof AiType87[keyof typeof AiType87];
@@ -5220,7 +5438,7 @@ export type AiType87 = typeof AiType87[keyof typeof AiType87];
 
 
 export const AiType88 = {
-    SANKEY_CHART: 'sankey_chart'
+    AREA_CHART: 'area_chart'
 } as const;
 
 export type AiType88 = typeof AiType88[keyof typeof AiType88];
@@ -5228,7 +5446,7 @@ export type AiType88 = typeof AiType88[keyof typeof AiType88];
 
 
 export const AiType89 = {
-    HEADLINE_CHART: 'headline_chart'
+    SCATTER_CHART: 'scatter_chart'
 } as const;
 
 export type AiType89 = typeof AiType89[keyof typeof AiType89];
@@ -5236,7 +5454,8 @@ export type AiType89 = typeof AiType89[keyof typeof AiType89];
 
 
 export const AiType9 = {
-    DATE_FILTER: 'date_filter'
+    ATTRIBUTE_FILTER: 'attribute_filter',
+    ATTRIBUTE_FILTER2: 'attribute_filter'
 } as const;
 
 export type AiType9 = typeof AiType9[keyof typeof AiType9];
@@ -5244,7 +5463,7 @@ export type AiType9 = typeof AiType9[keyof typeof AiType9];
 
 
 export const AiType90 = {
-    COMBO_CHART: 'combo_chart'
+    BUBBLE_CHART: 'bubble_chart'
 } as const;
 
 export type AiType90 = typeof AiType90[keyof typeof AiType90];
@@ -5252,7 +5471,7 @@ export type AiType90 = typeof AiType90[keyof typeof AiType90];
 
 
 export const AiType91 = {
-    GEO_CHART: 'geo_chart'
+    PIE_CHART: 'pie_chart'
 } as const;
 
 export type AiType91 = typeof AiType91[keyof typeof AiType91];
@@ -5260,7 +5479,7 @@ export type AiType91 = typeof AiType91[keyof typeof AiType91];
 
 
 export const AiType92 = {
-    GEO_AREA_CHART: 'geo_area_chart'
+    DONUT_CHART: 'donut_chart'
 } as const;
 
 export type AiType92 = typeof AiType92[keyof typeof AiType92];
@@ -5268,7 +5487,7 @@ export type AiType92 = typeof AiType92[keyof typeof AiType92];
 
 
 export const AiType93 = {
-    REPEATER_CHART: 'repeater_chart'
+    TREEMAP_CHART: 'treemap_chart'
 } as const;
 
 export type AiType93 = typeof AiType93[keyof typeof AiType93];
@@ -5276,10 +5495,50 @@ export type AiType93 = typeof AiType93[keyof typeof AiType93];
 
 
 export const AiType94 = {
-    RADAR_CHART: 'radar_chart'
+    PYRAMID_CHART: 'pyramid_chart'
 } as const;
 
 export type AiType94 = typeof AiType94[keyof typeof AiType94];
+
+
+
+export const AiType95 = {
+    FUNNEL_CHART: 'funnel_chart'
+} as const;
+
+export type AiType95 = typeof AiType95[keyof typeof AiType95];
+
+
+
+export const AiType96 = {
+    HEATMAP_CHART: 'heatmap_chart'
+} as const;
+
+export type AiType96 = typeof AiType96[keyof typeof AiType96];
+
+
+
+export const AiType97 = {
+    BULLET_CHART: 'bullet_chart'
+} as const;
+
+export type AiType97 = typeof AiType97[keyof typeof AiType97];
+
+
+
+export const AiType98 = {
+    WATERFALL_CHART: 'waterfall_chart'
+} as const;
+
+export type AiType98 = typeof AiType98[keyof typeof AiType98];
+
+
+
+export const AiType99 = {
+    DEPENDENCY_WHEEL_CHART: 'dependency_wheel_chart'
+} as const;
+
+export type AiType99 = typeof AiType99[keyof typeof AiType99];
 
 
 /**
@@ -5635,7 +5894,7 @@ export interface AiVisualisation {
     /**
      * Type of visualisation.
      */
-    'type': AiType94;
+    'type': AiType106;
     'view_by'?: Array<AiBucketItem>;
     'stack_by'?: Array<AiBucketItem>;
     'trend_by'?: Array<AiBucketItem>;
@@ -5666,7 +5925,7 @@ export interface AiVisualisation1 {
     /**
      * Type of visualisation.
      */
-    'type': AiType72;
+    'type': AiType84;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -5688,7 +5947,7 @@ export interface AiVisualisation10 {
     /**
      * Type of visualisation.
      */
-    'type': AiType81;
+    'type': AiType93;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -5710,7 +5969,7 @@ export interface AiVisualisation11 {
     /**
      * Type of visualisation.
      */
-    'type': AiType82;
+    'type': AiType94;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -5732,7 +5991,7 @@ export interface AiVisualisation12 {
     /**
      * Type of visualisation.
      */
-    'type': AiType83;
+    'type': AiType95;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -5756,7 +6015,7 @@ export interface AiVisualisation13 {
     /**
      * Type of visualisation.
      */
-    'type': AiType84;
+    'type': AiType96;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -5778,7 +6037,7 @@ export interface AiVisualisation14 {
     /**
      * Type of visualisation.
      */
-    'type': AiType85;
+    'type': AiType97;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -5800,7 +6059,7 @@ export interface AiVisualisation15 {
     /**
      * Type of visualisation.
      */
-    'type': AiType86;
+    'type': AiType98;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -5824,7 +6083,7 @@ export interface AiVisualisation16 {
     /**
      * Type of visualisation.
      */
-    'type': AiType87;
+    'type': AiType99;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -5848,7 +6107,7 @@ export interface AiVisualisation17 {
     /**
      * Type of visualisation.
      */
-    'type': AiType88;
+    'type': AiType100;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -5870,7 +6129,7 @@ export interface AiVisualisation18 {
     /**
      * Type of visualisation.
      */
-    'type': AiType89;
+    'type': AiType101;
     'view_by'?: Array<any> | null;
 }
 
@@ -5892,7 +6151,7 @@ export interface AiVisualisation19 {
     /**
      * Type of visualisation.
      */
-    'type': AiType90;
+    'type': AiType102;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -5915,7 +6174,7 @@ export interface AiVisualisation2 {
     /**
      * Type of visualisation.
      */
-    'type': AiType73;
+    'type': AiType85;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -5938,7 +6197,7 @@ export interface AiVisualisation20 {
     /**
      * Type of visualisation.
      */
-    'type': AiType91;
+    'type': AiType103;
     'view_by'?: Array<string> | null;
 }
 
@@ -5961,7 +6220,7 @@ export interface AiVisualisation21 {
     /**
      * Type of visualisation.
      */
-    'type': AiType92;
+    'type': AiType104;
     'view_by'?: Array<string> | null;
 }
 
@@ -5985,7 +6244,7 @@ export interface AiVisualisation22 {
     /**
      * Type of visualisation.
      */
-    'type': AiType93;
+    'type': AiType105;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -6007,7 +6266,7 @@ export interface AiVisualisation23 {
     /**
      * Type of visualisation.
      */
-    'type': AiType94;
+    'type': AiType106;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -6030,7 +6289,7 @@ export interface AiVisualisation3 {
     /**
      * Type of visualisation.
      */
-    'type': AiType74;
+    'type': AiType86;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -6053,7 +6312,7 @@ export interface AiVisualisation4 {
     /**
      * Type of visualisation.
      */
-    'type': AiType75;
+    'type': AiType87;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -6076,7 +6335,7 @@ export interface AiVisualisation5 {
     /**
      * Type of visualisation.
      */
-    'type': AiType76;
+    'type': AiType88;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -6099,7 +6358,7 @@ export interface AiVisualisation6 {
     /**
      * Type of visualisation.
      */
-    'type': AiType77;
+    'type': AiType89;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -6122,7 +6381,7 @@ export interface AiVisualisation7 {
     /**
      * Type of visualisation.
      */
-    'type': AiType78;
+    'type': AiType90;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -6144,7 +6403,7 @@ export interface AiVisualisation8 {
     /**
      * Type of visualisation.
      */
-    'type': AiType79;
+    'type': AiType91;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -6166,7 +6425,7 @@ export interface AiVisualisation9 {
     /**
      * Type of visualisation.
      */
-    'type': AiType80;
+    'type': AiType92;
     'view_by'?: Array<AiBucketItem> | null;
 }
 
@@ -6179,6 +6438,20 @@ export interface AiVisualizationAbsoluteDateFilter {
 }
 
 export type AiVisualizationAbsoluteDateFilterTypeEnum = 'date_filter';
+
+/**
+ * Whole weeks, months, quarters or years. The bounds are period literals, and one of them may be left out.
+ */
+export interface AiVisualizationAbsoluteGranularityDateFilter {
+    'from'?: string | null;
+    'granularity': AiVisualizationAbsoluteGranularityDateFilterGranularityEnum;
+    'to'?: string | null;
+    'type': AiVisualizationAbsoluteGranularityDateFilterTypeEnum;
+    'using'?: string | null;
+}
+
+export type AiVisualizationAbsoluteGranularityDateFilterGranularityEnum = 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR';
+export type AiVisualizationAbsoluteGranularityDateFilterTypeEnum = 'date_filter';
 
 export interface AiVisualizationAttributeFilter {
     'state': AiVisualizationAttributeFilterState;
@@ -6226,6 +6499,13 @@ export interface AiVisualizationData {
 }
 
 export interface AiVisualizationExcludedResponse {
+    /**
+     * Why the visualization was left out: `NOT_FOUND` (it does not exist or is not available to AI), `REJECTED` (the execution backend rejected its request, for example for an invalid filter), `TIMED_OUT` (it did not finish in time) or `EXECUTION_FAILED` (its execution failed). More values can be added. Treat an unknown value as `EXECUTION_FAILED`.
+     */
+    'code': string;
+    /**
+     * Why the visualization was left out, in English. Read `code` to branch on it.
+     */
     'reason': string;
     'title'?: string | null;
     'visualizationId': string;
@@ -6234,7 +6514,7 @@ export interface AiVisualizationExcludedResponse {
 /**
  * @type AiVisualizationFilter
  */
-export type AiVisualizationFilter = AiVisualizationAbsoluteDateFilter | AiVisualizationAttributeFilter | AiVisualizationBottomRankingFilter | AiVisualizationMetricValueComparisonFilter | AiVisualizationMetricValueRangeFilter | AiVisualizationRelativeDateFilter | AiVisualizationTopRankingFilter;
+export type AiVisualizationFilter = AiVisualizationAbsoluteDateFilter | AiVisualizationAbsoluteGranularityDateFilter | AiVisualizationAttributeFilter | AiVisualizationBottomRankingFilter | AiVisualizationMetricValueComparisonFilter | AiVisualizationMetricValueRangeFilter | AiVisualizationRelativeDateFilter | AiVisualizationTopRankingFilter;
 
 /**
  * PATCH /conversations/{conversationId}/visualizations/{visualizationId} body.

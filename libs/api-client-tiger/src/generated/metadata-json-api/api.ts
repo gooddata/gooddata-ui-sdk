@@ -1886,9 +1886,9 @@ export interface DeclarativeAnalyticsLayer {
      */
     'attributeHierarchies'?: Array<DeclarativeAttributeHierarchy>;
     /**
-     * A list of catalog views and their folders available in the model.
+     * A list of catalog collections and their folders available in the model.
      */
-    'catalogViews'?: Array<DeclarativeCatalogView>;
+    'catalogCollections'?: Array<DeclarativeCatalogCollection>;
     /**
      * A list of computed attributes available in the model.
      */
@@ -2120,58 +2120,58 @@ export interface DeclarativeCalendar {
 }
 
 /**
- * A catalog view or a folder of a catalog view.
+ * A catalog collection or a folder of a catalog collection.
  */
-export interface DeclarativeCatalogView {
+export interface DeclarativeCatalogCollection {
     /**
-     * Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true.
+     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true.
      */
     'catchAll'?: boolean;
     /**
-     * Catalog view description.
+     * Catalog collection description.
      */
     'description'?: string;
     /**
-     * Catalog view ID.
+     * Catalog collection ID.
      */
     'id': string;
     /**
-     * The object types that the view can hold. A top-level view has at least one, a folder has none.
+     * The object types that the collection can hold. A top-level collection has at least one, a folder has none.
      */
-    'objectTypes'?: Array<DeclarativeCatalogViewObjectTypesEnum>;
+    'objectTypes'?: Array<DeclarativeCatalogCollectionObjectTypesEnum>;
     /**
-     * How the content of the view or folder is ordered.
+     * How the content of the collection or folder is ordered.
      */
-    'orderMode'?: DeclarativeCatalogViewOrderModeEnum;
-    'root'?: DeclarativeCatalogViewIdentifier;
+    'orderMode'?: DeclarativeCatalogCollectionOrderModeEnum;
+    'root'?: DeclarativeCatalogCollectionIdentifier;
     /**
      * A list of tags.
      */
     'tags'?: Array<string>;
     /**
-     * Catalog view title.
+     * Catalog collection title.
      */
     'title': string;
 }
 
-export type DeclarativeCatalogViewObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'dashboard';
-export type DeclarativeCatalogViewOrderModeEnum = 'ascending' | 'descending' | 'manual';
+export type DeclarativeCatalogCollectionObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
+export type DeclarativeCatalogCollectionOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
 
 /**
- * A catalog view identifier.
+ * A catalog collection identifier.
  */
-export interface DeclarativeCatalogViewIdentifier {
+export interface DeclarativeCatalogCollectionIdentifier {
     /**
-     * Catalog view ID.
+     * Catalog collection ID.
      */
     'id': string;
     /**
      * A type.
      */
-    'type': DeclarativeCatalogViewIdentifierTypeEnum;
+    'type': DeclarativeCatalogCollectionIdentifierTypeEnum;
 }
 
-export type DeclarativeCatalogViewIdentifierTypeEnum = 'catalogView';
+export type DeclarativeCatalogCollectionIdentifierTypeEnum = 'catalogCollection';
 
 /**
  * Color palette and its properties.
@@ -3336,7 +3336,7 @@ export interface DeclarativeParameter {
 }
 
 export interface DeclarativePublisherDocument {
-    'content': PublisherDocumentContent;
+    'content': PublisherDocumentContentV3;
     /**
      * Time of the entity creation.
      */
@@ -3362,13 +3362,13 @@ export interface DeclarativePublisherDocument {
      */
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
 }
 
 export interface DeclarativePublisherDocumentPageTemplate {
-    'content': PublisherDocumentPageTemplateContent;
+    'content': PublisherDocumentPageTemplateContentV3;
     /**
      * Time of the entity creation.
      */
@@ -3393,13 +3393,13 @@ export interface DeclarativePublisherDocumentPageTemplate {
      */
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
 }
 
 export interface DeclarativePublisherDocumentTemplate {
-    'content': PublisherDocumentContent;
+    'content': PublisherDocumentContentV3;
     /**
      * Time of the entity creation.
      */
@@ -3424,7 +3424,7 @@ export interface DeclarativePublisherDocumentTemplate {
      */
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
 }
@@ -4628,7 +4628,7 @@ export interface IdentifierRefIdentifier {
     'type': IdentifierRefIdentifierTypeEnum;
 }
 
-export type IdentifierRefIdentifierTypeEnum = 'analyticalDashboard' | 'attribute' | 'attributeHierarchy' | 'dashboardPlugin' | 'dataset' | 'fact' | 'aggregatedFact' | 'label' | 'metric' | 'computedAttribute' | 'userDataFilter' | 'parameter' | 'exportDefinition' | 'automation' | 'automationResult' | 'memoryItem' | 'knowledgeRecommendation' | 'prompt' | 'visualizationObject' | 'filterContext' | 'workspaceSettings' | 'customApplicationSetting' | 'workspaceDataFilter' | 'workspaceDataFilterSetting' | 'filterView' | 'reportPageLayout' | 'reportTemplate' | 'report' | 'pageTemplate' | 'document' | 'documentTemplate' | 'workspaceExportTemplate' | 'workspaceTheme' | 'workspaceColorPalette' | 'fiscalCalendar' | 'fiscalCalendarGranularity' | 'catalogView';
+export type IdentifierRefIdentifierTypeEnum = 'analyticalDashboard' | 'attribute' | 'attributeHierarchy' | 'dashboardPlugin' | 'dataset' | 'fact' | 'aggregatedFact' | 'label' | 'metric' | 'computedAttribute' | 'userDataFilter' | 'parameter' | 'exportDefinition' | 'automation' | 'automationResult' | 'memoryItem' | 'knowledgeRecommendation' | 'prompt' | 'visualizationObject' | 'filterContext' | 'workspaceSettings' | 'customApplicationSetting' | 'workspaceDataFilter' | 'workspaceDataFilterSetting' | 'filterView' | 'reportPageLayout' | 'reportTemplate' | 'report' | 'pageTemplate' | 'document' | 'documentTemplate' | 'workspaceExportTemplate' | 'workspaceTheme' | 'workspaceColorPalette' | 'fiscalCalendar' | 'fiscalCalendarGranularity' | 'catalogCollection';
 
 /**
  * @type IgnoreDashboardFilter
@@ -6832,119 +6832,119 @@ export interface JsonApiAutomationResultOutWithLinks {
 export type JsonApiAutomationResultOutWithLinksTypeEnum = 'automationResult';
 
 /**
- * JSON:API representation of catalogView entity.
+ * JSON:API representation of catalogCollection entity.
  */
-export interface JsonApiCatalogViewIn {
-    'attributes': JsonApiCatalogViewInAttributes;
+export interface JsonApiCatalogCollectionIn {
+    'attributes': JsonApiCatalogCollectionInAttributes;
     /**
      * API identifier of an object
      */
     'id': string;
-    'relationships'?: JsonApiCatalogViewInRelationships;
+    'relationships'?: JsonApiCatalogCollectionInRelationships;
     /**
      * Object type
      */
-    'type': JsonApiCatalogViewInTypeEnum;
+    'type': JsonApiCatalogCollectionInTypeEnum;
 }
 
-export type JsonApiCatalogViewInTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionInTypeEnum = 'catalogCollection';
 
-export interface JsonApiCatalogViewInAttributes {
+export interface JsonApiCatalogCollectionInAttributes {
     'areRelationsValid'?: boolean;
     /**
-     * Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true.
+     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true.
      */
     'catchAll'?: boolean;
     'description'?: string;
     /**
-     * The object types that the view can hold. A top-level view has at least one, a folder has none.
+     * The object types that the collection can hold. A top-level collection has at least one, a folder has none.
      */
-    'objectTypes'?: Array<JsonApiCatalogViewInAttributesObjectTypesEnum>;
+    'objectTypes'?: Array<JsonApiCatalogCollectionInAttributesObjectTypesEnum>;
     /**
-     * How the content of the view or folder is ordered.
+     * How the content of the collection or folder is ordered.
      */
-    'orderMode'?: JsonApiCatalogViewInAttributesOrderModeEnum;
+    'orderMode'?: JsonApiCatalogCollectionInAttributesOrderModeEnum;
     'tags'?: Array<string>;
     'title': string;
 }
 
-export type JsonApiCatalogViewInAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'dashboard';
-export type JsonApiCatalogViewInAttributesOrderModeEnum = 'ascending' | 'descending' | 'manual';
+export type JsonApiCatalogCollectionInAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
+export type JsonApiCatalogCollectionInAttributesOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
 
-export interface JsonApiCatalogViewInDocument {
-    'data': JsonApiCatalogViewIn;
+export interface JsonApiCatalogCollectionInDocument {
+    'data': JsonApiCatalogCollectionIn;
 }
 
-export interface JsonApiCatalogViewInRelationships {
-    'root'?: JsonApiCatalogViewInRelationshipsRoot;
+export interface JsonApiCatalogCollectionInRelationships {
+    'root'?: JsonApiCatalogCollectionInRelationshipsRoot;
 }
 
-export interface JsonApiCatalogViewInRelationshipsRoot {
-    'data': JsonApiCatalogViewLinkage | null;
+export interface JsonApiCatalogCollectionInRelationshipsRoot {
+    'data': JsonApiCatalogCollectionLinkage | null;
 }
 
 /**
  * The \\\"type\\\" and \\\"id\\\" to non-empty members.
  */
-export interface JsonApiCatalogViewLinkage {
+export interface JsonApiCatalogCollectionLinkage {
     'id': string;
-    'type': JsonApiCatalogViewLinkageTypeEnum;
+    'type': JsonApiCatalogCollectionLinkageTypeEnum;
 }
 
-export type JsonApiCatalogViewLinkageTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionLinkageTypeEnum = 'catalogCollection';
 
 /**
- * JSON:API representation of catalogView entity.
+ * JSON:API representation of catalogCollection entity.
  */
-export interface JsonApiCatalogViewOut {
-    'attributes': JsonApiCatalogViewOutAttributes;
+export interface JsonApiCatalogCollectionOut {
+    'attributes': JsonApiCatalogCollectionOutAttributes;
     /**
      * API identifier of an object
      */
     'id': string;
-    'meta'?: JsonApiCatalogViewOutMeta;
-    'relationships'?: JsonApiCatalogViewOutRelationships;
+    'meta'?: JsonApiCatalogCollectionOutMeta;
+    'relationships'?: JsonApiCatalogCollectionOutRelationships;
     /**
      * Object type
      */
-    'type': JsonApiCatalogViewOutTypeEnum;
+    'type': JsonApiCatalogCollectionOutTypeEnum;
 }
 
-export type JsonApiCatalogViewOutTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionOutTypeEnum = 'catalogCollection';
 
-export interface JsonApiCatalogViewOutAttributes {
+export interface JsonApiCatalogCollectionOutAttributes {
     'areRelationsValid'?: boolean;
     /**
-     * Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true.
+     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true.
      */
     'catchAll'?: boolean;
     'description'?: string;
     /**
-     * The object types that the view can hold. A top-level view has at least one, a folder has none.
+     * The object types that the collection can hold. A top-level collection has at least one, a folder has none.
      */
-    'objectTypes'?: Array<JsonApiCatalogViewOutAttributesObjectTypesEnum>;
+    'objectTypes'?: Array<JsonApiCatalogCollectionOutAttributesObjectTypesEnum>;
     /**
-     * How the content of the view or folder is ordered.
+     * How the content of the collection or folder is ordered.
      */
-    'orderMode'?: JsonApiCatalogViewOutAttributesOrderModeEnum;
+    'orderMode'?: JsonApiCatalogCollectionOutAttributesOrderModeEnum;
     'tags'?: Array<string>;
     'title': string;
 }
 
-export type JsonApiCatalogViewOutAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'dashboard';
-export type JsonApiCatalogViewOutAttributesOrderModeEnum = 'ascending' | 'descending' | 'manual';
+export type JsonApiCatalogCollectionOutAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
+export type JsonApiCatalogCollectionOutAttributesOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
 
-export interface JsonApiCatalogViewOutDocument {
-    'data': JsonApiCatalogViewOut;
+export interface JsonApiCatalogCollectionOutDocument {
+    'data': JsonApiCatalogCollectionOut;
     /**
      * Included resources
      */
-    'included'?: Array<JsonApiCatalogViewOutWithLinks>;
+    'included'?: Array<JsonApiCatalogCollectionOutWithLinks>;
     'links'?: ObjectLinks;
-    'meta'?: JsonApiCatalogViewOutDocumentMeta;
+    'meta'?: JsonApiCatalogCollectionOutDocumentMeta;
 }
 
-export interface JsonApiCatalogViewOutDocumentMeta {
+export interface JsonApiCatalogCollectionOutDocumentMeta {
     /**
      * References withheld from `included` because the caller may not view them. Their `relationships` entries are kept, so a client can render a placeholder instead of treating the reference as missing. Empty when the caller may view every reference in the payload; absent entirely when no object-level permissions apply to the request.
      */
@@ -6954,17 +6954,17 @@ export interface JsonApiCatalogViewOutDocumentMeta {
 /**
  * A JSON:API document with a list of resources
  */
-export interface JsonApiCatalogViewOutList {
-    'data': Array<JsonApiCatalogViewOutWithLinks>;
+export interface JsonApiCatalogCollectionOutList {
+    'data': Array<JsonApiCatalogCollectionOutWithLinks>;
     /**
      * Included resources
      */
-    'included'?: Array<JsonApiCatalogViewOutWithLinks>;
+    'included'?: Array<JsonApiCatalogCollectionOutWithLinks>;
     'links'?: ListLinks;
-    'meta'?: JsonApiCatalogViewOutListMeta;
+    'meta'?: JsonApiCatalogCollectionOutListMeta;
 }
 
-export interface JsonApiCatalogViewOutListMeta {
+export interface JsonApiCatalogCollectionOutListMeta {
     'page'?: PageMetadata;
     /**
      * References withheld from `included` because the caller may not view them. Their `relationships` entries are kept, so a client can render a placeholder instead of treating the reference as missing. Empty when the caller may view every reference in the payload; absent entirely when no object-level permissions apply to the request.
@@ -6972,11 +6972,11 @@ export interface JsonApiCatalogViewOutListMeta {
     'restricted'?: Array<RestrictedObject>;
 }
 
-export interface JsonApiCatalogViewOutMeta {
-    'origin'?: JsonApiCatalogViewOutMetaOrigin;
+export interface JsonApiCatalogCollectionOutMeta {
+    'origin'?: JsonApiCatalogCollectionOutMetaOrigin;
 }
 
-export interface JsonApiCatalogViewOutMetaOrigin {
+export interface JsonApiCatalogCollectionOutMetaOrigin {
     /**
      * defines id of the workspace where the entity comes from
      */
@@ -6984,138 +6984,138 @@ export interface JsonApiCatalogViewOutMetaOrigin {
     /**
      * defines type of the origin of the entity
      */
-    'originType': JsonApiCatalogViewOutMetaOriginOriginTypeEnum;
+    'originType': JsonApiCatalogCollectionOutMetaOriginOriginTypeEnum;
 }
 
-export type JsonApiCatalogViewOutMetaOriginOriginTypeEnum = 'NATIVE' | 'PARENT';
+export type JsonApiCatalogCollectionOutMetaOriginOriginTypeEnum = 'NATIVE' | 'PARENT';
 
-export interface JsonApiCatalogViewOutRelationships {
-    'root'?: JsonApiCatalogViewOutRelationshipsRoot;
+export interface JsonApiCatalogCollectionOutRelationships {
+    'root'?: JsonApiCatalogCollectionOutRelationshipsRoot;
 }
 
-export interface JsonApiCatalogViewOutRelationshipsRoot {
-    'data': JsonApiCatalogViewLinkage | null;
+export interface JsonApiCatalogCollectionOutRelationshipsRoot {
+    'data': JsonApiCatalogCollectionLinkage | null;
 }
 
-export interface JsonApiCatalogViewOutWithLinks {
-    'attributes': JsonApiCatalogViewOutAttributes;
+export interface JsonApiCatalogCollectionOutWithLinks {
+    'attributes': JsonApiCatalogCollectionOutAttributes;
     /**
      * API identifier of an object
      */
     'id': string;
-    'meta'?: JsonApiCatalogViewOutMeta;
-    'relationships'?: JsonApiCatalogViewOutRelationships;
+    'meta'?: JsonApiCatalogCollectionOutMeta;
+    'relationships'?: JsonApiCatalogCollectionOutRelationships;
     /**
      * Object type
      */
-    'type': JsonApiCatalogViewOutWithLinksTypeEnum;
+    'type': JsonApiCatalogCollectionOutWithLinksTypeEnum;
     'links'?: ObjectLinks;
 }
 
-export type JsonApiCatalogViewOutWithLinksTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionOutWithLinksTypeEnum = 'catalogCollection';
 
 /**
- * JSON:API representation of patching catalogView entity.
+ * JSON:API representation of patching catalogCollection entity.
  */
-export interface JsonApiCatalogViewPatch {
-    'attributes': JsonApiCatalogViewPatchAttributes;
+export interface JsonApiCatalogCollectionPatch {
+    'attributes': JsonApiCatalogCollectionPatchAttributes;
     /**
      * API identifier of an object
      */
     'id': string;
-    'relationships'?: JsonApiCatalogViewPatchRelationships;
+    'relationships'?: JsonApiCatalogCollectionPatchRelationships;
     /**
      * Object type
      */
-    'type': JsonApiCatalogViewPatchTypeEnum;
+    'type': JsonApiCatalogCollectionPatchTypeEnum;
 }
 
-export type JsonApiCatalogViewPatchTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionPatchTypeEnum = 'catalogCollection';
 
-export interface JsonApiCatalogViewPatchAttributes {
+export interface JsonApiCatalogCollectionPatchAttributes {
     'areRelationsValid'?: boolean;
     /**
-     * Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true.
+     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true.
      */
     'catchAll'?: boolean;
     'description'?: string;
     /**
-     * The object types that the view can hold. A top-level view has at least one, a folder has none.
+     * The object types that the collection can hold. A top-level collection has at least one, a folder has none.
      */
-    'objectTypes'?: Array<JsonApiCatalogViewPatchAttributesObjectTypesEnum>;
+    'objectTypes'?: Array<JsonApiCatalogCollectionPatchAttributesObjectTypesEnum>;
     /**
-     * How the content of the view or folder is ordered.
+     * How the content of the collection or folder is ordered.
      */
-    'orderMode'?: JsonApiCatalogViewPatchAttributesOrderModeEnum;
+    'orderMode'?: JsonApiCatalogCollectionPatchAttributesOrderModeEnum;
     'tags'?: Array<string>;
     'title'?: string;
 }
 
-export type JsonApiCatalogViewPatchAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'dashboard';
-export type JsonApiCatalogViewPatchAttributesOrderModeEnum = 'ascending' | 'descending' | 'manual';
+export type JsonApiCatalogCollectionPatchAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
+export type JsonApiCatalogCollectionPatchAttributesOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
 
-export interface JsonApiCatalogViewPatchDocument {
-    'data': JsonApiCatalogViewPatch;
+export interface JsonApiCatalogCollectionPatchDocument {
+    'data': JsonApiCatalogCollectionPatch;
 }
 
-export interface JsonApiCatalogViewPatchRelationships {
-    'root'?: JsonApiCatalogViewPatchRelationshipsRoot;
+export interface JsonApiCatalogCollectionPatchRelationships {
+    'root'?: JsonApiCatalogCollectionPatchRelationshipsRoot;
 }
 
-export interface JsonApiCatalogViewPatchRelationshipsRoot {
-    'data': JsonApiCatalogViewLinkage | null;
+export interface JsonApiCatalogCollectionPatchRelationshipsRoot {
+    'data': JsonApiCatalogCollectionLinkage | null;
 }
 
 /**
- * JSON:API representation of catalogView entity.
+ * JSON:API representation of catalogCollection entity.
  */
-export interface JsonApiCatalogViewPostOptionalId {
-    'attributes': JsonApiCatalogViewPostOptionalIdAttributes;
+export interface JsonApiCatalogCollectionPostOptionalId {
+    'attributes': JsonApiCatalogCollectionPostOptionalIdAttributes;
     /**
      * API identifier of an object
      */
     'id'?: string;
-    'relationships'?: JsonApiCatalogViewPostOptionalIdRelationships;
+    'relationships'?: JsonApiCatalogCollectionPostOptionalIdRelationships;
     /**
      * Object type
      */
-    'type': JsonApiCatalogViewPostOptionalIdTypeEnum;
+    'type': JsonApiCatalogCollectionPostOptionalIdTypeEnum;
 }
 
-export type JsonApiCatalogViewPostOptionalIdTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionPostOptionalIdTypeEnum = 'catalogCollection';
 
-export interface JsonApiCatalogViewPostOptionalIdAttributes {
+export interface JsonApiCatalogCollectionPostOptionalIdAttributes {
     'areRelationsValid'?: boolean;
     /**
-     * Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true.
+     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true.
      */
     'catchAll'?: boolean;
     'description'?: string;
     /**
-     * The object types that the view can hold. A top-level view has at least one, a folder has none.
+     * The object types that the collection can hold. A top-level collection has at least one, a folder has none.
      */
-    'objectTypes'?: Array<JsonApiCatalogViewPostOptionalIdAttributesObjectTypesEnum>;
+    'objectTypes'?: Array<JsonApiCatalogCollectionPostOptionalIdAttributesObjectTypesEnum>;
     /**
-     * How the content of the view or folder is ordered.
+     * How the content of the collection or folder is ordered.
      */
-    'orderMode'?: JsonApiCatalogViewPostOptionalIdAttributesOrderModeEnum;
+    'orderMode'?: JsonApiCatalogCollectionPostOptionalIdAttributesOrderModeEnum;
     'tags'?: Array<string>;
     'title': string;
 }
 
-export type JsonApiCatalogViewPostOptionalIdAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'dashboard';
-export type JsonApiCatalogViewPostOptionalIdAttributesOrderModeEnum = 'ascending' | 'descending' | 'manual';
+export type JsonApiCatalogCollectionPostOptionalIdAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
+export type JsonApiCatalogCollectionPostOptionalIdAttributesOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
 
-export interface JsonApiCatalogViewPostOptionalIdDocument {
-    'data': JsonApiCatalogViewPostOptionalId;
+export interface JsonApiCatalogCollectionPostOptionalIdDocument {
+    'data': JsonApiCatalogCollectionPostOptionalId;
 }
 
-export interface JsonApiCatalogViewPostOptionalIdRelationships {
-    'root'?: JsonApiCatalogViewPostOptionalIdRelationshipsRoot;
+export interface JsonApiCatalogCollectionPostOptionalIdRelationships {
+    'root'?: JsonApiCatalogCollectionPostOptionalIdRelationshipsRoot;
 }
 
-export interface JsonApiCatalogViewPostOptionalIdRelationshipsRoot {
-    'data': JsonApiCatalogViewLinkage | null;
+export interface JsonApiCatalogCollectionPostOptionalIdRelationshipsRoot {
+    'data': JsonApiCatalogCollectionLinkage | null;
 }
 
 /**
@@ -13687,44 +13687,15 @@ export type JsonApiPublisherDocumentInTypeEnum = 'document';
 
 export interface JsonApiPublisherDocumentInAttributes {
     'areRelationsValid'?: boolean;
-    'content': JsonApiPublisherDocumentInAttributesContent;
+    'content': PublisherDocumentContentV3;
     'description'?: string;
     'period': JsonApiPublisherDocumentInAttributesPeriod;
     'tags'?: Array<string>;
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
-}
-
-/**
- * Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentInAttributesContent {
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    'defaults'?: PublisherDocumentDefaults;
-    /**
-     * Document filters, at most one per attribute display form or date dataset.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Locale for formatting dates in variables, charts and tables.
-     */
-    'formatLocale'?: string;
-    /**
-     * Locale of the text the product writes, such as `de-DE`.
-     */
-    'locale'?: string;
-    /**
-     * The document\'s pages, when it has no sections.
-     */
-    'pages'?: Array<PublisherDocumentPageV3>;
-    /**
-     * Groups of pages, when the document has no top-level pages.
-     */
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 /**
@@ -13758,7 +13729,7 @@ export type JsonApiPublisherDocumentOutTypeEnum = 'document';
 
 export interface JsonApiPublisherDocumentOutAttributes {
     'areRelationsValid'?: boolean;
-    'content': JsonApiPublisherDocumentOutAttributesContent;
+    'content': PublisherDocumentContentV3;
     /**
      * Time of the entity creation.
      */
@@ -13772,38 +13743,9 @@ export interface JsonApiPublisherDocumentOutAttributes {
     'tags'?: Array<string>;
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
-}
-
-/**
- * Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentOutAttributesContent {
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    'defaults'?: PublisherDocumentDefaults;
-    /**
-     * Document filters, at most one per attribute display form or date dataset.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Locale for formatting dates in variables, charts and tables.
-     */
-    'formatLocale'?: string;
-    /**
-     * Locale of the text the product writes, such as `de-DE`.
-     */
-    'locale'?: string;
-    /**
-     * The document\'s pages, when it has no sections.
-     */
-    'pages'?: Array<PublisherDocumentPageV3>;
-    /**
-     * Groups of pages, when the document has no top-level pages.
-     */
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 /**
@@ -13961,39 +13903,15 @@ export type JsonApiPublisherDocumentPageTemplateInTypeEnum = 'pageTemplate';
 
 export interface JsonApiPublisherDocumentPageTemplateInAttributes {
     'areRelationsValid'?: boolean;
-    'content': JsonApiPublisherDocumentPageTemplateInAttributesContent;
+    'content': PublisherDocumentPageTemplateContentV3;
     'description'?: string;
     'tags'?: Array<string>;
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
 }
-
-/**
- * One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentPageTemplateInAttributesContent {
-    /**
-     * Page filters; stored, not applied.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Editor hint.
-     */
-    'kind'?: JsonApiPublisherDocumentPageTemplateInAttributesContentKindEnum;
-    'layout': PublisherDocumentLayoutNodeV3;
-    /**
-     * Speaker notes in markdown, never drawn.
-     */
-    'notes'?: string;
-    'pageSize'?: JsonApiPublisherDocumentPageTemplateInAttributesContentPageSizeEnum;
-    'style'?: PublisherDocumentPageStyle;
-}
-
-export type JsonApiPublisherDocumentPageTemplateInAttributesContentKindEnum = 'cover' | 'section' | 'content';
-export type JsonApiPublisherDocumentPageTemplateInAttributesContentPageSizeEnum = 'widescreen';
 
 export interface JsonApiPublisherDocumentPageTemplateInDocument {
     'data': JsonApiPublisherDocumentPageTemplateIn;
@@ -14020,7 +13938,7 @@ export type JsonApiPublisherDocumentPageTemplateOutTypeEnum = 'pageTemplate';
 
 export interface JsonApiPublisherDocumentPageTemplateOutAttributes {
     'areRelationsValid'?: boolean;
-    'content': JsonApiPublisherDocumentPageTemplateOutAttributesContent;
+    'content': PublisherDocumentPageTemplateContentV3;
     /**
      * Time of the entity creation.
      */
@@ -14037,34 +13955,10 @@ export interface JsonApiPublisherDocumentPageTemplateOutAttributes {
     'tags'?: Array<string>;
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
 }
-
-/**
- * One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentPageTemplateOutAttributesContent {
-    /**
-     * Page filters; stored, not applied.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Editor hint.
-     */
-    'kind'?: JsonApiPublisherDocumentPageTemplateOutAttributesContentKindEnum;
-    'layout': PublisherDocumentLayoutNodeV3;
-    /**
-     * Speaker notes in markdown, never drawn.
-     */
-    'notes'?: string;
-    'pageSize'?: JsonApiPublisherDocumentPageTemplateOutAttributesContentPageSizeEnum;
-    'style'?: PublisherDocumentPageStyle;
-}
-
-export type JsonApiPublisherDocumentPageTemplateOutAttributesContentKindEnum = 'cover' | 'section' | 'content';
-export type JsonApiPublisherDocumentPageTemplateOutAttributesContentPageSizeEnum = 'widescreen';
 
 export interface JsonApiPublisherDocumentPageTemplateOutDocument {
     'data': JsonApiPublisherDocumentPageTemplateOut;
@@ -14210,39 +14104,15 @@ export type JsonApiPublisherDocumentPageTemplatePatchTypeEnum = 'pageTemplate';
 
 export interface JsonApiPublisherDocumentPageTemplatePatchAttributes {
     'areRelationsValid'?: boolean;
-    'content'?: JsonApiPublisherDocumentPageTemplatePatchAttributesContent;
+    'content'?: PublisherDocumentPageTemplateContentV3;
     'description'?: string;
     'tags'?: Array<string>;
     'title'?: string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version'?: string;
 }
-
-/**
- * One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentPageTemplatePatchAttributesContent {
-    /**
-     * Page filters; stored, not applied.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Editor hint.
-     */
-    'kind'?: JsonApiPublisherDocumentPageTemplatePatchAttributesContentKindEnum;
-    'layout': PublisherDocumentLayoutNodeV3;
-    /**
-     * Speaker notes in markdown, never drawn.
-     */
-    'notes'?: string;
-    'pageSize'?: JsonApiPublisherDocumentPageTemplatePatchAttributesContentPageSizeEnum;
-    'style'?: PublisherDocumentPageStyle;
-}
-
-export type JsonApiPublisherDocumentPageTemplatePatchAttributesContentKindEnum = 'cover' | 'section' | 'content';
-export type JsonApiPublisherDocumentPageTemplatePatchAttributesContentPageSizeEnum = 'widescreen';
 
 export interface JsonApiPublisherDocumentPageTemplatePatchDocument {
     'data': JsonApiPublisherDocumentPageTemplatePatch;
@@ -14267,39 +14137,15 @@ export type JsonApiPublisherDocumentPageTemplatePostOptionalIdTypeEnum = 'pageTe
 
 export interface JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributes {
     'areRelationsValid'?: boolean;
-    'content': JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContent;
+    'content': PublisherDocumentPageTemplateContentV3;
     'description'?: string;
     'tags'?: Array<string>;
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
 }
-
-/**
- * One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContent {
-    /**
-     * Page filters; stored, not applied.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Editor hint.
-     */
-    'kind'?: JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContentKindEnum;
-    'layout': PublisherDocumentLayoutNodeV3;
-    /**
-     * Speaker notes in markdown, never drawn.
-     */
-    'notes'?: string;
-    'pageSize'?: JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContentPageSizeEnum;
-    'style'?: PublisherDocumentPageStyle;
-}
-
-export type JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContentKindEnum = 'cover' | 'section' | 'content';
-export type JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContentPageSizeEnum = 'widescreen';
 
 export interface JsonApiPublisherDocumentPageTemplatePostOptionalIdDocument {
     'data': JsonApiPublisherDocumentPageTemplatePostOptionalId;
@@ -14324,44 +14170,15 @@ export type JsonApiPublisherDocumentPatchTypeEnum = 'document';
 
 export interface JsonApiPublisherDocumentPatchAttributes {
     'areRelationsValid'?: boolean;
-    'content'?: JsonApiPublisherDocumentPatchAttributesContent;
+    'content'?: PublisherDocumentContentV3;
     'description'?: string;
     'period'?: JsonApiPublisherDocumentPatchAttributesPeriod;
     'tags'?: Array<string>;
     'title'?: string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version'?: string;
-}
-
-/**
- * Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentPatchAttributesContent {
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    'defaults'?: PublisherDocumentDefaults;
-    /**
-     * Document filters, at most one per attribute display form or date dataset.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Locale for formatting dates in variables, charts and tables.
-     */
-    'formatLocale'?: string;
-    /**
-     * Locale of the text the product writes, such as `de-DE`.
-     */
-    'locale'?: string;
-    /**
-     * The document\'s pages, when it has no sections.
-     */
-    'pages'?: Array<PublisherDocumentPageV3>;
-    /**
-     * Groups of pages, when the document has no top-level pages.
-     */
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 /**
@@ -14393,44 +14210,15 @@ export type JsonApiPublisherDocumentPostOptionalIdTypeEnum = 'document';
 
 export interface JsonApiPublisherDocumentPostOptionalIdAttributes {
     'areRelationsValid'?: boolean;
-    'content': JsonApiPublisherDocumentPostOptionalIdAttributesContent;
+    'content': PublisherDocumentContentV3;
     'description'?: string;
     'period': JsonApiPublisherDocumentPostOptionalIdAttributesPeriod;
     'tags'?: Array<string>;
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
-}
-
-/**
- * Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentPostOptionalIdAttributesContent {
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    'defaults'?: PublisherDocumentDefaults;
-    /**
-     * Document filters, at most one per attribute display form or date dataset.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Locale for formatting dates in variables, charts and tables.
-     */
-    'formatLocale'?: string;
-    /**
-     * Locale of the text the product writes, such as `de-DE`.
-     */
-    'locale'?: string;
-    /**
-     * The document\'s pages, when it has no sections.
-     */
-    'pages'?: Array<PublisherDocumentPageV3>;
-    /**
-     * Groups of pages, when the document has no top-level pages.
-     */
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 /**
@@ -14462,43 +14250,14 @@ export type JsonApiPublisherDocumentTemplateInTypeEnum = 'documentTemplate';
 
 export interface JsonApiPublisherDocumentTemplateInAttributes {
     'areRelationsValid'?: boolean;
-    'content': JsonApiPublisherDocumentTemplateInAttributesContent;
+    'content': PublisherDocumentContentV3;
     'description'?: string;
     'tags'?: Array<string>;
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
-}
-
-/**
- * Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentTemplateInAttributesContent {
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    'defaults'?: PublisherDocumentDefaults;
-    /**
-     * Document filters, at most one per attribute display form or date dataset.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Locale for formatting dates in variables, charts and tables.
-     */
-    'formatLocale'?: string;
-    /**
-     * Locale of the text the product writes, such as `de-DE`.
-     */
-    'locale'?: string;
-    /**
-     * The document\'s pages, when it has no sections.
-     */
-    'pages'?: Array<PublisherDocumentPageV3>;
-    /**
-     * Groups of pages, when the document has no top-level pages.
-     */
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 export interface JsonApiPublisherDocumentTemplateInDocument {
@@ -14526,7 +14285,7 @@ export type JsonApiPublisherDocumentTemplateOutTypeEnum = 'documentTemplate';
 
 export interface JsonApiPublisherDocumentTemplateOutAttributes {
     'areRelationsValid'?: boolean;
-    'content': JsonApiPublisherDocumentTemplateOutAttributesContent;
+    'content': PublisherDocumentContentV3;
     /**
      * Time of the entity creation.
      */
@@ -14539,38 +14298,9 @@ export interface JsonApiPublisherDocumentTemplateOutAttributes {
     'tags'?: Array<string>;
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
-}
-
-/**
- * Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentTemplateOutAttributesContent {
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    'defaults'?: PublisherDocumentDefaults;
-    /**
-     * Document filters, at most one per attribute display form or date dataset.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Locale for formatting dates in variables, charts and tables.
-     */
-    'formatLocale'?: string;
-    /**
-     * Locale of the text the product writes, such as `de-DE`.
-     */
-    'locale'?: string;
-    /**
-     * The document\'s pages, when it has no sections.
-     */
-    'pages'?: Array<PublisherDocumentPageV3>;
-    /**
-     * Groups of pages, when the document has no top-level pages.
-     */
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 export interface JsonApiPublisherDocumentTemplateOutDocument {
@@ -14717,43 +14447,14 @@ export type JsonApiPublisherDocumentTemplatePatchTypeEnum = 'documentTemplate';
 
 export interface JsonApiPublisherDocumentTemplatePatchAttributes {
     'areRelationsValid'?: boolean;
-    'content'?: JsonApiPublisherDocumentTemplatePatchAttributesContent;
+    'content'?: PublisherDocumentContentV3;
     'description'?: string;
     'tags'?: Array<string>;
     'title'?: string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version'?: string;
-}
-
-/**
- * Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentTemplatePatchAttributesContent {
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    'defaults'?: PublisherDocumentDefaults;
-    /**
-     * Document filters, at most one per attribute display form or date dataset.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Locale for formatting dates in variables, charts and tables.
-     */
-    'formatLocale'?: string;
-    /**
-     * Locale of the text the product writes, such as `de-DE`.
-     */
-    'locale'?: string;
-    /**
-     * The document\'s pages, when it has no sections.
-     */
-    'pages'?: Array<PublisherDocumentPageV3>;
-    /**
-     * Groups of pages, when the document has no top-level pages.
-     */
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 export interface JsonApiPublisherDocumentTemplatePatchDocument {
@@ -14779,43 +14480,14 @@ export type JsonApiPublisherDocumentTemplatePostOptionalIdTypeEnum = 'documentTe
 
 export interface JsonApiPublisherDocumentTemplatePostOptionalIdAttributes {
     'areRelationsValid'?: boolean;
-    'content': JsonApiPublisherDocumentTemplatePostOptionalIdAttributesContent;
+    'content': PublisherDocumentContentV3;
     'description'?: string;
     'tags'?: Array<string>;
     'title': string;
     /**
-     * Version of the content format.
+     * Version of the content format. Version 2 content is stored as version 3.
      */
     'version': string;
-}
-
-/**
- * Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.
- */
-export interface JsonApiPublisherDocumentTemplatePostOptionalIdAttributesContent {
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    'defaults'?: PublisherDocumentDefaults;
-    /**
-     * Document filters, at most one per attribute display form or date dataset.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Locale for formatting dates in variables, charts and tables.
-     */
-    'formatLocale'?: string;
-    /**
-     * Locale of the text the product writes, such as `de-DE`.
-     */
-    'locale'?: string;
-    /**
-     * The document\'s pages, when it has no sections.
-     */
-    'pages'?: Array<PublisherDocumentPageV3>;
-    /**
-     * Groups of pages, when the document has no top-level pages.
-     */
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 export interface JsonApiPublisherDocumentTemplatePostOptionalIdDocument {
@@ -19529,58 +19201,6 @@ export interface ProfileLinks {
 }
 
 /**
- * Filters a date dataset by whole weeks, months, quarters or years. A document filter always names its `dataSet`.
- */
-export interface PublisherDocumentAbsoluteGranularityDateFilter {
-    'dashboardAbsoluteGranularityDateFilter': PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter;
-}
-
-export interface PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter {
-    'dataSet'?: PublisherDocumentObjRef;
-    'emptyValueHandling'?: PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum;
-    /**
-     * First period, inclusive, in the format of `granularity`: an ISO 8601 week YYYY-WW (`2026-05`), a month YYYY-MM (`2026-03`), a quarter YYYY-Q (`2026-1`) or a year YYYY (`2026`). Without it, the range has no start. At least one of `from` and `to` is set.
-     */
-    'from'?: string;
-    'granularity': PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum;
-    /**
-     * Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter.
-     */
-    'localIdentifier'?: string;
-    /**
-     * Last period, inclusive, in the format of `from`; not before `from`. Without it, the range has no end.
-     */
-    'to'?: string;
-}
-
-export type PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum = 'include' | 'exclude' | 'only';
-export type PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
-
-/**
- * Filters an attribute display form by arbitrary values.
- */
-export interface PublisherDocumentArbitraryAttributeFilter {
-    'arbitraryAttributeFilter': PublisherDocumentArbitraryAttributeFilterArbitraryAttributeFilter;
-}
-
-export interface PublisherDocumentArbitraryAttributeFilterArbitraryAttributeFilter {
-    'displayForm': PublisherDocumentObjRef;
-    'filterElementsBy'?: Array<PublisherDocumentAttributeFilterParent>;
-    'filterElementsByDate'?: Array<PublisherDocumentAttributeFilterByDate>;
-    /**
-     * Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter.
-     */
-    'localIdentifier'?: string;
-    'negativeSelection': boolean;
-    'title'?: string;
-    'validateElementsBy'?: Array<PublisherDocumentObjRef>;
-    /**
-     * Values; `null` stands for an empty value.
-     */
-    'values': Array<string | null>;
-}
-
-/**
  * Style of the area behind the pages. Lengths are in canvas px.
  */
 export interface PublisherDocumentAreaStyle {
@@ -19608,100 +19228,6 @@ export type PublisherDocumentAreaStyleBackgroundVerticalAlignEnum = 'top' | 'cen
  * A length, or `{theme.spacing.gap.<compact|normal|spacious>}`.
  */
 export type PublisherDocumentAreaStyleGap = number | string;
-
-/**
- * @type PublisherDocumentAttributeElements
- * Selected attribute elements: `{\"values\": [...]}` or `{\"uris\": [...]}`.
- */
-export type PublisherDocumentAttributeElements = PublisherDocumentAttributeElementsByUri | PublisherDocumentAttributeElementsByValue;
-
-export interface PublisherDocumentAttributeElementsByUri {
-    /**
-     * Element URIs; `null` stands for an empty value.
-     */
-    'uris': Array<string>;
-}
-
-export interface PublisherDocumentAttributeElementsByValue {
-    /**
-     * Element values; `null` stands for an empty value.
-     */
-    'values': Array<string | null>;
-}
-
-/**
- * Filters an attribute display form by a list of elements.
- */
-export interface PublisherDocumentAttributeFilter {
-    'attributeFilter': PublisherDocumentAttributeFilterAttributeFilter;
-}
-
-export interface PublisherDocumentAttributeFilterAttributeFilter {
-    'attributeElements': PublisherDocumentAttributeElements;
-    'displayForm': PublisherDocumentObjRef;
-    /**
-     * Parent filters that limit the offered elements.
-     */
-    'filterElementsBy'?: Array<PublisherDocumentAttributeFilterParent>;
-    /**
-     * Date filters that limit the offered elements.
-     */
-    'filterElementsByDate'?: Array<PublisherDocumentAttributeFilterByDate>;
-    /**
-     * Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter.
-     */
-    'localIdentifier'?: string;
-    'negativeSelection': boolean;
-    'selectionMode'?: PublisherDocumentAttributeFilterAttributeFilterSelectionModeEnum;
-    'title'?: string;
-    'validateElementsBy'?: Array<PublisherDocumentObjRef>;
-}
-
-export type PublisherDocumentAttributeFilterAttributeFilterSelectionModeEnum = 'single' | 'multi';
-
-/**
- * A date filter that limits the offered elements.
- */
-export interface PublisherDocumentAttributeFilterByDate {
-    'dataSet'?: PublisherDocumentObjRef;
-    'filterLocalIdentifier': string;
-    'isCommonDate': boolean;
-}
-
-/**
- * How a document attribute filter is shown, as in dashboards.
- */
-export interface PublisherDocumentAttributeFilterConfig {
-    'displayAsLabel'?: PublisherDocumentObjRef;
-    'localIdentifier': string;
-    'mode'?: PublisherDocumentAttributeFilterConfigModeEnum;
-    'selectionType'?: PublisherDocumentAttributeFilterConfigSelectionTypeEnum;
-}
-
-export type PublisherDocumentAttributeFilterConfigModeEnum = 'readonly' | 'hidden' | 'active';
-export type PublisherDocumentAttributeFilterConfigSelectionTypeEnum = 'list' | 'text' | 'listOrText';
-
-/**
- * A parent attribute filter that limits the offered elements.
- */
-export interface PublisherDocumentAttributeFilterParent {
-    'filterLocalIdentifier': string;
-    'over': PublisherDocumentAttributeFilterParentOver;
-}
-
-/**
- * Attributes that connect the parent and the child filter in the data model.
- */
-export interface PublisherDocumentAttributeFilterParentOver {
-    'attributes': Array<PublisherDocumentObjRef>;
-}
-
-export interface PublisherDocumentAttributeFilterReference {
-    'displayForm': PublisherDocumentObjRef;
-    'type': PublisherDocumentAttributeFilterReferenceTypeEnum;
-}
-
-export type PublisherDocumentAttributeFilterReferenceTypeEnum = 'attributeFilterReference';
 
 export interface PublisherDocumentAutoVisibility {
     'visible'?: PublisherDocumentAutoVisibilityVisible;
@@ -19737,17 +19263,6 @@ export interface PublisherDocumentAxisValuesDisplay {
 }
 
 /**
- * One open end of a relative date filter: exactly one of `from` and `to`.
- */
-export interface PublisherDocumentBoundedFilter {
-    'from'?: number;
-    'granularity': PublisherDocumentBoundedFilterGranularityEnum;
-    'to'?: number;
-}
-
-export type PublisherDocumentBoundedFilterGranularityEnum = 'GDC.time.second' | 'GDC.time.minute' | 'GDC.time.hour' | 'GDC.time.date' | 'GDC.time.week_us' | 'GDC.time.month' | 'GDC.time.fiscal_month' | 'GDC.time.quarter' | 'GDC.time.fiscal_quarter' | 'GDC.time.year' | 'GDC.time.fiscal_year';
-
-/**
  * Chart style overrides; stored, not applied. Lengths are in canvas px.
  */
 export interface PublisherDocumentChartStyle {
@@ -19765,29 +19280,6 @@ export interface PublisherDocumentChartStyle {
     'plotLineColor'?: string;
     'textColor'?: string;
 }
-
-/**
- * Lays its children out top to bottom.
- */
-export interface PublisherDocumentColumn {
-    /**
-     * Child nodes from top to bottom, in reading order; an empty list is a spacer.
-     */
-    'children': Array<PublisherDocumentLayoutNode>;
-    'id'?: string;
-    /**
-     * Locks the container in the document editor; never checked on write.
-     */
-    'locked'?: boolean;
-    /**
-     * Share of the parent\'s main axis, greater than 0. Default 1.
-     */
-    'proportion'?: number;
-    'style'?: PublisherDocumentContainerStyle;
-    'type': PublisherDocumentColumnTypeEnum;
-}
-
-export type PublisherDocumentColumnTypeEnum = 'column';
 
 /**
  * Lays its children out top to bottom.
@@ -19811,18 +19303,6 @@ export interface PublisherDocumentColumnV3 {
 }
 
 export type PublisherDocumentColumnV3TypeEnum = 'column';
-
-export interface PublisherDocumentComparisonCondition {
-    'comparison': PublisherDocumentComparisonConditionComparison;
-}
-
-export interface PublisherDocumentComparisonConditionComparison {
-    'operator': PublisherDocumentComparisonConditionComparisonOperatorEnum;
-    'treatNullValuesAs'?: number;
-    'value': number;
-}
-
-export type PublisherDocumentComparisonConditionComparisonOperatorEnum = 'GREATER_THAN' | 'GREATER_THAN_OR_EQUAL_TO' | 'LESS_THAN' | 'LESS_THAN_OR_EQUAL_TO' | 'EQUAL_TO' | 'NOT_EQUAL_TO';
 
 /**
  * Style of a row or column; its content inherits the text keys. Lengths are in canvas px.
@@ -19969,64 +19449,6 @@ export type PublisherDocumentContainerStylePaddingRight = number | string;
 export type PublisherDocumentContainerStylePaddingTop = number | string;
 
 /**
- * Content of a document or a document template, in the shape its `version` names.
- */
-export interface PublisherDocumentContent {
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    'defaults'?: PublisherDocumentDefaults;
-    /**
-     * Document filters, at most one per attribute display form or date dataset.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Locale for formatting dates in variables, charts and tables.
-     */
-    'formatLocale'?: string;
-    /**
-     * Locale of the text the product writes, such as `de-DE`.
-     */
-    'locale'?: string;
-    /**
-     * The document\'s pages, when it has no sections.
-     */
-    'pages'?: Array<PublisherDocumentPageV3>;
-    /**
-     * Groups of pages, when the document has no top-level pages.
-     */
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    'style'?: PublisherDocumentAreaStyle;
-}
-
-/**
- * Content of a document or a document template. Holds `pages` or `sections`, never both.
- */
-export interface PublisherDocumentContentV2 {
-    'attributeFilterConfigs'?: Array<PublisherDocumentAttributeFilterConfig>;
-    'defaults'?: PublisherDocumentDefaults;
-    /**
-     * Document filters, at most one per attribute display form or date dataset.
-     */
-    'filters'?: Array<PublisherDocumentFilter>;
-    /**
-     * Locale for formatting dates in variables, charts and tables.
-     */
-    'formatLocale'?: string;
-    /**
-     * Locale of the text the product writes, such as `de-DE`.
-     */
-    'locale'?: string;
-    /**
-     * The document\'s pages, when it has no sections.
-     */
-    'pages'?: Array<PublisherDocumentPage>;
-    /**
-     * Groups of pages, when the document has no top-level pages.
-     */
-    'sections'?: Array<PublisherDocumentSection>;
-    'style'?: PublisherDocumentAreaStyle;
-}
-
-/**
  * Content of a document or a document template at version 3, with tiger references. Holds `pages` or `sections`, never both.
  */
 export interface PublisherDocumentContentV3 {
@@ -20056,61 +19478,6 @@ export interface PublisherDocumentContentV3 {
 }
 
 /**
- * A date dataset.
- */
-export interface PublisherDocumentDataSetRef {
-    'identifier': string;
-    'type': PublisherDocumentDataSetRefTypeEnum;
-}
-
-export type PublisherDocumentDataSetRefTypeEnum = 'dataSet';
-
-/**
- * Filters a date dataset. A document filter always names its `dataSet`.
- */
-export interface PublisherDocumentDateFilter {
-    'dateFilter': PublisherDocumentDateFilterDateFilter;
-}
-
-export interface PublisherDocumentDateFilterDateFilter {
-    'attribute'?: PublisherDocumentObjRef;
-    'boundedFilter'?: PublisherDocumentBoundedFilter;
-    'dataSet'?: PublisherDocumentObjRef;
-    'emptyValueHandling'?: PublisherDocumentDateFilterDateFilterEmptyValueHandlingEnum;
-    'from'?: PublisherDocumentDateFilterDateFilterFrom;
-    'granularity': PublisherDocumentDateFilterDateFilterGranularityEnum;
-    /**
-     * Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter.
-     */
-    'localIdentifier'?: string;
-    'to'?: PublisherDocumentDateFilterDateFilterTo;
-    'type': PublisherDocumentDateFilterDateFilterTypeEnum;
-}
-
-export type PublisherDocumentDateFilterDateFilterEmptyValueHandlingEnum = 'include' | 'exclude' | 'only';
-export type PublisherDocumentDateFilterDateFilterGranularityEnum = 'GDC.time.second' | 'GDC.time.minute' | 'GDC.time.hour' | 'GDC.time.date' | 'GDC.time.week_us' | 'GDC.time.month' | 'GDC.time.fiscal_month' | 'GDC.time.quarter' | 'GDC.time.fiscal_quarter' | 'GDC.time.year' | 'GDC.time.fiscal_year';
-export type PublisherDocumentDateFilterDateFilterTypeEnum = 'relative' | 'absolute';
-
-/**
- * @type PublisherDocumentDateFilterDateFilterFrom
- * A date, or an offset of a relative filter.
- */
-export type PublisherDocumentDateFilterDateFilterFrom = number | string;
-
-/**
- * @type PublisherDocumentDateFilterDateFilterTo
- * A date, or an offset of a relative filter.
- */
-export type PublisherDocumentDateFilterDateFilterTo = number | string;
-
-export interface PublisherDocumentDateFilterReference {
-    'dataSet': PublisherDocumentObjRef;
-    'type': PublisherDocumentDateFilterReferenceTypeEnum;
-}
-
-export type PublisherDocumentDateFilterReferenceTypeEnum = 'dateFilterReference';
-
-/**
  * Document-wide defaults.
  */
 export interface PublisherDocumentDefaults {
@@ -20123,18 +19490,6 @@ export interface PublisherDocumentDefaults {
 }
 
 export type PublisherDocumentDefaultsPageSizeEnum = 'widescreen';
-
-/**
- * @type PublisherDocumentFilter
- * A filter in the dashboard filter grammar, wrapped in an object keyed by its kind.
- */
-export type PublisherDocumentFilter = PublisherDocumentAbsoluteGranularityDateFilter | PublisherDocumentArbitraryAttributeFilter | PublisherDocumentAttributeFilter | PublisherDocumentDateFilter | PublisherDocumentMatchAttributeFilter | PublisherDocumentMeasureValueFilter;
-
-/**
- * @type PublisherDocumentFilterReference
- * A reference to a document filter, selected by `type`.
- */
-export type PublisherDocumentFilterReference = { type: 'attributeFilterReference' } & PublisherDocumentAttributeFilterReference | { type: 'dateFilterReference' } & PublisherDocumentDateFilterReference | { type: 'measureValueFilterReference' } & PublisherDocumentMeasureValueFilterReference;
 
 /**
  * A heading below the page title.
@@ -20333,12 +19688,6 @@ export type PublisherDocumentImageWidgetStylePaddingRight = number | string;
 export type PublisherDocumentImageWidgetStylePaddingTop = number | string;
 
 /**
- * @type PublisherDocumentLayoutNode
- * A layout node: a row or column container, or a widget. The shape is selected by `type`.
- */
-export type PublisherDocumentLayoutNode = { type: 'column' } & PublisherDocumentColumn | { type: 'heading' } & PublisherDocumentHeadingWidget | { type: 'image' } & PublisherDocumentImageWidget | { type: 'row' } & PublisherDocumentRow | { type: 'takeaway' } & PublisherDocumentTakeawayWidget | { type: 'text' } & PublisherDocumentTextWidget | { type: 'title' } & PublisherDocumentTitleWidget | { type: 'visualization' } & PublisherDocumentVisualizationWidget;
-
-/**
  * @type PublisherDocumentLayoutNodeV3
  * A layout node: a row or column container, or a widget. The shape is selected by `type`.
  */
@@ -20350,104 +19699,6 @@ export interface PublisherDocumentLegendDisplay {
 }
 
 export type PublisherDocumentLegendDisplayPositionEnum = 'auto' | 'top' | 'bottom' | 'left' | 'right';
-
-/**
- * Filters an attribute display form by a text pattern.
- */
-export interface PublisherDocumentMatchAttributeFilter {
-    'matchAttributeFilter': PublisherDocumentMatchAttributeFilterMatchAttributeFilter;
-}
-
-export interface PublisherDocumentMatchAttributeFilterMatchAttributeFilter {
-    'caseSensitive'?: boolean;
-    'displayForm': PublisherDocumentObjRef;
-    'literal': string;
-    /**
-     * Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter.
-     */
-    'localIdentifier'?: string;
-    'negativeSelection'?: boolean;
-    'operator': PublisherDocumentMatchAttributeFilterMatchAttributeFilterOperatorEnum;
-    'title'?: string;
-}
-
-export type PublisherDocumentMatchAttributeFilterMatchAttributeFilterOperatorEnum = 'contains' | 'startsWith' | 'endsWith';
-
-/**
- * @type PublisherDocumentMeasureValueCondition
- * A measure value condition, wrapped in an object keyed by its kind.
- */
-export type PublisherDocumentMeasureValueCondition = PublisherDocumentComparisonCondition | PublisherDocumentRangeCondition;
-
-/**
- * Filters by the value of a measure.
- */
-export interface PublisherDocumentMeasureValueFilter {
-    'dashboardMeasureValueFilter': PublisherDocumentMeasureValueFilterDashboardMeasureValueFilter;
-}
-
-export interface PublisherDocumentMeasureValueFilterDashboardMeasureValueFilter {
-    /**
-     * OR-ed conditions; none means all values.
-     */
-    'conditions'?: Array<PublisherDocumentMeasureValueCondition>;
-    'dimensionality'?: Array<PublisherDocumentObjRef>;
-    'localIdentifier': string;
-    'measure': PublisherDocumentObjRef;
-    'title'?: string;
-}
-
-export interface PublisherDocumentMeasureValueFilterReference {
-    'measure': PublisherDocumentObjRef;
-    'type': PublisherDocumentMeasureValueFilterReferenceTypeEnum;
-}
-
-export type PublisherDocumentMeasureValueFilterReferenceTypeEnum = 'measureValueFilterReference';
-
-/**
- * A flat object reference.
- */
-export interface PublisherDocumentObjRef {
-    'identifier': string;
-    /**
-     * sdk-model object type.
-     */
-    'type': PublisherDocumentObjRefTypeEnum;
-}
-
-export type PublisherDocumentObjRefTypeEnum = 'insight' | 'displayForm' | 'dataSet' | 'measure' | 'attribute' | 'computedAttribute';
-
-/**
- * A page of a document.
- */
-export interface PublisherDocumentPage {
-    /**
-     * Page filters; stored, not applied.
-     */
-    'filters'?: Array<PublisherDocumentFilter>;
-    /**
-     * Unique within the document. Required in the declarative layout. A REST write can omit it. The server then generates it.
-     */
-    'id'?: string;
-    /**
-     * Editor hint.
-     */
-    'kind'?: PublisherDocumentPageKindEnum;
-    'layout': PublisherDocumentLayoutNode;
-    /**
-     * Speaker notes in markdown, never drawn.
-     */
-    'notes'?: string;
-    'pageSize'?: PublisherDocumentPagePageSizeEnum;
-    'style'?: PublisherDocumentPageStyle;
-    /**
-     * `false` keeps the page out of the viewer, exports and page numbering. Default `true`.
-     */
-    'visible'?: boolean;
-}
-
-export type PublisherDocumentPageKindEnum = 'cover' | 'section' | 'content';
-export type PublisherDocumentPagePageSizeEnum = 'widescreen';
 
 /**
  * Style of a page; containers inherit its gap and text keys. Lengths are in canvas px.
@@ -20531,54 +19782,6 @@ export type PublisherDocumentPageStylePaddingRight = number | string;
 export type PublisherDocumentPageStylePaddingTop = number | string;
 
 /**
- * Content of a page template, in the shape its `version` names.
- */
-export interface PublisherDocumentPageTemplateContent {
-    /**
-     * Page filters; stored, not applied.
-     */
-    'filters'?: Array<DashboardFilter>;
-    /**
-     * Editor hint.
-     */
-    'kind'?: PublisherDocumentPageTemplateContentKindEnum;
-    'layout': PublisherDocumentLayoutNodeV3;
-    /**
-     * Speaker notes in markdown, never drawn.
-     */
-    'notes'?: string;
-    'pageSize'?: PublisherDocumentPageTemplateContentPageSizeEnum;
-    'style'?: PublisherDocumentPageStyle;
-}
-
-export type PublisherDocumentPageTemplateContentKindEnum = 'cover' | 'section' | 'content';
-export type PublisherDocumentPageTemplateContentPageSizeEnum = 'widescreen';
-
-/**
- * Content of a page template: one page without `id` and `visible`.
- */
-export interface PublisherDocumentPageTemplateContentV2 {
-    /**
-     * Page filters; stored, not applied.
-     */
-    'filters'?: Array<PublisherDocumentFilter>;
-    /**
-     * Editor hint.
-     */
-    'kind'?: PublisherDocumentPageTemplateContentV2KindEnum;
-    'layout': PublisherDocumentLayoutNode;
-    /**
-     * Speaker notes in markdown, never drawn.
-     */
-    'notes'?: string;
-    'pageSize'?: PublisherDocumentPageTemplateContentV2PageSizeEnum;
-    'style'?: PublisherDocumentPageStyle;
-}
-
-export type PublisherDocumentPageTemplateContentV2KindEnum = 'cover' | 'section' | 'content';
-export type PublisherDocumentPageTemplateContentV2PageSizeEnum = 'widescreen';
-
-/**
  * Content of a page template at version 3: one page without `id` and `visible`.
  */
 export interface PublisherDocumentPageTemplateContentV3 {
@@ -20640,42 +19843,6 @@ export type PublisherDocumentPageV3PageSizeEnum = 'widescreen';
  */
 export type PublisherDocumentPeriod = { type: 'absolute' } & AbsolutePublisherDocumentPeriod | { type: 'absoluteGranularity' } & AbsoluteGranularityPublisherDocumentPeriod | { type: 'relative' } & RelativePublisherDocumentPeriod;
 
-export interface PublisherDocumentRangeCondition {
-    'range': PublisherDocumentRangeConditionRange;
-}
-
-export interface PublisherDocumentRangeConditionRange {
-    'from': number;
-    'operator': PublisherDocumentRangeConditionRangeOperatorEnum;
-    'to': number;
-    'treatNullValuesAs'?: number;
-}
-
-export type PublisherDocumentRangeConditionRangeOperatorEnum = 'BETWEEN' | 'NOT_BETWEEN';
-
-/**
- * Lays its children out left to right.
- */
-export interface PublisherDocumentRow {
-    /**
-     * Child nodes from left to right, in reading order; an empty list is a spacer.
-     */
-    'children': Array<PublisherDocumentLayoutNode>;
-    'id'?: string;
-    /**
-     * Locks the container in the document editor; never checked on write.
-     */
-    'locked'?: boolean;
-    /**
-     * Share of the parent\'s main axis, greater than 0. Default 1.
-     */
-    'proportion'?: number;
-    'style'?: PublisherDocumentContainerStyle;
-    'type': PublisherDocumentRowTypeEnum;
-}
-
-export type PublisherDocumentRowTypeEnum = 'row';
-
 /**
  * Lays its children out left to right.
  */
@@ -20698,19 +19865,6 @@ export interface PublisherDocumentRowV3 {
 }
 
 export type PublisherDocumentRowV3TypeEnum = 'row';
-
-/**
- * A group of pages, like a dashboard tab.
- */
-export interface PublisherDocumentSection {
-    'description'?: string;
-    /**
-     * Unique within the document. Required in the declarative layout. A REST write can omit it. The server then generates it.
-     */
-    'id'?: string;
-    'pages': Array<PublisherDocumentPage>;
-    'title'?: string;
-}
 
 /**
  * A group of pages, like a dashboard tab.
@@ -21026,16 +20180,6 @@ export interface PublisherDocumentVisualizationDisplay {
 }
 
 /**
- * A saved visualization.
- */
-export interface PublisherDocumentVisualizationRef {
-    'identifier': string;
-    'type': PublisherDocumentVisualizationRefTypeEnum;
-}
-
-export type PublisherDocumentVisualizationRefTypeEnum = 'insight';
-
-/**
  * Style of a visualization widget. Lengths are in canvas px.
  */
 export interface PublisherDocumentVisualizationStyle {
@@ -21157,43 +20301,6 @@ export type PublisherDocumentVisualizationStylePaddingRight = number | string;
  * A length, or `{theme.spacing.padding.<compact|normal|spacious>}`.
  */
 export type PublisherDocumentVisualizationStylePaddingTop = number | string;
-
-/**
- * A saved visualization.
- */
-export interface PublisherDocumentVisualizationWidget {
-    /**
-     * Defaults to the visualization\'s description.
-     */
-    'altText'?: string;
-    'dateDataSet'?: PublisherDocumentDataSetRef;
-    'display'?: PublisherDocumentVisualizationDisplay;
-    /**
-     * Widget filters; stored, not applied.
-     */
-    'filters'?: Array<PublisherDocumentFilter>;
-    /**
-     * Unique within the page.
-     */
-    'id': string;
-    /**
-     * Document filters this widget ignores.
-     */
-    'ignoreDocumentFilters'?: Array<PublisherDocumentFilterReference>;
-    'ignoreDocumentPeriod'?: boolean;
-    /**
-     * Locks the widget in the document editor; never checked on write.
-     */
-    'locked'?: boolean;
-    'placeholder'?: PublisherDocumentWidgetPlaceholder;
-    'proportion'?: number;
-    'style'?: PublisherDocumentVisualizationStyle;
-    'title'?: PublisherDocumentWidgetTitle;
-    'type': PublisherDocumentVisualizationWidgetTypeEnum;
-    'visualization'?: PublisherDocumentVisualizationRef;
-}
-
-export type PublisherDocumentVisualizationWidgetTypeEnum = 'visualization';
 
 /**
  * A saved visualization. `visualization` is a `visualizationObject` reference; `dateDataSet` is the date dataset the document period filters, a `dataset` reference.
@@ -49383,28 +48490,28 @@ export class CSPDirectivesApi extends BaseAPI implements CSPDirectivesApiInterfa
 }
 
 
-// CatalogViewControllerApi FP - CatalogViewControllerApiAxiosParamCreator
+// CatalogCollectionControllerApi FP - CatalogCollectionControllerApiAxiosParamCreator
 /**
  * 
- * @summary Post Catalog Views
+ * @summary Post Catalog Collections
  * @param {string} workspaceId 
- * @param {JsonApiCatalogViewPostOptionalIdDocument} jsonApiCatalogViewPostOptionalIdDocument 
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {JsonApiCatalogCollectionPostOptionalIdDocument} jsonApiCatalogCollectionPostOptionalIdDocument 
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {Array<'origin' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApiAxiosParamCreator_CreateEntityCatalogViews(
-    workspaceId: string, jsonApiCatalogViewPostOptionalIdDocument: JsonApiCatalogViewPostOptionalIdDocument, include?: Array<'catalogViews' | 'root' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
+export async function CatalogCollectionControllerApiAxiosParamCreator_CreateEntityCatalogCollections(
+    workspaceId: string, jsonApiCatalogCollectionPostOptionalIdDocument: JsonApiCatalogCollectionPostOptionalIdDocument, include?: Array<'catalogCollections' | 'root' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('createEntityCatalogViews', 'workspaceId', workspaceId)
-    // verify required parameter 'jsonApiCatalogViewPostOptionalIdDocument' is not null or undefined
-    assertParamExists('createEntityCatalogViews', 'jsonApiCatalogViewPostOptionalIdDocument', jsonApiCatalogViewPostOptionalIdDocument)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews`
+    assertParamExists('createEntityCatalogCollections', 'workspaceId', workspaceId)
+    // verify required parameter 'jsonApiCatalogCollectionPostOptionalIdDocument' is not null or undefined
+    assertParamExists('createEntityCatalogCollections', 'jsonApiCatalogCollectionPostOptionalIdDocument', jsonApiCatalogCollectionPostOptionalIdDocument)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
     const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -49443,11 +48550,11 @@ export async function CatalogViewControllerApiAxiosParamCreator_CreateEntityCata
         ...options.headers,
     };
     const needsSerialization =
-        typeof jsonApiCatalogViewPostOptionalIdDocument !== "string" ||
+        typeof jsonApiCatalogCollectionPostOptionalIdDocument !== "string" ||
         localVarRequestOptions.headers["Content-Type"] === "application/json";
     localVarRequestOptions.data = needsSerialization
-        ? JSON.stringify(jsonApiCatalogViewPostOptionalIdDocument !== undefined ? jsonApiCatalogViewPostOptionalIdDocument : {})
-        : jsonApiCatalogViewPostOptionalIdDocument || "";
+        ? JSON.stringify(jsonApiCatalogCollectionPostOptionalIdDocument !== undefined ? jsonApiCatalogCollectionPostOptionalIdDocument : {})
+        : jsonApiCatalogCollectionPostOptionalIdDocument || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -49456,26 +48563,26 @@ export async function CatalogViewControllerApiAxiosParamCreator_CreateEntityCata
 }
 
 
-// CatalogViewControllerApi FP - CatalogViewControllerApiAxiosParamCreator
+// CatalogCollectionControllerApi FP - CatalogCollectionControllerApiAxiosParamCreator
 /**
  * 
- * @summary Delete a Catalog View
+ * @summary Delete a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApiAxiosParamCreator_DeleteEntityCatalogViews(
+export async function CatalogCollectionControllerApiAxiosParamCreator_DeleteEntityCatalogCollections(
     workspaceId: string, objectId: string, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('deleteEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('deleteEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('deleteEntityCatalogViews', 'objectId', objectId)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('deleteEntityCatalogCollections', 'objectId', objectId)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -49505,14 +48612,14 @@ export async function CatalogViewControllerApiAxiosParamCreator_DeleteEntityCata
 }
 
 
-// CatalogViewControllerApi FP - CatalogViewControllerApiAxiosParamCreator
+// CatalogCollectionControllerApi FP - CatalogCollectionControllerApiAxiosParamCreator
 /**
  * 
- * @summary Get all Catalog Views
+ * @summary Get all Catalog Collections
  * @param {string} workspaceId 
  * @param {'ALL' | 'PARENTS' | 'NATIVE'} [origin] 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {number} [page] Zero-based page index (0..N)
  * @param {number} [size] The size of the page to be returned
  * @param {Array<string>} [sort] Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
@@ -49522,14 +48629,14 @@ export async function CatalogViewControllerApiAxiosParamCreator_DeleteEntityCata
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApiAxiosParamCreator_GetAllEntitiesCatalogViews(
-    workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, 
+export async function CatalogCollectionControllerApiAxiosParamCreator_GetAllEntitiesCatalogCollections(
+    workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('getAllEntitiesCatalogViews', 'workspaceId', workspaceId)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews`
+    assertParamExists('getAllEntitiesCatalogCollections', 'workspaceId', workspaceId)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
     const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -49590,30 +48697,30 @@ export async function CatalogViewControllerApiAxiosParamCreator_GetAllEntitiesCa
 }
 
 
-// CatalogViewControllerApi FP - CatalogViewControllerApiAxiosParamCreator
+// CatalogCollectionControllerApi FP - CatalogCollectionControllerApiAxiosParamCreator
 /**
  * 
- * @summary Get a Catalog View
+ * @summary Get a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {boolean} [xGDCVALIDATERELATIONS] 
  * @param {Array<'origin' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApiAxiosParamCreator_GetEntityCatalogViews(
-    workspaceId: string, objectId: string, filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
+export async function CatalogCollectionControllerApiAxiosParamCreator_GetEntityCatalogCollections(
+    workspaceId: string, objectId: string, filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('getEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('getEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('getEntityCatalogViews', 'objectId', objectId)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('getEntityCatalogCollections', 'objectId', objectId)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -49659,31 +48766,31 @@ export async function CatalogViewControllerApiAxiosParamCreator_GetEntityCatalog
 }
 
 
-// CatalogViewControllerApi FP - CatalogViewControllerApiAxiosParamCreator
+// CatalogCollectionControllerApi FP - CatalogCollectionControllerApiAxiosParamCreator
 /**
  * 
- * @summary Patch a Catalog View
+ * @summary Patch a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
- * @param {JsonApiCatalogViewPatchDocument} jsonApiCatalogViewPatchDocument 
+ * @param {JsonApiCatalogCollectionPatchDocument} jsonApiCatalogCollectionPatchDocument 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApiAxiosParamCreator_PatchEntityCatalogViews(
-    workspaceId: string, objectId: string, jsonApiCatalogViewPatchDocument: JsonApiCatalogViewPatchDocument, filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, 
+export async function CatalogCollectionControllerApiAxiosParamCreator_PatchEntityCatalogCollections(
+    workspaceId: string, objectId: string, jsonApiCatalogCollectionPatchDocument: JsonApiCatalogCollectionPatchDocument, filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('patchEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('patchEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('patchEntityCatalogViews', 'objectId', objectId)
-    // verify required parameter 'jsonApiCatalogViewPatchDocument' is not null or undefined
-    assertParamExists('patchEntityCatalogViews', 'jsonApiCatalogViewPatchDocument', jsonApiCatalogViewPatchDocument)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('patchEntityCatalogCollections', 'objectId', objectId)
+    // verify required parameter 'jsonApiCatalogCollectionPatchDocument' is not null or undefined
+    assertParamExists('patchEntityCatalogCollections', 'jsonApiCatalogCollectionPatchDocument', jsonApiCatalogCollectionPatchDocument)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -49723,11 +48830,11 @@ export async function CatalogViewControllerApiAxiosParamCreator_PatchEntityCatal
         ...options.headers,
     };
     const needsSerialization =
-        typeof jsonApiCatalogViewPatchDocument !== "string" ||
+        typeof jsonApiCatalogCollectionPatchDocument !== "string" ||
         localVarRequestOptions.headers["Content-Type"] === "application/json";
     localVarRequestOptions.data = needsSerialization
-        ? JSON.stringify(jsonApiCatalogViewPatchDocument !== undefined ? jsonApiCatalogViewPatchDocument : {})
-        : jsonApiCatalogViewPatchDocument || "";
+        ? JSON.stringify(jsonApiCatalogCollectionPatchDocument !== undefined ? jsonApiCatalogCollectionPatchDocument : {})
+        : jsonApiCatalogCollectionPatchDocument || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -49736,7 +48843,7 @@ export async function CatalogViewControllerApiAxiosParamCreator_PatchEntityCatal
 }
 
 
-// CatalogViewControllerApi FP - CatalogViewControllerApiAxiosParamCreator
+// CatalogCollectionControllerApi FP - CatalogCollectionControllerApiAxiosParamCreator
 /**
  * 
  * @summary The search endpoint
@@ -49748,16 +48855,16 @@ export async function CatalogViewControllerApiAxiosParamCreator_PatchEntityCatal
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApiAxiosParamCreator_SearchEntitiesCatalogViews(
+export async function CatalogCollectionControllerApiAxiosParamCreator_SearchEntitiesCatalogCollections(
     workspaceId: string, entitySearchBody: EntitySearchBody, origin?: 'ALL' | 'PARENTS' | 'NATIVE', xGDCVALIDATERELATIONS?: boolean, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('searchEntitiesCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('searchEntitiesCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'entitySearchBody' is not null or undefined
-    assertParamExists('searchEntitiesCatalogViews', 'entitySearchBody', entitySearchBody)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/search`
+    assertParamExists('searchEntitiesCatalogCollections', 'entitySearchBody', entitySearchBody)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/search`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
     const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -49808,31 +48915,31 @@ export async function CatalogViewControllerApiAxiosParamCreator_SearchEntitiesCa
 }
 
 
-// CatalogViewControllerApi FP - CatalogViewControllerApiAxiosParamCreator
+// CatalogCollectionControllerApi FP - CatalogCollectionControllerApiAxiosParamCreator
 /**
  * 
- * @summary Put a Catalog View
+ * @summary Put a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
- * @param {JsonApiCatalogViewInDocument} jsonApiCatalogViewInDocument 
+ * @param {JsonApiCatalogCollectionInDocument} jsonApiCatalogCollectionInDocument 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApiAxiosParamCreator_UpdateEntityCatalogViews(
-    workspaceId: string, objectId: string, jsonApiCatalogViewInDocument: JsonApiCatalogViewInDocument, filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, 
+export async function CatalogCollectionControllerApiAxiosParamCreator_UpdateEntityCatalogCollections(
+    workspaceId: string, objectId: string, jsonApiCatalogCollectionInDocument: JsonApiCatalogCollectionInDocument, filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('updateEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('updateEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('updateEntityCatalogViews', 'objectId', objectId)
-    // verify required parameter 'jsonApiCatalogViewInDocument' is not null or undefined
-    assertParamExists('updateEntityCatalogViews', 'jsonApiCatalogViewInDocument', jsonApiCatalogViewInDocument)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('updateEntityCatalogCollections', 'objectId', objectId)
+    // verify required parameter 'jsonApiCatalogCollectionInDocument' is not null or undefined
+    assertParamExists('updateEntityCatalogCollections', 'jsonApiCatalogCollectionInDocument', jsonApiCatalogCollectionInDocument)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -49872,11 +48979,11 @@ export async function CatalogViewControllerApiAxiosParamCreator_UpdateEntityCata
         ...options.headers,
     };
     const needsSerialization =
-        typeof jsonApiCatalogViewInDocument !== "string" ||
+        typeof jsonApiCatalogCollectionInDocument !== "string" ||
         localVarRequestOptions.headers["Content-Type"] === "application/json";
     localVarRequestOptions.data = needsSerialization
-        ? JSON.stringify(jsonApiCatalogViewInDocument !== undefined ? jsonApiCatalogViewInDocument : {})
-        : jsonApiCatalogViewInDocument || "";
+        ? JSON.stringify(jsonApiCatalogCollectionInDocument !== undefined ? jsonApiCatalogCollectionInDocument : {})
+        : jsonApiCatalogCollectionInDocument || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -49886,25 +48993,25 @@ export async function CatalogViewControllerApiAxiosParamCreator_UpdateEntityCata
 
 
 
-// CatalogViewControllerApi Api FP
+// CatalogCollectionControllerApi Api FP
 /**
  * 
- * @summary Post Catalog Views
+ * @summary Post Catalog Collections
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewControllerApiCreateEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionControllerApiCreateEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApi_CreateEntityCatalogViews(
+export async function CatalogCollectionControllerApi_CreateEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewControllerApiCreateEntityCatalogViewsRequest, 
+    requestParameters: CatalogCollectionControllerApiCreateEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await CatalogViewControllerApiAxiosParamCreator_CreateEntityCatalogViews(
-        requestParameters.workspaceId, requestParameters.jsonApiCatalogViewPostOptionalIdDocument, requestParameters.include, requestParameters.metaInclude, 
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await CatalogCollectionControllerApiAxiosParamCreator_CreateEntityCatalogCollections(
+        requestParameters.workspaceId, requestParameters.jsonApiCatalogCollectionPostOptionalIdDocument, requestParameters.include, requestParameters.metaInclude, 
         options || {},
         configuration,
     );
@@ -49912,24 +49019,24 @@ export async function CatalogViewControllerApi_CreateEntityCatalogViews(
 }
 
 
-// CatalogViewControllerApi Api FP
+// CatalogCollectionControllerApi Api FP
 /**
  * 
- * @summary Delete a Catalog View
+ * @summary Delete a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewControllerApiDeleteEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionControllerApiDeleteEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApi_DeleteEntityCatalogViews(
+export async function CatalogCollectionControllerApi_DeleteEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewControllerApiDeleteEntityCatalogViewsRequest, 
+    requestParameters: CatalogCollectionControllerApiDeleteEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
 ): AxiosPromise<void> {
-    const localVarAxiosArgs = await CatalogViewControllerApiAxiosParamCreator_DeleteEntityCatalogViews(
+    const localVarAxiosArgs = await CatalogCollectionControllerApiAxiosParamCreator_DeleteEntityCatalogCollections(
         requestParameters.workspaceId, requestParameters.objectId, 
         options || {},
         configuration,
@@ -49938,24 +49045,24 @@ export async function CatalogViewControllerApi_DeleteEntityCatalogViews(
 }
 
 
-// CatalogViewControllerApi Api FP
+// CatalogCollectionControllerApi Api FP
 /**
  * 
- * @summary Get all Catalog Views
+ * @summary Get all Catalog Collections
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewControllerApiGetAllEntitiesCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionControllerApiGetAllEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApi_GetAllEntitiesCatalogViews(
+export async function CatalogCollectionControllerApi_GetAllEntitiesCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewControllerApiGetAllEntitiesCatalogViewsRequest, 
+    requestParameters: CatalogCollectionControllerApiGetAllEntitiesCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutList> {
-    const localVarAxiosArgs = await CatalogViewControllerApiAxiosParamCreator_GetAllEntitiesCatalogViews(
+): AxiosPromise<JsonApiCatalogCollectionOutList> {
+    const localVarAxiosArgs = await CatalogCollectionControllerApiAxiosParamCreator_GetAllEntitiesCatalogCollections(
         requestParameters.workspaceId, requestParameters.origin, requestParameters.filter, requestParameters.include, requestParameters.page, requestParameters.size, requestParameters.sort, requestParameters.xGDCVALIDATERELATIONS, requestParameters.metaInclude, 
         options || {},
         configuration,
@@ -49964,24 +49071,24 @@ export async function CatalogViewControllerApi_GetAllEntitiesCatalogViews(
 }
 
 
-// CatalogViewControllerApi Api FP
+// CatalogCollectionControllerApi Api FP
 /**
  * 
- * @summary Get a Catalog View
+ * @summary Get a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewControllerApiGetEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionControllerApiGetEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApi_GetEntityCatalogViews(
+export async function CatalogCollectionControllerApi_GetEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewControllerApiGetEntityCatalogViewsRequest, 
+    requestParameters: CatalogCollectionControllerApiGetEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await CatalogViewControllerApiAxiosParamCreator_GetEntityCatalogViews(
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await CatalogCollectionControllerApiAxiosParamCreator_GetEntityCatalogCollections(
         requestParameters.workspaceId, requestParameters.objectId, requestParameters.filter, requestParameters.include, requestParameters.xGDCVALIDATERELATIONS, requestParameters.metaInclude, 
         options || {},
         configuration,
@@ -49990,25 +49097,25 @@ export async function CatalogViewControllerApi_GetEntityCatalogViews(
 }
 
 
-// CatalogViewControllerApi Api FP
+// CatalogCollectionControllerApi Api FP
 /**
  * 
- * @summary Patch a Catalog View
+ * @summary Patch a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewControllerApiPatchEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionControllerApiPatchEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApi_PatchEntityCatalogViews(
+export async function CatalogCollectionControllerApi_PatchEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewControllerApiPatchEntityCatalogViewsRequest, 
+    requestParameters: CatalogCollectionControllerApiPatchEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await CatalogViewControllerApiAxiosParamCreator_PatchEntityCatalogViews(
-        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogViewPatchDocument, requestParameters.filter, requestParameters.include, 
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await CatalogCollectionControllerApiAxiosParamCreator_PatchEntityCatalogCollections(
+        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogCollectionPatchDocument, requestParameters.filter, requestParameters.include, 
         options || {},
         configuration,
     );
@@ -50016,24 +49123,24 @@ export async function CatalogViewControllerApi_PatchEntityCatalogViews(
 }
 
 
-// CatalogViewControllerApi Api FP
+// CatalogCollectionControllerApi Api FP
 /**
  * 
  * @summary The search endpoint
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewControllerApiSearchEntitiesCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionControllerApiSearchEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApi_SearchEntitiesCatalogViews(
+export async function CatalogCollectionControllerApi_SearchEntitiesCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewControllerApiSearchEntitiesCatalogViewsRequest, 
+    requestParameters: CatalogCollectionControllerApiSearchEntitiesCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutList> {
-    const localVarAxiosArgs = await CatalogViewControllerApiAxiosParamCreator_SearchEntitiesCatalogViews(
+): AxiosPromise<JsonApiCatalogCollectionOutList> {
+    const localVarAxiosArgs = await CatalogCollectionControllerApiAxiosParamCreator_SearchEntitiesCatalogCollections(
         requestParameters.workspaceId, requestParameters.entitySearchBody, requestParameters.origin, requestParameters.xGDCVALIDATERELATIONS, 
         options || {},
         configuration,
@@ -50042,25 +49149,25 @@ export async function CatalogViewControllerApi_SearchEntitiesCatalogViews(
 }
 
 
-// CatalogViewControllerApi Api FP
+// CatalogCollectionControllerApi Api FP
 /**
  * 
- * @summary Put a Catalog View
+ * @summary Put a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewControllerApiUpdateEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionControllerApiUpdateEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewControllerApi_UpdateEntityCatalogViews(
+export async function CatalogCollectionControllerApi_UpdateEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewControllerApiUpdateEntityCatalogViewsRequest, 
+    requestParameters: CatalogCollectionControllerApiUpdateEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await CatalogViewControllerApiAxiosParamCreator_UpdateEntityCatalogViews(
-        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogViewInDocument, requestParameters.filter, requestParameters.include, 
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await CatalogCollectionControllerApiAxiosParamCreator_UpdateEntityCatalogCollections(
+        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogCollectionInDocument, requestParameters.filter, requestParameters.include, 
         options || {},
         configuration,
     );
@@ -50069,492 +49176,492 @@ export async function CatalogViewControllerApi_UpdateEntityCatalogViews(
 
 
 /**
- * CatalogViewControllerApi - interface
+ * CatalogCollectionControllerApi - interface
  * @export
- * @interface CatalogViewControllerApi
+ * @interface CatalogCollectionControllerApi
  */
-export interface CatalogViewControllerApiInterface {
+export interface CatalogCollectionControllerApiInterface {
     /**
      * 
-     * @summary Post Catalog Views
-     * @param {CatalogViewControllerApiCreateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Post Catalog Collections
+     * @param {CatalogCollectionControllerApiCreateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApiInterface
+     * @memberof CatalogCollectionControllerApiInterface
      */
-    createEntityCatalogViews(requestParameters: CatalogViewControllerApiCreateEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    createEntityCatalogCollections(requestParameters: CatalogCollectionControllerApiCreateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
     /**
      * 
-     * @summary Delete a Catalog View
-     * @param {CatalogViewControllerApiDeleteEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Delete a Catalog Collection
+     * @param {CatalogCollectionControllerApiDeleteEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApiInterface
+     * @memberof CatalogCollectionControllerApiInterface
      */
-    deleteEntityCatalogViews(requestParameters: CatalogViewControllerApiDeleteEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    deleteEntityCatalogCollections(requestParameters: CatalogCollectionControllerApiDeleteEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
-     * @summary Get all Catalog Views
-     * @param {CatalogViewControllerApiGetAllEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get all Catalog Collections
+     * @param {CatalogCollectionControllerApiGetAllEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApiInterface
+     * @memberof CatalogCollectionControllerApiInterface
      */
-    getAllEntitiesCatalogViews(requestParameters: CatalogViewControllerApiGetAllEntitiesCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutList>;
+    getAllEntitiesCatalogCollections(requestParameters: CatalogCollectionControllerApiGetAllEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
 
     /**
      * 
-     * @summary Get a Catalog View
-     * @param {CatalogViewControllerApiGetEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get a Catalog Collection
+     * @param {CatalogCollectionControllerApiGetEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApiInterface
+     * @memberof CatalogCollectionControllerApiInterface
      */
-    getEntityCatalogViews(requestParameters: CatalogViewControllerApiGetEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    getEntityCatalogCollections(requestParameters: CatalogCollectionControllerApiGetEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
     /**
      * 
-     * @summary Patch a Catalog View
-     * @param {CatalogViewControllerApiPatchEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Patch a Catalog Collection
+     * @param {CatalogCollectionControllerApiPatchEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApiInterface
+     * @memberof CatalogCollectionControllerApiInterface
      */
-    patchEntityCatalogViews(requestParameters: CatalogViewControllerApiPatchEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    patchEntityCatalogCollections(requestParameters: CatalogCollectionControllerApiPatchEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
     /**
      * 
      * @summary The search endpoint
-     * @param {CatalogViewControllerApiSearchEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @param {CatalogCollectionControllerApiSearchEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApiInterface
+     * @memberof CatalogCollectionControllerApiInterface
      */
-    searchEntitiesCatalogViews(requestParameters: CatalogViewControllerApiSearchEntitiesCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutList>;
+    searchEntitiesCatalogCollections(requestParameters: CatalogCollectionControllerApiSearchEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
 
     /**
      * 
-     * @summary Put a Catalog View
-     * @param {CatalogViewControllerApiUpdateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Put a Catalog Collection
+     * @param {CatalogCollectionControllerApiUpdateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApiInterface
+     * @memberof CatalogCollectionControllerApiInterface
      */
-    updateEntityCatalogViews(requestParameters: CatalogViewControllerApiUpdateEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    updateEntityCatalogCollections(requestParameters: CatalogCollectionControllerApiUpdateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
 }
 
 /**
- * Request parameters for createEntityCatalogViews operation in CatalogViewControllerApi.
+ * Request parameters for createEntityCatalogCollections operation in CatalogCollectionControllerApi.
  * @export
- * @interface CatalogViewControllerApiCreateEntityCatalogViewsRequest
+ * @interface CatalogCollectionControllerApiCreateEntityCatalogCollectionsRequest
  */
-export interface CatalogViewControllerApiCreateEntityCatalogViewsRequest {
+export interface CatalogCollectionControllerApiCreateEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewControllerApiCreateEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiCreateEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
-     * @type {JsonApiCatalogViewPostOptionalIdDocument}
-     * @memberof CatalogViewControllerApiCreateEntityCatalogViews
+     * @type {JsonApiCatalogCollectionPostOptionalIdDocument}
+     * @memberof CatalogCollectionControllerApiCreateEntityCatalogCollections
      */
-    readonly jsonApiCatalogViewPostOptionalIdDocument: JsonApiCatalogViewPostOptionalIdDocument
+    readonly jsonApiCatalogCollectionPostOptionalIdDocument: JsonApiCatalogCollectionPostOptionalIdDocument
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof CatalogViewControllerApiCreateEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof CatalogCollectionControllerApiCreateEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 
     /**
      * Include Meta objects.
      * @type {Array<'origin' | 'all' | 'ALL'>}
-     * @memberof CatalogViewControllerApiCreateEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiCreateEntityCatalogCollections
      */
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>
 }
 
 /**
- * Request parameters for deleteEntityCatalogViews operation in CatalogViewControllerApi.
+ * Request parameters for deleteEntityCatalogCollections operation in CatalogCollectionControllerApi.
  * @export
- * @interface CatalogViewControllerApiDeleteEntityCatalogViewsRequest
+ * @interface CatalogCollectionControllerApiDeleteEntityCatalogCollectionsRequest
  */
-export interface CatalogViewControllerApiDeleteEntityCatalogViewsRequest {
+export interface CatalogCollectionControllerApiDeleteEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewControllerApiDeleteEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiDeleteEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewControllerApiDeleteEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiDeleteEntityCatalogCollections
      */
     readonly objectId: string
 }
 
 /**
- * Request parameters for getAllEntitiesCatalogViews operation in CatalogViewControllerApi.
+ * Request parameters for getAllEntitiesCatalogCollections operation in CatalogCollectionControllerApi.
  * @export
- * @interface CatalogViewControllerApiGetAllEntitiesCatalogViewsRequest
+ * @interface CatalogCollectionControllerApiGetAllEntitiesCatalogCollectionsRequest
  */
-export interface CatalogViewControllerApiGetAllEntitiesCatalogViewsRequest {
+export interface CatalogCollectionControllerApiGetAllEntitiesCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewControllerApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiGetAllEntitiesCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {'ALL' | 'PARENTS' | 'NATIVE'}
-     * @memberof CatalogViewControllerApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiGetAllEntitiesCatalogCollections
      */
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE'
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof CatalogViewControllerApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiGetAllEntitiesCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof CatalogViewControllerApiGetAllEntitiesCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof CatalogCollectionControllerApiGetAllEntitiesCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 
     /**
      * Zero-based page index (0..N)
      * @type {number}
-     * @memberof CatalogViewControllerApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiGetAllEntitiesCatalogCollections
      */
     readonly page?: number
 
     /**
      * The size of the page to be returned
      * @type {number}
-     * @memberof CatalogViewControllerApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiGetAllEntitiesCatalogCollections
      */
     readonly size?: number
 
     /**
      * Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
      * @type {Array<string>}
-     * @memberof CatalogViewControllerApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiGetAllEntitiesCatalogCollections
      */
     readonly sort?: Array<string>
 
     /**
      * 
      * @type {boolean}
-     * @memberof CatalogViewControllerApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiGetAllEntitiesCatalogCollections
      */
     readonly xGDCVALIDATERELATIONS?: boolean
 
     /**
      * Include Meta objects.
      * @type {Array<'origin' | 'page' | 'all' | 'ALL'>}
-     * @memberof CatalogViewControllerApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiGetAllEntitiesCatalogCollections
      */
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>
 }
 
 /**
- * Request parameters for getEntityCatalogViews operation in CatalogViewControllerApi.
+ * Request parameters for getEntityCatalogCollections operation in CatalogCollectionControllerApi.
  * @export
- * @interface CatalogViewControllerApiGetEntityCatalogViewsRequest
+ * @interface CatalogCollectionControllerApiGetEntityCatalogCollectionsRequest
  */
-export interface CatalogViewControllerApiGetEntityCatalogViewsRequest {
+export interface CatalogCollectionControllerApiGetEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewControllerApiGetEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiGetEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewControllerApiGetEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiGetEntityCatalogCollections
      */
     readonly objectId: string
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof CatalogViewControllerApiGetEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiGetEntityCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof CatalogViewControllerApiGetEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof CatalogCollectionControllerApiGetEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 
     /**
      * 
      * @type {boolean}
-     * @memberof CatalogViewControllerApiGetEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiGetEntityCatalogCollections
      */
     readonly xGDCVALIDATERELATIONS?: boolean
 
     /**
      * Include Meta objects.
      * @type {Array<'origin' | 'all' | 'ALL'>}
-     * @memberof CatalogViewControllerApiGetEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiGetEntityCatalogCollections
      */
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>
 }
 
 /**
- * Request parameters for patchEntityCatalogViews operation in CatalogViewControllerApi.
+ * Request parameters for patchEntityCatalogCollections operation in CatalogCollectionControllerApi.
  * @export
- * @interface CatalogViewControllerApiPatchEntityCatalogViewsRequest
+ * @interface CatalogCollectionControllerApiPatchEntityCatalogCollectionsRequest
  */
-export interface CatalogViewControllerApiPatchEntityCatalogViewsRequest {
+export interface CatalogCollectionControllerApiPatchEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewControllerApiPatchEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiPatchEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewControllerApiPatchEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiPatchEntityCatalogCollections
      */
     readonly objectId: string
 
     /**
      * 
-     * @type {JsonApiCatalogViewPatchDocument}
-     * @memberof CatalogViewControllerApiPatchEntityCatalogViews
+     * @type {JsonApiCatalogCollectionPatchDocument}
+     * @memberof CatalogCollectionControllerApiPatchEntityCatalogCollections
      */
-    readonly jsonApiCatalogViewPatchDocument: JsonApiCatalogViewPatchDocument
+    readonly jsonApiCatalogCollectionPatchDocument: JsonApiCatalogCollectionPatchDocument
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof CatalogViewControllerApiPatchEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiPatchEntityCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof CatalogViewControllerApiPatchEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof CatalogCollectionControllerApiPatchEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 }
 
 /**
- * Request parameters for searchEntitiesCatalogViews operation in CatalogViewControllerApi.
+ * Request parameters for searchEntitiesCatalogCollections operation in CatalogCollectionControllerApi.
  * @export
- * @interface CatalogViewControllerApiSearchEntitiesCatalogViewsRequest
+ * @interface CatalogCollectionControllerApiSearchEntitiesCatalogCollectionsRequest
  */
-export interface CatalogViewControllerApiSearchEntitiesCatalogViewsRequest {
+export interface CatalogCollectionControllerApiSearchEntitiesCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewControllerApiSearchEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiSearchEntitiesCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * Search request body with filter, pagination, and sorting options
      * @type {EntitySearchBody}
-     * @memberof CatalogViewControllerApiSearchEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiSearchEntitiesCatalogCollections
      */
     readonly entitySearchBody: EntitySearchBody
 
     /**
      * 
      * @type {'ALL' | 'PARENTS' | 'NATIVE'}
-     * @memberof CatalogViewControllerApiSearchEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiSearchEntitiesCatalogCollections
      */
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE'
 
     /**
      * 
      * @type {boolean}
-     * @memberof CatalogViewControllerApiSearchEntitiesCatalogViews
+     * @memberof CatalogCollectionControllerApiSearchEntitiesCatalogCollections
      */
     readonly xGDCVALIDATERELATIONS?: boolean
 }
 
 /**
- * Request parameters for updateEntityCatalogViews operation in CatalogViewControllerApi.
+ * Request parameters for updateEntityCatalogCollections operation in CatalogCollectionControllerApi.
  * @export
- * @interface CatalogViewControllerApiUpdateEntityCatalogViewsRequest
+ * @interface CatalogCollectionControllerApiUpdateEntityCatalogCollectionsRequest
  */
-export interface CatalogViewControllerApiUpdateEntityCatalogViewsRequest {
+export interface CatalogCollectionControllerApiUpdateEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewControllerApiUpdateEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiUpdateEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewControllerApiUpdateEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiUpdateEntityCatalogCollections
      */
     readonly objectId: string
 
     /**
      * 
-     * @type {JsonApiCatalogViewInDocument}
-     * @memberof CatalogViewControllerApiUpdateEntityCatalogViews
+     * @type {JsonApiCatalogCollectionInDocument}
+     * @memberof CatalogCollectionControllerApiUpdateEntityCatalogCollections
      */
-    readonly jsonApiCatalogViewInDocument: JsonApiCatalogViewInDocument
+    readonly jsonApiCatalogCollectionInDocument: JsonApiCatalogCollectionInDocument
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof CatalogViewControllerApiUpdateEntityCatalogViews
+     * @memberof CatalogCollectionControllerApiUpdateEntityCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof CatalogViewControllerApiUpdateEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof CatalogCollectionControllerApiUpdateEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 }
 
 /**
- * CatalogViewControllerApi - object-oriented interface
+ * CatalogCollectionControllerApi - object-oriented interface
  * @export
- * @class CatalogViewControllerApi
+ * @class CatalogCollectionControllerApi
  * @extends {BaseAPI}
  */
-export class CatalogViewControllerApi extends BaseAPI implements CatalogViewControllerApiInterface {
+export class CatalogCollectionControllerApi extends BaseAPI implements CatalogCollectionControllerApiInterface {
     /**
      * 
-     * @summary Post Catalog Views
-     * @param {CatalogViewControllerApiCreateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Post Catalog Collections
+     * @param {CatalogCollectionControllerApiCreateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApi
+     * @memberof CatalogCollectionControllerApi
      */
-    public createEntityCatalogViews(requestParameters: CatalogViewControllerApiCreateEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewControllerApi_CreateEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public createEntityCatalogCollections(requestParameters: CatalogCollectionControllerApiCreateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionControllerApi_CreateEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
-     * @summary Delete a Catalog View
-     * @param {CatalogViewControllerApiDeleteEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Delete a Catalog Collection
+     * @param {CatalogCollectionControllerApiDeleteEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApi
+     * @memberof CatalogCollectionControllerApi
      */
-    public deleteEntityCatalogViews(requestParameters: CatalogViewControllerApiDeleteEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewControllerApi_DeleteEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public deleteEntityCatalogCollections(requestParameters: CatalogCollectionControllerApiDeleteEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionControllerApi_DeleteEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
-     * @summary Get all Catalog Views
-     * @param {CatalogViewControllerApiGetAllEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get all Catalog Collections
+     * @param {CatalogCollectionControllerApiGetAllEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApi
+     * @memberof CatalogCollectionControllerApi
      */
-    public getAllEntitiesCatalogViews(requestParameters: CatalogViewControllerApiGetAllEntitiesCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewControllerApi_GetAllEntitiesCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public getAllEntitiesCatalogCollections(requestParameters: CatalogCollectionControllerApiGetAllEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionControllerApi_GetAllEntitiesCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
-     * @summary Get a Catalog View
-     * @param {CatalogViewControllerApiGetEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get a Catalog Collection
+     * @param {CatalogCollectionControllerApiGetEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApi
+     * @memberof CatalogCollectionControllerApi
      */
-    public getEntityCatalogViews(requestParameters: CatalogViewControllerApiGetEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewControllerApi_GetEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public getEntityCatalogCollections(requestParameters: CatalogCollectionControllerApiGetEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionControllerApi_GetEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
-     * @summary Patch a Catalog View
-     * @param {CatalogViewControllerApiPatchEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Patch a Catalog Collection
+     * @param {CatalogCollectionControllerApiPatchEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApi
+     * @memberof CatalogCollectionControllerApi
      */
-    public patchEntityCatalogViews(requestParameters: CatalogViewControllerApiPatchEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewControllerApi_PatchEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public patchEntityCatalogCollections(requestParameters: CatalogCollectionControllerApiPatchEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionControllerApi_PatchEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
      * @summary The search endpoint
-     * @param {CatalogViewControllerApiSearchEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @param {CatalogCollectionControllerApiSearchEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApi
+     * @memberof CatalogCollectionControllerApi
      */
-    public searchEntitiesCatalogViews(requestParameters: CatalogViewControllerApiSearchEntitiesCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewControllerApi_SearchEntitiesCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public searchEntitiesCatalogCollections(requestParameters: CatalogCollectionControllerApiSearchEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionControllerApi_SearchEntitiesCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
-     * @summary Put a Catalog View
-     * @param {CatalogViewControllerApiUpdateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Put a Catalog Collection
+     * @param {CatalogCollectionControllerApiUpdateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewControllerApi
+     * @memberof CatalogCollectionControllerApi
      */
-    public updateEntityCatalogViews(requestParameters: CatalogViewControllerApiUpdateEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewControllerApi_UpdateEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public updateEntityCatalogCollections(requestParameters: CatalogCollectionControllerApiUpdateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionControllerApi_UpdateEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 }
 
 
-// CatalogViewsApi FP - CatalogViewsApiAxiosParamCreator
+// CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
 /**
  * 
- * @summary Post Catalog Views
+ * @summary Post Catalog Collections
  * @param {string} workspaceId 
- * @param {JsonApiCatalogViewPostOptionalIdDocument} jsonApiCatalogViewPostOptionalIdDocument 
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {JsonApiCatalogCollectionPostOptionalIdDocument} jsonApiCatalogCollectionPostOptionalIdDocument 
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {Array<'origin' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApiAxiosParamCreator_CreateEntityCatalogViews(
-    workspaceId: string, jsonApiCatalogViewPostOptionalIdDocument: JsonApiCatalogViewPostOptionalIdDocument, include?: Array<'catalogViews' | 'root' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
+export async function CatalogCollectionsApiAxiosParamCreator_CreateEntityCatalogCollections(
+    workspaceId: string, jsonApiCatalogCollectionPostOptionalIdDocument: JsonApiCatalogCollectionPostOptionalIdDocument, include?: Array<'catalogCollections' | 'root' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('createEntityCatalogViews', 'workspaceId', workspaceId)
-    // verify required parameter 'jsonApiCatalogViewPostOptionalIdDocument' is not null or undefined
-    assertParamExists('createEntityCatalogViews', 'jsonApiCatalogViewPostOptionalIdDocument', jsonApiCatalogViewPostOptionalIdDocument)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews`
+    assertParamExists('createEntityCatalogCollections', 'workspaceId', workspaceId)
+    // verify required parameter 'jsonApiCatalogCollectionPostOptionalIdDocument' is not null or undefined
+    assertParamExists('createEntityCatalogCollections', 'jsonApiCatalogCollectionPostOptionalIdDocument', jsonApiCatalogCollectionPostOptionalIdDocument)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
     const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -50593,11 +49700,11 @@ export async function CatalogViewsApiAxiosParamCreator_CreateEntityCatalogViews(
         ...options.headers,
     };
     const needsSerialization =
-        typeof jsonApiCatalogViewPostOptionalIdDocument !== "string" ||
+        typeof jsonApiCatalogCollectionPostOptionalIdDocument !== "string" ||
         localVarRequestOptions.headers["Content-Type"] === "application/json";
     localVarRequestOptions.data = needsSerialization
-        ? JSON.stringify(jsonApiCatalogViewPostOptionalIdDocument !== undefined ? jsonApiCatalogViewPostOptionalIdDocument : {})
-        : jsonApiCatalogViewPostOptionalIdDocument || "";
+        ? JSON.stringify(jsonApiCatalogCollectionPostOptionalIdDocument !== undefined ? jsonApiCatalogCollectionPostOptionalIdDocument : {})
+        : jsonApiCatalogCollectionPostOptionalIdDocument || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -50606,26 +49713,26 @@ export async function CatalogViewsApiAxiosParamCreator_CreateEntityCatalogViews(
 }
 
 
-// CatalogViewsApi FP - CatalogViewsApiAxiosParamCreator
+// CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
 /**
  * 
- * @summary Delete a Catalog View
+ * @summary Delete a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApiAxiosParamCreator_DeleteEntityCatalogViews(
+export async function CatalogCollectionsApiAxiosParamCreator_DeleteEntityCatalogCollections(
     workspaceId: string, objectId: string, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('deleteEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('deleteEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('deleteEntityCatalogViews', 'objectId', objectId)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('deleteEntityCatalogCollections', 'objectId', objectId)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -50655,14 +49762,14 @@ export async function CatalogViewsApiAxiosParamCreator_DeleteEntityCatalogViews(
 }
 
 
-// CatalogViewsApi FP - CatalogViewsApiAxiosParamCreator
+// CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
 /**
  * 
- * @summary Get all Catalog Views
+ * @summary Get all Catalog Collections
  * @param {string} workspaceId 
  * @param {'ALL' | 'PARENTS' | 'NATIVE'} [origin] 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {number} [page] Zero-based page index (0..N)
  * @param {number} [size] The size of the page to be returned
  * @param {Array<string>} [sort] Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
@@ -50672,14 +49779,14 @@ export async function CatalogViewsApiAxiosParamCreator_DeleteEntityCatalogViews(
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApiAxiosParamCreator_GetAllEntitiesCatalogViews(
-    workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, 
+export async function CatalogCollectionsApiAxiosParamCreator_GetAllEntitiesCatalogCollections(
+    workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('getAllEntitiesCatalogViews', 'workspaceId', workspaceId)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews`
+    assertParamExists('getAllEntitiesCatalogCollections', 'workspaceId', workspaceId)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
     const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -50740,30 +49847,30 @@ export async function CatalogViewsApiAxiosParamCreator_GetAllEntitiesCatalogView
 }
 
 
-// CatalogViewsApi FP - CatalogViewsApiAxiosParamCreator
+// CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
 /**
  * 
- * @summary Get a Catalog View
+ * @summary Get a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {boolean} [xGDCVALIDATERELATIONS] 
  * @param {Array<'origin' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApiAxiosParamCreator_GetEntityCatalogViews(
-    workspaceId: string, objectId: string, filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
+export async function CatalogCollectionsApiAxiosParamCreator_GetEntityCatalogCollections(
+    workspaceId: string, objectId: string, filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('getEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('getEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('getEntityCatalogViews', 'objectId', objectId)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('getEntityCatalogCollections', 'objectId', objectId)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -50809,31 +49916,31 @@ export async function CatalogViewsApiAxiosParamCreator_GetEntityCatalogViews(
 }
 
 
-// CatalogViewsApi FP - CatalogViewsApiAxiosParamCreator
+// CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
 /**
  * 
- * @summary Patch a Catalog View
+ * @summary Patch a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
- * @param {JsonApiCatalogViewPatchDocument} jsonApiCatalogViewPatchDocument 
+ * @param {JsonApiCatalogCollectionPatchDocument} jsonApiCatalogCollectionPatchDocument 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApiAxiosParamCreator_PatchEntityCatalogViews(
-    workspaceId: string, objectId: string, jsonApiCatalogViewPatchDocument: JsonApiCatalogViewPatchDocument, filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, 
+export async function CatalogCollectionsApiAxiosParamCreator_PatchEntityCatalogCollections(
+    workspaceId: string, objectId: string, jsonApiCatalogCollectionPatchDocument: JsonApiCatalogCollectionPatchDocument, filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('patchEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('patchEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('patchEntityCatalogViews', 'objectId', objectId)
-    // verify required parameter 'jsonApiCatalogViewPatchDocument' is not null or undefined
-    assertParamExists('patchEntityCatalogViews', 'jsonApiCatalogViewPatchDocument', jsonApiCatalogViewPatchDocument)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('patchEntityCatalogCollections', 'objectId', objectId)
+    // verify required parameter 'jsonApiCatalogCollectionPatchDocument' is not null or undefined
+    assertParamExists('patchEntityCatalogCollections', 'jsonApiCatalogCollectionPatchDocument', jsonApiCatalogCollectionPatchDocument)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -50873,11 +49980,11 @@ export async function CatalogViewsApiAxiosParamCreator_PatchEntityCatalogViews(
         ...options.headers,
     };
     const needsSerialization =
-        typeof jsonApiCatalogViewPatchDocument !== "string" ||
+        typeof jsonApiCatalogCollectionPatchDocument !== "string" ||
         localVarRequestOptions.headers["Content-Type"] === "application/json";
     localVarRequestOptions.data = needsSerialization
-        ? JSON.stringify(jsonApiCatalogViewPatchDocument !== undefined ? jsonApiCatalogViewPatchDocument : {})
-        : jsonApiCatalogViewPatchDocument || "";
+        ? JSON.stringify(jsonApiCatalogCollectionPatchDocument !== undefined ? jsonApiCatalogCollectionPatchDocument : {})
+        : jsonApiCatalogCollectionPatchDocument || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -50886,7 +49993,7 @@ export async function CatalogViewsApiAxiosParamCreator_PatchEntityCatalogViews(
 }
 
 
-// CatalogViewsApi FP - CatalogViewsApiAxiosParamCreator
+// CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
 /**
  * 
  * @summary The search endpoint
@@ -50898,16 +50005,16 @@ export async function CatalogViewsApiAxiosParamCreator_PatchEntityCatalogViews(
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApiAxiosParamCreator_SearchEntitiesCatalogViews(
+export async function CatalogCollectionsApiAxiosParamCreator_SearchEntitiesCatalogCollections(
     workspaceId: string, entitySearchBody: EntitySearchBody, origin?: 'ALL' | 'PARENTS' | 'NATIVE', xGDCVALIDATERELATIONS?: boolean, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('searchEntitiesCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('searchEntitiesCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'entitySearchBody' is not null or undefined
-    assertParamExists('searchEntitiesCatalogViews', 'entitySearchBody', entitySearchBody)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/search`
+    assertParamExists('searchEntitiesCatalogCollections', 'entitySearchBody', entitySearchBody)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/search`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
     const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -50958,31 +50065,31 @@ export async function CatalogViewsApiAxiosParamCreator_SearchEntitiesCatalogView
 }
 
 
-// CatalogViewsApi FP - CatalogViewsApiAxiosParamCreator
+// CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
 /**
  * 
- * @summary Put a Catalog View
+ * @summary Put a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
- * @param {JsonApiCatalogViewInDocument} jsonApiCatalogViewInDocument 
+ * @param {JsonApiCatalogCollectionInDocument} jsonApiCatalogCollectionInDocument 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApiAxiosParamCreator_UpdateEntityCatalogViews(
-    workspaceId: string, objectId: string, jsonApiCatalogViewInDocument: JsonApiCatalogViewInDocument, filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, 
+export async function CatalogCollectionsApiAxiosParamCreator_UpdateEntityCatalogCollections(
+    workspaceId: string, objectId: string, jsonApiCatalogCollectionInDocument: JsonApiCatalogCollectionInDocument, filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('updateEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('updateEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('updateEntityCatalogViews', 'objectId', objectId)
-    // verify required parameter 'jsonApiCatalogViewInDocument' is not null or undefined
-    assertParamExists('updateEntityCatalogViews', 'jsonApiCatalogViewInDocument', jsonApiCatalogViewInDocument)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('updateEntityCatalogCollections', 'objectId', objectId)
+    // verify required parameter 'jsonApiCatalogCollectionInDocument' is not null or undefined
+    assertParamExists('updateEntityCatalogCollections', 'jsonApiCatalogCollectionInDocument', jsonApiCatalogCollectionInDocument)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -51022,11 +50129,11 @@ export async function CatalogViewsApiAxiosParamCreator_UpdateEntityCatalogViews(
         ...options.headers,
     };
     const needsSerialization =
-        typeof jsonApiCatalogViewInDocument !== "string" ||
+        typeof jsonApiCatalogCollectionInDocument !== "string" ||
         localVarRequestOptions.headers["Content-Type"] === "application/json";
     localVarRequestOptions.data = needsSerialization
-        ? JSON.stringify(jsonApiCatalogViewInDocument !== undefined ? jsonApiCatalogViewInDocument : {})
-        : jsonApiCatalogViewInDocument || "";
+        ? JSON.stringify(jsonApiCatalogCollectionInDocument !== undefined ? jsonApiCatalogCollectionInDocument : {})
+        : jsonApiCatalogCollectionInDocument || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -51036,25 +50143,25 @@ export async function CatalogViewsApiAxiosParamCreator_UpdateEntityCatalogViews(
 
 
 
-// CatalogViewsApi Api FP
+// CatalogCollectionsApi Api FP
 /**
  * 
- * @summary Post Catalog Views
+ * @summary Post Catalog Collections
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewsApiCreateEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionsApiCreateEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApi_CreateEntityCatalogViews(
+export async function CatalogCollectionsApi_CreateEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewsApiCreateEntityCatalogViewsRequest, 
+    requestParameters: CatalogCollectionsApiCreateEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await CatalogViewsApiAxiosParamCreator_CreateEntityCatalogViews(
-        requestParameters.workspaceId, requestParameters.jsonApiCatalogViewPostOptionalIdDocument, requestParameters.include, requestParameters.metaInclude, 
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await CatalogCollectionsApiAxiosParamCreator_CreateEntityCatalogCollections(
+        requestParameters.workspaceId, requestParameters.jsonApiCatalogCollectionPostOptionalIdDocument, requestParameters.include, requestParameters.metaInclude, 
         options || {},
         configuration,
     );
@@ -51062,24 +50169,24 @@ export async function CatalogViewsApi_CreateEntityCatalogViews(
 }
 
 
-// CatalogViewsApi Api FP
+// CatalogCollectionsApi Api FP
 /**
  * 
- * @summary Delete a Catalog View
+ * @summary Delete a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewsApiDeleteEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionsApiDeleteEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApi_DeleteEntityCatalogViews(
+export async function CatalogCollectionsApi_DeleteEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewsApiDeleteEntityCatalogViewsRequest, 
+    requestParameters: CatalogCollectionsApiDeleteEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
 ): AxiosPromise<void> {
-    const localVarAxiosArgs = await CatalogViewsApiAxiosParamCreator_DeleteEntityCatalogViews(
+    const localVarAxiosArgs = await CatalogCollectionsApiAxiosParamCreator_DeleteEntityCatalogCollections(
         requestParameters.workspaceId, requestParameters.objectId, 
         options || {},
         configuration,
@@ -51088,24 +50195,24 @@ export async function CatalogViewsApi_DeleteEntityCatalogViews(
 }
 
 
-// CatalogViewsApi Api FP
+// CatalogCollectionsApi Api FP
 /**
  * 
- * @summary Get all Catalog Views
+ * @summary Get all Catalog Collections
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewsApiGetAllEntitiesCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionsApiGetAllEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApi_GetAllEntitiesCatalogViews(
+export async function CatalogCollectionsApi_GetAllEntitiesCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewsApiGetAllEntitiesCatalogViewsRequest, 
+    requestParameters: CatalogCollectionsApiGetAllEntitiesCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutList> {
-    const localVarAxiosArgs = await CatalogViewsApiAxiosParamCreator_GetAllEntitiesCatalogViews(
+): AxiosPromise<JsonApiCatalogCollectionOutList> {
+    const localVarAxiosArgs = await CatalogCollectionsApiAxiosParamCreator_GetAllEntitiesCatalogCollections(
         requestParameters.workspaceId, requestParameters.origin, requestParameters.filter, requestParameters.include, requestParameters.page, requestParameters.size, requestParameters.sort, requestParameters.xGDCVALIDATERELATIONS, requestParameters.metaInclude, 
         options || {},
         configuration,
@@ -51114,24 +50221,24 @@ export async function CatalogViewsApi_GetAllEntitiesCatalogViews(
 }
 
 
-// CatalogViewsApi Api FP
+// CatalogCollectionsApi Api FP
 /**
  * 
- * @summary Get a Catalog View
+ * @summary Get a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewsApiGetEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionsApiGetEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApi_GetEntityCatalogViews(
+export async function CatalogCollectionsApi_GetEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewsApiGetEntityCatalogViewsRequest, 
+    requestParameters: CatalogCollectionsApiGetEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await CatalogViewsApiAxiosParamCreator_GetEntityCatalogViews(
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await CatalogCollectionsApiAxiosParamCreator_GetEntityCatalogCollections(
         requestParameters.workspaceId, requestParameters.objectId, requestParameters.filter, requestParameters.include, requestParameters.xGDCVALIDATERELATIONS, requestParameters.metaInclude, 
         options || {},
         configuration,
@@ -51140,25 +50247,25 @@ export async function CatalogViewsApi_GetEntityCatalogViews(
 }
 
 
-// CatalogViewsApi Api FP
+// CatalogCollectionsApi Api FP
 /**
  * 
- * @summary Patch a Catalog View
+ * @summary Patch a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewsApiPatchEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionsApiPatchEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApi_PatchEntityCatalogViews(
+export async function CatalogCollectionsApi_PatchEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewsApiPatchEntityCatalogViewsRequest, 
+    requestParameters: CatalogCollectionsApiPatchEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await CatalogViewsApiAxiosParamCreator_PatchEntityCatalogViews(
-        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogViewPatchDocument, requestParameters.filter, requestParameters.include, 
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await CatalogCollectionsApiAxiosParamCreator_PatchEntityCatalogCollections(
+        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogCollectionPatchDocument, requestParameters.filter, requestParameters.include, 
         options || {},
         configuration,
     );
@@ -51166,24 +50273,24 @@ export async function CatalogViewsApi_PatchEntityCatalogViews(
 }
 
 
-// CatalogViewsApi Api FP
+// CatalogCollectionsApi Api FP
 /**
  * 
  * @summary The search endpoint
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewsApiSearchEntitiesCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApi_SearchEntitiesCatalogViews(
+export async function CatalogCollectionsApi_SearchEntitiesCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewsApiSearchEntitiesCatalogViewsRequest, 
+    requestParameters: CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutList> {
-    const localVarAxiosArgs = await CatalogViewsApiAxiosParamCreator_SearchEntitiesCatalogViews(
+): AxiosPromise<JsonApiCatalogCollectionOutList> {
+    const localVarAxiosArgs = await CatalogCollectionsApiAxiosParamCreator_SearchEntitiesCatalogCollections(
         requestParameters.workspaceId, requestParameters.entitySearchBody, requestParameters.origin, requestParameters.xGDCVALIDATERELATIONS, 
         options || {},
         configuration,
@@ -51192,25 +50299,25 @@ export async function CatalogViewsApi_SearchEntitiesCatalogViews(
 }
 
 
-// CatalogViewsApi Api FP
+// CatalogCollectionsApi Api FP
 /**
  * 
- * @summary Put a Catalog View
+ * @summary Put a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {CatalogViewsApiUpdateEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {CatalogCollectionsApiUpdateEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function CatalogViewsApi_UpdateEntityCatalogViews(
+export async function CatalogCollectionsApi_UpdateEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: CatalogViewsApiUpdateEntityCatalogViewsRequest, 
+    requestParameters: CatalogCollectionsApiUpdateEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await CatalogViewsApiAxiosParamCreator_UpdateEntityCatalogViews(
-        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogViewInDocument, requestParameters.filter, requestParameters.include, 
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await CatalogCollectionsApiAxiosParamCreator_UpdateEntityCatalogCollections(
+        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogCollectionInDocument, requestParameters.filter, requestParameters.include, 
         options || {},
         configuration,
     );
@@ -51219,466 +50326,466 @@ export async function CatalogViewsApi_UpdateEntityCatalogViews(
 
 
 /**
- * CatalogViewsApi - interface
+ * CatalogCollectionsApi - interface
  * @export
- * @interface CatalogViewsApi
+ * @interface CatalogCollectionsApi
  */
-export interface CatalogViewsApiInterface {
+export interface CatalogCollectionsApiInterface {
     /**
      * 
-     * @summary Post Catalog Views
-     * @param {CatalogViewsApiCreateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Post Catalog Collections
+     * @param {CatalogCollectionsApiCreateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApiInterface
+     * @memberof CatalogCollectionsApiInterface
      */
-    createEntityCatalogViews(requestParameters: CatalogViewsApiCreateEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    createEntityCatalogCollections(requestParameters: CatalogCollectionsApiCreateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
     /**
      * 
-     * @summary Delete a Catalog View
-     * @param {CatalogViewsApiDeleteEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Delete a Catalog Collection
+     * @param {CatalogCollectionsApiDeleteEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApiInterface
+     * @memberof CatalogCollectionsApiInterface
      */
-    deleteEntityCatalogViews(requestParameters: CatalogViewsApiDeleteEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    deleteEntityCatalogCollections(requestParameters: CatalogCollectionsApiDeleteEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
-     * @summary Get all Catalog Views
-     * @param {CatalogViewsApiGetAllEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get all Catalog Collections
+     * @param {CatalogCollectionsApiGetAllEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApiInterface
+     * @memberof CatalogCollectionsApiInterface
      */
-    getAllEntitiesCatalogViews(requestParameters: CatalogViewsApiGetAllEntitiesCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutList>;
+    getAllEntitiesCatalogCollections(requestParameters: CatalogCollectionsApiGetAllEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
 
     /**
      * 
-     * @summary Get a Catalog View
-     * @param {CatalogViewsApiGetEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get a Catalog Collection
+     * @param {CatalogCollectionsApiGetEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApiInterface
+     * @memberof CatalogCollectionsApiInterface
      */
-    getEntityCatalogViews(requestParameters: CatalogViewsApiGetEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    getEntityCatalogCollections(requestParameters: CatalogCollectionsApiGetEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
     /**
      * 
-     * @summary Patch a Catalog View
-     * @param {CatalogViewsApiPatchEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Patch a Catalog Collection
+     * @param {CatalogCollectionsApiPatchEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApiInterface
+     * @memberof CatalogCollectionsApiInterface
      */
-    patchEntityCatalogViews(requestParameters: CatalogViewsApiPatchEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    patchEntityCatalogCollections(requestParameters: CatalogCollectionsApiPatchEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
     /**
      * 
      * @summary The search endpoint
-     * @param {CatalogViewsApiSearchEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @param {CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApiInterface
+     * @memberof CatalogCollectionsApiInterface
      */
-    searchEntitiesCatalogViews(requestParameters: CatalogViewsApiSearchEntitiesCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutList>;
+    searchEntitiesCatalogCollections(requestParameters: CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
 
     /**
      * 
-     * @summary Put a Catalog View
-     * @param {CatalogViewsApiUpdateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Put a Catalog Collection
+     * @param {CatalogCollectionsApiUpdateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApiInterface
+     * @memberof CatalogCollectionsApiInterface
      */
-    updateEntityCatalogViews(requestParameters: CatalogViewsApiUpdateEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    updateEntityCatalogCollections(requestParameters: CatalogCollectionsApiUpdateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
 }
 
 /**
- * Request parameters for createEntityCatalogViews operation in CatalogViewsApi.
+ * Request parameters for createEntityCatalogCollections operation in CatalogCollectionsApi.
  * @export
- * @interface CatalogViewsApiCreateEntityCatalogViewsRequest
+ * @interface CatalogCollectionsApiCreateEntityCatalogCollectionsRequest
  */
-export interface CatalogViewsApiCreateEntityCatalogViewsRequest {
+export interface CatalogCollectionsApiCreateEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewsApiCreateEntityCatalogViews
+     * @memberof CatalogCollectionsApiCreateEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
-     * @type {JsonApiCatalogViewPostOptionalIdDocument}
-     * @memberof CatalogViewsApiCreateEntityCatalogViews
+     * @type {JsonApiCatalogCollectionPostOptionalIdDocument}
+     * @memberof CatalogCollectionsApiCreateEntityCatalogCollections
      */
-    readonly jsonApiCatalogViewPostOptionalIdDocument: JsonApiCatalogViewPostOptionalIdDocument
+    readonly jsonApiCatalogCollectionPostOptionalIdDocument: JsonApiCatalogCollectionPostOptionalIdDocument
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof CatalogViewsApiCreateEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof CatalogCollectionsApiCreateEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 
     /**
      * Include Meta objects.
      * @type {Array<'origin' | 'all' | 'ALL'>}
-     * @memberof CatalogViewsApiCreateEntityCatalogViews
+     * @memberof CatalogCollectionsApiCreateEntityCatalogCollections
      */
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>
 }
 
 /**
- * Request parameters for deleteEntityCatalogViews operation in CatalogViewsApi.
+ * Request parameters for deleteEntityCatalogCollections operation in CatalogCollectionsApi.
  * @export
- * @interface CatalogViewsApiDeleteEntityCatalogViewsRequest
+ * @interface CatalogCollectionsApiDeleteEntityCatalogCollectionsRequest
  */
-export interface CatalogViewsApiDeleteEntityCatalogViewsRequest {
+export interface CatalogCollectionsApiDeleteEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewsApiDeleteEntityCatalogViews
+     * @memberof CatalogCollectionsApiDeleteEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewsApiDeleteEntityCatalogViews
+     * @memberof CatalogCollectionsApiDeleteEntityCatalogCollections
      */
     readonly objectId: string
 }
 
 /**
- * Request parameters for getAllEntitiesCatalogViews operation in CatalogViewsApi.
+ * Request parameters for getAllEntitiesCatalogCollections operation in CatalogCollectionsApi.
  * @export
- * @interface CatalogViewsApiGetAllEntitiesCatalogViewsRequest
+ * @interface CatalogCollectionsApiGetAllEntitiesCatalogCollectionsRequest
  */
-export interface CatalogViewsApiGetAllEntitiesCatalogViewsRequest {
+export interface CatalogCollectionsApiGetAllEntitiesCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewsApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiGetAllEntitiesCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {'ALL' | 'PARENTS' | 'NATIVE'}
-     * @memberof CatalogViewsApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiGetAllEntitiesCatalogCollections
      */
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE'
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof CatalogViewsApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiGetAllEntitiesCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof CatalogViewsApiGetAllEntitiesCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof CatalogCollectionsApiGetAllEntitiesCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 
     /**
      * Zero-based page index (0..N)
      * @type {number}
-     * @memberof CatalogViewsApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiGetAllEntitiesCatalogCollections
      */
     readonly page?: number
 
     /**
      * The size of the page to be returned
      * @type {number}
-     * @memberof CatalogViewsApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiGetAllEntitiesCatalogCollections
      */
     readonly size?: number
 
     /**
      * Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
      * @type {Array<string>}
-     * @memberof CatalogViewsApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiGetAllEntitiesCatalogCollections
      */
     readonly sort?: Array<string>
 
     /**
      * 
      * @type {boolean}
-     * @memberof CatalogViewsApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiGetAllEntitiesCatalogCollections
      */
     readonly xGDCVALIDATERELATIONS?: boolean
 
     /**
      * Include Meta objects.
      * @type {Array<'origin' | 'page' | 'all' | 'ALL'>}
-     * @memberof CatalogViewsApiGetAllEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiGetAllEntitiesCatalogCollections
      */
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>
 }
 
 /**
- * Request parameters for getEntityCatalogViews operation in CatalogViewsApi.
+ * Request parameters for getEntityCatalogCollections operation in CatalogCollectionsApi.
  * @export
- * @interface CatalogViewsApiGetEntityCatalogViewsRequest
+ * @interface CatalogCollectionsApiGetEntityCatalogCollectionsRequest
  */
-export interface CatalogViewsApiGetEntityCatalogViewsRequest {
+export interface CatalogCollectionsApiGetEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewsApiGetEntityCatalogViews
+     * @memberof CatalogCollectionsApiGetEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewsApiGetEntityCatalogViews
+     * @memberof CatalogCollectionsApiGetEntityCatalogCollections
      */
     readonly objectId: string
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof CatalogViewsApiGetEntityCatalogViews
+     * @memberof CatalogCollectionsApiGetEntityCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof CatalogViewsApiGetEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof CatalogCollectionsApiGetEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 
     /**
      * 
      * @type {boolean}
-     * @memberof CatalogViewsApiGetEntityCatalogViews
+     * @memberof CatalogCollectionsApiGetEntityCatalogCollections
      */
     readonly xGDCVALIDATERELATIONS?: boolean
 
     /**
      * Include Meta objects.
      * @type {Array<'origin' | 'all' | 'ALL'>}
-     * @memberof CatalogViewsApiGetEntityCatalogViews
+     * @memberof CatalogCollectionsApiGetEntityCatalogCollections
      */
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>
 }
 
 /**
- * Request parameters for patchEntityCatalogViews operation in CatalogViewsApi.
+ * Request parameters for patchEntityCatalogCollections operation in CatalogCollectionsApi.
  * @export
- * @interface CatalogViewsApiPatchEntityCatalogViewsRequest
+ * @interface CatalogCollectionsApiPatchEntityCatalogCollectionsRequest
  */
-export interface CatalogViewsApiPatchEntityCatalogViewsRequest {
+export interface CatalogCollectionsApiPatchEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewsApiPatchEntityCatalogViews
+     * @memberof CatalogCollectionsApiPatchEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewsApiPatchEntityCatalogViews
+     * @memberof CatalogCollectionsApiPatchEntityCatalogCollections
      */
     readonly objectId: string
 
     /**
      * 
-     * @type {JsonApiCatalogViewPatchDocument}
-     * @memberof CatalogViewsApiPatchEntityCatalogViews
+     * @type {JsonApiCatalogCollectionPatchDocument}
+     * @memberof CatalogCollectionsApiPatchEntityCatalogCollections
      */
-    readonly jsonApiCatalogViewPatchDocument: JsonApiCatalogViewPatchDocument
+    readonly jsonApiCatalogCollectionPatchDocument: JsonApiCatalogCollectionPatchDocument
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof CatalogViewsApiPatchEntityCatalogViews
+     * @memberof CatalogCollectionsApiPatchEntityCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof CatalogViewsApiPatchEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof CatalogCollectionsApiPatchEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 }
 
 /**
- * Request parameters for searchEntitiesCatalogViews operation in CatalogViewsApi.
+ * Request parameters for searchEntitiesCatalogCollections operation in CatalogCollectionsApi.
  * @export
- * @interface CatalogViewsApiSearchEntitiesCatalogViewsRequest
+ * @interface CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest
  */
-export interface CatalogViewsApiSearchEntitiesCatalogViewsRequest {
+export interface CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewsApiSearchEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiSearchEntitiesCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * Search request body with filter, pagination, and sorting options
      * @type {EntitySearchBody}
-     * @memberof CatalogViewsApiSearchEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiSearchEntitiesCatalogCollections
      */
     readonly entitySearchBody: EntitySearchBody
 
     /**
      * 
      * @type {'ALL' | 'PARENTS' | 'NATIVE'}
-     * @memberof CatalogViewsApiSearchEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiSearchEntitiesCatalogCollections
      */
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE'
 
     /**
      * 
      * @type {boolean}
-     * @memberof CatalogViewsApiSearchEntitiesCatalogViews
+     * @memberof CatalogCollectionsApiSearchEntitiesCatalogCollections
      */
     readonly xGDCVALIDATERELATIONS?: boolean
 }
 
 /**
- * Request parameters for updateEntityCatalogViews operation in CatalogViewsApi.
+ * Request parameters for updateEntityCatalogCollections operation in CatalogCollectionsApi.
  * @export
- * @interface CatalogViewsApiUpdateEntityCatalogViewsRequest
+ * @interface CatalogCollectionsApiUpdateEntityCatalogCollectionsRequest
  */
-export interface CatalogViewsApiUpdateEntityCatalogViewsRequest {
+export interface CatalogCollectionsApiUpdateEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewsApiUpdateEntityCatalogViews
+     * @memberof CatalogCollectionsApiUpdateEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof CatalogViewsApiUpdateEntityCatalogViews
+     * @memberof CatalogCollectionsApiUpdateEntityCatalogCollections
      */
     readonly objectId: string
 
     /**
      * 
-     * @type {JsonApiCatalogViewInDocument}
-     * @memberof CatalogViewsApiUpdateEntityCatalogViews
+     * @type {JsonApiCatalogCollectionInDocument}
+     * @memberof CatalogCollectionsApiUpdateEntityCatalogCollections
      */
-    readonly jsonApiCatalogViewInDocument: JsonApiCatalogViewInDocument
+    readonly jsonApiCatalogCollectionInDocument: JsonApiCatalogCollectionInDocument
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof CatalogViewsApiUpdateEntityCatalogViews
+     * @memberof CatalogCollectionsApiUpdateEntityCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof CatalogViewsApiUpdateEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof CatalogCollectionsApiUpdateEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 }
 
 /**
- * CatalogViewsApi - object-oriented interface
+ * CatalogCollectionsApi - object-oriented interface
  * @export
- * @class CatalogViewsApi
+ * @class CatalogCollectionsApi
  * @extends {BaseAPI}
  */
-export class CatalogViewsApi extends BaseAPI implements CatalogViewsApiInterface {
+export class CatalogCollectionsApi extends BaseAPI implements CatalogCollectionsApiInterface {
     /**
      * 
-     * @summary Post Catalog Views
-     * @param {CatalogViewsApiCreateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Post Catalog Collections
+     * @param {CatalogCollectionsApiCreateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApi
+     * @memberof CatalogCollectionsApi
      */
-    public createEntityCatalogViews(requestParameters: CatalogViewsApiCreateEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewsApi_CreateEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public createEntityCatalogCollections(requestParameters: CatalogCollectionsApiCreateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionsApi_CreateEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
-     * @summary Delete a Catalog View
-     * @param {CatalogViewsApiDeleteEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Delete a Catalog Collection
+     * @param {CatalogCollectionsApiDeleteEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApi
+     * @memberof CatalogCollectionsApi
      */
-    public deleteEntityCatalogViews(requestParameters: CatalogViewsApiDeleteEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewsApi_DeleteEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public deleteEntityCatalogCollections(requestParameters: CatalogCollectionsApiDeleteEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionsApi_DeleteEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
-     * @summary Get all Catalog Views
-     * @param {CatalogViewsApiGetAllEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get all Catalog Collections
+     * @param {CatalogCollectionsApiGetAllEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApi
+     * @memberof CatalogCollectionsApi
      */
-    public getAllEntitiesCatalogViews(requestParameters: CatalogViewsApiGetAllEntitiesCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewsApi_GetAllEntitiesCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public getAllEntitiesCatalogCollections(requestParameters: CatalogCollectionsApiGetAllEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionsApi_GetAllEntitiesCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
-     * @summary Get a Catalog View
-     * @param {CatalogViewsApiGetEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get a Catalog Collection
+     * @param {CatalogCollectionsApiGetEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApi
+     * @memberof CatalogCollectionsApi
      */
-    public getEntityCatalogViews(requestParameters: CatalogViewsApiGetEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewsApi_GetEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public getEntityCatalogCollections(requestParameters: CatalogCollectionsApiGetEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionsApi_GetEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
-     * @summary Patch a Catalog View
-     * @param {CatalogViewsApiPatchEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Patch a Catalog Collection
+     * @param {CatalogCollectionsApiPatchEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApi
+     * @memberof CatalogCollectionsApi
      */
-    public patchEntityCatalogViews(requestParameters: CatalogViewsApiPatchEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewsApi_PatchEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public patchEntityCatalogCollections(requestParameters: CatalogCollectionsApiPatchEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionsApi_PatchEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
      * @summary The search endpoint
-     * @param {CatalogViewsApiSearchEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @param {CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApi
+     * @memberof CatalogCollectionsApi
      */
-    public searchEntitiesCatalogViews(requestParameters: CatalogViewsApiSearchEntitiesCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewsApi_SearchEntitiesCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public searchEntitiesCatalogCollections(requestParameters: CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionsApi_SearchEntitiesCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
      * 
-     * @summary Put a Catalog View
-     * @param {CatalogViewsApiUpdateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Put a Catalog Collection
+     * @param {CatalogCollectionsApiUpdateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CatalogViewsApi
+     * @memberof CatalogCollectionsApi
      */
-    public updateEntityCatalogViews(requestParameters: CatalogViewsApiUpdateEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return CatalogViewsApi_UpdateEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public updateEntityCatalogCollections(requestParameters: CatalogCollectionsApiUpdateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionsApi_UpdateEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 }
 
@@ -72217,25 +71324,25 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityAutomations(
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
  * 
- * @summary Post Catalog Views
+ * @summary Post Catalog Collections
  * @param {string} workspaceId 
- * @param {JsonApiCatalogViewPostOptionalIdDocument} jsonApiCatalogViewPostOptionalIdDocument 
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {JsonApiCatalogCollectionPostOptionalIdDocument} jsonApiCatalogCollectionPostOptionalIdDocument 
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {Array<'origin' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApiAxiosParamCreator_CreateEntityCatalogViews(
-    workspaceId: string, jsonApiCatalogViewPostOptionalIdDocument: JsonApiCatalogViewPostOptionalIdDocument, include?: Array<'catalogViews' | 'root' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
+export async function EntitiesApiAxiosParamCreator_CreateEntityCatalogCollections(
+    workspaceId: string, jsonApiCatalogCollectionPostOptionalIdDocument: JsonApiCatalogCollectionPostOptionalIdDocument, include?: Array<'catalogCollections' | 'root' | 'ALL'>, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('createEntityCatalogViews', 'workspaceId', workspaceId)
-    // verify required parameter 'jsonApiCatalogViewPostOptionalIdDocument' is not null or undefined
-    assertParamExists('createEntityCatalogViews', 'jsonApiCatalogViewPostOptionalIdDocument', jsonApiCatalogViewPostOptionalIdDocument)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews`
+    assertParamExists('createEntityCatalogCollections', 'workspaceId', workspaceId)
+    // verify required parameter 'jsonApiCatalogCollectionPostOptionalIdDocument' is not null or undefined
+    assertParamExists('createEntityCatalogCollections', 'jsonApiCatalogCollectionPostOptionalIdDocument', jsonApiCatalogCollectionPostOptionalIdDocument)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
     const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -72274,11 +71381,11 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityCatalogViews(
         ...options.headers,
     };
     const needsSerialization =
-        typeof jsonApiCatalogViewPostOptionalIdDocument !== "string" ||
+        typeof jsonApiCatalogCollectionPostOptionalIdDocument !== "string" ||
         localVarRequestOptions.headers["Content-Type"] === "application/json";
     localVarRequestOptions.data = needsSerialization
-        ? JSON.stringify(jsonApiCatalogViewPostOptionalIdDocument !== undefined ? jsonApiCatalogViewPostOptionalIdDocument : {})
-        : jsonApiCatalogViewPostOptionalIdDocument || "";
+        ? JSON.stringify(jsonApiCatalogCollectionPostOptionalIdDocument !== undefined ? jsonApiCatalogCollectionPostOptionalIdDocument : {})
+        : jsonApiCatalogCollectionPostOptionalIdDocument || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -75403,23 +74510,23 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityAutomations(
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
  * 
- * @summary Delete a Catalog View
+ * @summary Delete a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApiAxiosParamCreator_DeleteEntityCatalogViews(
+export async function EntitiesApiAxiosParamCreator_DeleteEntityCatalogCollections(
     workspaceId: string, objectId: string, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('deleteEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('deleteEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('deleteEntityCatalogViews', 'objectId', objectId)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('deleteEntityCatalogCollections', 'objectId', objectId)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -78124,11 +77231,11 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesAutomations(
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
  * 
- * @summary Get all Catalog Views
+ * @summary Get all Catalog Collections
  * @param {string} workspaceId 
  * @param {'ALL' | 'PARENTS' | 'NATIVE'} [origin] 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {number} [page] Zero-based page index (0..N)
  * @param {number} [size] The size of the page to be returned
  * @param {Array<string>} [sort] Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
@@ -78138,14 +77245,14 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesAutomations(
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApiAxiosParamCreator_GetAllEntitiesCatalogViews(
-    workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, 
+export async function EntitiesApiAxiosParamCreator_GetAllEntitiesCatalogCollections(
+    workspaceId: string, origin?: 'ALL' | 'PARENTS' | 'NATIVE', filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, page?: number, size?: number, sort?: Array<string>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('getAllEntitiesCatalogViews', 'workspaceId', workspaceId)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews`
+    assertParamExists('getAllEntitiesCatalogCollections', 'workspaceId', workspaceId)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
     const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -82625,27 +81732,27 @@ export async function EntitiesApiAxiosParamCreator_GetEntityAutomations(
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
  * 
- * @summary Get a Catalog View
+ * @summary Get a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {boolean} [xGDCVALIDATERELATIONS] 
  * @param {Array<'origin' | 'all' | 'ALL'>} [metaInclude] Include Meta objects.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApiAxiosParamCreator_GetEntityCatalogViews(
-    workspaceId: string, objectId: string, filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
+export async function EntitiesApiAxiosParamCreator_GetEntityCatalogCollections(
+    workspaceId: string, objectId: string, filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, xGDCVALIDATERELATIONS?: boolean, metaInclude?: Array<'origin' | 'all' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('getEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('getEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('getEntityCatalogViews', 'objectId', objectId)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('getEntityCatalogCollections', 'objectId', objectId)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -86316,28 +85423,28 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityAutomations(
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
  * 
- * @summary Patch a Catalog View
+ * @summary Patch a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
- * @param {JsonApiCatalogViewPatchDocument} jsonApiCatalogViewPatchDocument 
+ * @param {JsonApiCatalogCollectionPatchDocument} jsonApiCatalogCollectionPatchDocument 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApiAxiosParamCreator_PatchEntityCatalogViews(
-    workspaceId: string, objectId: string, jsonApiCatalogViewPatchDocument: JsonApiCatalogViewPatchDocument, filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, 
+export async function EntitiesApiAxiosParamCreator_PatchEntityCatalogCollections(
+    workspaceId: string, objectId: string, jsonApiCatalogCollectionPatchDocument: JsonApiCatalogCollectionPatchDocument, filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('patchEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('patchEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('patchEntityCatalogViews', 'objectId', objectId)
-    // verify required parameter 'jsonApiCatalogViewPatchDocument' is not null or undefined
-    assertParamExists('patchEntityCatalogViews', 'jsonApiCatalogViewPatchDocument', jsonApiCatalogViewPatchDocument)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('patchEntityCatalogCollections', 'objectId', objectId)
+    // verify required parameter 'jsonApiCatalogCollectionPatchDocument' is not null or undefined
+    assertParamExists('patchEntityCatalogCollections', 'jsonApiCatalogCollectionPatchDocument', jsonApiCatalogCollectionPatchDocument)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -86377,11 +85484,11 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityCatalogViews(
         ...options.headers,
     };
     const needsSerialization =
-        typeof jsonApiCatalogViewPatchDocument !== "string" ||
+        typeof jsonApiCatalogCollectionPatchDocument !== "string" ||
         localVarRequestOptions.headers["Content-Type"] === "application/json";
     localVarRequestOptions.data = needsSerialization
-        ? JSON.stringify(jsonApiCatalogViewPatchDocument !== undefined ? jsonApiCatalogViewPatchDocument : {})
-        : jsonApiCatalogViewPatchDocument || "";
+        ? JSON.stringify(jsonApiCatalogCollectionPatchDocument !== undefined ? jsonApiCatalogCollectionPatchDocument : {})
+        : jsonApiCatalogCollectionPatchDocument || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -90069,16 +89176,16 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesAutomations(
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApiAxiosParamCreator_SearchEntitiesCatalogViews(
+export async function EntitiesApiAxiosParamCreator_SearchEntitiesCatalogCollections(
     workspaceId: string, entitySearchBody: EntitySearchBody, origin?: 'ALL' | 'PARENTS' | 'NATIVE', xGDCVALIDATERELATIONS?: boolean, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('searchEntitiesCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('searchEntitiesCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'entitySearchBody' is not null or undefined
-    assertParamExists('searchEntitiesCatalogViews', 'entitySearchBody', entitySearchBody)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/search`
+    assertParamExists('searchEntitiesCatalogCollections', 'entitySearchBody', entitySearchBody)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/search`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
     const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -91849,28 +90956,28 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityAutomations(
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
  * 
- * @summary Put a Catalog View
+ * @summary Put a Catalog Collection
  * @param {string} workspaceId 
  * @param {string} objectId 
- * @param {JsonApiCatalogViewInDocument} jsonApiCatalogViewInDocument 
+ * @param {JsonApiCatalogCollectionInDocument} jsonApiCatalogCollectionInDocument 
  * @param {string} [filter] Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
- * @param {Array<'catalogViews' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
+ * @param {Array<'catalogCollections' | 'root' | 'ALL'>} [include] Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApiAxiosParamCreator_UpdateEntityCatalogViews(
-    workspaceId: string, objectId: string, jsonApiCatalogViewInDocument: JsonApiCatalogViewInDocument, filter?: string, include?: Array<'catalogViews' | 'root' | 'ALL'>, 
+export async function EntitiesApiAxiosParamCreator_UpdateEntityCatalogCollections(
+    workspaceId: string, objectId: string, jsonApiCatalogCollectionInDocument: JsonApiCatalogCollectionInDocument, filter?: string, include?: Array<'catalogCollections' | 'root' | 'ALL'>, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
     // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('updateEntityCatalogViews', 'workspaceId', workspaceId)
+    assertParamExists('updateEntityCatalogCollections', 'workspaceId', workspaceId)
     // verify required parameter 'objectId' is not null or undefined
-    assertParamExists('updateEntityCatalogViews', 'objectId', objectId)
-    // verify required parameter 'jsonApiCatalogViewInDocument' is not null or undefined
-    assertParamExists('updateEntityCatalogViews', 'jsonApiCatalogViewInDocument', jsonApiCatalogViewInDocument)
-    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}`
+    assertParamExists('updateEntityCatalogCollections', 'objectId', objectId)
+    // verify required parameter 'jsonApiCatalogCollectionInDocument' is not null or undefined
+    assertParamExists('updateEntityCatalogCollections', 'jsonApiCatalogCollectionInDocument', jsonApiCatalogCollectionInDocument)
+    const localVarPath = `/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"objectId"}}`, encodeURIComponent(String(objectId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -91910,11 +91017,11 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityCatalogViews(
         ...options.headers,
     };
     const needsSerialization =
-        typeof jsonApiCatalogViewInDocument !== "string" ||
+        typeof jsonApiCatalogCollectionInDocument !== "string" ||
         localVarRequestOptions.headers["Content-Type"] === "application/json";
     localVarRequestOptions.data = needsSerialization
-        ? JSON.stringify(jsonApiCatalogViewInDocument !== undefined ? jsonApiCatalogViewInDocument : {})
-        : jsonApiCatalogViewInDocument || "";
+        ? JSON.stringify(jsonApiCatalogCollectionInDocument !== undefined ? jsonApiCatalogCollectionInDocument : {})
+        : jsonApiCatalogCollectionInDocument || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -95303,22 +94410,22 @@ export async function EntitiesApi_CreateEntityAutomations(
 // EntitiesApi Api FP
 /**
  * 
- * @summary Post Catalog Views
+ * @summary Post Catalog Collections
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {EntitiesApiCreateEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {EntitiesApiCreateEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApi_CreateEntityCatalogViews(
+export async function EntitiesApi_CreateEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: EntitiesApiCreateEntityCatalogViewsRequest, 
+    requestParameters: EntitiesApiCreateEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_CreateEntityCatalogViews(
-        requestParameters.workspaceId, requestParameters.jsonApiCatalogViewPostOptionalIdDocument, requestParameters.include, requestParameters.metaInclude, 
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_CreateEntityCatalogCollections(
+        requestParameters.workspaceId, requestParameters.jsonApiCatalogCollectionPostOptionalIdDocument, requestParameters.include, requestParameters.metaInclude, 
         options || {},
         configuration,
     );
@@ -96577,21 +95684,21 @@ export async function EntitiesApi_DeleteEntityAutomations(
 // EntitiesApi Api FP
 /**
  * 
- * @summary Delete a Catalog View
+ * @summary Delete a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {EntitiesApiDeleteEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {EntitiesApiDeleteEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApi_DeleteEntityCatalogViews(
+export async function EntitiesApi_DeleteEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: EntitiesApiDeleteEntityCatalogViewsRequest, 
+    requestParameters: EntitiesApiDeleteEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
 ): AxiosPromise<void> {
-    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_DeleteEntityCatalogViews(
+    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_DeleteEntityCatalogCollections(
         requestParameters.workspaceId, requestParameters.objectId, 
         options || {},
         configuration,
@@ -97928,21 +97035,21 @@ export async function EntitiesApi_GetAllEntitiesAutomations(
 // EntitiesApi Api FP
 /**
  * 
- * @summary Get all Catalog Views
+ * @summary Get all Catalog Collections
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {EntitiesApiGetAllEntitiesCatalogViewsRequest} requestParameters Request parameters.
+ * @param {EntitiesApiGetAllEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApi_GetAllEntitiesCatalogViews(
+export async function EntitiesApi_GetAllEntitiesCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: EntitiesApiGetAllEntitiesCatalogViewsRequest, 
+    requestParameters: EntitiesApiGetAllEntitiesCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutList> {
-    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_GetAllEntitiesCatalogViews(
+): AxiosPromise<JsonApiCatalogCollectionOutList> {
+    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_GetAllEntitiesCatalogCollections(
         requestParameters.workspaceId, requestParameters.origin, requestParameters.filter, requestParameters.include, requestParameters.page, requestParameters.size, requestParameters.sort, requestParameters.xGDCVALIDATERELATIONS, requestParameters.metaInclude, 
         options || {},
         configuration,
@@ -99512,21 +98619,21 @@ export async function EntitiesApi_GetEntityAutomations(
 // EntitiesApi Api FP
 /**
  * 
- * @summary Get a Catalog View
+ * @summary Get a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {EntitiesApiGetEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {EntitiesApiGetEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApi_GetEntityCatalogViews(
+export async function EntitiesApi_GetEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: EntitiesApiGetEntityCatalogViewsRequest, 
+    requestParameters: EntitiesApiGetEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_GetEntityCatalogViews(
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_GetEntityCatalogCollections(
         requestParameters.workspaceId, requestParameters.objectId, requestParameters.filter, requestParameters.include, requestParameters.xGDCVALIDATERELATIONS, requestParameters.metaInclude, 
         options || {},
         configuration,
@@ -101072,22 +100179,22 @@ export async function EntitiesApi_PatchEntityAutomations(
 // EntitiesApi Api FP
 /**
  * 
- * @summary Patch a Catalog View
+ * @summary Patch a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {EntitiesApiPatchEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {EntitiesApiPatchEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApi_PatchEntityCatalogViews(
+export async function EntitiesApi_PatchEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: EntitiesApiPatchEntityCatalogViewsRequest, 
+    requestParameters: EntitiesApiPatchEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_PatchEntityCatalogViews(
-        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogViewPatchDocument, requestParameters.filter, requestParameters.include, 
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_PatchEntityCatalogCollections(
+        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogCollectionPatchDocument, requestParameters.filter, requestParameters.include, 
         options || {},
         configuration,
     );
@@ -102401,18 +101508,18 @@ export async function EntitiesApi_SearchEntitiesAutomations(
  * @summary The search endpoint
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {EntitiesApiSearchEntitiesCatalogViewsRequest} requestParameters Request parameters.
+ * @param {EntitiesApiSearchEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApi_SearchEntitiesCatalogViews(
+export async function EntitiesApi_SearchEntitiesCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: EntitiesApiSearchEntitiesCatalogViewsRequest, 
+    requestParameters: EntitiesApiSearchEntitiesCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutList> {
-    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_SearchEntitiesCatalogViews(
+): AxiosPromise<JsonApiCatalogCollectionOutList> {
+    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_SearchEntitiesCatalogCollections(
         requestParameters.workspaceId, requestParameters.entitySearchBody, requestParameters.origin, requestParameters.xGDCVALIDATERELATIONS, 
         options || {},
         configuration,
@@ -103048,22 +102155,22 @@ export async function EntitiesApi_UpdateEntityAutomations(
 // EntitiesApi Api FP
 /**
  * 
- * @summary Put a Catalog View
+ * @summary Put a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
- * @param {EntitiesApiUpdateEntityCatalogViewsRequest} requestParameters Request parameters.
+ * @param {EntitiesApiUpdateEntityCatalogCollectionsRequest} requestParameters Request parameters.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
-export async function EntitiesApi_UpdateEntityCatalogViews(
+export async function EntitiesApi_UpdateEntityCatalogCollections(
     axios: AxiosInstance, basePath: string,
-    requestParameters: EntitiesApiUpdateEntityCatalogViewsRequest, 
+    requestParameters: EntitiesApiUpdateEntityCatalogCollectionsRequest, 
     options?: AxiosRequestConfig,
     configuration?: Configuration,
-): AxiosPromise<JsonApiCatalogViewOutDocument> {
-    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_UpdateEntityCatalogViews(
-        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogViewInDocument, requestParameters.filter, requestParameters.include, 
+): AxiosPromise<JsonApiCatalogCollectionOutDocument> {
+    const localVarAxiosArgs = await EntitiesApiAxiosParamCreator_UpdateEntityCatalogCollections(
+        requestParameters.workspaceId, requestParameters.objectId, requestParameters.jsonApiCatalogCollectionInDocument, requestParameters.filter, requestParameters.include, 
         options || {},
         configuration,
     );
@@ -104283,13 +103390,13 @@ export interface EntitiesApiInterface {
 
     /**
      * 
-     * @summary Post Catalog Views
-     * @param {EntitiesApiCreateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Post Catalog Collections
+     * @param {EntitiesApiCreateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
-    createEntityCatalogViews(requestParameters: EntitiesApiCreateEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    createEntityCatalogCollections(requestParameters: EntitiesApiCreateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
     /**
      * 
@@ -104774,13 +103881,13 @@ export interface EntitiesApiInterface {
 
     /**
      * 
-     * @summary Delete a Catalog View
-     * @param {EntitiesApiDeleteEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Delete a Catalog Collection
+     * @param {EntitiesApiDeleteEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
-    deleteEntityCatalogViews(requestParameters: EntitiesApiDeleteEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    deleteEntityCatalogCollections(requestParameters: EntitiesApiDeleteEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
@@ -105294,13 +104401,13 @@ export interface EntitiesApiInterface {
 
     /**
      * 
-     * @summary Get all Catalog Views
-     * @param {EntitiesApiGetAllEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get all Catalog Collections
+     * @param {EntitiesApiGetAllEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
-    getAllEntitiesCatalogViews(requestParameters: EntitiesApiGetAllEntitiesCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutList>;
+    getAllEntitiesCatalogCollections(requestParameters: EntitiesApiGetAllEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
 
     /**
      * 
@@ -105903,13 +105010,13 @@ export interface EntitiesApiInterface {
 
     /**
      * 
-     * @summary Get a Catalog View
-     * @param {EntitiesApiGetEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get a Catalog Collection
+     * @param {EntitiesApiGetEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
-    getEntityCatalogViews(requestParameters: EntitiesApiGetEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    getEntityCatalogCollections(requestParameters: EntitiesApiGetEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
     /**
      * 
@@ -106504,13 +105611,13 @@ export interface EntitiesApiInterface {
 
     /**
      * 
-     * @summary Patch a Catalog View
-     * @param {EntitiesApiPatchEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Patch a Catalog Collection
+     * @param {EntitiesApiPatchEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
-    patchEntityCatalogViews(requestParameters: EntitiesApiPatchEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    patchEntityCatalogCollections(requestParameters: EntitiesApiPatchEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
     /**
      * 
@@ -107015,12 +106122,12 @@ export interface EntitiesApiInterface {
     /**
      * 
      * @summary The search endpoint
-     * @param {EntitiesApiSearchEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @param {EntitiesApiSearchEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
-    searchEntitiesCatalogViews(requestParameters: EntitiesApiSearchEntitiesCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutList>;
+    searchEntitiesCatalogCollections(requestParameters: EntitiesApiSearchEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
 
     /**
      * 
@@ -107265,13 +106372,13 @@ export interface EntitiesApiInterface {
 
     /**
      * 
-     * @summary Put a Catalog View
-     * @param {EntitiesApiUpdateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Put a Catalog Collection
+     * @param {EntitiesApiUpdateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
-    updateEntityCatalogViews(requestParameters: EntitiesApiUpdateEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    updateEntityCatalogCollections(requestParameters: EntitiesApiUpdateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
     /**
      * 
@@ -107863,36 +106970,36 @@ export interface EntitiesApiCreateEntityAutomationsRequest {
 }
 
 /**
- * Request parameters for createEntityCatalogViews operation in EntitiesApi.
+ * Request parameters for createEntityCatalogCollections operation in EntitiesApi.
  * @export
- * @interface EntitiesApiCreateEntityCatalogViewsRequest
+ * @interface EntitiesApiCreateEntityCatalogCollectionsRequest
  */
-export interface EntitiesApiCreateEntityCatalogViewsRequest {
+export interface EntitiesApiCreateEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof EntitiesApiCreateEntityCatalogViews
+     * @memberof EntitiesApiCreateEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
-     * @type {JsonApiCatalogViewPostOptionalIdDocument}
-     * @memberof EntitiesApiCreateEntityCatalogViews
+     * @type {JsonApiCatalogCollectionPostOptionalIdDocument}
+     * @memberof EntitiesApiCreateEntityCatalogCollections
      */
-    readonly jsonApiCatalogViewPostOptionalIdDocument: JsonApiCatalogViewPostOptionalIdDocument
+    readonly jsonApiCatalogCollectionPostOptionalIdDocument: JsonApiCatalogCollectionPostOptionalIdDocument
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof EntitiesApiCreateEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof EntitiesApiCreateEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 
     /**
      * Include Meta objects.
      * @type {Array<'origin' | 'all' | 'ALL'>}
-     * @memberof EntitiesApiCreateEntityCatalogViews
+     * @memberof EntitiesApiCreateEntityCatalogCollections
      */
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>
 }
@@ -109123,22 +108230,22 @@ export interface EntitiesApiDeleteEntityAutomationsRequest {
 }
 
 /**
- * Request parameters for deleteEntityCatalogViews operation in EntitiesApi.
+ * Request parameters for deleteEntityCatalogCollections operation in EntitiesApi.
  * @export
- * @interface EntitiesApiDeleteEntityCatalogViewsRequest
+ * @interface EntitiesApiDeleteEntityCatalogCollectionsRequest
  */
-export interface EntitiesApiDeleteEntityCatalogViewsRequest {
+export interface EntitiesApiDeleteEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof EntitiesApiDeleteEntityCatalogViews
+     * @memberof EntitiesApiDeleteEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof EntitiesApiDeleteEntityCatalogViews
+     * @memberof EntitiesApiDeleteEntityCatalogCollections
      */
     readonly objectId: string
 }
@@ -110411,71 +109518,71 @@ export interface EntitiesApiGetAllEntitiesAutomationsRequest {
 }
 
 /**
- * Request parameters for getAllEntitiesCatalogViews operation in EntitiesApi.
+ * Request parameters for getAllEntitiesCatalogCollections operation in EntitiesApi.
  * @export
- * @interface EntitiesApiGetAllEntitiesCatalogViewsRequest
+ * @interface EntitiesApiGetAllEntitiesCatalogCollectionsRequest
  */
-export interface EntitiesApiGetAllEntitiesCatalogViewsRequest {
+export interface EntitiesApiGetAllEntitiesCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof EntitiesApiGetAllEntitiesCatalogViews
+     * @memberof EntitiesApiGetAllEntitiesCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {'ALL' | 'PARENTS' | 'NATIVE'}
-     * @memberof EntitiesApiGetAllEntitiesCatalogViews
+     * @memberof EntitiesApiGetAllEntitiesCatalogCollections
      */
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE'
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof EntitiesApiGetAllEntitiesCatalogViews
+     * @memberof EntitiesApiGetAllEntitiesCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof EntitiesApiGetAllEntitiesCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof EntitiesApiGetAllEntitiesCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 
     /**
      * Zero-based page index (0..N)
      * @type {number}
-     * @memberof EntitiesApiGetAllEntitiesCatalogViews
+     * @memberof EntitiesApiGetAllEntitiesCatalogCollections
      */
     readonly page?: number
 
     /**
      * The size of the page to be returned
      * @type {number}
-     * @memberof EntitiesApiGetAllEntitiesCatalogViews
+     * @memberof EntitiesApiGetAllEntitiesCatalogCollections
      */
     readonly size?: number
 
     /**
      * Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
      * @type {Array<string>}
-     * @memberof EntitiesApiGetAllEntitiesCatalogViews
+     * @memberof EntitiesApiGetAllEntitiesCatalogCollections
      */
     readonly sort?: Array<string>
 
     /**
      * 
      * @type {boolean}
-     * @memberof EntitiesApiGetAllEntitiesCatalogViews
+     * @memberof EntitiesApiGetAllEntitiesCatalogCollections
      */
     readonly xGDCVALIDATERELATIONS?: boolean
 
     /**
      * Include Meta objects.
      * @type {Array<'origin' | 'page' | 'all' | 'ALL'>}
-     * @memberof EntitiesApiGetAllEntitiesCatalogViews
+     * @memberof EntitiesApiGetAllEntitiesCatalogCollections
      */
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>
 }
@@ -113687,50 +112794,50 @@ export interface EntitiesApiGetEntityAutomationsRequest {
 }
 
 /**
- * Request parameters for getEntityCatalogViews operation in EntitiesApi.
+ * Request parameters for getEntityCatalogCollections operation in EntitiesApi.
  * @export
- * @interface EntitiesApiGetEntityCatalogViewsRequest
+ * @interface EntitiesApiGetEntityCatalogCollectionsRequest
  */
-export interface EntitiesApiGetEntityCatalogViewsRequest {
+export interface EntitiesApiGetEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof EntitiesApiGetEntityCatalogViews
+     * @memberof EntitiesApiGetEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof EntitiesApiGetEntityCatalogViews
+     * @memberof EntitiesApiGetEntityCatalogCollections
      */
     readonly objectId: string
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof EntitiesApiGetEntityCatalogViews
+     * @memberof EntitiesApiGetEntityCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof EntitiesApiGetEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof EntitiesApiGetEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 
     /**
      * 
      * @type {boolean}
-     * @memberof EntitiesApiGetEntityCatalogViews
+     * @memberof EntitiesApiGetEntityCatalogCollections
      */
     readonly xGDCVALIDATERELATIONS?: boolean
 
     /**
      * Include Meta objects.
      * @type {Array<'origin' | 'all' | 'ALL'>}
-     * @memberof EntitiesApiGetEntityCatalogViews
+     * @memberof EntitiesApiGetEntityCatalogCollections
      */
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>
 }
@@ -115871,45 +114978,45 @@ export interface EntitiesApiPatchEntityAutomationsRequest {
 }
 
 /**
- * Request parameters for patchEntityCatalogViews operation in EntitiesApi.
+ * Request parameters for patchEntityCatalogCollections operation in EntitiesApi.
  * @export
- * @interface EntitiesApiPatchEntityCatalogViewsRequest
+ * @interface EntitiesApiPatchEntityCatalogCollectionsRequest
  */
-export interface EntitiesApiPatchEntityCatalogViewsRequest {
+export interface EntitiesApiPatchEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof EntitiesApiPatchEntityCatalogViews
+     * @memberof EntitiesApiPatchEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof EntitiesApiPatchEntityCatalogViews
+     * @memberof EntitiesApiPatchEntityCatalogCollections
      */
     readonly objectId: string
 
     /**
      * 
-     * @type {JsonApiCatalogViewPatchDocument}
-     * @memberof EntitiesApiPatchEntityCatalogViews
+     * @type {JsonApiCatalogCollectionPatchDocument}
+     * @memberof EntitiesApiPatchEntityCatalogCollections
      */
-    readonly jsonApiCatalogViewPatchDocument: JsonApiCatalogViewPatchDocument
+    readonly jsonApiCatalogCollectionPatchDocument: JsonApiCatalogCollectionPatchDocument
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof EntitiesApiPatchEntityCatalogViews
+     * @memberof EntitiesApiPatchEntityCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof EntitiesApiPatchEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof EntitiesApiPatchEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 }
 
 /**
@@ -117733,36 +116840,36 @@ export interface EntitiesApiSearchEntitiesAutomationsRequest {
 }
 
 /**
- * Request parameters for searchEntitiesCatalogViews operation in EntitiesApi.
+ * Request parameters for searchEntitiesCatalogCollections operation in EntitiesApi.
  * @export
- * @interface EntitiesApiSearchEntitiesCatalogViewsRequest
+ * @interface EntitiesApiSearchEntitiesCatalogCollectionsRequest
  */
-export interface EntitiesApiSearchEntitiesCatalogViewsRequest {
+export interface EntitiesApiSearchEntitiesCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof EntitiesApiSearchEntitiesCatalogViews
+     * @memberof EntitiesApiSearchEntitiesCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * Search request body with filter, pagination, and sorting options
      * @type {EntitySearchBody}
-     * @memberof EntitiesApiSearchEntitiesCatalogViews
+     * @memberof EntitiesApiSearchEntitiesCatalogCollections
      */
     readonly entitySearchBody: EntitySearchBody
 
     /**
      * 
      * @type {'ALL' | 'PARENTS' | 'NATIVE'}
-     * @memberof EntitiesApiSearchEntitiesCatalogViews
+     * @memberof EntitiesApiSearchEntitiesCatalogCollections
      */
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE'
 
     /**
      * 
      * @type {boolean}
-     * @memberof EntitiesApiSearchEntitiesCatalogViews
+     * @memberof EntitiesApiSearchEntitiesCatalogCollections
      */
     readonly xGDCVALIDATERELATIONS?: boolean
 }
@@ -118608,45 +117715,45 @@ export interface EntitiesApiUpdateEntityAutomationsRequest {
 }
 
 /**
- * Request parameters for updateEntityCatalogViews operation in EntitiesApi.
+ * Request parameters for updateEntityCatalogCollections operation in EntitiesApi.
  * @export
- * @interface EntitiesApiUpdateEntityCatalogViewsRequest
+ * @interface EntitiesApiUpdateEntityCatalogCollectionsRequest
  */
-export interface EntitiesApiUpdateEntityCatalogViewsRequest {
+export interface EntitiesApiUpdateEntityCatalogCollectionsRequest {
     /**
      * 
      * @type {string}
-     * @memberof EntitiesApiUpdateEntityCatalogViews
+     * @memberof EntitiesApiUpdateEntityCatalogCollections
      */
     readonly workspaceId: string
 
     /**
      * 
      * @type {string}
-     * @memberof EntitiesApiUpdateEntityCatalogViews
+     * @memberof EntitiesApiUpdateEntityCatalogCollections
      */
     readonly objectId: string
 
     /**
      * 
-     * @type {JsonApiCatalogViewInDocument}
-     * @memberof EntitiesApiUpdateEntityCatalogViews
+     * @type {JsonApiCatalogCollectionInDocument}
+     * @memberof EntitiesApiUpdateEntityCatalogCollections
      */
-    readonly jsonApiCatalogViewInDocument: JsonApiCatalogViewInDocument
+    readonly jsonApiCatalogCollectionInDocument: JsonApiCatalogCollectionInDocument
 
     /**
      * Filtering parameter in RSQL. See https://github.com/jirutka/rsql-parser. You can specify any object parameter and parameter of related entity (for example title&#x3D;&#x3D;\&#39;Some Title\&#39;;description&#x3D;&#x3D;\&#39;desc\&#39;). Additionally, if the entity relationship represents a polymorphic entity type, it can be casted to its subtypes (for example relatedEntity::subtype.subtypeProperty&#x3D;&#x3D;\&#39;Value 123\&#39;).
      * @type {string}
-     * @memberof EntitiesApiUpdateEntityCatalogViews
+     * @memberof EntitiesApiUpdateEntityCatalogCollections
      */
     readonly filter?: string
 
     /**
      * Array of included collections or individual relationships. Includes are separated by commas (e.g. include&#x3D;entity1s,entity2s). Collection include represents the inclusion of every relationship between this entity and the given collection. Relationship include represents the inclusion of the particular relationships only. If single parameter \&quot;ALL\&quot; is present, all possible includes are used (include&#x3D;ALL).  __WARNING:__ Individual include types (collection, relationship or ALL) cannot be combined together.
-     * @type {Array<'catalogViews' | 'root' | 'ALL'>}
-     * @memberof EntitiesApiUpdateEntityCatalogViews
+     * @type {Array<'catalogCollections' | 'root' | 'ALL'>}
+     * @memberof EntitiesApiUpdateEntityCatalogCollections
      */
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>
 }
 
 /**
@@ -120319,14 +119426,14 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
 
     /**
      * 
-     * @summary Post Catalog Views
-     * @param {EntitiesApiCreateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Post Catalog Collections
+     * @param {EntitiesApiCreateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
-    public createEntityCatalogViews(requestParameters: EntitiesApiCreateEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return EntitiesApi_CreateEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public createEntityCatalogCollections(requestParameters: EntitiesApiCreateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return EntitiesApi_CreateEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -120908,14 +120015,14 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
 
     /**
      * 
-     * @summary Delete a Catalog View
-     * @param {EntitiesApiDeleteEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Delete a Catalog Collection
+     * @param {EntitiesApiDeleteEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
-    public deleteEntityCatalogViews(requestParameters: EntitiesApiDeleteEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return EntitiesApi_DeleteEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public deleteEntityCatalogCollections(requestParameters: EntitiesApiDeleteEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return EntitiesApi_DeleteEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -121532,14 +120639,14 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
 
     /**
      * 
-     * @summary Get all Catalog Views
-     * @param {EntitiesApiGetAllEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get all Catalog Collections
+     * @param {EntitiesApiGetAllEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
-    public getAllEntitiesCatalogViews(requestParameters: EntitiesApiGetAllEntitiesCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return EntitiesApi_GetAllEntitiesCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public getAllEntitiesCatalogCollections(requestParameters: EntitiesApiGetAllEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return EntitiesApi_GetAllEntitiesCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -122263,14 +121370,14 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
 
     /**
      * 
-     * @summary Get a Catalog View
-     * @param {EntitiesApiGetEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Get a Catalog Collection
+     * @param {EntitiesApiGetEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
-    public getEntityCatalogViews(requestParameters: EntitiesApiGetEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return EntitiesApi_GetEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public getEntityCatalogCollections(requestParameters: EntitiesApiGetEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return EntitiesApi_GetEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -122984,14 +122091,14 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
 
     /**
      * 
-     * @summary Patch a Catalog View
-     * @param {EntitiesApiPatchEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Patch a Catalog Collection
+     * @param {EntitiesApiPatchEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
-    public patchEntityCatalogViews(requestParameters: EntitiesApiPatchEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return EntitiesApi_PatchEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public patchEntityCatalogCollections(requestParameters: EntitiesApiPatchEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return EntitiesApi_PatchEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -123597,13 +122704,13 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
     /**
      * 
      * @summary The search endpoint
-     * @param {EntitiesApiSearchEntitiesCatalogViewsRequest} requestParameters Request parameters.
+     * @param {EntitiesApiSearchEntitiesCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
-    public searchEntitiesCatalogViews(requestParameters: EntitiesApiSearchEntitiesCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return EntitiesApi_SearchEntitiesCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public searchEntitiesCatalogCollections(requestParameters: EntitiesApiSearchEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return EntitiesApi_SearchEntitiesCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -123897,14 +123004,14 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
 
     /**
      * 
-     * @summary Put a Catalog View
-     * @param {EntitiesApiUpdateEntityCatalogViewsRequest} requestParameters Request parameters.
+     * @summary Put a Catalog Collection
+     * @param {EntitiesApiUpdateEntityCatalogCollectionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
-    public updateEntityCatalogViews(requestParameters: EntitiesApiUpdateEntityCatalogViewsRequest, options?: AxiosRequestConfig) {
-        return EntitiesApi_UpdateEntityCatalogViews(this.axios, this.basePath, requestParameters, options, this.configuration);
+    public updateEntityCatalogCollections(requestParameters: EntitiesApiUpdateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
+        return EntitiesApi_UpdateEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**

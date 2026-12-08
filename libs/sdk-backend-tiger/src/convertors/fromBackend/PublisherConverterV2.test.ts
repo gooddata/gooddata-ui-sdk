@@ -3,8 +3,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-    type JsonApiPublisherDocumentOutAttributesContent,
     type JsonApiPublisherDocumentOutWithLinks,
+    type PublisherDocumentContentV3,
 } from "@gooddata/api-client-tiger";
 import {
     type IPublisherContentNotSupportedDetails,
@@ -41,16 +41,15 @@ import {
     salesContentV2,
     salesContentV3,
     salesDocumentV2,
-    salesPageBodyV2,
     salesPageBodyV3,
     salesPageTemplateV2,
 } from "./publisherV3.fixture.js";
 
-const brokenContent = storedContentV2<JsonApiPublisherDocumentOutAttributesContent>({
+const brokenContent = storedContentV2<PublisherDocumentContentV3>({
     pages: [{ id: "page_a", layout: { type: "chart", id: "w" } }],
 });
 
-const versionIssue = { path: "version", message: 'Expected "2" or "3", got "4".' };
+const versionIssue = { path: "version", message: 'Expected "3", got "4".' };
 
 function notSupportedDetails(convert: () => unknown): IPublisherContentNotSupportedDetails {
     try {
@@ -67,7 +66,7 @@ describe("PublisherConverterV2 document period round-trip", () => {
         ["absolute", absolutePeriodDocumentV2],
         ["relative", relativePeriodDocumentV2],
     ])("round-trips a document with an %s period through the backend attributes", (_, definition) => {
-        const attributes = convertPublisherDocumentToBackendV2(definition, "2");
+        const attributes = convertPublisherDocumentToBackendV2(definition);
 
         const loaded = convertPublisherDocumentV2({ id: "doc1", type: "document", attributes });
 
@@ -191,7 +190,7 @@ describe("convertPublisherDocumentV2", () => {
             convertPublisherDocumentV2(documentOutV2("doc1", { content: brokenContent })),
         );
 
-        expect(details.version).toBe("2");
+        expect(details.version).toBe("3");
         expect(details.issues.map((issue) => issue.path)).toEqual(["content.pages[0].layout.type"]);
     });
 
@@ -339,7 +338,7 @@ describe("convertPublisherDocumentListItemV2", () => {
 describe("PublisherConverterV2 toBackend", () => {
     it("rejects an invalid document before it reaches the backend", () => {
         const details = notSupportedDetails(() =>
-            convertPublisherDocumentToBackendV2({ ...absolutePeriodDocumentV2, title: "" }, "2"),
+            convertPublisherDocumentToBackendV2({ ...absolutePeriodDocumentV2, title: "" }),
         );
 
         expect(details.title).toBe("");
@@ -347,20 +346,17 @@ describe("PublisherConverterV2 toBackend", () => {
     });
 
     it("leaves out empty tags", () => {
-        const attributes = convertPublisherDocumentToBackendV2(
-            { ...absolutePeriodDocumentV2, tags: [] },
-            "2",
-        );
+        const attributes = convertPublisherDocumentToBackendV2({ ...absolutePeriodDocumentV2, tags: [] });
 
         expect(attributes).not.toHaveProperty("tags");
     });
 
     it("leaves out the empty tags of a template", () => {
+        expect(convertPublisherPageTemplateToBackendV2({ ...pageTemplateV2, tags: [] })).not.toHaveProperty(
+            "tags",
+        );
         expect(
-            convertPublisherPageTemplateToBackendV2({ ...pageTemplateV2, tags: [] }, "2"),
-        ).not.toHaveProperty("tags");
-        expect(
-            convertPublisherDocumentTemplateToBackendV2({ ...documentTemplateV2, tags: [] }, "2"),
+            convertPublisherDocumentTemplateToBackendV2({ ...documentTemplateV2, tags: [] }),
         ).not.toHaveProperty("tags");
     });
 
@@ -368,32 +364,23 @@ describe("PublisherConverterV2 toBackend", () => {
         [
             "a document",
             () =>
-                convertPublisherDocumentToBackendV2(
-                    { ...absolutePeriodDocumentV2, ref: idRef("default.x") },
-                    "2",
-                ),
+                convertPublisherDocumentToBackendV2({ ...absolutePeriodDocumentV2, ref: idRef("default.x") }),
         ],
         [
             "a document template",
             () =>
-                convertPublisherDocumentTemplateToBackendV2(
-                    {
-                        ...convertPublisherDocumentTemplateV2(documentTemplateOutV2("template1")),
-                        ref: idRef("default.x"),
-                    },
-                    "2",
-                ),
+                convertPublisherDocumentTemplateToBackendV2({
+                    ...convertPublisherDocumentTemplateV2(documentTemplateOutV2("template1")),
+                    ref: idRef("default.x"),
+                }),
         ],
         [
             "a page template",
             () =>
-                convertPublisherPageTemplateToBackendV2(
-                    {
-                        ...convertPublisherPageTemplateV2(pageTemplateOutV2("layout1")),
-                        ref: idRef("default.x"),
-                    },
-                    "2",
-                ),
+                convertPublisherPageTemplateToBackendV2({
+                    ...convertPublisherPageTemplateV2(pageTemplateOutV2("layout1")),
+                    ref: idRef("default.x"),
+                }),
         ],
     ])("rejects saving %s under a default. id", (_, save) => {
         expect(notSupportedDetails(save).issues.map((issue) => issue.path)).toEqual(["ref"]);
@@ -403,45 +390,90 @@ describe("PublisherConverterV2 toBackend", () => {
 describe("PublisherConverterV2 stored version 3", () => {
     const documentTemplate = { ...documentTemplateV2, title: "Sales", content: salesContentV2 };
 
-    it("reads a document stored as version 3 as the same document stored as version 2", () => {
-        const storedV3 = documentOutV2("doc1", { version: "3", content: storedContentV2(salesContentV3) });
-        const storedV2 = documentOutV2("doc1", { content: storedContentV2(salesContentV2) });
-
-        expect(convertPublisherDocumentV2(storedV3)).toEqual(convertPublisherDocumentV2(storedV2));
-    });
-
-    it("reads a document template stored as version 3 as the same template stored as version 2", () => {
-        const storedV3 = documentTemplateOutV2("t1", {
-            version: "3",
+    it("reads version 3 with wrapped refs", () => {
+        const stored = documentOutV2("doc1", {
+            title: salesDocumentV2.title,
+            period: salesDocumentV2.period,
             content: storedContentV2(salesContentV3),
         });
-        const storedV2 = documentTemplateOutV2("t1", { content: storedContentV2(salesContentV2) });
 
-        expect(convertPublisherDocumentTemplateV2(storedV3)).toEqual(
-            convertPublisherDocumentTemplateV2(storedV2),
-        );
+        expect(convertPublisherDocumentV2(stored)).toEqual({
+            ...salesDocumentV2,
+            ref: idRef("doc1", "document"),
+            isLocked: false,
+        });
     });
 
-    it("reads a page template stored as version 3 as the same template stored as version 2", () => {
-        const storedV3 = pageTemplateOutV2("p1", { version: "3", content: storedContentV2(salesPageBodyV3) });
-        const storedV2 = pageTemplateOutV2("p1", { content: storedContentV2(salesPageBodyV2) });
+    it("reads a document template stored as version 3 into the model's references", () => {
+        const stored = documentTemplateOutV2("t1", {
+            title: documentTemplate.title,
+            content: storedContentV2(salesContentV3),
+        });
 
-        expect(convertPublisherPageTemplateV2(storedV3)).toEqual(convertPublisherPageTemplateV2(storedV2));
+        expect(convertPublisherDocumentTemplateV2(stored)).toEqual({
+            ...documentTemplate,
+            ref: idRef("t1", "documentTemplate"),
+            isLocked: false,
+        });
+    });
+
+    it("reads a page template stored as version 3 into the model's references", () => {
+        const stored = pageTemplateOutV2("p1", {
+            title: salesPageTemplateV2.title,
+            content: storedContentV2(salesPageBodyV3),
+        });
+
+        expect(convertPublisherPageTemplateV2(stored)).toEqual({
+            ...salesPageTemplateV2,
+            ref: idRef("p1", "pageTemplate"),
+            isLocked: false,
+        });
     });
 
     it("lists a document stored as version 3 as supported", () => {
         const item = convertPublisherDocumentListItemV2(
-            documentOutV2("doc1", { version: "3", content: storedContentV2(salesContentV3) }),
+            documentOutV2("doc1", { content: storedContentV2(salesContentV3) }),
         );
 
         expect(item.supported).toBe(true);
+    });
+
+    it.each([
+        [
+            "document",
+            () =>
+                convertPublisherDocumentV2(
+                    documentOutV2("doc1", { version: "2", content: storedContentV2(salesContentV2) }),
+                ),
+        ],
+        [
+            "document template",
+            () => convertPublisherDocumentTemplateV2(documentTemplateOutV2("template1", { version: "2" })),
+        ],
+        [
+            "page template",
+            () => convertPublisherPageTemplateV2(pageTemplateOutV2("layout1", { version: "2" })),
+        ],
+    ])("rejects a %s stored as version 2", (_kind, convert) => {
+        const details = notSupportedDetails(convert);
+
+        expect(details.version).toBe("2");
+        expect(details.issues).toEqual([{ path: "version", message: 'Expected "3", got "2".' }]);
+    });
+
+    it("lists a document stored as version 2 as an unsupported summary", () => {
+        const item = convertPublisherDocumentListItemV2(documentOutV2("doc1", { version: "2" }));
+
+        if (item.supported) {
+            throw new Error("Expected an unsupported item.");
+        }
+        expect(item.error.details.version).toBe("2");
     });
 
     it("rejects a version 3 reference of a type it does not know, with its path", () => {
         const details = notSupportedDetails(() =>
             convertPublisherPageTemplateV2(
                 pageTemplateOutV2("p1", {
-                    version: "3",
                     content: storedContentV2({
                         layout: {
                             type: "visualization",
@@ -463,7 +495,7 @@ describe("PublisherConverterV2 stored version 3", () => {
     });
 
     it("stores a document as version 3 with wrapped references and tiger types", () => {
-        expect(convertPublisherDocumentToBackendV2(salesDocumentV2, "3")).toEqual({
+        expect(convertPublisherDocumentToBackendV2(salesDocumentV2)).toEqual({
             title: "Sales review",
             version: "3",
             period: salesDocumentV2.period,
@@ -472,7 +504,7 @@ describe("PublisherConverterV2 stored version 3", () => {
     });
 
     it("stores a document template as version 3", () => {
-        expect(convertPublisherDocumentTemplateToBackendV2(documentTemplate, "3")).toEqual({
+        expect(convertPublisherDocumentTemplateToBackendV2(documentTemplate)).toEqual({
             title: "Sales",
             version: "3",
             content: salesContentV3,
@@ -480,24 +512,15 @@ describe("PublisherConverterV2 stored version 3", () => {
     });
 
     it("stores a page template as version 3", () => {
-        expect(convertPublisherPageTemplateToBackendV2(salesPageTemplateV2, "3")).toEqual({
+        expect(convertPublisherPageTemplateToBackendV2(salesPageTemplateV2)).toEqual({
             title: "Sales page",
             version: "3",
             content: salesPageBodyV3,
         });
     });
 
-    it("stores a document as version 2 unchanged", () => {
-        expect(convertPublisherDocumentToBackendV2(salesDocumentV2, "2")).toEqual({
-            title: "Sales review",
-            version: "2",
-            period: salesDocumentV2.period,
-            content: salesContentV2,
-        });
-    });
-
-    it.each(["2", "3"] as const)("round-trips a document through version %s unchanged", (version) => {
-        const attributes = convertPublisherDocumentToBackendV2(salesDocumentV2, version);
+    it("round-trips a document through version 3 unchanged", () => {
+        const attributes = convertPublisherDocumentToBackendV2(salesDocumentV2);
 
         expect(convertPublisherDocumentV2({ id: "doc1", type: "document", attributes })).toEqual({
             ...salesDocumentV2,
@@ -526,7 +549,7 @@ describe("PublisherConverterV2 stored version 3", () => {
             },
         };
 
-        const details = notSupportedDetails(() => convertPublisherDocumentToBackendV2(withTagRef, "3"));
+        const details = notSupportedDetails(() => convertPublisherDocumentToBackendV2(withTagRef));
 
         expect(details.version).toBe("3");
         expect(details.issues).toEqual([

@@ -1,9 +1,10 @@
 // (C) 2026 GoodData Corporation
 
-import { type KeyboardEvent } from "react";
+import { type KeyboardEvent, useCallback, useMemo } from "react";
 
 import {
     type DashboardAttachmentType,
+    type IInsight,
     type WidgetAttachmentType,
     insightVisualizationType,
 } from "@gooddata/sdk-model";
@@ -13,6 +14,7 @@ import { getTimezoneDisplayLabel } from "@gooddata/sdk-ui-kit";
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
 import {
+    type IScheduledEmailDialogAttachmentsProps,
     type IScheduledEmailDialogDashboardAttachmentsProps,
     type IScheduledEmailDialogEvaluationModeProps,
     type IScheduledEmailDialogMessageProps,
@@ -21,10 +23,13 @@ import {
     type IScheduledEmailDialogWidgetAttachmentsProps,
 } from "../types.js";
 import { getDefaultCronExpression } from "../utils/cron.js";
+import { getDefaultPdfPageSize } from "../utils/pdfPageSize.js";
 import { TIMEZONE_DEFAULT } from "../utils/timezone.js";
 
+import { getScheduledEmailDialogAttachments } from "./attachments.js";
 import { useScheduledExportActions } from "./ScheduledExportActionsContext.js";
 import { useScheduledExportDraft } from "./ScheduledExportDraftContext.js";
+import { useScheduledExportFilters } from "./ScheduledExportFiltersContext.js";
 import { useScheduledExportAttachments } from "./useScheduledExportAttachments.js";
 import { useScheduledExportDialogValidity } from "./useScheduledExportDialogValidity.js";
 
@@ -233,6 +238,85 @@ export function useScheduledEmailDialogDashboardAttachmentsProps(): IScheduledEm
         exportTemplates,
         slidesTemplateIds,
         onSlidesTemplateIdChange,
+    };
+}
+
+/**
+ * The props {@link ScheduledEmailDialogAttachments} renders {@link DefaultScheduledEmailDialogAttachments}
+ * with: one attachment per object of the schedule (the dashboard first, then the widgets in tab order
+ * and layout order), the formats each one offers, and the object-keyed attachment handlers.
+ *
+ * @beta
+ */
+export function useScheduledEmailDialogAttachmentsProps(): IScheduledEmailDialogAttachmentsProps {
+    const {
+        settings,
+        features: { enableSlideshowExports, canExportTabular },
+    } = useAutomationsContext();
+    const {
+        exportTemplates,
+        isCrossFiltering,
+        dashboardTitle,
+        widget,
+        widgetTitle,
+        insight,
+        attachmentWidgets,
+    } = useScheduledEmailDialogContext();
+    const { editedAutomation } = useScheduledExportDraft();
+    const { onAttachmentChange, onAttachmentRemove } = useScheduledExportActions();
+    const { storeFilters } = useScheduledExportFilters();
+    const storesFilters = (!!widget && !!insight) || storeFilters;
+
+    const isDataExportSupported = useCallback(
+        (widgetInsight: IInsight) => getInsightVisualizationMeta(widgetInsight, settings).supportsExport,
+        [settings],
+    );
+
+    const attachments = useMemo(
+        () =>
+            getScheduledEmailDialogAttachments({
+                exportDefinitions: editedAutomation.exportDefinitions,
+                dashboardTitle,
+                dialogWidget: widget
+                    ? {
+                          identifier: widget.identifier,
+                          ref: widget.ref,
+                          title: widgetTitle ?? widget.title,
+                          insight,
+                      }
+                    : undefined,
+                attachmentWidgets,
+                rules: {
+                    isSlidesExportEnabled: enableSlideshowExports,
+                    isAccessibilityModeEnabled: settings?.enableAccessibilityMode === true,
+                    isRawExportEnabled: settings?.enableRawExports === true,
+                    isTabularExportEnabled: canExportTabular,
+                },
+                isDataExportSupported,
+                storesFilters,
+                defaultPdfPageSize: getDefaultPdfPageSize(settings?.formatLocale),
+            }),
+        [
+            editedAutomation.exportDefinitions,
+            dashboardTitle,
+            widget,
+            widgetTitle,
+            insight,
+            attachmentWidgets,
+            enableSlideshowExports,
+            settings,
+            canExportTabular,
+            isDataExportSupported,
+            storesFilters,
+        ],
+    );
+
+    return {
+        attachments,
+        onAttachmentChange,
+        onAttachmentRemove,
+        exportTemplates,
+        isCrossFiltering,
     };
 }
 

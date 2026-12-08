@@ -27,8 +27,64 @@ const messages = defineMessages({
     close: { id: "close" },
 });
 
-const getTemplateId = (template: IExportTemplate): string =>
+/**
+ * The id a schedule stores for an export template.
+ */
+export const getTemplateId = (template: IExportTemplate): string =>
     isIdentifierRef(template.ref) ? template.ref.identifier : "";
+
+/**
+ * Whether the user can choose a template; with one template or none there is nothing to choose.
+ */
+export function hasSlidesTemplateChoice(
+    templates: IExportTemplate[] | undefined,
+): templates is IExportTemplate[] {
+    return !!templates && templates.length > 1;
+}
+
+/**
+ * The radio list of the export templates.
+ */
+export function SlidesTemplateRadioGroup({
+    templates,
+    selectedTemplateId,
+    onSelect,
+    label,
+}: {
+    templates: IExportTemplate[];
+    selectedTemplateId: string | undefined;
+    onSelect: (templateId: string) => void;
+    label: string;
+}) {
+    return (
+        <div className="gd-slides-template-dropdown-list" role="radiogroup" aria-label={label}>
+            {templates.map((template) => {
+                const id = getTemplateId(template);
+                return (
+                    <UiTooltip
+                        key={id}
+                        triggerBy={["hover", "focus"]}
+                        arrowPlacement="bottom"
+                        content={template.name}
+                        anchor={
+                            <label className="input-radio-label s-slides-template-item">
+                                <input
+                                    type="radio"
+                                    className="input-radio"
+                                    name="slidesTemplate"
+                                    value={id}
+                                    checked={selectedTemplateId === id}
+                                    onChange={() => onSelect(id)}
+                                />
+                                <span className="input-label-text">{template.name}</span>
+                            </label>
+                        }
+                    />
+                );
+            })}
+        </div>
+    );
+}
 
 interface ISlidesTemplateSettingsProps {
     templates: IExportTemplate[];
@@ -44,7 +100,7 @@ export function SlidesTemplateSettings({
     const intl = useIntl();
     const [pendingTemplateId, setPendingTemplateId] = useState<string | undefined>(undefined);
 
-    if (templates.length <= 1) {
+    if (!hasSlidesTemplateChoice(templates)) {
         return null;
     }
 
@@ -97,36 +153,12 @@ export function SlidesTemplateSettings({
                         />
                     </span>
                     <div className="gd-attachment-settings-dropdown-content">
-                        <div
-                            className="gd-slides-template-dropdown-list"
-                            role="radiogroup"
-                            aria-label={settingsLabel}
-                        >
-                            {templates.map((template) => {
-                                const id = getTemplateId(template);
-                                return (
-                                    <UiTooltip
-                                        key={id}
-                                        triggerBy={["hover", "focus"]}
-                                        arrowPlacement="bottom"
-                                        content={template.name}
-                                        anchor={
-                                            <label className="input-radio-label s-slides-template-item">
-                                                <input
-                                                    type="radio"
-                                                    className="input-radio"
-                                                    name="slidesTemplate"
-                                                    value={id}
-                                                    checked={effectiveSelection === id}
-                                                    onChange={() => setPendingTemplateId(id)}
-                                                />
-                                                <span className="input-label-text">{template.name}</span>
-                                            </label>
-                                        }
-                                    />
-                                );
-                            })}
-                        </div>
+                        <SlidesTemplateRadioGroup
+                            templates={templates}
+                            selectedTemplateId={effectiveSelection}
+                            onSelect={setPendingTemplateId}
+                            label={settingsLabel}
+                        />
                     </div>
                     <ContentDivider className="gd-divider-without-margin" />
                     <div className="gd-attachment-settings-dropdown-footer">

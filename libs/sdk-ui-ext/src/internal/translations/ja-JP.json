@@ -672,6 +672,7 @@
     "objectShare.adminNote": "あなたと他の管理者は、すべてのオブジェクトへの完全なアクセス権を持っています。",
     "objectShare.visualizationManagerNote": "このワークスペース内のすべてのビジュアライゼーションを編集および共有することができます。",
     "objectShare.grantee.coveredByWorkspacePermission": "ワークスペース権限により、すべてのビジュアライゼーションを編集および共有することができるため、ここではアクセスレベルを下げたり、アクセス権を削除したりすることはできません。",
+    "objectShare.grantee.soleEditor": "このオブジェクトの編集権限を持っているのはあなただけです。先に他のユーザーに編集権限を付与してください。",
     "objectShare.emptyGrantees": "オブジェクトは誰とも共有されていません。",
     "objectShare.emptyGrantees.hint": "ユーザーまたはユーザーグループを追加してください。",
     "objectShare.toast.granteeAdded": "成功しました！アクセスが許可されました。",

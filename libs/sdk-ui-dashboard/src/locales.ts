@@ -49,7 +49,6 @@ export const messages = defineMessages({
     alertingCreateNoMeasureTooltip: { id: "dialogs.alerting.create.noMeasure.tooltip" },
 
     saveAsNewAlertsAndEmailsMessage: { id: "dialogs.save.as.new.alertsAndEmailsMessage" },
-    saveAsNewAlertsMessage: { id: "dialogs.save.as.new.alertsMessage" },
     saveAsNewEmailsMessage: { id: "dialogs.save.as.new.emailsMessage" },
     alertMessageRelativePresetInPeriod: { id: "filters.alertMessage.relativePreset.inPeriod" },
     alertMessageRelativePreset: { id: "filters.alertMessage.relativePreset" },

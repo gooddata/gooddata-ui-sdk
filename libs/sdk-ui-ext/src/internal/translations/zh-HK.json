@@ -672,6 +672,7 @@
     "objectShare.adminNote": "您和其他管理員對所有物件擁有完整存取權。",
     "objectShare.visualizationManagerNote": "您可以編輯及共享此工作區中的任何可視化。",
     "objectShare.grantee.coveredByWorkspacePermission": "您的工作區權限允許您編輯及共享所有可視化，因此無法在此降低或移除這項權限。",
+    "objectShare.grantee.soleEditor": "您是唯一擁有此物件編輯權限的人。請先授予其他人編輯權限。",
     "objectShare.emptyGrantees": "物件尚未與任何人共享。",
     "objectShare.emptyGrantees.hint": "新增使用者或使用者群組。",
     "objectShare.toast.granteeAdded": "成功！已授予存取權。",

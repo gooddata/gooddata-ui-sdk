@@ -1,6 +1,6 @@
 // (C) 2022-2026 GoodData Corporation
 
-import { type Ref } from "react";
+import { type Ref, useCallback } from "react";
 
 import classNames from "classnames";
 
@@ -43,6 +43,7 @@ export function DraggableDateFilter({
     readonly,
     onDateFilterChanged,
     onDateFilterAdded,
+    onDateFilterClose,
     config,
 }: DraggableDateFilterProps) {
     const isInEditMode = useDashboardSelector(selectIsInEditMode);
@@ -57,6 +58,10 @@ export function DraggableDateFilter({
         },
         [filter, filterIndex, isInEditMode],
     );
+
+    const onClose = useCallback(() => {
+        onDateFilterClose();
+    }, [onDateFilterClose]);
 
     const canAddMoreDateFilters = useDashboardSelector(selectCanAddMoreFilters);
 
@@ -91,6 +96,7 @@ export function DraggableDateFilter({
                     isDraggable={isInEditMode}
                     readonly={readonly}
                     autoOpen={autoOpen}
+                    onClose={onClose}
                 />
             </div>
 

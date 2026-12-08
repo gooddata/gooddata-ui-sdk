@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { ContractExpired, UnexpectedError } from "@gooddata/sdk-backend-spi";
 
-import { render } from "../tests/render.test.utils.js";
+import { render } from "../../../../test/render.js";
 
 import { DashboardLoading } from "./DashboardLoading.js";
 

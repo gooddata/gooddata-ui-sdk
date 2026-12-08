@@ -77,6 +77,7 @@ export function DefaultDashboardDateFilter(props: IDefaultDashboardDateFilterPro
         config,
         readonly,
         autoOpen,
+        onClose,
         ButtonComponent,
         overlayPositionType,
         tabId,
@@ -271,6 +272,7 @@ export function DefaultDashboardDateFilter(props: IDefaultDashboardDateFilterPro
             isAbsoluteDateFilterGranularityEnabled={isAbsoluteDateFilterGranularityEnabled}
             isEditMode={isInEditMode}
             openOnInit={autoOpen}
+            onClose={onClose}
             weekStart={weekStart}
             customIcon={visibilityIcon}
             showDropDownHeaderMessage={!dataSet}

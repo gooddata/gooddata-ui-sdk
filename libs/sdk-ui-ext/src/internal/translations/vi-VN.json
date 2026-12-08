@@ -672,6 +672,7 @@
     "objectShare.adminNote": "Bạn và các quản trị viên khác có toàn quyền truy cập vào tất cả đối tượng.",
     "objectShare.visualizationManagerNote": "Bạn có thể chỉnh sửa và chia sẻ mọi trực quan hóa trong không gian làm việc này.",
     "objectShare.grantee.coveredByWorkspacePermission": "Quyền trong không gian làm việc cho phép bạn chỉnh sửa và chia sẻ tất cả trực quan hóa, vì vậy bạn không thể hạ thấp hoặc xóa quyền này tại đây.",
+    "objectShare.grantee.soleEditor": "Bạn là người duy nhất có quyền chỉnh sửa đối tượng này. Trước tiên, hãy cấp quyền chỉnh sửa cho người khác.",
     "objectShare.emptyGrantees": "Đối tượng chưa được chia sẻ với bất kỳ ai.",
     "objectShare.emptyGrantees.hint": "Thêm người dùng hoặc nhóm người dùng.",
     "objectShare.toast.granteeAdded": "Thành công! Quyền truy cập đã được cấp.",

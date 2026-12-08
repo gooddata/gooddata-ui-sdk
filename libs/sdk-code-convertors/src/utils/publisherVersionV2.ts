@@ -13,16 +13,28 @@ import { CoreErrorCode, type IErrorContext, newError, updateErrorContext } from 
 export const publisherContentVersionV2: PublisherContentVersionV2 = "2";
 
 /**
- * A version of the content format the backend stores.
+ * The version of the content format the backend stores.
  *
  * @alpha
  */
-export type PublisherStoredVersion = "2" | "3";
+export type PublisherStoredVersion = "3";
 
-const publisherStoredVersions: readonly PublisherStoredVersion[] = ["2", "3"];
+/** @internal */
+export const publisherStoredVersions: readonly PublisherStoredVersion[] = ["3"];
 
 /**
- * Whether the value is a version of the content format the backend stores.
+ * The versions a declarative entity is read from: the stored version, or the model's own version,
+ * whose content is already in the model's shape.
+ *
+ * @internal
+ */
+export const publisherDeclarativeVersions: readonly string[] = [
+    publisherContentVersionV2,
+    ...publisherStoredVersions,
+];
+
+/**
+ * Whether the value is the version of the content format the backend stores.
  *
  * @alpha
  */
@@ -30,25 +42,21 @@ export function isPublisherStoredVersion(value: unknown): value is PublisherStor
     return publisherStoredVersions.some((version) => version === value);
 }
 
-/**
- * The version that documents, document templates and page templates as code are stored in.
- *
- * @alpha
- */
-export const publisherAsCodeStoredVersion = "3" satisfies PublisherStoredVersion;
-
 function expectedVersions(versions: readonly string[]): string {
     return versions.map((version) => JSON.stringify(version)).join(" or ");
 }
 
 /** @internal */
-export function unsupportedPublisherStoredVersionIssue(version: unknown): IPublisherValidationIssueV2 {
+export function unsupportedPublisherVersionIssue(
+    version: unknown,
+    expected: readonly string[],
+): IPublisherValidationIssueV2 {
     if (version === undefined) {
         return { path: "version", message: 'Missing required key "version".' };
     }
     return {
         path: "version",
-        message: `Expected ${expectedVersions(publisherStoredVersions)}, got ${describeValue(version)}.`,
+        message: `Expected ${expectedVersions(expected)}, got ${describeValue(version)}.`,
     };
 }
 
@@ -80,9 +88,9 @@ export function assertPublisherContentVersionV2(
 }
 
 /** @internal */
-export function assertPublisherStoredVersion(
+export function assertPublisherDeclarativeVersion(
     { version }: { version?: unknown },
     errorContext: IErrorContext | undefined,
 ): void {
-    assertVersion(version, publisherStoredVersions, errorContext);
+    assertVersion(version, publisherDeclarativeVersions, errorContext);
 }

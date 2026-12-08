@@ -4,6 +4,7 @@ import { call, select } from "redux-saga/effects";
 
 import { type ICatalogDateDataset, type IInsightDefinition, idRef } from "@gooddata/sdk-model";
 
+import { dashboardCatalogOptions } from "../../_staging/catalog/dashboardCatalogOptions.js";
 import { selectObjectAvailabilityConfig } from "../store/config/configSelectors.js";
 import { type DashboardContext } from "../types/commonTypes.js";
 import { type PromiseFnReturnType } from "../types/sagas.js";
@@ -31,14 +32,14 @@ export function* loadDateDatasetsForInsight(
     );
 
     /*
-     * This is a little hack that relies on current catalog caching layer. Whole catalog is loaded at dashboard
-     * load time and thus will be cached by the backend decorator.
-     *
-     * TODO: improve catalog caching to be granular on type level or at least have cache for the whole catalog &
-     *  then for sub-types. if whole-catalog cache is available and another request to load catalog with just a subset
-     *  of types is done, caching layer can satisfy everything from memory.
+     * Reuses the catalog the dashboard loads at initialization: the caching backend keys a catalog by its
+     * options, so these must be the options of that load. With any other options (the default ones included)
+     * every section description in view mode loads the whole catalog again.
      */
-    const catalogLoader = backend.workspace(workspace).catalog();
+    const catalogLoader = backend
+        .workspace(workspace)
+        .catalog()
+        .withOptions(dashboardCatalogOptions(availability));
     const catalog: PromiseFnReturnType<typeof catalogLoader.load> = yield call([
         catalogLoader,
         catalogLoader.load,

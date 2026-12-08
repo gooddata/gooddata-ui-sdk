@@ -11,10 +11,27 @@ import type {
     IDashboardExportParameter,
     IExportTemplate,
     IInsight,
+    IInsightWidget,
     INotificationChannelIdentifier,
     INotificationChannelMetadataObject,
     IWidget,
 } from "@gooddata/sdk-model";
+
+/**
+ * A widget of the dashboard that a scheduled export can send.
+ *
+ * @beta
+ */
+export interface IScheduledEmailDialogAttachmentWidget {
+    /** The insight widget. */
+    widget: IInsightWidget;
+    /** The widget's insight; undefined when it is not loaded. */
+    insight?: IInsight;
+    /** Local identifier of the dashboard tab the widget is on. */
+    tabId: string;
+    /** Whether the widget is on the open tab of the dashboard. */
+    isOnActiveTab: boolean;
+}
 
 /**
  * Sub-context for the scheduled-email create/edit dialog.
@@ -79,6 +96,12 @@ export interface IScheduledEmailDialogContextValue {
     scheduledExportToEdit?: IAutomationMetadataObject;
     /** Notification channels available as scheduled-export destinations. */
     notificationChannels: INotificationChannelIdentifier[] | INotificationChannelMetadataObject[];
+    /**
+     * The insight widgets of the dashboard in tab order and layout order. The attachments section of a
+     * schedule with several attachments names, orders and adds formats to its widgets with them.
+     * Undefined when they are not provided; the section then knows only the dialog's own widget.
+     */
+    attachmentWidgets?: IScheduledEmailDialogAttachmentWidget[];
     /** True while the dialog's initial data (automations) is still loading. */
     isLoading: boolean;
 }

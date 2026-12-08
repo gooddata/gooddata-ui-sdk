@@ -1483,7 +1483,7 @@ export function declarativePositiveAttributeFilterToYaml(entities: FromEntities,
 export function declarativePreviousPeriodMetricToYaml(def: IMeasureBody, previousDefinition: IPreviousPeriodMeasureDefinition, errorContext?: IErrorContext): YAMLMap;
 
 // @alpha
-export function declarativePublisherDocumentTemplateToYamlV2(template: PublisherStoredEntity<DeclarativePublisherDocumentTemplateV2>, errorContext?: IErrorContext): {
+export function declarativePublisherDocumentTemplateToYamlV2(template: DeclarativePublisherDocumentTemplateV2 | PublisherStoredEntity<DeclarativePublisherDocumentTemplateV2>, errorContext?: IErrorContext): {
     content: string;
     json: AacPublisherDocumentTemplateV2;
 };
@@ -1501,7 +1501,7 @@ export function declarativePublisherDocumentToYaml(publisherDocument: Declarativ
 };
 
 // @alpha
-export function declarativePublisherDocumentToYamlV2(document: PublisherStoredEntity<DeclarativePublisherDocumentV2>, errorContext?: IErrorContext): {
+export function declarativePublisherDocumentToYamlV2(document: DeclarativePublisherDocumentV2 | PublisherStoredEntity<DeclarativePublisherDocumentV2>, errorContext?: IErrorContext): {
     content: string;
     json: AacPublisherDocumentV2;
 };
@@ -1522,7 +1522,7 @@ export function declarativePublisherPageLayoutToYaml(layout: DeclarativeReportPa
 };
 
 // @alpha
-export function declarativePublisherPageTemplateToYamlV2(template: PublisherStoredEntity<DeclarativePublisherPageTemplateV2>, errorContext?: IErrorContext): {
+export function declarativePublisherPageTemplateToYamlV2(template: DeclarativePublisherPageTemplateV2 | PublisherStoredEntity<DeclarativePublisherPageTemplateV2>, errorContext?: IErrorContext): {
     content: string;
     json: AacPublisherPageTemplateV2;
 };
@@ -3179,12 +3179,6 @@ export type Profile = {
 };
 
 // @alpha
-export type PublisherAsCodeStoredEntity<E extends IPublisherModelEntity> = PublisherStoredEntityIn<E, typeof publisherAsCodeStoredVersion>;
-
-// @alpha
-export const publisherAsCodeStoredVersion = "3";
-
-// @alpha
 export function publisherDocumentDefinitionToYaml(publisherDocument: IPublisherDocumentDefinitionV1): {
     content: string;
     json: Report_2;
@@ -3242,17 +3236,10 @@ export function publisherPageTemplateDefinitionToYamlV2(template: IPublisherPage
 };
 
 // @alpha
-export type PublisherStoredEntity<E extends IPublisherModelEntity> = (Omit<E, "version"> & {
-    version: "2";
-}) | (Omit<E, "version" | "content"> & {
-    version: "3";
+export type PublisherStoredEntity<E extends IPublisherModelEntity> = Omit<E, "version" | "content"> & {
+    version: PublisherStoredVersion;
     content: PublisherStoredRefsV3<E["content"]>;
-});
-
-// @alpha
-export type PublisherStoredEntityIn<E extends IPublisherModelEntity, V extends PublisherStoredVersion> = Extract<PublisherStoredEntity<E>, {
-    version: V;
-}>;
+};
 
 // @alpha
 export type PublisherStoredRefsV3<T> = T extends IdentifierRef ? IPublisherStoredRefV3 : T extends ReadonlyArray<infer Item> ? PublisherStoredRefsV3<Item>[] : T extends object ? {
@@ -3269,7 +3256,7 @@ export type PublisherStoredResult<T> = {
 };
 
 // @alpha
-export type PublisherStoredVersion = "2" | "3";
+export type PublisherStoredVersion = "3";
 
 // @internal (undocumented)
 export const PYRAMID_CHART_DEFAULTS: ConfigDefaults<PyramidChartConfigProperties>;
@@ -4448,7 +4435,7 @@ export function waterfallChartSave(_fields: Visualisation["query"]["fields"] | u
 } | undefined;
 
 // @alpha
-export function writePublisherStoredEntity<E extends IPublisherModelEntity, V extends PublisherStoredVersion>(entity: E, version: V): PublisherStoredResult<PublisherStoredEntityIn<E, V>>;
+export function writePublisherStoredEntity<E extends IPublisherModelEntity>(entity: E): PublisherStoredResult<PublisherStoredEntity<E>>;
 
 // @internal (undocumented)
 export type WrittenFilter = {
@@ -4579,7 +4566,7 @@ export type YamlPostProcessors = {
 };
 
 // @alpha
-export function yamlPublisherDocumentTemplateToDeclarativeV2(input: AacPublisherDocumentTemplateV2, errorContext?: IErrorContext): PublisherAsCodeStoredEntity<DeclarativePublisherDocumentTemplateV2>;
+export function yamlPublisherDocumentTemplateToDeclarativeV2(input: AacPublisherDocumentTemplateV2, errorContext?: IErrorContext): PublisherStoredEntity<DeclarativePublisherDocumentTemplateV2>;
 
 // @alpha (undocumented)
 export function yamlPublisherDocumentTemplateToDefinition(input: ReportTemplate, errorContext?: IErrorContext): IPublisherDocumentTemplateDefinitionV1;
@@ -4591,7 +4578,7 @@ export function yamlPublisherDocumentTemplateToDefinitionV2(input: AacPublisherE
 export function yamlPublisherDocumentToDeclarative(input: Report_2, errorContext?: IErrorContext): DeclarativeReport;
 
 // @alpha
-export function yamlPublisherDocumentToDeclarativeV2(input: AacPublisherDocumentV2, errorContext?: IErrorContext): PublisherAsCodeStoredEntity<DeclarativePublisherDocumentV2>;
+export function yamlPublisherDocumentToDeclarativeV2(input: AacPublisherDocumentV2, errorContext?: IErrorContext): PublisherStoredEntity<DeclarativePublisherDocumentV2>;
 
 // @alpha
 export function yamlPublisherDocumentToDefinition(input: Report_2, errorContext?: IErrorContext): IPublisherDocumentDefinitionV1;
@@ -4606,7 +4593,7 @@ export function yamlPublisherPageLayoutToDeclarative(input: ReportPageLayout, er
 export function yamlPublisherPageLayoutToDefinition(input: ReportPageLayout, errorContext?: IErrorContext): IPublisherPageTemplateDefinitionV1;
 
 // @alpha
-export function yamlPublisherPageTemplateToDeclarativeV2(input: AacPublisherPageTemplateV2, errorContext?: IErrorContext): PublisherAsCodeStoredEntity<DeclarativePublisherPageTemplateV2>;
+export function yamlPublisherPageTemplateToDeclarativeV2(input: AacPublisherPageTemplateV2, errorContext?: IErrorContext): PublisherStoredEntity<DeclarativePublisherPageTemplateV2>;
 
 // @alpha (undocumented)
 export function yamlPublisherPageTemplateToDefinitionV2(input: AacPublisherEntityWithOptionalIdV2<AacPublisherPageTemplateV2>, errorContext?: IErrorContext): IPublisherPageTemplateDefinitionV2;

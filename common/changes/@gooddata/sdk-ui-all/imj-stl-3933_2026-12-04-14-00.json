@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: A dashboard with a section description no longer loads the workspace catalog a second time in view mode. The available date data sets of a section description, of a widget's date filter configuration and of the dashboard settings now come from the catalog the dashboard loads at initialization.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

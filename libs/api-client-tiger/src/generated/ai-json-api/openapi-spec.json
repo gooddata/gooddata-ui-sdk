@@ -980,29 +980,57 @@
                         }
                     },
                     "400": {
-                        "description": "Nothing to summarize, the call context is missing organization or user, or no LLM provider is configured. LLM-endpoint failures also carry a `code` field naming the error class."
-                    },
-                    "403": {
-                        "description": "Sharing data with the LLM is disabled for this organization."
-                    },
-                    "404": {
-                        "description": "The requested dashboard tab was not found."
-                    },
-                    "422": {
-                        "description": "Validation Error",
+                        "description": "The request cannot be summarized. In the cases below, the body carries `detail` and `code`. `NO_VISUALIZATIONS`: the dashboard has no visualization to summarize. `DASHBOARD_HAS_NO_TABS`: the request names a tab, and the dashboard has no tabs. `VISUALIZATIONS_NOT_ON_TAB`: the requested visualizations are not on the selected tab. A call context without organization or user also answers 400, with `detail` only. An organization without an LLM provider, or another LLM-endpoint failure, carries the name of the error class as `code`.",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                    "$ref": "#/components/schemas/GenerationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "`DATA_SHARING_DISABLED`: sharing data with the LLM is disabled for this organization."
+                    },
+                    "404": {
+                        "description": "`DASHBOARD_NOT_FOUND`: the dashboard does not exist or is not available to the user. `TAB_NOT_FOUND`: the requested dashboard tab does not exist. `VISUALIZATIONS_NOT_FOUND`: a requested visualization does not exist or is not available to AI. It answers when every requested visualization was excluded, and the body also lists `visualizationsExcluded`. A missing visualization wins over a rejected request, a rejected request over a timeout, and a timeout over a failed execution.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GenerationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request body is invalid, with the validation errors as `detail`. `VISUALIZATIONS_REJECTED`: the execution backend rejected the request of a visualization, for example for an invalid filter. It answers when every requested visualization was excluded, and the body also lists `visualizationsExcluded`. A missing visualization wins over a rejected request, a rejected request over a timeout, and a timeout over a failed execution.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HTTPValidationError"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/GenerationErrorResponse"
+                                        }
+                                    ]
                                 }
                             }
                         }
                     },
                     "429": {
-                        "description": "AI query limit exceeded."
+                        "description": "`LIMIT_EXCEEDED`: the AI query limit is reached."
                     },
                     "502": {
-                        "description": "The upstream LLM provider failed. The body carries a `code` field naming the error class."
+                        "description": "`VISUALIZATIONS_FAILED`: no requested visualization could be executed. It answers when every requested visualization was excluded, and the body also lists `visualizationsExcluded`. A missing visualization wins over a rejected request, a rejected request over a timeout, and a timeout over a failed execution. `EMPTY_ANSWER`: the LLM returned no text. Any other upstream LLM failure carries the name of the error class as `code`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GenerationErrorResponse"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -2280,29 +2308,67 @@
                         }
                     },
                     "400": {
-                        "description": "Nothing to summarize, the call context is missing organization or user, or no LLM provider is configured. LLM-endpoint failures also carry a `code` field naming the error class."
-                    },
-                    "403": {
-                        "description": "Sharing data with the LLM is disabled for this organization."
-                    },
-                    "422": {
-                        "description": "Validation Error",
+                        "description": "The request cannot be summarized. A call context without organization or user also answers 400, with `detail` only. An organization without an LLM provider, or another LLM-endpoint failure, carries the name of the error class as `code`.",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                    "$ref": "#/components/schemas/GenerationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "`DATA_SHARING_DISABLED`: sharing data with the LLM is disabled for this organization."
+                    },
+                    "404": {
+                        "description": "`VISUALIZATIONS_NOT_FOUND`: a requested visualization does not exist or is not available to AI. It answers when every requested visualization was excluded, and the body also lists `visualizationsExcluded`. A missing visualization wins over a rejected request, a rejected request over a timeout, and a timeout over a failed execution.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GenerationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request body is invalid, with the validation errors as `detail`. `VISUALIZATIONS_REJECTED`: the execution backend rejected the request of a visualization, for example for an invalid filter. It answers when every requested visualization was excluded, and the body also lists `visualizationsExcluded`. A missing visualization wins over a rejected request, a rejected request over a timeout, and a timeout over a failed execution.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HTTPValidationError"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/GenerationErrorResponse"
+                                        }
+                                    ]
                                 }
                             }
                         }
                     },
                     "429": {
-                        "description": "AI query limit exceeded."
+                        "description": "`LIMIT_EXCEEDED`: the AI query limit is reached."
                     },
                     "502": {
-                        "description": "The upstream LLM provider failed. The body carries a `code` field naming the error class."
+                        "description": "`VISUALIZATIONS_FAILED`: no requested visualization could be executed. It answers when every requested visualization was excluded, and the body also lists `visualizationsExcluded`. A missing visualization wins over a rejected request, a rejected request over a timeout, and a timeout over a failed execution. `EMPTY_ANSWER`: the LLM returned no text. Any other upstream LLM failure carries the name of the error class as `code`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GenerationErrorResponse"
+                                }
+                            }
+                        }
                     },
                     "504": {
-                        "description": "The summary did not finish in time. The body carries a `detail` message."
+                        "description": "`GENERATION_TIMEOUT`: the summary did not finish in time. When no visualization finished within the execution time limit, the body also lists `visualizationsExcluded`. When the overall time limit runs out, it does not.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GenerationErrorResponse"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -2607,25 +2673,67 @@
                         }
                     },
                     "400": {
-                        "description": "The call context is missing organization or user, no LLM provider is configured, or no agent is named and the user has no default agent. The last case carries the code `NO_AVAILABLE_AGENT`. LLM-endpoint failures also carry a `code` field naming the error class."
+                        "description": "The call context is missing organization or user, no LLM provider is configured, or no agent is named and the user has no default agent. The last case carries the code `NO_AVAILABLE_AGENT`. LLM-endpoint failures also carry a `code` field naming the error class.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GenerationErrorResponse"
+                                }
+                            }
+                        }
                     },
                     "403": {
-                        "description": "Sharing data with the LLM is disabled for this organization."
+                        "description": "`DATA_SHARING_DISABLED`: sharing data with the LLM is disabled for this organization."
                     },
                     "404": {
-                        "description": "The feature is not enabled for this organization, the agent does not exist or is not available to the user, or a visualization does not exist or is not available to AI."
+                        "description": "The feature is not enabled for this organization, or the agent does not exist or is not available to the user. `VISUALIZATIONS_NOT_FOUND`: a visualization does not exist or is not available to AI.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GenerationErrorResponse"
+                                }
+                            }
+                        }
                     },
                     "422": {
-                        "description": "The request body is invalid, for example `maxCharacters` is out of range. Or the execution backend rejected the request of a visualization, for example for an invalid filter. Then `detail` is a message that names the visualization and gives the reason."
+                        "description": "The request body is invalid, for example `maxCharacters` is out of range. `VISUALIZATIONS_REJECTED`: the execution backend rejected the request of a visualization, for example for an invalid filter. Then `detail` names the visualization and gives the reason.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HTTPValidationError"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/GenerationErrorResponse"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "429": {
-                        "description": "AI query limit exceeded."
+                        "description": "`LIMIT_EXCEEDED`: the AI query limit is reached."
                     },
                     "502": {
-                        "description": "A visualization failed to execute for a reason other than the request, or the upstream LLM provider failed. The body carries a `detail` message or a `code` field naming the error class."
+                        "description": "`VISUALIZATIONS_FAILED`: a visualization failed to execute for a reason other than the request. `EMPTY_ANSWER`: the LLM returned no text. When the upstream LLM provider failed, `code` is the name of the error class.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GenerationErrorResponse"
+                                }
+                            }
+                        }
                     },
                     "504": {
-                        "description": "The takeaway did not finish in time. The body carries a `detail` message."
+                        "description": "`GENERATION_TIMEOUT`: the takeaway did not finish in time.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GenerationErrorResponse"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -4145,7 +4253,7 @@
                     "type": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/Type57"
+                                "$ref": "#/components/schemas/Type69"
                             },
                             {
                                 "type": "null"
@@ -7221,7 +7329,7 @@
                         "description": "An optional human readable title for the dashboard. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type58"
+                        "$ref": "#/components/schemas/Type70"
                     },
                     "user_filters_reset": {
                         "anyOf": [
@@ -7449,7 +7557,7 @@
                         "description": "An optional human readable title for the dashboard. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type58"
+                        "$ref": "#/components/schemas/Type70"
                     },
                     "user_filters_reset": {
                         "anyOf": [
@@ -7587,6 +7695,466 @@
                 ],
                 "title": "DashboardAbsoluteDateFilter"
             },
+            "DashboardAbsoluteGranularityDateFilter": {
+                "anyOf": [
+                    {
+                        "$ref": "#/components/schemas/DashboardAbsoluteGranularityDateFilter1"
+                    },
+                    {
+                        "$ref": "#/components/schemas/DashboardAbsoluteGranularityDateFilter2"
+                    },
+                    {
+                        "$ref": "#/components/schemas/DashboardAbsoluteGranularityDateFilter3"
+                    },
+                    {
+                        "$ref": "#/components/schemas/DashboardAbsoluteGranularityDateFilter4"
+                    }
+                ],
+                "title": "Dashboard absolute granularity date filter",
+                "description": "A dashboard date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected."
+            },
+            "DashboardAbsoluteGranularityDateFilter1": {
+                "properties": {
+                    "date": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Identifier"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "An id of the date dataset to be used for date filter"
+                    },
+                    "empty_values": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValues"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Controls how empty values are handled in the filter."
+                    },
+                    "from": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "From",
+                        "description": "First period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read."
+                    },
+                    "granularity": {
+                        "type": "string",
+                        "const": "WEEK",
+                        "title": "Granularity"
+                    },
+                    "mode": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Mode"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter."
+                    },
+                    "title": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Title",
+                        "description": "Optional title of the filter"
+                    },
+                    "to": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "To",
+                        "description": "Last period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read."
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/Type1"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "type",
+                    "granularity"
+                ],
+                "title": "DashboardAbsoluteGranularityDateFilter1"
+            },
+            "DashboardAbsoluteGranularityDateFilter2": {
+                "properties": {
+                    "date": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Identifier"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "An id of the date dataset to be used for date filter"
+                    },
+                    "empty_values": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValues"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Controls how empty values are handled in the filter."
+                    },
+                    "from": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "From",
+                        "description": "First period. A month, for example 2026-03."
+                    },
+                    "granularity": {
+                        "type": "string",
+                        "const": "MONTH",
+                        "title": "Granularity"
+                    },
+                    "mode": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Mode"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter."
+                    },
+                    "title": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Title",
+                        "description": "Optional title of the filter"
+                    },
+                    "to": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "To",
+                        "description": "Last period. A month, for example 2026-03."
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/Type1"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "type",
+                    "granularity"
+                ],
+                "title": "DashboardAbsoluteGranularityDateFilter2"
+            },
+            "DashboardAbsoluteGranularityDateFilter3": {
+                "properties": {
+                    "date": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Identifier"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "An id of the date dataset to be used for date filter"
+                    },
+                    "empty_values": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValues"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Controls how empty values are handled in the filter."
+                    },
+                    "from": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[1-4]$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "From",
+                        "description": "First period. A quarter, for example 2026-1."
+                    },
+                    "granularity": {
+                        "type": "string",
+                        "const": "QUARTER",
+                        "title": "Granularity"
+                    },
+                    "mode": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Mode"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter."
+                    },
+                    "title": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Title",
+                        "description": "Optional title of the filter"
+                    },
+                    "to": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[1-4]$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "To",
+                        "description": "Last period. A quarter, for example 2026-1."
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/Type1"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "type",
+                    "granularity"
+                ],
+                "title": "DashboardAbsoluteGranularityDateFilter3"
+            },
+            "DashboardAbsoluteGranularityDateFilter4": {
+                "properties": {
+                    "date": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Identifier"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "An id of the date dataset to be used for date filter"
+                    },
+                    "empty_values": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValues"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Controls how empty values are handled in the filter."
+                    },
+                    "from": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "From",
+                        "description": "First period. A year, for example \"2026\". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal."
+                    },
+                    "granularity": {
+                        "type": "string",
+                        "const": "YEAR",
+                        "title": "Granularity"
+                    },
+                    "mode": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Mode"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter."
+                    },
+                    "title": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Title",
+                        "description": "Optional title of the filter"
+                    },
+                    "to": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "To",
+                        "description": "Last period. A year, for example \"2026\". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal."
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/Type1"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "type",
+                    "granularity"
+                ],
+                "title": "DashboardAbsoluteGranularityDateFilter4"
+            },
+            "DashboardAbsoluteGranularityDateFilterBody": {
+                "properties": {
+                    "dataSet": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardFilterObjectRef"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "emptyValueHandling": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardEmptyValueHandling"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "from": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "From"
+                    },
+                    "granularity": {
+                        "type": "string",
+                        "enum": [
+                            "GDC.time.week",
+                            "GDC.time.month",
+                            "GDC.time.quarter",
+                            "GDC.time.year"
+                        ],
+                        "title": "Granularity"
+                    },
+                    "localIdentifier": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Localidentifier"
+                    },
+                    "to": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "To"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "granularity"
+                ],
+                "title": "DashboardAbsoluteGranularityDateFilterBody",
+                "description": "Whole weeks, months, quarters or years. ``from`` and ``to`` are period literals, and one may be left out."
+            },
+            "DashboardAbsoluteGranularityDateFilterItem": {
+                "properties": {
+                    "dashboardAbsoluteGranularityDateFilter": {
+                        "$ref": "#/components/schemas/DashboardAbsoluteGranularityDateFilterBody"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "dashboardAbsoluteGranularityDateFilter"
+                ],
+                "title": "DashboardAbsoluteGranularityDateFilterItem"
+            },
             "DashboardArbitraryAttributeFilterBody": {
                 "properties": {
                     "displayForm": {
@@ -7688,7 +8256,7 @@
                     "mode": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/Mode2"
+                                "$ref": "#/components/schemas/Mode8"
                             },
                             {
                                 "type": "null"
@@ -7764,7 +8332,7 @@
                         "description": "Optional title of the filter"
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type3"
+                        "$ref": "#/components/schemas/Type9"
                     },
                     "using": {
                         "anyOf": [
@@ -7822,7 +8390,7 @@
                     "mode": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/Mode2"
+                                "$ref": "#/components/schemas/Mode8"
                             },
                             {
                                 "type": "null"
@@ -7898,7 +8466,7 @@
                         "description": "Optional title of the filter"
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type3"
+                        "$ref": "#/components/schemas/Type9"
                     },
                     "using": {
                         "anyOf": [
@@ -8223,7 +8791,7 @@
                         "description": "Display title for the filter group"
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type8"
+                        "$ref": "#/components/schemas/Type14"
                     }
                 },
                 "type": "object",
@@ -8317,10 +8885,19 @@
                     "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
                         "anyOf": [
                             {
+                                "$ref": "#/components/schemas/DashboardAbsoluteGranularityDateFilter"
+                            },
+                            {
+                                "$ref": "#/components/schemas/DashboardUnboundedDateFilter"
+                            },
+                            {
                                 "$ref": "#/components/schemas/DashboardAbsoluteDateFilter"
                             },
                             {
                                 "$ref": "#/components/schemas/DashboardRelativeDateFilter"
+                            },
+                            {
+                                "$ref": "#/components/schemas/DashboardPeriodDateFilter"
                             },
                             {
                                 "$ref": "#/components/schemas/DashboardAttributeFilter"
@@ -8345,10 +8922,19 @@
                     "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
                         "anyOf": [
                             {
+                                "$ref": "#/components/schemas/DashboardAbsoluteGranularityDateFilter"
+                            },
+                            {
+                                "$ref": "#/components/schemas/DashboardUnboundedDateFilter"
+                            },
+                            {
                                 "$ref": "#/components/schemas/DashboardAbsoluteDateFilter"
                             },
                             {
                                 "$ref": "#/components/schemas/DashboardRelativeDateFilter"
+                            },
+                            {
+                                "$ref": "#/components/schemas/DashboardPeriodDateFilter"
                             },
                             {
                                 "$ref": "#/components/schemas/DashboardAttributeFilter"
@@ -8543,7 +9129,7 @@
                     "mode": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/Mode6"
+                                "$ref": "#/components/schemas/Mode12"
                             },
                             {
                                 "type": "null"
@@ -8576,7 +9162,7 @@
                         "description": "Optional custom title of the filter to display in the filter bar."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type7"
+                        "$ref": "#/components/schemas/Type13"
                     },
                     "using": {
                         "$ref": "#/components/schemas/MetricIdentifier",
@@ -8769,6 +9355,68 @@
                 "additionalProperties": false,
                 "type": "object",
                 "title": "DashboardPatchPart"
+            },
+            "DashboardPeriodDateFilter": {
+                "properties": {
+                    "date": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Identifier"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "An id of the date dataset to be used for date filter. Without it, the filter is the dashboard's common date filter."
+                    },
+                    "empty_values": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValues"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Controls how empty values are handled in the filter."
+                    },
+                    "mode": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Mode"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter."
+                    },
+                    "parameter": {
+                        "$ref": "#/components/schemas/Identifier",
+                        "description": "An id of the date range parameter (period) the filter uses"
+                    },
+                    "title": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Title",
+                        "description": "Optional title of the filter"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/Type1"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "type",
+                    "parameter"
+                ],
+                "title": "DashboardPeriodDateFilter"
             },
             "DashboardRef": {
                 "properties": {
@@ -9052,7 +9700,7 @@
                     "mode": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/Mode2"
+                                "$ref": "#/components/schemas/Mode8"
                             },
                             {
                                 "type": "null"
@@ -9106,7 +9754,7 @@
                         "description": "Optional title of the filter"
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type5"
+                        "$ref": "#/components/schemas/Type11"
                     },
                     "using": {
                         "anyOf": [
@@ -9194,7 +9842,7 @@
                     "mode": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/Mode2"
+                                "$ref": "#/components/schemas/Mode8"
                             },
                             {
                                 "type": "null"
@@ -9248,7 +9896,7 @@
                         "description": "Optional title of the filter"
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type5"
+                        "$ref": "#/components/schemas/Type11"
                     },
                     "using": {
                         "anyOf": [
@@ -9278,6 +9926,67 @@
                     "value"
                 ],
                 "title": "DashboardTextFilter2"
+            },
+            "DashboardUnboundedDateFilter": {
+                "properties": {
+                    "date": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Identifier"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "An id of the date dataset to be used for date filter"
+                    },
+                    "empty_values": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValues"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Controls how empty values are handled in the filter."
+                    },
+                    "granularity": {
+                        "$ref": "#/components/schemas/DateFilterGranularity-Output"
+                    },
+                    "mode": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Mode"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Setting filter mode to readonly will disable the filter. Setting it to hidden will hide the filter from the dashboard. Setting it to active will enable the filter."
+                    },
+                    "title": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Title",
+                        "description": "Optional title of the filter"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/Type1"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "type",
+                    "granularity"
+                ],
+                "title": "DashboardUnboundedDateFilter"
             },
             "DataLabelsStyle": {
                 "type": "string",
@@ -9749,6 +10458,47 @@
                 ],
                 "title": "FunctionResultContent"
             },
+            "GenerationErrorResponse": {
+                "properties": {
+                    "code": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Code",
+                        "description": "Why the request failed, when the cause is known."
+                    },
+                    "detail": {
+                        "type": "string",
+                        "title": "Detail"
+                    },
+                    "visualizationsExcluded": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "$ref": "#/components/schemas/VisualizationExcludedResponse"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Visualizationsexcluded",
+                        "description": "Every requested visualization, when all of them were excluded."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "detail"
+                ],
+                "title": "GenerationErrorResponse",
+                "description": "The body of a summary or takeaway error."
+            },
             "GrandTotalsPosition": {
                 "type": "string",
                 "enum": [
@@ -9788,7 +10538,17 @@
                 ],
                 "title": "Granularity"
             },
-            "Granularity2": {
+            "Granularity1": {
+                "type": "string",
+                "enum": [
+                    "SECOND",
+                    "MINUTE",
+                    "HOUR",
+                    "DAY"
+                ],
+                "title": "Granularity1"
+            },
+            "Granularity11": {
                 "type": "string",
                 "enum": [
                     "minute",
@@ -9799,7 +10559,7 @@
                     "quarter",
                     "year"
                 ],
-                "title": "Granularity2"
+                "title": "Granularity11"
             },
             "GridLineShape": {
                 "type": "string",
@@ -10620,7 +11380,7 @@
                     "type": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/Type54"
+                                "$ref": "#/components/schemas/Type66"
                             },
                             {
                                 "type": "null"
@@ -11240,7 +12000,16 @@
                 ],
                 "title": "Mode"
             },
-            "Mode2": {
+            "Mode12": {
+                "type": "string",
+                "enum": [
+                    "readonly",
+                    "hidden",
+                    "active"
+                ],
+                "title": "Mode12"
+            },
+            "Mode8": {
                 "type": "string",
                 "enum": [
                     "readonly",
@@ -11250,16 +12019,7 @@
                     "hidden",
                     "active"
                 ],
-                "title": "Mode2"
-            },
-            "Mode6": {
-                "type": "string",
-                "enum": [
-                    "readonly",
-                    "hidden",
-                    "active"
-                ],
-                "title": "Mode6"
+                "title": "Mode8"
             },
             "MultipartContent": {
                 "properties": {
@@ -11527,7 +12287,7 @@
                     "mode": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/Mode6"
+                                "$ref": "#/components/schemas/Mode12"
                             },
                             {
                                 "type": "null"
@@ -11547,7 +12307,7 @@
                         "description": "The label shown in the filter bar instead of the parameter's title."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type23",
+                        "$ref": "#/components/schemas/Type34",
                         "description": "The data type of the parameter. Must match the type in the parameter definition."
                     },
                     "value": {
@@ -12334,6 +13094,340 @@
                 ],
                 "title": "Query"
             },
+            "QueryAbsoluteGranularityDateFilter": {
+                "anyOf": [
+                    {
+                        "$ref": "#/components/schemas/QueryAbsoluteGranularityDateFilter1"
+                    },
+                    {
+                        "$ref": "#/components/schemas/QueryAbsoluteGranularityDateFilter2"
+                    },
+                    {
+                        "$ref": "#/components/schemas/QueryAbsoluteGranularityDateFilter3"
+                    },
+                    {
+                        "$ref": "#/components/schemas/QueryAbsoluteGranularityDateFilter4"
+                    }
+                ],
+                "title": "Absolute granularity date filter",
+                "description": "A visualisation date filter over whole weeks, months, quarters or years. from and to are period literals, and at least one of them is set. A full date is rejected."
+            },
+            "QueryAbsoluteGranularityDateFilter1": {
+                "properties": {
+                    "empty_values": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValues"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Controls how empty values are handled in the filter."
+                    },
+                    "from": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "From",
+                        "description": "First period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read."
+                    },
+                    "granularity": {
+                        "type": "string",
+                        "const": "WEEK",
+                        "title": "Granularity"
+                    },
+                    "to": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "To",
+                        "description": "Last period. An ISO-8601 week, for example 2026-05. Week 53 is accepted by the pattern and checked against the year when the filter is read."
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/Type27"
+                    },
+                    "using": {
+                        "type": "string",
+                        "title": "Using",
+                        "description": "Date dataset identifier to use for this field."
+                    },
+                    "with": {
+                        "anyOf": [
+                            {
+                                "patternProperties": {
+                                    "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
+                                        "$ref": "#/components/schemas/QueryAttributeFilter"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "With",
+                        "description": "Attribute filters to apply together with this date filter."
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "type",
+                    "using",
+                    "granularity"
+                ],
+                "title": "QueryAbsoluteGranularityDateFilter1"
+            },
+            "QueryAbsoluteGranularityDateFilter2": {
+                "properties": {
+                    "empty_values": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValues"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Controls how empty values are handled in the filter."
+                    },
+                    "from": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "From",
+                        "description": "First period. A month, for example 2026-03."
+                    },
+                    "granularity": {
+                        "type": "string",
+                        "const": "MONTH",
+                        "title": "Granularity"
+                    },
+                    "to": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "To",
+                        "description": "Last period. A month, for example 2026-03."
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/Type27"
+                    },
+                    "using": {
+                        "type": "string",
+                        "title": "Using",
+                        "description": "Date dataset identifier to use for this field."
+                    },
+                    "with": {
+                        "anyOf": [
+                            {
+                                "patternProperties": {
+                                    "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
+                                        "$ref": "#/components/schemas/QueryAttributeFilter"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "With",
+                        "description": "Attribute filters to apply together with this date filter."
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "type",
+                    "using",
+                    "granularity"
+                ],
+                "title": "QueryAbsoluteGranularityDateFilter2"
+            },
+            "QueryAbsoluteGranularityDateFilter3": {
+                "properties": {
+                    "empty_values": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValues"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Controls how empty values are handled in the filter."
+                    },
+                    "from": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[1-4]$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "From",
+                        "description": "First period. A quarter, for example 2026-1."
+                    },
+                    "granularity": {
+                        "type": "string",
+                        "const": "QUARTER",
+                        "title": "Granularity"
+                    },
+                    "to": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[1-4]$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "To",
+                        "description": "Last period. A quarter, for example 2026-1."
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/Type27"
+                    },
+                    "using": {
+                        "type": "string",
+                        "title": "Using",
+                        "description": "Date dataset identifier to use for this field."
+                    },
+                    "with": {
+                        "anyOf": [
+                            {
+                                "patternProperties": {
+                                    "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
+                                        "$ref": "#/components/schemas/QueryAttributeFilter"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "With",
+                        "description": "Attribute filters to apply together with this date filter."
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "type",
+                    "using",
+                    "granularity"
+                ],
+                "title": "QueryAbsoluteGranularityDateFilter3"
+            },
+            "QueryAbsoluteGranularityDateFilter4": {
+                "properties": {
+                    "empty_values": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValues"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Controls how empty values are handled in the filter."
+                    },
+                    "from": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "From",
+                        "description": "First period. A year, for example \"2026\". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal."
+                    },
+                    "granularity": {
+                        "type": "string",
+                        "const": "YEAR",
+                        "title": "Granularity"
+                    },
+                    "to": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "To",
+                        "description": "Last period. A year, for example \"2026\". Quote it: an unquoted year is a YAML number, which the conversion rejects as a period literal."
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/Type27"
+                    },
+                    "using": {
+                        "type": "string",
+                        "title": "Using",
+                        "description": "Date dataset identifier to use for this field."
+                    },
+                    "with": {
+                        "anyOf": [
+                            {
+                                "patternProperties": {
+                                    "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
+                                        "$ref": "#/components/schemas/QueryAttributeFilter"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "With",
+                        "description": "Attribute filters to apply together with this date filter."
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "type",
+                    "using",
+                    "granularity"
+                ],
+                "title": "QueryAbsoluteGranularityDateFilter4"
+            },
             "QueryAttributeFilter": {
                 "properties": {
                     "display_as": {
@@ -12361,7 +13455,7 @@
                         "title": "State"
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type11"
+                        "$ref": "#/components/schemas/Type18"
                     },
                     "using": {
                         "anyOf": [
@@ -12423,7 +13517,7 @@
                         "description": "Sort direction."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type48"
+                        "$ref": "#/components/schemas/Type60"
                     }
                 },
                 "additionalProperties": false,
@@ -12438,13 +13532,20 @@
             "QueryDateFilter": {
                 "anyOf": [
                     {
+                        "$ref": "#/components/schemas/QueryAbsoluteGranularityDateFilter"
+                    },
+                    {
                         "$ref": "#/components/schemas/QueryDateFilter1"
                     },
                     {
                         "$ref": "#/components/schemas/QueryDateFilter2"
+                    },
+                    {
+                        "$ref": "#/components/schemas/QueryDateFilter3"
                     }
                 ],
-                "title": "Date Filter"
+                "title": "Date Filter",
+                "description": "Relative filters use numeric from and to. A day or datetime range omits granularity or sets DAY, HOUR, MINUTE or SECOND and uses full dates. Whole weeks, months, quarters and years set WEEK, MONTH, QUARTER or YEAR and use period literals."
             },
             "QueryDateFilter1": {
                 "properties": {
@@ -12488,7 +13589,7 @@
                         "description": "A relative granularity to which the filter will be applied."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type9"
+                        "$ref": "#/components/schemas/Type15"
                     },
                     "using": {
                         "type": "string",
@@ -12548,6 +13649,17 @@
                         "title": "From",
                         "description": "A date from which the filter will be applied. YYYY-MM-DD, or YYYY-MM-DD HH:mm for hour/minute, or YYYY-MM-DD HH:mm:ss for hour/minute/second granularities."
                     },
+                    "granularity": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Granularity1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Omitted or DAY is a range of days. SECOND, MINUTE and HOUR are a range of datetimes. Whole weeks, months, quarters and years use WEEK, MONTH, QUARTER or YEAR and a period literal, not a full date."
+                    },
                     "to": {
                         "anyOf": [
                             {
@@ -12562,7 +13674,7 @@
                         "description": "A date to which the filter will be applied. YYYY-MM-DD, or YYYY-MM-DD HH:mm for hour/minute, or YYYY-MM-DD HH:mm:ss for hour/minute/second granularities."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type9"
+                        "$ref": "#/components/schemas/Type15"
                     },
                     "using": {
                         "type": "string",
@@ -12594,6 +13706,59 @@
                     "using"
                 ],
                 "title": "QueryDateFilter2"
+            },
+            "QueryDateFilter3": {
+                "properties": {
+                    "empty_values": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EmptyValues"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Controls how empty values are handled in the filter."
+                    },
+                    "parameter": {
+                        "type": "string",
+                        "title": "Parameter",
+                        "description": "An id of the date range parameter (period) the filter uses."
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/Type15"
+                    },
+                    "using": {
+                        "type": "string",
+                        "title": "Using",
+                        "description": "Date dataset identifier to use for this field."
+                    },
+                    "with": {
+                        "anyOf": [
+                            {
+                                "patternProperties": {
+                                    "^(?!\\.)[.A-Za-z0-9_-]{1,255}$": {
+                                        "$ref": "#/components/schemas/QueryAttributeFilter"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "With",
+                        "description": "Attribute filters to apply together with this date filter."
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "type",
+                    "using",
+                    "parameter"
+                ],
+                "title": "QueryDateFilter3"
             },
             "QueryField": {
                 "anyOf": [
@@ -12886,7 +14051,7 @@
                         "description": "A field title."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type46",
+                        "$ref": "#/components/schemas/Type58",
                         "description": "Type of relative period metric related to another metric in list."
                     },
                     "using": {
@@ -12936,7 +14101,7 @@
                         "description": "A field title."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type47",
+                        "$ref": "#/components/schemas/Type59",
                         "description": "Type of relative period metric related to another metric in list."
                     },
                     "using": {
@@ -13014,7 +14179,7 @@
                         "title": "Metrics"
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type49"
+                        "$ref": "#/components/schemas/Type61"
                     }
                 },
                 "additionalProperties": false,
@@ -13091,7 +14256,7 @@
                         "description": "Null values will be treated as zero."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type14"
+                        "$ref": "#/components/schemas/Type21"
                     },
                     "using": {
                         "anyOf": [
@@ -13159,7 +14324,7 @@
                         "description": "Null values will be treated as zero."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type14"
+                        "$ref": "#/components/schemas/Type21"
                     },
                     "using": {
                         "anyOf": [
@@ -13243,7 +14408,7 @@
                         "description": "To value to use in condition for this filter."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type14"
+                        "$ref": "#/components/schemas/Type21"
                     },
                     "using": {
                         "anyOf": [
@@ -13312,7 +14477,7 @@
                         "description": "Optional array of attribute or label references or local identifiers to apply dimensionality to the filter."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type14"
+                        "$ref": "#/components/schemas/Type21"
                     },
                     "using": {
                         "anyOf": [
@@ -13431,7 +14596,7 @@
                         "description": "Number of top N values to use in this filter."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type18"
+                        "$ref": "#/components/schemas/Type25"
                     },
                     "using": {
                         "anyOf": [
@@ -13505,7 +14670,7 @@
                         "description": "Number of top N values to use in this filter."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type18"
+                        "$ref": "#/components/schemas/Type25"
                     },
                     "using": {
                         "anyOf": [
@@ -13588,7 +14753,7 @@
                         "description": "Configures the label used for representing attribute filter elements in UI."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type12"
+                        "$ref": "#/components/schemas/Type19"
                     },
                     "using": {
                         "anyOf": [
@@ -13659,7 +14824,7 @@
                         "description": "Configures the label used for representing attribute filter elements in UI."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type12"
+                        "$ref": "#/components/schemas/Type19"
                     },
                     "using": {
                         "anyOf": [
@@ -13986,7 +15151,7 @@
                         "title": "From"
                     },
                     "granularity": {
-                        "$ref": "#/components/schemas/Granularity2"
+                        "$ref": "#/components/schemas/Granularity11"
                     },
                     "to": {
                         "type": "integer",
@@ -16008,7 +17173,7 @@
                         },
                         "type": "array",
                         "title": "Skills",
-                        "description": "Skills that turned on, sorted by name. Never empty: no change means no item. Each model call is compared with the previous call of the same turn. The first call of a turn is compared with the conversation's stored skills. Stored skills change only when the agent selects skills itself, never on a pinned turn. A pinned skill is reported on every turn that pins it. So is a skill added for the user's open dashboard or visualization. The turn after a pinned turn reports nothing for the stored skills it returns to."
+                        "description": "Skills that turned on or came back into use, sorted by name. Never empty. Each model call is compared with the previous call of the same turn. The first call of a turn is compared with the conversation's stored skills. Stored skills change only when the agent selects skills itself, never on a pinned turn. A pinned skill is reported on every turn that pins it. So is a skill added for the user's open dashboard or visualization. A stored skill comes back into use once per turn, after the turn calls its own tool. A tool is its own when no other selectable skill has it. An MCP-backed skill counts only while it is selected. The search_objects tool is always the search skill's own. So a later turn that drafts a dashboard reports dashboard_builder before its answer. With the default agent, a question answered with a chart reports no dashboard skill."
                     },
                     "type": {
                         "type": "string",
@@ -16024,7 +17189,7 @@
                     "skills"
                 ],
                 "title": "SkillsActivatedContent",
-                "description": "Skills that became available to the agent before a model call.\n\nReplay returns it with the itemId, itemIndex and createdAt it streamed with. Replay omits it\nfor a failed model call and for turns stored without skill data."
+                "description": "Skills that became available to the agent, or came back into use, before a model call.\n\nReplay returns it with the itemId, itemIndex and createdAt it streamed with. Replay omits it\nfor a failed model call and for turns stored without skill data."
             },
             "State": {
                 "properties": {
@@ -16134,7 +17299,7 @@
                     "mode": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/Mode6"
+                                "$ref": "#/components/schemas/Mode12"
                             },
                             {
                                 "type": "null"
@@ -16154,7 +17319,7 @@
                         "description": "The label shown in the filter bar instead of the parameter's title."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type22",
+                        "$ref": "#/components/schemas/Type33",
                         "description": "The data type of the parameter. Must match the type in the parameter definition."
                     },
                     "value": {
@@ -16245,6 +17410,9 @@
                                     "$ref": "#/components/schemas/DashboardParameterizedDateFilterItem"
                                 },
                                 {
+                                    "$ref": "#/components/schemas/DashboardAbsoluteGranularityDateFilterItem"
+                                },
+                                {
                                     "$ref": "#/components/schemas/DashboardAttributeFilterItem"
                                 },
                                 {
@@ -16267,9 +17435,15 @@
                         "format": "date-time",
                         "title": "Generatedat"
                     },
+                    "noData": {
+                        "type": "boolean",
+                        "title": "Nodata",
+                        "description": "`true` when no included visualization has data for the filters. Then no summary is written and nothing is charged."
+                    },
                     "summary": {
                         "type": "string",
-                        "title": "Summary"
+                        "title": "Summary",
+                        "description": "The summary text. When `noData` is `true` it holds a fixed notice instead of a summary; that notice is deprecated, so read `noData` rather than the text."
                     },
                     "tabId": {
                         "anyOf": [
@@ -16300,6 +17474,7 @@
                 "type": "object",
                 "required": [
                     "summary",
+                    "noData",
                     "filterContext",
                     "visualizationsIncluded",
                     "visualizationsExcluded",
@@ -16324,6 +17499,9 @@
                                         },
                                         {
                                             "$ref": "#/components/schemas/DashboardParameterizedDateFilterItem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/DashboardAbsoluteGranularityDateFilterItem"
                                         },
                                         {
                                             "$ref": "#/components/schemas/DashboardAttributeFilterItem"
@@ -16447,9 +17625,15 @@
                         "format": "date-time",
                         "title": "Generatedat"
                     },
+                    "noData": {
+                        "type": "boolean",
+                        "title": "Nodata",
+                        "description": "`true` when no included visualization has data for the filters. Then no summary is written and nothing is charged."
+                    },
                     "summary": {
                         "type": "string",
-                        "title": "Summary"
+                        "title": "Summary",
+                        "description": "The summary text. When `noData` is `true` it holds a fixed notice instead of a summary; that notice is deprecated, so read `noData` rather than the text."
                     },
                     "tabId": {
                         "anyOf": [
@@ -16480,6 +17664,7 @@
                 "type": "object",
                 "required": [
                     "summary",
+                    "noData",
                     "filterContext",
                     "visualizationsIncluded",
                     "visualizationsExcluded",
@@ -17147,7 +18332,7 @@
                         "description": "A total title."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type53"
+                        "$ref": "#/components/schemas/Type65"
                     },
                     "using": {
                         "type": "string",
@@ -17170,94 +18355,163 @@
                 ],
                 "title": "Type1"
             },
+            "Type100": {
+                "type": "string",
+                "enum": [
+                    "sankey_chart"
+                ],
+                "title": "Type100"
+            },
+            "Type101": {
+                "type": "string",
+                "enum": [
+                    "headline_chart"
+                ],
+                "title": "Type101"
+            },
+            "Type102": {
+                "type": "string",
+                "enum": [
+                    "combo_chart"
+                ],
+                "title": "Type102"
+            },
+            "Type103": {
+                "type": "string",
+                "enum": [
+                    "geo_chart"
+                ],
+                "title": "Type103"
+            },
+            "Type104": {
+                "type": "string",
+                "enum": [
+                    "geo_area_chart"
+                ],
+                "title": "Type104"
+            },
+            "Type105": {
+                "type": "string",
+                "enum": [
+                    "repeater_chart"
+                ],
+                "title": "Type105"
+            },
+            "Type106": {
+                "type": "string",
+                "enum": [
+                    "radar_chart"
+                ],
+                "title": "Type106"
+            },
             "Type11": {
+                "type": "string",
+                "enum": [
+                    "text_filter"
+                ],
+                "title": "Type11"
+            },
+            "Type13": {
+                "type": "string",
+                "enum": [
+                    "metric_value_filter"
+                ],
+                "title": "Type13"
+            },
+            "Type14": {
+                "type": "string",
+                "enum": [
+                    "filter_group"
+                ],
+                "title": "Type14"
+            },
+            "Type15": {
+                "type": "string",
+                "enum": [
+                    "date_filter"
+                ],
+                "title": "Type15"
+            },
+            "Type18": {
                 "type": "string",
                 "enum": [
                     "attribute_filter"
                 ],
-                "title": "Type11"
+                "title": "Type18"
             },
-            "Type12": {
+            "Type19": {
                 "type": "string",
                 "enum": [
                     "text_filter",
                     "text_filter"
                 ],
-                "title": "Type12"
+                "title": "Type19"
             },
-            "Type14": {
+            "Type21": {
                 "type": "string",
                 "enum": [
                     "metric_value_filter"
                 ],
-                "title": "Type14"
+                "title": "Type21"
             },
-            "Type18": {
+            "Type25": {
                 "type": "string",
                 "enum": [
                     "ranking_filter",
                     "ranking_filter"
                 ],
-                "title": "Type18"
+                "title": "Type25"
             },
-            "Type22": {
+            "Type27": {
+                "type": "string",
+                "enum": [
+                    "date_filter"
+                ],
+                "title": "Type27"
+            },
+            "Type33": {
                 "type": "string",
                 "enum": [
                     "STRING"
                 ],
-                "title": "Type22"
+                "title": "Type33"
             },
-            "Type23": {
+            "Type34": {
                 "type": "string",
                 "enum": [
                     "NUMBER"
                 ],
-                "title": "Type23"
+                "title": "Type34"
             },
-            "Type3": {
-                "type": "string",
-                "enum": [
-                    "attribute_filter",
-                    "attribute_filter"
-                ],
-                "title": "Type3"
-            },
-            "Type46": {
+            "Type58": {
                 "type": "string",
                 "enum": [
                     "PREVIOUS_YEAR"
                 ],
-                "title": "Type46"
+                "title": "Type58"
             },
-            "Type47": {
+            "Type59": {
                 "type": "string",
                 "enum": [
                     "PREVIOUS_PERIOD"
                 ],
-                "title": "Type47"
+                "title": "Type59"
             },
-            "Type48": {
+            "Type60": {
                 "type": "string",
                 "enum": [
                     "attribute_sort"
                 ],
-                "title": "Type48"
+                "title": "Type60"
             },
-            "Type49": {
+            "Type61": {
                 "type": "string",
                 "enum": [
                     "metric_sort"
                 ],
-                "title": "Type49"
+                "title": "Type61"
             },
-            "Type5": {
-                "type": "string",
-                "enum": [
-                    "text_filter"
-                ],
-                "title": "Type5"
-            },
-            "Type53": {
+            "Type65": {
                 "type": "string",
                 "enum": [
                     "SUM",
@@ -17267,213 +18521,151 @@
                     "MED",
                     "NAT"
                 ],
-                "title": "Type53"
+                "title": "Type65"
             },
-            "Type54": {
+            "Type66": {
                 "type": "string",
                 "enum": [
                     "pushpin",
                     "area"
                 ],
-                "title": "Type54"
+                "title": "Type66"
             },
-            "Type57": {
+            "Type69": {
                 "type": "string",
                 "enum": [
                     "solid",
                     "pattern",
                     "outline"
                 ],
-                "title": "Type57"
+                "title": "Type69"
             },
-            "Type58": {
+            "Type70": {
                 "type": "string",
                 "enum": [
                     "dashboard"
                 ],
-                "title": "Type58"
-            },
-            "Type7": {
-                "type": "string",
-                "enum": [
-                    "metric_value_filter"
-                ],
-                "title": "Type7"
-            },
-            "Type72": {
-                "type": "string",
-                "enum": [
-                    "table"
-                ],
-                "title": "Type72"
-            },
-            "Type73": {
-                "type": "string",
-                "enum": [
-                    "bar_chart"
-                ],
-                "title": "Type73"
-            },
-            "Type74": {
-                "type": "string",
-                "enum": [
-                    "column_chart"
-                ],
-                "title": "Type74"
-            },
-            "Type75": {
-                "type": "string",
-                "enum": [
-                    "line_chart"
-                ],
-                "title": "Type75"
-            },
-            "Type76": {
-                "type": "string",
-                "enum": [
-                    "area_chart"
-                ],
-                "title": "Type76"
-            },
-            "Type77": {
-                "type": "string",
-                "enum": [
-                    "scatter_chart"
-                ],
-                "title": "Type77"
-            },
-            "Type78": {
-                "type": "string",
-                "enum": [
-                    "bubble_chart"
-                ],
-                "title": "Type78"
-            },
-            "Type79": {
-                "type": "string",
-                "enum": [
-                    "pie_chart"
-                ],
-                "title": "Type79"
-            },
-            "Type8": {
-                "type": "string",
-                "enum": [
-                    "filter_group"
-                ],
-                "title": "Type8"
-            },
-            "Type80": {
-                "type": "string",
-                "enum": [
-                    "donut_chart"
-                ],
-                "title": "Type80"
-            },
-            "Type81": {
-                "type": "string",
-                "enum": [
-                    "treemap_chart"
-                ],
-                "title": "Type81"
-            },
-            "Type82": {
-                "type": "string",
-                "enum": [
-                    "pyramid_chart"
-                ],
-                "title": "Type82"
-            },
-            "Type83": {
-                "type": "string",
-                "enum": [
-                    "funnel_chart"
-                ],
-                "title": "Type83"
+                "title": "Type70"
             },
             "Type84": {
                 "type": "string",
                 "enum": [
-                    "heatmap_chart"
+                    "table"
                 ],
                 "title": "Type84"
             },
             "Type85": {
                 "type": "string",
                 "enum": [
-                    "bullet_chart"
+                    "bar_chart"
                 ],
                 "title": "Type85"
             },
             "Type86": {
                 "type": "string",
                 "enum": [
-                    "waterfall_chart"
+                    "column_chart"
                 ],
                 "title": "Type86"
             },
             "Type87": {
                 "type": "string",
                 "enum": [
-                    "dependency_wheel_chart"
+                    "line_chart"
                 ],
                 "title": "Type87"
             },
             "Type88": {
                 "type": "string",
                 "enum": [
-                    "sankey_chart"
+                    "area_chart"
                 ],
                 "title": "Type88"
             },
             "Type89": {
                 "type": "string",
                 "enum": [
-                    "headline_chart"
+                    "scatter_chart"
                 ],
                 "title": "Type89"
             },
             "Type9": {
                 "type": "string",
                 "enum": [
-                    "date_filter"
+                    "attribute_filter",
+                    "attribute_filter"
                 ],
                 "title": "Type9"
             },
             "Type90": {
                 "type": "string",
                 "enum": [
-                    "combo_chart"
+                    "bubble_chart"
                 ],
                 "title": "Type90"
             },
             "Type91": {
                 "type": "string",
                 "enum": [
-                    "geo_chart"
+                    "pie_chart"
                 ],
                 "title": "Type91"
             },
             "Type92": {
                 "type": "string",
                 "enum": [
-                    "geo_area_chart"
+                    "donut_chart"
                 ],
                 "title": "Type92"
             },
             "Type93": {
                 "type": "string",
                 "enum": [
-                    "repeater_chart"
+                    "treemap_chart"
                 ],
                 "title": "Type93"
             },
             "Type94": {
                 "type": "string",
                 "enum": [
-                    "radar_chart"
+                    "pyramid_chart"
                 ],
                 "title": "Type94"
+            },
+            "Type95": {
+                "type": "string",
+                "enum": [
+                    "funnel_chart"
+                ],
+                "title": "Type95"
+            },
+            "Type96": {
+                "type": "string",
+                "enum": [
+                    "heatmap_chart"
+                ],
+                "title": "Type96"
+            },
+            "Type97": {
+                "type": "string",
+                "enum": [
+                    "bullet_chart"
+                ],
+                "title": "Type97"
+            },
+            "Type98": {
+                "type": "string",
+                "enum": [
+                    "waterfall_chart"
+                ],
+                "title": "Type98"
+            },
+            "Type99": {
+                "type": "string",
+                "enum": [
+                    "dependency_wheel_chart"
+                ],
+                "title": "Type99"
             },
             "UploadDocumentResponse": {
                 "properties": {
@@ -18562,7 +19754,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type72",
+                        "$ref": "#/components/schemas/Type84",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -18700,7 +19892,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type81",
+                        "$ref": "#/components/schemas/Type93",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -18836,7 +20028,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type82",
+                        "$ref": "#/components/schemas/Type94",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -18972,7 +20164,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type83",
+                        "$ref": "#/components/schemas/Type95",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -19140,7 +20332,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type84",
+                        "$ref": "#/components/schemas/Type96",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -19283,7 +20475,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type85",
+                        "$ref": "#/components/schemas/Type97",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -19419,7 +20611,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type86",
+                        "$ref": "#/components/schemas/Type98",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -19577,7 +20769,7 @@
                         "description": "A to attribute in this visualisation."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type87",
+                        "$ref": "#/components/schemas/Type99",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -19742,7 +20934,7 @@
                         "description": "A to attribute in this visualisation."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type88",
+                        "$ref": "#/components/schemas/Type100",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -19885,7 +21077,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type89",
+                        "$ref": "#/components/schemas/Type101",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -20019,7 +21211,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type90",
+                        "$ref": "#/components/schemas/Type102",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -20172,7 +21364,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type73",
+                        "$ref": "#/components/schemas/Type85",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -20332,7 +21524,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type91",
+                        "$ref": "#/components/schemas/Type103",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -20485,7 +21677,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type92",
+                        "$ref": "#/components/schemas/Type104",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -20653,7 +21845,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type93",
+                        "$ref": "#/components/schemas/Type105",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -20791,7 +21983,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type94",
+                        "$ref": "#/components/schemas/Type106",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -20944,7 +22136,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type74",
+                        "$ref": "#/components/schemas/Type86",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -21097,7 +22289,7 @@
                         "description": "A list of trend by attributes in this visualisation."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type75",
+                        "$ref": "#/components/schemas/Type87",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -21250,7 +22442,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type76",
+                        "$ref": "#/components/schemas/Type88",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -21410,7 +22602,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type77",
+                        "$ref": "#/components/schemas/Type89",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -21570,7 +22762,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type78",
+                        "$ref": "#/components/schemas/Type90",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -21706,7 +22898,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type79",
+                        "$ref": "#/components/schemas/Type91",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -21842,7 +23034,7 @@
                         "description": "An optional human readable title for the visualisation. Will be derived from id if not provided explicitly."
                     },
                     "type": {
-                        "$ref": "#/components/schemas/Type80",
+                        "$ref": "#/components/schemas/Type92",
                         "description": "Type of visualisation."
                     },
                     "view_by": {
@@ -21905,6 +23097,66 @@
                     "to"
                 ],
                 "title": "VisualizationAbsoluteDateFilter"
+            },
+            "VisualizationAbsoluteGranularityDateFilter": {
+                "properties": {
+                    "from": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "From"
+                    },
+                    "granularity": {
+                        "type": "string",
+                        "enum": [
+                            "WEEK",
+                            "MONTH",
+                            "QUARTER",
+                            "YEAR"
+                        ],
+                        "title": "Granularity"
+                    },
+                    "to": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "To"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "date_filter",
+                        "title": "Type"
+                    },
+                    "using": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Using"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "type",
+                    "granularity"
+                ],
+                "title": "VisualizationAbsoluteGranularityDateFilter",
+                "description": "Whole weeks, months, quarters or years. The bounds are period literals, and one of them may be left out."
             },
             "VisualizationAttributeFilter": {
                 "properties": {
@@ -22052,9 +23304,15 @@
             },
             "VisualizationExcludedResponse": {
                 "properties": {
+                    "code": {
+                        "type": "string",
+                        "title": "Code",
+                        "description": "Why the visualization was left out: `NOT_FOUND` (it does not exist or is not available to AI), `REJECTED` (the execution backend rejected its request, for example for an invalid filter), `TIMED_OUT` (it did not finish in time) or `EXECUTION_FAILED` (its execution failed). More values can be added. Treat an unknown value as `EXECUTION_FAILED`."
+                    },
                     "reason": {
                         "type": "string",
-                        "title": "Reason"
+                        "title": "Reason",
+                        "description": "Why the visualization was left out, in English. Read `code` to branch on it."
                     },
                     "title": {
                         "anyOf": [
@@ -22075,7 +23333,8 @@
                 "type": "object",
                 "required": [
                     "visualizationId",
-                    "reason"
+                    "reason",
+                    "code"
                 ],
                 "title": "VisualizationExcludedResponse"
             },
@@ -22089,6 +23348,9 @@
                     },
                     {
                         "$ref": "#/components/schemas/VisualizationRelativeDateFilter"
+                    },
+                    {
+                        "$ref": "#/components/schemas/VisualizationAbsoluteGranularityDateFilter"
                     },
                     {
                         "$ref": "#/components/schemas/VisualizationMetricValueComparisonFilter"

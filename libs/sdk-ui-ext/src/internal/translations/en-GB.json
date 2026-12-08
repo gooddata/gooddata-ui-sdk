@@ -672,6 +672,7 @@
     "objectShare.adminNote": "You and all other administrators have full access to every object.",
     "objectShare.visualizationManagerNote": "You can edit and share any visualisation in this workspace.",
     "objectShare.grantee.coveredByWorkspacePermission": "Your workspace permissions let you edit and share all visualisations, so this can't be lowered or removed here.",
+    "objectShare.grantee.soleEditor": "You are the only one with edit permission on this object. Give someone else edit permission first.",
     "objectShare.emptyGrantees": "The object has not been shared with anyone.",
     "objectShare.emptyGrantees.hint": "Add individual users or user groups.",
     "objectShare.toast.granteeAdded": "Success! Access was granted.",

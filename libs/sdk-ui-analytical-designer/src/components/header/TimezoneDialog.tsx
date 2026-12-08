@@ -101,7 +101,7 @@ export function TimezoneDialog({ onClose }: ITimezoneDialogProps): ReactElement 
                     searchPlaceholder={intl.formatMessage({
                         id: "timezoneDialog.select.searchPlaceholder",
                     })}
-                    ariaLabel={intl.formatMessage({ id: "timezoneDialog.title" })}
+                    accessibilityConfig={{ ariaLabel: intl.formatMessage({ id: "timezoneDialog.title" }) }}
                     noMatchLabel={intl.formatMessage({ id: "timezoneDialog.select.noMatch" })}
                 />
                 {currentTimeOfTimezone ? (

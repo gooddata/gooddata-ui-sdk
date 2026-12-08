@@ -33,6 +33,7 @@ import { BlockProviders, VALID_FILTERS_RESULT } from "../tests/scheduledEmailBlo
 import { getDefaultCronExpression } from "../utils/cron.js";
 import { TIMEZONE_DEFAULT } from "../utils/timezone.js";
 
+import { ScheduledEmailDialogAttachments } from "./ScheduledEmailDialogAttachments.js";
 import { ScheduledEmailDialogDashboardAttachments } from "./ScheduledEmailDialogDashboardAttachments.js";
 import { ScheduledEmailDialogEvaluationMode } from "./ScheduledEmailDialogEvaluationMode.js";
 import { ScheduledEmailDialogMessage } from "./ScheduledEmailDialogMessage.js";
@@ -343,6 +344,61 @@ const WIDGET_DIALOG_CONTEXT = {
     insight: SENTINEL_INSIGHT,
 };
 
+const MULTIPLE_ATTACHMENTS_CONTEXT = {
+    ...AUTOMATIONS_CONTEXT,
+    features: { ...AUTOMATIONS_CONTEXT.features, enableScheduledExportMultipleAttachments: true },
+};
+
+describe("ScheduledEmailDialogAttachments", () => {
+    it("renders the attachment pills when scheduled exports may send several attachments", () => {
+        const { container } = render(
+            <BlockProviders automationsContext={MULTIPLE_ATTACHMENTS_CONTEXT}>
+                <ScheduledEmailDialogAttachments />
+            </BlockProviders>,
+        );
+        expect(container.querySelectorAll(".gd-attachment-pills")).toHaveLength(1);
+    });
+
+    it("renders nothing when scheduled exports send the attachments of one object", () => {
+        const { container } = render(
+            <BlockProviders>
+                <ScheduledEmailDialogAttachments />
+            </BlockProviders>,
+        );
+        expect(container).toBeEmptyDOMElement();
+    });
+
+    it("renders nothing while the dialog context is loading", () => {
+        const { container } = render(
+            <BlockProviders
+                automationsContext={MULTIPLE_ATTACHMENTS_CONTEXT}
+                dialogContext={{ ...SCHEDULED_EMAIL_DIALOG_CONTEXT, isLoading: true }}
+            >
+                <ScheduledEmailDialogAttachments />
+            </BlockProviders>,
+        );
+        expect(container).toBeEmptyDOMElement();
+    });
+
+    it.each([
+        ["one object", AUTOMATIONS_CONTEXT, 0],
+        ["several attachments", MULTIPLE_ATTACHMENTS_CONTEXT, 1],
+    ])(
+        "renders exactly one attachments group with all three attachment blocks, for %s",
+        (_, automationsContext, pills) => {
+            const { container } = render(
+                <BlockProviders automationsContext={automationsContext} dialogContext={WIDGET_DIALOG_CONTEXT}>
+                    <ScheduledEmailDialogAttachments />
+                    <ScheduledEmailDialogWidgetAttachments />
+                    <ScheduledEmailDialogDashboardAttachments />
+                </BlockProviders>,
+            );
+            expect(container.querySelectorAll(".gd-attachment-list")).toHaveLength(1);
+            expect(container.querySelectorAll(".gd-attachment-pills")).toHaveLength(pills);
+        },
+    );
+});
+
 describe("ScheduledEmailDialogWidgetAttachments", () => {
     it("renders the attachments group when the dialog context has a widget", () => {
         const { container } = render(
@@ -365,6 +421,18 @@ describe("ScheduledEmailDialogWidgetAttachments", () => {
     it("renders nothing while the dialog context is loading", () => {
         const { container } = render(
             <BlockProviders dialogContext={{ ...WIDGET_DIALOG_CONTEXT, isLoading: true }}>
+                <ScheduledEmailDialogWidgetAttachments />
+            </BlockProviders>,
+        );
+        expect(container).toBeEmptyDOMElement();
+    });
+
+    it("renders nothing when scheduled exports may send several attachments", () => {
+        const { container } = render(
+            <BlockProviders
+                automationsContext={MULTIPLE_ATTACHMENTS_CONTEXT}
+                dialogContext={WIDGET_DIALOG_CONTEXT}
+            >
                 <ScheduledEmailDialogWidgetAttachments />
             </BlockProviders>,
         );
@@ -403,6 +471,15 @@ describe("ScheduledEmailDialogDashboardAttachments", () => {
     it("renders nothing while the dialog context is loading", () => {
         const { container } = render(
             <BlockProviders dialogContext={{ ...SCHEDULED_EMAIL_DIALOG_CONTEXT, isLoading: true }}>
+                <ScheduledEmailDialogDashboardAttachments />
+            </BlockProviders>,
+        );
+        expect(container).toBeEmptyDOMElement();
+    });
+
+    it("renders nothing when scheduled exports may send several attachments", () => {
+        const { container } = render(
+            <BlockProviders automationsContext={MULTIPLE_ATTACHMENTS_CONTEXT}>
                 <ScheduledEmailDialogDashboardAttachments />
             </BlockProviders>,
         );

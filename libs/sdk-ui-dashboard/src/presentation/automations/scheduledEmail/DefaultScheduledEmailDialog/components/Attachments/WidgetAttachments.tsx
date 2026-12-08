@@ -10,20 +10,14 @@ import { Message } from "@gooddata/sdk-ui-kit";
 import { AUTOMATION_ATTACHMENTS_GROUP_LABEL_ID } from "../../../../../constants/automations.js";
 import { type IScheduledEmailDialogWidgetAttachmentsProps } from "../../../types.js";
 
-import { getWidgetAttachmentRestrictions, partitionAttachments } from "./attachmentFormats.js";
+import {
+    ALL_WIDGET_ATTACHMENTS,
+    getWidgetAttachmentRestrictions,
+    partitionAttachments,
+} from "./attachmentFormats.js";
 import { AttachmentsList } from "./AttachmentsList.js";
 import { AttachmentsSelect } from "./AttachmentsSelect.js";
 import { AttachmentsWrapper } from "./AttachmentsWrapper.js";
-
-const ALL_WIDGET_ATTACHMENTS: WidgetAttachmentType[] = [
-    "PNG",
-    "PPTX",
-    "PDF",
-    "PDF_TABULAR",
-    "XLSX",
-    "CSV",
-    "CSV_RAW",
-];
 
 export function WidgetAttachments({
     selectedAttachments,

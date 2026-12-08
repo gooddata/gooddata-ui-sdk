@@ -93,8 +93,8 @@ export interface IWorkspaceCatalogFactoryOptions {
     loadPermissions?: boolean;
 
     /**
-     * Page size of items to load.
-     * Default: 250
+     * Page size of the requests that load the items.
+     * Default: 1000
      */
     pageSize?: number;
 }
@@ -301,10 +301,10 @@ export interface IWorkspaceCatalogFactoryMethods<TFactory, TOptions> {
     withGroups(loadGroups: boolean): TFactory;
 
     /**
-     * Setup whether catalog should fetch production ready items.
-     * Default: 250
+     * Setup page size of the requests that load the items.
+     * Default: 1000
      *
-     * @param pageSize - page size of items
+     * @param pageSize - page size of the requests
      */
     withPageSize(pageSize: number): TFactory;
 

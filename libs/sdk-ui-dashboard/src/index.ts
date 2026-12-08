@@ -2414,6 +2414,12 @@ export type {
     IScheduledEmailDialogMessageProps,
     IScheduledEmailDialogWidgetAttachmentsProps,
     IScheduledEmailDialogDashboardAttachmentsProps,
+    IScheduledEmailDialogAttachmentsProps,
+    IScheduledEmailDialogAttachment,
+    IScheduledEmailDialogAttachmentChange,
+    IScheduledEmailDialogAttachmentSettings,
+    IScheduledEmailDialogAttachmentTemplateIds,
+    ScheduledEmailDialogAttachmentFormat,
     IScheduledEmailDialogEvaluationModeProps,
 } from "./presentation/automations/scheduledEmail/types.js";
 export { DefaultAlertingDialog } from "./presentation/automations/alerting/DefaultAlertingDialog/DefaultAlertingDialog.js";
@@ -2556,6 +2562,7 @@ export {
     useScheduledEmailDialogMessageProps,
     useScheduledEmailDialogWidgetAttachmentsProps,
     useScheduledEmailDialogDashboardAttachmentsProps,
+    useScheduledEmailDialogAttachmentsProps,
     useScheduledEmailDialogEvaluationModeProps,
     type IUseScheduledEmailDialogRecurrencePropsInput,
     type IUseScheduledEmailDialogSubjectPropsInput,
@@ -2569,6 +2576,7 @@ export { DefaultScheduledEmailDialogSubject } from "./presentation/automations/s
 export { DefaultScheduledEmailDialogMessage } from "./presentation/automations/scheduledEmail/DefaultScheduledEmailDialog/components/DefaultScheduledEmailDialogMessage.js";
 export { DefaultScheduledEmailDialogWidgetAttachments } from "./presentation/automations/scheduledEmail/DefaultScheduledEmailDialog/components/DefaultScheduledEmailDialogWidgetAttachments.js";
 export { DefaultScheduledEmailDialogDashboardAttachments } from "./presentation/automations/scheduledEmail/DefaultScheduledEmailDialog/components/DefaultScheduledEmailDialogDashboardAttachments.js";
+export { DefaultScheduledEmailDialogAttachments } from "./presentation/automations/scheduledEmail/DefaultScheduledEmailDialog/components/DefaultScheduledEmailDialogAttachments.js";
 export { DefaultScheduledEmailDialogEvaluationMode } from "./presentation/automations/scheduledEmail/DefaultScheduledEmailDialog/components/DefaultScheduledEmailDialogEvaluationMode.js";
 export { DefaultScheduledEmailDialogTimezone } from "./presentation/automations/scheduledEmail/DefaultScheduledEmailDialog/components/DefaultScheduledEmailDialogTimezone.js";
 export { ScheduledEmailDialogHeader } from "./presentation/automations/scheduledEmail/blocks/ScheduledEmailDialogHeader.js";
@@ -2580,6 +2588,7 @@ export { ScheduledEmailDialogSubject } from "./presentation/automations/schedule
 export { ScheduledEmailDialogMessage } from "./presentation/automations/scheduledEmail/blocks/ScheduledEmailDialogMessage.js";
 export { ScheduledEmailDialogWidgetAttachments } from "./presentation/automations/scheduledEmail/blocks/ScheduledEmailDialogWidgetAttachments.js";
 export { ScheduledEmailDialogDashboardAttachments } from "./presentation/automations/scheduledEmail/blocks/ScheduledEmailDialogDashboardAttachments.js";
+export { ScheduledEmailDialogAttachments } from "./presentation/automations/scheduledEmail/blocks/ScheduledEmailDialogAttachments.js";
 export { ScheduledEmailDialogEvaluationMode } from "./presentation/automations/scheduledEmail/blocks/ScheduledEmailDialogEvaluationMode.js";
 export { ScheduledEmailDialogTimezone } from "./presentation/automations/scheduledEmail/blocks/ScheduledEmailDialogTimezone.js";
 export {
@@ -2634,6 +2643,7 @@ export {
     ScheduledEmailDialogContextProvider,
     useScheduledEmailDialogContext,
     type IScheduledEmailDialogContextValue,
+    type IScheduledEmailDialogAttachmentWidget,
 } from "./presentation/automations/contexts/ScheduledEmailDialogContext.js";
 export {
     ScheduledEmailManagementDialogContextProvider,

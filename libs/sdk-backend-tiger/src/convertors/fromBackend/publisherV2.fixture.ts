@@ -97,7 +97,7 @@ export function documentOutV2(
         type: "document",
         attributes: {
             title: absolutePeriodDocumentV2.title,
-            version: "2",
+            version: "3",
             period: absolutePeriodDocumentV2.period,
             content: storedContentV2(absolutePeriodDocumentV2.content),
             ...attributes,
@@ -114,7 +114,7 @@ export function documentTemplateOutV2(
         type: "documentTemplate",
         attributes: {
             title: documentTemplateV2.title,
-            version: "2",
+            version: "3",
             content: storedContentV2(documentTemplateV2.content),
             ...attributes,
         },
@@ -130,7 +130,7 @@ export function pageTemplateOutV2(
         type: "pageTemplate",
         attributes: {
             title: pageTemplateV2.title,
-            version: "2",
+            version: "3",
             isDefault: false,
             content: storedContentV2(pageTemplateV2.content),
             ...attributes,

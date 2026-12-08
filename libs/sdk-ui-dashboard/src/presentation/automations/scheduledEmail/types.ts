@@ -9,6 +9,7 @@ import {
     type IExportDefinitionVisualizationObjectSettings,
     type IExportTemplate,
     type IdentifierRef,
+    type ObjRef,
     type ParameterValue,
     type WeekStart,
     type WidgetAttachmentType,
@@ -505,6 +506,163 @@ export interface IScheduledEmailDialogWidgetAttachmentsProps {
         templateId: string | undefined,
         format: "PPTX" | "PDF_SLIDES" | "PDF",
     ) => void;
+}
+
+/**
+ * An export format of a scheduled export attachment: a dashboard format or a widget format.
+ *
+ * @beta
+ */
+export type ScheduledEmailDialogAttachmentFormat = DashboardAttachmentType | WidgetAttachmentType;
+
+/**
+ * Export settings of one attachment, by the format they belong to.
+ *
+ * @beta
+ */
+export interface IScheduledEmailDialogAttachmentSettings {
+    /**
+     * Settings of the XLSX export (merge headers, export info).
+     */
+    XLSX?: IExportDefinitionVisualizationObjectSettings;
+    /**
+     * Settings of the tabular PDF export (page size, orientation, export info).
+     */
+    PDF_TABULAR?: IExportDefinitionVisualizationObjectSettings;
+    /**
+     * Settings of the formatted CSV export (delimiter).
+     */
+    CSV?: IExportDefinitionVisualizationObjectSettings;
+    /**
+     * Settings of the raw CSV export (delimiter).
+     */
+    CSV_RAW?: IExportDefinitionVisualizationObjectSettings;
+}
+
+/**
+ * Export templates of one attachment, by the slide-based format they belong to; undefined where the
+ * default template applies.
+ *
+ * @beta
+ */
+export interface IScheduledEmailDialogAttachmentTemplateIds {
+    /**
+     * Template of the slide deck (.pptx) of the dashboard or of the single slide (.pptx) of a widget.
+     */
+    PPTX?: string;
+    /**
+     * Template of the slide deck (.pdf) of the dashboard.
+     */
+    PDF_SLIDES?: string;
+    /**
+     * Template of the single slide (.pdf) of a widget.
+     */
+    PDF?: string;
+}
+
+/**
+ * One attachment of a scheduled export: the dashboard or one widget, with the formats sent for it.
+ *
+ * @beta
+ */
+export interface IScheduledEmailDialogAttachment {
+    /**
+     * Identifies the attachment in {@link IScheduledEmailDialogAttachmentsProps.onAttachmentChange} and
+     * {@link IScheduledEmailDialogAttachmentsProps.onAttachmentRemove}.
+     */
+    id: string;
+    /**
+     * Whether the attachment is the dashboard or a widget.
+     */
+    type: "dashboard" | "widget";
+    /**
+     * Reference of the widget, which matches the `widget.ref` of its entry in
+     * `useScheduledEmailDialogContext().attachmentWidgets`; undefined for the dashboard and for a widget
+     * that is not on the dashboard.
+     */
+    widgetRef?: ObjRef;
+    /**
+     * Title of the dashboard or the widget.
+     */
+    title: string;
+    /**
+     * Visualization type of the widget's insight, for example "table"; undefined for the dashboard
+     * and for a widget whose insight is not known.
+     */
+    visualizationType?: string;
+    /**
+     * Every format the schedule sends for the object, the hidden ones included.
+     */
+    formats: ScheduledEmailDialogAttachmentFormat[];
+    /**
+     * The formats the attachment shows: {@link IScheduledEmailDialogAttachment.formats} without the
+     * ones hidden by workspace settings, in the order of {@link IScheduledEmailDialogAttachment.selectableFormats}.
+     */
+    visibleFormats: ScheduledEmailDialogAttachmentFormat[];
+    /**
+     * The formats offered for the object, plus the visible saved formats that are no longer offered,
+     * so that they can be removed. A widget that is not on the open tab, or not on the dashboard at all,
+     * offers only its saved formats.
+     */
+    selectableFormats: ScheduledEmailDialogAttachmentFormat[];
+    /**
+     * Settings of the formats that have them, with their defaults.
+     */
+    settings: Required<IScheduledEmailDialogAttachmentSettings>;
+    /**
+     * The export template chosen per slide-based format.
+     */
+    slidesTemplateIds: IScheduledEmailDialogAttachmentTemplateIds;
+}
+
+/**
+ * A change of one attachment's formats and settings.
+ *
+ * @beta
+ */
+export interface IScheduledEmailDialogAttachmentChange {
+    /**
+     * The complete new selection of formats, the hidden saved ones included.
+     */
+    formats: ScheduledEmailDialogAttachmentFormat[];
+    /**
+     * Settings to apply to the formats of the attachment.
+     */
+    settings?: IScheduledEmailDialogAttachmentSettings;
+    /**
+     * Export templates to apply to the slide-based formats of the attachment.
+     */
+    slidesTemplateIds?: IScheduledEmailDialogAttachmentTemplateIds;
+}
+
+/**
+ * Props of the scheduled-export dialog's attachments field that lists one attachment per object (the
+ * dashboard or a widget), each with its own formats and settings.
+ *
+ * @beta
+ */
+export interface IScheduledEmailDialogAttachmentsProps {
+    /**
+     * The attachments, the dashboard first, then the widgets in tab order and layout order.
+     */
+    attachments: IScheduledEmailDialogAttachment[];
+    /**
+     * Replaces the formats of one attachment and applies its settings.
+     */
+    onAttachmentChange: (attachmentId: string, change: IScheduledEmailDialogAttachmentChange) => void;
+    /**
+     * Removes one attachment with all its formats.
+     */
+    onAttachmentRemove: (attachmentId: string) => void;
+    /**
+     * Export templates offered in the template picker of the slide-based formats.
+     */
+    exportTemplates?: IExportTemplate[];
+    /**
+     * When true and the dashboard is attached, the field shows the notice that exports do not
+     * reflect cross-filtering.
+     */
+    isCrossFiltering: boolean;
 }
 
 /**

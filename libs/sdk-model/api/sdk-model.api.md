@@ -370,6 +370,12 @@ export function canShareMetric(metricPermissions: AccessGranularPermission[] | u
 // @alpha
 export function canShareVisualization(visualizationPermissions: AccessGranularPermission[] | undefined, workspacePermissions: IWorkspacePermissions, areVisualizationPermissionsEnabled: boolean): boolean;
 
+// @alpha
+export type CatalogCollectionNode = ICatalogCollectionFolder | ICatalogCollectionObject;
+
+// @alpha
+export type CatalogCollectionObjectType = Extract<ObjectType, "attribute" | "computedAttribute" | "fact" | "measure" | "analyticalDashboard">;
+
 // @beta
 export function catalogComputedAttributeAsCatalogAttribute(item: ICatalogComputedAttribute): ICatalogAttribute;
 
@@ -381,12 +387,6 @@ export const catalogItemMetadataObject: (catalogItem: CatalogItem) => MetadataOb
 
 // @public
 export type CatalogItemType = "attribute" | "measure" | "fact" | "dateDataset" | "attributeHierarchy" | "computedAttribute";
-
-// @alpha
-export type CatalogViewNode = ICatalogViewFolder | ICatalogViewObject;
-
-// @alpha
-export type CatalogViewObjectType = Extract<ObjectType, "attribute" | "computedAttribute" | "fact" | "measure" | "analyticalDashboard">;
 
 // @internal
 export type CertificationStatus = "CERTIFIED";
@@ -2020,6 +2020,41 @@ export interface ICatalogAttributeHierarchy {
     type: "attributeHierarchy";
 }
 
+// @alpha
+export interface ICatalogCollectionFolder {
+    // (undocumented)
+    items: CatalogCollectionNode[];
+    // (undocumented)
+    ref: IdentifierRef;
+    // (undocumented)
+    title: string;
+}
+
+// @alpha
+export interface ICatalogCollectionObject {
+    // (undocumented)
+    ref: Required<IdentifierRef>;
+}
+
+// @alpha
+export interface ICatalogCollectionOption {
+    // (undocumented)
+    ref: IdentifierRef;
+    // (undocumented)
+    title: string;
+}
+
+// @alpha
+export interface ICatalogCollectionResolution {
+    activeCollection?: ICatalogCollectionRoot;
+    availableCollections: ICatalogCollectionOption[];
+}
+
+// @alpha
+export interface ICatalogCollectionRoot extends ICatalogCollectionFolder {
+    catchAll: boolean;
+}
+
 // @public
 export interface ICatalogComputedAttribute extends IGroupableCatalogItemBase {
     computedAttribute: IComputedAttributeMetadataObject;
@@ -2079,41 +2114,6 @@ export interface ICatalogItemBase {
 export interface ICatalogMeasure extends IGroupableCatalogItemBase {
     measure: IMeasureMetadataObject;
     type: "measure";
-}
-
-// @alpha
-export interface ICatalogViewFolder {
-    // (undocumented)
-    items: CatalogViewNode[];
-    // (undocumented)
-    ref: IdentifierRef;
-    // (undocumented)
-    title: string;
-}
-
-// @alpha
-export interface ICatalogViewObject {
-    // (undocumented)
-    ref: Required<IdentifierRef>;
-}
-
-// @alpha
-export interface ICatalogViewOption {
-    // (undocumented)
-    ref: IdentifierRef;
-    // (undocumented)
-    title: string;
-}
-
-// @alpha
-export interface ICatalogViewResolution {
-    activeView?: ICatalogViewRoot;
-    availableViews: ICatalogViewOption[];
-}
-
-// @alpha
-export interface ICatalogViewRoot extends ICatalogViewFolder {
-    catchAll: boolean;
 }
 
 // @public
@@ -4171,8 +4171,8 @@ export interface IFeatureFlags {
     enableAutomationTrigger?: boolean;
     enableBusinessBriefingReportsApp?: boolean;
     enableCacheRetentionPolicy?: boolean;
+    enableCatalogCollections?: boolean;
     enableCatalogSmartSearchResults?: boolean;
-    enableCatalogViews?: boolean;
     enableCertification?: boolean;
     enableCollapsibleLeftSidebar?: boolean;
     enableColumnLevelPermissions?: boolean;
@@ -4268,7 +4268,6 @@ export interface IFeatureFlags {
     enableParameters?: boolean;
     enablePartialDataResults?: boolean;
     enablePreAggregationDatasets?: boolean;
-    enablePublisherDocumentV3?: boolean;
     enableQueryTags?: boolean;
     enableRadarChart?: boolean;
     enableRankingStrictLimit?: boolean;
@@ -10345,7 +10344,7 @@ export type ObjectOrigin = "ALL" | "PARENTS" | "NATIVE";
 export type ObjectPermissionsObjectKind = "attribute" | "fact" | "label" | "measure" | "computedAttribute" | "insight";
 
 // @public
-export type ObjectType = "measure" | "fact" | "attribute" | "computedAttribute" | "displayForm" | "dataSet" | "tag" | "insight" | "variable" | "analyticalDashboard" | "theme" | "colorPalette" | "workspaceTheme" | "workspaceColorPalette" | "filterContext" | "dashboardPlugin" | "attributeHierarchy" | "user" | "userGroup" | "dateHierarchyTemplate" | "dateAttributeHierarchy" | "exportDefinition" | "automation" | "filterView" | "workspaceDataFilter" | "workspaceDataFilterSetting" | "userDataFilter" | "notificationChannel" | "memoryItem" | "parameter" | "reportPageLayout" | "reportTemplate" | "report" | "document" | "documentTemplate" | "pageTemplate" | "catalogView";
+export type ObjectType = "measure" | "fact" | "attribute" | "computedAttribute" | "displayForm" | "dataSet" | "tag" | "insight" | "variable" | "analyticalDashboard" | "theme" | "colorPalette" | "workspaceTheme" | "workspaceColorPalette" | "filterContext" | "dashboardPlugin" | "attributeHierarchy" | "user" | "userGroup" | "dateHierarchyTemplate" | "dateAttributeHierarchy" | "exportDefinition" | "automation" | "filterView" | "workspaceDataFilter" | "workspaceDataFilterSetting" | "userDataFilter" | "notificationChannel" | "memoryItem" | "parameter" | "reportPageLayout" | "reportTemplate" | "report" | "document" | "documentTemplate" | "pageTemplate" | "catalogCollection";
 
 // @alpha
 export type ObjectVisibility = "RESTRICTED" | "WORKSPACE";

@@ -61,7 +61,10 @@ export function useScheduledEmailDialogHeaderProps({
     ref,
 }: IUseScheduledEmailDialogHeaderPropsInput): ScheduledEmailDialogHeaderDefaultProps {
     const intl = useIntl();
-    const { isSecondaryTitleVisible } = useAutomationsContext();
+    const {
+        isSecondaryTitleVisible,
+        features: { enableScheduledExportMultipleAttachments },
+    } = useAutomationsContext();
     const { widget, widgetTitle, dashboardTitle } = useScheduledEmailDialogContext();
     const { editedAutomation } = useScheduledExportDraft();
     const { onTitleChange } = useScheduledExportActions();
@@ -111,7 +114,9 @@ export function useScheduledEmailDialogHeaderProps({
         onTitleKeyDown,
         secondaryTitle,
         secondaryTitleIcon,
-        isSecondaryTitleVisible: isSecondaryTitleVisible ? isParentValid : undefined,
+        // with several attachments, the attachments section shows what the schedule sends
+        isSecondaryTitleVisible:
+            isSecondaryTitleVisible && !enableScheduledExportMultipleAttachments ? isParentValid : undefined,
     };
 }
 

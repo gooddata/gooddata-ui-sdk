@@ -20,6 +20,8 @@ import {
     objRefToString,
 } from "@gooddata/sdk-model";
 
+import { getExportDefinitionObjectKey } from "./exportDefinitionObjectKey.js";
+
 export type AutomationAttachmentKind = "dashboard" | "widget";
 
 export type AutomationAttachmentFormat = DashboardAttachmentType | WidgetAttachmentType;
@@ -108,8 +110,11 @@ const sortFormats = (
 export const getAutomationAttachments = (automation: IAutomationMetadataObject): IAutomationAttachment[] => {
     const attachments = new Map<string, IAutomationAttachment>();
 
-    const add = (attachment: Omit<IAutomationAttachment, "formats">, format: AutomationAttachmentFormat) => {
-        const key = `${attachment.kind}:${attachment.id}`;
+    const add = (
+        key: string,
+        attachment: Omit<IAutomationAttachment, "formats">,
+        format: AutomationAttachmentFormat,
+    ) => {
         const existing = attachments.get(key);
         if (existing) {
             existing.formats.push(format);
@@ -126,13 +131,13 @@ export const getAutomationAttachments = (automation: IAutomationMetadataObject):
                 (automation.dashboard?.id === id ? automation.dashboard.title : undefined) ??
                 definition.title ??
                 payload.fileName;
-            add({ kind: "dashboard", id, title }, payload.format);
+            add(getExportDefinitionObjectKey(definition), { kind: "dashboard", id, title }, payload.format);
         } else if (isExportDefinitionVisualizationObjectRequestPayload(payload)) {
             const { widget, visualizationObject } = payload.content;
             add(
+                getExportDefinitionObjectKey(definition),
                 {
                     kind: "widget",
-                    // Either id can be an empty string; such an export keeps a row of its own.
                     id: widget || visualizationObject || definition.id,
                     title: definition.title ?? payload.fileName,
                     insightId: visualizationObject,

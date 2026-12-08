@@ -131,14 +131,14 @@ describe("recordedBackend", () => {
             });
         });
 
-        describe("catalogViews", () => {
+        describe("catalogCollections", () => {
             it("resolves no active view and no available views", async () => {
                 const resolution = await recordedBackend(ReferenceRecordings.Recordings)
                     .workspace("ws")
-                    .catalogViews()
-                    .resolveView(["attribute", "measure"]);
+                    .catalogCollections()
+                    .resolveCollection(["attribute", "measure"]);
 
-                expect(resolution).toEqual({ availableViews: [] });
+                expect(resolution).toEqual({ availableCollections: [] });
             });
         });
     });

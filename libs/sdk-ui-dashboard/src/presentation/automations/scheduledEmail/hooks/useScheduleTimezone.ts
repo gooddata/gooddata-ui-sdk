@@ -36,10 +36,16 @@ export function useScheduleTimezone({
     setEditedAutomation,
 }: IUseScheduleTimezoneProps): IScheduleTimezoneState {
     const isWidget = !!widget;
-    const { isTimezoneFeatureEnabled, canSelectScheduleTimezone, initialSelection, defaultResolvedTimezone } =
-        useExportTimezones(isWidget);
+    const {
+        isTimezoneFeatureEnabled,
+        canSelectScheduleTimezone,
+        initialSelection,
+        defaultResolvedTimezone,
+        widgetExportsDefaultTimezoneId,
+    } = useExportTimezones(isWidget);
+    const defaultTimezoneOfWidgetExports = isWidget ? undefined : widgetExportsDefaultTimezoneId;
 
-    const storedTimezoneId = getExportDefinitionsTimezone(scheduledExportToEdit);
+    const storedTimezoneId = getExportDefinitionsTimezone(scheduledExportToEdit, widget?.identifier);
 
     const [selection, setSelection] = useState<IScheduleTimezoneSelection>(() => {
         if (!scheduledExportToEdit) {
@@ -89,10 +95,12 @@ export function useScheduleTimezone({
                     : { id: timezoneId, shouldSave: true };
             setSelection(nextSelection);
             if (canSelectScheduleTimezone) {
-                setEditedAutomation((s) => withExportDefinitionsTimezone(s, nextSelection.id));
+                setEditedAutomation((s) =>
+                    withExportDefinitionsTimezone(s, nextSelection.id, defaultTimezoneOfWidgetExports),
+                );
             }
         },
-        [canSelectScheduleTimezone, setEditedAutomation],
+        [canSelectScheduleTimezone, setEditedAutomation, defaultTimezoneOfWidgetExports],
     );
 
     return {

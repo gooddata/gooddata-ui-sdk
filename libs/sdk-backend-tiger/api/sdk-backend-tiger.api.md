@@ -1171,10 +1171,6 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
-    readonly enablePublisherDocumentV3: {
-        type: "BOOLEAN";
-        defaultValue: boolean;
-    };
     readonly enableGenAiReportTakeaways: {
         type: "BOOLEAN";
         defaultValue: boolean;
@@ -1251,7 +1247,7 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
-    readonly enableCatalogViews: {
+    readonly enableCatalogCollections: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };

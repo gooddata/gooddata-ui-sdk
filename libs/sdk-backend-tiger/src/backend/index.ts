@@ -77,7 +77,6 @@ const CAPABILITIES: IBackendCapabilities = {
     supportsRankingFilter: true,
     supportsRankingFilterWithMeasureValueFilter: false,
     supportsElementsQueryParentFiltering: true,
-    supportsKpiWidget: false,
     supportsWidgetEntity: false,
     supportsHyperlinkAttributeLabels: true,
     supportsGenericDateAttributeElements: true,

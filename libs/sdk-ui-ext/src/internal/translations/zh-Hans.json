@@ -672,6 +672,7 @@
     "objectShare.adminNote": "您和其他管理员对所有对象具有完全访问权限。",
     "objectShare.visualizationManagerNote": "您可以编辑和共享此工作区中的任何可视化。",
     "objectShare.grantee.coveredByWorkspacePermission": "您的工作区权限允许您编辑和共享所有可视化，因此无法在此处降低或移除此权限。",
+    "objectShare.grantee.soleEditor": "您是唯一拥有此对象编辑权限的用户。请先向其他人授予编辑权限。",
     "objectShare.emptyGrantees": "对象尚未与任何人共享。",
     "objectShare.emptyGrantees.hint": "添加用户或用户组。",
     "objectShare.toast.granteeAdded": "成功！已授予访问权限。",

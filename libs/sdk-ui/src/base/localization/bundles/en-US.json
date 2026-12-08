@@ -4895,6 +4895,10 @@
         "text": "Select starting time",
         "crowdinContext": "Accessibility label for the time picker component, indicating it's used to select a starting time. Used by screen readers."
     },
+    "timezoneSelect.dialog.accessibility.label": {
+        "text": "Select time zone",
+        "crowdinContext": "Accessibility label of the popup panel of the time zone picker that contains the search input and the list of time zones. Used by screen readers."
+    },
     "timezoneSelect.search.accessibility.label": {
         "text": "Search time zones",
         "crowdinContext": "Accessibility label for the search input in the timezone select component. Used by screen readers."

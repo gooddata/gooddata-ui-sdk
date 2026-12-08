@@ -28,10 +28,7 @@ import {
     type DeclarativePublisherDocumentV2,
     type DeclarativePublisherPageTemplateV2,
 } from "../declarativePublisherTypesV2.js";
-import {
-    type PublisherAsCodeStoredEntity,
-    writePublisherStoredEntityAsCode,
-} from "../publisherStoredContent.js";
+import { type PublisherStoredEntity, writePublisherStoredEntityAsCode } from "../publisherStoredContent.js";
 import {
     type AacPublisherDocumentTemplateV2,
     type AacPublisherDocumentV2,
@@ -273,7 +270,7 @@ function refFromId(id: string | null | undefined): { ref?: ObjRef } {
 export function yamlPublisherDocumentToDeclarativeV2(
     input: AacPublisherDocumentV2,
     errorContext?: IErrorContext,
-): PublisherAsCodeStoredEntity<DeclarativePublisherDocumentV2> {
+): PublisherStoredEntity<DeclarativePublisherDocumentV2> {
     return writePublisherStoredEntityAsCode(
         { id: input.id, ...documentBody(input, errorContext) },
         errorContext,
@@ -288,7 +285,7 @@ export function yamlPublisherDocumentToDeclarativeV2(
 export function yamlPublisherDocumentTemplateToDeclarativeV2(
     input: AacPublisherDocumentTemplateV2,
     errorContext?: IErrorContext,
-): PublisherAsCodeStoredEntity<DeclarativePublisherDocumentTemplateV2> {
+): PublisherStoredEntity<DeclarativePublisherDocumentTemplateV2> {
     return writePublisherStoredEntityAsCode(
         { id: input.id, ...documentTemplateBody(input, errorContext) },
         errorContext,
@@ -303,7 +300,7 @@ export function yamlPublisherDocumentTemplateToDeclarativeV2(
 export function yamlPublisherPageTemplateToDeclarativeV2(
     input: AacPublisherPageTemplateV2,
     errorContext?: IErrorContext,
-): PublisherAsCodeStoredEntity<DeclarativePublisherPageTemplateV2> {
+): PublisherStoredEntity<DeclarativePublisherPageTemplateV2> {
     return writePublisherStoredEntityAsCode(
         { id: input.id, ...pageTemplateBody(input, errorContext) },
         errorContext,

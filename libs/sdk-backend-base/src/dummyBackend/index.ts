@@ -115,9 +115,9 @@ import {
     type IWorkspaceAutomationService,
     type IWorkspaceCatalog,
     type IWorkspaceCatalogAvailableItemsFactory,
+    type IWorkspaceCatalogCollectionsService,
     type IWorkspaceCatalogFactory,
     type IWorkspaceCatalogFactoryOptions,
-    type IWorkspaceCatalogViewsService,
     type IWorkspaceCatalogWithAvailableItems,
     type IWorkspaceCatalogWithAvailableItemsFactoryOptions,
     type IWorkspaceComputedAttributesService,
@@ -656,8 +656,8 @@ function dummyWorkspace(
         localization(): IWorkspaceLocalizationService {
             return dummyLocalizationService();
         },
-        catalogViews(): IWorkspaceCatalogViewsService {
-            return { resolveView: () => Promise.resolve({ availableViews: [] }) };
+        catalogCollections(): IWorkspaceCatalogCollectionsService {
+            return { resolveCollection: () => Promise.resolve({ availableCollections: [] }) };
         },
     };
 }

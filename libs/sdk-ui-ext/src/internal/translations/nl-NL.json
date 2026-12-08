@@ -672,6 +672,7 @@
     "objectShare.adminNote": "U en andere beheerders hebben volledige toegang tot alle objecten.",
     "objectShare.visualizationManagerNote": "U kunt elke visualisatie in deze werkruimte bewerken en delen.",
     "objectShare.grantee.coveredByWorkspacePermission": "Met uw werkruimtemachtigingen kunt u alle visualisaties bewerken en delen. Daarom kan uw toegang hier niet worden verlaagd of verwijderd.",
+    "objectShare.grantee.soleEditor": "U bent de enige met bewerkingsrechten voor dit object. Geef eerst iemand anders bewerkingsrechten.",
     "objectShare.emptyGrantees": "Object is met niemand gedeeld.",
     "objectShare.emptyGrantees.hint": "Gebruikers of gebruikersgroepen toevoegen.",
     "objectShare.toast.granteeAdded": "Succes! Toegang is verleend.",

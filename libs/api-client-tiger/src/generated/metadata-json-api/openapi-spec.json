@@ -32701,15 +32701,15 @@
                 }
             }
         },
-        "/api/v1/entities/workspaces/{workspaceId}/catalogViews": {
+        "/api/v1/entities/workspaces/{workspaceId}/catalogCollections": {
             "get": {
                 "tags": [
-                    "Catalog Views",
+                    "Catalog Collections",
                     "entities",
-                    "catalog-view-controller"
+                    "catalog-collection-controller"
                 ],
-                "summary": "Get all Catalog Views",
-                "operationId": "getAllEntities@CatalogViews",
+                "summary": "Get all Catalog Collections",
+                "operationId": "getAllEntities@CatalogCollections",
                 "parameters": [
                     {
                         "name": "workspaceId",
@@ -32755,7 +32755,7 @@
                             "items": {
                                 "type": "string",
                                 "enum": [
-                                    "catalogViews",
+                                    "catalogCollections",
                                     "root",
                                     "ALL"
                                 ]
@@ -32811,12 +32811,12 @@
                         "content": {
                             "application/vnd.gooddata.api+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutList"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutList"
                                 }
                             },
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutList"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutList"
                                 }
                             }
                         }
@@ -32831,12 +32831,12 @@
             },
             "post": {
                 "tags": [
-                    "Catalog Views",
+                    "Catalog Collections",
                     "entities",
-                    "catalog-view-controller"
+                    "catalog-collection-controller"
                 ],
-                "summary": "Post Catalog Views",
-                "operationId": "createEntity@CatalogViews",
+                "summary": "Post Catalog Collections",
+                "operationId": "createEntity@CatalogCollections",
                 "parameters": [
                     {
                         "name": "workspaceId",
@@ -32858,7 +32858,7 @@
                             "items": {
                                 "type": "string",
                                 "enum": [
-                                    "catalogViews",
+                                    "catalogCollections",
                                     "root",
                                     "ALL"
                                 ]
@@ -32893,12 +32893,12 @@
                     "content": {
                         "application/vnd.gooddata.api+json": {
                             "schema": {
-                                "$ref": "#/components/schemas/JsonApiCatalogViewPostOptionalIdDocument"
+                                "$ref": "#/components/schemas/JsonApiCatalogCollectionPostOptionalIdDocument"
                             }
                         },
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/JsonApiCatalogViewPostOptionalIdDocument"
+                                "$ref": "#/components/schemas/JsonApiCatalogCollectionPostOptionalIdDocument"
                             }
                         }
                     },
@@ -32910,12 +32910,12 @@
                         "content": {
                             "application/vnd.gooddata.api+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutDocument"
                                 }
                             },
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutDocument"
                                 }
                             }
                         }
@@ -32929,15 +32929,15 @@
                 }
             }
         },
-        "/api/v1/entities/workspaces/{workspaceId}/catalogViews/search": {
+        "/api/v1/entities/workspaces/{workspaceId}/catalogCollections/search": {
             "post": {
                 "tags": [
-                    "Catalog Views",
+                    "Catalog Collections",
                     "entities",
-                    "catalog-view-controller"
+                    "catalog-collection-controller"
                 ],
                 "summary": "The search endpoint",
-                "operationId": "searchEntities@CatalogViews",
+                "operationId": "searchEntities@CatalogCollections",
                 "parameters": [
                     {
                         "name": "workspaceId",
@@ -32989,12 +32989,12 @@
                         "content": {
                             "application/vnd.gooddata.api+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutList"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutList"
                                 }
                             },
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutList"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutList"
                                 }
                             }
                         }
@@ -33008,15 +33008,15 @@
                 }
             }
         },
-        "/api/v1/entities/workspaces/{workspaceId}/catalogViews/{objectId}": {
+        "/api/v1/entities/workspaces/{workspaceId}/catalogCollections/{objectId}": {
             "get": {
                 "tags": [
-                    "Catalog Views",
+                    "Catalog Collections",
                     "entities",
-                    "catalog-view-controller"
+                    "catalog-collection-controller"
                 ],
-                "summary": "Get a Catalog View",
-                "operationId": "getEntity@CatalogViews",
+                "summary": "Get a Catalog Collection",
+                "operationId": "getEntity@CatalogCollections",
                 "parameters": [
                     {
                         "name": "workspaceId",
@@ -33055,7 +33055,7 @@
                             "items": {
                                 "type": "string",
                                 "enum": [
-                                    "catalogViews",
+                                    "catalogCollections",
                                     "root",
                                     "ALL"
                                 ]
@@ -33101,12 +33101,12 @@
                         "content": {
                             "application/vnd.gooddata.api+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutDocument"
                                 }
                             },
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutDocument"
                                 }
                             }
                         }
@@ -33121,12 +33121,12 @@
             },
             "put": {
                 "tags": [
-                    "Catalog Views",
+                    "Catalog Collections",
                     "entities",
-                    "catalog-view-controller"
+                    "catalog-collection-controller"
                 ],
-                "summary": "Put a Catalog View",
-                "operationId": "updateEntity@CatalogViews",
+                "summary": "Put a Catalog Collection",
+                "operationId": "updateEntity@CatalogCollections",
                 "parameters": [
                     {
                         "name": "workspaceId",
@@ -33165,7 +33165,7 @@
                             "items": {
                                 "type": "string",
                                 "enum": [
-                                    "catalogViews",
+                                    "catalogCollections",
                                     "root",
                                     "ALL"
                                 ]
@@ -33178,12 +33178,12 @@
                     "content": {
                         "application/vnd.gooddata.api+json": {
                             "schema": {
-                                "$ref": "#/components/schemas/JsonApiCatalogViewInDocument"
+                                "$ref": "#/components/schemas/JsonApiCatalogCollectionInDocument"
                             }
                         },
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/JsonApiCatalogViewInDocument"
+                                "$ref": "#/components/schemas/JsonApiCatalogCollectionInDocument"
                             }
                         }
                     },
@@ -33195,12 +33195,12 @@
                         "content": {
                             "application/vnd.gooddata.api+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutDocument"
                                 }
                             },
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutDocument"
                                 }
                             }
                         }
@@ -33215,12 +33215,12 @@
             },
             "delete": {
                 "tags": [
-                    "Catalog Views",
+                    "Catalog Collections",
                     "entities",
-                    "catalog-view-controller"
+                    "catalog-collection-controller"
                 ],
-                "summary": "Delete a Catalog View",
-                "operationId": "deleteEntity@CatalogViews",
+                "summary": "Delete a Catalog Collection",
+                "operationId": "deleteEntity@CatalogCollections",
                 "parameters": [
                     {
                         "name": "workspaceId",
@@ -33253,12 +33253,12 @@
             },
             "patch": {
                 "tags": [
-                    "Catalog Views",
+                    "Catalog Collections",
                     "entities",
-                    "catalog-view-controller"
+                    "catalog-collection-controller"
                 ],
-                "summary": "Patch a Catalog View",
-                "operationId": "patchEntity@CatalogViews",
+                "summary": "Patch a Catalog Collection",
+                "operationId": "patchEntity@CatalogCollections",
                 "parameters": [
                     {
                         "name": "workspaceId",
@@ -33297,7 +33297,7 @@
                             "items": {
                                 "type": "string",
                                 "enum": [
-                                    "catalogViews",
+                                    "catalogCollections",
                                     "root",
                                     "ALL"
                                 ]
@@ -33310,12 +33310,12 @@
                     "content": {
                         "application/vnd.gooddata.api+json": {
                             "schema": {
-                                "$ref": "#/components/schemas/JsonApiCatalogViewPatchDocument"
+                                "$ref": "#/components/schemas/JsonApiCatalogCollectionPatchDocument"
                             }
                         },
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/JsonApiCatalogViewPatchDocument"
+                                "$ref": "#/components/schemas/JsonApiCatalogCollectionPatchDocument"
                             }
                         }
                     },
@@ -33327,12 +33327,12 @@
                         "content": {
                             "application/vnd.gooddata.api+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutDocument"
                                 }
                             },
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/JsonApiCatalogViewOutDocument"
+                                    "$ref": "#/components/schemas/JsonApiCatalogCollectionOutDocument"
                                 }
                             }
                         }
@@ -37465,11 +37465,11 @@
                             "$ref": "#/components/schemas/DeclarativeAttributeHierarchy"
                         }
                     },
-                    "catalogViews": {
+                    "catalogCollections": {
                         "type": "array",
-                        "description": "A list of catalog views and their folders available in the model.",
+                        "description": "A list of catalog collections and their folders available in the model.",
                         "items": {
-                            "$ref": "#/components/schemas/DeclarativeCatalogView"
+                            "$ref": "#/components/schemas/DeclarativeCatalogCollection"
                         }
                     },
                     "computedAttributes": {
@@ -37951,7 +37951,7 @@
                 },
                 "description": "A custom fiscal calendar definition."
             },
-            "DeclarativeCatalogView": {
+            "DeclarativeCatalogCollection": {
                 "required": [
                     "id",
                     "title"
@@ -37960,45 +37960,45 @@
                 "properties": {
                     "catchAll": {
                         "type": "boolean",
-                        "description": "Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true."
+                        "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true."
                     },
                     "description": {
                         "maxLength": 10000,
                         "type": "string",
-                        "description": "Catalog view description."
+                        "description": "Catalog collection description."
                     },
                     "id": {
                         "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
                         "type": "string",
-                        "description": "Catalog view ID.",
+                        "description": "Catalog collection ID.",
                         "example": "sales"
                     },
                     "objectTypes": {
                         "type": "array",
-                        "description": "The object types that the view can hold. A top-level view has at least one, a folder has none.",
+                        "description": "The object types that the collection can hold. A top-level collection has at least one, a folder has none.",
                         "items": {
                             "type": "string",
-                            "description": "A type of object that a catalog view can hold.",
+                            "description": "A type of object that a catalog collection can hold.",
                             "enum": [
                                 "attribute",
                                 "computedAttribute",
                                 "fact",
                                 "metric",
-                                "dashboard"
+                                "analyticalDashboard"
                             ]
                         }
                     },
                     "orderMode": {
                         "type": "string",
-                        "description": "How the content of the view or folder is ordered.",
+                        "description": "How the content of the collection or folder is ordered.",
                         "enum": [
-                            "ascending",
-                            "descending",
-                            "manual"
+                            "ASCENDING",
+                            "DESCENDING",
+                            "MANUAL"
                         ]
                     },
                     "root": {
-                        "$ref": "#/components/schemas/DeclarativeCatalogViewIdentifier"
+                        "$ref": "#/components/schemas/DeclarativeCatalogCollectionIdentifier"
                     },
                     "tags": {
                         "uniqueItems": true,
@@ -38016,13 +38016,13 @@
                     "title": {
                         "maxLength": 255,
                         "type": "string",
-                        "description": "Catalog view title.",
+                        "description": "Catalog collection title.",
                         "example": "Sales"
                     }
                 },
-                "description": "A catalog view or a folder of a catalog view."
+                "description": "A catalog collection or a folder of a catalog collection."
             },
-            "DeclarativeCatalogViewIdentifier": {
+            "DeclarativeCatalogCollectionIdentifier": {
                 "required": [
                     "id",
                     "type"
@@ -38032,19 +38032,19 @@
                     "id": {
                         "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
                         "type": "string",
-                        "description": "Catalog view ID.",
+                        "description": "Catalog collection ID.",
                         "example": "sales"
                     },
                     "type": {
                         "type": "string",
                         "description": "A type.",
-                        "example": "catalogView",
+                        "example": "catalogCollection",
                         "enum": [
-                            "catalogView"
+                            "catalogCollection"
                         ]
                     }
                 },
-                "description": "A catalog view identifier."
+                "description": "A catalog collection identifier."
             },
             "DeclarativeColorPalette": {
                 "required": [
@@ -40331,8 +40331,8 @@
                     },
                     "version": {
                         "type": "string",
-                        "description": "Version of the content format.",
-                        "example": "2"
+                        "description": "Version of the content format. Version 2 content is stored as version 3.",
+                        "example": "3"
                     }
                 }
             },
@@ -40395,8 +40395,8 @@
                     },
                     "version": {
                         "type": "string",
-                        "description": "Version of the content format.",
-                        "example": "2"
+                        "description": "Version of the content format. Version 2 content is stored as version 3.",
+                        "example": "3"
                     }
                 }
             },
@@ -40459,8 +40459,8 @@
                     },
                     "version": {
                         "type": "string",
-                        "description": "Version of the content format.",
-                        "example": "2"
+                        "description": "Version of the content format. Version 2 content is stored as version 3.",
+                        "example": "3"
                     }
                 }
             },
@@ -43000,7 +43000,7 @@
                                     "workspaceColorPalette",
                                     "fiscalCalendar",
                                     "fiscalCalendarGranularity",
-                                    "catalogView"
+                                    "catalogCollection"
                                 ]
                             }
                         }
@@ -47217,7 +47217,7 @@
                     }
                 ]
             },
-            "JsonApiCatalogViewIn": {
+            "JsonApiCatalogCollectionIn": {
                 "required": [
                     "attributes",
                     "id",
@@ -47236,7 +47236,7 @@
                             },
                             "catchAll": {
                                 "type": "boolean",
-                                "description": "Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true."
+                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true."
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -47244,26 +47244,26 @@
                             },
                             "objectTypes": {
                                 "type": "array",
-                                "description": "The object types that the view can hold. A top-level view has at least one, a folder has none.",
+                                "description": "The object types that the collection can hold. A top-level collection has at least one, a folder has none.",
                                 "items": {
                                     "type": "string",
-                                    "description": "A type of object that a catalog view can hold.",
+                                    "description": "A type of object that a catalog collection can hold.",
                                     "enum": [
                                         "attribute",
                                         "computedAttribute",
                                         "fact",
                                         "metric",
-                                        "dashboard"
+                                        "analyticalDashboard"
                                     ]
                                 }
                             },
                             "orderMode": {
                                 "type": "string",
-                                "description": "How the content of the view or folder is ordered.",
+                                "description": "How the content of the collection or folder is ordered.",
                                 "enum": [
-                                    "ascending",
-                                    "descending",
-                                    "manual"
+                                    "ASCENDING",
+                                    "DESCENDING",
+                                    "MANUAL"
                                 ]
                             },
                             "tags": {
@@ -47294,7 +47294,7 @@
                                 "type": "object",
                                 "properties": {
                                     "data": {
-                                        "$ref": "#/components/schemas/JsonApiCatalogViewToOneLinkage"
+                                        "$ref": "#/components/schemas/JsonApiCatalogCollectionToOneLinkage"
                                     }
                                 }
                             }
@@ -47303,26 +47303,26 @@
                     "type": {
                         "type": "string",
                         "description": "Object type",
-                        "example": "catalogView",
+                        "example": "catalogCollection",
                         "enum": [
-                            "catalogView"
+                            "catalogCollection"
                         ]
                     }
                 },
-                "description": "JSON:API representation of catalogView entity."
+                "description": "JSON:API representation of catalogCollection entity."
             },
-            "JsonApiCatalogViewInDocument": {
+            "JsonApiCatalogCollectionInDocument": {
                 "required": [
                     "data"
                 ],
                 "type": "object",
                 "properties": {
                     "data": {
-                        "$ref": "#/components/schemas/JsonApiCatalogViewIn"
+                        "$ref": "#/components/schemas/JsonApiCatalogCollectionIn"
                     }
                 }
             },
-            "JsonApiCatalogViewLinkage": {
+            "JsonApiCatalogCollectionLinkage": {
                 "required": [
                     "id",
                     "type"
@@ -47335,13 +47335,13 @@
                     "type": {
                         "type": "string",
                         "enum": [
-                            "catalogView"
+                            "catalogCollection"
                         ]
                     }
                 },
                 "description": "The \\\"type\\\" and \\\"id\\\" to non-empty members."
             },
-            "JsonApiCatalogViewOut": {
+            "JsonApiCatalogCollectionOut": {
                 "required": [
                     "attributes",
                     "id",
@@ -47360,7 +47360,7 @@
                             },
                             "catchAll": {
                                 "type": "boolean",
-                                "description": "Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true."
+                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true."
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -47368,26 +47368,26 @@
                             },
                             "objectTypes": {
                                 "type": "array",
-                                "description": "The object types that the view can hold. A top-level view has at least one, a folder has none.",
+                                "description": "The object types that the collection can hold. A top-level collection has at least one, a folder has none.",
                                 "items": {
                                     "type": "string",
-                                    "description": "A type of object that a catalog view can hold.",
+                                    "description": "A type of object that a catalog collection can hold.",
                                     "enum": [
                                         "attribute",
                                         "computedAttribute",
                                         "fact",
                                         "metric",
-                                        "dashboard"
+                                        "analyticalDashboard"
                                     ]
                                 }
                             },
                             "orderMode": {
                                 "type": "string",
-                                "description": "How the content of the view or folder is ordered.",
+                                "description": "How the content of the collection or folder is ordered.",
                                 "enum": [
-                                    "ascending",
-                                    "descending",
-                                    "manual"
+                                    "ASCENDING",
+                                    "DESCENDING",
+                                    "MANUAL"
                                 ]
                             },
                             "tags": {
@@ -47444,7 +47444,7 @@
                                 "type": "object",
                                 "properties": {
                                     "data": {
-                                        "$ref": "#/components/schemas/JsonApiCatalogViewToOneLinkage"
+                                        "$ref": "#/components/schemas/JsonApiCatalogCollectionToOneLinkage"
                                     }
                                 }
                             }
@@ -47453,29 +47453,29 @@
                     "type": {
                         "type": "string",
                         "description": "Object type",
-                        "example": "catalogView",
+                        "example": "catalogCollection",
                         "enum": [
-                            "catalogView"
+                            "catalogCollection"
                         ]
                     }
                 },
-                "description": "JSON:API representation of catalogView entity."
+                "description": "JSON:API representation of catalogCollection entity."
             },
-            "JsonApiCatalogViewOutDocument": {
+            "JsonApiCatalogCollectionOutDocument": {
                 "required": [
                     "data"
                 ],
                 "type": "object",
                 "properties": {
                     "data": {
-                        "$ref": "#/components/schemas/JsonApiCatalogViewOut"
+                        "$ref": "#/components/schemas/JsonApiCatalogCollectionOut"
                     },
                     "included": {
                         "uniqueItems": true,
                         "type": "array",
                         "description": "Included resources",
                         "items": {
-                            "$ref": "#/components/schemas/JsonApiCatalogViewOutWithLinks"
+                            "$ref": "#/components/schemas/JsonApiCatalogCollectionOutWithLinks"
                         }
                     },
                     "links": {
@@ -47496,7 +47496,7 @@
                     }
                 }
             },
-            "JsonApiCatalogViewOutList": {
+            "JsonApiCatalogCollectionOutList": {
                 "required": [
                     "data"
                 ],
@@ -47506,7 +47506,7 @@
                         "uniqueItems": true,
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/JsonApiCatalogViewOutWithLinks"
+                            "$ref": "#/components/schemas/JsonApiCatalogCollectionOutWithLinks"
                         }
                     },
                     "included": {
@@ -47514,7 +47514,7 @@
                         "type": "array",
                         "description": "Included resources",
                         "items": {
-                            "$ref": "#/components/schemas/JsonApiCatalogViewOutWithLinks"
+                            "$ref": "#/components/schemas/JsonApiCatalogCollectionOutWithLinks"
                         }
                     },
                     "links": {
@@ -47539,17 +47539,17 @@
                 },
                 "description": "A JSON:API document with a list of resources"
             },
-            "JsonApiCatalogViewOutWithLinks": {
+            "JsonApiCatalogCollectionOutWithLinks": {
                 "allOf": [
                     {
-                        "$ref": "#/components/schemas/JsonApiCatalogViewOut"
+                        "$ref": "#/components/schemas/JsonApiCatalogCollectionOut"
                     },
                     {
                         "$ref": "#/components/schemas/ObjectLinksContainer"
                     }
                 ]
             },
-            "JsonApiCatalogViewPatch": {
+            "JsonApiCatalogCollectionPatch": {
                 "required": [
                     "attributes",
                     "id",
@@ -47565,7 +47565,7 @@
                             },
                             "catchAll": {
                                 "type": "boolean",
-                                "description": "Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true."
+                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true."
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -47573,26 +47573,26 @@
                             },
                             "objectTypes": {
                                 "type": "array",
-                                "description": "The object types that the view can hold. A top-level view has at least one, a folder has none.",
+                                "description": "The object types that the collection can hold. A top-level collection has at least one, a folder has none.",
                                 "items": {
                                     "type": "string",
-                                    "description": "A type of object that a catalog view can hold.",
+                                    "description": "A type of object that a catalog collection can hold.",
                                     "enum": [
                                         "attribute",
                                         "computedAttribute",
                                         "fact",
                                         "metric",
-                                        "dashboard"
+                                        "analyticalDashboard"
                                     ]
                                 }
                             },
                             "orderMode": {
                                 "type": "string",
-                                "description": "How the content of the view or folder is ordered.",
+                                "description": "How the content of the collection or folder is ordered.",
                                 "enum": [
-                                    "ascending",
-                                    "descending",
-                                    "manual"
+                                    "ASCENDING",
+                                    "DESCENDING",
+                                    "MANUAL"
                                 ]
                             },
                             "tags": {
@@ -47623,7 +47623,7 @@
                                 "type": "object",
                                 "properties": {
                                     "data": {
-                                        "$ref": "#/components/schemas/JsonApiCatalogViewToOneLinkage"
+                                        "$ref": "#/components/schemas/JsonApiCatalogCollectionToOneLinkage"
                                     }
                                 }
                             }
@@ -47632,26 +47632,26 @@
                     "type": {
                         "type": "string",
                         "description": "Object type",
-                        "example": "catalogView",
+                        "example": "catalogCollection",
                         "enum": [
-                            "catalogView"
+                            "catalogCollection"
                         ]
                     }
                 },
-                "description": "JSON:API representation of patching catalogView entity."
+                "description": "JSON:API representation of patching catalogCollection entity."
             },
-            "JsonApiCatalogViewPatchDocument": {
+            "JsonApiCatalogCollectionPatchDocument": {
                 "required": [
                     "data"
                 ],
                 "type": "object",
                 "properties": {
                     "data": {
-                        "$ref": "#/components/schemas/JsonApiCatalogViewPatch"
+                        "$ref": "#/components/schemas/JsonApiCatalogCollectionPatch"
                     }
                 }
             },
-            "JsonApiCatalogViewPostOptionalId": {
+            "JsonApiCatalogCollectionPostOptionalId": {
                 "required": [
                     "attributes",
                     "type"
@@ -47669,7 +47669,7 @@
                             },
                             "catchAll": {
                                 "type": "boolean",
-                                "description": "Whether the view shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level view can set it to true."
+                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true."
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -47677,26 +47677,26 @@
                             },
                             "objectTypes": {
                                 "type": "array",
-                                "description": "The object types that the view can hold. A top-level view has at least one, a folder has none.",
+                                "description": "The object types that the collection can hold. A top-level collection has at least one, a folder has none.",
                                 "items": {
                                     "type": "string",
-                                    "description": "A type of object that a catalog view can hold.",
+                                    "description": "A type of object that a catalog collection can hold.",
                                     "enum": [
                                         "attribute",
                                         "computedAttribute",
                                         "fact",
                                         "metric",
-                                        "dashboard"
+                                        "analyticalDashboard"
                                     ]
                                 }
                             },
                             "orderMode": {
                                 "type": "string",
-                                "description": "How the content of the view or folder is ordered.",
+                                "description": "How the content of the collection or folder is ordered.",
                                 "enum": [
-                                    "ascending",
-                                    "descending",
-                                    "manual"
+                                    "ASCENDING",
+                                    "DESCENDING",
+                                    "MANUAL"
                                 ]
                             },
                             "tags": {
@@ -47727,7 +47727,7 @@
                                 "type": "object",
                                 "properties": {
                                     "data": {
-                                        "$ref": "#/components/schemas/JsonApiCatalogViewToOneLinkage"
+                                        "$ref": "#/components/schemas/JsonApiCatalogCollectionToOneLinkage"
                                     }
                                 }
                             }
@@ -47736,31 +47736,31 @@
                     "type": {
                         "type": "string",
                         "description": "Object type",
-                        "example": "catalogView",
+                        "example": "catalogCollection",
                         "enum": [
-                            "catalogView"
+                            "catalogCollection"
                         ]
                     }
                 },
-                "description": "JSON:API representation of catalogView entity."
+                "description": "JSON:API representation of catalogCollection entity."
             },
-            "JsonApiCatalogViewPostOptionalIdDocument": {
+            "JsonApiCatalogCollectionPostOptionalIdDocument": {
                 "required": [
                     "data"
                 ],
                 "type": "object",
                 "properties": {
                     "data": {
-                        "$ref": "#/components/schemas/JsonApiCatalogViewPostOptionalId"
+                        "$ref": "#/components/schemas/JsonApiCatalogCollectionPostOptionalId"
                     }
                 }
             },
-            "JsonApiCatalogViewToOneLinkage": {
+            "JsonApiCatalogCollectionToOneLinkage": {
                 "description": "References to other resource objects in a to-one (\\\"relationship\\\"). Relationships can be specified by including a member in a resource's links object.",
                 "nullable": true,
                 "oneOf": [
                     {
-                        "$ref": "#/components/schemas/JsonApiCatalogViewLinkage"
+                        "$ref": "#/components/schemas/JsonApiCatalogCollectionLinkage"
                     }
                 ]
             },
@@ -60137,9 +60137,6 @@
                                 "description": "Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
                                     {
-                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
-                                    },
-                                    {
                                         "$ref": "#/components/schemas/PublisherDocumentContentV3"
                                     }
                                 ]
@@ -60183,8 +60180,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -60240,9 +60237,6 @@
                                 "type": "object",
                                 "description": "Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
-                                    {
-                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
-                                    },
                                     {
                                         "$ref": "#/components/schemas/PublisherDocumentContentV3"
                                     }
@@ -60303,8 +60297,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -60567,9 +60561,6 @@
                                 "description": "One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
                                     {
-                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV2"
-                                    },
-                                    {
                                         "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV3"
                                     }
                                 ]
@@ -60590,8 +60581,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -60648,9 +60639,6 @@
                                 "description": "One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
                                     {
-                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV2"
-                                    },
-                                    {
                                         "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV3"
                                     }
                                 ]
@@ -60692,8 +60680,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -60929,9 +60917,6 @@
                                 "description": "One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
                                     {
-                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV2"
-                                    },
-                                    {
                                         "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV3"
                                     }
                                 ]
@@ -60952,8 +60937,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -61008,9 +60993,6 @@
                                 "description": "One page without `id` and `visible`, validated on write. An invalid value is a 400 whose `path` names the first invalid key, such as `content.layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
                                     {
-                                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV2"
-                                    },
-                                    {
                                         "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV3"
                                     }
                                 ]
@@ -61031,8 +61013,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -61083,9 +61065,6 @@
                                 "description": "Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
                                     {
-                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
-                                    },
-                                    {
                                         "$ref": "#/components/schemas/PublisherDocumentContentV3"
                                     }
                                 ]
@@ -61129,8 +61108,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -61186,9 +61165,6 @@
                                 "description": "Content of the document, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
                                     {
-                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
-                                    },
-                                    {
                                         "$ref": "#/components/schemas/PublisherDocumentContentV3"
                                     }
                                 ]
@@ -61232,8 +61208,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -61289,9 +61265,6 @@
                                 "description": "Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
                                     {
-                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
-                                    },
-                                    {
                                         "$ref": "#/components/schemas/PublisherDocumentContentV3"
                                     }
                                 ]
@@ -61312,8 +61285,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -61369,9 +61342,6 @@
                                 "description": "Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
                                     {
-                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
-                                    },
-                                    {
                                         "$ref": "#/components/schemas/PublisherDocumentContentV3"
                                     }
                                 ]
@@ -61408,8 +61378,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -61645,9 +61615,6 @@
                                 "description": "Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
                                     {
-                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
-                                    },
-                                    {
                                         "$ref": "#/components/schemas/PublisherDocumentContentV3"
                                     }
                                 ]
@@ -61668,8 +61635,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -61724,9 +61691,6 @@
                                 "description": "Content of the document template, validated on write. Missing page and section ids, and the `localIdentifier` of an attribute or date filter, are generated. An invalid value is a 400 whose `path` names the first invalid key, such as `content.pages[0].layout.type`. Maximum supported length is 250000 characters.",
                                 "anyOf": [
                                     {
-                                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
-                                    },
-                                    {
                                         "$ref": "#/components/schemas/PublisherDocumentContentV3"
                                     }
                                 ]
@@ -61747,8 +61711,8 @@
                             },
                             "version": {
                                 "type": "string",
-                                "description": "Version of the content format.",
-                                "example": "2"
+                                "description": "Version of the content format. Version 2 content is stored as version 3.",
+                                "example": "3"
                             }
                         }
                     },
@@ -73231,116 +73195,6 @@
                     }
                 }
             },
-            "PublisherDocumentAbsoluteGranularityDateFilter": {
-                "required": [
-                    "dashboardAbsoluteGranularityDateFilter"
-                ],
-                "type": "object",
-                "properties": {
-                    "dashboardAbsoluteGranularityDateFilter": {
-                        "required": [
-                            "granularity"
-                        ],
-                        "type": "object",
-                        "properties": {
-                            "dataSet": {
-                                "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                            },
-                            "emptyValueHandling": {
-                                "type": "string",
-                                "enum": [
-                                    "include",
-                                    "exclude",
-                                    "only"
-                                ]
-                            },
-                            "from": {
-                                "type": "string",
-                                "description": "First period, inclusive, in the format of `granularity`: an ISO 8601 week YYYY-WW (`2026-05`), a month YYYY-MM (`2026-03`), a quarter YYYY-Q (`2026-1`) or a year YYYY (`2026`). Without it, the range has no start. At least one of `from` and `to` is set.",
-                                "example": "2026-03"
-                            },
-                            "granularity": {
-                                "type": "string",
-                                "enum": [
-                                    "GDC.time.week",
-                                    "GDC.time.month",
-                                    "GDC.time.quarter",
-                                    "GDC.time.year"
-                                ]
-                            },
-                            "localIdentifier": {
-                                "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                                "type": "string",
-                                "description": "Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter."
-                            },
-                            "to": {
-                                "type": "string",
-                                "description": "Last period, inclusive, in the format of `from`; not before `from`. Without it, the range has no end.",
-                                "example": "2026-06"
-                            }
-                        }
-                    }
-                },
-                "description": "Filters a date dataset by whole weeks, months, quarters or years. A document filter always names its `dataSet`."
-            },
-            "PublisherDocumentArbitraryAttributeFilter": {
-                "required": [
-                    "arbitraryAttributeFilter"
-                ],
-                "type": "object",
-                "properties": {
-                    "arbitraryAttributeFilter": {
-                        "required": [
-                            "displayForm",
-                            "negativeSelection",
-                            "values"
-                        ],
-                        "type": "object",
-                        "properties": {
-                            "displayForm": {
-                                "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                            },
-                            "filterElementsBy": {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/components/schemas/PublisherDocumentAttributeFilterParent"
-                                }
-                            },
-                            "filterElementsByDate": {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/components/schemas/PublisherDocumentAttributeFilterByDate"
-                                }
-                            },
-                            "localIdentifier": {
-                                "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                                "type": "string",
-                                "description": "Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter."
-                            },
-                            "negativeSelection": {
-                                "type": "boolean"
-                            },
-                            "title": {
-                                "type": "string"
-                            },
-                            "validateElementsBy": {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                                }
-                            },
-                            "values": {
-                                "type": "array",
-                                "description": "Values; `null` stands for an empty value.",
-                                "items": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    }
-                },
-                "description": "Filters an attribute display form by arbitrary values."
-            },
             "PublisherDocumentAreaStyle": {
                 "type": "object",
                 "properties": {
@@ -73427,211 +73281,6 @@
                 },
                 "description": "Style of the area behind the pages. Lengths are in canvas px."
             },
-            "PublisherDocumentAttributeElements": {
-                "type": "object",
-                "description": "Selected attribute elements: `{\"values\": [...]}` or `{\"uris\": [...]}`.",
-                "oneOf": [
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentAttributeElementsByValue"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentAttributeElementsByUri"
-                    }
-                ]
-            },
-            "PublisherDocumentAttributeElementsByUri": {
-                "required": [
-                    "uris"
-                ],
-                "type": "object",
-                "properties": {
-                    "uris": {
-                        "type": "array",
-                        "description": "Element URIs; `null` stands for an empty value.",
-                        "items": {
-                            "type": "string"
-                        }
-                    }
-                }
-            },
-            "PublisherDocumentAttributeElementsByValue": {
-                "required": [
-                    "values"
-                ],
-                "type": "object",
-                "properties": {
-                    "values": {
-                        "type": "array",
-                        "description": "Element values; `null` stands for an empty value.",
-                        "items": {
-                            "type": "string"
-                        }
-                    }
-                }
-            },
-            "PublisherDocumentAttributeFilter": {
-                "required": [
-                    "attributeFilter"
-                ],
-                "type": "object",
-                "properties": {
-                    "attributeFilter": {
-                        "required": [
-                            "attributeElements",
-                            "displayForm",
-                            "negativeSelection"
-                        ],
-                        "type": "object",
-                        "properties": {
-                            "attributeElements": {
-                                "$ref": "#/components/schemas/PublisherDocumentAttributeElements"
-                            },
-                            "displayForm": {
-                                "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                            },
-                            "filterElementsBy": {
-                                "type": "array",
-                                "description": "Parent filters that limit the offered elements.",
-                                "items": {
-                                    "$ref": "#/components/schemas/PublisherDocumentAttributeFilterParent"
-                                }
-                            },
-                            "filterElementsByDate": {
-                                "type": "array",
-                                "description": "Date filters that limit the offered elements.",
-                                "items": {
-                                    "$ref": "#/components/schemas/PublisherDocumentAttributeFilterByDate"
-                                }
-                            },
-                            "localIdentifier": {
-                                "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                                "type": "string",
-                                "description": "Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter."
-                            },
-                            "negativeSelection": {
-                                "type": "boolean"
-                            },
-                            "selectionMode": {
-                                "type": "string",
-                                "enum": [
-                                    "single",
-                                    "multi"
-                                ]
-                            },
-                            "title": {
-                                "type": "string"
-                            },
-                            "validateElementsBy": {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                                }
-                            }
-                        }
-                    }
-                },
-                "description": "Filters an attribute display form by a list of elements."
-            },
-            "PublisherDocumentAttributeFilterByDate": {
-                "required": [
-                    "filterLocalIdentifier",
-                    "isCommonDate"
-                ],
-                "type": "object",
-                "properties": {
-                    "dataSet": {
-                        "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                    },
-                    "filterLocalIdentifier": {
-                        "type": "string"
-                    },
-                    "isCommonDate": {
-                        "type": "boolean"
-                    }
-                },
-                "description": "A date filter that limits the offered elements."
-            },
-            "PublisherDocumentAttributeFilterConfig": {
-                "required": [
-                    "localIdentifier"
-                ],
-                "type": "object",
-                "properties": {
-                    "displayAsLabel": {
-                        "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                    },
-                    "localIdentifier": {
-                        "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                        "type": "string"
-                    },
-                    "mode": {
-                        "type": "string",
-                        "enum": [
-                            "readonly",
-                            "hidden",
-                            "active"
-                        ]
-                    },
-                    "selectionType": {
-                        "type": "string",
-                        "enum": [
-                            "list",
-                            "text",
-                            "listOrText"
-                        ]
-                    }
-                },
-                "description": "How a document attribute filter is shown, as in dashboards."
-            },
-            "PublisherDocumentAttributeFilterParent": {
-                "required": [
-                    "filterLocalIdentifier",
-                    "over"
-                ],
-                "type": "object",
-                "properties": {
-                    "filterLocalIdentifier": {
-                        "type": "string"
-                    },
-                    "over": {
-                        "$ref": "#/components/schemas/PublisherDocumentAttributeFilterParentOver"
-                    }
-                },
-                "description": "A parent attribute filter that limits the offered elements."
-            },
-            "PublisherDocumentAttributeFilterParentOver": {
-                "required": [
-                    "attributes"
-                ],
-                "type": "object",
-                "properties": {
-                    "attributes": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                        }
-                    }
-                },
-                "description": "Attributes that connect the parent and the child filter in the data model."
-            },
-            "PublisherDocumentAttributeFilterReference": {
-                "required": [
-                    "displayForm",
-                    "type"
-                ],
-                "type": "object",
-                "properties": {
-                    "displayForm": {
-                        "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                    },
-                    "type": {
-                        "type": "string",
-                        "enum": [
-                            "attributeFilterReference"
-                        ]
-                    }
-                }
-            },
             "PublisherDocumentAutoVisibility": {
                 "type": "object",
                 "properties": {
@@ -73701,39 +73350,6 @@
                     }
                 }
             },
-            "PublisherDocumentBoundedFilter": {
-                "required": [
-                    "granularity"
-                ],
-                "type": "object",
-                "properties": {
-                    "from": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "granularity": {
-                        "type": "string",
-                        "enum": [
-                            "GDC.time.second",
-                            "GDC.time.minute",
-                            "GDC.time.hour",
-                            "GDC.time.date",
-                            "GDC.time.week_us",
-                            "GDC.time.month",
-                            "GDC.time.fiscal_month",
-                            "GDC.time.quarter",
-                            "GDC.time.fiscal_quarter",
-                            "GDC.time.year",
-                            "GDC.time.fiscal_year"
-                        ]
-                    },
-                    "to": {
-                        "type": "integer",
-                        "format": "int32"
-                    }
-                },
-                "description": "One open end of a relative date filter: exactly one of `from` and `to`."
-            },
             "PublisherDocumentChartStyle": {
                 "type": "object",
                 "properties": {
@@ -73789,47 +73405,6 @@
                 },
                 "description": "Chart style overrides; stored, not applied. Lengths are in canvas px."
             },
-            "PublisherDocumentColumn": {
-                "required": [
-                    "children",
-                    "type"
-                ],
-                "type": "object",
-                "properties": {
-                    "children": {
-                        "type": "array",
-                        "description": "Child nodes from top to bottom, in reading order; an empty list is a spacer.",
-                        "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentLayoutNode"
-                        }
-                    },
-                    "id": {
-                        "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                        "type": "string"
-                    },
-                    "locked": {
-                        "type": "boolean",
-                        "description": "Locks the container in the document editor; never checked on write."
-                    },
-                    "proportion": {
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
-                        "type": "number",
-                        "description": "Share of the parent's main axis, greater than 0. Default 1.",
-                        "format": "double"
-                    },
-                    "style": {
-                        "$ref": "#/components/schemas/PublisherDocumentContainerStyle"
-                    },
-                    "type": {
-                        "type": "string",
-                        "enum": [
-                            "column"
-                        ]
-                    }
-                },
-                "description": "Lays its children out top to bottom."
-            },
             "PublisherDocumentColumnV3": {
                 "required": [
                     "children",
@@ -73870,42 +73445,6 @@
                     }
                 },
                 "description": "Lays its children out top to bottom."
-            },
-            "PublisherDocumentComparisonCondition": {
-                "required": [
-                    "comparison"
-                ],
-                "type": "object",
-                "properties": {
-                    "comparison": {
-                        "required": [
-                            "operator",
-                            "value"
-                        ],
-                        "type": "object",
-                        "properties": {
-                            "operator": {
-                                "type": "string",
-                                "enum": [
-                                    "GREATER_THAN",
-                                    "GREATER_THAN_OR_EQUAL_TO",
-                                    "LESS_THAN",
-                                    "LESS_THAN_OR_EQUAL_TO",
-                                    "EQUAL_TO",
-                                    "NOT_EQUAL_TO"
-                                ]
-                            },
-                            "treatNullValuesAs": {
-                                "type": "number",
-                                "format": "double"
-                            },
-                            "value": {
-                                "type": "number",
-                                "format": "double"
-                            }
-                        }
-                    }
-                }
             },
             "PublisherDocumentContainerStyle": {
                 "type": "object",
@@ -74313,23 +73852,20 @@
             },
             "PublisherDocumentContent": {
                 "type": "object",
-                "description": "Content of a document or a document template, in the shape its `version` names.",
+                "description": "Content of a document or a document template at version 3.",
                 "anyOf": [
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentContentV2"
-                    },
                     {
                         "$ref": "#/components/schemas/PublisherDocumentContentV3"
                     }
                 ]
             },
-            "PublisherDocumentContentV2": {
+            "PublisherDocumentContentV3": {
                 "type": "object",
                 "properties": {
                     "attributeFilterConfigs": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentAttributeFilterConfig"
+                            "$ref": "#/components/schemas/AttributeFilterConfig"
                         }
                     },
                     "defaults": {
@@ -74339,7 +73875,7 @@
                         "type": "array",
                         "description": "Document filters, at most one per attribute display form or date dataset.",
                         "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentFilter"
+                            "$ref": "#/components/schemas/DashboardFilter"
                         }
                     },
                     "formatLocale": {
@@ -74354,21 +73890,21 @@
                         "type": "array",
                         "description": "The document's pages, when it has no sections.",
                         "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentPage"
+                            "$ref": "#/components/schemas/PublisherDocumentPageV3"
                         }
                     },
                     "sections": {
                         "type": "array",
                         "description": "Groups of pages, when the document has no top-level pages.",
                         "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentSection"
+                            "$ref": "#/components/schemas/PublisherDocumentSectionV3"
                         }
                     },
                     "style": {
                         "$ref": "#/components/schemas/PublisherDocumentAreaStyle"
                     }
                 },
-                "description": "Content of a document or a document template. Holds `pages` or `sections`, never both.",
+                "description": "Content of a document or a document template at version 3, with tiger references. Holds `pages` or `sections`, never both.",
                 "example": {
                     "defaults": {
                         "pageSize": "widescreen",
@@ -74386,8 +73922,10 @@
                         {
                             "attributeFilter": {
                                 "displayForm": {
-                                    "identifier": "brand.name",
-                                    "type": "displayForm"
+                                    "identifier": {
+                                        "id": "brand.name",
+                                        "type": "label"
+                                    }
                                 },
                                 "negativeSelection": true,
                                 "attributeElements": {
@@ -74456,15 +73994,19 @@
                                                 "id": "widget1",
                                                 "proportion": 2,
                                                 "visualization": {
-                                                    "identifier": "revenue_by_month",
-                                                    "type": "insight"
+                                                    "identifier": {
+                                                        "id": "revenue_by_month",
+                                                        "type": "visualizationObject"
+                                                    }
                                                 },
                                                 "title": {
                                                     "visible": true
                                                 },
                                                 "dateDataSet": {
-                                                    "identifier": "date",
-                                                    "type": "dataSet"
+                                                    "identifier": {
+                                                        "id": "date",
+                                                        "type": "dataset"
+                                                    }
                                                 },
                                                 "style": {
                                                     "backgroundColor": "{theme.colors.backgrounds.surface}",
@@ -74512,177 +74054,6 @@
                     ]
                 }
             },
-            "PublisherDocumentContentV3": {
-                "type": "object",
-                "properties": {
-                    "attributeFilterConfigs": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/AttributeFilterConfig"
-                        }
-                    },
-                    "defaults": {
-                        "$ref": "#/components/schemas/PublisherDocumentDefaults"
-                    },
-                    "filters": {
-                        "type": "array",
-                        "description": "Document filters, at most one per attribute display form or date dataset.",
-                        "items": {
-                            "$ref": "#/components/schemas/DashboardFilter"
-                        }
-                    },
-                    "formatLocale": {
-                        "type": "string",
-                        "description": "Locale for formatting dates in variables, charts and tables."
-                    },
-                    "locale": {
-                        "type": "string",
-                        "description": "Locale of the text the product writes, such as `de-DE`."
-                    },
-                    "pages": {
-                        "type": "array",
-                        "description": "The document's pages, when it has no sections.",
-                        "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentPageV3"
-                        }
-                    },
-                    "sections": {
-                        "type": "array",
-                        "description": "Groups of pages, when the document has no top-level pages.",
-                        "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentSectionV3"
-                        }
-                    },
-                    "style": {
-                        "$ref": "#/components/schemas/PublisherDocumentAreaStyle"
-                    }
-                },
-                "description": "Content of a document or a document template at version 3, with tiger references. Holds `pages` or `sections`, never both."
-            },
-            "PublisherDocumentDataSetRef": {
-                "required": [
-                    "identifier",
-                    "type"
-                ],
-                "type": "object",
-                "properties": {
-                    "identifier": {
-                        "type": "string"
-                    },
-                    "type": {
-                        "type": "string",
-                        "enum": [
-                            "dataSet"
-                        ]
-                    }
-                },
-                "description": "A date dataset."
-            },
-            "PublisherDocumentDateFilter": {
-                "required": [
-                    "dateFilter"
-                ],
-                "type": "object",
-                "properties": {
-                    "dateFilter": {
-                        "required": [
-                            "granularity",
-                            "type"
-                        ],
-                        "type": "object",
-                        "properties": {
-                            "attribute": {
-                                "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                            },
-                            "boundedFilter": {
-                                "$ref": "#/components/schemas/PublisherDocumentBoundedFilter"
-                            },
-                            "dataSet": {
-                                "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                            },
-                            "emptyValueHandling": {
-                                "type": "string",
-                                "enum": [
-                                    "include",
-                                    "exclude",
-                                    "only"
-                                ]
-                            },
-                            "from": {
-                                "description": "A date, or an offset of a relative filter.",
-                                "oneOf": [
-                                    {
-                                        "type": "string"
-                                    },
-                                    {
-                                        "type": "number",
-                                        "format": "double"
-                                    }
-                                ]
-                            },
-                            "granularity": {
-                                "type": "string",
-                                "enum": [
-                                    "GDC.time.second",
-                                    "GDC.time.minute",
-                                    "GDC.time.hour",
-                                    "GDC.time.date",
-                                    "GDC.time.week_us",
-                                    "GDC.time.month",
-                                    "GDC.time.fiscal_month",
-                                    "GDC.time.quarter",
-                                    "GDC.time.fiscal_quarter",
-                                    "GDC.time.year",
-                                    "GDC.time.fiscal_year"
-                                ]
-                            },
-                            "localIdentifier": {
-                                "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                                "type": "string",
-                                "description": "Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter."
-                            },
-                            "to": {
-                                "description": "A date, or an offset of a relative filter.",
-                                "oneOf": [
-                                    {
-                                        "type": "string"
-                                    },
-                                    {
-                                        "type": "number",
-                                        "format": "double"
-                                    }
-                                ]
-                            },
-                            "type": {
-                                "type": "string",
-                                "enum": [
-                                    "relative",
-                                    "absolute"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "description": "Filters a date dataset. A document filter always names its `dataSet`."
-            },
-            "PublisherDocumentDateFilterReference": {
-                "required": [
-                    "dataSet",
-                    "type"
-                ],
-                "type": "object",
-                "properties": {
-                    "dataSet": {
-                        "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                    },
-                    "type": {
-                        "type": "string",
-                        "enum": [
-                            "dateFilterReference"
-                        ]
-                    }
-                }
-            },
             "PublisherDocumentDefaults": {
                 "type": "object",
                 "properties": {
@@ -74701,53 +74072,6 @@
                     }
                 },
                 "description": "Document-wide defaults."
-            },
-            "PublisherDocumentFilter": {
-                "type": "object",
-                "description": "A filter in the dashboard filter grammar, wrapped in an object keyed by its kind.",
-                "oneOf": [
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentAttributeFilter"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentArbitraryAttributeFilter"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentMatchAttributeFilter"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentDateFilter"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentAbsoluteGranularityDateFilter"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentMeasureValueFilter"
-                    }
-                ]
-            },
-            "PublisherDocumentFilterReference": {
-                "type": "object",
-                "description": "A reference to a document filter, selected by `type`.",
-                "discriminator": {
-                    "propertyName": "type",
-                    "mapping": {
-                        "attributeFilterReference": "#/components/schemas/PublisherDocumentAttributeFilterReference",
-                        "dateFilterReference": "#/components/schemas/PublisherDocumentDateFilterReference",
-                        "measureValueFilterReference": "#/components/schemas/PublisherDocumentMeasureValueFilterReference"
-                    }
-                },
-                "oneOf": [
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentAttributeFilterReference"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentDateFilterReference"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentMeasureValueFilterReference"
-                    }
-                ]
             },
             "PublisherDocumentHeadingWidget": {
                 "required": [
@@ -75218,49 +74542,6 @@
                 },
                 "description": "Style of an image widget. Lengths are in canvas px."
             },
-            "PublisherDocumentLayoutNode": {
-                "type": "object",
-                "description": "A layout node: a row or column container, or a widget. The shape is selected by `type`.",
-                "discriminator": {
-                    "propertyName": "type",
-                    "mapping": {
-                        "row": "#/components/schemas/PublisherDocumentRow",
-                        "column": "#/components/schemas/PublisherDocumentColumn",
-                        "title": "#/components/schemas/PublisherDocumentTitleWidget",
-                        "heading": "#/components/schemas/PublisherDocumentHeadingWidget",
-                        "text": "#/components/schemas/PublisherDocumentTextWidget",
-                        "image": "#/components/schemas/PublisherDocumentImageWidget",
-                        "visualization": "#/components/schemas/PublisherDocumentVisualizationWidget",
-                        "takeaway": "#/components/schemas/PublisherDocumentTakeawayWidget"
-                    }
-                },
-                "oneOf": [
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentRow"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentColumn"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentTitleWidget"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentHeadingWidget"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentTextWidget"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentImageWidget"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentVisualizationWidget"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentTakeawayWidget"
-                    }
-                ]
-            },
             "PublisherDocumentLayoutNodeV3": {
                 "type": "object",
                 "description": "A layout node: a row or column container, or a widget. The shape is selected by `type`.",
@@ -75321,199 +74602,6 @@
                         "type": "boolean"
                     }
                 }
-            },
-            "PublisherDocumentMatchAttributeFilter": {
-                "required": [
-                    "matchAttributeFilter"
-                ],
-                "type": "object",
-                "properties": {
-                    "matchAttributeFilter": {
-                        "required": [
-                            "displayForm",
-                            "literal",
-                            "operator"
-                        ],
-                        "type": "object",
-                        "properties": {
-                            "caseSensitive": {
-                                "type": "boolean"
-                            },
-                            "displayForm": {
-                                "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                            },
-                            "literal": {
-                                "type": "string"
-                            },
-                            "localIdentifier": {
-                                "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                                "type": "string",
-                                "description": "Required on a document filter in the declarative layout. A REST write can omit it there. The server then generates it. Optional on a page filter."
-                            },
-                            "negativeSelection": {
-                                "type": "boolean"
-                            },
-                            "operator": {
-                                "type": "string",
-                                "enum": [
-                                    "contains",
-                                    "startsWith",
-                                    "endsWith"
-                                ]
-                            },
-                            "title": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                },
-                "description": "Filters an attribute display form by a text pattern."
-            },
-            "PublisherDocumentMeasureValueCondition": {
-                "type": "object",
-                "description": "A measure value condition, wrapped in an object keyed by its kind.",
-                "oneOf": [
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentComparisonCondition"
-                    },
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentRangeCondition"
-                    }
-                ]
-            },
-            "PublisherDocumentMeasureValueFilter": {
-                "required": [
-                    "dashboardMeasureValueFilter"
-                ],
-                "type": "object",
-                "properties": {
-                    "dashboardMeasureValueFilter": {
-                        "required": [
-                            "localIdentifier",
-                            "measure"
-                        ],
-                        "type": "object",
-                        "properties": {
-                            "conditions": {
-                                "type": "array",
-                                "description": "OR-ed conditions; none means all values.",
-                                "items": {
-                                    "$ref": "#/components/schemas/PublisherDocumentMeasureValueCondition"
-                                }
-                            },
-                            "dimensionality": {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                                }
-                            },
-                            "localIdentifier": {
-                                "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                                "type": "string"
-                            },
-                            "measure": {
-                                "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                            },
-                            "title": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                },
-                "description": "Filters by the value of a measure."
-            },
-            "PublisherDocumentMeasureValueFilterReference": {
-                "required": [
-                    "measure",
-                    "type"
-                ],
-                "type": "object",
-                "properties": {
-                    "measure": {
-                        "$ref": "#/components/schemas/PublisherDocumentObjRef"
-                    },
-                    "type": {
-                        "type": "string",
-                        "enum": [
-                            "measureValueFilterReference"
-                        ]
-                    }
-                }
-            },
-            "PublisherDocumentObjRef": {
-                "required": [
-                    "identifier",
-                    "type"
-                ],
-                "type": "object",
-                "properties": {
-                    "identifier": {
-                        "type": "string"
-                    },
-                    "type": {
-                        "type": "string",
-                        "description": "sdk-model object type.",
-                        "enum": [
-                            "insight",
-                            "displayForm",
-                            "dataSet",
-                            "measure",
-                            "attribute",
-                            "computedAttribute"
-                        ]
-                    }
-                },
-                "description": "A flat object reference."
-            },
-            "PublisherDocumentPage": {
-                "required": [
-                    "layout"
-                ],
-                "type": "object",
-                "properties": {
-                    "filters": {
-                        "type": "array",
-                        "description": "Page filters; stored, not applied.",
-                        "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                        }
-                    },
-                    "id": {
-                        "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                        "type": "string",
-                        "description": "Unique within the document. Required in the declarative layout. A REST write can omit it. The server then generates it."
-                    },
-                    "kind": {
-                        "type": "string",
-                        "description": "Editor hint.",
-                        "enum": [
-                            "cover",
-                            "section",
-                            "content"
-                        ]
-                    },
-                    "layout": {
-                        "$ref": "#/components/schemas/PublisherDocumentLayoutNode"
-                    },
-                    "notes": {
-                        "type": "string",
-                        "description": "Speaker notes in markdown, never drawn."
-                    },
-                    "pageSize": {
-                        "type": "string",
-                        "enum": [
-                            "widescreen"
-                        ]
-                    },
-                    "style": {
-                        "$ref": "#/components/schemas/PublisherDocumentPageStyle"
-                    },
-                    "visible": {
-                        "type": "boolean",
-                        "description": "`false` keeps the page out of the viewer, exports and page numbering. Default `true`."
-                    }
-                },
-                "description": "A page of a document."
             },
             "PublisherDocumentPageStyle": {
                 "type": "object",
@@ -75741,17 +74829,14 @@
             },
             "PublisherDocumentPageTemplateContent": {
                 "type": "object",
-                "description": "Content of a page template, in the shape its `version` names.",
+                "description": "Content of a page template at version 3.",
                 "anyOf": [
-                    {
-                        "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV2"
-                    },
                     {
                         "$ref": "#/components/schemas/PublisherDocumentPageTemplateContentV3"
                     }
                 ]
             },
-            "PublisherDocumentPageTemplateContentV2": {
+            "PublisherDocumentPageTemplateContentV3": {
                 "required": [
                     "layout"
                 ],
@@ -75761,7 +74846,7 @@
                         "type": "array",
                         "description": "Page filters; stored, not applied.",
                         "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentFilter"
+                            "$ref": "#/components/schemas/DashboardFilter"
                         }
                     },
                     "kind": {
@@ -75774,7 +74859,7 @@
                         ]
                     },
                     "layout": {
-                        "$ref": "#/components/schemas/PublisherDocumentLayoutNode"
+                        "$ref": "#/components/schemas/PublisherDocumentLayoutNodeV3"
                     },
                     "notes": {
                         "type": "string",
@@ -75790,7 +74875,7 @@
                         "$ref": "#/components/schemas/PublisherDocumentPageStyle"
                     }
                 },
-                "description": "Content of a page template: one page without `id` and `visible`.",
+                "description": "Content of a page template at version 3: one page without `id` and `visible`.",
                 "example": {
                     "kind": "content",
                     "layout": {
@@ -75884,47 +74969,6 @@
                     }
                 }
             },
-            "PublisherDocumentPageTemplateContentV3": {
-                "required": [
-                    "layout"
-                ],
-                "type": "object",
-                "properties": {
-                    "filters": {
-                        "type": "array",
-                        "description": "Page filters; stored, not applied.",
-                        "items": {
-                            "$ref": "#/components/schemas/DashboardFilter"
-                        }
-                    },
-                    "kind": {
-                        "type": "string",
-                        "description": "Editor hint.",
-                        "enum": [
-                            "cover",
-                            "section",
-                            "content"
-                        ]
-                    },
-                    "layout": {
-                        "$ref": "#/components/schemas/PublisherDocumentLayoutNodeV3"
-                    },
-                    "notes": {
-                        "type": "string",
-                        "description": "Speaker notes in markdown, never drawn."
-                    },
-                    "pageSize": {
-                        "type": "string",
-                        "enum": [
-                            "widescreen"
-                        ]
-                    },
-                    "style": {
-                        "$ref": "#/components/schemas/PublisherDocumentPageStyle"
-                    }
-                },
-                "description": "Content of a page template at version 3: one page without `id` and `visible`."
-            },
             "PublisherDocumentPageV3": {
                 "required": [
                     "layout"
@@ -75998,84 +75042,6 @@
                     }
                 ]
             },
-            "PublisherDocumentRangeCondition": {
-                "required": [
-                    "range"
-                ],
-                "type": "object",
-                "properties": {
-                    "range": {
-                        "required": [
-                            "from",
-                            "operator",
-                            "to"
-                        ],
-                        "type": "object",
-                        "properties": {
-                            "from": {
-                                "type": "number",
-                                "format": "double"
-                            },
-                            "operator": {
-                                "type": "string",
-                                "enum": [
-                                    "BETWEEN",
-                                    "NOT_BETWEEN"
-                                ]
-                            },
-                            "to": {
-                                "type": "number",
-                                "format": "double"
-                            },
-                            "treatNullValuesAs": {
-                                "type": "number",
-                                "format": "double"
-                            }
-                        }
-                    }
-                }
-            },
-            "PublisherDocumentRow": {
-                "required": [
-                    "children",
-                    "type"
-                ],
-                "type": "object",
-                "properties": {
-                    "children": {
-                        "type": "array",
-                        "description": "Child nodes from left to right, in reading order; an empty list is a spacer.",
-                        "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentLayoutNode"
-                        }
-                    },
-                    "id": {
-                        "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                        "type": "string"
-                    },
-                    "locked": {
-                        "type": "boolean",
-                        "description": "Locks the container in the document editor; never checked on write."
-                    },
-                    "proportion": {
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
-                        "type": "number",
-                        "description": "Share of the parent's main axis, greater than 0. Default 1.",
-                        "format": "double"
-                    },
-                    "style": {
-                        "$ref": "#/components/schemas/PublisherDocumentContainerStyle"
-                    },
-                    "type": {
-                        "type": "string",
-                        "enum": [
-                            "row"
-                        ]
-                    }
-                },
-                "description": "Lays its children out left to right."
-            },
             "PublisherDocumentRowV3": {
                 "required": [
                     "children",
@@ -76116,32 +75082,6 @@
                     }
                 },
                 "description": "Lays its children out left to right."
-            },
-            "PublisherDocumentSection": {
-                "required": [
-                    "pages"
-                ],
-                "type": "object",
-                "properties": {
-                    "description": {
-                        "type": "string"
-                    },
-                    "id": {
-                        "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                        "type": "string",
-                        "description": "Unique within the document. Required in the declarative layout. A REST write can omit it. The server then generates it."
-                    },
-                    "pages": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentPage"
-                        }
-                    },
-                    "title": {
-                        "type": "string"
-                    }
-                },
-                "description": "A group of pages, like a dashboard tab."
             },
             "PublisherDocumentSectionV3": {
                 "required": [
@@ -76897,25 +75837,6 @@
                 },
                 "description": "Overrides of the saved visualization's own configuration; stored, not applied."
             },
-            "PublisherDocumentVisualizationRef": {
-                "required": [
-                    "identifier",
-                    "type"
-                ],
-                "type": "object",
-                "properties": {
-                    "identifier": {
-                        "type": "string"
-                    },
-                    "type": {
-                        "type": "string",
-                        "enum": [
-                            "insight"
-                        ]
-                    }
-                },
-                "description": "A saved visualization."
-            },
             "PublisherDocumentVisualizationStyle": {
                 "type": "object",
                 "properties": {
@@ -77238,76 +76159,6 @@
                     }
                 },
                 "description": "Style of a visualization widget. Lengths are in canvas px."
-            },
-            "PublisherDocumentVisualizationWidget": {
-                "required": [
-                    "id",
-                    "type"
-                ],
-                "type": "object",
-                "properties": {
-                    "altText": {
-                        "type": "string",
-                        "description": "Defaults to the visualization's description."
-                    },
-                    "dateDataSet": {
-                        "$ref": "#/components/schemas/PublisherDocumentDataSetRef"
-                    },
-                    "display": {
-                        "$ref": "#/components/schemas/PublisherDocumentVisualizationDisplay"
-                    },
-                    "filters": {
-                        "type": "array",
-                        "description": "Widget filters; stored, not applied.",
-                        "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentFilter"
-                        }
-                    },
-                    "id": {
-                        "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                        "type": "string",
-                        "description": "Unique within the page."
-                    },
-                    "ignoreDocumentFilters": {
-                        "type": "array",
-                        "description": "Document filters this widget ignores.",
-                        "items": {
-                            "$ref": "#/components/schemas/PublisherDocumentFilterReference"
-                        }
-                    },
-                    "ignoreDocumentPeriod": {
-                        "type": "boolean"
-                    },
-                    "locked": {
-                        "type": "boolean",
-                        "description": "Locks the widget in the document editor; never checked on write."
-                    },
-                    "placeholder": {
-                        "$ref": "#/components/schemas/PublisherDocumentWidgetPlaceholder"
-                    },
-                    "proportion": {
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
-                        "type": "number",
-                        "format": "double"
-                    },
-                    "style": {
-                        "$ref": "#/components/schemas/PublisherDocumentVisualizationStyle"
-                    },
-                    "title": {
-                        "$ref": "#/components/schemas/PublisherDocumentWidgetTitle"
-                    },
-                    "type": {
-                        "type": "string",
-                        "enum": [
-                            "visualization"
-                        ]
-                    },
-                    "visualization": {
-                        "$ref": "#/components/schemas/PublisherDocumentVisualizationRef"
-                    }
-                },
-                "description": "A saved visualization."
             },
             "PublisherDocumentVisualizationWidgetV3": {
                 "required": [

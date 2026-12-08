@@ -176,18 +176,15 @@ const methodCases: Record<keyof IWorkspacePublisherServiceV2, IMethodCase> = {
     },
 };
 
-function settingsWith(enablePublisherDocumentV3: boolean | undefined): IUserWorkspaceSettings {
-    return {
-        userId: "user",
-        workspace: "ws1",
-        locale: "en-US",
-        separators: { decimal: ".", thousand: "," },
-        ...(enablePublisherDocumentV3 === undefined ? {} : { enablePublisherDocumentV3 }),
-    };
-}
+const userSettings: IUserWorkspaceSettings = {
+    userId: "user",
+    workspace: "ws1",
+    locale: "en-US",
+    separators: { decimal: ".", thousand: "," },
+};
 
 function respondToEveryEndpoint(): void {
-    vi.mocked(getSettingsForCurrentUser).mockResolvedValue(settingsWith(undefined));
+    vi.mocked(getSettingsForCurrentUser).mockResolvedValue(userSettings);
     for (const [name, mock] of endpoints) {
         if (name.startsWith("EntitiesApi_GetAllEntities")) {
             mock.mockResolvedValue(list([]));
@@ -767,9 +764,7 @@ describe("TigerWorkspacePublisherServiceV2 stored version", () => {
         return document?.data.attributes.version;
     }
 
-    it.each(saves)("%s writes version 3 to %s without the flag", async (method, endpointName) => {
-        vi.mocked(getSettingsForCurrentUser).mockResolvedValue(settingsWith(false));
-
+    it.each(saves)("%s writes version 3 to %s", async (method, endpointName) => {
         await methodCases[method].call(newService());
 
         expect(sentVersion(endpointName)).toBe("3");

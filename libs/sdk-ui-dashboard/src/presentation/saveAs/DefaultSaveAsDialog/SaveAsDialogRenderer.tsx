@@ -14,7 +14,6 @@ import {
 import { defineMessage, useIntl } from "react-intl";
 
 import { ConfirmDialog, Input, Message, Typography } from "@gooddata/sdk-ui-kit";
-import { _compact } from "@gooddata/util";
 
 import { DEFAULT_MENU_BUTTON_ID } from "../../../_staging/accessibility/elementId.js";
 import {
@@ -53,7 +52,6 @@ export interface ISaveAsDialogRendererOwnProps {
     dashboardTitle: string;
     isDashboardSaving: boolean;
     isDashboardLoaded: boolean;
-    isKpiWidgetEnabled: boolean;
     isInEditMode: boolean;
     /**
      * The last save failed. The dialog stays open, shows the error and keeps the focus.
@@ -75,7 +73,6 @@ export const SaveAsNewDashboardDialog = memo(function SaveAsNewDashboardDialog({
     dashboardTitle: dashboardTitleProp,
     onSubmit,
     isInEditMode,
-    isKpiWidgetEnabled,
     hasSaveError = false,
 }: ISaveAsDialogRendererOwnProps) {
     const intl = useIntl();
@@ -132,14 +129,6 @@ export const SaveAsNewDashboardDialog = memo(function SaveAsNewDashboardDialog({
         }
     }, [canCreateDashboard, dashboardTitle, isInEditMode, onSubmit]);
 
-    const getNoteText = useCallback(() => {
-        const messageId = _compact([isKpiWidgetEnabled && messages.saveAsNewAlertsMessage.id]).at(0);
-
-        return messageId ? intl.formatMessage({ id: messageId }) : "";
-    }, [intl, isKpiWidgetEnabled]);
-
-    const noteText = getNoteText();
-
     return (
         <ConfirmDialog
             onCancel={onCancel}
@@ -172,7 +161,6 @@ export const SaveAsNewDashboardDialog = memo(function SaveAsNewDashboardDialog({
                     onChange={handleTitleChange as any}
                 />
             </div>
-            {noteText ? <Message type="progress">{noteText}</Message> : null}
         </ConfirmDialog>
     );
 });

@@ -87,16 +87,13 @@ function setColumnDataLabelsColor(chart: any, theme: ITheme | null) {
         .forEach((point: any) => {
             const labelDimensions = getDataLabelAttributes(point);
             const columnDimensions = getShapeAttributes(point);
-            const columnTop = columnDimensions.y + columnDimensions.height;
-            const columnDown = columnDimensions.y;
-            const labelDown = labelDimensions.y;
+            const columnBottom = columnDimensions.y + columnDimensions.height;
+            const labelTop = labelDimensions.y;
 
-            if (point.negative) {
-                changeDataLabelsColor(labelDown < columnDown, point, theme);
-            } else if (isStacked(chart)) {
-                changeDataLabelsColor(labelDown < columnTop, point, theme);
+            if (point.negative || isStacked(chart)) {
+                changeDataLabelsColor(labelTop < columnBottom, point, theme);
             } else {
-                changeDataLabelsColor(labelDown > columnTop, point, theme);
+                changeDataLabelsColor(labelTop > columnBottom, point, theme);
             }
         });
 }

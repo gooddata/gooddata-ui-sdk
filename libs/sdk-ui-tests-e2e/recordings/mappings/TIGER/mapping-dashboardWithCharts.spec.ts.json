@@ -1,6 +1,487 @@
 {
     "mappings": [
         {
+            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_dependententitiesgraph",
+            "request": {
+                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/dependentEntitiesGraph",
+                "method": "POST",
+                "bodyPatterns": [
+                    {
+                        "equalToJson": "{\"identifiers\":[{\"id\":\"684a2cf2-3b5c-44d3-9287-61e428d0eac2\",\"type\":\"visualizationObject\"},{\"id\":\"eb7f3b09-09e8-498b-bff5-249660ffcd6e\",\"type\":\"visualizationObject\"},{\"id\":\"39fc72a9-5f25-455c-92bb-f7dbde85d586\",\"type\":\"visualizationObject\"},{\"id\":\"cbe62312-b02c-45a8-b641-b13ea473f0f6\",\"type\":\"visualizationObject\"},{\"id\":\"75e08348-d27f-42b8-a360-41bee971fb6d\",\"type\":\"visualizationObject\"}],\"relation\":\"DEPENDENCIES\"}",
+                        "ignoreArrayOrder": false,
+                        "ignoreExtraElements": false
+                    }
+                ]
+            },
+            "response": {
+                "status": 200,
+                "jsonBody": {
+                    "graph": {
+                        "edges": [
+                            [
+                                {
+                                    "id": "dt_snapshotdate_timestamp.day",
+                                    "type": "attribute"
+                                },
+                                {
+                                    "id": "c5ee7836-126c-41aa-bd69-1873d379a065",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "dt_timeline_timestamp.day",
+                                    "type": "attribute"
+                                },
+                                {
+                                    "id": "6b1411d5-e253-418e-8fd3-137a9f56ea92",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "f_opportunity.id",
+                                    "type": "attribute"
+                                },
+                                {
+                                    "id": "768414e1-4bbe-4f01-b125-0cdc6305dc76",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "f_opportunitysnapshot.f_amount",
+                                    "type": "fact"
+                                },
+                                {
+                                    "id": "87a053b0-3947-49f3-b0c5-de53fd01f050",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "f_opportunitysnapshot.f_amount",
+                                    "type": "fact"
+                                },
+                                {
+                                    "id": "cbe62312-b02c-45a8-b641-b13ea473f0f6",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "fact.f_opportunitysnapshot.oppsnapshotdate",
+                                    "type": "fact"
+                                },
+                                {
+                                    "id": "768414e1-4bbe-4f01-b125-0cdc6305dc76",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "fact.f_opportunitysnapshot.oppsnapshotdate",
+                                    "type": "fact"
+                                },
+                                {
+                                    "id": "c5ee7836-126c-41aa-bd69-1873d379a065",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "fact.f_opportunitysnapshot.oppsnapshotdate",
+                                    "type": "fact"
+                                },
+                                {
+                                    "id": "87a053b0-3947-49f3-b0c5-de53fd01f050",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "fact.f_timeline.timelinedate",
+                                    "type": "fact"
+                                },
+                                {
+                                    "id": "6b1411d5-e253-418e-8fd3-137a9f56ea92",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "dt_snapshotdate_timestamp.day",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "dt_snapshotdate_timestamp.day",
+                                    "type": "attribute"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "dt_timeline_timestamp.day",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "dt_timeline_timestamp.day",
+                                    "type": "attribute"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "f_activity.activitytype_id",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "39fc72a9-5f25-455c-92bb-f7dbde85d586",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "f_activity.id",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "of_activities",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "f_opportunity.id",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "f_opportunity.id",
+                                    "type": "attribute"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "f_opportunitysnapshot.id",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "768414e1-4bbe-4f01-b125-0cdc6305dc76",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "f_owner.region_id",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "75e08348-d27f-42b8-a360-41bee971fb6d",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "f_owner.region_id",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "684a2cf2-3b5c-44d3-9287-61e428d0eac2",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "f_stage.status_id",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "of_lost_opps.",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "label.f_product.product.name",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "75e08348-d27f-42b8-a360-41bee971fb6d",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "label.f_product.product.name",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "684a2cf2-3b5c-44d3-9287-61e428d0eac2",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "label.f_product.product.name",
+                                    "type": "label"
+                                },
+                                {
+                                    "id": "cbe62312-b02c-45a8-b641-b13ea473f0f6",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "6b1411d5-e253-418e-8fd3-137a9f56ea92",
+                                    "type": "metric"
+                                },
+                                {
+                                    "id": "c5ee7836-126c-41aa-bd69-1873d379a065",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "768414e1-4bbe-4f01-b125-0cdc6305dc76",
+                                    "type": "metric"
+                                },
+                                {
+                                    "id": "of_lost_opps.",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "768414e1-4bbe-4f01-b125-0cdc6305dc76",
+                                    "type": "metric"
+                                },
+                                {
+                                    "id": "eb7f3b09-09e8-498b-bff5-249660ffcd6e",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "87a053b0-3947-49f3-b0c5-de53fd01f050",
+                                    "type": "metric"
+                                },
+                                {
+                                    "id": "75e08348-d27f-42b8-a360-41bee971fb6d",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "87a053b0-3947-49f3-b0c5-de53fd01f050",
+                                    "type": "metric"
+                                },
+                                {
+                                    "id": "684a2cf2-3b5c-44d3-9287-61e428d0eac2",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "c5ee7836-126c-41aa-bd69-1873d379a065",
+                                    "type": "metric"
+                                },
+                                {
+                                    "id": "768414e1-4bbe-4f01-b125-0cdc6305dc76",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "c5ee7836-126c-41aa-bd69-1873d379a065",
+                                    "type": "metric"
+                                },
+                                {
+                                    "id": "87a053b0-3947-49f3-b0c5-de53fd01f050",
+                                    "type": "metric"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "of_activities",
+                                    "type": "metric"
+                                },
+                                {
+                                    "id": "39fc72a9-5f25-455c-92bb-f7dbde85d586",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "of_activities",
+                                    "type": "metric"
+                                },
+                                {
+                                    "id": "eb7f3b09-09e8-498b-bff5-249660ffcd6e",
+                                    "type": "visualizationObject"
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "of_lost_opps.",
+                                    "type": "metric"
+                                },
+                                {
+                                    "id": "eb7f3b09-09e8-498b-bff5-249660ffcd6e",
+                                    "type": "visualizationObject"
+                                }
+                            ]
+                        ],
+                        "nodes": [
+                            {
+                                "id": "dt_snapshotdate_timestamp.day",
+                                "title": "Snapshot - Date",
+                                "type": "attribute"
+                            },
+                            {
+                                "id": "dt_timeline_timestamp.day",
+                                "title": "Timeline - Date",
+                                "type": "attribute"
+                            },
+                            {
+                                "id": "f_opportunity.id",
+                                "title": "Opportunity Id",
+                                "type": "attribute"
+                            },
+                            {
+                                "id": "f_opportunitysnapshot.f_amount",
+                                "title": "Amount",
+                                "type": "fact"
+                            },
+                            {
+                                "id": "fact.f_opportunitysnapshot.oppsnapshotdate",
+                                "title": "Opp. Snapshot (Date)",
+                                "type": "fact"
+                            },
+                            {
+                                "id": "fact.f_timeline.timelinedate",
+                                "title": "Timeline (Date)",
+                                "type": "fact"
+                            },
+                            {
+                                "id": "dt_snapshotdate_timestamp.day",
+                                "title": "Snapshot - Date",
+                                "type": "label"
+                            },
+                            {
+                                "id": "dt_timeline_timestamp.day",
+                                "title": "Timeline - Date",
+                                "type": "label"
+                            },
+                            {
+                                "id": "f_activity.activitytype_id",
+                                "title": "Activity Type",
+                                "type": "label"
+                            },
+                            {
+                                "id": "f_activity.id",
+                                "title": "Activity Id",
+                                "type": "label"
+                            },
+                            {
+                                "id": "f_opportunity.id",
+                                "title": "Opportunity Id",
+                                "type": "label"
+                            },
+                            {
+                                "id": "f_opportunitysnapshot.id",
+                                "title": "Opp. Snapshot Id",
+                                "type": "label"
+                            },
+                            {
+                                "id": "f_owner.region_id",
+                                "title": "Region",
+                                "type": "label"
+                            },
+                            {
+                                "id": "f_stage.status_id",
+                                "title": "Status",
+                                "type": "label"
+                            },
+                            {
+                                "id": "label.f_product.product.name",
+                                "title": "Product Name",
+                                "type": "label"
+                            },
+                            {
+                                "id": "6b1411d5-e253-418e-8fd3-137a9f56ea92",
+                                "title": "_Timeline [EOP]",
+                                "type": "metric"
+                            },
+                            {
+                                "id": "768414e1-4bbe-4f01-b125-0cdc6305dc76",
+                                "title": "# Of Opportunities",
+                                "type": "metric"
+                            },
+                            {
+                                "id": "87a053b0-3947-49f3-b0c5-de53fd01f050",
+                                "title": "Amount",
+                                "type": "metric"
+                            },
+                            {
+                                "id": "c5ee7836-126c-41aa-bd69-1873d379a065",
+                                "title": "_Snapshot [EOP]",
+                                "type": "metric"
+                            },
+                            {
+                                "id": "of_activities",
+                                "title": "# of Activities",
+                                "type": "metric"
+                            },
+                            {
+                                "id": "of_lost_opps.",
+                                "title": "# of Lost Opps.",
+                                "type": "metric"
+                            },
+                            {
+                                "id": "39fc72a9-5f25-455c-92bb-f7dbde85d586",
+                                "title": "Funnel chart",
+                                "type": "visualizationObject"
+                            },
+                            {
+                                "id": "684a2cf2-3b5c-44d3-9287-61e428d0eac2",
+                                "title": "Sankey chart",
+                                "type": "visualizationObject"
+                            },
+                            {
+                                "id": "75e08348-d27f-42b8-a360-41bee971fb6d",
+                                "title": "Dependency wheel chart",
+                                "type": "visualizationObject"
+                            },
+                            {
+                                "id": "cbe62312-b02c-45a8-b641-b13ea473f0f6",
+                                "title": "Waterfall chart",
+                                "type": "visualizationObject"
+                            },
+                            {
+                                "id": "eb7f3b09-09e8-498b-bff5-249660ffcd6e",
+                                "title": "Pyramid chart",
+                                "type": "visualizationObject"
+                            }
+                        ]
+                    }
+                },
+                "headers": {
+                    "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+                    "Content-Type": "application/json",
+                    "Expires": "0",
+                    "Pragma": "no-cache",
+                    "Referrer-Policy": "no-referrer",
+                    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+                    "Vary": [
+                        "Accept-Encoding",
+                        "Origin",
+                        "Access-Control-Request-Method",
+                        "Access-Control-Request-Headers"
+                    ],
+                    "X-Content-Type-Options": "nosniff",
+                    "X-XSS-Protection": "1; mode=block"
+                }
+            }
+        },
+        {
             "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute",
             "request": {
                 "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute",
@@ -48,7 +529,7 @@
                             }
                         ],
                         "links": {
-                            "executionResult": "0d3b28610f0bfb2038829026c5927be4bbf92d40:6ccf6eefaa7081f8a078cf93f5fd17245f56675c8f33e37f88311d002fb48f26"
+                            "executionResult": "9fa990932c741a9fee22cf8653d278c12cefd748:809a1c6993475be2ba8430fc5be852480470893fb0fd3ff6f37010a6fcff634d"
                         }
                     }
                 },
@@ -130,7 +611,7 @@
                             }
                         ],
                         "links": {
-                            "executionResult": "32da8466138ac46d5a2d6d4fa32259459f944f68:ed8747cbf0b5e057af49892397870ad95b30ddb337499966d5c899a045f7db28"
+                            "executionResult": "567f1346415539e4da112b876faf92f1aa787581:452d8b6281d8b26b019f618e0f854a6cd04996e15b551327a7725ef7750177d9"
                         }
                     }
                 },
@@ -233,7 +714,7 @@
                             }
                         ],
                         "links": {
-                            "executionResult": "36088324720f665d0d74074389758bbb90cb7ac8:cbb3a2f94b8896cb44746716215c59ba65fbc561afe06007398f7fd732c2b1bd"
+                            "executionResult": "66f77727498bfc5cb59d49d07088d384a534f071:11fa242700390fc84994f04f1c6191d9e05d978adfd8c646d8cfaf2298401b11"
                         }
                     }
                 },
@@ -313,7 +794,7 @@
                             }
                         ],
                         "links": {
-                            "executionResult": "e297f0268de8da90a40eb7dd6285043979cd4175:3864f75c68632de3631085c24ef90fc2ba99eda1abaffd09599b8fbe2bb83bdc"
+                            "executionResult": "c931fce960361a754190499b12e628aa5e9d99b6:0ad19a4444d40e56d6d187cd21166b69116dc5a795ce7bdc0dcf51e1750a2deb"
                         }
                     }
                 },
@@ -336,75 +817,9 @@
             }
         },
         {
-            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_0d3b28610f0bfb2038829026c5927be4bbf92d406ccf6eefaa7081f8a078cf93f5fd17245f56675c8f33e37f88311d002fb48f26",
+            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_567f1346415539e4da112b876faf92f1aa787581452d8b6281d8b26b019f618e0f854a6cd04996e15b551327a7725ef7750177d9",
             "request": {
-                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/0d3b28610f0bfb2038829026c5927be4bbf92d40%3A6ccf6eefaa7081f8a078cf93f5fd17245f56675c8f33e37f88311d002fb48f26",
-                "method": "GET"
-            },
-            "response": {
-                "status": 200,
-                "jsonBody": {
-                    "data": [[154271, 1770, 5992]],
-                    "dimensionHeaders": [
-                        {
-                            "headerGroups": []
-                        },
-                        {
-                            "headerGroups": [
-                                {
-                                    "headers": [
-                                        {
-                                            "measureHeader": {
-                                                "measureIndex": 0
-                                            }
-                                        },
-                                        {
-                                            "measureHeader": {
-                                                "measureIndex": 1
-                                            }
-                                        },
-                                        {
-                                            "measureHeader": {
-                                                "measureIndex": 2
-                                            }
-                                        }
-                                    ]
-                                }
-                            ]
-                        }
-                    ],
-                    "grandTotals": [],
-                    "metadata": {
-                        "dataSourceMessages": []
-                    },
-                    "paging": {
-                        "count": [1, 3],
-                        "offset": [0, 0],
-                        "total": [1, 3]
-                    }
-                },
-                "headers": {
-                    "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
-                    "Content-Type": "application/json",
-                    "Expires": "0",
-                    "Pragma": "no-cache",
-                    "Referrer-Policy": "no-referrer",
-                    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
-                    "Vary": [
-                        "Accept-Encoding",
-                        "Origin",
-                        "Access-Control-Request-Method",
-                        "Access-Control-Request-Headers"
-                    ],
-                    "X-Content-Type-Options": "nosniff",
-                    "X-XSS-Protection": "1; mode=block"
-                }
-            }
-        },
-        {
-            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_32da8466138ac46d5a2d6d4fa32259459f944f68ed8747cbf0b5e057af49892397870ad95b30ddb337499966d5c899a045f7db28",
-            "request": {
-                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/32da8466138ac46d5a2d6d4fa32259459f944f68%3Aed8747cbf0b5e057af49892397870ad95b30ddb337499966d5c899a045f7db28",
+                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/567f1346415539e4da112b876faf92f1aa787581%3A452d8b6281d8b26b019f618e0f854a6cd04996e15b551327a7725ef7750177d9",
                 "method": "GET"
             },
             "response": {
@@ -487,9 +902,9 @@
             }
         },
         {
-            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_36088324720f665d0d74074389758bbb90cb7ac8cbb3a2f94b8896cb44746716215c59ba65fbc561afe06007398f7fd732c2b1bd",
+            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_66f77727498bfc5cb59d49d07088d384a534f07111fa242700390fc84994f04f1c6191d9e05d978adfd8c646d8cfaf2298401b11",
             "request": {
-                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/36088324720f665d0d74074389758bbb90cb7ac8%3Acbb3a2f94b8896cb44746716215c59ba65fbc561afe06007398f7fd732c2b1bd",
+                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/66f77727498bfc5cb59d49d07088d384a534f071%3A11fa242700390fc84994f04f1c6191d9e05d978adfd8c646d8cfaf2298401b11",
                 "method": "GET"
             },
             "response": {
@@ -701,9 +1116,75 @@
             }
         },
         {
-            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_e297f0268de8da90a40eb7dd6285043979cd41753864f75c68632de3631085c24ef90fc2ba99eda1abaffd09599b8fbe2bb83bdc",
+            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_9fa990932c741a9fee22cf8653d278c12cefd748809a1c6993475be2ba8430fc5be852480470893fb0fd3ff6f37010a6fcff634d",
             "request": {
-                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/e297f0268de8da90a40eb7dd6285043979cd4175%3A3864f75c68632de3631085c24ef90fc2ba99eda1abaffd09599b8fbe2bb83bdc",
+                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/9fa990932c741a9fee22cf8653d278c12cefd748%3A809a1c6993475be2ba8430fc5be852480470893fb0fd3ff6f37010a6fcff634d",
+                "method": "GET"
+            },
+            "response": {
+                "status": 200,
+                "jsonBody": {
+                    "data": [[154271, 1770, 5992]],
+                    "dimensionHeaders": [
+                        {
+                            "headerGroups": []
+                        },
+                        {
+                            "headerGroups": [
+                                {
+                                    "headers": [
+                                        {
+                                            "measureHeader": {
+                                                "measureIndex": 0
+                                            }
+                                        },
+                                        {
+                                            "measureHeader": {
+                                                "measureIndex": 1
+                                            }
+                                        },
+                                        {
+                                            "measureHeader": {
+                                                "measureIndex": 2
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "grandTotals": [],
+                    "metadata": {
+                        "dataSourceMessages": []
+                    },
+                    "paging": {
+                        "count": [1, 3],
+                        "offset": [0, 0],
+                        "total": [1, 3]
+                    }
+                },
+                "headers": {
+                    "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+                    "Content-Type": "application/json",
+                    "Expires": "0",
+                    "Pragma": "no-cache",
+                    "Referrer-Policy": "no-referrer",
+                    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+                    "Vary": [
+                        "Accept-Encoding",
+                        "Origin",
+                        "Access-Control-Request-Method",
+                        "Access-Control-Request-Headers"
+                    ],
+                    "X-Content-Type-Options": "nosniff",
+                    "X-XSS-Protection": "1; mode=block"
+                }
+            }
+        },
+        {
+            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_c931fce960361a754190499b12e628aa5e9d99b60ad19a4444d40e56d6d187cd21166b69116dc5a795ce7bdc0dcf51e1750a2deb",
+            "request": {
+                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/c931fce960361a754190499b12e628aa5e9d99b6%3A0ad19a4444d40e56d6d187cd21166b69116dc5a795ce7bdc0dcf51e1750a2deb",
                 "method": "GET"
             },
             "response": {
@@ -813,7 +1294,7 @@
                 "jsonBody": [
                     {
                         "content": {
-                            "value": "America/Juneau"
+                            "value": "Etc/UTC"
                         },
                         "id": "timezone",
                         "type": "TIMEZONE"
@@ -833,14 +1314,6 @@
                         },
                         "id": "activeColorPalette",
                         "type": "ACTIVE_COLOR_PALETTE"
-                    },
-                    {
-                        "content": {
-                            "id": "",
-                            "type": "llmEndpoint"
-                        },
-                        "id": "activeLlmEndpoint",
-                        "type": "ACTIVE_LLM_ENDPOINT"
                     },
                     {
                         "content": {
@@ -1019,6 +1492,14 @@
                     },
                     {
                         "content": {
+                            "id": "",
+                            "type": "workspaceExportTemplate"
+                        },
+                        "id": "defaultExportTemplate",
+                        "type": "DEFAULT_EXPORT_TEMPLATE"
+                    },
+                    {
+                        "content": {
                             "value": true
                         },
                         "id": "enableSnapshotExport",
@@ -1118,6 +1599,13 @@
                     },
                     {
                         "content": {
+                            "value": 365
+                        },
+                        "id": "conversationRetentionDays",
+                        "type": "CONVERSATION_RETENTION_DAYS"
+                    },
+                    {
+                        "content": {
                             "value": true
                         },
                         "id": "sortCaseSensitive",
@@ -1139,6 +1627,13 @@
                     },
                     {
                         "content": {
+                            "formats": {}
+                        },
+                        "id": "dateFormatOverride",
+                        "type": "DATE_FORMAT_OVERRIDE"
+                    },
+                    {
+                        "content": {
                             "value": false
                         },
                         "id": "enableAiOnData",
@@ -1146,10 +1641,45 @@
                     },
                     {
                         "content": {
+                            "value": false
+                        },
+                        "id": "enableAiDataObfuscation",
+                        "type": "ENABLE_AI_DATA_OBFUSCATION"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "enableAiTraceObfuscation",
+                        "type": "ENABLE_AI_TRACE_OBFUSCATION"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "enableAiPersistenceObfuscation",
+                        "type": "ENABLE_AI_PERSISTENCE_OBFUSCATION"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "enablePartialDataResults",
+                        "type": "ENABLE_PARTIAL_DATA_RESULTS"
+                    },
+                    {
+                        "content": {
                             "value": "application/vnd.gooddata.api+json"
                         },
                         "id": "apiEntitiesDefaultContentMediaType",
                         "type": "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "enableNullJoins",
+                        "type": "ENABLE_NULL_JOINS"
                     },
                     {
                         "content": {
@@ -1178,6 +1708,64 @@
                         },
                         "id": "certifyParentObjects",
                         "type": "CERTIFY_PARENT_OBJECTS"
+                    },
+                    {
+                        "content": {
+                            "value": "Native"
+                        },
+                        "id": "hyperLogLogType",
+                        "type": "HLL_TYPE"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "enableTimezoneChange",
+                        "type": "ENABLE_TIMEZONE_CHANGE"
+                    },
+                    {
+                        "content": {
+                            "allowedUris": [],
+                            "deniedUris": [],
+                            "mode": "allowlist"
+                        },
+                        "id": "authorizationServerRedirectPolicy",
+                        "type": "AUTHORIZATION_SERVER_REDIRECT_POLICY"
+                    },
+                    {
+                        "content": {
+                            "value": "RESTRICTED"
+                        },
+                        "id": "defaultVisualizationVisibility",
+                        "type": "DEFAULT_VISUALIZATION_VISIBILITY"
+                    },
+                    {
+                        "content": {
+                            "value": "RESTRICTED"
+                        },
+                        "id": "defaultMetricVisibility",
+                        "type": "DEFAULT_METRIC_VISIBILITY"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "grantManageVisualizationsWithAnalyze",
+                        "type": "GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE"
+                    },
+                    {
+                        "content": {
+                            "value": "STARROCKS"
+                        },
+                        "id": "queryEngine",
+                        "type": "QUERY_ENGINE"
+                    },
+                    {
+                        "content": {
+                            "value": true
+                        },
+                        "id": "aiLakeCredentialVending",
+                        "type": "AI_LAKE_CREDENTIAL_VENDING"
                     }
                 ],
                 "headers": {
@@ -1239,6 +1827,55 @@
             }
         },
         {
+            "name": "api_v1_entities_exporttemplates",
+            "request": {
+                "urlPath": "/api/v1/entities/exportTemplates",
+                "method": "GET",
+                "queryParameters": {
+                    "page": {
+                        "hasExactly": [
+                            {
+                                "equalTo": "0"
+                            }
+                        ]
+                    },
+                    "size": {
+                        "hasExactly": [
+                            {
+                                "equalTo": "1000"
+                            }
+                        ]
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "jsonBody": {
+                    "data": [],
+                    "links": {
+                        "next": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/exportTemplates?page=1&size=1000",
+                        "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/exportTemplates?page=0&size=1000"
+                    }
+                },
+                "headers": {
+                    "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+                    "Content-Type": "application/json",
+                    "Expires": "0",
+                    "Pragma": "no-cache",
+                    "Referrer-Policy": "no-referrer",
+                    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+                    "Vary": [
+                        "Accept-Encoding",
+                        "Origin",
+                        "Access-Control-Request-Method",
+                        "Access-Control-Request-Headers"
+                    ],
+                    "X-Content-Type-Options": "nosniff",
+                    "X-XSS-Protection": "1; mode=block"
+                }
+            }
+        },
+        {
             "name": "api_v1_entities_notificationchannels",
             "request": {
                 "urlPath": "/api/v1/entities/notificationChannels",
@@ -1277,37 +1914,16 @@
             "response": {
                 "status": 200,
                 "jsonBody": {
-                    "data": [
-                        {
-                            "attributes": {
-                                "allowedRecipients": "INTERNAL",
-                                "dashboardLinkVisibility": "INTERNAL_ONLY",
-                                "destination": {
-                                    "fromEmail": "no-reply@gooddata.com",
-                                    "fromEmailName": "GoodData",
-                                    "type": "DEFAULT_SMTP"
-                                },
-                                "destinationType": "DEFAULT_SMTP",
-                                "inPlatformNotification": "DISABLED",
-                                "name": "Default SMTP"
-                            },
-                            "id": "defaultsmtp",
-                            "links": {
-                                "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/notificationChannels/defaultsmtp"
-                            },
-                            "type": "notificationChannel"
-                        }
-                    ],
+                    "data": [],
                     "links": {
-                        "next": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/notificationChannels?filter=destinationType%3D%3D%27SMTP%27%2CdestinationType%3D%3D%27DEFAULT_SMTP%27%2CdestinationType%3D%3D%27WEBHOOK%27%2CdestinationType%3D%3D%27IN_PLATFORM%27&metaInclude=page&page=1&size=1",
                         "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/notificationChannels?filter=destinationType%3D%3D%27SMTP%27%2CdestinationType%3D%3D%27DEFAULT_SMTP%27%2CdestinationType%3D%3D%27WEBHOOK%27%2CdestinationType%3D%3D%27IN_PLATFORM%27&metaInclude=page&page=0&size=1"
                     },
                     "meta": {
                         "page": {
                             "number": 0,
                             "size": 1,
-                            "totalElements": 2,
-                            "totalPages": 2
+                            "totalElements": 0,
+                            "totalPages": 0
                         }
                     }
                 },
@@ -1368,46 +1984,7 @@
             "response": {
                 "status": 200,
                 "jsonBody": {
-                    "data": [
-                        {
-                            "attributes": {
-                                "allowedRecipients": "INTERNAL",
-                                "dashboardLinkVisibility": "INTERNAL_ONLY",
-                                "destination": {
-                                    "fromEmail": "no-reply@gooddata.com",
-                                    "fromEmailName": "GoodData",
-                                    "type": "DEFAULT_SMTP"
-                                },
-                                "destinationType": "DEFAULT_SMTP",
-                                "inPlatformNotification": "DISABLED",
-                                "name": "Default SMTP"
-                            },
-                            "id": "defaultsmtp",
-                            "links": {
-                                "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/notificationChannels/defaultsmtp"
-                            },
-                            "type": "notificationChannel"
-                        },
-                        {
-                            "attributes": {
-                                "allowedRecipients": "EXTERNAL",
-                                "dashboardLinkVisibility": "INTERNAL_ONLY",
-                                "destination": {
-                                    "fromEmail": "no-reply@gooddata.com",
-                                    "fromEmailName": "GoodData",
-                                    "type": "DEFAULT_SMTP"
-                                },
-                                "destinationType": "DEFAULT_SMTP",
-                                "inPlatformNotification": "DISABLED",
-                                "name": "External SMTP"
-                            },
-                            "id": "externalsmtp",
-                            "links": {
-                                "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/notificationChannels/externalsmtp"
-                            },
-                            "type": "notificationChannel"
-                        }
-                    ],
+                    "data": [],
                     "links": {
                         "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/notificationChannels?filter=destinationType%3D%3D%27SMTP%27%2CdestinationType%3D%3D%27DEFAULT_SMTP%27%2CdestinationType%3D%3D%27WEBHOOK%27%2CdestinationType%3D%3D%27IN_PLATFORM%27&metaInclude=page&page=0&size=100"
                     },
@@ -1415,8 +1992,8 @@
                         "page": {
                             "number": 0,
                             "size": 100,
-                            "totalElements": 2,
-                            "totalPages": 1
+                            "totalElements": 0,
+                            "totalPages": 0
                         }
                     }
                 },
@@ -1448,9 +2025,7 @@
                 "status": 200,
                 "jsonBody": {
                     "data": {
-                        "attributes": {
-                            "firstname": ""
-                        },
+                        "attributes": {},
                         "id": "admin",
                         "type": "user"
                     },
@@ -1503,7 +2078,7 @@
                 "jsonBody": {
                     "data": {
                         "attributes": {
-                            "name": "E2E_SDK_cypress_test -- 2026-03-27T22:34:41.556Z"
+                            "name": "E2E_SDK_cypress_test_1796657492776"
                         },
                         "id": "c76e0537d0614abb0027f7c992656b964922506f",
                         "meta": {
@@ -1523,6 +2098,11 @@
                                 "WRITE_KNOWLEDGE_DOCUMENTS",
                                 "READ_KNOWLEDGE_DOCUMENTS",
                                 "CREATE_FILTER_VIEW",
+                                "CREATE_METRIC",
+                                "MANAGE_VISUALIZATIONS",
+                                "CREATE_VISUALIZATION",
+                                "CREATE_COMPUTED_ATTRIBUTE",
+                                "CREATE_DOCUMENT",
                                 "VIEW"
                             ]
                         },
@@ -1875,7 +2455,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "Dashboard column chart has not hyperlink",
                                 "title": "Dashboard column chart has not hyperlink"
                             },
@@ -2470,7 +3050,8 @@
                                                             "type": "insight"
                                                         }
                                                     }
-                                                ]
+                                                ],
+                                                "type": "IDashboardLayoutSection"
                                             },
                                             {
                                                 "header": {},
@@ -2535,7 +3116,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "Dashboard column chart has hyperlinks",
                                 "title": "Dashboard column chart has hyperlinks"
                             },
@@ -3030,7 +3611,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "KD has null value"
                             },
@@ -3371,7 +3952,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "KD with No data"
                             },
@@ -3587,7 +4168,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "Dashboard column chart only measures"
                             },
@@ -3656,7 +4237,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "KD with big insight"
                             },
@@ -3873,7 +4454,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "KD using long name metric"
                             },
@@ -4265,7 +4846,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "Target KD has null value"
                             },
@@ -5098,7 +5679,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "Parent Dashboard"
                             },
@@ -5378,7 +5959,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "KD with merge and unmerge insights"
                             },
@@ -5447,7 +6028,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "KD with many data insight"
                             },
@@ -5584,7 +6165,7 @@
                                     },
                                     "version": "2"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "KD with invalid insight"
                             },
@@ -6196,9 +6777,7 @@
                             "type": "visualizationObject"
                         },
                         {
-                            "attributes": {
-                                "firstname": ""
-                            },
+                            "attributes": {},
                             "id": "admin",
                             "links": {
                                 "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/userIdentifiers/admin"
@@ -6372,7 +6951,7 @@
                     "size": {
                         "hasExactly": [
                             {
-                                "equalTo": "250"
+                                "equalTo": "1000"
                             }
                         ]
                     }
@@ -6594,11 +7173,11 @@
                                 "labels": {
                                     "data": [
                                         {
-                                            "id": "label.f_owner.salesrep.ownername",
+                                            "id": "attr.f_owner.salesrep",
                                             "type": "label"
                                         },
                                         {
-                                            "id": "attr.f_owner.salesrep",
+                                            "id": "label.f_owner.salesrep.ownername",
                                             "type": "label"
                                         }
                                     ]
@@ -6640,7 +7219,7 @@
                                 "labels": {
                                     "data": [
                                         {
-                                            "id": "label.f_product.product.link",
+                                            "id": "attr.f_product.product",
                                             "type": "label"
                                         },
                                         {
@@ -6652,7 +7231,7 @@
                                             "type": "label"
                                         },
                                         {
-                                            "id": "attr.f_product.product",
+                                            "id": "label.f_product.product.link",
                                             "type": "label"
                                         }
                                     ]
@@ -6736,11 +7315,11 @@
                                             "type": "label"
                                         },
                                         {
-                                            "id": "label.f_stage.stagename.stagename",
+                                            "id": "attr.f_stage.stagename",
                                             "type": "label"
                                         },
                                         {
-                                            "id": "attr.f_stage.stagename",
+                                            "id": "label.f_stage.stagename.stagename",
                                             "type": "label"
                                         }
                                     ]
@@ -6782,11 +7361,11 @@
                                 "labels": {
                                     "data": [
                                         {
-                                            "id": "country",
+                                            "id": "country.country_code",
                                             "type": "label"
                                         },
                                         {
-                                            "id": "country.country_code",
+                                            "id": "country",
                                             "type": "label"
                                         }
                                     ]
@@ -6937,7 +7516,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Day of the Week (D1-D7)",
+                                "description": "Generic Day of the Week (D0-D6)",
                                 "granularity": "DAY_OF_WEEK",
                                 "tags": ["Activity"],
                                 "title": "Activity - Day of Week"
@@ -7042,7 +7621,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Hour of the Day (H1-H24)",
+                                "description": "Generic Hour of the Day (H0-H23)",
                                 "granularity": "HOUR_OF_DAY",
                                 "tags": ["Activity"],
                                 "title": "Activity - Hour of Day"
@@ -7112,7 +7691,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Minute of the Hour (MI1-MI60)",
+                                "description": "Generic Minute of the Hour (MI0-MI59)",
                                 "granularity": "MINUTE_OF_HOUR",
                                 "tags": ["Activity"],
                                 "title": "Activity - Minute of Hour"
@@ -7497,7 +8076,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Day of the Week (D1-D7)",
+                                "description": "Generic Day of the Week (D0-D6)",
                                 "granularity": "DAY_OF_WEEK",
                                 "tags": ["Closed"],
                                 "title": "Closed - Day of Week"
@@ -7707,7 +8286,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Hour of the Day (H1-H24)",
+                                "description": "Generic Hour of the Day (H0-H23)",
                                 "granularity": "HOUR_OF_DAY",
                                 "tags": ["Closed"],
                                 "title": "Closed - Hour of Day"
@@ -7777,7 +8356,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Minute of the Hour (MI1-MI60)",
+                                "description": "Generic Minute of the Hour (MI0-MI59)",
                                 "granularity": "MINUTE_OF_HOUR",
                                 "tags": ["Closed"],
                                 "title": "Closed - Minute of Hour"
@@ -8162,7 +8741,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Day of the Week (D1-D7)",
+                                "description": "Generic Day of the Week (D0-D6)",
                                 "granularity": "DAY_OF_WEEK",
                                 "tags": ["Created"],
                                 "title": "Created - Day of Week"
@@ -8267,7 +8846,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Hour of the Day (H1-H24)",
+                                "description": "Generic Hour of the Day (H0-H23)",
                                 "granularity": "HOUR_OF_DAY",
                                 "tags": ["Created"],
                                 "title": "Created - Hour of Day"
@@ -8337,7 +8916,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Minute of the Hour (MI1-MI60)",
+                                "description": "Generic Minute of the Hour (MI0-MI59)",
                                 "granularity": "MINUTE_OF_HOUR",
                                 "tags": ["Created"],
                                 "title": "Created - Minute of Hour"
@@ -8722,7 +9301,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Day of the Week (D1-D7)",
+                                "description": "Generic Day of the Week (D0-D6)",
                                 "granularity": "DAY_OF_WEEK",
                                 "tags": ["Snapshot"],
                                 "title": "Snapshot - Day of Week"
@@ -8932,7 +9511,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Hour of the Day (H1-H24)",
+                                "description": "Generic Hour of the Day (H0-H23)",
                                 "granularity": "HOUR_OF_DAY",
                                 "tags": ["Snapshot"],
                                 "title": "Snapshot - Hour of Day"
@@ -9002,7 +9581,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Minute of the Hour (MI1-MI60)",
+                                "description": "Generic Minute of the Hour (MI0-MI59)",
                                 "granularity": "MINUTE_OF_HOUR",
                                 "tags": ["Snapshot"],
                                 "title": "Snapshot - Minute of Hour"
@@ -9387,7 +9966,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Day of the Week (D1-D7)",
+                                "description": "Generic Day of the Week (D0-D6)",
                                 "granularity": "DAY_OF_WEEK",
                                 "tags": ["Timeline"],
                                 "title": "Timeline - Day of Week"
@@ -9492,7 +10071,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Hour of the Day (H1-H24)",
+                                "description": "Generic Hour of the Day (H0-H23)",
                                 "granularity": "HOUR_OF_DAY",
                                 "tags": ["Timeline"],
                                 "title": "Timeline - Hour of Day"
@@ -9562,7 +10141,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Minute of the Hour (MI1-MI60)",
+                                "description": "Generic Minute of the Hour (MI0-MI59)",
                                 "granularity": "MINUTE_OF_HOUR",
                                 "tags": ["Timeline"],
                                 "title": "Timeline - Minute of Hour"
@@ -10126,23 +10705,11 @@
                                 "labels": {
                                     "data": [
                                         {
-                                            "id": "f_city.id.cityshortname",
+                                            "id": "f_city.id.latitude",
                                             "type": "label"
                                         },
                                         {
                                             "id": "f_city.id.cityasciiname",
-                                            "type": "label"
-                                        },
-                                        {
-                                            "id": "f_city.id.longitude",
-                                            "type": "label"
-                                        },
-                                        {
-                                            "id": "f_city.id.location",
-                                            "type": "label"
-                                        },
-                                        {
-                                            "id": "f_city.id.latitude",
                                             "type": "label"
                                         },
                                         {
@@ -10151,6 +10718,22 @@
                                         },
                                         {
                                             "id": "f_city.id.cityname",
+                                            "type": "label"
+                                        },
+                                        {
+                                            "id": "f_city.id.longitude",
+                                            "type": "label"
+                                        },
+                                        {
+                                            "id": "f_city.id.custom_icon",
+                                            "type": "label"
+                                        },
+                                        {
+                                            "id": "f_city.id.location",
+                                            "type": "label"
+                                        },
+                                        {
+                                            "id": "f_city.id.cityshortname",
                                             "type": "label"
                                         }
                                     ]
@@ -10382,11 +10965,11 @@
                                 "labels": {
                                     "data": [
                                         {
-                                            "id": "f_owner.region_id",
+                                            "id": "f_owner.region_id.regionhyperlink",
                                             "type": "label"
                                         },
                                         {
-                                            "id": "f_owner.region_id.regionhyperlink",
+                                            "id": "f_owner.region_id",
                                             "type": "label"
                                         }
                                     ]
@@ -10716,11 +11299,11 @@
                                 "labels": {
                                     "data": [
                                         {
-                                            "id": "productthatisrenamedtotestthelongattributename.productthatisrenamedtotestthelongattributenamehyperlink",
+                                            "id": "productthatisrenamedtotestthelongattributename",
                                             "type": "label"
                                         },
                                         {
-                                            "id": "productthatisrenamedtotestthelongattributename",
+                                            "id": "productthatisrenamedtotestthelongattributename.productthatisrenamedtotestthelongattributenamehyperlink",
                                             "type": "label"
                                         }
                                     ]
@@ -10762,11 +11345,11 @@
                                 "labels": {
                                     "data": [
                                         {
-                                            "id": "state_id.statename",
+                                            "id": "state_id.custom_region_join_key",
                                             "type": "label"
                                         },
                                         {
-                                            "id": "state_id.stateid",
+                                            "id": "state_id.statecode",
                                             "type": "label"
                                         },
                                         {
@@ -10774,7 +11357,11 @@
                                             "type": "label"
                                         },
                                         {
-                                            "id": "state_id.statecode",
+                                            "id": "state_id.stateid",
+                                            "type": "label"
+                                        },
+                                        {
+                                            "id": "state_id.statename",
                                             "type": "label"
                                         }
                                     ]
@@ -10816,15 +11403,15 @@
                                 "labels": {
                                     "data": [
                                         {
-                                            "id": "user_id.useremail",
-                                            "type": "label"
-                                        },
-                                        {
                                             "id": "user_id.username",
                                             "type": "label"
                                         },
                                         {
                                             "id": "user_id",
+                                            "type": "label"
+                                        },
+                                        {
+                                            "id": "user_id.useremail",
                                             "type": "label"
                                         }
                                     ]
@@ -10869,7 +11456,7 @@
                         {
                             "attributes": {
                                 "dataSourceTableId": "vertica_staging-goodsales:f_activity",
-                                "dataSourceTablePath": ["goodsales_1cef9dfb774f9072", "f_activity"],
+                                "dataSourceTablePath": ["goodsales_a6861fae4fce72fb", "f_activity"],
                                 "description": "",
                                 "grain": [
                                     {
@@ -10878,48 +11465,6 @@
                                     }
                                 ],
                                 "referenceProperties": [
-                                    {
-                                        "identifier": {
-                                            "id": "f_opportunity",
-                                            "type": "dataset"
-                                        },
-                                        "multivalue": false,
-                                        "sourceColumnDataTypes": null,
-                                        "sourceColumns": null,
-                                        "sources": [
-                                            {
-                                                "column": "opportunityid_id",
-                                                "dataType": "INT",
-                                                "isNullable": null,
-                                                "nullValue": null,
-                                                "target": {
-                                                    "id": "f_opportunity.id",
-                                                    "type": "attribute"
-                                                }
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "identifier": {
-                                            "id": "f_owner",
-                                            "type": "dataset"
-                                        },
-                                        "multivalue": false,
-                                        "sourceColumnDataTypes": null,
-                                        "sourceColumns": null,
-                                        "sources": [
-                                            {
-                                                "column": "ownerid_id",
-                                                "dataType": "INT",
-                                                "isNullable": null,
-                                                "nullValue": null,
-                                                "target": {
-                                                    "id": "f_owner.id",
-                                                    "type": "attribute"
-                                                }
-                                            }
-                                        ]
-                                    },
                                     {
                                         "identifier": {
                                             "id": "dt_activity_timestamp",
@@ -10957,6 +11502,48 @@
                                                 "nullValue": null,
                                                 "target": {
                                                     "id": "f_account.id",
+                                                    "type": "attribute"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "identifier": {
+                                            "id": "f_owner",
+                                            "type": "dataset"
+                                        },
+                                        "multivalue": false,
+                                        "sourceColumnDataTypes": null,
+                                        "sourceColumns": null,
+                                        "sources": [
+                                            {
+                                                "column": "ownerid_id",
+                                                "dataType": "INT",
+                                                "isNullable": null,
+                                                "nullValue": null,
+                                                "target": {
+                                                    "id": "f_owner.id",
+                                                    "type": "attribute"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "identifier": {
+                                            "id": "f_opportunity",
+                                            "type": "dataset"
+                                        },
+                                        "multivalue": false,
+                                        "sourceColumnDataTypes": null,
+                                        "sourceColumns": null,
+                                        "sources": [
+                                            {
+                                                "column": "opportunityid_id",
+                                                "dataType": "INT",
+                                                "isNullable": null,
+                                                "nullValue": null,
+                                                "target": {
+                                                    "id": "f_opportunity.id",
                                                     "type": "attribute"
                                                 }
                                             }
@@ -11021,7 +11608,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Day of the Week (D1-D7)",
+                                "description": "Generic Day of the Week (D0-D6)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Closed"],
@@ -11051,7 +11638,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Day of the Week (D1-D7)",
+                                "description": "Generic Day of the Week (D0-D6)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Activity"],
@@ -11158,7 +11745,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Minute of the Hour (MI1-MI60)",
+                                "description": "Generic Minute of the Hour (MI0-MI59)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Timeline"],
@@ -11235,7 +11822,7 @@
                         {
                             "attributes": {
                                 "dataSourceTableId": "vertica_staging-goodsales:f_account",
-                                "dataSourceTablePath": ["goodsales_1cef9dfb774f9072", "f_account"],
+                                "dataSourceTablePath": ["goodsales_a6861fae4fce72fb", "f_account"],
                                 "description": "",
                                 "grain": [
                                     {
@@ -11329,7 +11916,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Hour of the Day (H1-H24)",
+                                "description": "Generic Hour of the Day (H0-H23)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Snapshot"],
@@ -11412,7 +11999,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Day of the Week (D1-D7)",
+                                "description": "Generic Day of the Week (D0-D6)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Created"],
@@ -11528,7 +12115,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Minute of the Hour (MI1-MI60)",
+                                "description": "Generic Minute of the Hour (MI0-MI59)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Snapshot"],
@@ -11716,7 +12303,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Minute of the Hour (MI1-MI60)",
+                                "description": "Generic Minute of the Hour (MI0-MI59)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Activity"],
@@ -11730,7 +12317,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Minute of the Hour (MI1-MI60)",
+                                "description": "Generic Minute of the Hour (MI0-MI59)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Created"],
@@ -11828,7 +12415,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Day of the Week (D1-D7)",
+                                "description": "Generic Day of the Week (D0-D6)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Snapshot"],
@@ -12091,7 +12678,7 @@
                         {
                             "attributes": {
                                 "dataSourceTableId": "vertica_staging-goodsales:f_owner",
-                                "dataSourceTablePath": ["goodsales_1cef9dfb774f9072", "f_owner"],
+                                "dataSourceTablePath": ["goodsales_a6861fae4fce72fb", "f_owner"],
                                 "description": "",
                                 "grain": [
                                     {
@@ -12257,7 +12844,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Hour of the Day (H1-H24)",
+                                "description": "Generic Hour of the Day (H0-H23)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Created"],
@@ -12445,7 +13032,7 @@
                         {
                             "attributes": {
                                 "dataSourceTableId": "vertica_staging-goodsales:f_product",
-                                "dataSourceTablePath": ["goodsales_1cef9dfb774f9072", "f_product"],
+                                "dataSourceTablePath": ["goodsales_a6861fae4fce72fb", "f_product"],
                                 "description": "",
                                 "grain": [
                                     {
@@ -12565,7 +13152,7 @@
                         {
                             "attributes": {
                                 "dataSourceTableId": "vertica_staging-goodsales:f_opportunity",
-                                "dataSourceTablePath": ["goodsales_1cef9dfb774f9072", "f_opportunity"],
+                                "dataSourceTablePath": ["goodsales_a6861fae4fce72fb", "f_opportunity"],
                                 "description": "",
                                 "grain": [
                                     {
@@ -12725,7 +13312,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Minute of the Hour (MI1-MI60)",
+                                "description": "Generic Minute of the Hour (MI0-MI59)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Closed"],
@@ -12786,7 +13373,7 @@
                         {
                             "attributes": {
                                 "dataSourceTableId": "vertica_staging-goodsales:f_stage",
-                                "dataSourceTablePath": ["goodsales_1cef9dfb774f9072", "f_stage"],
+                                "dataSourceTablePath": ["goodsales_a6861fae4fce72fb", "f_stage"],
                                 "description": "",
                                 "grain": [
                                     {
@@ -12851,7 +13438,7 @@
                         {
                             "attributes": {
                                 "dataSourceTableId": "vertica_staging-goodsales:f_timeline",
-                                "dataSourceTablePath": ["goodsales_1cef9dfb774f9072", "f_timeline"],
+                                "dataSourceTablePath": ["goodsales_a6861fae4fce72fb", "f_timeline"],
                                 "description": "",
                                 "grain": [
                                     {
@@ -12911,7 +13498,7 @@
                         {
                             "attributes": {
                                 "dataSourceTableId": "vertica_staging-goodsales:f_city",
-                                "dataSourceTablePath": ["goodsales_1cef9dfb774f9072", "f_city"],
+                                "dataSourceTablePath": ["goodsales_a6861fae4fce72fb", "f_city"],
                                 "description": "City",
                                 "grain": [
                                     {
@@ -12947,7 +13534,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Hour of the Day (H1-H24)",
+                                "description": "Generic Hour of the Day (H0-H23)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Activity"],
@@ -12986,6 +13573,28 @@
                             "id": "f_activity.activitytype_id",
                             "links": {
                                 "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/labels/f_activity.activitytype_id"
+                            },
+                            "type": "label"
+                        },
+                        {
+                            "attributes": {
+                                "description": "Join key for custom US/Canada geo collection (matches GeoJSON region_id). Set geoAreaConfig.collection.id to your workspace custom collection id if different.",
+                                "geoAreaConfig": {
+                                    "collection": {
+                                        "id": "us_canada_states_provinces_custom",
+                                        "kind": "STATIC"
+                                    }
+                                },
+                                "primary": false,
+                                "sourceColumn": "state_region_join_key",
+                                "sourceColumnDataType": "STRING",
+                                "tags": ["City"],
+                                "title": "State region (custom geo)",
+                                "valueType": "GEO_AREA"
+                            },
+                            "id": "state_id.custom_region_join_key",
+                            "links": {
+                                "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/labels/state_id.custom_region_join_key"
                             },
                             "type": "label"
                         },
@@ -13039,7 +13648,7 @@
                             "attributes": {
                                 "dataSourceTableId": "vertica_staging-goodsales:f_opportunitysnapshot",
                                 "dataSourceTablePath": [
-                                    "goodsales_1cef9dfb774f9072",
+                                    "goodsales_a6861fae4fce72fb",
                                     "f_opportunitysnapshot"
                                 ],
                                 "description": "",
@@ -13050,6 +13659,27 @@
                                     }
                                 ],
                                 "referenceProperties": [
+                                    {
+                                        "identifier": {
+                                            "id": "f_stage",
+                                            "type": "dataset"
+                                        },
+                                        "multivalue": false,
+                                        "sourceColumnDataTypes": null,
+                                        "sourceColumns": null,
+                                        "sources": [
+                                            {
+                                                "column": "stage_id",
+                                                "dataType": "INT",
+                                                "isNullable": null,
+                                                "nullValue": null,
+                                                "target": {
+                                                    "id": "f_stage.id",
+                                                    "type": "attribute"
+                                                }
+                                            }
+                                        ]
+                                    },
                                     {
                                         "identifier": {
                                             "id": "dt_snapshotdate_timestamp",
@@ -13073,7 +13703,7 @@
                                     },
                                     {
                                         "identifier": {
-                                            "id": "f_product",
+                                            "id": "f_opportunity",
                                             "type": "dataset"
                                         },
                                         "multivalue": false,
@@ -13081,12 +13711,33 @@
                                         "sourceColumns": null,
                                         "sources": [
                                             {
-                                                "column": "productid_id",
+                                                "column": "opportunityid_id",
                                                 "dataType": "INT",
                                                 "isNullable": null,
                                                 "nullValue": null,
                                                 "target": {
-                                                    "id": "f_product.id",
+                                                    "id": "f_opportunity.id",
+                                                    "type": "attribute"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "identifier": {
+                                            "id": "f_account",
+                                            "type": "dataset"
+                                        },
+                                        "multivalue": false,
+                                        "sourceColumnDataTypes": null,
+                                        "sourceColumns": null,
+                                        "sources": [
+                                            {
+                                                "column": "accountid_id",
+                                                "dataType": "INT",
+                                                "isNullable": null,
+                                                "nullValue": null,
+                                                "target": {
+                                                    "id": "f_account.id",
                                                     "type": "attribute"
                                                 }
                                             }
@@ -13115,6 +13766,27 @@
                                     },
                                     {
                                         "identifier": {
+                                            "id": "f_product",
+                                            "type": "dataset"
+                                        },
+                                        "multivalue": false,
+                                        "sourceColumnDataTypes": null,
+                                        "sourceColumns": null,
+                                        "sources": [
+                                            {
+                                                "column": "productid_id",
+                                                "dataType": "INT",
+                                                "isNullable": null,
+                                                "nullValue": null,
+                                                "target": {
+                                                    "id": "f_product.id",
+                                                    "type": "attribute"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "identifier": {
                                             "id": "dt_closedate_timestamp",
                                             "type": "dataset"
                                         },
@@ -13133,69 +13805,6 @@
                                                 }
                                             }
                                         ]
-                                    },
-                                    {
-                                        "identifier": {
-                                            "id": "f_account",
-                                            "type": "dataset"
-                                        },
-                                        "multivalue": false,
-                                        "sourceColumnDataTypes": null,
-                                        "sourceColumns": null,
-                                        "sources": [
-                                            {
-                                                "column": "accountid_id",
-                                                "dataType": "INT",
-                                                "isNullable": null,
-                                                "nullValue": null,
-                                                "target": {
-                                                    "id": "f_account.id",
-                                                    "type": "attribute"
-                                                }
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "identifier": {
-                                            "id": "f_opportunity",
-                                            "type": "dataset"
-                                        },
-                                        "multivalue": false,
-                                        "sourceColumnDataTypes": null,
-                                        "sourceColumns": null,
-                                        "sources": [
-                                            {
-                                                "column": "opportunityid_id",
-                                                "dataType": "INT",
-                                                "isNullable": null,
-                                                "nullValue": null,
-                                                "target": {
-                                                    "id": "f_opportunity.id",
-                                                    "type": "attribute"
-                                                }
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "identifier": {
-                                            "id": "f_stage",
-                                            "type": "dataset"
-                                        },
-                                        "multivalue": false,
-                                        "sourceColumnDataTypes": null,
-                                        "sourceColumns": null,
-                                        "sources": [
-                                            {
-                                                "column": "stage_id",
-                                                "dataType": "INT",
-                                                "isNullable": null,
-                                                "nullValue": null,
-                                                "target": {
-                                                    "id": "f_stage.id",
-                                                    "type": "attribute"
-                                                }
-                                            }
-                                        ]
                                     }
                                 ],
                                 "tags": ["OpportunitySnapshot"],
@@ -13207,6 +13816,22 @@
                                 "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/datasets/f_opportunitysnapshot"
                             },
                             "type": "dataset"
+                        },
+                        {
+                            "attributes": {
+                                "description": "",
+                                "primary": false,
+                                "sourceColumn": "custom_icon",
+                                "sourceColumnDataType": "STRING",
+                                "tags": ["City"],
+                                "title": "Custom Icon",
+                                "valueType": "GEO_ICON"
+                            },
+                            "id": "f_city.id.custom_icon",
+                            "links": {
+                                "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/labels/f_city.id.custom_icon"
+                            },
+                            "type": "label"
                         },
                         {
                             "attributes": {
@@ -13286,7 +13911,7 @@
                         {
                             "attributes": {
                                 "dataSourceTableId": "vertica_staging-goodsales:f_stagehistory",
-                                "dataSourceTablePath": ["goodsales_1cef9dfb774f9072", "f_stagehistory"],
+                                "dataSourceTablePath": ["goodsales_a6861fae4fce72fb", "f_stagehistory"],
                                 "description": "",
                                 "grain": [
                                     {
@@ -13295,6 +13920,48 @@
                                     }
                                 ],
                                 "referenceProperties": [
+                                    {
+                                        "identifier": {
+                                            "id": "f_account",
+                                            "type": "dataset"
+                                        },
+                                        "multivalue": false,
+                                        "sourceColumnDataTypes": null,
+                                        "sourceColumns": null,
+                                        "sources": [
+                                            {
+                                                "column": "accountid_id",
+                                                "dataType": "INT",
+                                                "isNullable": null,
+                                                "nullValue": null,
+                                                "target": {
+                                                    "id": "f_account.id",
+                                                    "type": "attribute"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "identifier": {
+                                            "id": "f_stage",
+                                            "type": "dataset"
+                                        },
+                                        "multivalue": false,
+                                        "sourceColumnDataTypes": null,
+                                        "sourceColumns": null,
+                                        "sources": [
+                                            {
+                                                "column": "stage_id",
+                                                "dataType": "INT",
+                                                "isNullable": null,
+                                                "nullValue": null,
+                                                "target": {
+                                                    "id": "f_stage.id",
+                                                    "type": "attribute"
+                                                }
+                                            }
+                                        ]
+                                    },
                                     {
                                         "identifier": {
                                             "id": "f_opportunity",
@@ -13332,48 +13999,6 @@
                                                 "nullValue": null,
                                                 "target": {
                                                     "id": "f_product.id",
-                                                    "type": "attribute"
-                                                }
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "identifier": {
-                                            "id": "f_stage",
-                                            "type": "dataset"
-                                        },
-                                        "multivalue": false,
-                                        "sourceColumnDataTypes": null,
-                                        "sourceColumns": null,
-                                        "sources": [
-                                            {
-                                                "column": "stage_id",
-                                                "dataType": "INT",
-                                                "isNullable": null,
-                                                "nullValue": null,
-                                                "target": {
-                                                    "id": "f_stage.id",
-                                                    "type": "attribute"
-                                                }
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "identifier": {
-                                            "id": "f_account",
-                                            "type": "dataset"
-                                        },
-                                        "multivalue": false,
-                                        "sourceColumnDataTypes": null,
-                                        "sourceColumns": null,
-                                        "sources": [
-                                            {
-                                                "column": "accountid_id",
-                                                "dataType": "INT",
-                                                "isNullable": null,
-                                                "nullValue": null,
-                                                "target": {
-                                                    "id": "f_account.id",
                                                     "type": "attribute"
                                                 }
                                             }
@@ -13573,7 +14198,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Hour of the Day (H1-H24)",
+                                "description": "Generic Hour of the Day (H0-H23)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Timeline"],
@@ -13587,7 +14212,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Hour of the Day (H1-H24)",
+                                "description": "Generic Hour of the Day (H0-H23)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Closed"],
@@ -13659,7 +14284,7 @@
                         },
                         {
                             "attributes": {
-                                "description": "Generic Day of the Week (D1-D7)",
+                                "description": "Generic Day of the Week (D0-D6)",
                                 "primary": true,
                                 "sourceColumn": "",
                                 "tags": ["Timeline"],
@@ -13673,12 +14298,12 @@
                         }
                     ],
                     "links": {
-                        "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/attributes?include=labels%2CdefaultView%2Cdataset%2CattributeHierarchies&metaInclude=page&page=0&size=250"
+                        "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/attributes?include=labels%2CdefaultView%2Cdataset%2CattributeHierarchies&metaInclude=page&page=0&size=1000"
                     },
                     "meta": {
                         "page": {
                             "number": 0,
-                            "size": 250,
+                            "size": 1000,
                             "totalElements": 121,
                             "totalPages": 1
                         }
@@ -13935,6 +14560,13 @@
                 "urlPath": "/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/metrics",
                 "method": "GET",
                 "queryParameters": {
+                    "metaInclude": {
+                        "hasExactly": [
+                            {
+                                "equalTo": "page"
+                            }
+                        ]
+                    },
                     "page": {
                         "hasExactly": [
                             {
@@ -13945,7 +14577,7 @@
                     "size": {
                         "hasExactly": [
                             {
-                                "equalTo": "250"
+                                "equalTo": "1000"
                             }
                         ]
                     }
@@ -13962,7 +14594,7 @@
                                     "format": "#,##0",
                                     "maql": "SELECT MAX({fact/fact.f_timeline.timelinedate}) BY ALL IN ALL OTHER DIMENSIONS EXCEPT {attribute/dt_timeline_timestamp.day}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "_Timeline [EOP]"
                             },
@@ -13985,7 +14617,7 @@
                                     "format": "#,##0.00",
                                     "maql": "SELECT COUNT({attribute/f_opportunity.id}, {label/f_opportunitysnapshot.id}) WHERE {fact/fact.f_opportunitysnapshot.oppsnapshotdate} = {metric/c5ee7836-126c-41aa-bd69-1873d379a065}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "# Of Opportunities"
                             },
@@ -14008,7 +14640,7 @@
                                     "format": "$#,##0.00",
                                     "maql": "SELECT SUM({fact/f_opportunitysnapshot.f_amount}) WHERE {fact/fact.f_opportunitysnapshot.oppsnapshotdate} = {metric/c5ee7836-126c-41aa-bd69-1873d379a065}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "Amount metric description",
                                 "tags": ["custom_column", "summary"],
                                 "title": "Amount"
@@ -14032,7 +14664,7 @@
                                     "format": "#,##0.00",
                                     "maql": "SELECT {metric/768414e1-4bbe-4f01-b125-0cdc6305dc76} WHERE {label/f_stage.status_id} = \"Won\""
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "# Of Opportunities Won"
                             },
@@ -14055,7 +14687,7 @@
                                     "format": "#,##0.0%",
                                     "maql": "SELECT {metric/8d33a0b1-cfdf-4074-a26a-4c4357774967} / {metric/768414e1-4bbe-4f01-b125-0cdc6305dc76}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "Win Rate"
                             },
@@ -14078,7 +14710,7 @@
                                     "format": "$#,##0.00",
                                     "maql": "SELECT SUM({fact/f_opportunitysnapshot.f_amount}) WHERE {fact/fact.f_opportunitysnapshot.oppsnapshotdate} = {metric/snapshot_bop}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "Amount [BOP]"
                             },
@@ -14101,7 +14733,7 @@
                                     "format": "$#,##0.00",
                                     "maql": "SELECT AVG({fact/f_opportunitysnapshot.f_amount})\n  WHERE {fact/fact.f_opportunitysnapshot.oppsnapshotdate} = {metric/c5ee7836-126c-41aa-bd69-1873d379a065}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "Avg. Amount"
                             },
@@ -14124,7 +14756,7 @@
                                     "format": "#,##0.0%",
                                     "maql": "SELECT AVG({fact/f_opportunitysnapshot.f_probability}) WHERE {fact/fact.f_opportunitysnapshot.oppsnapshotdate} = {metric/c5ee7836-126c-41aa-bd69-1873d379a065}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "Probability"
                             },
@@ -14147,7 +14779,7 @@
                                     "format": "#,##0",
                                     "maql": "SELECT SUM(\n    SELECT {metric/87a053b0-3947-49f3-b0c5-de53fd01f050}\n      WHERE {label/f_stage.status_id} = \"Open\")"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "Best Case"
                             },
@@ -14170,7 +14802,7 @@
                                     "format": "#,##0.00",
                                     "maql": "SELECT MAX({fact/fact.f_opportunitysnapshot.oppsnapshotdate}) BY ALL IN ALL OTHER DIMENSIONS EXCEPT {attribute/dt_snapshotdate_timestamp.day} WHERE {fact/fact.f_opportunitysnapshot.oppsnapshotdate} <= {metric/6b1411d5-e253-418e-8fd3-137a9f56ea92}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "_Snapshot [EOP]"
                             },
@@ -14193,7 +14825,7 @@
                                     "format": "#,##0.00",
                                     "maql": "SELECT MAX({fact/fact.f_opportunitysnapshot.oppclosedate})\n  WHERE {fact/fact.f_opportunitysnapshot.oppsnapshotdate} = {metric/snapshot_bop}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "_Close [BOP]"
                             },
@@ -14216,7 +14848,7 @@
                                     "format": "#,##0.00",
                                     "maql": "SELECT MAX({fact/fact.f_opportunitysnapshot.oppclosedate}) where {fact/fact.f_opportunitysnapshot.oppsnapshotdate} = {metric/c5ee7836-126c-41aa-bd69-1873d379a065}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "_Close [EOP]"
                             },
@@ -14239,7 +14871,7 @@
                                     "format": "#,##0",
                                     "maql": "SELECT SUM({fact/f_opportunitysnapshot.f_amount})"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "Parent metric"
                             },
@@ -14262,7 +14894,7 @@
                                     "format": "$#,##0.00",
                                     "maql": "SELECT {metric/87a053b0-3947-49f3-b0c5-de53fd01f050}\n  WHERE {label/f_stage.status_id} = \"Won\""
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "Won"
                             },
@@ -14285,7 +14917,7 @@
                                     "format": "$#,##0.00",
                                     "maql": "SELECT SUM({fact/f_opportunitysnapshot.f_amount}) WHERE {fact/fact.f_opportunitysnapshot.oppsnapshotdate} = {metric/c5ee7836-126c-41aa-bd69-1873d379a065}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "Metric with long name",
                                 "title": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor i"
                             },
@@ -14308,7 +14940,7 @@
                                     "format": "#,##0",
                                     "maql": "SELECT SUM({fact/f_opportunitysnapshot.f_amount}) where {label/f_owner.region_id} IN (\"\", NULL, \"East Coast\", \"West Coast\" )"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "Metric has null value",
                                 "title": "Metric has null value"
                             },
@@ -14331,7 +14963,7 @@
                                     "format": "#,##0.00",
                                     "maql": "SELECT SUM({metric/amount_bop} * -1 )"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "Negative Metric"
                             },
@@ -14354,7 +14986,7 @@
                                     "format": "#,##0",
                                     "maql": "SELECT COUNT({label/f_activity.id})"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "# of Activities"
                             },
@@ -14377,7 +15009,7 @@
                                     "format": "#,##0",
                                     "maql": "SELECT {metric/768414e1-4bbe-4f01-b125-0cdc6305dc76}\n  WHERE {label/f_stage.status_id} = \"Lost\""
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "# of Lost Opps."
                             },
@@ -14400,7 +15032,7 @@
                                     "format": "#,##0",
                                     "maql": "select {metric/768414e1-4bbe-4f01-b125-0cdc6305dc76} where {label/f_stage.status_id} = \"Won\""
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "# of Won Opps."
                             },
@@ -14423,7 +15055,7 @@
                                     "format": "#,##0.00",
                                     "maql": "select min({fact/fact.f_opportunitysnapshot.oppsnapshotdate}) by all in all other dimensions except {attribute/f_opportunity.id}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "_Opp. First Snapshot"
                             },
@@ -14446,7 +15078,7 @@
                                     "format": "#,##0",
                                     "maql": "SELECT MIN({fact/fact.f_opportunitysnapshot.oppsnapshotdate})\n  BY ALL IN ALL OTHER DIMENSIONS EXCEPT {attribute/dt_snapshotdate_timestamp.day}\n  WHERE {fact/fact.f_opportunitysnapshot.oppsnapshotdate} >= {metric/timeline_bop}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "_Snapshot [BOP]"
                             },
@@ -14469,7 +15101,7 @@
                                     "format": "#,##0",
                                     "maql": "SELECT MIN({fact/fact.f_timeline.timelinedate})\n  BY ALL IN ALL OTHER DIMENSIONS EXCEPT {attribute/dt_timeline_timestamp.day}"
                                 },
-                                "createdAt": "2026-03-27 22:34",
+                                "createdAt": "2026-12-07 15:31",
                                 "description": "",
                                 "title": "_Timeline [BOP]"
                             },
@@ -14487,8 +15119,134 @@
                         }
                     ],
                     "links": {
-                        "next": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/metrics?page=1&size=250",
-                        "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/metrics?page=0&size=250"
+                        "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/metrics?metaInclude=page&page=0&size=1000"
+                    },
+                    "meta": {
+                        "page": {
+                            "number": 0,
+                            "size": 1000,
+                            "totalElements": 23,
+                            "totalPages": 1
+                        }
+                    }
+                },
+                "headers": {
+                    "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+                    "Content-Type": "application/json",
+                    "Expires": "0",
+                    "Pragma": "no-cache",
+                    "Referrer-Policy": "no-referrer",
+                    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+                    "Vary": [
+                        "Accept-Encoding",
+                        "Origin",
+                        "Access-Control-Request-Method",
+                        "Access-Control-Request-Headers"
+                    ],
+                    "X-Content-Type-Options": "nosniff",
+                    "X-XSS-Protection": "1; mode=block"
+                }
+            }
+        },
+        {
+            "name": "api_v1_entities_workspaces_c76e0537d0614abb0027f7c992656b964922506f_parameters",
+            "request": {
+                "urlPath": "/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/parameters",
+                "method": "GET",
+                "queryParameters": {
+                    "metaInclude": {
+                        "hasExactly": [
+                            {
+                                "equalTo": "page"
+                            }
+                        ]
+                    },
+                    "page": {
+                        "hasExactly": [
+                            {
+                                "equalTo": "0"
+                            }
+                        ]
+                    },
+                    "size": {
+                        "hasExactly": [
+                            {
+                                "equalTo": "2000"
+                            }
+                        ]
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "jsonBody": {
+                    "data": [],
+                    "links": {
+                        "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/parameters?metaInclude=page&page=0&size=2000"
+                    },
+                    "meta": {
+                        "page": {
+                            "number": 0,
+                            "size": 2000,
+                            "totalElements": 0,
+                            "totalPages": 0
+                        }
+                    }
+                },
+                "headers": {
+                    "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+                    "Content-Type": "application/json",
+                    "Expires": "0",
+                    "Pragma": "no-cache",
+                    "Referrer-Policy": "no-referrer",
+                    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+                    "Vary": [
+                        "Accept-Encoding",
+                        "Origin",
+                        "Access-Control-Request-Method",
+                        "Access-Control-Request-Headers"
+                    ],
+                    "X-Content-Type-Options": "nosniff",
+                    "X-XSS-Protection": "1; mode=block"
+                }
+            }
+        },
+        {
+            "name": "api_v1_entities_workspaces_c76e0537d0614abb0027f7c992656b964922506f_workspaceexporttemplates",
+            "request": {
+                "urlPath": "/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/workspaceExportTemplates",
+                "method": "GET",
+                "queryParameters": {
+                    "metaInclude": {
+                        "hasExactly": [
+                            {
+                                "equalTo": "origin"
+                            }
+                        ]
+                    },
+                    "page": {
+                        "hasExactly": [
+                            {
+                                "equalTo": "0"
+                            }
+                        ]
+                    },
+                    "size": {
+                        "hasExactly": [
+                            {
+                                "equalTo": "1000"
+                            }
+                        ]
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "jsonBody": {
+                    "data": [],
+                    "links": {
+                        "next": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/workspaceExportTemplates?metaInclude=origin&page=1&size=1000",
+                        "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/workspaceExportTemplates?metaInclude=origin&page=0&size=1000"
                     }
                 },
                 "headers": {
@@ -14520,11 +15278,7 @@
                 "jsonBody": {
                     "entitlements": [
                         {
-                            "name": "AutomationRecipientCount",
-                            "value": "10"
-                        },
-                        {
-                            "expiry": "2028-04-26",
+                            "expiry": "2030-04-26",
                             "name": "Contract"
                         },
                         {
@@ -14534,6 +15288,9 @@
                         {
                             "name": "Tier",
                             "value": "Professional"
+                        },
+                        {
+                            "name": "UnlimitedAutomationRecipients"
                         },
                         {
                             "name": "UnlimitedAutomations"
@@ -14573,24 +15330,27 @@
                                 "key": "default/50e8946c-ef93-4748-bfb1-f0522214cc69/uUu2Xu6caqiAhVHcvaPoVifhQPQFxYKaSe0l5Abl"
                             },
                             "context": {
+                                "controlledFeatureRollout": "",
+                                "dataCenter": "stg11",
                                 "earlyAccess": "",
-                                "earlyAccessValues": []
+                                "earlyAccessValues": [],
+                                "tier": "Professional"
                             }
                         }
                     },
                     "links": {
-                        "organization": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/admin/organizations/automation-ui",
+                        "organization": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/admin/organizations/automation",
                         "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/profile",
                         "user": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/users/admin"
                     },
-                    "organizationId": "automation-ui",
-                    "organizationName": "Staging Automation UI",
+                    "organizationId": "automation",
+                    "organizationName": "automation",
                     "permissions": ["MANAGE", "SELF_CREATE_TOKEN", "BASE_UI_ACCESS"],
                     "telemetryConfig": {
                         "context": {
                             "deploymentId": "deploymentId",
-                            "organizationHash": "ae9c5834d7f32ed2a3d5bc5126f3020a649057ec",
-                            "userHash": "9774a4bc8775287d90fafa811af0a6d0a26f6f1f"
+                            "organizationHash": "8b0b0d9ec14e6021fa3872d978ada507cf4dfbbf",
+                            "userHash": "e7e38769a194074b1a3db0277e491f60f678f6fe"
                         },
                         "services": {
                             "openTelemetry": {

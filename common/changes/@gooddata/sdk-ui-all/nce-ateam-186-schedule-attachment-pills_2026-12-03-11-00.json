@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: Behind the enableScheduledExportMultipleAttachments feature flag, the scheduled export dialog lists its attachments as one pill per object: the dashboard and each widget, with the chart type icon and the extension or number of its formats. The label shows the number of files. Each pill opens a Formats popover where its formats and their settings are changed for that object only, and × removes the object. A schedule created through the API with the dashboard and several widgets shows all of them in dashboard and layout order. The dashboard or widget name no longer shows under the schedule name. New @beta API: ScheduledEmailDialogAttachments, DefaultScheduledEmailDialogAttachments, useScheduledEmailDialogAttachmentsProps, onAttachmentChange and onAttachmentRemove on the scheduled export actions, and attachmentWidgets on the scheduled email dialog context. ScheduledEmailDialogAttachments renders only with the flag on, ScheduledEmailDialogDashboardAttachments and ScheduledEmailDialogWidgetAttachments only with it off. In a dashboard schedule left at the Default time zone, widget exports get the dashboard's configured time zone, because the backend cannot read the dashboard for them. In a widget schedule, changing the filters no longer overwrites the filters of other widgets' exports. With the flag off, the dialog is unchanged apart from these two rules.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "nikola.cech@gooddata.com"
+}

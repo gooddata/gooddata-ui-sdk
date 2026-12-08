@@ -494,7 +494,7 @@ function thrown(convert: () => unknown): ICoreError | undefined {
 
 describe("stored Publisher content", () => {
     it.each(entities)(
-        "the $kind fixtures are valid stored content in both versions",
+        "the $kind fixtures are valid declarative content in the model's and the stored version",
         ({ kind, model, storedV3 }) => {
             expect(validateDeclarativePublisherEntityV2(model, kind)).toEqual([]);
             expect(validateDeclarativePublisherEntityV2(storedV3, kind)).toEqual([]);
@@ -504,27 +504,26 @@ describe("stored Publisher content", () => {
     it.each(entities)(
         "writes a $kind as version 3 with wrapped references and tiger types",
         ({ model, storedV3 }) => {
-            expect(valueOf(writePublisherStoredEntity(model, "3"))).toEqual(storedV3);
+            expect(valueOf(writePublisherStoredEntity(model))).toEqual(storedV3);
         },
     );
-
-    it.each(entities)("writes a $kind as version 2 unchanged", ({ model }) => {
-        expect(valueOf(writePublisherStoredEntity(model, "2"))).toEqual(model);
-    });
 
     it.each(entities)("reads a $kind stored as version 3 into the model", ({ model, storedV3 }) => {
         expect(valueOf(readPublisherStoredEntity(storedV3))).toEqual(model);
     });
 
-    it.each(entities)("reads a $kind stored as version 2 unchanged", ({ model }) => {
-        expect(valueOf(readPublisherStoredEntity(model))).toEqual(model);
+    it.each(entities)("refuses to read a $kind in version 2", ({ model }) => {
+        expect(readPublisherStoredEntity(model)).toEqual({
+            valid: false,
+            issues: [{ path: "version", message: 'Expected "3", got "2".' }],
+        });
     });
 
-    it.each(["2", "3"] as const)("round-trips every fixture through version %s unchanged", (version) => {
+    it("round-trips every fixture through the stored version unchanged", () => {
         for (const { model } of entities) {
-            expect(
-                valueOf(readPublisherStoredEntity(valueOf(writePublisherStoredEntity(model, version)))),
-            ).toEqual(model);
+            expect(valueOf(readPublisherStoredEntity(valueOf(writePublisherStoredEntity(model))))).toEqual(
+                model,
+            );
         }
     });
 
@@ -537,15 +536,15 @@ describe("stored Publisher content", () => {
     ] as const)("stores a %s reference in version 3 as %s", (objectType: ObjectType, tigerType) => {
         const model = { version: "2" as const, content: { ref: { identifier: "x", type: objectType } } };
 
-        const stored = valueOf(writePublisherStoredEntity(model, "3"));
+        const stored = valueOf(writePublisherStoredEntity(model));
 
         expect(stored.content).toEqual({ ref: { identifier: { id: "x", type: tigerType } } });
         expect(valueOf(readPublisherStoredEntity(stored))).toEqual(model);
     });
 
     it.each([
-        ["an unknown version", "4", 'Expected "2" or "3", got "4".'],
-        ["a number", 3, 'Expected "2" or "3", got 3.'],
+        ["an unknown version", "4", 'Expected "3", got "4".'],
+        ["a number", 3, 'Expected "3", got 3.'],
         ["no version", undefined, 'Missing required key "version".'],
     ])("reports %s", (_, version, message) => {
         expect(readPublisherStoredEntity({ ...documentV3, version })).toEqual({
@@ -709,7 +708,7 @@ describe("stored Publisher content", () => {
             content: { layout: { visualization: { identifier: "a", type: "insight", title: "junk" } } },
         };
 
-        expect(writePublisherStoredEntity(model, "3")).toEqual({
+        expect(writePublisherStoredEntity(model)).toEqual({
             valid: false,
             issues: [{ path: "content.layout.visualization.title", message: 'Unknown key "title".' }],
         });
@@ -721,7 +720,7 @@ describe("stored Publisher content", () => {
             content: { pages: [{ ref: { identifier: "x", type: "tag" } }] },
         };
 
-        expect(writePublisherStoredEntity(model, "3")).toEqual({
+        expect(writePublisherStoredEntity(model)).toEqual({
             valid: false,
             issues: [
                 {
@@ -734,19 +733,19 @@ describe("stored Publisher content", () => {
 });
 
 describe("stored Publisher content as code", () => {
-    it("writes the same YAML from a document stored as version 2 or 3", () => {
+    it("writes the same YAML from a stored document as from one in the model's version", () => {
         expect(declarativePublisherDocumentToYamlV2(documentV3).content).toBe(
             declarativePublisherDocumentToYamlV2(document).content,
         );
     });
 
-    it("writes the same YAML from a document template stored as version 2 or 3", () => {
+    it("writes the same YAML from a stored document template as from one in the model's version", () => {
         expect(declarativePublisherDocumentTemplateToYamlV2(documentTemplateV3).content).toBe(
             declarativePublisherDocumentTemplateToYamlV2(documentTemplate).content,
         );
     });
 
-    it("writes the same YAML from a page template stored as version 2 or 3", () => {
+    it("writes the same YAML from a stored page template as from one in the model's version", () => {
         expect(declarativePublisherPageTemplateToYamlV2(pageTemplateV3).content).toBe(
             declarativePublisherPageTemplateToYamlV2(pageTemplate).content,
         );

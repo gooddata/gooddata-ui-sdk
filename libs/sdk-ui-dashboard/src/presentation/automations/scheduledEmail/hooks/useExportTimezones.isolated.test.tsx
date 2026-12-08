@@ -192,3 +192,31 @@ describe("useExportTimezones — widget schedules (backend has only workspace/or
         expect(result.current.exportTimezoneId).toBeUndefined();
     });
 });
+
+describe("useExportTimezones — widget exports of a dashboard schedule at Default", () => {
+    const CONFIGURED_SCENARIO = {
+        timezoneConfig: { timezoneId: "Asia/Tokyo" } as IDashboardTimezoneConfig,
+        workspaceTimezone: "America/Argentina/Buenos_Aires",
+        effectiveTimezone: "Europe/Prague",
+    };
+
+    it("bakes the dashboard's configured timezone, not the session override", () => {
+        mockStore(CONFIGURED_SCENARIO);
+
+        const { result } = renderHook(() => useExportTimezones(false));
+
+        expect(result.current.widgetExportsDefaultTimezoneId).toBe("Asia/Tokyo");
+    });
+
+    it("bakes nothing when the dashboard has no configured timezone or the feature is off", () => {
+        mockStore({ ...CONFIGURED_SCENARIO, timezoneConfig: undefined });
+        expect(
+            renderHook(() => useExportTimezones(false)).result.current.widgetExportsDefaultTimezoneId,
+        ).toBe(undefined);
+
+        mockStore({ ...CONFIGURED_SCENARIO, featureEnabled: false });
+        expect(
+            renderHook(() => useExportTimezones(false)).result.current.widgetExportsDefaultTimezoneId,
+        ).toBe(undefined);
+    });
+});

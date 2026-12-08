@@ -12,11 +12,12 @@ import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { Provider } from "react-redux";
 
 import { dummyBackend } from "@gooddata/sdk-backend-base";
+import { ToastsCenterContextProvider } from "@gooddata/sdk-ui-kit";
 import { _cloneDeep, _merge, _omit } from "@gooddata/util";
 
-import { type DashboardState, ReactDashboardContext } from "../../../index.js";
-import { createDashboardRootReducer, createDashboardStore } from "../../../model/store/dashboardStore.js";
-import { IntlWrapper } from "../../localization/IntlWrapper.js";
+import { type DashboardState, ReactDashboardContext } from "../src/index.js";
+import { createDashboardRootReducer, createDashboardStore } from "../src/model/store/dashboardStore.js";
+import { IntlWrapper } from "../src/presentation/localization/IntlWrapper.js";
 
 type DeepPartial<T> = T extends object ? { [P in keyof T]?: DeepPartial<T[P]> } : T;
 
@@ -56,8 +57,15 @@ export function render(jsx: ReactNode, options: ISetupOptions = {}): RenderResul
     return {
         user: userEvent.setup(),
         ...testingLibraryRender(
+            /**
+             * Ideally, this should have almost the same provider structure as the real app and should be
+             * done in a way that these two do not drift from each other (i.e. one shared providers component).
+             * This is not the case now.
+             */
             <Provider store={store} context={ReactDashboardContext}>
-                <IntlWrapper>{jsx}</IntlWrapper>
+                <IntlWrapper>
+                    <ToastsCenterContextProvider>{jsx}</ToastsCenterContextProvider>
+                </IntlWrapper>
             </Provider>,
             _omit(options, "state"),
         ),

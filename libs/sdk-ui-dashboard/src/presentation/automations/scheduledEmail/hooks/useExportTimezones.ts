@@ -54,6 +54,12 @@ export function useExportTimezones(isWidgetSchedule: boolean): {
      * (the override is instead baked as an explicit timezone via `exportTimezoneId`).
      */
     defaultResolvedTimezone: string | undefined;
+    /**
+     * Timezone to bake into the widget export definitions of a dashboard schedule left at Default:
+     * the dashboard's configured timezone, which the backend applies to the dashboard exports at run
+     * time but cannot derive for widget exports. Undefined when the workspace timezone applies.
+     */
+    widgetExportsDefaultTimezoneId: string | undefined;
 } {
     const { exportTimezones } = useAutomationsContext();
     const {
@@ -83,6 +89,11 @@ export function useExportTimezones(isWidgetSchedule: boolean): {
           ? resolveTimezoneId(configuredTimezoneId)
           : workspaceTimezone;
 
+    const widgetExportsDefaultTimezoneId =
+        isTimezoneFeatureEnabled && configuredTimezoneId
+            ? resolveTimezoneId(configuredTimezoneId)
+            : undefined;
+
     return {
         isTimezoneFeatureEnabled,
         canSelectScheduleTimezone,
@@ -91,5 +102,6 @@ export function useExportTimezones(isWidgetSchedule: boolean): {
         exportTimezoneId,
         initialSelection,
         defaultResolvedTimezone,
+        widgetExportsDefaultTimezoneId,
     };
 }

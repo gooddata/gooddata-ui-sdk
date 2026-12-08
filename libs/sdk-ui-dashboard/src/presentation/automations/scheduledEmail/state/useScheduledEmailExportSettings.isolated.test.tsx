@@ -5,10 +5,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
     type DashboardAttachmentType,
+    type FilterContextItem,
     type IAutomationMetadataObjectDefinition,
     type IExportDefinitionMetadataObjectDefinition,
     type IExportDefinitionVisualizationObjectSettings,
     type WidgetAttachmentType,
+    idRef,
 } from "@gooddata/sdk-model";
 
 // ---------------------------------------------------------------------------
@@ -50,6 +52,7 @@ import {
     getAutomationExportParametersByTab,
     setExportParametersByTab,
 } from "../../../../_staging/automation/index.js";
+import { getAppliedDashboardFilters, getAppliedWidgetFilters } from "../../shared/filters/index.js";
 import {
     SENTINEL_INSIGHT as insight,
     SENTINEL_WIDGET as widget,
@@ -594,5 +597,228 @@ describe("useScheduledEmailExportSettings — undefined/empty exportDefinitions 
         result.current.onDashboardAttachmentsChange(["PDF"]);
 
         expect(() => applyLastUpdate(makeAutomation({ exportDefinitions: undefined }))).not.toThrow();
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Object-keyed attachment handlers
+// ---------------------------------------------------------------------------
+
+describe("useScheduledEmailExportSettings — onAttachmentChange and onAttachmentRemove", () => {
+    const otherInsight = { ...insight, insight: { ...insight.insight, identifier: "insight-2" } };
+    const otherWidget = { ...widget, identifier: "widget-2", ref: idRef("widget-2") };
+    const offTabWidget = { ...widget, identifier: "widget-3", ref: idRef("widget-3") };
+
+    beforeEach(() => {
+        mockUseScheduledEmailDialogContext.mockReturnValue({
+            dashboardId: "dashboard-1",
+            dashboardTitle: "Dashboard",
+            hiddenFilters: [],
+            attachmentWidgets: [
+                { widget, insight, tabId: "tab-1", isOnActiveTab: true },
+                { widget: otherWidget, insight: otherInsight, tabId: "tab-1", isOnActiveTab: true },
+                { widget: offTabWidget, insight: otherInsight, tabId: "tab-2", isOnActiveTab: false },
+            ],
+        });
+    });
+
+    const attributeFilter = (displayForm: string): FilterContextItem => ({
+        attributeFilter: {
+            displayForm: idRef(displayForm),
+            negativeSelection: true,
+            attributeElements: { uris: ["excluded"] },
+            localIdentifier: displayForm,
+        },
+    });
+
+    it("derives the filters of another widget's new export from the edited filters of its tab", () => {
+        const tabFilters = [attributeFilter("label.tab")];
+        const flatFilters = [attributeFilter("label.flat")];
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            editedAutomationFilters: flatFilters,
+            editedAutomationFiltersByTab: { "tab-1": tabFilters },
+            effectiveDashboardFilters: getAppliedDashboardFilters(flatFilters, [], true),
+        });
+
+        result.current.onAttachmentChange("widget:widget-2", { formats: ["XLSX", "CSV"] });
+        applyLastUpdate(makeAutomation({ exportDefinitions: [makeOtherWidgetExportDefinition("XLSX")] }));
+
+        const expected = getAppliedWidgetFilters(tabFilters, [], otherWidget, otherInsight, undefined, false);
+        expect(expected).not.toEqual(
+            getAppliedWidgetFilters(flatFilters, [], otherWidget, otherInsight, undefined, false),
+        );
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                widget: otherWidget,
+                widgetFilters: expected,
+                dashboardFilters: tabFilters,
+            }),
+        );
+    });
+
+    it("keeps the filters the dialog's widget ignores in another widget's new export", () => {
+        const selectedFilters = [attributeFilter("label.region")];
+        const ignoredFilters = [attributeFilter("label.product")];
+        const allFilters = [...selectedFilters, ...ignoredFilters];
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            widget,
+            insight,
+            editedAutomationFilters: selectedFilters,
+            filtersIgnoredByDialogWidget: ignoredFilters,
+            effectiveDashboardFilters: getAppliedDashboardFilters(selectedFilters, [], true),
+        });
+
+        result.current.onAttachmentChange("widget:widget-2", { formats: ["XLSX", "CSV"] });
+        applyLastUpdate(makeAutomation({ exportDefinitions: [makeOtherWidgetExportDefinition("XLSX")] }));
+
+        const expected = getAppliedWidgetFilters(allFilters, [], otherWidget, otherInsight, undefined, false);
+        expect(expected).not.toEqual(
+            getAppliedWidgetFilters(selectedFilters, [], otherWidget, otherInsight, undefined, false),
+        );
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                widget: otherWidget,
+                widgetFilters: expected,
+                dashboardFilters: allFilters,
+            }),
+        );
+    });
+
+    it("gives a new widget export of a dashboard schedule at Default the dashboard's configured timezone", () => {
+        mockUseAutomationsContext.mockReturnValue({
+            settings: undefined,
+            exportTimezones: {
+                isTimezoneFeatureEnabled: true,
+                configuredTimezoneId: "Asia/Tokyo",
+                workspaceTimezone: "Europe/Prague",
+            },
+        });
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            scheduleTimezone: { active: true, timezoneId: undefined },
+        });
+        const automation = makeAutomation({
+            exportDefinitions: [
+                makeDashboardExportDefinition("PDF"),
+                makeOtherWidgetExportDefinition("XLSX"),
+            ],
+        });
+
+        result.current.onAttachmentChange("widget:widget-2", { formats: ["XLSX", "CSV"] });
+        applyLastUpdate(automation);
+        result.current.onAttachmentChange("dashboard", { formats: ["PDF", "PPTX"] });
+        applyLastUpdate(automation);
+
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ format: "CSV", timezoneId: "Asia/Tokyo" }),
+        );
+        expect(newDashboardExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ format: "PPTX", timezoneId: undefined }),
+        );
+    });
+
+    it("gives a new widget export the timezone selected for the schedule", () => {
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            scheduleTimezone: { active: true, timezoneId: "America/New_York" },
+        });
+
+        result.current.onAttachmentChange("widget:widget-2", { formats: ["XLSX", "CSV"] });
+        applyLastUpdate(makeAutomation({ exportDefinitions: [makeOtherWidgetExportDefinition("XLSX")] }));
+
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ format: "CSV", timezoneId: "America/New_York" }),
+        );
+    });
+
+    it("adds formats to a widget other than the dialog's own and leaves the other objects as they are", () => {
+        const dialogWidgetXlsx = makeWidgetExportDefinition("XLSX");
+        const otherXlsx = makeOtherWidgetExportDefinition("XLSX");
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            widget,
+            insight,
+            editedAutomationFilters: [],
+        });
+
+        result.current.onAttachmentChange("widget:widget-2", { formats: ["XLSX", "CSV"] });
+        const returned = applyLastUpdate(
+            makeAutomation({ exportDefinitions: [dialogWidgetXlsx, otherXlsx] }),
+        );
+
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledTimes(1);
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ widget: otherWidget, insight: otherInsight, format: "CSV" }),
+        );
+        expect(returned.exportDefinitions).toEqual([
+            dialogWidgetXlsx,
+            otherXlsx,
+            generatedWidgetExportDefinition("CSV"),
+        ]);
+    });
+
+    it("applies the settings to the formats of that attachment only", () => {
+        const dialogWidgetXlsx = makeWidgetExportDefinition("XLSX", {
+            settings: { mergeHeaders: true, exportInfo: true },
+        });
+        const otherXlsx = makeOtherWidgetExportDefinition("XLSX", {
+            settings: { mergeHeaders: true, exportInfo: true },
+        });
+        const { result, applyLastUpdate } = renderExportSettingsHook({ widget, insight });
+
+        result.current.onAttachmentChange("widget:widget-2", {
+            formats: ["XLSX"],
+            settings: { XLSX: { mergeHeaders: false, exportInfo: false } },
+        });
+        const returned = applyLastUpdate(
+            makeAutomation({ exportDefinitions: [dialogWidgetXlsx, otherXlsx] }),
+        );
+
+        expect(returned.exportDefinitions?.map(({ requestPayload }) => requestPayload.settings)).toEqual([
+            { mergeHeaders: true, exportInfo: true },
+            { mergeHeaders: false, exportInfo: false },
+        ]);
+    });
+
+    it("creates no format for a widget that is not on the open tab", () => {
+        const offTabPng = makeWidgetExportDefinition("PNG", {
+            content: { visualizationObject: "insight-2", widget: "widget-3", dashboard: "dashboard-1" },
+        });
+        const { result, applyLastUpdate } = renderExportSettingsHook({ widget, insight });
+
+        result.current.onAttachmentChange("widget:widget-3", { formats: ["PNG", "CSV"] });
+        const returned = applyLastUpdate(makeAutomation({ exportDefinitions: [offTabPng] }));
+
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).not.toHaveBeenCalled();
+        expect(returned.exportDefinitions).toEqual([offTabPng]);
+    });
+
+    it("adds dashboard formats in a dialog opened for a widget", () => {
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            widget,
+            insight,
+            effectiveDashboardFilters: [],
+        });
+
+        result.current.onAttachmentChange("dashboard", { formats: ["PDF"] });
+        const returned = applyLastUpdate(
+            makeAutomation({ exportDefinitions: [makeWidgetExportDefinition("PNG")] }),
+        );
+
+        expect(newDashboardExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ format: "PDF", dashboardFilters: [] }),
+        );
+        expect(returned.exportDefinitions?.at(-1)).toEqual(generatedDashboardExportDefinition("PDF"));
+    });
+
+    it("removes every export of one attachment, hidden formats included", () => {
+        const dashboardPdf = makeDashboardExportDefinition("PDF");
+        const dashboardPptx = makeDashboardExportDefinition("PPTX");
+        const widgetPng = makeWidgetExportDefinition("PNG");
+        const { result, applyLastUpdate } = renderExportSettingsHook({ widget, insight });
+
+        result.current.onAttachmentRemove("dashboard");
+        const returned = applyLastUpdate(
+            makeAutomation({ exportDefinitions: [dashboardPdf, widgetPng, dashboardPptx] }),
+        );
+
+        expect(returned.exportDefinitions).toEqual([widgetPng]);
     });
 });
