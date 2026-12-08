@@ -36,6 +36,7 @@ import { IDrillEvent } from '@gooddata/sdk-ui';
 import { IDrillEventIntersectionElement } from '@gooddata/sdk-ui';
 import { IErrorProps } from '@gooddata/sdk-ui';
 import { IExecutionConfig } from '@gooddata/sdk-model';
+import { IExportDefinitionRequestPayload } from '@gooddata/sdk-model';
 import { IFilter } from '@gooddata/sdk-model';
 import { IGeoConfig } from '@gooddata/sdk-ui-geo';
 import { IInsight } from '@gooddata/sdk-model';
@@ -218,6 +219,9 @@ export const CreateUserGroupDialog: {
     displayName: string | undefined;
 };
 
+// @internal
+export const DASHBOARD_EXPORT_OBJECT_KEY = "dashboard";
+
 // @internal (undocumented)
 export const DASHBOARD_LAYOUT_DEFAULT_VIS_HEIGHT_PX = 450;
 
@@ -317,6 +321,12 @@ export const getComparisonOperatorTitle: (operator: IAlertComparisonOperator, in
 export function getEffectiveConditionalFormatting(insight: IInsightDefinition, settings: ISettings | undefined, configOverride?: IConditionalFormatting): IConditionalFormatting | undefined;
 
 // @internal
+export function getExportDefinitionObjectKey(exportDefinition: {
+    id?: string;
+    requestPayload: IExportDefinitionRequestPayload;
+}): string;
+
+// @internal
 export function getGeoTableDisplayFormRefs(insight: IInsight, settings: ISettings | undefined, catalogAttributes: ICatalogAttribute[], preloadedAttributesWithReferences?: IAttributeWithReferences[]): Map<string, ObjRef> | undefined;
 
 // @internal (undocumented)
@@ -330,6 +340,9 @@ export function getInsightWithAppliedDrillDown(insight: IInsight, drillEvent: ID
 
 // @internal (undocumented)
 export const getRelativeOperatorTitle: (operator: IAlertRelativeOperator, art: IAlertRelativeArithmeticOperator, intl: IntlShape) => string;
+
+// @internal
+export function getWidgetExportObjectKey(widgetIdentifier: string): string;
 
 // @internal
 export type GranteeEdit = {

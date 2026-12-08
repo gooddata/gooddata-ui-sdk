@@ -8,6 +8,7 @@ import { IntlWrapper } from "../../../localization/IntlWrapper.js";
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
 import { DefaultLoadingScheduledEmailDialog } from "../blocks/DefaultLoadingScheduledEmailDialog.js";
+import { ScheduledEmailDialogAttachments } from "../blocks/ScheduledEmailDialogAttachments.js";
 import { ScheduledEmailDialogDashboardAttachments } from "../blocks/ScheduledEmailDialogDashboardAttachments.js";
 import { ScheduledEmailDialogEvaluationMode } from "../blocks/ScheduledEmailDialogEvaluationMode.js";
 import { ScheduledEmailDialogMessage } from "../blocks/ScheduledEmailDialogMessage.js";
@@ -55,7 +56,8 @@ import { DefaultScheduledEmailDialogTimezone } from "./components/DefaultSchedul
  * {@link useScheduledEmailDialogDestinationProps} and siblings; the header, action bar and the Filters tab's
  * {@link DefaultScheduledEmailDialogFilters} are the shell's) and the General-tab field blocks
  * ({@link ScheduledEmailDialogRecurrence}, {@link ScheduledEmailDialogSubject}, {@link ScheduledEmailDialogMessage},
- * {@link ScheduledEmailDialogWidgetAttachments}, {@link ScheduledEmailDialogDashboardAttachments},
+ * {@link ScheduledEmailDialogWidgetAttachments}, {@link ScheduledEmailDialogDashboardAttachments} (or
+ * {@link ScheduledEmailDialogAttachments} when a scheduled export may send several attachments),
  * {@link ScheduledEmailDialogEvaluationMode}). A custom `ScheduledEmailDialogComponent` that keeps this chrome
  * but owns the arrangement renders {@link ScheduledEmailDialogShell} around the blocks it wants (see its
  * example); one that owns the chrome too places the blocks ({@link ScheduledEmailDialogFilters} and
@@ -107,7 +109,6 @@ function DefaultScheduledEmailDialogBody({
     const RecipientsSlot = slots?.Recipients;
 
     const { canSelectScheduleTimezone } = useScheduledExportDraft();
-
     const { handleSaveScheduledEmail, isSavingScheduledEmail, savingErrorMessage } =
         useSaveScheduledEmailToBackend({ onCreateSuccess, onCreateError, onUpdateSuccess, onUpdateError });
 
@@ -156,6 +157,7 @@ function DefaultScheduledEmailDialogBody({
             )}
             <ScheduledEmailDialogSubject onKeyDownSubmit={handleSaveScheduledEmail} />
             <ScheduledEmailDialogMessage />
+            <ScheduledEmailDialogAttachments />
             <ScheduledEmailDialogWidgetAttachments />
             <ScheduledEmailDialogDashboardAttachments />
             {canSelectScheduleTimezone ? (

@@ -3706,7 +3706,7 @@ export interface AiChartFill {
         [key: string]: AiPatternNameMapping;
     } | null;
     // (undocumented)
-    'type'?: AiType57 | null;
+    'type'?: AiType69 | null;
 }
 
 // @public (undocumented)
@@ -4557,6 +4557,146 @@ export interface AiDashboardAbsoluteDateFilter {
     'type': AiType1;
 }
 
+// @public
+export interface AiDashboardAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'date'?: string;
+    // (undocumented)
+    'empty_values'?: AiEmptyValues;
+    // (undocumented)
+    'from'?: string;
+    // (undocumented)
+    'granularity': AiDashboardAbsoluteGranularityDateFilterGranularityEnum;
+    // (undocumented)
+    'mode'?: AiMode;
+    // (undocumented)
+    'title'?: string;
+    // (undocumented)
+    'to'?: string;
+    // (undocumented)
+    'type': AiType1;
+}
+
+// @public (undocumented)
+export interface AiDashboardAbsoluteGranularityDateFilter1 {
+    // (undocumented)
+    'date'?: string;
+    // (undocumented)
+    'empty_values'?: AiEmptyValues | null;
+    // (undocumented)
+    'from'?: string | null;
+    // (undocumented)
+    'granularity': AiDashboardAbsoluteGranularityDateFilter1GranularityEnum;
+    // (undocumented)
+    'mode'?: AiMode | null;
+    // (undocumented)
+    'title'?: string | null;
+    // (undocumented)
+    'to'?: string | null;
+    // (undocumented)
+    'type': AiType1;
+}
+
+// @public (undocumented)
+export type AiDashboardAbsoluteGranularityDateFilter1GranularityEnum = 'WEEK';
+
+// @public (undocumented)
+export interface AiDashboardAbsoluteGranularityDateFilter2 {
+    // (undocumented)
+    'date'?: string;
+    // (undocumented)
+    'empty_values'?: AiEmptyValues | null;
+    // (undocumented)
+    'from'?: string | null;
+    // (undocumented)
+    'granularity': AiDashboardAbsoluteGranularityDateFilter2GranularityEnum;
+    // (undocumented)
+    'mode'?: AiMode | null;
+    // (undocumented)
+    'title'?: string | null;
+    // (undocumented)
+    'to'?: string | null;
+    // (undocumented)
+    'type': AiType1;
+}
+
+// @public (undocumented)
+export type AiDashboardAbsoluteGranularityDateFilter2GranularityEnum = 'MONTH';
+
+// @public (undocumented)
+export interface AiDashboardAbsoluteGranularityDateFilter3 {
+    // (undocumented)
+    'date'?: string;
+    // (undocumented)
+    'empty_values'?: AiEmptyValues | null;
+    // (undocumented)
+    'from'?: string | null;
+    // (undocumented)
+    'granularity': AiDashboardAbsoluteGranularityDateFilter3GranularityEnum;
+    // (undocumented)
+    'mode'?: AiMode | null;
+    // (undocumented)
+    'title'?: string | null;
+    // (undocumented)
+    'to'?: string | null;
+    // (undocumented)
+    'type': AiType1;
+}
+
+// @public (undocumented)
+export type AiDashboardAbsoluteGranularityDateFilter3GranularityEnum = 'QUARTER';
+
+// @public (undocumented)
+export interface AiDashboardAbsoluteGranularityDateFilter4 {
+    // (undocumented)
+    'date'?: string;
+    // (undocumented)
+    'empty_values'?: AiEmptyValues | null;
+    // (undocumented)
+    'from'?: string | null;
+    // (undocumented)
+    'granularity': AiDashboardAbsoluteGranularityDateFilter4GranularityEnum;
+    // (undocumented)
+    'mode'?: AiMode | null;
+    // (undocumented)
+    'title'?: string | null;
+    // (undocumented)
+    'to'?: string | null;
+    // (undocumented)
+    'type': AiType1;
+}
+
+// @public (undocumented)
+export type AiDashboardAbsoluteGranularityDateFilter4GranularityEnum = 'YEAR';
+
+// @public
+export interface AiDashboardAbsoluteGranularityDateFilterBody {
+    // (undocumented)
+    'dataSet'?: AiDashboardFilterObjectRef | null;
+    // (undocumented)
+    'emptyValueHandling'?: AiDashboardEmptyValueHandling | null;
+    // (undocumented)
+    'from'?: string | null;
+    // (undocumented)
+    'granularity': AiDashboardAbsoluteGranularityDateFilterBodyGranularityEnum;
+    // (undocumented)
+    'localIdentifier'?: string | null;
+    // (undocumented)
+    'to'?: string | null;
+}
+
+// @public (undocumented)
+export type AiDashboardAbsoluteGranularityDateFilterBodyGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
+
+// @public (undocumented)
+export type AiDashboardAbsoluteGranularityDateFilterGranularityEnum = 'YEAR';
+
+// @public (undocumented)
+export interface AiDashboardAbsoluteGranularityDateFilterItem {
+    // (undocumented)
+    'dashboardAbsoluteGranularityDateFilter': AiDashboardAbsoluteGranularityDateFilterBody;
+}
+
 // @public (undocumented)
 export interface AiDashboardArbitraryAttributeFilterBody {
     // (undocumented)
@@ -4582,7 +4722,7 @@ export interface AiDashboardAttributeFilter {
     // (undocumented)
     'metric_filters'?: Array<string>;
     // (undocumented)
-    'mode'?: AiMode2;
+    'mode'?: AiMode8;
     // (undocumented)
     'multiselect'?: boolean;
     // (undocumented)
@@ -4594,7 +4734,7 @@ export interface AiDashboardAttributeFilter {
     // (undocumented)
     'title'?: string;
     // (undocumented)
-    'type': AiType3;
+    'type': AiType9;
     // (undocumented)
     'using': AiUsing2;
 }
@@ -4606,7 +4746,7 @@ export interface AiDashboardAttributeFilter1 {
     // (undocumented)
     'metric_filters'?: Array<string> | null;
     // (undocumented)
-    'mode'?: AiMode2 | null;
+    'mode'?: AiMode8 | null;
     // (undocumented)
     'multiselect'?: boolean | null;
     // (undocumented)
@@ -4618,7 +4758,7 @@ export interface AiDashboardAttributeFilter1 {
     // (undocumented)
     'title'?: string | null;
     // (undocumented)
-    'type': AiType3;
+    'type': AiType9;
     // (undocumented)
     'using': AiUsing1;
 }
@@ -4638,7 +4778,7 @@ export interface AiDashboardAttributeFilter2 {
     // (undocumented)
     'metric_filters'?: Array<string> | null;
     // (undocumented)
-    'mode'?: AiMode2 | null;
+    'mode'?: AiMode8 | null;
     // (undocumented)
     'multiselect'?: boolean | null;
     // (undocumented)
@@ -4650,7 +4790,7 @@ export interface AiDashboardAttributeFilter2 {
     // (undocumented)
     'title'?: string | null;
     // (undocumented)
-    'type': AiType3;
+    'type': AiType9;
     // (undocumented)
     'using': AiUsing2;
 }
@@ -4794,7 +4934,7 @@ export interface AiDashboardFilterGroup {
     'filters': object;
     'title': string;
     // (undocumented)
-    'type': AiType8;
+    'type': AiType14;
 }
 
 // @public (undocumented)
@@ -4868,7 +5008,7 @@ export interface AiDashboardInput {
     // (undocumented)
     'title'?: string;
     // (undocumented)
-    'type': AiType58;
+    'type': AiType70;
     // (undocumented)
     'user_filters_reset'?: boolean | null;
     // (undocumented)
@@ -4940,13 +5080,13 @@ export interface AiDashboardMetricValueFilter {
     // (undocumented)
     'dimensionality'?: Array<AiDashboardMetricValueFilterDimensionalityInner> | null;
     // (undocumented)
-    'mode'?: AiMode6 | null;
+    'mode'?: AiMode12 | null;
     // (undocumented)
     'null_values_as_zero'?: boolean | null;
     // (undocumented)
     'title'?: string | null;
     // (undocumented)
-    'type': AiType7;
+    'type': AiType13;
     'using': string;
 }
 
@@ -4987,7 +5127,7 @@ export interface AiDashboardOutput {
     // (undocumented)
     'title'?: string;
     // (undocumented)
-    'type': AiType58;
+    'type': AiType70;
     // (undocumented)
     'user_filters_reset'?: boolean | null;
     // (undocumented)
@@ -5027,10 +5167,10 @@ export interface AiDashboardParametersInner {
     // (undocumented)
     'id': string;
     // (undocumented)
-    'mode'?: AiMode6;
+    'mode'?: AiMode12;
     // (undocumented)
     'title'?: string;
-    'type': AiType23;
+    'type': AiType34;
     // (undocumented)
     'value'?: number;
 }
@@ -5076,6 +5216,22 @@ export interface AiDashboardPatchReferences {
     'metrics'?: Array<object>;
     'new_visualizations'?: Array<object>;
     'visualizations': Array<object>;
+}
+
+// @public (undocumented)
+export interface AiDashboardPeriodDateFilter {
+    // (undocumented)
+    'date'?: string;
+    // (undocumented)
+    'empty_values'?: AiEmptyValues | null;
+    // (undocumented)
+    'mode'?: AiMode | null;
+    // (undocumented)
+    'parameter': string;
+    // (undocumented)
+    'title'?: string | null;
+    // (undocumented)
+    'type': AiType1;
 }
 
 // @public (undocumented)
@@ -5151,7 +5307,7 @@ export interface AiDashboardTextFilter {
     // (undocumented)
     'metric_filters'?: Array<string>;
     // (undocumented)
-    'mode'?: AiMode2;
+    'mode'?: AiMode8;
     // (undocumented)
     'parents'?: Array<AiDashboardTextFilter2ParentsInner>;
     // (undocumented)
@@ -5159,7 +5315,7 @@ export interface AiDashboardTextFilter {
     // (undocumented)
     'title'?: string;
     // (undocumented)
-    'type': AiType5;
+    'type': AiType11;
     // (undocumented)
     'using': AiUsing4;
     // (undocumented)
@@ -5179,7 +5335,7 @@ export interface AiDashboardTextFilter1 {
     // (undocumented)
     'metric_filters'?: Array<string> | null;
     // (undocumented)
-    'mode'?: AiMode2 | null;
+    'mode'?: AiMode8 | null;
     // (undocumented)
     'parents'?: Array<AiDashboardTextFilter1ParentsInner> | null;
     // (undocumented)
@@ -5187,7 +5343,7 @@ export interface AiDashboardTextFilter1 {
     // (undocumented)
     'title'?: string | null;
     // (undocumented)
-    'type': AiType5;
+    'type': AiType11;
     // (undocumented)
     'using': AiUsing3;
     // (undocumented)
@@ -5213,7 +5369,7 @@ export interface AiDashboardTextFilter2 {
     // (undocumented)
     'metric_filters'?: Array<string> | null;
     // (undocumented)
-    'mode'?: AiMode2 | null;
+    'mode'?: AiMode8 | null;
     // (undocumented)
     'parents'?: Array<AiDashboardTextFilter2ParentsInner> | null;
     // (undocumented)
@@ -5221,7 +5377,7 @@ export interface AiDashboardTextFilter2 {
     // (undocumented)
     'title'?: string | null;
     // (undocumented)
-    'type': AiType5;
+    'type': AiType11;
     // (undocumented)
     'using': AiUsing4;
     // (undocumented)
@@ -5234,6 +5390,22 @@ export interface AiDashboardTextFilter2ParentsInner {
     // (undocumented)
     'date'?: string;
     'using': string;
+}
+
+// @public (undocumented)
+export interface AiDashboardUnboundedDateFilter {
+    // (undocumented)
+    'date'?: string;
+    // (undocumented)
+    'empty_values'?: AiEmptyValues | null;
+    // (undocumented)
+    'granularity': AiDateFilterGranularityOutput;
+    // (undocumented)
+    'mode'?: AiMode | null;
+    // (undocumented)
+    'title'?: string | null;
+    // (undocumented)
+    'type': AiType1;
 }
 
 // @public (undocumented)
@@ -5506,6 +5678,16 @@ export interface AiFunctionResultContent {
 // @public (undocumented)
 export type AiFunctionResultContentTypeEnum = 'toolResult';
 
+// @public
+export interface AiGenerationErrorResponse {
+    // (undocumented)
+    'code'?: string | null;
+    // (undocumented)
+    'detail': string;
+    // (undocumented)
+    'visualizationsExcluded'?: Array<AiVisualizationExcludedResponse> | null;
+}
+
 // @public (undocumented)
 export const AiGooddataCodeConvertorsPydanticModelsDateFilterGranularity: {
     readonly SECOND: 'SECOND';
@@ -5576,7 +5758,18 @@ export const AiGranularity: {
 export type AiGranularity = typeof AiGranularity[keyof typeof AiGranularity];
 
 // @public (undocumented)
-export const AiGranularity2: {
+export const AiGranularity1: {
+    readonly SECOND: 'SECOND';
+    readonly MINUTE: 'MINUTE';
+    readonly HOUR: 'HOUR';
+    readonly DAY: 'DAY';
+};
+
+// @public (undocumented)
+export type AiGranularity1 = typeof AiGranularity1[keyof typeof AiGranularity1];
+
+// @public (undocumented)
+export const AiGranularity11: {
     readonly MINUTE: 'minute';
     readonly HOUR: 'hour';
     readonly DAY: 'day';
@@ -5587,7 +5780,7 @@ export const AiGranularity2: {
 };
 
 // @public (undocumented)
-export type AiGranularity2 = typeof AiGranularity2[keyof typeof AiGranularity2];
+export type AiGranularity11 = typeof AiGranularity11[keyof typeof AiGranularity11];
 
 // @public (undocumented)
 export const AiGridLineShape: {
@@ -5848,7 +6041,7 @@ export interface AiLayerItem {
     // (undocumented)
     'title'?: string;
     // (undocumented)
-    'type': AiType54;
+    'type': AiType66;
     // (undocumented)
     'view_by'?: Array<string>;
 }
@@ -5888,7 +6081,7 @@ export interface AiLayerItemBase {
     // (undocumented)
     'title'?: string;
     // (undocumented)
-    'type'?: AiType54 | null;
+    'type'?: AiType66 | null;
     // (undocumented)
     'view_by'?: Array<string> | null;
 }
@@ -6184,7 +6377,17 @@ export const AiMode: {
 export type AiMode = typeof AiMode[keyof typeof AiMode];
 
 // @public (undocumented)
-export const AiMode2: {
+export const AiMode12: {
+    readonly READONLY: 'readonly';
+    readonly HIDDEN: 'hidden';
+    readonly ACTIVE: 'active';
+};
+
+// @public (undocumented)
+export type AiMode12 = typeof AiMode12[keyof typeof AiMode12];
+
+// @public (undocumented)
+export const AiMode8: {
     readonly READONLY: 'readonly';
     readonly HIDDEN: 'hidden';
     readonly ACTIVE: 'active';
@@ -6194,17 +6397,7 @@ export const AiMode2: {
 };
 
 // @public (undocumented)
-export type AiMode2 = typeof AiMode2[keyof typeof AiMode2];
-
-// @public (undocumented)
-export const AiMode6: {
-    readonly READONLY: 'readonly';
-    readonly HIDDEN: 'hidden';
-    readonly ACTIVE: 'active';
-};
-
-// @public (undocumented)
-export type AiMode6 = typeof AiMode6[keyof typeof AiMode6];
+export type AiMode8 = typeof AiMode8[keyof typeof AiMode8];
 
 // @public (undocumented)
 export interface AiMultipartContent {
@@ -6304,10 +6497,10 @@ export interface AiNumberDashboardParameter {
     // (undocumented)
     'id': string;
     // (undocumented)
-    'mode'?: AiMode6 | null;
+    'mode'?: AiMode12 | null;
     // (undocumented)
     'title'?: string;
-    'type': AiType23;
+    'type': AiType34;
     // (undocumented)
     'value'?: number | null;
 }
@@ -6608,6 +6801,106 @@ export interface AiQuery {
     'sort_by'?: Array<AiQuerySort>;
 }
 
+// @public
+export interface AiQueryAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'empty_values'?: AiEmptyValues;
+    // (undocumented)
+    'from'?: string;
+    // (undocumented)
+    'granularity': AiQueryAbsoluteGranularityDateFilterGranularityEnum;
+    // (undocumented)
+    'to'?: string;
+    // (undocumented)
+    'type': AiType27;
+    'using': string;
+    // (undocumented)
+    'with'?: object;
+}
+
+// @public (undocumented)
+export interface AiQueryAbsoluteGranularityDateFilter1 {
+    // (undocumented)
+    'empty_values'?: AiEmptyValues | null;
+    // (undocumented)
+    'from'?: string | null;
+    // (undocumented)
+    'granularity': AiQueryAbsoluteGranularityDateFilter1GranularityEnum;
+    // (undocumented)
+    'to'?: string | null;
+    // (undocumented)
+    'type': AiType27;
+    'using': string;
+    // (undocumented)
+    'with'?: object | null;
+}
+
+// @public (undocumented)
+export type AiQueryAbsoluteGranularityDateFilter1GranularityEnum = 'WEEK';
+
+// @public (undocumented)
+export interface AiQueryAbsoluteGranularityDateFilter2 {
+    // (undocumented)
+    'empty_values'?: AiEmptyValues | null;
+    // (undocumented)
+    'from'?: string | null;
+    // (undocumented)
+    'granularity': AiQueryAbsoluteGranularityDateFilter2GranularityEnum;
+    // (undocumented)
+    'to'?: string | null;
+    // (undocumented)
+    'type': AiType27;
+    'using': string;
+    // (undocumented)
+    'with'?: object | null;
+}
+
+// @public (undocumented)
+export type AiQueryAbsoluteGranularityDateFilter2GranularityEnum = 'MONTH';
+
+// @public (undocumented)
+export interface AiQueryAbsoluteGranularityDateFilter3 {
+    // (undocumented)
+    'empty_values'?: AiEmptyValues | null;
+    // (undocumented)
+    'from'?: string | null;
+    // (undocumented)
+    'granularity': AiQueryAbsoluteGranularityDateFilter3GranularityEnum;
+    // (undocumented)
+    'to'?: string | null;
+    // (undocumented)
+    'type': AiType27;
+    'using': string;
+    // (undocumented)
+    'with'?: object | null;
+}
+
+// @public (undocumented)
+export type AiQueryAbsoluteGranularityDateFilter3GranularityEnum = 'QUARTER';
+
+// @public (undocumented)
+export interface AiQueryAbsoluteGranularityDateFilter4 {
+    // (undocumented)
+    'empty_values'?: AiEmptyValues | null;
+    // (undocumented)
+    'from'?: string | null;
+    // (undocumented)
+    'granularity': AiQueryAbsoluteGranularityDateFilter4GranularityEnum;
+    // (undocumented)
+    'to'?: string | null;
+    // (undocumented)
+    'type': AiType27;
+    'using': string;
+    // (undocumented)
+    'with'?: object | null;
+}
+
+// @public (undocumented)
+export type AiQueryAbsoluteGranularityDateFilter4GranularityEnum = 'YEAR';
+
+// @public (undocumented)
+export type AiQueryAbsoluteGranularityDateFilterGranularityEnum = 'YEAR';
+
 // @public (undocumented)
 export interface AiQueryAttributeFilter {
     // (undocumented)
@@ -6615,7 +6908,7 @@ export interface AiQueryAttributeFilter {
     // (undocumented)
     'state'?: AiState | null;
     // (undocumented)
-    'type': AiType11;
+    'type': AiType18;
     // (undocumented)
     'using': AiUsing5;
 }
@@ -6628,20 +6921,22 @@ export interface AiQueryAttributeSort {
     'by': AiBy1;
     'direction': AiDirection;
     // (undocumented)
-    'type': AiType48;
+    'type': AiType60;
 }
 
-// @public (undocumented)
+// @public
 export interface AiQueryDateFilter {
     // (undocumented)
     'empty_values'?: AiEmptyValues;
     // (undocumented)
     'from'?: string;
-    'granularity': AiGranularity;
+    // (undocumented)
+    'granularity': AiGranularity1;
+    'parameter': string;
     // (undocumented)
     'to'?: string;
     // (undocumented)
-    'type': AiType9;
+    'type': AiType15;
     'using': string;
     // (undocumented)
     'with'?: object;
@@ -6657,7 +6952,7 @@ export interface AiQueryDateFilter1 {
     // (undocumented)
     'to'?: number | null;
     // (undocumented)
-    'type': AiType9;
+    'type': AiType15;
     'using': string;
     // (undocumented)
     'with'?: object | null;
@@ -6670,9 +6965,23 @@ export interface AiQueryDateFilter2 {
     // (undocumented)
     'from'?: string | null;
     // (undocumented)
+    'granularity'?: AiGranularity1 | null;
+    // (undocumented)
     'to'?: string | null;
     // (undocumented)
-    'type': AiType9;
+    'type': AiType15;
+    'using': string;
+    // (undocumented)
+    'with'?: object | null;
+}
+
+// @public (undocumented)
+export interface AiQueryDateFilter3 {
+    // (undocumented)
+    'empty_values'?: AiEmptyValues | null;
+    'parameter': string;
+    // (undocumented)
+    'type': AiType15;
     'using': string;
     // (undocumented)
     'with'?: object | null;
@@ -6694,7 +7003,7 @@ export interface AiQueryField {
     'show_all_values'?: boolean;
     // (undocumented)
     'title'?: string;
-    'type': AiType47;
+    'type': AiType59;
     'using': string;
 }
 
@@ -6753,7 +7062,7 @@ export interface AiQueryField6 {
     'date_filter': string;
     // (undocumented)
     'title'?: string;
-    'type': AiType46;
+    'type': AiType58;
     'using': string;
 }
 
@@ -6764,7 +7073,7 @@ export interface AiQueryField7 {
     'period'?: number | null;
     // (undocumented)
     'title'?: string;
-    'type': AiType47;
+    'type': AiType59;
     'using': string;
 }
 
@@ -6786,9 +7095,11 @@ export interface AiQueryFilter {
     // (undocumented)
     'empty_values'?: AiEmptyValues;
     'from': number;
-    'granularity': AiGranularity;
+    // (undocumented)
+    'granularity': AiGranularity1;
     // (undocumented)
     'null_values_as_zero'?: boolean;
+    'parameter': string;
     // (undocumented)
     'state'?: AiState;
     // (undocumented)
@@ -6796,7 +7107,7 @@ export interface AiQueryFilter {
     'to': number;
     'top': number;
     // (undocumented)
-    'type': AiType18;
+    'type': AiType25;
     // (undocumented)
     'using': AiUsing13;
     'value': number;
@@ -6812,7 +7123,7 @@ export interface AiQueryMetricSort {
     // (undocumented)
     'metrics': Array<AiQueryMetricSortMetricsInner>;
     // (undocumented)
-    'type': AiType49;
+    'type': AiType61;
 }
 
 // @public (undocumented)
@@ -6837,7 +7148,7 @@ export interface AiQueryMetricValueFilter {
     'null_values_as_zero'?: boolean;
     'to': number;
     // (undocumented)
-    'type': AiType14;
+    'type': AiType21;
     // (undocumented)
     'using': AiUsing11;
     'value': number;
@@ -6852,7 +7163,7 @@ export interface AiQueryMetricValueFilter1 {
     // (undocumented)
     'null_values_as_zero'?: boolean | null;
     // (undocumented)
-    'type': AiType14;
+    'type': AiType21;
     // (undocumented)
     'using': AiUsing8;
 }
@@ -6869,7 +7180,7 @@ export interface AiQueryMetricValueFilter2 {
     // (undocumented)
     'null_values_as_zero'?: boolean | null;
     // (undocumented)
-    'type': AiType14;
+    'type': AiType21;
     // (undocumented)
     'using': AiUsing9;
     'value': number;
@@ -6889,7 +7200,7 @@ export interface AiQueryMetricValueFilter3 {
     'null_values_as_zero'?: boolean | null;
     'to': number;
     // (undocumented)
-    'type': AiType14;
+    'type': AiType21;
     // (undocumented)
     'using': AiUsing10;
 }
@@ -6905,7 +7216,7 @@ export interface AiQueryMetricValueFilter4 {
     // (undocumented)
     'dimensionality'?: Array<AiQueryMetricValueFilter4DimensionalityInner> | null;
     // (undocumented)
-    'type': AiType14;
+    'type': AiType21;
     // (undocumented)
     'using': AiUsing11;
 }
@@ -6931,7 +7242,7 @@ export interface AiQueryRankingFilter {
     'strict_limit_of_rows'?: boolean;
     'top': number;
     // (undocumented)
-    'type': AiType18;
+    'type': AiType25;
     // (undocumented)
     'using': AiUsing13;
 }
@@ -6946,7 +7257,7 @@ export interface AiQueryRankingFilter1 {
     // (undocumented)
     'top'?: number | null;
     // (undocumented)
-    'type': AiType18;
+    'type': AiType25;
     // (undocumented)
     'using': AiUsing12;
 }
@@ -6961,7 +7272,7 @@ export interface AiQueryRankingFilter2 {
     'strict_limit_of_rows'?: boolean | null;
     'top': number;
     // (undocumented)
-    'type': AiType18;
+    'type': AiType25;
     // (undocumented)
     'using': AiUsing13;
 }
@@ -6976,7 +7287,7 @@ export interface AiQuerySort {
     // (undocumented)
     'metrics': Array<AiQueryMetricSortMetricsInner>;
     // (undocumented)
-    'type': AiType49;
+    'type': AiType61;
 }
 
 // @public (undocumented)
@@ -6988,7 +7299,7 @@ export interface AiQueryTextFilter {
     // (undocumented)
     'display_as'?: string;
     // (undocumented)
-    'type': AiType12;
+    'type': AiType19;
     // (undocumented)
     'using': AiUsing15;
     // (undocumented)
@@ -7006,7 +7317,7 @@ export interface AiQueryTextFilter1 {
     // (undocumented)
     'display_as'?: string | null;
     // (undocumented)
-    'type': AiType12;
+    'type': AiType19;
     // (undocumented)
     'using': AiUsing14;
     // (undocumented)
@@ -7022,7 +7333,7 @@ export interface AiQueryTextFilter2 {
     // (undocumented)
     'display_as'?: string | null;
     // (undocumented)
-    'type': AiType12;
+    'type': AiType19;
     // (undocumented)
     'using': AiUsing15;
     // (undocumented)
@@ -7164,7 +7475,7 @@ export interface AiRelative {
     // (undocumented)
     'from': number;
     // (undocumented)
-    'granularity': AiGranularity2;
+    'granularity': AiGranularity11;
     // (undocumented)
     'to': number;
 }
@@ -7822,10 +8133,10 @@ export interface AiStringDashboardParameter {
     // (undocumented)
     'id': string;
     // (undocumented)
-    'mode'?: AiMode6 | null;
+    'mode'?: AiMode12 | null;
     // (undocumented)
     'title'?: string;
-    'type': AiType22;
+    'type': AiType33;
     // (undocumented)
     'value'?: string | null;
 }
@@ -7853,11 +8164,21 @@ export interface AiSuggestions {
 }
 
 // @public (undocumented)
+export interface AiSummarizeDashboard422Response {
+    // (undocumented)
+    'code'?: string;
+    // (undocumented)
+    'detail': string;
+    // (undocumented)
+    'visualizationsExcluded'?: Array<AiVisualizationExcludedResponse>;
+}
+
+// @public (undocumented)
 interface AiSummarizeDashboardResponse {
     'filterContext': Array<AiSummarizeDashboardResponseFilterContextInner>;
     // (undocumented)
     'generatedAt': string;
-    // (undocumented)
+    'noData': boolean;
     'summary': string;
     // (undocumented)
     'tabId'?: string | null;
@@ -7870,7 +8191,7 @@ export { AiSummarizeDashboardResponse }
 export { AiSummarizeDashboardResponse as GenAiApiSummarizeDashboardResponse }
 
 // @public
-export type AiSummarizeDashboardResponseFilterContextInner = AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
+export type AiSummarizeDashboardResponseFilterContextInner = AiDashboardAbsoluteGranularityDateFilterItem | AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
 
 // @public (undocumented)
 interface AiSummarizeRequest {
@@ -7889,7 +8210,7 @@ export { AiSummarizeRequest }
 export { AiSummarizeRequest as GenAiApiSummarizeRequest }
 
 // @public
-export type AiSummarizeRequestFilterContextInner = AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
+export type AiSummarizeRequestFilterContextInner = AiDashboardAbsoluteGranularityDateFilterItem | AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
 
 // @public (undocumented)
 interface AiSummarizeResponse {
@@ -7897,7 +8218,7 @@ interface AiSummarizeResponse {
     'filterContext': Array<AiSummarizeResponseFilterContextInner>;
     // (undocumented)
     'generatedAt': string;
-    // (undocumented)
+    'noData': boolean;
     'summary': string;
     // (undocumented)
     'tabId'?: string | null;
@@ -7911,6 +8232,16 @@ export { AiSummarizeResponse as GenAiApiSummarizeResponse }
 
 // @public
 export type AiSummarizeResponseFilterContextInner = AiAbsoluteDateFilter | AiAbsoluteGranularityDateFilter | AiAllTimeDateFilter | AiComparisonMeasureValueFilter | AiCompoundMeasureValueFilter | AiInlineFilterDefinition | AiMatchAttributeFilterOutput | AiNegativeAttributeFilter | AiParameterizedDateFilter | AiPositiveAttributeFilter | AiRangeMeasureValueFilter | AiRankingFilter | AiRelativeDateFilter;
+
+// @public (undocumented)
+export interface AiSummarizeVisualizations422Response {
+    // (undocumented)
+    'code'?: string;
+    // (undocumented)
+    'detail': string;
+    // (undocumented)
+    'visualizationsExcluded'?: Array<AiVisualizationExcludedResponse>;
+}
 
 // @public
 interface AiSummarizeVisualizationsRequest {
@@ -8107,7 +8438,7 @@ export interface AiTotalItem {
     // (undocumented)
     'title'?: string;
     // (undocumented)
-    'type': AiType53;
+    'type': AiType65;
     'using': string;
 }
 
@@ -8120,106 +8451,185 @@ export const AiType1: {
 export type AiType1 = typeof AiType1[keyof typeof AiType1];
 
 // @public (undocumented)
+export const AiType100: {
+    readonly SANKEY_CHART: 'sankey_chart';
+};
+
+// @public (undocumented)
+export type AiType100 = typeof AiType100[keyof typeof AiType100];
+
+// @public (undocumented)
+export const AiType101: {
+    readonly HEADLINE_CHART: 'headline_chart';
+};
+
+// @public (undocumented)
+export type AiType101 = typeof AiType101[keyof typeof AiType101];
+
+// @public (undocumented)
+export const AiType102: {
+    readonly COMBO_CHART: 'combo_chart';
+};
+
+// @public (undocumented)
+export type AiType102 = typeof AiType102[keyof typeof AiType102];
+
+// @public (undocumented)
+export const AiType103: {
+    readonly GEO_CHART: 'geo_chart';
+};
+
+// @public (undocumented)
+export type AiType103 = typeof AiType103[keyof typeof AiType103];
+
+// @public (undocumented)
+export const AiType104: {
+    readonly GEO_AREA_CHART: 'geo_area_chart';
+};
+
+// @public (undocumented)
+export type AiType104 = typeof AiType104[keyof typeof AiType104];
+
+// @public (undocumented)
+export const AiType105: {
+    readonly REPEATER_CHART: 'repeater_chart';
+};
+
+// @public (undocumented)
+export type AiType105 = typeof AiType105[keyof typeof AiType105];
+
+// @public (undocumented)
+export const AiType106: {
+    readonly RADAR_CHART: 'radar_chart';
+};
+
+// @public (undocumented)
+export type AiType106 = typeof AiType106[keyof typeof AiType106];
+
+// @public (undocumented)
 export const AiType11: {
-    readonly ATTRIBUTE_FILTER: 'attribute_filter';
+    readonly TEXT_FILTER: 'text_filter';
 };
 
 // @public (undocumented)
 export type AiType11 = typeof AiType11[keyof typeof AiType11];
 
 // @public (undocumented)
-export const AiType12: {
-    readonly TEXT_FILTER: 'text_filter';
-    readonly TEXT_FILTER2: 'text_filter';
+export const AiType13: {
+    readonly METRIC_VALUE_FILTER: 'metric_value_filter';
 };
 
 // @public (undocumented)
-export type AiType12 = typeof AiType12[keyof typeof AiType12];
+export type AiType13 = typeof AiType13[keyof typeof AiType13];
 
 // @public (undocumented)
 export const AiType14: {
-    readonly METRIC_VALUE_FILTER: 'metric_value_filter';
+    readonly FILTER_GROUP: 'filter_group';
 };
 
 // @public (undocumented)
 export type AiType14 = typeof AiType14[keyof typeof AiType14];
 
 // @public (undocumented)
+export const AiType15: {
+    readonly DATE_FILTER: 'date_filter';
+};
+
+// @public (undocumented)
+export type AiType15 = typeof AiType15[keyof typeof AiType15];
+
+// @public (undocumented)
 export const AiType18: {
-    readonly RANKING_FILTER: 'ranking_filter';
-    readonly RANKING_FILTER2: 'ranking_filter';
+    readonly ATTRIBUTE_FILTER: 'attribute_filter';
 };
 
 // @public (undocumented)
 export type AiType18 = typeof AiType18[keyof typeof AiType18];
 
 // @public (undocumented)
-export const AiType22: {
+export const AiType19: {
+    readonly TEXT_FILTER: 'text_filter';
+    readonly TEXT_FILTER2: 'text_filter';
+};
+
+// @public (undocumented)
+export type AiType19 = typeof AiType19[keyof typeof AiType19];
+
+// @public (undocumented)
+export const AiType21: {
+    readonly METRIC_VALUE_FILTER: 'metric_value_filter';
+};
+
+// @public (undocumented)
+export type AiType21 = typeof AiType21[keyof typeof AiType21];
+
+// @public (undocumented)
+export const AiType25: {
+    readonly RANKING_FILTER: 'ranking_filter';
+    readonly RANKING_FILTER2: 'ranking_filter';
+};
+
+// @public (undocumented)
+export type AiType25 = typeof AiType25[keyof typeof AiType25];
+
+// @public (undocumented)
+export const AiType27: {
+    readonly DATE_FILTER: 'date_filter';
+};
+
+// @public (undocumented)
+export type AiType27 = typeof AiType27[keyof typeof AiType27];
+
+// @public (undocumented)
+export const AiType33: {
     readonly STRING: 'STRING';
 };
 
 // @public (undocumented)
-export type AiType22 = typeof AiType22[keyof typeof AiType22];
+export type AiType33 = typeof AiType33[keyof typeof AiType33];
 
 // @public (undocumented)
-export const AiType23: {
+export const AiType34: {
     readonly NUMBER: 'NUMBER';
 };
 
 // @public (undocumented)
-export type AiType23 = typeof AiType23[keyof typeof AiType23];
+export type AiType34 = typeof AiType34[keyof typeof AiType34];
 
 // @public (undocumented)
-export const AiType3: {
-    readonly ATTRIBUTE_FILTER: 'attribute_filter';
-    readonly ATTRIBUTE_FILTER2: 'attribute_filter';
-};
-
-// @public (undocumented)
-export type AiType3 = typeof AiType3[keyof typeof AiType3];
-
-// @public (undocumented)
-export const AiType46: {
+export const AiType58: {
     readonly PREVIOUS_YEAR: 'PREVIOUS_YEAR';
 };
 
 // @public (undocumented)
-export type AiType46 = typeof AiType46[keyof typeof AiType46];
+export type AiType58 = typeof AiType58[keyof typeof AiType58];
 
 // @public (undocumented)
-export const AiType47: {
+export const AiType59: {
     readonly PREVIOUS_PERIOD: 'PREVIOUS_PERIOD';
 };
 
 // @public (undocumented)
-export type AiType47 = typeof AiType47[keyof typeof AiType47];
+export type AiType59 = typeof AiType59[keyof typeof AiType59];
 
 // @public (undocumented)
-export const AiType48: {
+export const AiType60: {
     readonly ATTRIBUTE_SORT: 'attribute_sort';
 };
 
 // @public (undocumented)
-export type AiType48 = typeof AiType48[keyof typeof AiType48];
+export type AiType60 = typeof AiType60[keyof typeof AiType60];
 
 // @public (undocumented)
-export const AiType49: {
+export const AiType61: {
     readonly METRIC_SORT: 'metric_sort';
 };
 
 // @public (undocumented)
-export type AiType49 = typeof AiType49[keyof typeof AiType49];
+export type AiType61 = typeof AiType61[keyof typeof AiType61];
 
 // @public (undocumented)
-export const AiType5: {
-    readonly TEXT_FILTER: 'text_filter';
-};
-
-// @public (undocumented)
-export type AiType5 = typeof AiType5[keyof typeof AiType5];
-
-// @public (undocumented)
-export const AiType53: {
+export const AiType65: {
     readonly SUM: 'SUM';
     readonly AVG: 'AVG';
     readonly MAX: 'MAX';
@@ -8229,150 +8639,38 @@ export const AiType53: {
 };
 
 // @public (undocumented)
-export type AiType53 = typeof AiType53[keyof typeof AiType53];
+export type AiType65 = typeof AiType65[keyof typeof AiType65];
 
 // @public (undocumented)
-export const AiType54: {
+export const AiType66: {
     readonly PUSHPIN: 'pushpin';
     readonly AREA: 'area';
 };
 
 // @public (undocumented)
-export type AiType54 = typeof AiType54[keyof typeof AiType54];
+export type AiType66 = typeof AiType66[keyof typeof AiType66];
 
 // @public (undocumented)
-export const AiType57: {
+export const AiType69: {
     readonly SOLID: 'solid';
     readonly PATTERN: 'pattern';
     readonly OUTLINE: 'outline';
 };
 
 // @public (undocumented)
-export type AiType57 = typeof AiType57[keyof typeof AiType57];
+export type AiType69 = typeof AiType69[keyof typeof AiType69];
 
 // @public (undocumented)
-export const AiType58: {
+export const AiType70: {
     readonly DASHBOARD: 'dashboard';
 };
 
 // @public (undocumented)
-export type AiType58 = typeof AiType58[keyof typeof AiType58];
-
-// @public (undocumented)
-export const AiType7: {
-    readonly METRIC_VALUE_FILTER: 'metric_value_filter';
-};
-
-// @public (undocumented)
-export type AiType7 = typeof AiType7[keyof typeof AiType7];
-
-// @public (undocumented)
-export const AiType72: {
-    readonly TABLE: 'table';
-};
-
-// @public (undocumented)
-export type AiType72 = typeof AiType72[keyof typeof AiType72];
-
-// @public (undocumented)
-export const AiType73: {
-    readonly BAR_CHART: 'bar_chart';
-};
-
-// @public (undocumented)
-export type AiType73 = typeof AiType73[keyof typeof AiType73];
-
-// @public (undocumented)
-export const AiType74: {
-    readonly COLUMN_CHART: 'column_chart';
-};
-
-// @public (undocumented)
-export type AiType74 = typeof AiType74[keyof typeof AiType74];
-
-// @public (undocumented)
-export const AiType75: {
-    readonly LINE_CHART: 'line_chart';
-};
-
-// @public (undocumented)
-export type AiType75 = typeof AiType75[keyof typeof AiType75];
-
-// @public (undocumented)
-export const AiType76: {
-    readonly AREA_CHART: 'area_chart';
-};
-
-// @public (undocumented)
-export type AiType76 = typeof AiType76[keyof typeof AiType76];
-
-// @public (undocumented)
-export const AiType77: {
-    readonly SCATTER_CHART: 'scatter_chart';
-};
-
-// @public (undocumented)
-export type AiType77 = typeof AiType77[keyof typeof AiType77];
-
-// @public (undocumented)
-export const AiType78: {
-    readonly BUBBLE_CHART: 'bubble_chart';
-};
-
-// @public (undocumented)
-export type AiType78 = typeof AiType78[keyof typeof AiType78];
-
-// @public (undocumented)
-export const AiType79: {
-    readonly PIE_CHART: 'pie_chart';
-};
-
-// @public (undocumented)
-export type AiType79 = typeof AiType79[keyof typeof AiType79];
-
-// @public (undocumented)
-export const AiType8: {
-    readonly FILTER_GROUP: 'filter_group';
-};
-
-// @public (undocumented)
-export type AiType8 = typeof AiType8[keyof typeof AiType8];
-
-// @public (undocumented)
-export const AiType80: {
-    readonly DONUT_CHART: 'donut_chart';
-};
-
-// @public (undocumented)
-export type AiType80 = typeof AiType80[keyof typeof AiType80];
-
-// @public (undocumented)
-export const AiType81: {
-    readonly TREEMAP_CHART: 'treemap_chart';
-};
-
-// @public (undocumented)
-export type AiType81 = typeof AiType81[keyof typeof AiType81];
-
-// @public (undocumented)
-export const AiType82: {
-    readonly PYRAMID_CHART: 'pyramid_chart';
-};
-
-// @public (undocumented)
-export type AiType82 = typeof AiType82[keyof typeof AiType82];
-
-// @public (undocumented)
-export const AiType83: {
-    readonly FUNNEL_CHART: 'funnel_chart';
-};
-
-// @public (undocumented)
-export type AiType83 = typeof AiType83[keyof typeof AiType83];
+export type AiType70 = typeof AiType70[keyof typeof AiType70];
 
 // @public (undocumented)
 export const AiType84: {
-    readonly HEATMAP_CHART: 'heatmap_chart';
+    readonly TABLE: 'table';
 };
 
 // @public (undocumented)
@@ -8380,7 +8678,7 @@ export type AiType84 = typeof AiType84[keyof typeof AiType84];
 
 // @public (undocumented)
 export const AiType85: {
-    readonly BULLET_CHART: 'bullet_chart';
+    readonly BAR_CHART: 'bar_chart';
 };
 
 // @public (undocumented)
@@ -8388,7 +8686,7 @@ export type AiType85 = typeof AiType85[keyof typeof AiType85];
 
 // @public (undocumented)
 export const AiType86: {
-    readonly WATERFALL_CHART: 'waterfall_chart';
+    readonly COLUMN_CHART: 'column_chart';
 };
 
 // @public (undocumented)
@@ -8396,7 +8694,7 @@ export type AiType86 = typeof AiType86[keyof typeof AiType86];
 
 // @public (undocumented)
 export const AiType87: {
-    readonly DEPENDENCY_WHEEL_CHART: 'dependency_wheel_chart';
+    readonly LINE_CHART: 'line_chart';
 };
 
 // @public (undocumented)
@@ -8404,7 +8702,7 @@ export type AiType87 = typeof AiType87[keyof typeof AiType87];
 
 // @public (undocumented)
 export const AiType88: {
-    readonly SANKEY_CHART: 'sankey_chart';
+    readonly AREA_CHART: 'area_chart';
 };
 
 // @public (undocumented)
@@ -8412,7 +8710,7 @@ export type AiType88 = typeof AiType88[keyof typeof AiType88];
 
 // @public (undocumented)
 export const AiType89: {
-    readonly HEADLINE_CHART: 'headline_chart';
+    readonly SCATTER_CHART: 'scatter_chart';
 };
 
 // @public (undocumented)
@@ -8420,7 +8718,8 @@ export type AiType89 = typeof AiType89[keyof typeof AiType89];
 
 // @public (undocumented)
 export const AiType9: {
-    readonly DATE_FILTER: 'date_filter';
+    readonly ATTRIBUTE_FILTER: 'attribute_filter';
+    readonly ATTRIBUTE_FILTER2: 'attribute_filter';
 };
 
 // @public (undocumented)
@@ -8428,7 +8727,7 @@ export type AiType9 = typeof AiType9[keyof typeof AiType9];
 
 // @public (undocumented)
 export const AiType90: {
-    readonly COMBO_CHART: 'combo_chart';
+    readonly BUBBLE_CHART: 'bubble_chart';
 };
 
 // @public (undocumented)
@@ -8436,7 +8735,7 @@ export type AiType90 = typeof AiType90[keyof typeof AiType90];
 
 // @public (undocumented)
 export const AiType91: {
-    readonly GEO_CHART: 'geo_chart';
+    readonly PIE_CHART: 'pie_chart';
 };
 
 // @public (undocumented)
@@ -8444,7 +8743,7 @@ export type AiType91 = typeof AiType91[keyof typeof AiType91];
 
 // @public (undocumented)
 export const AiType92: {
-    readonly GEO_AREA_CHART: 'geo_area_chart';
+    readonly DONUT_CHART: 'donut_chart';
 };
 
 // @public (undocumented)
@@ -8452,7 +8751,7 @@ export type AiType92 = typeof AiType92[keyof typeof AiType92];
 
 // @public (undocumented)
 export const AiType93: {
-    readonly REPEATER_CHART: 'repeater_chart';
+    readonly TREEMAP_CHART: 'treemap_chart';
 };
 
 // @public (undocumented)
@@ -8460,11 +8759,51 @@ export type AiType93 = typeof AiType93[keyof typeof AiType93];
 
 // @public (undocumented)
 export const AiType94: {
-    readonly RADAR_CHART: 'radar_chart';
+    readonly PYRAMID_CHART: 'pyramid_chart';
 };
 
 // @public (undocumented)
 export type AiType94 = typeof AiType94[keyof typeof AiType94];
+
+// @public (undocumented)
+export const AiType95: {
+    readonly FUNNEL_CHART: 'funnel_chart';
+};
+
+// @public (undocumented)
+export type AiType95 = typeof AiType95[keyof typeof AiType95];
+
+// @public (undocumented)
+export const AiType96: {
+    readonly HEATMAP_CHART: 'heatmap_chart';
+};
+
+// @public (undocumented)
+export type AiType96 = typeof AiType96[keyof typeof AiType96];
+
+// @public (undocumented)
+export const AiType97: {
+    readonly BULLET_CHART: 'bullet_chart';
+};
+
+// @public (undocumented)
+export type AiType97 = typeof AiType97[keyof typeof AiType97];
+
+// @public (undocumented)
+export const AiType98: {
+    readonly WATERFALL_CHART: 'waterfall_chart';
+};
+
+// @public (undocumented)
+export type AiType98 = typeof AiType98[keyof typeof AiType98];
+
+// @public (undocumented)
+export const AiType99: {
+    readonly DEPENDENCY_WHEEL_CHART: 'dependency_wheel_chart';
+};
+
+// @public (undocumented)
+export type AiType99 = typeof AiType99[keyof typeof AiType99];
 
 // @public
 export interface AiUploadDocumentResponse {
@@ -8860,7 +9199,7 @@ export interface AiVisualisation {
     'to'?: AiBucketItem;
     // (undocumented)
     'trend_by'?: Array<AiBucketItem>;
-    'type': AiType94;
+    'type': AiType106;
     // (undocumented)
     'view_by'?: Array<AiBucketItem>;
 }
@@ -8890,7 +9229,7 @@ export interface AiVisualisation1 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType72;
+    'type': AiType84;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -8916,7 +9255,7 @@ export interface AiVisualisation10 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType81;
+    'type': AiType93;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -8942,7 +9281,7 @@ export interface AiVisualisation11 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType82;
+    'type': AiType94;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -8968,7 +9307,7 @@ export interface AiVisualisation12 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType83;
+    'type': AiType95;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -8998,7 +9337,7 @@ export interface AiVisualisation13 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType84;
+    'type': AiType96;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9024,7 +9363,7 @@ export interface AiVisualisation14 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType85;
+    'type': AiType97;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9050,7 +9389,7 @@ export interface AiVisualisation15 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType86;
+    'type': AiType98;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9080,7 +9419,7 @@ export interface AiVisualisation16 {
     'title'?: string;
     // (undocumented)
     'to'?: AiBucketItem | null;
-    'type': AiType87;
+    'type': AiType99;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9110,7 +9449,7 @@ export interface AiVisualisation17 {
     'title'?: string;
     // (undocumented)
     'to'?: AiBucketItem | null;
-    'type': AiType88;
+    'type': AiType100;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9136,7 +9475,7 @@ export interface AiVisualisation18 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType89;
+    'type': AiType101;
     // (undocumented)
     'view_by'?: Array<any> | null;
 }
@@ -9162,7 +9501,7 @@ export interface AiVisualisation19 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType90;
+    'type': AiType102;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9190,7 +9529,7 @@ export interface AiVisualisation2 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType73;
+    'type': AiType85;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9218,7 +9557,7 @@ export interface AiVisualisation20 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType91;
+    'type': AiType103;
     // (undocumented)
     'view_by'?: Array<string> | null;
 }
@@ -9246,7 +9585,7 @@ export interface AiVisualisation21 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType92;
+    'type': AiType104;
     // (undocumented)
     'view_by'?: Array<string> | null;
 }
@@ -9276,7 +9615,7 @@ export interface AiVisualisation22 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType93;
+    'type': AiType105;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9302,7 +9641,7 @@ export interface AiVisualisation23 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType94;
+    'type': AiType106;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9330,7 +9669,7 @@ export interface AiVisualisation3 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType74;
+    'type': AiType86;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9358,7 +9697,7 @@ export interface AiVisualisation4 {
     'title'?: string;
     // (undocumented)
     'trend_by'?: Array<AiBucketItem> | null;
-    'type': AiType75;
+    'type': AiType87;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9386,7 +9725,7 @@ export interface AiVisualisation5 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType76;
+    'type': AiType88;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9414,7 +9753,7 @@ export interface AiVisualisation6 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType77;
+    'type': AiType89;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9442,7 +9781,7 @@ export interface AiVisualisation7 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType78;
+    'type': AiType90;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9468,7 +9807,7 @@ export interface AiVisualisation8 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType79;
+    'type': AiType91;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9494,7 +9833,7 @@ export interface AiVisualisation9 {
     'tags'?: Array<string>;
     // (undocumented)
     'title'?: string;
-    'type': AiType80;
+    'type': AiType92;
     // (undocumented)
     'view_by'?: Array<AiBucketItem> | null;
 }
@@ -9513,6 +9852,26 @@ export interface AiVisualizationAbsoluteDateFilter {
 
 // @public (undocumented)
 export type AiVisualizationAbsoluteDateFilterTypeEnum = 'date_filter';
+
+// @public
+export interface AiVisualizationAbsoluteGranularityDateFilter {
+    // (undocumented)
+    'from'?: string | null;
+    // (undocumented)
+    'granularity': AiVisualizationAbsoluteGranularityDateFilterGranularityEnum;
+    // (undocumented)
+    'to'?: string | null;
+    // (undocumented)
+    'type': AiVisualizationAbsoluteGranularityDateFilterTypeEnum;
+    // (undocumented)
+    'using'?: string | null;
+}
+
+// @public (undocumented)
+export type AiVisualizationAbsoluteGranularityDateFilterGranularityEnum = 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR';
+
+// @public (undocumented)
+export type AiVisualizationAbsoluteGranularityDateFilterTypeEnum = 'date_filter';
 
 // @public (undocumented)
 export interface AiVisualizationAttributeFilter {
@@ -9562,7 +9921,7 @@ export interface AiVisualizationData {
 
 // @public (undocumented)
 export interface AiVisualizationExcludedResponse {
-    // (undocumented)
+    'code': string;
     'reason': string;
     // (undocumented)
     'title'?: string | null;
@@ -9571,7 +9930,7 @@ export interface AiVisualizationExcludedResponse {
 }
 
 // @public
-export type AiVisualizationFilter = AiVisualizationAbsoluteDateFilter | AiVisualizationAttributeFilter | AiVisualizationBottomRankingFilter | AiVisualizationMetricValueComparisonFilter | AiVisualizationMetricValueRangeFilter | AiVisualizationRelativeDateFilter | AiVisualizationTopRankingFilter;
+export type AiVisualizationFilter = AiVisualizationAbsoluteDateFilter | AiVisualizationAbsoluteGranularityDateFilter | AiVisualizationAttributeFilter | AiVisualizationBottomRankingFilter | AiVisualizationMetricValueComparisonFilter | AiVisualizationMetricValueRangeFilter | AiVisualizationRelativeDateFilter | AiVisualizationTopRankingFilter;
 
 // @public
 export interface AiVisualizationIdUpdateRequest {
@@ -12757,7 +13116,7 @@ export interface AutomationIdentifierRefIdentifier {
 }
 
 // @public (undocumented)
-export type AutomationIdentifierRefIdentifierTypeEnum = 'analyticalDashboard' | 'attribute' | 'attributeHierarchy' | 'dashboardPlugin' | 'dataset' | 'fact' | 'aggregatedFact' | 'label' | 'metric' | 'computedAttribute' | 'userDataFilter' | 'parameter' | 'exportDefinition' | 'automation' | 'automationResult' | 'memoryItem' | 'knowledgeRecommendation' | 'prompt' | 'visualizationObject' | 'filterContext' | 'workspaceSettings' | 'customApplicationSetting' | 'workspaceDataFilter' | 'workspaceDataFilterSetting' | 'filterView' | 'reportPageLayout' | 'reportTemplate' | 'report' | 'pageTemplate' | 'document' | 'documentTemplate' | 'workspaceExportTemplate' | 'workspaceTheme' | 'workspaceColorPalette' | 'fiscalCalendar' | 'fiscalCalendarGranularity' | 'catalogView';
+export type AutomationIdentifierRefIdentifierTypeEnum = 'analyticalDashboard' | 'attribute' | 'attributeHierarchy' | 'dashboardPlugin' | 'dataset' | 'fact' | 'aggregatedFact' | 'label' | 'metric' | 'computedAttribute' | 'userDataFilter' | 'parameter' | 'exportDefinition' | 'automation' | 'automationResult' | 'memoryItem' | 'knowledgeRecommendation' | 'prompt' | 'visualizationObject' | 'filterContext' | 'workspaceSettings' | 'customApplicationSetting' | 'workspaceDataFilter' | 'workspaceDataFilterSetting' | 'filterView' | 'reportPageLayout' | 'reportTemplate' | 'report' | 'pageTemplate' | 'document' | 'documentTemplate' | 'workspaceExportTemplate' | 'workspaceTheme' | 'workspaceColorPalette' | 'fiscalCalendar' | 'fiscalCalendarGranularity' | 'catalogCollection';
 
 // @public (undocumented)
 export interface AutomationImageExport {
@@ -17374,7 +17733,7 @@ export interface DeclarativeAnalyticsLayer {
     'analyticalDashboardExtensions'?: Array<DeclarativeAnalyticalDashboardExtension>;
     'analyticalDashboards'?: Array<DeclarativeAnalyticalDashboard>;
     'attributeHierarchies'?: Array<DeclarativeAttributeHierarchy>;
-    'catalogViews'?: Array<DeclarativeCatalogView>;
+    'catalogCollections'?: Array<DeclarativeCatalogCollection>;
     'computedAttributes'?: Array<DeclarativeComputedAttribute>;
     'dashboardPlugins'?: Array<DeclarativeDashboardPlugin>;
     'documents'?: Array<DeclarativePublisherDocument>;
@@ -17501,32 +17860,32 @@ export interface DeclarativeCalendar {
 }
 
 // @public
-export interface DeclarativeCatalogView {
+export interface DeclarativeCatalogCollection {
     'catchAll'?: boolean;
     'description'?: string;
     'id': string;
-    'objectTypes'?: Array<DeclarativeCatalogViewObjectTypesEnum>;
-    'orderMode'?: DeclarativeCatalogViewOrderModeEnum;
+    'objectTypes'?: Array<DeclarativeCatalogCollectionObjectTypesEnum>;
+    'orderMode'?: DeclarativeCatalogCollectionOrderModeEnum;
     // (undocumented)
-    'root'?: DeclarativeCatalogViewIdentifier;
+    'root'?: DeclarativeCatalogCollectionIdentifier;
     'tags'?: Array<string>;
     'title': string;
 }
 
 // @public
-export interface DeclarativeCatalogViewIdentifier {
+export interface DeclarativeCatalogCollectionIdentifier {
     'id': string;
-    'type': DeclarativeCatalogViewIdentifierTypeEnum;
+    'type': DeclarativeCatalogCollectionIdentifierTypeEnum;
 }
 
 // @public (undocumented)
-export type DeclarativeCatalogViewIdentifierTypeEnum = 'catalogView';
+export type DeclarativeCatalogCollectionIdentifierTypeEnum = 'catalogCollection';
 
 // @public (undocumented)
-export type DeclarativeCatalogViewObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'dashboard';
+export type DeclarativeCatalogCollectionObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
 
 // @public (undocumented)
-export type DeclarativeCatalogViewOrderModeEnum = 'ascending' | 'descending' | 'manual';
+export type DeclarativeCatalogCollectionOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
 
 // @public
 export interface DeclarativeColorPalette {
@@ -18140,7 +18499,7 @@ export interface DeclarativeParameter {
 // @public (undocumented)
 export interface DeclarativePublisherDocument {
     // (undocumented)
-    'content': PublisherDocumentContent;
+    'content': PublisherDocumentContentV3;
     'createdAt'?: string | null;
     // (undocumented)
     'createdBy'?: DeclarativeUserIdentifier;
@@ -18160,7 +18519,7 @@ export interface DeclarativePublisherDocument {
 // @public (undocumented)
 export interface DeclarativePublisherDocumentPageTemplate {
     // (undocumented)
-    'content': PublisherDocumentPageTemplateContent;
+    'content': PublisherDocumentPageTemplateContentV3;
     'createdAt'?: string | null;
     // (undocumented)
     'createdBy'?: DeclarativeUserIdentifier;
@@ -18178,7 +18537,7 @@ export interface DeclarativePublisherDocumentPageTemplate {
 // @public (undocumented)
 export interface DeclarativePublisherDocumentTemplate {
     // (undocumented)
-    'content': PublisherDocumentContent;
+    'content': PublisherDocumentContentV3;
     'createdAt'?: string | null;
     // (undocumented)
     'createdBy'?: DeclarativeUserIdentifier;
@@ -18860,7 +19219,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     createEntityApiTokens(requestParameters: EntitiesApiCreateEntityApiTokensRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiApiTokenOutDocument>;
     createEntityAttributeHierarchies(requestParameters: EntitiesApiCreateEntityAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeHierarchyOutDocument>;
     createEntityAutomations(requestParameters: EntitiesApiCreateEntityAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutDocument>;
-    createEntityCatalogViews(requestParameters: EntitiesApiCreateEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    createEntityCatalogCollections(requestParameters: EntitiesApiCreateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
     createEntityColorPalettes(requestParameters: EntitiesApiCreateEntityColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiColorPaletteOutDocument>;
     createEntityComputedAttributes(requestParameters: EntitiesApiCreateEntityComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutDocument>;
     createEntityCspDirectives(requestParameters: EntitiesApiCreateEntityCspDirectivesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCspDirectiveOutDocument>;
@@ -18910,7 +19269,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     deleteEntityApiTokens(requestParameters: EntitiesApiDeleteEntityApiTokensRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityAttributeHierarchies(requestParameters: EntitiesApiDeleteEntityAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityAutomations(requestParameters: EntitiesApiDeleteEntityAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
-    deleteEntityCatalogViews(requestParameters: EntitiesApiDeleteEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    deleteEntityCatalogCollections(requestParameters: EntitiesApiDeleteEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityColorPalettes(requestParameters: EntitiesApiDeleteEntityColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityComputedAttributes(requestParameters: EntitiesApiDeleteEntityComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityCspDirectives(requestParameters: EntitiesApiDeleteEntityCspDirectivesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
@@ -18963,7 +19322,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     getAllEntitiesAttributeHierarchies(requestParameters: EntitiesApiGetAllEntitiesAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeHierarchyOutList>;
     getAllEntitiesAttributes(requestParameters: EntitiesApiGetAllEntitiesAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeOutList>;
     getAllEntitiesAutomations(requestParameters: EntitiesApiGetAllEntitiesAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutList>;
-    getAllEntitiesCatalogViews(requestParameters: EntitiesApiGetAllEntitiesCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutList>;
+    getAllEntitiesCatalogCollections(requestParameters: EntitiesApiGetAllEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
     getAllEntitiesColorPalettes(requestParameters?: EntitiesApiGetAllEntitiesColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiColorPaletteOutList>;
     getAllEntitiesComputedAttributes(requestParameters: EntitiesApiGetAllEntitiesComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutList>;
     getAllEntitiesCspDirectives(requestParameters?: EntitiesApiGetAllEntitiesCspDirectivesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCspDirectiveOutList>;
@@ -19027,7 +19386,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     getEntityAttributeHierarchies(requestParameters: EntitiesApiGetEntityAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeHierarchyOutDocument>;
     getEntityAttributes(requestParameters: EntitiesApiGetEntityAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeOutDocument>;
     getEntityAutomations(requestParameters: EntitiesApiGetEntityAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutDocument>;
-    getEntityCatalogViews(requestParameters: EntitiesApiGetEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    getEntityCatalogCollections(requestParameters: EntitiesApiGetEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
     getEntityColorPalettes(requestParameters: EntitiesApiGetEntityColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiColorPaletteOutDocument>;
     getEntityComputedAttributes(requestParameters: EntitiesApiGetEntityComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutDocument>;
     getEntityCookieSecurityConfigurations(requestParameters: EntitiesApiGetEntityCookieSecurityConfigurationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCookieSecurityConfigurationOutDocument>;
@@ -19088,7 +19447,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     patchEntityAttributeHierarchies(requestParameters: EntitiesApiPatchEntityAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeHierarchyOutDocument>;
     patchEntityAttributes(requestParameters: EntitiesApiPatchEntityAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeOutDocument>;
     patchEntityAutomations(requestParameters: EntitiesApiPatchEntityAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutDocument>;
-    patchEntityCatalogViews(requestParameters: EntitiesApiPatchEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    patchEntityCatalogCollections(requestParameters: EntitiesApiPatchEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
     patchEntityColorPalettes(requestParameters: EntitiesApiPatchEntityColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiColorPaletteOutDocument>;
     patchEntityComputedAttributes(requestParameters: EntitiesApiPatchEntityComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutDocument>;
     patchEntityCookieSecurityConfigurations(requestParameters: EntitiesApiPatchEntityCookieSecurityConfigurationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCookieSecurityConfigurationOutDocument>;
@@ -19139,7 +19498,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     searchEntitiesAttributes(requestParameters: EntitiesApiSearchEntitiesAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeOutList>;
     searchEntitiesAutomationResults(requestParameters: EntitiesApiSearchEntitiesAutomationResultsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationResultOutList>;
     searchEntitiesAutomations(requestParameters: EntitiesApiSearchEntitiesAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutList>;
-    searchEntitiesCatalogViews(requestParameters: EntitiesApiSearchEntitiesCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutList>;
+    searchEntitiesCatalogCollections(requestParameters: EntitiesApiSearchEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
     searchEntitiesComputedAttributes(requestParameters: EntitiesApiSearchEntitiesComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutList>;
     searchEntitiesCustomApplicationSettings(requestParameters: EntitiesApiSearchEntitiesCustomApplicationSettingsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCustomApplicationSettingOutList>;
     searchEntitiesDashboardPlugins(requestParameters: EntitiesApiSearchEntitiesDashboardPluginsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDashboardPluginOutList>;
@@ -19165,7 +19524,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     updateEntityAnalyticalDashboards(requestParameters: EntitiesApiUpdateEntityAnalyticalDashboardsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAnalyticalDashboardOutDocument>;
     updateEntityAttributeHierarchies(requestParameters: EntitiesApiUpdateEntityAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeHierarchyOutDocument>;
     updateEntityAutomations(requestParameters: EntitiesApiUpdateEntityAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutDocument>;
-    updateEntityCatalogViews(requestParameters: EntitiesApiUpdateEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    updateEntityCatalogCollections(requestParameters: EntitiesApiUpdateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
     updateEntityColorPalettes(requestParameters: EntitiesApiUpdateEntityColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiColorPaletteOutDocument>;
     updateEntityComputedAttributes(requestParameters: EntitiesApiUpdateEntityComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutDocument>;
     updateEntityCookieSecurityConfigurations(requestParameters: EntitiesApiUpdateEntityCookieSecurityConfigurationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCookieSecurityConfigurationOutDocument>;
@@ -20859,9 +21218,9 @@ export interface EntitiesApiCreateEntityAutomationsRequest {
 }
 
 // @public
-export interface EntitiesApiCreateEntityCatalogViewsRequest {
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>;
-    readonly jsonApiCatalogViewPostOptionalIdDocument: JsonApiCatalogViewPostOptionalIdDocument;
+export interface EntitiesApiCreateEntityCatalogCollectionsRequest {
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>;
+    readonly jsonApiCatalogCollectionPostOptionalIdDocument: JsonApiCatalogCollectionPostOptionalIdDocument;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly workspaceId: string;
 }
@@ -21181,7 +21540,7 @@ export interface EntitiesApiDeleteEntityAutomationsRequest {
 }
 
 // @public
-export interface EntitiesApiDeleteEntityCatalogViewsRequest {
+export interface EntitiesApiDeleteEntityCatalogCollectionsRequest {
     readonly objectId: string;
     readonly workspaceId: string;
 }
@@ -21523,9 +21882,9 @@ export interface EntitiesApiGetAllEntitiesAutomationsRequest {
 }
 
 // @public
-export interface EntitiesApiGetAllEntitiesCatalogViewsRequest {
+export interface EntitiesApiGetAllEntitiesCatalogCollectionsRequest {
     readonly filter?: string;
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>;
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>;
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE';
     readonly page?: number;
@@ -22163,9 +22522,9 @@ export interface EntitiesApiGetEntityAutomationsRequest {
 }
 
 // @public
-export interface EntitiesApiGetEntityCatalogViewsRequest {
+export interface EntitiesApiGetEntityCatalogCollectionsRequest {
     readonly filter?: string;
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>;
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>;
     readonly metaInclude?: Array<'origin' | 'all' | 'ALL'>;
     readonly objectId: string;
     readonly workspaceId: string;
@@ -22619,7 +22978,7 @@ export interface EntitiesApiInterface {
     createEntityApiTokens(requestParameters: EntitiesApiCreateEntityApiTokensRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiApiTokenOutDocument>;
     createEntityAttributeHierarchies(requestParameters: EntitiesApiCreateEntityAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeHierarchyOutDocument>;
     createEntityAutomations(requestParameters: EntitiesApiCreateEntityAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutDocument>;
-    createEntityCatalogViews(requestParameters: EntitiesApiCreateEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    createEntityCatalogCollections(requestParameters: EntitiesApiCreateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
     createEntityColorPalettes(requestParameters: EntitiesApiCreateEntityColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiColorPaletteOutDocument>;
     createEntityComputedAttributes(requestParameters: EntitiesApiCreateEntityComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutDocument>;
     createEntityCspDirectives(requestParameters: EntitiesApiCreateEntityCspDirectivesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCspDirectiveOutDocument>;
@@ -22669,7 +23028,7 @@ export interface EntitiesApiInterface {
     deleteEntityApiTokens(requestParameters: EntitiesApiDeleteEntityApiTokensRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityAttributeHierarchies(requestParameters: EntitiesApiDeleteEntityAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityAutomations(requestParameters: EntitiesApiDeleteEntityAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
-    deleteEntityCatalogViews(requestParameters: EntitiesApiDeleteEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    deleteEntityCatalogCollections(requestParameters: EntitiesApiDeleteEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityColorPalettes(requestParameters: EntitiesApiDeleteEntityColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityComputedAttributes(requestParameters: EntitiesApiDeleteEntityComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityCspDirectives(requestParameters: EntitiesApiDeleteEntityCspDirectivesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
@@ -22722,7 +23081,7 @@ export interface EntitiesApiInterface {
     getAllEntitiesAttributeHierarchies(requestParameters: EntitiesApiGetAllEntitiesAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeHierarchyOutList>;
     getAllEntitiesAttributes(requestParameters: EntitiesApiGetAllEntitiesAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeOutList>;
     getAllEntitiesAutomations(requestParameters: EntitiesApiGetAllEntitiesAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutList>;
-    getAllEntitiesCatalogViews(requestParameters: EntitiesApiGetAllEntitiesCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutList>;
+    getAllEntitiesCatalogCollections(requestParameters: EntitiesApiGetAllEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
     getAllEntitiesColorPalettes(requestParameters: EntitiesApiGetAllEntitiesColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiColorPaletteOutList>;
     getAllEntitiesComputedAttributes(requestParameters: EntitiesApiGetAllEntitiesComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutList>;
     getAllEntitiesCspDirectives(requestParameters: EntitiesApiGetAllEntitiesCspDirectivesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCspDirectiveOutList>;
@@ -22786,7 +23145,7 @@ export interface EntitiesApiInterface {
     getEntityAttributeHierarchies(requestParameters: EntitiesApiGetEntityAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeHierarchyOutDocument>;
     getEntityAttributes(requestParameters: EntitiesApiGetEntityAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeOutDocument>;
     getEntityAutomations(requestParameters: EntitiesApiGetEntityAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutDocument>;
-    getEntityCatalogViews(requestParameters: EntitiesApiGetEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    getEntityCatalogCollections(requestParameters: EntitiesApiGetEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
     getEntityColorPalettes(requestParameters: EntitiesApiGetEntityColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiColorPaletteOutDocument>;
     getEntityComputedAttributes(requestParameters: EntitiesApiGetEntityComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutDocument>;
     getEntityCookieSecurityConfigurations(requestParameters: EntitiesApiGetEntityCookieSecurityConfigurationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCookieSecurityConfigurationOutDocument>;
@@ -22847,7 +23206,7 @@ export interface EntitiesApiInterface {
     patchEntityAttributeHierarchies(requestParameters: EntitiesApiPatchEntityAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeHierarchyOutDocument>;
     patchEntityAttributes(requestParameters: EntitiesApiPatchEntityAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeOutDocument>;
     patchEntityAutomations(requestParameters: EntitiesApiPatchEntityAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutDocument>;
-    patchEntityCatalogViews(requestParameters: EntitiesApiPatchEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    patchEntityCatalogCollections(requestParameters: EntitiesApiPatchEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
     patchEntityColorPalettes(requestParameters: EntitiesApiPatchEntityColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiColorPaletteOutDocument>;
     patchEntityComputedAttributes(requestParameters: EntitiesApiPatchEntityComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutDocument>;
     patchEntityCookieSecurityConfigurations(requestParameters: EntitiesApiPatchEntityCookieSecurityConfigurationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCookieSecurityConfigurationOutDocument>;
@@ -22898,7 +23257,7 @@ export interface EntitiesApiInterface {
     searchEntitiesAttributes(requestParameters: EntitiesApiSearchEntitiesAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeOutList>;
     searchEntitiesAutomationResults(requestParameters: EntitiesApiSearchEntitiesAutomationResultsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationResultOutList>;
     searchEntitiesAutomations(requestParameters: EntitiesApiSearchEntitiesAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutList>;
-    searchEntitiesCatalogViews(requestParameters: EntitiesApiSearchEntitiesCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutList>;
+    searchEntitiesCatalogCollections(requestParameters: EntitiesApiSearchEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
     searchEntitiesComputedAttributes(requestParameters: EntitiesApiSearchEntitiesComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutList>;
     searchEntitiesCustomApplicationSettings(requestParameters: EntitiesApiSearchEntitiesCustomApplicationSettingsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCustomApplicationSettingOutList>;
     searchEntitiesDashboardPlugins(requestParameters: EntitiesApiSearchEntitiesDashboardPluginsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDashboardPluginOutList>;
@@ -22924,7 +23283,7 @@ export interface EntitiesApiInterface {
     updateEntityAnalyticalDashboards(requestParameters: EntitiesApiUpdateEntityAnalyticalDashboardsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAnalyticalDashboardOutDocument>;
     updateEntityAttributeHierarchies(requestParameters: EntitiesApiUpdateEntityAttributeHierarchiesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAttributeHierarchyOutDocument>;
     updateEntityAutomations(requestParameters: EntitiesApiUpdateEntityAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiAutomationOutDocument>;
-    updateEntityCatalogViews(requestParameters: EntitiesApiUpdateEntityCatalogViewsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogViewOutDocument>;
+    updateEntityCatalogCollections(requestParameters: EntitiesApiUpdateEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
     updateEntityColorPalettes(requestParameters: EntitiesApiUpdateEntityColorPalettesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiColorPaletteOutDocument>;
     updateEntityComputedAttributes(requestParameters: EntitiesApiUpdateEntityComputedAttributesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiComputedAttributeOutDocument>;
     updateEntityCookieSecurityConfigurations(requestParameters: EntitiesApiUpdateEntityCookieSecurityConfigurationsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCookieSecurityConfigurationOutDocument>;
@@ -23016,10 +23375,10 @@ export interface EntitiesApiPatchEntityAutomationsRequest {
 }
 
 // @public
-export interface EntitiesApiPatchEntityCatalogViewsRequest {
+export interface EntitiesApiPatchEntityCatalogCollectionsRequest {
     readonly filter?: string;
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>;
-    readonly jsonApiCatalogViewPatchDocument: JsonApiCatalogViewPatchDocument;
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>;
+    readonly jsonApiCatalogCollectionPatchDocument: JsonApiCatalogCollectionPatchDocument;
     readonly objectId: string;
     readonly workspaceId: string;
 }
@@ -23440,7 +23799,7 @@ export interface EntitiesApiSearchEntitiesAutomationsRequest {
 }
 
 // @public
-export interface EntitiesApiSearchEntitiesCatalogViewsRequest {
+export interface EntitiesApiSearchEntitiesCatalogCollectionsRequest {
     readonly entitySearchBody: EntitySearchBody;
     readonly origin?: 'ALL' | 'PARENTS' | 'NATIVE';
     readonly workspaceId: string;
@@ -23635,10 +23994,10 @@ export interface EntitiesApiUpdateEntityAutomationsRequest {
 }
 
 // @public
-export interface EntitiesApiUpdateEntityCatalogViewsRequest {
+export interface EntitiesApiUpdateEntityCatalogCollectionsRequest {
     readonly filter?: string;
-    readonly include?: Array<'catalogViews' | 'root' | 'ALL'>;
-    readonly jsonApiCatalogViewInDocument: JsonApiCatalogViewInDocument;
+    readonly include?: Array<'catalogCollections' | 'root' | 'ALL'>;
+    readonly jsonApiCatalogCollectionInDocument: JsonApiCatalogCollectionInDocument;
     readonly objectId: string;
     readonly workspaceId: string;
 }
@@ -25408,7 +25767,7 @@ export interface ExportIdentifierRefIdentifier {
 }
 
 // @public (undocumented)
-export type ExportIdentifierRefIdentifierTypeEnum = 'analyticalDashboard' | 'attribute' | 'attributeHierarchy' | 'dashboardPlugin' | 'dataset' | 'fact' | 'aggregatedFact' | 'label' | 'metric' | 'computedAttribute' | 'userDataFilter' | 'parameter' | 'exportDefinition' | 'automation' | 'automationResult' | 'memoryItem' | 'knowledgeRecommendation' | 'prompt' | 'visualizationObject' | 'filterContext' | 'workspaceSettings' | 'customApplicationSetting' | 'workspaceDataFilter' | 'workspaceDataFilterSetting' | 'filterView' | 'reportPageLayout' | 'reportTemplate' | 'report' | 'pageTemplate' | 'document' | 'documentTemplate' | 'workspaceExportTemplate' | 'workspaceTheme' | 'workspaceColorPalette' | 'fiscalCalendar' | 'fiscalCalendarGranularity' | 'catalogView';
+export type ExportIdentifierRefIdentifierTypeEnum = 'analyticalDashboard' | 'attribute' | 'attributeHierarchy' | 'dashboardPlugin' | 'dataset' | 'fact' | 'aggregatedFact' | 'label' | 'metric' | 'computedAttribute' | 'userDataFilter' | 'parameter' | 'exportDefinition' | 'automation' | 'automationResult' | 'memoryItem' | 'knowledgeRecommendation' | 'prompt' | 'visualizationObject' | 'filterContext' | 'workspaceSettings' | 'customApplicationSetting' | 'workspaceDataFilter' | 'workspaceDataFilterSetting' | 'filterView' | 'reportPageLayout' | 'reportTemplate' | 'report' | 'pageTemplate' | 'document' | 'documentTemplate' | 'workspaceExportTemplate' | 'workspaceTheme' | 'workspaceColorPalette' | 'fiscalCalendar' | 'fiscalCalendarGranularity' | 'catalogCollection';
 
 // @public
 export interface ExportImageExportRequest {
@@ -27710,7 +28069,7 @@ export interface IdentifierRefIdentifier {
 }
 
 // @public (undocumented)
-export type IdentifierRefIdentifierTypeEnum = 'analyticalDashboard' | 'attribute' | 'attributeHierarchy' | 'dashboardPlugin' | 'dataset' | 'fact' | 'aggregatedFact' | 'label' | 'metric' | 'computedAttribute' | 'userDataFilter' | 'parameter' | 'exportDefinition' | 'automation' | 'automationResult' | 'memoryItem' | 'knowledgeRecommendation' | 'prompt' | 'visualizationObject' | 'filterContext' | 'workspaceSettings' | 'customApplicationSetting' | 'workspaceDataFilter' | 'workspaceDataFilterSetting' | 'filterView' | 'reportPageLayout' | 'reportTemplate' | 'report' | 'pageTemplate' | 'document' | 'documentTemplate' | 'workspaceExportTemplate' | 'workspaceTheme' | 'workspaceColorPalette' | 'fiscalCalendar' | 'fiscalCalendarGranularity' | 'catalogView';
+export type IdentifierRefIdentifierTypeEnum = 'analyticalDashboard' | 'attribute' | 'attributeHierarchy' | 'dashboardPlugin' | 'dataset' | 'fact' | 'aggregatedFact' | 'label' | 'metric' | 'computedAttribute' | 'userDataFilter' | 'parameter' | 'exportDefinition' | 'automation' | 'automationResult' | 'memoryItem' | 'knowledgeRecommendation' | 'prompt' | 'visualizationObject' | 'filterContext' | 'workspaceSettings' | 'customApplicationSetting' | 'workspaceDataFilter' | 'workspaceDataFilterSetting' | 'filterView' | 'reportPageLayout' | 'reportTemplate' | 'report' | 'pageTemplate' | 'document' | 'documentTemplate' | 'workspaceExportTemplate' | 'workspaceTheme' | 'workspaceColorPalette' | 'fiscalCalendar' | 'fiscalCalendarGranularity' | 'catalogCollection';
 
 // @public
 export class IdentityProviderControllerApi extends MetadataBaseApi implements IdentityProviderControllerApiInterface {
@@ -31184,24 +31543,24 @@ export interface JsonApiAutomationResultOutWithLinks {
 export type JsonApiAutomationResultOutWithLinksTypeEnum = 'automationResult';
 
 // @public
-export interface JsonApiCatalogViewIn {
+export interface JsonApiCatalogCollectionIn {
     // (undocumented)
-    'attributes': JsonApiCatalogViewInAttributes;
+    'attributes': JsonApiCatalogCollectionInAttributes;
     'id': string;
     // (undocumented)
-    'relationships'?: JsonApiCatalogViewInRelationships;
-    'type': JsonApiCatalogViewInTypeEnum;
+    'relationships'?: JsonApiCatalogCollectionInRelationships;
+    'type': JsonApiCatalogCollectionInTypeEnum;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewInAttributes {
+export interface JsonApiCatalogCollectionInAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     'catchAll'?: boolean;
     // (undocumented)
     'description'?: string;
-    'objectTypes'?: Array<JsonApiCatalogViewInAttributesObjectTypesEnum>;
-    'orderMode'?: JsonApiCatalogViewInAttributesOrderModeEnum;
+    'objectTypes'?: Array<JsonApiCatalogCollectionInAttributesObjectTypesEnum>;
+    'orderMode'?: JsonApiCatalogCollectionInAttributesOrderModeEnum;
     // (undocumented)
     'tags'?: Array<string>;
     // (undocumented)
@@ -31209,64 +31568,64 @@ export interface JsonApiCatalogViewInAttributes {
 }
 
 // @public (undocumented)
-export type JsonApiCatalogViewInAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'dashboard';
+export type JsonApiCatalogCollectionInAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
 
 // @public (undocumented)
-export type JsonApiCatalogViewInAttributesOrderModeEnum = 'ascending' | 'descending' | 'manual';
+export type JsonApiCatalogCollectionInAttributesOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
 
 // @public (undocumented)
-export interface JsonApiCatalogViewInDocument {
+export interface JsonApiCatalogCollectionInDocument {
     // (undocumented)
-    'data': JsonApiCatalogViewIn;
+    'data': JsonApiCatalogCollectionIn;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewInRelationships {
+export interface JsonApiCatalogCollectionInRelationships {
     // (undocumented)
-    'root'?: JsonApiCatalogViewInRelationshipsRoot;
+    'root'?: JsonApiCatalogCollectionInRelationshipsRoot;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewInRelationshipsRoot {
+export interface JsonApiCatalogCollectionInRelationshipsRoot {
     // (undocumented)
-    'data': JsonApiCatalogViewLinkage | null;
+    'data': JsonApiCatalogCollectionLinkage | null;
 }
 
 // @public (undocumented)
-export type JsonApiCatalogViewInTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionInTypeEnum = 'catalogCollection';
 
 // @public
-export interface JsonApiCatalogViewLinkage {
+export interface JsonApiCatalogCollectionLinkage {
     // (undocumented)
     'id': string;
     // (undocumented)
-    'type': JsonApiCatalogViewLinkageTypeEnum;
+    'type': JsonApiCatalogCollectionLinkageTypeEnum;
 }
 
 // @public (undocumented)
-export type JsonApiCatalogViewLinkageTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionLinkageTypeEnum = 'catalogCollection';
 
 // @public
-export interface JsonApiCatalogViewOut {
+export interface JsonApiCatalogCollectionOut {
     // (undocumented)
-    'attributes': JsonApiCatalogViewOutAttributes;
+    'attributes': JsonApiCatalogCollectionOutAttributes;
     'id': string;
     // (undocumented)
-    'meta'?: JsonApiCatalogViewOutMeta;
+    'meta'?: JsonApiCatalogCollectionOutMeta;
     // (undocumented)
-    'relationships'?: JsonApiCatalogViewOutRelationships;
-    'type': JsonApiCatalogViewOutTypeEnum;
+    'relationships'?: JsonApiCatalogCollectionOutRelationships;
+    'type': JsonApiCatalogCollectionOutTypeEnum;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewOutAttributes {
+export interface JsonApiCatalogCollectionOutAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     'catchAll'?: boolean;
     // (undocumented)
     'description'?: string;
-    'objectTypes'?: Array<JsonApiCatalogViewOutAttributesObjectTypesEnum>;
-    'orderMode'?: JsonApiCatalogViewOutAttributesOrderModeEnum;
+    'objectTypes'?: Array<JsonApiCatalogCollectionOutAttributesObjectTypesEnum>;
+    'orderMode'?: JsonApiCatalogCollectionOutAttributesOrderModeEnum;
     // (undocumented)
     'tags'?: Array<string>;
     // (undocumented)
@@ -31274,111 +31633,111 @@ export interface JsonApiCatalogViewOutAttributes {
 }
 
 // @public (undocumented)
-export type JsonApiCatalogViewOutAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'dashboard';
+export type JsonApiCatalogCollectionOutAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
 
 // @public (undocumented)
-export type JsonApiCatalogViewOutAttributesOrderModeEnum = 'ascending' | 'descending' | 'manual';
+export type JsonApiCatalogCollectionOutAttributesOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
 
 // @public (undocumented)
-export interface JsonApiCatalogViewOutDocument {
+export interface JsonApiCatalogCollectionOutDocument {
     // (undocumented)
-    'data': JsonApiCatalogViewOut;
-    'included'?: Array<JsonApiCatalogViewOutWithLinks>;
+    'data': JsonApiCatalogCollectionOut;
+    'included'?: Array<JsonApiCatalogCollectionOutWithLinks>;
     // (undocumented)
     'links'?: ObjectLinks;
     // (undocumented)
-    'meta'?: JsonApiCatalogViewOutDocumentMeta;
+    'meta'?: JsonApiCatalogCollectionOutDocumentMeta;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewOutDocumentMeta {
+export interface JsonApiCatalogCollectionOutDocumentMeta {
     'restricted'?: Array<RestrictedObject>;
 }
 
 // @public
-export interface JsonApiCatalogViewOutList {
+export interface JsonApiCatalogCollectionOutList {
     // (undocumented)
-    'data': Array<JsonApiCatalogViewOutWithLinks>;
-    'included'?: Array<JsonApiCatalogViewOutWithLinks>;
+    'data': Array<JsonApiCatalogCollectionOutWithLinks>;
+    'included'?: Array<JsonApiCatalogCollectionOutWithLinks>;
     // (undocumented)
     'links'?: ListLinks;
     // (undocumented)
-    'meta'?: JsonApiCatalogViewOutListMeta;
+    'meta'?: JsonApiCatalogCollectionOutListMeta;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewOutListMeta {
+export interface JsonApiCatalogCollectionOutListMeta {
     // (undocumented)
     'page'?: PageMetadata;
     'restricted'?: Array<RestrictedObject>;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewOutMeta {
+export interface JsonApiCatalogCollectionOutMeta {
     // (undocumented)
-    'origin'?: JsonApiCatalogViewOutMetaOrigin;
+    'origin'?: JsonApiCatalogCollectionOutMetaOrigin;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewOutMetaOrigin {
+export interface JsonApiCatalogCollectionOutMetaOrigin {
     'originId': string;
-    'originType': JsonApiCatalogViewOutMetaOriginOriginTypeEnum;
+    'originType': JsonApiCatalogCollectionOutMetaOriginOriginTypeEnum;
 }
 
 // @public (undocumented)
-export type JsonApiCatalogViewOutMetaOriginOriginTypeEnum = 'NATIVE' | 'PARENT';
+export type JsonApiCatalogCollectionOutMetaOriginOriginTypeEnum = 'NATIVE' | 'PARENT';
 
 // @public (undocumented)
-export interface JsonApiCatalogViewOutRelationships {
+export interface JsonApiCatalogCollectionOutRelationships {
     // (undocumented)
-    'root'?: JsonApiCatalogViewOutRelationshipsRoot;
+    'root'?: JsonApiCatalogCollectionOutRelationshipsRoot;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewOutRelationshipsRoot {
+export interface JsonApiCatalogCollectionOutRelationshipsRoot {
     // (undocumented)
-    'data': JsonApiCatalogViewLinkage | null;
+    'data': JsonApiCatalogCollectionLinkage | null;
 }
 
 // @public (undocumented)
-export type JsonApiCatalogViewOutTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionOutTypeEnum = 'catalogCollection';
 
 // @public (undocumented)
-export interface JsonApiCatalogViewOutWithLinks {
+export interface JsonApiCatalogCollectionOutWithLinks {
     // (undocumented)
-    'attributes': JsonApiCatalogViewOutAttributes;
+    'attributes': JsonApiCatalogCollectionOutAttributes;
     'id': string;
     // (undocumented)
     'links'?: ObjectLinks;
     // (undocumented)
-    'meta'?: JsonApiCatalogViewOutMeta;
+    'meta'?: JsonApiCatalogCollectionOutMeta;
     // (undocumented)
-    'relationships'?: JsonApiCatalogViewOutRelationships;
-    'type': JsonApiCatalogViewOutWithLinksTypeEnum;
+    'relationships'?: JsonApiCatalogCollectionOutRelationships;
+    'type': JsonApiCatalogCollectionOutWithLinksTypeEnum;
 }
 
 // @public (undocumented)
-export type JsonApiCatalogViewOutWithLinksTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionOutWithLinksTypeEnum = 'catalogCollection';
 
 // @public
-export interface JsonApiCatalogViewPatch {
+export interface JsonApiCatalogCollectionPatch {
     // (undocumented)
-    'attributes': JsonApiCatalogViewPatchAttributes;
+    'attributes': JsonApiCatalogCollectionPatchAttributes;
     'id': string;
     // (undocumented)
-    'relationships'?: JsonApiCatalogViewPatchRelationships;
-    'type': JsonApiCatalogViewPatchTypeEnum;
+    'relationships'?: JsonApiCatalogCollectionPatchRelationships;
+    'type': JsonApiCatalogCollectionPatchTypeEnum;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewPatchAttributes {
+export interface JsonApiCatalogCollectionPatchAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     'catchAll'?: boolean;
     // (undocumented)
     'description'?: string;
-    'objectTypes'?: Array<JsonApiCatalogViewPatchAttributesObjectTypesEnum>;
-    'orderMode'?: JsonApiCatalogViewPatchAttributesOrderModeEnum;
+    'objectTypes'?: Array<JsonApiCatalogCollectionPatchAttributesObjectTypesEnum>;
+    'orderMode'?: JsonApiCatalogCollectionPatchAttributesOrderModeEnum;
     // (undocumented)
     'tags'?: Array<string>;
     // (undocumented)
@@ -31386,51 +31745,51 @@ export interface JsonApiCatalogViewPatchAttributes {
 }
 
 // @public (undocumented)
-export type JsonApiCatalogViewPatchAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'dashboard';
+export type JsonApiCatalogCollectionPatchAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
 
 // @public (undocumented)
-export type JsonApiCatalogViewPatchAttributesOrderModeEnum = 'ascending' | 'descending' | 'manual';
+export type JsonApiCatalogCollectionPatchAttributesOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
 
 // @public (undocumented)
-export interface JsonApiCatalogViewPatchDocument {
+export interface JsonApiCatalogCollectionPatchDocument {
     // (undocumented)
-    'data': JsonApiCatalogViewPatch;
+    'data': JsonApiCatalogCollectionPatch;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewPatchRelationships {
+export interface JsonApiCatalogCollectionPatchRelationships {
     // (undocumented)
-    'root'?: JsonApiCatalogViewPatchRelationshipsRoot;
+    'root'?: JsonApiCatalogCollectionPatchRelationshipsRoot;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewPatchRelationshipsRoot {
+export interface JsonApiCatalogCollectionPatchRelationshipsRoot {
     // (undocumented)
-    'data': JsonApiCatalogViewLinkage | null;
+    'data': JsonApiCatalogCollectionLinkage | null;
 }
 
 // @public (undocumented)
-export type JsonApiCatalogViewPatchTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionPatchTypeEnum = 'catalogCollection';
 
 // @public
-export interface JsonApiCatalogViewPostOptionalId {
+export interface JsonApiCatalogCollectionPostOptionalId {
     // (undocumented)
-    'attributes': JsonApiCatalogViewPostOptionalIdAttributes;
+    'attributes': JsonApiCatalogCollectionPostOptionalIdAttributes;
     'id'?: string;
     // (undocumented)
-    'relationships'?: JsonApiCatalogViewPostOptionalIdRelationships;
-    'type': JsonApiCatalogViewPostOptionalIdTypeEnum;
+    'relationships'?: JsonApiCatalogCollectionPostOptionalIdRelationships;
+    'type': JsonApiCatalogCollectionPostOptionalIdTypeEnum;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewPostOptionalIdAttributes {
+export interface JsonApiCatalogCollectionPostOptionalIdAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     'catchAll'?: boolean;
     // (undocumented)
     'description'?: string;
-    'objectTypes'?: Array<JsonApiCatalogViewPostOptionalIdAttributesObjectTypesEnum>;
-    'orderMode'?: JsonApiCatalogViewPostOptionalIdAttributesOrderModeEnum;
+    'objectTypes'?: Array<JsonApiCatalogCollectionPostOptionalIdAttributesObjectTypesEnum>;
+    'orderMode'?: JsonApiCatalogCollectionPostOptionalIdAttributesOrderModeEnum;
     // (undocumented)
     'tags'?: Array<string>;
     // (undocumented)
@@ -31438,31 +31797,31 @@ export interface JsonApiCatalogViewPostOptionalIdAttributes {
 }
 
 // @public (undocumented)
-export type JsonApiCatalogViewPostOptionalIdAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'dashboard';
+export type JsonApiCatalogCollectionPostOptionalIdAttributesObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
 
 // @public (undocumented)
-export type JsonApiCatalogViewPostOptionalIdAttributesOrderModeEnum = 'ascending' | 'descending' | 'manual';
+export type JsonApiCatalogCollectionPostOptionalIdAttributesOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
 
 // @public (undocumented)
-export interface JsonApiCatalogViewPostOptionalIdDocument {
+export interface JsonApiCatalogCollectionPostOptionalIdDocument {
     // (undocumented)
-    'data': JsonApiCatalogViewPostOptionalId;
+    'data': JsonApiCatalogCollectionPostOptionalId;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewPostOptionalIdRelationships {
+export interface JsonApiCatalogCollectionPostOptionalIdRelationships {
     // (undocumented)
-    'root'?: JsonApiCatalogViewPostOptionalIdRelationshipsRoot;
+    'root'?: JsonApiCatalogCollectionPostOptionalIdRelationshipsRoot;
 }
 
 // @public (undocumented)
-export interface JsonApiCatalogViewPostOptionalIdRelationshipsRoot {
+export interface JsonApiCatalogCollectionPostOptionalIdRelationshipsRoot {
     // (undocumented)
-    'data': JsonApiCatalogViewLinkage | null;
+    'data': JsonApiCatalogCollectionLinkage | null;
 }
 
 // @public (undocumented)
-export type JsonApiCatalogViewPostOptionalIdTypeEnum = 'catalogView';
+export type JsonApiCatalogCollectionPostOptionalIdTypeEnum = 'catalogCollection';
 
 // @public
 export interface JsonApiColorPaletteIn {
@@ -37334,7 +37693,7 @@ export interface JsonApiPublisherDocumentInAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content': JsonApiPublisherDocumentInAttributesContent;
+    'content': PublisherDocumentContentV3;
     // (undocumented)
     'description'?: string;
     // (undocumented)
@@ -37344,21 +37703,6 @@ export interface JsonApiPublisherDocumentInAttributes {
     // (undocumented)
     'title': string;
     'version': string;
-}
-
-// @public
-export interface JsonApiPublisherDocumentInAttributesContent {
-    // (undocumented)
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    // (undocumented)
-    'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<DashboardFilter>;
-    'formatLocale'?: string;
-    'locale'?: string;
-    'pages'?: Array<PublisherDocumentPageV3>;
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    // (undocumented)
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 // @public
@@ -37396,7 +37740,7 @@ export interface JsonApiPublisherDocumentOutAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content': JsonApiPublisherDocumentOutAttributesContent;
+    'content': PublisherDocumentContentV3;
     'createdAt'?: string | null;
     // (undocumented)
     'description'?: string;
@@ -37408,21 +37752,6 @@ export interface JsonApiPublisherDocumentOutAttributes {
     // (undocumented)
     'title': string;
     'version': string;
-}
-
-// @public
-export interface JsonApiPublisherDocumentOutAttributesContent {
-    // (undocumented)
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    // (undocumented)
-    'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<DashboardFilter>;
-    'formatLocale'?: string;
-    'locale'?: string;
-    'pages'?: Array<PublisherDocumentPageV3>;
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    // (undocumented)
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 // @public
@@ -37574,7 +37903,7 @@ export interface JsonApiPublisherDocumentPageTemplateInAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content': JsonApiPublisherDocumentPageTemplateInAttributesContent;
+    'content': PublisherDocumentPageTemplateContentV3;
     // (undocumented)
     'description'?: string;
     // (undocumented)
@@ -37583,25 +37912,6 @@ export interface JsonApiPublisherDocumentPageTemplateInAttributes {
     'title': string;
     'version': string;
 }
-
-// @public
-export interface JsonApiPublisherDocumentPageTemplateInAttributesContent {
-    'filters'?: Array<DashboardFilter>;
-    'kind'?: JsonApiPublisherDocumentPageTemplateInAttributesContentKindEnum;
-    // (undocumented)
-    'layout': PublisherDocumentLayoutNodeV3;
-    'notes'?: string;
-    // (undocumented)
-    'pageSize'?: JsonApiPublisherDocumentPageTemplateInAttributesContentPageSizeEnum;
-    // (undocumented)
-    'style'?: PublisherDocumentPageStyle;
-}
-
-// @public (undocumented)
-export type JsonApiPublisherDocumentPageTemplateInAttributesContentKindEnum = 'cover' | 'section' | 'content';
-
-// @public (undocumented)
-export type JsonApiPublisherDocumentPageTemplateInAttributesContentPageSizeEnum = 'widescreen';
 
 // @public (undocumented)
 export interface JsonApiPublisherDocumentPageTemplateInDocument {
@@ -37629,7 +37939,7 @@ export interface JsonApiPublisherDocumentPageTemplateOutAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content': JsonApiPublisherDocumentPageTemplateOutAttributesContent;
+    'content': PublisherDocumentPageTemplateContentV3;
     'createdAt'?: string | null;
     // (undocumented)
     'description'?: string;
@@ -37641,25 +37951,6 @@ export interface JsonApiPublisherDocumentPageTemplateOutAttributes {
     'title': string;
     'version': string;
 }
-
-// @public
-export interface JsonApiPublisherDocumentPageTemplateOutAttributesContent {
-    'filters'?: Array<DashboardFilter>;
-    'kind'?: JsonApiPublisherDocumentPageTemplateOutAttributesContentKindEnum;
-    // (undocumented)
-    'layout': PublisherDocumentLayoutNodeV3;
-    'notes'?: string;
-    // (undocumented)
-    'pageSize'?: JsonApiPublisherDocumentPageTemplateOutAttributesContentPageSizeEnum;
-    // (undocumented)
-    'style'?: PublisherDocumentPageStyle;
-}
-
-// @public (undocumented)
-export type JsonApiPublisherDocumentPageTemplateOutAttributesContentKindEnum = 'cover' | 'section' | 'content';
-
-// @public (undocumented)
-export type JsonApiPublisherDocumentPageTemplateOutAttributesContentPageSizeEnum = 'widescreen';
 
 // @public (undocumented)
 export interface JsonApiPublisherDocumentPageTemplateOutDocument {
@@ -37798,7 +38089,7 @@ export interface JsonApiPublisherDocumentPageTemplatePatchAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content'?: JsonApiPublisherDocumentPageTemplatePatchAttributesContent;
+    'content'?: PublisherDocumentPageTemplateContentV3;
     // (undocumented)
     'description'?: string;
     // (undocumented)
@@ -37807,25 +38098,6 @@ export interface JsonApiPublisherDocumentPageTemplatePatchAttributes {
     'title'?: string;
     'version'?: string;
 }
-
-// @public
-export interface JsonApiPublisherDocumentPageTemplatePatchAttributesContent {
-    'filters'?: Array<DashboardFilter>;
-    'kind'?: JsonApiPublisherDocumentPageTemplatePatchAttributesContentKindEnum;
-    // (undocumented)
-    'layout': PublisherDocumentLayoutNodeV3;
-    'notes'?: string;
-    // (undocumented)
-    'pageSize'?: JsonApiPublisherDocumentPageTemplatePatchAttributesContentPageSizeEnum;
-    // (undocumented)
-    'style'?: PublisherDocumentPageStyle;
-}
-
-// @public (undocumented)
-export type JsonApiPublisherDocumentPageTemplatePatchAttributesContentKindEnum = 'cover' | 'section' | 'content';
-
-// @public (undocumented)
-export type JsonApiPublisherDocumentPageTemplatePatchAttributesContentPageSizeEnum = 'widescreen';
 
 // @public (undocumented)
 export interface JsonApiPublisherDocumentPageTemplatePatchDocument {
@@ -37849,7 +38121,7 @@ export interface JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content': JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContent;
+    'content': PublisherDocumentPageTemplateContentV3;
     // (undocumented)
     'description'?: string;
     // (undocumented)
@@ -37858,25 +38130,6 @@ export interface JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributes {
     'title': string;
     'version': string;
 }
-
-// @public
-export interface JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContent {
-    'filters'?: Array<DashboardFilter>;
-    'kind'?: JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContentKindEnum;
-    // (undocumented)
-    'layout': PublisherDocumentLayoutNodeV3;
-    'notes'?: string;
-    // (undocumented)
-    'pageSize'?: JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContentPageSizeEnum;
-    // (undocumented)
-    'style'?: PublisherDocumentPageStyle;
-}
-
-// @public (undocumented)
-export type JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContentKindEnum = 'cover' | 'section' | 'content';
-
-// @public (undocumented)
-export type JsonApiPublisherDocumentPageTemplatePostOptionalIdAttributesContentPageSizeEnum = 'widescreen';
 
 // @public (undocumented)
 export interface JsonApiPublisherDocumentPageTemplatePostOptionalIdDocument {
@@ -37900,7 +38153,7 @@ export interface JsonApiPublisherDocumentPatchAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content'?: JsonApiPublisherDocumentPatchAttributesContent;
+    'content'?: PublisherDocumentContentV3;
     // (undocumented)
     'description'?: string;
     // (undocumented)
@@ -37910,21 +38163,6 @@ export interface JsonApiPublisherDocumentPatchAttributes {
     // (undocumented)
     'title'?: string;
     'version'?: string;
-}
-
-// @public
-export interface JsonApiPublisherDocumentPatchAttributesContent {
-    // (undocumented)
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    // (undocumented)
-    'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<DashboardFilter>;
-    'formatLocale'?: string;
-    'locale'?: string;
-    'pages'?: Array<PublisherDocumentPageV3>;
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    // (undocumented)
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 // @public
@@ -37958,7 +38196,7 @@ export interface JsonApiPublisherDocumentPostOptionalIdAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content': JsonApiPublisherDocumentPostOptionalIdAttributesContent;
+    'content': PublisherDocumentContentV3;
     // (undocumented)
     'description'?: string;
     // (undocumented)
@@ -37968,21 +38206,6 @@ export interface JsonApiPublisherDocumentPostOptionalIdAttributes {
     // (undocumented)
     'title': string;
     'version': string;
-}
-
-// @public
-export interface JsonApiPublisherDocumentPostOptionalIdAttributesContent {
-    // (undocumented)
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    // (undocumented)
-    'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<DashboardFilter>;
-    'formatLocale'?: string;
-    'locale'?: string;
-    'pages'?: Array<PublisherDocumentPageV3>;
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    // (undocumented)
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 // @public
@@ -38016,7 +38239,7 @@ export interface JsonApiPublisherDocumentTemplateInAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content': JsonApiPublisherDocumentTemplateInAttributesContent;
+    'content': PublisherDocumentContentV3;
     // (undocumented)
     'description'?: string;
     // (undocumented)
@@ -38024,21 +38247,6 @@ export interface JsonApiPublisherDocumentTemplateInAttributes {
     // (undocumented)
     'title': string;
     'version': string;
-}
-
-// @public
-export interface JsonApiPublisherDocumentTemplateInAttributesContent {
-    // (undocumented)
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    // (undocumented)
-    'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<DashboardFilter>;
-    'formatLocale'?: string;
-    'locale'?: string;
-    'pages'?: Array<PublisherDocumentPageV3>;
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    // (undocumented)
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 // @public (undocumented)
@@ -38067,7 +38275,7 @@ export interface JsonApiPublisherDocumentTemplateOutAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content': JsonApiPublisherDocumentTemplateOutAttributesContent;
+    'content': PublisherDocumentContentV3;
     'createdAt'?: string | null;
     // (undocumented)
     'description'?: string;
@@ -38077,21 +38285,6 @@ export interface JsonApiPublisherDocumentTemplateOutAttributes {
     // (undocumented)
     'title': string;
     'version': string;
-}
-
-// @public
-export interface JsonApiPublisherDocumentTemplateOutAttributesContent {
-    // (undocumented)
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    // (undocumented)
-    'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<DashboardFilter>;
-    'formatLocale'?: string;
-    'locale'?: string;
-    'pages'?: Array<PublisherDocumentPageV3>;
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    // (undocumented)
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 // @public (undocumented)
@@ -38231,7 +38424,7 @@ export interface JsonApiPublisherDocumentTemplatePatchAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content'?: JsonApiPublisherDocumentTemplatePatchAttributesContent;
+    'content'?: PublisherDocumentContentV3;
     // (undocumented)
     'description'?: string;
     // (undocumented)
@@ -38239,21 +38432,6 @@ export interface JsonApiPublisherDocumentTemplatePatchAttributes {
     // (undocumented)
     'title'?: string;
     'version'?: string;
-}
-
-// @public
-export interface JsonApiPublisherDocumentTemplatePatchAttributesContent {
-    // (undocumented)
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    // (undocumented)
-    'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<DashboardFilter>;
-    'formatLocale'?: string;
-    'locale'?: string;
-    'pages'?: Array<PublisherDocumentPageV3>;
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    // (undocumented)
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 // @public (undocumented)
@@ -38278,7 +38456,7 @@ export interface JsonApiPublisherDocumentTemplatePostOptionalIdAttributes {
     // (undocumented)
     'areRelationsValid'?: boolean;
     // (undocumented)
-    'content': JsonApiPublisherDocumentTemplatePostOptionalIdAttributesContent;
+    'content': PublisherDocumentContentV3;
     // (undocumented)
     'description'?: string;
     // (undocumented)
@@ -38286,21 +38464,6 @@ export interface JsonApiPublisherDocumentTemplatePostOptionalIdAttributes {
     // (undocumented)
     'title': string;
     'version': string;
-}
-
-// @public
-export interface JsonApiPublisherDocumentTemplatePostOptionalIdAttributesContent {
-    // (undocumented)
-    'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
-    // (undocumented)
-    'defaults'?: PublisherDocumentDefaults;
-    'filters'?: Array<DashboardFilter>;
-    'formatLocale'?: string;
-    'locale'?: string;
-    'pages'?: Array<PublisherDocumentPageV3>;
-    'sections'?: Array<PublisherDocumentSectionV3>;
-    // (undocumented)
-    'style'?: PublisherDocumentAreaStyle;
 }
 
 // @public (undocumented)
@@ -46566,55 +46729,6 @@ export type ProfileApiInterface = {
 };
 
 // @public
-export interface PublisherDocumentAbsoluteGranularityDateFilter {
-    // (undocumented)
-    'dashboardAbsoluteGranularityDateFilter': PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter;
-}
-
-// @public (undocumented)
-export interface PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilter {
-    // (undocumented)
-    'dataSet'?: PublisherDocumentObjRef;
-    // (undocumented)
-    'emptyValueHandling'?: PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum;
-    'from'?: string;
-    // (undocumented)
-    'granularity': PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum;
-    'localIdentifier'?: string;
-    'to'?: string;
-}
-
-// @public (undocumented)
-export type PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterEmptyValueHandlingEnum = 'include' | 'exclude' | 'only';
-
-// @public (undocumented)
-export type PublisherDocumentAbsoluteGranularityDateFilterDashboardAbsoluteGranularityDateFilterGranularityEnum = 'GDC.time.week' | 'GDC.time.month' | 'GDC.time.quarter' | 'GDC.time.year';
-
-// @public
-export interface PublisherDocumentArbitraryAttributeFilter {
-    // (undocumented)
-    'arbitraryAttributeFilter': PublisherDocumentArbitraryAttributeFilterArbitraryAttributeFilter;
-}
-
-// @public (undocumented)
-export interface PublisherDocumentArbitraryAttributeFilterArbitraryAttributeFilter {
-    // (undocumented)
-    'displayForm': PublisherDocumentObjRef;
-    // (undocumented)
-    'filterElementsBy'?: Array<PublisherDocumentAttributeFilterParent>;
-    // (undocumented)
-    'filterElementsByDate'?: Array<PublisherDocumentAttributeFilterByDate>;
-    'localIdentifier'?: string;
-    // (undocumented)
-    'negativeSelection': boolean;
-    // (undocumented)
-    'title'?: string;
-    // (undocumented)
-    'validateElementsBy'?: Array<PublisherDocumentObjRef>;
-    'values': Array<string | null>;
-}
-
-// @public
 export interface PublisherDocumentAreaStyle {
     // (undocumented)
     'backgroundColor'?: string;
@@ -46655,100 +46769,6 @@ export type PublisherDocumentAreaStyleBackgroundVerticalAlignEnum = 'top' | 'cen
 
 // @public
 export type PublisherDocumentAreaStyleGap = number | string;
-
-// @public
-export type PublisherDocumentAttributeElements = PublisherDocumentAttributeElementsByUri | PublisherDocumentAttributeElementsByValue;
-
-// @public (undocumented)
-export interface PublisherDocumentAttributeElementsByUri {
-    'uris': Array<string>;
-}
-
-// @public (undocumented)
-export interface PublisherDocumentAttributeElementsByValue {
-    'values': Array<string | null>;
-}
-
-// @public
-export interface PublisherDocumentAttributeFilter {
-    // (undocumented)
-    'attributeFilter': PublisherDocumentAttributeFilterAttributeFilter;
-}
-
-// @public (undocumented)
-export interface PublisherDocumentAttributeFilterAttributeFilter {
-    // (undocumented)
-    'attributeElements': PublisherDocumentAttributeElements;
-    // (undocumented)
-    'displayForm': PublisherDocumentObjRef;
-    'filterElementsBy'?: Array<PublisherDocumentAttributeFilterParent>;
-    'filterElementsByDate'?: Array<PublisherDocumentAttributeFilterByDate>;
-    'localIdentifier'?: string;
-    // (undocumented)
-    'negativeSelection': boolean;
-    // (undocumented)
-    'selectionMode'?: PublisherDocumentAttributeFilterAttributeFilterSelectionModeEnum;
-    // (undocumented)
-    'title'?: string;
-    // (undocumented)
-    'validateElementsBy'?: Array<PublisherDocumentObjRef>;
-}
-
-// @public (undocumented)
-export type PublisherDocumentAttributeFilterAttributeFilterSelectionModeEnum = 'single' | 'multi';
-
-// @public
-export interface PublisherDocumentAttributeFilterByDate {
-    // (undocumented)
-    'dataSet'?: PublisherDocumentObjRef;
-    // (undocumented)
-    'filterLocalIdentifier': string;
-    // (undocumented)
-    'isCommonDate': boolean;
-}
-
-// @public
-export interface PublisherDocumentAttributeFilterConfig {
-    // (undocumented)
-    'displayAsLabel'?: PublisherDocumentObjRef;
-    // (undocumented)
-    'localIdentifier': string;
-    // (undocumented)
-    'mode'?: PublisherDocumentAttributeFilterConfigModeEnum;
-    // (undocumented)
-    'selectionType'?: PublisherDocumentAttributeFilterConfigSelectionTypeEnum;
-}
-
-// @public (undocumented)
-export type PublisherDocumentAttributeFilterConfigModeEnum = 'readonly' | 'hidden' | 'active';
-
-// @public (undocumented)
-export type PublisherDocumentAttributeFilterConfigSelectionTypeEnum = 'list' | 'text' | 'listOrText';
-
-// @public
-export interface PublisherDocumentAttributeFilterParent {
-    // (undocumented)
-    'filterLocalIdentifier': string;
-    // (undocumented)
-    'over': PublisherDocumentAttributeFilterParentOver;
-}
-
-// @public
-export interface PublisherDocumentAttributeFilterParentOver {
-    // (undocumented)
-    'attributes': Array<PublisherDocumentObjRef>;
-}
-
-// @public (undocumented)
-export interface PublisherDocumentAttributeFilterReference {
-    // (undocumented)
-    'displayForm': PublisherDocumentObjRef;
-    // (undocumented)
-    'type': PublisherDocumentAttributeFilterReferenceTypeEnum;
-}
-
-// @public (undocumented)
-export type PublisherDocumentAttributeFilterReferenceTypeEnum = 'attributeFilterReference';
 
 // @public (undocumented)
 export interface PublisherDocumentAutoVisibility {
@@ -46792,19 +46812,6 @@ export interface PublisherDocumentAxisValuesDisplay {
 }
 
 // @public
-export interface PublisherDocumentBoundedFilter {
-    // (undocumented)
-    'from'?: number;
-    // (undocumented)
-    'granularity': PublisherDocumentBoundedFilterGranularityEnum;
-    // (undocumented)
-    'to'?: number;
-}
-
-// @public (undocumented)
-export type PublisherDocumentBoundedFilterGranularityEnum = 'GDC.time.second' | 'GDC.time.minute' | 'GDC.time.hour' | 'GDC.time.date' | 'GDC.time.week_us' | 'GDC.time.month' | 'GDC.time.fiscal_month' | 'GDC.time.quarter' | 'GDC.time.fiscal_quarter' | 'GDC.time.year' | 'GDC.time.fiscal_year';
-
-// @public
 export interface PublisherDocumentChartStyle {
     // (undocumented)
     'axisLineColor'?: string;
@@ -46835,22 +46842,6 @@ export interface PublisherDocumentChartStyle {
 }
 
 // @public
-export interface PublisherDocumentColumn {
-    'children': Array<PublisherDocumentLayoutNode>;
-    // (undocumented)
-    'id'?: string;
-    'locked'?: boolean;
-    'proportion'?: number;
-    // (undocumented)
-    'style'?: PublisherDocumentContainerStyle;
-    // (undocumented)
-    'type': PublisherDocumentColumnTypeEnum;
-}
-
-// @public (undocumented)
-export type PublisherDocumentColumnTypeEnum = 'column';
-
-// @public
 export interface PublisherDocumentColumnV3 {
     'children': Array<PublisherDocumentLayoutNodeV3>;
     // (undocumented)
@@ -46865,25 +46856,6 @@ export interface PublisherDocumentColumnV3 {
 
 // @public (undocumented)
 export type PublisherDocumentColumnV3TypeEnum = 'column';
-
-// @public (undocumented)
-export interface PublisherDocumentComparisonCondition {
-    // (undocumented)
-    'comparison': PublisherDocumentComparisonConditionComparison;
-}
-
-// @public (undocumented)
-export interface PublisherDocumentComparisonConditionComparison {
-    // (undocumented)
-    'operator': PublisherDocumentComparisonConditionComparisonOperatorEnum;
-    // (undocumented)
-    'treatNullValuesAs'?: number;
-    // (undocumented)
-    'value': number;
-}
-
-// @public (undocumented)
-export type PublisherDocumentComparisonConditionComparisonOperatorEnum = 'GREATER_THAN' | 'GREATER_THAN_OR_EQUAL_TO' | 'LESS_THAN' | 'LESS_THAN_OR_EQUAL_TO' | 'EQUAL_TO' | 'NOT_EQUAL_TO';
 
 // @public
 export interface PublisherDocumentContainerStyle {
@@ -47079,7 +47051,7 @@ export type PublisherDocumentContainerStyleTextTransformEnum = 'none' | 'upperca
 export type PublisherDocumentContainerStyleVerticalAlignEnum = 'top' | 'center' | 'bottom';
 
 // @public
-export interface PublisherDocumentContent {
+export interface PublisherDocumentContentV3 {
     // (undocumented)
     'attributeFilterConfigs'?: Array<AttributeFilterConfig>;
     // (undocumented)
@@ -47094,70 +47066,6 @@ export interface PublisherDocumentContent {
 }
 
 // @public
-export interface PublisherDocumentDataSetRef {
-    // (undocumented)
-    'identifier': string;
-    // (undocumented)
-    'type': PublisherDocumentDataSetRefTypeEnum;
-}
-
-// @public (undocumented)
-export type PublisherDocumentDataSetRefTypeEnum = 'dataSet';
-
-// @public
-export interface PublisherDocumentDateFilter {
-    // (undocumented)
-    'dateFilter': PublisherDocumentDateFilterDateFilter;
-}
-
-// @public (undocumented)
-export interface PublisherDocumentDateFilterDateFilter {
-    // (undocumented)
-    'attribute'?: PublisherDocumentObjRef;
-    // (undocumented)
-    'boundedFilter'?: PublisherDocumentBoundedFilter;
-    // (undocumented)
-    'dataSet'?: PublisherDocumentObjRef;
-    // (undocumented)
-    'emptyValueHandling'?: PublisherDocumentDateFilterDateFilterEmptyValueHandlingEnum;
-    // (undocumented)
-    'from'?: PublisherDocumentDateFilterDateFilterFrom;
-    // (undocumented)
-    'granularity': PublisherDocumentDateFilterDateFilterGranularityEnum;
-    'localIdentifier'?: string;
-    // (undocumented)
-    'to'?: PublisherDocumentDateFilterDateFilterTo;
-    // (undocumented)
-    'type': PublisherDocumentDateFilterDateFilterTypeEnum;
-}
-
-// @public (undocumented)
-export type PublisherDocumentDateFilterDateFilterEmptyValueHandlingEnum = 'include' | 'exclude' | 'only';
-
-// @public
-export type PublisherDocumentDateFilterDateFilterFrom = number | string;
-
-// @public (undocumented)
-export type PublisherDocumentDateFilterDateFilterGranularityEnum = 'GDC.time.second' | 'GDC.time.minute' | 'GDC.time.hour' | 'GDC.time.date' | 'GDC.time.week_us' | 'GDC.time.month' | 'GDC.time.fiscal_month' | 'GDC.time.quarter' | 'GDC.time.fiscal_quarter' | 'GDC.time.year' | 'GDC.time.fiscal_year';
-
-// @public
-export type PublisherDocumentDateFilterDateFilterTo = number | string;
-
-// @public (undocumented)
-export type PublisherDocumentDateFilterDateFilterTypeEnum = 'relative' | 'absolute';
-
-// @public (undocumented)
-export interface PublisherDocumentDateFilterReference {
-    // (undocumented)
-    'dataSet': PublisherDocumentObjRef;
-    // (undocumented)
-    'type': PublisherDocumentDateFilterReferenceTypeEnum;
-}
-
-// @public (undocumented)
-export type PublisherDocumentDateFilterReferenceTypeEnum = 'dateFilterReference';
-
-// @public
 export interface PublisherDocumentDefaults {
     'pageSize'?: PublisherDocumentDefaultsPageSizeEnum;
     // (undocumented)
@@ -47168,18 +47076,6 @@ export interface PublisherDocumentDefaults {
 
 // @public (undocumented)
 export type PublisherDocumentDefaultsPageSizeEnum = 'widescreen';
-
-// @public
-export type PublisherDocumentFilter = PublisherDocumentAbsoluteGranularityDateFilter | PublisherDocumentArbitraryAttributeFilter | PublisherDocumentAttributeFilter | PublisherDocumentDateFilter | PublisherDocumentMatchAttributeFilter | PublisherDocumentMeasureValueFilter;
-
-// @public
-export type PublisherDocumentFilterReference = ({
-    type: 'attributeFilterReference';
-} & PublisherDocumentAttributeFilterReference) | ({
-    type: 'dateFilterReference';
-} & PublisherDocumentDateFilterReference) | ({
-    type: 'measureValueFilterReference';
-} & PublisherDocumentMeasureValueFilterReference);
 
 // @public
 export interface PublisherDocumentHeadingWidget {
@@ -47404,25 +47300,6 @@ export type PublisherDocumentImageWidgetStyleVerticalAlignEnum = 'top' | 'center
 export type PublisherDocumentImageWidgetTypeEnum = 'image';
 
 // @public
-export type PublisherDocumentLayoutNode = ({
-    type: 'column';
-} & PublisherDocumentColumn) | ({
-    type: 'heading';
-} & PublisherDocumentHeadingWidget) | ({
-    type: 'image';
-} & PublisherDocumentImageWidget) | ({
-    type: 'row';
-} & PublisherDocumentRow) | ({
-    type: 'takeaway';
-} & PublisherDocumentTakeawayWidget) | ({
-    type: 'text';
-} & PublisherDocumentTextWidget) | ({
-    type: 'title';
-} & PublisherDocumentTitleWidget) | ({
-    type: 'visualization';
-} & PublisherDocumentVisualizationWidget);
-
-// @public
 export type PublisherDocumentLayoutNodeV3 = ({
     type: 'column';
 } & PublisherDocumentColumnV3) | ({
@@ -47451,96 +47328,6 @@ export interface PublisherDocumentLegendDisplay {
 
 // @public (undocumented)
 export type PublisherDocumentLegendDisplayPositionEnum = 'auto' | 'top' | 'bottom' | 'left' | 'right';
-
-// @public
-export interface PublisherDocumentMatchAttributeFilter {
-    // (undocumented)
-    'matchAttributeFilter': PublisherDocumentMatchAttributeFilterMatchAttributeFilter;
-}
-
-// @public (undocumented)
-export interface PublisherDocumentMatchAttributeFilterMatchAttributeFilter {
-    // (undocumented)
-    'caseSensitive'?: boolean;
-    // (undocumented)
-    'displayForm': PublisherDocumentObjRef;
-    // (undocumented)
-    'literal': string;
-    'localIdentifier'?: string;
-    // (undocumented)
-    'negativeSelection'?: boolean;
-    // (undocumented)
-    'operator': PublisherDocumentMatchAttributeFilterMatchAttributeFilterOperatorEnum;
-    // (undocumented)
-    'title'?: string;
-}
-
-// @public (undocumented)
-export type PublisherDocumentMatchAttributeFilterMatchAttributeFilterOperatorEnum = 'contains' | 'startsWith' | 'endsWith';
-
-// @public
-export type PublisherDocumentMeasureValueCondition = PublisherDocumentComparisonCondition | PublisherDocumentRangeCondition;
-
-// @public
-export interface PublisherDocumentMeasureValueFilter {
-    // (undocumented)
-    'dashboardMeasureValueFilter': PublisherDocumentMeasureValueFilterDashboardMeasureValueFilter;
-}
-
-// @public (undocumented)
-export interface PublisherDocumentMeasureValueFilterDashboardMeasureValueFilter {
-    'conditions'?: Array<PublisherDocumentMeasureValueCondition>;
-    // (undocumented)
-    'dimensionality'?: Array<PublisherDocumentObjRef>;
-    // (undocumented)
-    'localIdentifier': string;
-    // (undocumented)
-    'measure': PublisherDocumentObjRef;
-    // (undocumented)
-    'title'?: string;
-}
-
-// @public (undocumented)
-export interface PublisherDocumentMeasureValueFilterReference {
-    // (undocumented)
-    'measure': PublisherDocumentObjRef;
-    // (undocumented)
-    'type': PublisherDocumentMeasureValueFilterReferenceTypeEnum;
-}
-
-// @public (undocumented)
-export type PublisherDocumentMeasureValueFilterReferenceTypeEnum = 'measureValueFilterReference';
-
-// @public
-export interface PublisherDocumentObjRef {
-    // (undocumented)
-    'identifier': string;
-    'type': PublisherDocumentObjRefTypeEnum;
-}
-
-// @public (undocumented)
-export type PublisherDocumentObjRefTypeEnum = 'insight' | 'displayForm' | 'dataSet' | 'measure' | 'attribute' | 'computedAttribute';
-
-// @public
-export interface PublisherDocumentPage {
-    'filters'?: Array<PublisherDocumentFilter>;
-    'id'?: string;
-    'kind'?: PublisherDocumentPageKindEnum;
-    // (undocumented)
-    'layout': PublisherDocumentLayoutNode;
-    'notes'?: string;
-    // (undocumented)
-    'pageSize'?: PublisherDocumentPagePageSizeEnum;
-    // (undocumented)
-    'style'?: PublisherDocumentPageStyle;
-    'visible'?: boolean;
-}
-
-// @public (undocumented)
-export type PublisherDocumentPageKindEnum = 'cover' | 'section' | 'content';
-
-// @public (undocumented)
-export type PublisherDocumentPagePageSizeEnum = 'widescreen';
 
 // @public
 export interface PublisherDocumentPageStyle {
@@ -47650,23 +47437,23 @@ export type PublisherDocumentPageStyleTextTransformEnum = 'none' | 'uppercase' |
 export type PublisherDocumentPageStyleVerticalAlignEnum = 'top' | 'center' | 'bottom';
 
 // @public
-export interface PublisherDocumentPageTemplateContent {
+export interface PublisherDocumentPageTemplateContentV3 {
     'filters'?: Array<DashboardFilter>;
-    'kind'?: PublisherDocumentPageTemplateContentKindEnum;
+    'kind'?: PublisherDocumentPageTemplateContentV3KindEnum;
     // (undocumented)
     'layout': PublisherDocumentLayoutNodeV3;
     'notes'?: string;
     // (undocumented)
-    'pageSize'?: PublisherDocumentPageTemplateContentPageSizeEnum;
+    'pageSize'?: PublisherDocumentPageTemplateContentV3PageSizeEnum;
     // (undocumented)
     'style'?: PublisherDocumentPageStyle;
 }
 
 // @public (undocumented)
-export type PublisherDocumentPageTemplateContentKindEnum = 'cover' | 'section' | 'content';
+export type PublisherDocumentPageTemplateContentV3KindEnum = 'cover' | 'section' | 'content';
 
 // @public (undocumented)
-export type PublisherDocumentPageTemplateContentPageSizeEnum = 'widescreen';
+export type PublisherDocumentPageTemplateContentV3PageSizeEnum = 'widescreen';
 
 // @public
 export interface PublisherDocumentPageV3 {
@@ -47698,43 +47485,6 @@ export type PublisherDocumentPeriod = ({
     type: 'relative';
 } & RelativePublisherDocumentPeriod);
 
-// @public (undocumented)
-export interface PublisherDocumentRangeCondition {
-    // (undocumented)
-    'range': PublisherDocumentRangeConditionRange;
-}
-
-// @public (undocumented)
-export interface PublisherDocumentRangeConditionRange {
-    // (undocumented)
-    'from': number;
-    // (undocumented)
-    'operator': PublisherDocumentRangeConditionRangeOperatorEnum;
-    // (undocumented)
-    'to': number;
-    // (undocumented)
-    'treatNullValuesAs'?: number;
-}
-
-// @public (undocumented)
-export type PublisherDocumentRangeConditionRangeOperatorEnum = 'BETWEEN' | 'NOT_BETWEEN';
-
-// @public
-export interface PublisherDocumentRow {
-    'children': Array<PublisherDocumentLayoutNode>;
-    // (undocumented)
-    'id'?: string;
-    'locked'?: boolean;
-    'proportion'?: number;
-    // (undocumented)
-    'style'?: PublisherDocumentContainerStyle;
-    // (undocumented)
-    'type': PublisherDocumentRowTypeEnum;
-}
-
-// @public (undocumented)
-export type PublisherDocumentRowTypeEnum = 'row';
-
 // @public
 export interface PublisherDocumentRowV3 {
     'children': Array<PublisherDocumentLayoutNodeV3>;
@@ -47750,17 +47500,6 @@ export interface PublisherDocumentRowV3 {
 
 // @public (undocumented)
 export type PublisherDocumentRowV3TypeEnum = 'row';
-
-// @public
-export interface PublisherDocumentSection {
-    // (undocumented)
-    'description'?: string;
-    'id'?: string;
-    // (undocumented)
-    'pages': Array<PublisherDocumentPage>;
-    // (undocumented)
-    'title'?: string;
-}
 
 // @public
 export interface PublisherDocumentSectionV3 {
@@ -48138,17 +47877,6 @@ export interface PublisherDocumentVisualizationDisplay {
 }
 
 // @public
-export interface PublisherDocumentVisualizationRef {
-    // (undocumented)
-    'identifier': string;
-    // (undocumented)
-    'type': PublisherDocumentVisualizationRefTypeEnum;
-}
-
-// @public (undocumented)
-export type PublisherDocumentVisualizationRefTypeEnum = 'insight';
-
-// @public
 export interface PublisherDocumentVisualizationStyle {
     // (undocumented)
     'backgroundColor'?: string;
@@ -48301,36 +48029,6 @@ export type PublisherDocumentVisualizationStylePaddingRight = number | string;
 
 // @public
 export type PublisherDocumentVisualizationStylePaddingTop = number | string;
-
-// @public
-export interface PublisherDocumentVisualizationWidget {
-    'altText'?: string;
-    // (undocumented)
-    'dateDataSet'?: PublisherDocumentDataSetRef;
-    // (undocumented)
-    'display'?: PublisherDocumentVisualizationDisplay;
-    'filters'?: Array<PublisherDocumentFilter>;
-    'id': string;
-    'ignoreDocumentFilters'?: Array<PublisherDocumentFilterReference>;
-    // (undocumented)
-    'ignoreDocumentPeriod'?: boolean;
-    'locked'?: boolean;
-    // (undocumented)
-    'placeholder'?: PublisherDocumentWidgetPlaceholder;
-    // (undocumented)
-    'proportion'?: number;
-    // (undocumented)
-    'style'?: PublisherDocumentVisualizationStyle;
-    // (undocumented)
-    'title'?: PublisherDocumentWidgetTitle;
-    // (undocumented)
-    'type': PublisherDocumentVisualizationWidgetTypeEnum;
-    // (undocumented)
-    'visualization'?: PublisherDocumentVisualizationRef;
-}
-
-// @public (undocumented)
-export type PublisherDocumentVisualizationWidgetTypeEnum = 'visualization';
 
 // @public
 export interface PublisherDocumentVisualizationWidgetV3 {

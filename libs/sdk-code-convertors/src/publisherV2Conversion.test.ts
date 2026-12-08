@@ -33,7 +33,6 @@ import {
 } from "./from/declarativePublisherEntityToYamlV2.js";
 import {
     type IPublisherModelEntity,
-    type PublisherAsCodeStoredEntity,
     type PublisherStoredEntity,
     type PublisherStoredResult,
     writePublisherStoredEntity,
@@ -346,12 +345,12 @@ function fixture(file: string): AacPublisherEntityV2 {
 }
 
 type StoredEntityAsCode =
-    | { kind: "document"; stored: PublisherAsCodeStoredEntity<DeclarativePublisherDocumentV2> }
+    | { kind: "document"; stored: PublisherStoredEntity<DeclarativePublisherDocumentV2> }
     | {
           kind: "documentTemplate";
-          stored: PublisherAsCodeStoredEntity<DeclarativePublisherDocumentTemplateV2>;
+          stored: PublisherStoredEntity<DeclarativePublisherDocumentTemplateV2>;
       }
-    | { kind: "pageTemplate"; stored: PublisherAsCodeStoredEntity<DeclarativePublisherPageTemplateV2> };
+    | { kind: "pageTemplate"; stored: PublisherStoredEntity<DeclarativePublisherPageTemplateV2> };
 
 function storedFrom(written: AacPublisherEntityV2): StoredEntityAsCode {
     if (written.type === "document") {
@@ -370,22 +369,30 @@ function valueOf<T>(result: PublisherStoredResult<T>): T {
 }
 
 function storedV3<E extends IPublisherModelEntity>(entity: E) {
-    return valueOf(writePublisherStoredEntity(entity, "3"));
+    return valueOf(writePublisherStoredEntity(entity));
 }
 
-function documentViaYaml(stored: PublisherStoredEntity<DeclarativePublisherDocumentV2>) {
+function documentViaYaml(
+    stored: DeclarativePublisherDocumentV2 | PublisherStoredEntity<DeclarativePublisherDocumentV2>,
+) {
     return yamlPublisherDocumentToDeclarativeV2(
         viaText<AacPublisherDocumentV2>(declarativePublisherDocumentToYamlV2(stored).content),
     );
 }
 
-function documentTemplateViaYaml(stored: PublisherStoredEntity<DeclarativePublisherDocumentTemplateV2>) {
+function documentTemplateViaYaml(
+    stored:
+        | DeclarativePublisherDocumentTemplateV2
+        | PublisherStoredEntity<DeclarativePublisherDocumentTemplateV2>,
+) {
     return yamlPublisherDocumentTemplateToDeclarativeV2(
         viaText<AacPublisherDocumentTemplateV2>(declarativePublisherDocumentTemplateToYamlV2(stored).content),
     );
 }
 
-function pageTemplateViaYaml(stored: PublisherStoredEntity<DeclarativePublisherPageTemplateV2>) {
+function pageTemplateViaYaml(
+    stored: DeclarativePublisherPageTemplateV2 | PublisherStoredEntity<DeclarativePublisherPageTemplateV2>,
+) {
     return yamlPublisherPageTemplateToDeclarativeV2(
         viaText<AacPublisherPageTemplateV2>(declarativePublisherPageTemplateToYamlV2(stored).content),
     );

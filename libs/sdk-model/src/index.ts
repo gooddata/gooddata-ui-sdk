@@ -1492,14 +1492,14 @@ export type {
 } from "./ldm/declarativeModel/index.js";
 export type { ICustomApplicationSetting } from "./customApplicationSettings/index.js";
 export type {
-    CatalogViewObjectType,
-    ICatalogViewResolution,
-    ICatalogViewFolder,
-    ICatalogViewRoot,
-    ICatalogViewObject,
-    CatalogViewNode,
-    ICatalogViewOption,
-} from "./catalogView/index.js";
+    CatalogCollectionObjectType,
+    ICatalogCollectionResolution,
+    ICatalogCollectionFolder,
+    ICatalogCollectionRoot,
+    ICatalogCollectionObject,
+    CatalogCollectionNode,
+    ICatalogCollectionOption,
+} from "./catalogCollection/index.js";
 
 export {
     type IExportTemplate,

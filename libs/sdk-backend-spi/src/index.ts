@@ -531,7 +531,7 @@ export type {
     IDeclarativeLogicalModelOptions,
 } from "./workspace/ldm/model.js";
 export type { IWorkspaceCustomApplicationSettingsService } from "./workspace/customApplicationSettings/index.js";
-export type { IWorkspaceCatalogViewsService } from "./workspace/catalogViews/index.js";
+export type { IWorkspaceCatalogCollectionsService } from "./workspace/catalogCollections/index.js";
 export type {
     AnalyticsAsCodeDocument,
     IAnalyticsAsCodeDeployOptions,

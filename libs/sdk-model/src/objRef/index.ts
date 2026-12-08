@@ -74,7 +74,7 @@ export type ObjectType =
     | "document"
     | "documentTemplate"
     | "pageTemplate"
-    | "catalogView";
+    | "catalogCollection";
 
 /**
  * Model object reference using object's unique identifier.

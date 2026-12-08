@@ -84,19 +84,13 @@ export {
     type IPublisherModelEntity,
     type IPublisherStoredCandidate,
     type PublisherStoredEntity,
-    type PublisherStoredEntityIn,
-    type PublisherAsCodeStoredEntity,
     type PublisherModelEntityOf,
     type PublisherModelContentOf,
     type PublisherStoredResult,
     readPublisherStoredEntity,
     writePublisherStoredEntity,
 } from "./publisherStoredContent.js";
-export {
-    type PublisherStoredVersion,
-    isPublisherStoredVersion,
-    publisherAsCodeStoredVersion,
-} from "./utils/publisherVersionV2.js";
+export { type PublisherStoredVersion, isPublisherStoredVersion } from "./utils/publisherVersionV2.js";
 export {
     type TigerIdType,
     type TigerIdCompatibleObjectType,

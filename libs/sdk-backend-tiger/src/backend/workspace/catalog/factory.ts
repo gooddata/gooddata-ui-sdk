@@ -40,6 +40,14 @@ import { TigerWorkspaceCatalog } from "./catalog.js";
 import { loadAttributesAndDateDatasetsAndHierarchies } from "./datasetLoader.js";
 import { addRsqlFilterToParams, rsqlAnd, searchToRsqlFilter, tagsToRsqlFilter } from "./rsqlFilter.js";
 
+/**
+ * Page size of the entity requests that load a catalog, unless the caller sets one.
+ *
+ * A large catalog with the general default of 250 needs many requests. Behind a proxy that forces
+ * HTTP/1.1, they occupy the few connections the browser opens and delay the other requests.
+ */
+export const DefaultCatalogPageSize = 1000;
+
 export class TigerWorkspaceCatalogFactory implements IWorkspaceCatalogFactory {
     constructor(
         private readonly authCall: TigerAuthenticatedCallGuard,
@@ -99,6 +107,10 @@ export class TigerWorkspaceCatalogFactory implements IWorkspaceCatalogFactory {
         return this.withOptions({
             loadGroups,
         });
+    }
+
+    private get pageSize(): number {
+        return this.options.pageSize ?? DefaultCatalogPageSize;
     }
 
     public load = async (): Promise<IWorkspaceCatalog> => {
@@ -171,7 +183,7 @@ export class TigerWorkspaceCatalogFactory implements IWorkspaceCatalogFactory {
                 loadDateDataSets,
                 loadAttributeHierarchies,
                 this.signal,
-                this.options.pageSize,
+                this.pageSize,
             ),
         );
     };
@@ -198,7 +210,7 @@ export class TigerWorkspaceCatalogFactory implements IWorkspaceCatalogFactory {
                     headers: ValidateRelationsHeader,
                     signal: this.signal,
                     params: {
-                        size: this.options.pageSize,
+                        size: this.pageSize,
                     },
                 },
             )
@@ -221,7 +233,7 @@ export class TigerWorkspaceCatalogFactory implements IWorkspaceCatalogFactory {
             return MetadataUtilities.getAllPagesOf(client, EntitiesApi_GetAllEntitiesFacts, params, {
                 signal: this.signal,
                 params: {
-                    size: this.options.pageSize,
+                    size: this.pageSize,
                 },
             }).then(MetadataUtilities.mergeEntitiesResults);
         });
@@ -245,7 +257,7 @@ export class TigerWorkspaceCatalogFactory implements IWorkspaceCatalogFactory {
                 {
                     signal: this.signal,
                     params: {
-                        size: this.options.pageSize,
+                        size: this.pageSize,
                     },
                 },
             ).then(MetadataUtilities.mergeEntitiesResults);

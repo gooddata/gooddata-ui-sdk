@@ -13,8 +13,8 @@ import {
     type IWorkspaceAnalyticsAsCodeService,
     type IWorkspaceAttributesService,
     type IWorkspaceAutomationService,
+    type IWorkspaceCatalogCollectionsService,
     type IWorkspaceCatalogFactory,
-    type IWorkspaceCatalogViewsService,
     type IWorkspaceComputedAttributesService,
     type IWorkspaceCustomApplicationSettingsService,
     type IWorkspaceDashboardsService,
@@ -207,8 +207,8 @@ export class CustomWorkspace implements IAnalyticalWorkspace {
         throw new NotSupported("localization is not supported");
     }
 
-    public catalogViews(): IWorkspaceCatalogViewsService {
-        throw new NotSupported("catalog views are not supported");
+    public catalogCollections(): IWorkspaceCatalogCollectionsService {
+        throw new NotSupported("catalog collections are not supported");
     }
 
     public delete(): Promise<void> {

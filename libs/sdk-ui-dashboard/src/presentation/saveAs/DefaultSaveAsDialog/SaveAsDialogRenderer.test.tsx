@@ -11,7 +11,6 @@ describe("Test SaveAsNewDashboardDialog:", () => {
         dashboardTitle: "ABC Title",
         isDashboardLoaded: true,
         isDashboardSaving: false,
-        isKpiWidgetEnabled: true,
         locale: "en-US",
         onCancel: () => {},
         onSubmit: () => {},
@@ -175,14 +174,9 @@ describe("Test SaveAsNewDashboardDialog:", () => {
         });
     });
 
-    it("Should not render note if isKpiWidgetEnabled is not true", () => {
-        renderComponent({
-            ...defaultProps,
-            isKpiWidgetEnabled: false,
-        });
+    it("Should not render the alerts will not be duplicated note", () => {
+        renderComponent();
 
-        expect(
-            screen.queryByText("Alerts and email schedules will not be duplicated"),
-        ).not.toBeInTheDocument();
+        expect(screen.queryByText("Alerts will not be duplicated")).not.toBeInTheDocument();
     });
 });

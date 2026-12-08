@@ -4,10 +4,10 @@ import { describe, expectTypeOf, it } from "vitest";
 
 import { type ObjectType } from "../objRef/index.js";
 
-import { type ICatalogViewObject } from "./index.js";
+import { type ICatalogCollectionObject } from "./index.js";
 
-describe("ICatalogViewObject", () => {
+describe("ICatalogCollectionObject", () => {
     it("has a ref with a required type that can be any object type", () => {
-        expectTypeOf<ICatalogViewObject["ref"]["type"]>().toEqualTypeOf<ObjectType>();
+        expectTypeOf<ICatalogCollectionObject["ref"]["type"]>().toEqualTypeOf<ObjectType>();
     });
 });

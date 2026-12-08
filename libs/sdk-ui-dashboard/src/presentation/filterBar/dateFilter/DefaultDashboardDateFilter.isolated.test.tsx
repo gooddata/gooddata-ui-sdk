@@ -136,6 +136,16 @@ describe("DefaultDashboardDateFilter", () => {
         applyAllAtOnce.current = false;
     });
 
+    it("notifies when the dropdown closes so a newly added filter is not reopened", () => {
+        const onClose = vi.fn();
+        renderDateFilter({ onFilterChanged: vi.fn(), autoOpen: true, onClose });
+
+        expect(capturedDateFilterProps.current?.openOnInit).toBe(true);
+        capturedDateFilterProps.current?.onClose?.();
+
+        expect(onClose).toHaveBeenCalledOnce();
+    });
+
     describe("with a period", () => {
         const parameter = idRef("fy_2026", "parameter");
         const fiscalYear: IDateRangeParameterMetadataObject = {

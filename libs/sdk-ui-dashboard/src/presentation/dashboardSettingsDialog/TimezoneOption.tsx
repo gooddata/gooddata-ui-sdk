@@ -1,17 +1,11 @@
 // (C) 2026 GoodData Corporation
 
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useId, useMemo } from "react";
 
 import { useIntl } from "react-intl";
 
 import { BROWSER_DETECTED, type IDashboardTimezoneConfig } from "@gooddata/sdk-model";
-import {
-    type ITimezoneSelectSpecialItem,
-    TimezoneSelect,
-    UiLink,
-    UiTooltip,
-    useIdPrefixed,
-} from "@gooddata/sdk-ui-kit";
+import { type ITimezoneSelectSpecialItem, TimezoneSelect, UiLink, UiTooltip } from "@gooddata/sdk-ui-kit";
 
 import { useDashboardSelector } from "../../model/react/DashboardStoreProvider.js";
 import { selectIsWhiteLabeled } from "../../model/store/config/configSelectors.js";
@@ -29,7 +23,8 @@ interface ITimezoneOptionProps {
 export function TimezoneOption({ label, tooltip, timezoneConfig, onChange }: ITimezoneOptionProps) {
     const intl = useIntl();
     const isWhiteLabeled = useDashboardSelector(selectIsWhiteLabeled);
-    const helpTooltipId = useIdPrefixed("timezone-help-tooltip");
+    const helpTooltipId = useId();
+    const labelId = useId();
 
     const specialItems: ITimezoneSelectSpecialItem[] = useMemo(() => {
         const workspaceItemLabel = intl.formatMessage({
@@ -82,7 +77,7 @@ export function TimezoneOption({ label, tooltip, timezoneConfig, onChange }: ITi
     return (
         <div className="configuration-category-item">
             <span className="input-label-text">
-                {label}
+                <span id={labelId}>{label}</span>
                 {/* same wrapper class and nesting as the toggle rows, so the icon shares their color and cursor */}
                 <span className="configuration-category-item-tooltip-icon">
                     <UiTooltip
@@ -116,9 +111,7 @@ export function TimezoneOption({ label, tooltip, timezoneConfig, onChange }: ITi
                 searchPlaceholder={intl.formatMessage({
                     id: "settingsDashboardDialog.section.timezone.select.searchPlaceholder",
                 })}
-                ariaLabel={intl.formatMessage({
-                    id: "settingsDashboardDialog.section.timezone.defaultTimezone",
-                })}
+                accessibilityConfig={{ ariaLabelledBy: labelId }}
                 noMatchLabel={intl.formatMessage({
                     id: "settingsDashboardDialog.section.timezone.select.noMatch",
                 })}

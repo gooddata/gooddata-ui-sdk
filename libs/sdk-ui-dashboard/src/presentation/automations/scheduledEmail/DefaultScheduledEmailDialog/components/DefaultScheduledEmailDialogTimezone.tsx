@@ -1,15 +1,10 @@
 // (C) 2026 GoodData Corporation
 
-import { type ReactElement } from "react";
+import { type ReactElement, useId } from "react";
 
 import { FormattedMessage, useIntl } from "react-intl";
 
-import {
-    TimezoneSelect,
-    getCurrentTimeByTimezoneId,
-    getTimezoneDisplayLabel,
-    useIdPrefixed,
-} from "@gooddata/sdk-ui-kit";
+import { TimezoneSelect, getCurrentTimeByTimezoneId, getTimezoneDisplayLabel } from "@gooddata/sdk-ui-kit";
 
 import { type IScheduledEmailDialogTimezoneProps } from "../../types.js";
 
@@ -35,9 +30,10 @@ export function DefaultScheduledEmailDialogTimezone({
 }: IScheduledEmailDialogTimezoneProps): ReactElement {
     const intl = useIntl();
 
-    const selectId = useIdPrefixed("schedule-timezone");
-    const currentTimeId = useIdPrefixed("schedule-timezone-current-time");
-    const usageNoteId = useIdPrefixed("schedule-timezone-note");
+    const selectId = useId();
+    const labelId = useId();
+    const currentTimeId = useId();
+    const usageNoteId = useId();
 
     const isDefaultSelected = selection.id === undefined;
     const currentTimezoneId = selection.id ?? defaultResolvedTimezone;
@@ -61,7 +57,7 @@ export function DefaultScheduledEmailDialogTimezone({
 
     return (
         <div className="gd-input-component gd-schedule-timezone-field s-gd-schedule-timezone">
-            <label htmlFor={selectId} className="gd-label">
+            <label id={labelId} htmlFor={selectId} className="gd-label">
                 <FormattedMessage id="dialogs.schedule.email.timezone" />
             </label>
             <div className="gd-schedule-timezone-field__content">
@@ -70,7 +66,6 @@ export function DefaultScheduledEmailDialogTimezone({
                         value={selection.id}
                         onChange={onTimezoneChange}
                         id={selectId}
-                        ariaDescribedBy={describedBy}
                         showTooltip
                         specialItems={
                             isWidget
@@ -90,7 +85,7 @@ export function DefaultScheduledEmailDialogTimezone({
                         searchPlaceholder={intl.formatMessage({
                             id: "dialogs.automation.timezone.select.searchPlaceholder",
                         })}
-                        ariaLabel={intl.formatMessage({ id: "dialogs.schedule.email.timezone" })}
+                        accessibilityConfig={{ ariaLabelledBy: labelId, ariaDescribedBy: describedBy }}
                         noMatchLabel={intl.formatMessage({
                             id: "dialogs.automation.timezone.select.noMatch",
                         })}

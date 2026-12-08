@@ -19,7 +19,11 @@ import {
     type IAutomationParameter,
     type IAvailableAutomationParameter,
 } from "../../shared/automationFilters/automationParameters.js";
-import { type IScheduleTimezoneSelection, type IScheduledEmailDialogProps } from "../types.js";
+import {
+    type IScheduleTimezoneSelection,
+    type IScheduledEmailDialogAttachmentChange,
+    type IScheduledEmailDialogProps,
+} from "../types.js";
 
 /**
  * The scheduled-export dialog's edit draft: the automation being edited, its baseline, the derived
@@ -150,6 +154,16 @@ export interface IScheduledExportActionsContextValue {
      * Sets the slides template of one slides format; undefined restores the default template.
      */
     onSlidesTemplateIdChange: (templateId: string | undefined, format: "PPTX" | "PDF_SLIDES" | "PDF") => void;
+    /**
+     * Replaces the formats of one attachment (the dashboard or one widget, see
+     * {@link IScheduledEmailDialogAttachment.id}) and applies its settings. New exports inherit the
+     * current filters and timezone; a widget gets new formats only while it is on the open tab.
+     */
+    onAttachmentChange: (attachmentId: string, change: IScheduledEmailDialogAttachmentChange) => void;
+    /**
+     * Removes one attachment with all its formats.
+     */
+    onAttachmentRemove: (attachmentId: string) => void;
     /**
      * Picks the export-content timezone; undefined selects the Default option.
      */
@@ -337,6 +351,8 @@ export type IScheduledEmailExportSettings = Pick<
     | "onCsvSettingsChange"
     | "onCsvRawSettingsChange"
     | "onSlidesTemplateIdChange"
+    | "onAttachmentChange"
+    | "onAttachmentRemove"
 > & {
     setParametersWire: (wire: Record<string, IDashboardExportParameter[]> | undefined) => void;
 };

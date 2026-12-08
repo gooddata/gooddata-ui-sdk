@@ -672,6 +672,7 @@
     "objectShare.adminNote": "귀하와 다른 관리자는 모든 객체에 대한 전체 액세스 권한을 갖습니다.",
     "objectShare.visualizationManagerNote": "이 작업 공간의 모든 시각화를 편집하고 공유하기 위한 권한이 있습니다.",
     "objectShare.grantee.coveredByWorkspacePermission": "작업 공간 권한으로 모든 시각화를 편집하고 공유하기가 가능하므로 여기서는 이 권한을 낮추거나 제거할 수 없습니다.",
+    "objectShare.grantee.soleEditor": "이 개체에 대한 편집 권한이 있는 사용자는 본인뿐입니다. 먼저 다른 사용자에게 편집 권한을 부여하세요.",
     "objectShare.emptyGrantees": "객체를 공유하기 위한 대상이 지정되지 않았습니다.",
     "objectShare.emptyGrantees.hint": "사용자 또는 사용자 그룹을 추가하십시오.",
     "objectShare.toast.granteeAdded": "성공! 액세스가 부여되었습니다.",

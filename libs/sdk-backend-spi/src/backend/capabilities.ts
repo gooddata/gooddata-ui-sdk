@@ -91,6 +91,8 @@ export interface IBackendCapabilities {
 
     /**
      * Indicates whether backend supports a special dashboard-specific KPI Widget.
+     *
+     * @deprecated No backend supports the KPI widget any more. The capability is not read.
      */
     supportsKpiWidget?: boolean;
 

@@ -1911,6 +1911,9 @@ export function DefaultSaveButton(input: ISaveButtonProps): JSX.Element | null;
 export function DefaultScheduledEmailDialog(props: IDefaultScheduledEmailDialogProps): ReactElement;
 
 // @beta
+export function DefaultScheduledEmailDialogAttachments(props: IScheduledEmailDialogAttachmentsProps): ReactElement;
+
+// @beta
 export function DefaultScheduledEmailDialogDashboardAttachments(props: IScheduledEmailDialogDashboardAttachmentsProps): ReactElement;
 
 // @beta
@@ -4468,6 +4471,7 @@ export interface IDashboardDateFilterProps {
     customRangeHint?: ReactNode;
     filter: IDashboardDateFilter | undefined;
     isDraggable?: boolean;
+    onClose?: () => void;
     onFilterChanged: (filter: IDashboardDateFilter | undefined, dateFilterOptionLocalId?: string, isWorkingSelectionChange?: boolean) => void;
     overlayPositionType?: OverlayPositionType;
     readonly?: boolean;
@@ -8964,7 +8968,61 @@ export function isBrokenAlertDateFilterInfo(item: IBrokenAlertFilterBasicInfo): 
 export type IScheduledEmailDialogActionBarBlockProps = IUseScheduledEmailDialogActionBarPropsInput & Partial<IAutomationDialogActionBarProps>;
 
 // @beta
+export interface IScheduledEmailDialogAttachment {
+    formats: ScheduledEmailDialogAttachmentFormat[];
+    id: string;
+    selectableFormats: ScheduledEmailDialogAttachmentFormat[];
+    settings: Required<IScheduledEmailDialogAttachmentSettings>;
+    slidesTemplateIds: IScheduledEmailDialogAttachmentTemplateIds;
+    title: string;
+    type: "dashboard" | "widget";
+    visibleFormats: ScheduledEmailDialogAttachmentFormat[];
+    visualizationType?: string;
+    widgetRef?: ObjRef;
+}
+
+// @beta
+export interface IScheduledEmailDialogAttachmentChange {
+    formats: ScheduledEmailDialogAttachmentFormat[];
+    settings?: IScheduledEmailDialogAttachmentSettings;
+    slidesTemplateIds?: IScheduledEmailDialogAttachmentTemplateIds;
+}
+
+// @beta
+export interface IScheduledEmailDialogAttachmentSettings {
+    CSV?: IExportDefinitionVisualizationObjectSettings;
+    CSV_RAW?: IExportDefinitionVisualizationObjectSettings;
+    PDF_TABULAR?: IExportDefinitionVisualizationObjectSettings;
+    XLSX?: IExportDefinitionVisualizationObjectSettings;
+}
+
+// @beta
+export interface IScheduledEmailDialogAttachmentsProps {
+    attachments: IScheduledEmailDialogAttachment[];
+    exportTemplates?: IExportTemplate[];
+    isCrossFiltering: boolean;
+    onAttachmentChange: (attachmentId: string, change: IScheduledEmailDialogAttachmentChange) => void;
+    onAttachmentRemove: (attachmentId: string) => void;
+}
+
+// @beta
+export interface IScheduledEmailDialogAttachmentTemplateIds {
+    PDF?: string;
+    PDF_SLIDES?: string;
+    PPTX?: string;
+}
+
+// @beta
+export interface IScheduledEmailDialogAttachmentWidget {
+    insight?: IInsight;
+    isOnActiveTab: boolean;
+    tabId: string;
+    widget: IInsightWidget;
+}
+
+// @beta
 export interface IScheduledEmailDialogContextValue {
+    attachmentWidgets?: IScheduledEmailDialogAttachmentWidget[];
     attributeFiltersModeMap: Map<string, DashboardAttributeFilterConfigMode>;
     commonDateFilterId?: string;
     commonDateFilterMode: DashboardDateFilterConfigMode;
@@ -9160,6 +9218,8 @@ export interface IScheduledEmailSaveState {
 // @beta
 export interface IScheduledExportActionsContextValue {
     applyCurrentScheduleTimezone: () => void;
+    onAttachmentChange: (attachmentId: string, change: IScheduledEmailDialogAttachmentChange) => void;
+    onAttachmentRemove: (attachmentId: string) => void;
     onCsvRawSettingsChange: (settings: IExportDefinitionVisualizationObjectSettings) => void;
     onCsvSettingsChange: (settings: IExportDefinitionVisualizationObjectSettings) => void;
     onDashboardAttachmentsChange: (formats: DashboardAttachmentType[]) => void;
@@ -12095,6 +12155,12 @@ export function ScheduledEmailDialog(props: IScheduledEmailDialogProps): ReactEl
 export function ScheduledEmailDialogActionBar(props: IScheduledEmailDialogActionBarBlockProps): ReactElement;
 
 // @beta
+export type ScheduledEmailDialogAttachmentFormat = DashboardAttachmentType | WidgetAttachmentType;
+
+// @beta
+export function ScheduledEmailDialogAttachments(props: Partial<IScheduledEmailDialogAttachmentsProps>): ReactElement;
+
+// @beta
 export const ScheduledEmailDialogContextProvider: Provider<IScheduledEmailDialogContextValue | undefined>;
 
 // @beta
@@ -13686,7 +13752,7 @@ export const selectSupportsHierarchicalWorkspacesCapability: DashboardSelector<b
 // @internal
 export const selectSupportsKeepingDependentFiltersSelection: DashboardSelector<boolean>;
 
-// @internal
+// @internal @deprecated
 export const selectSupportsKpiWidgetCapability: DashboardSelector<boolean>;
 
 // @internal
@@ -15131,6 +15197,9 @@ export function useSaveScheduledEmailToBackend(input: IUseSaveScheduledEmailCall
 
 // @beta
 export function useScheduledEmailDialogActionBarProps(input: IUseScheduledEmailDialogActionBarPropsInput): IAutomationDialogActionBarProps;
+
+// @beta
+export function useScheduledEmailDialogAttachmentsProps(): IScheduledEmailDialogAttachmentsProps;
 
 // @beta
 export function useScheduledEmailDialogContext(): IScheduledEmailDialogContextValue;

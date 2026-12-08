@@ -11,11 +11,12 @@ import { mapObjectsDeep } from "./utils/mapObjectsDeep.js";
 import { isModelRef } from "./utils/publisherRefs.js";
 import {
     type PublisherStoredVersion,
-    assertPublisherStoredVersion,
+    assertPublisherDeclarativeVersion,
     isPublisherStoredVersion,
-    publisherAsCodeStoredVersion,
     publisherContentVersionV2,
-    unsupportedPublisherStoredVersionIssue,
+    publisherDeclarativeVersions,
+    publisherStoredVersions,
+    unsupportedPublisherVersionIssue,
 } from "./utils/publisherVersionV2.js";
 import {
     type TigerIdType,
@@ -71,37 +72,18 @@ export interface IPublisherModelEntity {
 }
 
 /**
- * The model entity as each stored version stores it.
+ * The model entity as the backend stores it.
  *
  * @alpha
  */
-export type PublisherStoredEntity<E extends IPublisherModelEntity> =
-    | (Omit<E, "version"> & { version: "2" })
-    | (Omit<E, "version" | "content"> & { version: "3"; content: PublisherStoredRefsV3<E["content"]> });
+export type PublisherStoredEntity<E extends IPublisherModelEntity> = Omit<E, "version" | "content"> & {
+    version: PublisherStoredVersion;
+    content: PublisherStoredRefsV3<E["content"]>;
+};
 
 /**
- * The model entity as the stored version given stores it.
- *
- * @alpha
- */
-export type PublisherStoredEntityIn<
-    E extends IPublisherModelEntity,
-    V extends PublisherStoredVersion,
-> = Extract<PublisherStoredEntity<E>, { version: V }>;
-
-/**
- * The model entity as entities as code are stored.
- *
- * @alpha
- */
-export type PublisherAsCodeStoredEntity<E extends IPublisherModelEntity> = PublisherStoredEntityIn<
-    E,
-    typeof publisherAsCodeStoredVersion
->;
-
-/**
- * The model content of a stored entity type: the content of its version 2, or unknown when the type
- * does not name one.
+ * The model content of an entity type: the content of its variant in the model's version 2, or unknown
+ * when the type does not name one.
  *
  * @alpha
  */
@@ -216,10 +198,10 @@ function checked<T>(value: unknown, issues: IPublisherValidationIssueV2[]): Publ
 }
 
 /**
- * Reads a stored document, document template or page template of any stored version into the model's
- * shape and version. Only the version and the references, their types and keys, are checked; the
- * rest of the content is the model validator's to check. Issues in version 3 content then carry the
- * model's paths: a reference's id is at `identifier`, not at `identifier.id`.
+ * Reads a stored document, document template or page template into the model's shape and version.
+ * Any version but the stored one is an issue. Only the version and the references, their types and
+ * keys, are checked; the rest of the content is the model validator's to check. Issues in the content
+ * then carry the model's paths: a reference's id is at `identifier`, not at `identifier.id`.
  *
  * @alpha
  */
@@ -228,13 +210,10 @@ export function readPublisherStoredEntity<E extends IPublisherStoredCandidate>(
 ): PublisherStoredResult<PublisherModelEntityOf<E>> {
     const { version, content } = stored;
     if (!isPublisherStoredVersion(version)) {
-        return { valid: false, issues: [unsupportedPublisherStoredVersionIssue(version)] };
+        return { valid: false, issues: [unsupportedPublisherVersionIssue(version, publisherStoredVersions)] };
     }
     const issues: IPublisherValidationIssueV2[] = [];
-    const modelContent =
-        version === "3"
-            ? mapObjectsDeep(content, (node, path) => modelRef(node, path, issues), "content")
-            : content;
+    const modelContent = mapObjectsDeep(content, (node, path) => modelRef(node, path, issues), "content");
     return checked<PublisherModelEntityOf<E>>(
         { ...stored, version: publisherContentVersionV2, content: modelContent },
         issues,
@@ -242,26 +221,47 @@ export function readPublisherStoredEntity<E extends IPublisherStoredCandidate>(
 }
 
 /**
- * Writes a document, document template or page template the model holds in the stored version given.
- * In version 3, a reference whose type it cannot store or that has a key beside `identifier` and
+ * Reads a declarative document, document template or page template into the model's shape and
+ * version. An entity in the model's own version is already in the model's shape and is returned as it
+ * is; an entity in the stored version is read as {@link readPublisherStoredEntity} reads it. Any other
+ * version is an issue.
+ *
+ * @internal
+ */
+export function readPublisherDeclarativeEntity<E extends IPublisherStoredCandidate>(
+    entity: E,
+): PublisherStoredResult<PublisherModelEntityOf<E>> {
+    const { version } = entity;
+    if (version === publisherContentVersionV2) {
+        return checked<PublisherModelEntityOf<E>>(entity, []);
+    }
+    if (!isPublisherStoredVersion(version)) {
+        return {
+            valid: false,
+            issues: [unsupportedPublisherVersionIssue(version, publisherDeclarativeVersions)],
+        };
+    }
+    return readPublisherStoredEntity(entity);
+}
+
+/**
+ * Writes a document, document template or page template the model holds as the backend stores it. A
+ * reference whose type the stored version cannot store or that has a key beside `identifier` and
  * `type` is an issue.
  *
  * @alpha
  */
-export function writePublisherStoredEntity<E extends IPublisherModelEntity, V extends PublisherStoredVersion>(
+export function writePublisherStoredEntity<E extends IPublisherModelEntity>(
     entity: E,
-    version: V,
-): PublisherStoredResult<PublisherStoredEntityIn<E, V>> {
-    if (version === "2") {
-        return checked<PublisherStoredEntityIn<E, V>>({ ...entity, version }, []);
-    }
+): PublisherStoredResult<PublisherStoredEntity<E>> {
     const issues: IPublisherValidationIssueV2[] = [];
     const content = mapObjectsDeep(
         entity.content,
         (node, path) => storedRefV3(node, path, issues),
         "content",
     );
-    return checked<PublisherStoredEntityIn<E, V>>({ ...entity, version, content }, issues);
+    const version: PublisherStoredVersion = "3";
+    return checked<PublisherStoredEntity<E>>({ ...entity, version, content }, issues);
 }
 
 function valueOrThrow<T>(result: PublisherStoredResult<T>, errorContext: IErrorContext | undefined): T {
@@ -273,27 +273,27 @@ function valueOrThrow<T>(result: PublisherStoredResult<T>, errorContext: IErrorC
 }
 
 /**
- * The stored entity as the model holds it. A version the module does not know is the
- * unsupported-version error.
+ * The declarative entity as the model holds it, read as {@link readPublisherDeclarativeEntity} reads
+ * it. A version it does not read is the unsupported-version error.
  *
  * @internal
  */
-export function readPublisherStoredEntityAsCode<E extends IPublisherStoredCandidate>(
-    stored: E,
+export function readPublisherDeclarativeEntityAsCode<E extends IPublisherStoredCandidate>(
+    entity: E,
     errorContext: IErrorContext | undefined,
 ): PublisherModelEntityOf<E> {
-    assertPublisherStoredVersion(stored, errorContext);
-    return valueOrThrow(readPublisherStoredEntity(stored), errorContext);
+    assertPublisherDeclarativeVersion(entity, errorContext);
+    return valueOrThrow(readPublisherDeclarativeEntity(entity), errorContext);
 }
 
 /**
- * The model entity in the version that entities as code are stored in.
+ * The model entity as the backend stores it.
  *
  * @internal
  */
 export function writePublisherStoredEntityAsCode<E extends IPublisherModelEntity>(
     entity: E,
     errorContext: IErrorContext | undefined,
-): PublisherAsCodeStoredEntity<E> {
-    return valueOrThrow(writePublisherStoredEntity(entity, publisherAsCodeStoredVersion), errorContext);
+): PublisherStoredEntity<E> {
+    return valueOrThrow(writePublisherStoredEntity(entity), errorContext);
 }

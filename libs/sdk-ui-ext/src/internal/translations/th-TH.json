@@ -672,6 +672,7 @@
     "objectShare.adminNote": "คุณและผู้ดูแลระบบคนอื่นๆ มีสิทธิ์เข้าถึงออบเจ็กต์ทั้งหมดอย่างเต็มรูปแบบ",
     "objectShare.visualizationManagerNote": "คุณสามารถแก้ไขและแชร์การแสดงภาพข้อมูลใด ๆ ในพื้นที่ทำงานนี้ได้",
     "objectShare.grantee.coveredByWorkspacePermission": "สิทธิ์ในพื้นที่ทำงานของคุณอนุญาตให้คุณแก้ไขและแชร์การแสดงภาพข้อมูลทั้งหมด ดังนั้นจึงไม่สามารถลดหรือเอาสิทธิ์นี้ออกได้ที่นี่",
+    "objectShare.grantee.soleEditor": "คุณเป็นเพียงคนเดียวที่มีสิทธิ์แก้ไขออบเจ็กต์นี้ โปรดให้สิทธิ์แก้ไขแก่ผู้อื่นก่อน",
     "objectShare.emptyGrantees": "ยังไม่ได้แชร์ออบเจ็กต์กับใครเลย",
     "objectShare.emptyGrantees.hint": "เพิ่มผู้ใช้หรือกลุ่มผู้ใช้",
     "objectShare.toast.granteeAdded": "สำเร็จ! อนุญาตการเข้าถึงแล้ว",

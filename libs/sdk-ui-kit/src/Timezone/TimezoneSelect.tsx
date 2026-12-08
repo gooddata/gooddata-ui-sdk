@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { type ReactElement, type ReactNode, useMemo, useState } from "react";
+import { type ReactElement, type ReactNode, useId, useMemo, useState } from "react";
 
 import { useIntl } from "react-intl";
 
@@ -14,6 +14,7 @@ import { Dropdown, type IDropdownButtonRenderProps } from "../Dropdown/Dropdown.
 import { DropdownButton } from "../Dropdown/DropdownButton.js";
 import { Input } from "../Form/Input.js";
 import { NoData } from "../NoData/NoData.js";
+import { type IAccessibilityConfigBase } from "../typings/accessibility.js";
 import { type IAlignPoint } from "../typings/positioning.js";
 
 import {
@@ -118,21 +119,21 @@ export interface ITimezoneSelectProps {
     searchPlaceholder: string;
 
     /**
-     * Accessibility label of the listbox.
+     * Accessibility attributes of the default dropdown trigger. Its label (`ariaLabelledBy`, or `ariaLabel`)
+     * names the trigger together with the selected value, and names the list of time zones. Ignored when a
+     * custom trigger is rendered via `renderButton`.
      */
-    ariaLabel: string;
+    accessibilityConfig: IAccessibilityConfigBase &
+        (
+            | { ariaLabel: NonNullable<IAccessibilityConfigBase["ariaLabel"]> }
+            | { ariaLabelledBy: NonNullable<IAccessibilityConfigBase["ariaLabelledBy"]> }
+        );
 
     /**
      * Id of the default dropdown trigger, so a visible `<label htmlFor>` can be associated
      * with it. Ignored when a custom trigger is rendered via `renderButton`.
      */
     id?: string;
-
-    /**
-     * Ids of elements describing the default dropdown trigger (`aria-describedby`), e.g. an
-     * adjacent hint text. Ignored when a custom trigger is rendered via `renderButton`.
-     */
-    ariaDescribedBy?: string;
 
     /**
      * Label shown when the search yields no results.
@@ -243,9 +244,8 @@ export function TimezoneSelect({
     specialItems = [],
     placeholder = "",
     searchPlaceholder,
-    ariaLabel,
+    accessibilityConfig,
     id,
-    ariaDescribedBy,
     noMatchLabel,
     isDisabled,
     header,
@@ -254,6 +254,11 @@ export function TimezoneSelect({
 }: ITimezoneSelectProps): ReactElement {
     const intl = useIntl();
     const [searchString, setSearchString] = useState("");
+    const valueId = useId();
+    const generatedButtonId = useId();
+    const listboxId = useId();
+    const buttonId = id ?? generatedButtonId;
+    const { ariaLabel, ariaLabelledBy } = accessibilityConfig;
 
     const selectedSpecialItem = specialItems.find((item) => item.id === value);
     const buttonLabel = selectedSpecialItem
@@ -285,6 +290,7 @@ export function TimezoneSelect({
             closeOnOutsideClick
             alignPoints={DROPDOWN_ALIGN_POINTS}
             className="gd-timezone-select s-timezone-select"
+            accessibilityConfig={{ popupRole: "dialog" }}
             onOpenStateChanged={(isOpen) => {
                 if (!isOpen) {
                     setSearchString("");
@@ -295,19 +301,21 @@ export function TimezoneSelect({
                     renderButton({ ...renderProps, buttonLabel, value, isDisabled })
                 ) : (
                     <DropdownButton
-                        value={buttonLabel}
+                        value={buttonLabel ? <span id={valueId}>{buttonLabel}</span> : undefined}
+                        title={buttonLabel}
                         isOpen={renderProps.isOpen}
                         onClick={renderProps.toggleDropdown}
                         disabled={isDisabled}
-                        id={id}
+                        id={buttonId}
                         dropdownId={renderProps.dropdownId}
                         buttonRef={renderProps.buttonRef}
                         accessibilityConfig={{
-                            ariaLabel,
-                            ariaDescribedBy,
+                            ...accessibilityConfig,
+                            // Normally if both aria-label and button text is applied, the screen reader announces only the label. Make sure that is not the case.
+                            ariaLabelledBy: `${ariaLabelledBy ?? buttonId} ${valueId}`,
                             ariaExpanded: renderProps.isOpen,
-                            popupType: "listbox",
-                            // A plain button that toggles a listbox popup. Using role="button" (rather
+                            popupType: "dialog",
+                            // A plain button that toggles a dialog popup holding a search and a listbox. Using role="button" (rather
                             // than the DropdownButton default of "combobox") avoids the WCAG 4.1.2
                             // requirement that a combobox always expose aria-controls — our listbox only
                             // exists in the DOM while open.
@@ -318,7 +326,12 @@ export function TimezoneSelect({
                 )
             }
             renderBody={({ closeDropdown, ariaAttributes }) => (
-                <div className="gd-timezone-select__body s-timezone-select-body">
+                <div
+                    className="gd-timezone-select__body s-timezone-select-body"
+                    id={ariaAttributes.id}
+                    role={ariaAttributes.role}
+                    aria-label={intl.formatMessage({ id: "timezoneSelect.dialog.accessibility.label" })}
+                >
                     {header}
                     <div className="gd-timezone-select__search s-timezone-select-search">
                         <Input
@@ -366,7 +379,12 @@ export function TimezoneSelect({
                                 onChange(item.data);
                             }}
                             onClose={closeDropdown}
-                            ariaAttributes={ariaAttributes}
+                            shouldSelectOnOptionClick
+                            ariaAttributes={{
+                                id: listboxId,
+                                "aria-labelledby": ariaLabelledBy,
+                                "aria-label": ariaLabel,
+                            }}
                             isCompact
                             dataTestId="s-timezone-select-list"
                             itemDataTestId="s-timezone-select-item"

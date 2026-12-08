@@ -672,6 +672,7 @@
     "objectShare.adminNote": "Vous et les autres administrateurs disposez d’un accès complet à tous les objets.",
     "objectShare.visualizationManagerNote": "Vous pouvez modifier et partager toute visualisation dans cet espace de travail.",
     "objectShare.grantee.coveredByWorkspacePermission": "Vos autorisations d’espace de travail vous permettent de modifier et de partager toutes les visualisations. Cet accès ne peut donc pas être réduit ni supprimé ici.",
+    "objectShare.grantee.soleEditor": "Vous êtes la seule personne autorisée à modifier cet objet. Accordez d’abord l’autorisation de modification à une autre personne.",
     "objectShare.emptyGrantees": "L’objet n’a été partagé avec personne.",
     "objectShare.emptyGrantees.hint": "Ajouter des utilisateurs ou des groupes d’utilisateurs.",
     "objectShare.toast.granteeAdded": "Succès ! L’accès a été accordé.",

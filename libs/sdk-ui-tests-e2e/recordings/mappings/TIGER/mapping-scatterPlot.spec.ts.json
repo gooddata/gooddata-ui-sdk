@@ -30,7 +30,7 @@
                                             "format": {
                                                 "locale": "en-US",
                                                 "pattern": "y",
-                                                "timezone": "America/Juneau"
+                                                "timezone": "Etc/UTC"
                                             },
                                             "granularity": "YEAR",
                                             "label": {
@@ -91,7 +91,7 @@
                             }
                         ],
                         "links": {
-                            "executionResult": "d64586b5cbb1aee23c6d43ef14ee119418b7e39f:05d05da3a768f7af7d5744ace84e63394f00d85ac6ccb42c4b19971a2390d61f"
+                            "executionResult": "c9b856447bf747015e21a6969bb60edeede61885:704aadc0ca645d6009684230a3196b605b836e58ef332416b2c494018ea12cfb"
                         }
                     }
                 },
@@ -164,7 +164,7 @@
                                             "format": {
                                                 "locale": "en-US",
                                                 "pattern": "y",
-                                                "timezone": "America/Juneau"
+                                                "timezone": "Etc/UTC"
                                             },
                                             "granularity": "YEAR",
                                             "label": {
@@ -204,7 +204,7 @@
                             }
                         ],
                         "links": {
-                            "executionResult": "0837f6da60f3f98c6260c501debfd7ee9dfc5f06:ee548f29e89aee700b751c307598a18891a0afff74e90fd5de1fd7612932ebdb"
+                            "executionResult": "463adee9d0dee195728bf7717cf4f9306352ab3a:e1825f1840e5882553c4bed14a214be98ebe620e49254cda91af01ddc630ad5a"
                         }
                     }
                 },
@@ -227,9 +227,9 @@
             }
         },
         {
-            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_0837f6da60f3f98c6260c501debfd7ee9dfc5f06ee548f29e89aee700b751c307598a18891a0afff74e90fd5de1fd7612932ebdb",
+            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_463adee9d0dee195728bf7717cf4f9306352ab3ae1825f1840e5882553c4bed14a214be98ebe620e49254cda91af01ddc630ad5a",
             "request": {
-                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/0837f6da60f3f98c6260c501debfd7ee9dfc5f06%3Aee548f29e89aee700b751c307598a18891a0afff74e90fd5de1fd7612932ebdb",
+                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/463adee9d0dee195728bf7717cf4f9306352ab3a%3Ae1825f1840e5882553c4bed14a214be98ebe620e49254cda91af01ddc630ad5a",
                 "method": "GET"
             },
             "response": {
@@ -454,9 +454,9 @@
             }
         },
         {
-            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_d64586b5cbb1aee23c6d43ef14ee119418b7e39f05d05da3a768f7af7d5744ace84e63394f00d85ac6ccb42c4b19971a2390d61f",
+            "name": "api_v1_actions_workspaces_c76e0537d0614abb0027f7c992656b964922506f_execution_afm_execute_result_c9b856447bf747015e21a6969bb60edeede61885704aadc0ca645d6009684230a3196b605b836e58ef332416b2c494018ea12cfb",
             "request": {
-                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/d64586b5cbb1aee23c6d43ef14ee119418b7e39f%3A05d05da3a768f7af7d5744ace84e63394f00d85ac6ccb42c4b19971a2390d61f",
+                "url": "/api/v1/actions/workspaces/c76e0537d0614abb0027f7c992656b964922506f/execution/afm/execute/result/c9b856447bf747015e21a6969bb60edeede61885%3A704aadc0ca645d6009684230a3196b605b836e58ef332416b2c494018ea12cfb",
                 "method": "GET"
             },
             "response": {
@@ -691,7 +691,7 @@
                 "jsonBody": [
                     {
                         "content": {
-                            "value": "America/Juneau"
+                            "value": "Etc/UTC"
                         },
                         "id": "timezone",
                         "type": "TIMEZONE"
@@ -711,14 +711,6 @@
                         },
                         "id": "activeColorPalette",
                         "type": "ACTIVE_COLOR_PALETTE"
-                    },
-                    {
-                        "content": {
-                            "id": "",
-                            "type": "llmEndpoint"
-                        },
-                        "id": "activeLlmEndpoint",
-                        "type": "ACTIVE_LLM_ENDPOINT"
                     },
                     {
                         "content": {
@@ -897,6 +889,14 @@
                     },
                     {
                         "content": {
+                            "id": "",
+                            "type": "workspaceExportTemplate"
+                        },
+                        "id": "defaultExportTemplate",
+                        "type": "DEFAULT_EXPORT_TEMPLATE"
+                    },
+                    {
+                        "content": {
                             "value": true
                         },
                         "id": "enableSnapshotExport",
@@ -996,6 +996,13 @@
                     },
                     {
                         "content": {
+                            "value": 365
+                        },
+                        "id": "conversationRetentionDays",
+                        "type": "CONVERSATION_RETENTION_DAYS"
+                    },
+                    {
+                        "content": {
                             "value": true
                         },
                         "id": "sortCaseSensitive",
@@ -1017,6 +1024,13 @@
                     },
                     {
                         "content": {
+                            "formats": {}
+                        },
+                        "id": "dateFormatOverride",
+                        "type": "DATE_FORMAT_OVERRIDE"
+                    },
+                    {
+                        "content": {
                             "value": false
                         },
                         "id": "enableAiOnData",
@@ -1024,10 +1038,45 @@
                     },
                     {
                         "content": {
+                            "value": false
+                        },
+                        "id": "enableAiDataObfuscation",
+                        "type": "ENABLE_AI_DATA_OBFUSCATION"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "enableAiTraceObfuscation",
+                        "type": "ENABLE_AI_TRACE_OBFUSCATION"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "enableAiPersistenceObfuscation",
+                        "type": "ENABLE_AI_PERSISTENCE_OBFUSCATION"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "enablePartialDataResults",
+                        "type": "ENABLE_PARTIAL_DATA_RESULTS"
+                    },
+                    {
+                        "content": {
                             "value": "application/vnd.gooddata.api+json"
                         },
                         "id": "apiEntitiesDefaultContentMediaType",
                         "type": "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "enableNullJoins",
+                        "type": "ENABLE_NULL_JOINS"
                     },
                     {
                         "content": {
@@ -1056,6 +1105,64 @@
                         },
                         "id": "certifyParentObjects",
                         "type": "CERTIFY_PARENT_OBJECTS"
+                    },
+                    {
+                        "content": {
+                            "value": "Native"
+                        },
+                        "id": "hyperLogLogType",
+                        "type": "HLL_TYPE"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "enableTimezoneChange",
+                        "type": "ENABLE_TIMEZONE_CHANGE"
+                    },
+                    {
+                        "content": {
+                            "allowedUris": [],
+                            "deniedUris": [],
+                            "mode": "allowlist"
+                        },
+                        "id": "authorizationServerRedirectPolicy",
+                        "type": "AUTHORIZATION_SERVER_REDIRECT_POLICY"
+                    },
+                    {
+                        "content": {
+                            "value": "RESTRICTED"
+                        },
+                        "id": "defaultVisualizationVisibility",
+                        "type": "DEFAULT_VISUALIZATION_VISIBILITY"
+                    },
+                    {
+                        "content": {
+                            "value": "RESTRICTED"
+                        },
+                        "id": "defaultMetricVisibility",
+                        "type": "DEFAULT_METRIC_VISIBILITY"
+                    },
+                    {
+                        "content": {
+                            "value": false
+                        },
+                        "id": "grantManageVisualizationsWithAnalyze",
+                        "type": "GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE"
+                    },
+                    {
+                        "content": {
+                            "value": "STARROCKS"
+                        },
+                        "id": "queryEngine",
+                        "type": "QUERY_ENGINE"
+                    },
+                    {
+                        "content": {
+                            "value": true
+                        },
+                        "id": "aiLakeCredentialVending",
+                        "type": "AI_LAKE_CREDENTIAL_VENDING"
                     }
                 ],
                 "headers": {
@@ -1101,7 +1208,7 @@
                 "jsonBody": {
                     "data": {
                         "attributes": {
-                            "name": "E2E_SDK_cypress_test -- 2026-03-27T22:34:41.556Z"
+                            "name": "E2E_SDK_cypress_test_1796657492776"
                         },
                         "id": "c76e0537d0614abb0027f7c992656b964922506f",
                         "meta": {
@@ -1121,6 +1228,11 @@
                                 "WRITE_KNOWLEDGE_DOCUMENTS",
                                 "READ_KNOWLEDGE_DOCUMENTS",
                                 "CREATE_FILTER_VIEW",
+                                "CREATE_METRIC",
+                                "MANAGE_VISUALIZATIONS",
+                                "CREATE_VISUALIZATION",
+                                "CREATE_COMPUTED_ATTRIBUTE",
+                                "CREATE_DOCUMENT",
                                 "VIEW"
                             ]
                         },
@@ -1149,8 +1261,17 @@
         {
             "name": "api_v1_entities_workspaces_c76e0537d0614abb0027f7c992656b964922506f_visualizationobjects_3fb464aa-4a2c-4412-8811-609e5d6e06a5",
             "request": {
-                "url": "/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/visualizationObjects/3fb464aa-4a2c-4412-8811-609e5d6e06a5",
-                "method": "GET"
+                "urlPath": "/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/visualizationObjects/3fb464aa-4a2c-4412-8811-609e5d6e06a5",
+                "method": "GET",
+                "queryParameters": {
+                    "include": {
+                        "hasExactly": [
+                            {
+                                "equalTo": "parameters"
+                            }
+                        ]
+                    }
+                }
             },
             "response": {
                 "status": 200,
@@ -1256,7 +1377,7 @@
                         "type": "visualizationObject"
                     },
                     "links": {
-                        "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/visualizationObjects/3fb464aa-4a2c-4412-8811-609e5d6e06a5"
+                        "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/visualizationObjects/3fb464aa-4a2c-4412-8811-609e5d6e06a5?include=parameters"
                     }
                 },
                 "headers": {
@@ -1288,11 +1409,7 @@
                 "jsonBody": {
                     "entitlements": [
                         {
-                            "name": "AutomationRecipientCount",
-                            "value": "10"
-                        },
-                        {
-                            "expiry": "2028-04-26",
+                            "expiry": "2030-04-26",
                             "name": "Contract"
                         },
                         {
@@ -1302,6 +1419,9 @@
                         {
                             "name": "Tier",
                             "value": "Professional"
+                        },
+                        {
+                            "name": "UnlimitedAutomationRecipients"
                         },
                         {
                             "name": "UnlimitedAutomations"
@@ -1341,24 +1461,27 @@
                                 "key": "default/50e8946c-ef93-4748-bfb1-f0522214cc69/uUu2Xu6caqiAhVHcvaPoVifhQPQFxYKaSe0l5Abl"
                             },
                             "context": {
+                                "controlledFeatureRollout": "",
+                                "dataCenter": "stg11",
                                 "earlyAccess": "",
-                                "earlyAccessValues": []
+                                "earlyAccessValues": [],
+                                "tier": "Professional"
                             }
                         }
                     },
                     "links": {
-                        "organization": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/admin/organizations/automation-ui",
+                        "organization": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/admin/organizations/automation",
                         "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/profile",
                         "user": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/users/admin"
                     },
-                    "organizationId": "automation-ui",
-                    "organizationName": "Staging Automation UI",
+                    "organizationId": "automation",
+                    "organizationName": "automation",
                     "permissions": ["MANAGE", "SELF_CREATE_TOKEN", "BASE_UI_ACCESS"],
                     "telemetryConfig": {
                         "context": {
                             "deploymentId": "deploymentId",
-                            "organizationHash": "ae9c5834d7f32ed2a3d5bc5126f3020a649057ec",
-                            "userHash": "9774a4bc8775287d90fafa811af0a6d0a26f6f1f"
+                            "organizationHash": "8b0b0d9ec14e6021fa3872d978ada507cf4dfbbf",
+                            "userHash": "e7e38769a194074b1a3db0277e491f60f678f6fe"
                         },
                         "services": {
                             "openTelemetry": {
@@ -1371,137 +1494,6 @@
                 "headers": {
                     "Cache-Control": "max-age=10, private",
                     "Content-Type": "application/json",
-                    "Referrer-Policy": "no-referrer",
-                    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
-                    "Vary": [
-                        "Accept-Encoding",
-                        "Origin",
-                        "Access-Control-Request-Method",
-                        "Access-Control-Request-Headers"
-                    ],
-                    "X-Content-Type-Options": "nosniff",
-                    "X-XSS-Protection": "1; mode=block"
-                }
-            }
-        },
-        {
-            "name": "api_v1_entities_workspaces_c76e0537d0614abb0027f7c992656b964922506f_visualizationobjects_3fb464aa-4a2c-4412-8811-609e5d6e06a5_include_parameters",
-            "request": {
-                "url": "/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/visualizationObjects/3fb464aa-4a2c-4412-8811-609e5d6e06a5?include=parameters",
-                "method": "GET"
-            },
-            "response": {
-                "status": 200,
-                "jsonBody": {
-                    "data": {
-                        "attributes": {
-                            "content": {
-                                "buckets": [
-                                    {
-                                        "items": [
-                                            {
-                                                "measure": {
-                                                    "definition": {
-                                                        "measureDefinition": {
-                                                            "filters": [],
-                                                            "item": {
-                                                                "identifier": {
-                                                                    "id": "amount_bop",
-                                                                    "type": "metric"
-                                                                }
-                                                            }
-                                                        }
-                                                    },
-                                                    "localIdentifier": "e2443104dc0442dcadf04eb8a45996fe",
-                                                    "title": "Amount [BOP]"
-                                                }
-                                            }
-                                        ],
-                                        "localIdentifier": "measures"
-                                    },
-                                    {
-                                        "items": [
-                                            {
-                                                "measure": {
-                                                    "definition": {
-                                                        "measureDefinition": {
-                                                            "filters": [],
-                                                            "item": {
-                                                                "identifier": {
-                                                                    "id": "avg._amount",
-                                                                    "type": "metric"
-                                                                }
-                                                            }
-                                                        }
-                                                    },
-                                                    "localIdentifier": "218a741d464f47c1bd6e7607ba3ca1c3",
-                                                    "title": "Avg. Amount"
-                                                }
-                                            }
-                                        ],
-                                        "localIdentifier": "secondary_measures"
-                                    },
-                                    {
-                                        "items": [
-                                            {
-                                                "attribute": {
-                                                    "displayForm": {
-                                                        "identifier": {
-                                                            "id": "dt_closedate_timestamp.year",
-                                                            "type": "label"
-                                                        }
-                                                    },
-                                                    "localIdentifier": "073f360b71214bbcab4002517983dc1f"
-                                                }
-                                            }
-                                        ],
-                                        "localIdentifier": "attribute"
-                                    },
-                                    {
-                                        "items": [
-                                            {
-                                                "attribute": {
-                                                    "displayForm": {
-                                                        "identifier": {
-                                                            "id": "f_owner.department_id",
-                                                            "type": "label"
-                                                        }
-                                                    },
-                                                    "localIdentifier": "88027b1059024979a33227cfebad0638"
-                                                }
-                                            }
-                                        ],
-                                        "localIdentifier": "segment"
-                                    }
-                                ],
-                                "filters": [],
-                                "properties": {},
-                                "sorts": [],
-                                "version": "2",
-                                "visualizationUrl": "local:scatter"
-                            },
-                            "createdAt": "2024-05-27 09:56",
-                            "description": "",
-                            "title": "Scatter plot segment by attribute"
-                        },
-                        "id": "3fb464aa-4a2c-4412-8811-609e5d6e06a5",
-                        "meta": {
-                            "origin": {
-                                "originId": "c76e0537d0614abb0027f7c992656b964922506f",
-                                "originType": "NATIVE"
-                            }
-                        },
-                        "type": "visualizationObject"
-                    },
-                    "links": {
-                        "self": "https://automation.staging-ui.stg11.panther.intgdc.com/api/v1/entities/workspaces/c76e0537d0614abb0027f7c992656b964922506f/visualizationObjects/3fb464aa-4a2c-4412-8811-609e5d6e06a5"
-                    }
-                },
-                "headers": {
-                    "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
-                    "Content-Type": "application/json",
-                    "Expires": "0",
-                    "Pragma": "no-cache",
                     "Referrer-Policy": "no-referrer",
                     "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
                     "Vary": [

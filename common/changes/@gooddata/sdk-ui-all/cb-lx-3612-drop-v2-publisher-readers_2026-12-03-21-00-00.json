@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-tiger, sdk-code-convertors, sdk-model: Publisher documents, document templates and page templates are read only as stored version 3, and `enablePublisherDocumentV3` is removed. The declarative-to-YAML convertors and the declarative validator still accept an entity in the model's version 2.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

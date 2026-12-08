@@ -9,7 +9,7 @@ import {
     PublisherContentNotSupportedError,
     assertPublisherEntitySupportedV2,
 } from "@gooddata/sdk-backend-spi";
-import { type PublisherStoredVersion, writePublisherStoredEntity } from "@gooddata/sdk-code-convertors";
+import { writePublisherStoredEntity } from "@gooddata/sdk-code-convertors";
 import {
     type IPublisherDocumentDefinitionV2,
     type IPublisherDocumentTemplateDefinitionV2,
@@ -42,15 +42,14 @@ function descriptiveAttributes({
 
 function storedAttributes<T extends { content: unknown }>(
     entity: PublisherEntityDefinitionV2,
-    version: PublisherStoredVersion,
 ): StoredAttributes<T> {
     assertPublisherEntitySupportedV2(entity);
-    const written = writePublisherStoredEntity(entity, version);
+    const written = writePublisherStoredEntity(entity);
     if (!written.valid) {
-        throw new PublisherContentNotSupportedError(`The content cannot be stored in version ${version}.`, {
+        throw new PublisherContentNotSupportedError("The content cannot be stored in version 3.", {
             ref: entity.ref,
             title: entity.title,
-            version,
+            version: "3",
             issues: written.issues,
         });
     }
@@ -58,32 +57,30 @@ function storedAttributes<T extends { content: unknown }>(
         title: entity.title,
         ...descriptiveAttributes(entity),
         version: written.value.version,
-        // The generated client types the content as version 2, which assertPublisherEntitySupportedV2
-        // has checked. Version 3 differs only in the references, wrapped by writePublisherStoredEntity.
+        // The generated client types the content as the model's, which assertPublisherEntitySupportedV2
+        // has checked. The stored content differs only in the references, wrapped by
+        // writePublisherStoredEntity.
         content: written.value.content as T["content"],
     };
 }
 
 export function convertPublisherPageTemplateToBackendV2(
     template: IPublisherPageTemplateDefinitionV2,
-    version: PublisherStoredVersion,
 ): JsonApiPublisherDocumentPageTemplateInAttributes {
-    return storedAttributes<JsonApiPublisherDocumentPageTemplateInAttributes>(template, version);
+    return storedAttributes<JsonApiPublisherDocumentPageTemplateInAttributes>(template);
 }
 
 export function convertPublisherDocumentTemplateToBackendV2(
     template: IPublisherDocumentTemplateDefinitionV2,
-    version: PublisherStoredVersion,
 ): JsonApiPublisherDocumentTemplateInAttributes {
-    return storedAttributes<JsonApiPublisherDocumentTemplateInAttributes>(template, version);
+    return storedAttributes<JsonApiPublisherDocumentTemplateInAttributes>(template);
 }
 
 export function convertPublisherDocumentToBackendV2(
     publisherDocument: IPublisherDocumentDefinitionV2,
-    version: PublisherStoredVersion,
 ): JsonApiPublisherDocumentInAttributes {
     return {
-        ...storedAttributes<JsonApiPublisherDocumentInAttributes>(publisherDocument, version),
+        ...storedAttributes<JsonApiPublisherDocumentInAttributes>(publisherDocument),
         period: publisherDocument.period,
     };
 }

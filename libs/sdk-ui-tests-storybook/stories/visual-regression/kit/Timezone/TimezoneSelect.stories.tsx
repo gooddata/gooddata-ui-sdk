@@ -15,7 +15,7 @@ const headerStyle = { marginBottom: "6px" };
 
 const labels = {
     searchPlaceholder: "Search ...",
-    ariaLabel: "Time zone",
+    accessibilityConfig: { ariaLabel: "Time zone" },
     noMatchLabel: "No matching time zone.",
 };
 

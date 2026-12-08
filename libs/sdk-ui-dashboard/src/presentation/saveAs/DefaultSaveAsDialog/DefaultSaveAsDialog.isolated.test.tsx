@@ -25,7 +25,6 @@ vi.mock("./useSaveAs.js", () => ({
         return {
             locale: "en-US",
             dashboardTitle: "ABC Title",
-            isKpiWidgetEnabled: false,
             isDashboardSaving: false,
             isDashboardLoaded: true,
             isInEditMode: false,

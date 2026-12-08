@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-tiger: A workspace catalog loads its metrics, facts, attributes and computed attributes in pages of 1000 items instead of 250, unless the caller sets a page size with `withPageSize` or the `pageSize` option. A large catalog therefore needs about a quarter of the requests.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

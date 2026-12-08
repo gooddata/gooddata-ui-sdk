@@ -12,7 +12,6 @@ import {
     type CommandProcessingStatus,
     useDashboardCommandProcessing,
 } from "../../../model/react/useDashboardCommandProcessing.js";
-import { selectBackendCapabilities } from "../../../model/store/backendCapabilities/backendCapabilitiesSelectors.js";
 import { selectLocale } from "../../../model/store/config/configSelectors.js";
 import { selectDashboardTitle } from "../../../model/store/meta/metaSelectors.js";
 import { selectIsInEditMode } from "../../../model/store/renderMode/renderModeSelectors.js";
@@ -23,7 +22,6 @@ interface IUseSaveAsResult {
     dashboardTitle: string;
     isDashboardSaving: boolean;
     isDashboardLoaded: boolean;
-    isKpiWidgetEnabled: boolean;
     isInEditMode: boolean;
 
     /**
@@ -65,7 +63,6 @@ export const useSaveAs = (props: IUseSaveAsProps): IUseSaveAsResult => {
     const { onSubmit, onSubmitSuccess, onSubmitError } = props;
     const locale = useDashboardSelector(selectLocale);
     const dashboardTitle = useDashboardSelector(selectDashboardTitle);
-    const capabilities = useDashboardSelector(selectBackendCapabilities);
     const isDashboardSaving = useDashboardSelector(selectIsDashboardSaving);
     const isInEditMode = useDashboardSelector(selectIsInEditMode);
 
@@ -100,7 +97,6 @@ export const useSaveAs = (props: IUseSaveAsProps): IUseSaveAsResult => {
     return {
         locale,
         dashboardTitle,
-        isKpiWidgetEnabled: capabilities.supportsKpiWidget ?? false,
         isDashboardLoaded: true,
         isDashboardSaving,
         isInEditMode,

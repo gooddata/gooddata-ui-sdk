@@ -5965,8 +5965,11 @@ export interface ITimezoneSelectButtonRenderProps extends IDropdownButtonRenderP
 
 // @internal
 export interface ITimezoneSelectProps {
-    ariaDescribedBy?: string;
-    ariaLabel: string;
+    accessibilityConfig: IAccessibilityConfigBase & ({
+        ariaLabel: NonNullable<IAccessibilityConfigBase["ariaLabel"]>;
+    } | {
+        ariaLabelledBy: NonNullable<IAccessibilityConfigBase["ariaLabelledBy"]>;
+    });
     header?: ReactNode;
     id?: string;
     // (undocumented)

@@ -45,6 +45,11 @@ export interface IUseAutomationFiltersSelect {
     availableFiltersAsVisibleFilters: IAutomationVisibleFilter[] | undefined;
     filtersForNewAutomation: FilterContextItem[];
     /**
+     * The default selected filters the widget ignores, which the widget's filters leave out; empty
+     * without a widget. The other widgets of a scheduled export still apply them.
+     */
+    filtersIgnoredByWidget: FilterContextItem[];
+    /**
      * Filters for new automation structured per tab.
      * Only provided for whole dashboard automations when dashboard tabs feature is enabled
      * and there are multiple tabs. When provided, the component should render filters grouped by tab.
@@ -168,6 +173,7 @@ export const useAutomationFiltersSelect = ({
         commonDateFilterId,
         isFilterRestricted,
         parameters: { enabled: parametersEnabled },
+        defaultSelectedFilters,
     } = useAutomationsContext();
     const availableFiltersWithoutIgnoredWidgetFilters = useMemo(
         () => removeIgnoredWidgetFilters(availableFilters, widget),
@@ -179,6 +185,10 @@ export const useAutomationFiltersSelect = ({
     );
 
     const filtersForNewAutomation = useDefaultSelectedFiltersForNewAutomation(widget);
+    const filtersIgnoredByWidget = useMemo(
+        () => defaultSelectedFilters.filter((filter) => !filtersForNewAutomation.includes(filter)),
+        [defaultSelectedFilters, filtersForNewAutomation],
+    );
     const filtersForExistingAutomation = useDefaultSelectedFiltersForExistingAutomation(
         automationToEdit,
         availableFiltersAsVisibleFilters,
@@ -268,6 +278,7 @@ export const useAutomationFiltersSelect = ({
         availableFilters: availableFiltersWithoutIgnoredWidgetFilters,
         availableFiltersAsVisibleFilters: availableFiltersAsVisibleFilters,
         filtersForNewAutomation,
+        filtersIgnoredByWidget,
         // filters by tab data
         editedAutomationFiltersByTab,
         setEditedAutomationFiltersByTab,

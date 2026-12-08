@@ -60,13 +60,44 @@ export interface ISnapshotAndSaveRecordingOptions {
 }
 
 /**
+ * URLs whose different responses are recorded as a scenario, in the order of the recording:
+ * execution results, and the LLM provider and organization setting entities that the GenAI
+ * tests change and read again.
+ *
+ * Every other request is recorded once. Recording all requests as scenarios stores the response
+ * of a request again whenever it differs (e.g. by the order of the items in a list), which
+ * multiplies the size of the recordings.
+ */
+const SCENARIO_URL_PATTERN = "executionResults|llmProviders|organizationSettings";
+
+async function takeSnapshot(
+    host: string,
+    repeatsAsScenarios: boolean,
+    urlPattern: string,
+): Promise<IGoodmockMapping[]> {
+    const response = await fetch(`http://${host}/__admin/recordings/snapshot`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            repeatsAsScenarios,
+            filters: { urlPattern },
+            persist: false,
+            ...snapshotParams,
+        }),
+    });
+    const data = (await response.json()) as { mappings: IGoodmockMapping[] };
+
+    return data.mappings;
+}
+
+/**
  * @internal
  * Snapshot goodmock recordings, save the combined mappings to a JSON file
  * on disk, and sanitize any credentials from the output.
  *
- * A single snapshot is taken with repeatsAsScenarios enabled: goodmock turns a
- * request into a scenario chain only when its responses differ across the
- * recording, so stateful sequences are preserved and everything else stays flat.
+ * Two snapshots are taken. Requests whose URL matches `SCENARIO_URL_PATTERN` are recorded
+ * with repeatsAsScenarios, so the different responses of one request are replayed in order.
+ * Every other request is recorded once, with one response.
  *
  * @param host - Goodmock host:port (e.g. "backend-mock:8080")
  * @param mappingFilePath - Absolute path to write the mapping JSON file to
@@ -86,23 +117,10 @@ export async function snapshotAndSaveRecording(
         leakPatterns,
         sanitizeMappings,
     } = options;
-    // Snapshot everything with scenarios enabled. goodmock only emits a scenario
-    // chain when a given request produced *different* responses across the
-    // recording; identical repeats collapse to a single mapping. This captures
-    // stateful sequences (e.g. a GET whose result changes after a POST) that the
-    // old per-URL dedup path silently dropped, while keeping idempotent traffic flat.
-    const snapshotRes = await fetch(`http://${host}/__admin/recordings/snapshot`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            repeatsAsScenarios: true,
-            persist: false,
-            ...snapshotParams,
-        }),
-    });
-    const snapshotData = (await snapshotRes.json()) as { mappings: IGoodmockMapping[] };
+    const plainMappings = await takeSnapshot(host, false, `((?!${SCENARIO_URL_PATTERN}).)*`);
+    const scenarioMappings = await takeSnapshot(host, true, `.*(${SCENARIO_URL_PATTERN}).*`);
 
-    const mappings = [...snapshotData.mappings];
+    const mappings = [...plainMappings, ...scenarioMappings];
 
     // An empty snapshot means the recording journal was lost (e.g. a worker crash re-ran the
     // beforeAll reset mid-spec) or the spec made no requests at all. Never overwrite a previous

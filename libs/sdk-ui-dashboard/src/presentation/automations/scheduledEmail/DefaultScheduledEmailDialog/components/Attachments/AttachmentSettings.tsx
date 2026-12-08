@@ -1,6 +1,6 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { type Ref, useId, useMemo, useState } from "react";
+import { type ReactElement, type Ref, useId, useMemo, useState } from "react";
 
 import { FormattedMessage, useIntl } from "react-intl";
 
@@ -47,7 +47,10 @@ const DEFAULT_PDF_ORIENTATION: PdfOrientation = "portrait";
 type PdfPageOrientation = "PORTRAIT" | "LANDSCAPE";
 type PdfOrientation = NonNullable<IExportDefinitionVisualizationObjectSettings["orientation"]>;
 
-type IAttachmentSettingsType = "XLSX" | "PDF_TABULAR" | "CSV" | "CSV_RAW";
+/**
+ * A format with export settings.
+ */
+export type IAttachmentSettingsType = "XLSX" | "PDF_TABULAR" | "CSV" | "CSV_RAW";
 
 export interface IAttachmentSettingsProps {
     type: IAttachmentSettingsType;
@@ -82,8 +85,35 @@ const mapPageOrientationToLegacyOrientation = (
     return undefined;
 };
 
-export function AttachmentSettings({ type, settings, onSettingsChange }: IAttachmentSettingsProps) {
-    const intl = useIntl();
+/**
+ * State of the settings form of one format: the edited values, whether they can be saved, and the
+ * settings they make.
+ */
+export interface IAttachmentSettingsForm {
+    type: IAttachmentSettingsType;
+    mergeHeaders: boolean;
+    setMergeHeaders: (value: boolean) => void;
+    exportInfo: boolean;
+    setExportInfo: (value: boolean) => void;
+    pageSize: PdfPageSize;
+    setPageSize: (value: PdfPageSize) => void;
+    pageOrientation: PdfPageOrientation;
+    setPageOrientation: (value: PdfPageOrientation) => void;
+    csvDelimiterValue: ReturnType<typeof getCsvDelimiterState>;
+    setCsvDelimiterValue: (value: ReturnType<typeof getCsvDelimiterState>) => void;
+    csvValidationError: ReturnType<typeof getCsvDelimiterValidationError>;
+    isSaveDisabled: boolean;
+    getSettings: () => IExportDefinitionVisualizationObjectSettings;
+    reset: () => void;
+}
+
+/**
+ * The settings form state of one format, seeded from its current settings.
+ */
+export function useAttachmentSettingsForm(
+    type: IAttachmentSettingsType,
+    settings: IExportDefinitionVisualizationObjectSettings,
+): IAttachmentSettingsForm {
     const isPdfTabular = type === "PDF_TABULAR";
     const isCsv = type === "CSV" || type === "CSV_RAW";
     const legacyOrientation = settings.orientation;
@@ -97,19 +127,127 @@ export function AttachmentSettings({ type, settings, onSettingsChange }: IAttach
         legacyPageOrientation ?? DEFAULT_PDF_PAGE_ORIENTATION,
     );
     const [csvDelimiterValue, setCsvDelimiterValue] = useState(resolvedCsvState);
+
+    const reset = () => {
+        const nextCsvState = getCsvDelimiterState(settings.delimiter);
+        setMergeHeaders(settings.mergeHeaders ?? true);
+        setExportInfo(settings.exportInfo ?? true);
+        setPageSize(resolvedDefaultPageSize);
+        setPageOrientation(legacyPageOrientation ?? DEFAULT_PDF_PAGE_ORIENTATION);
+        setCsvDelimiterValue(nextCsvState);
+    };
+
+    const isPdfSettingsDirty =
+        pageSize !== resolvedDefaultPageSize ||
+        (mapPageOrientationToLegacyOrientation(pageOrientation) ?? DEFAULT_PDF_ORIENTATION) !==
+            (legacyOrientation ?? DEFAULT_PDF_ORIENTATION) ||
+        exportInfo !== (settings.exportInfo ?? true);
+    const isXlsxSettingsDirty =
+        mergeHeaders !== (settings.mergeHeaders ?? true) || exportInfo !== (settings.exportInfo ?? true);
+    const selectedDelimiter = getCsvDelimiterValue(
+        csvDelimiterValue.selectedPreset,
+        csvDelimiterValue.customDelimiter,
+    );
+    const csvValidationError =
+        csvDelimiterValue.selectedPreset === "custom"
+            ? getCsvDelimiterValidationError(csvDelimiterValue.customDelimiter)
+            : undefined;
+    const isCsvSettingsDirty = selectedDelimiter !== settings.delimiter;
+    const isSettingsDirty = isPdfTabular
+        ? isPdfSettingsDirty
+        : isCsv
+          ? isCsvSettingsDirty
+          : isXlsxSettingsDirty;
+    const isSaveDisabled =
+        !isSettingsDirty ||
+        (isCsv &&
+            (csvDelimiterValue.selectedPreset === "custom"
+                ? !csvDelimiterValue.customDelimiter || Boolean(csvValidationError)
+                : false));
+
+    const getSettings = (): IExportDefinitionVisualizationObjectSettings => {
+        if (isPdfTabular) {
+            return {
+                pageSize,
+                exportInfo,
+                orientation:
+                    mapPageOrientationToLegacyOrientation(pageOrientation) ?? DEFAULT_PDF_ORIENTATION,
+            };
+        }
+        if (isCsv) {
+            return { ...settings, delimiter: selectedDelimiter };
+        }
+        return { mergeHeaders, exportInfo };
+    };
+
+    return {
+        type,
+        mergeHeaders,
+        setMergeHeaders,
+        exportInfo,
+        setExportInfo,
+        pageSize,
+        setPageSize,
+        pageOrientation,
+        setPageOrientation,
+        csvDelimiterValue,
+        setCsvDelimiterValue,
+        csvValidationError,
+        isSaveDisabled,
+        getSettings,
+        reset,
+    };
+}
+
+/**
+ * The title of the settings of one format.
+ */
+export function useAttachmentSettingsLabel(type: IAttachmentSettingsType): string {
+    const intl = useIntl();
+    if (type === "PDF_TABULAR") {
+        return intl.formatMessage({ id: "dialogs.export.pdf.headline" });
+    }
+    if (type === "CSV" || type === "CSV_RAW") {
+        return intl.formatMessage({
+            id: "dialogs.schedule.management.attachments.csv.settings",
+            defaultMessage: "CSV options",
+        });
+    }
+    return intl.formatMessage({ id: "dialogs.schedule.management.attachments.xlsx.settings" });
+}
+
+/**
+ * The fields of the settings form of one format.
+ */
+export function AttachmentSettingsFields({
+    form,
+    onEnterKeyPress,
+}: {
+    form: IAttachmentSettingsForm;
+    /**
+     * Saves the form from the CSV delimiter input; undefined while it cannot be saved.
+     */
+    onEnterKeyPress?: () => void;
+}): ReactElement {
+    const intl = useIntl();
+    const {
+        type,
+        mergeHeaders,
+        setMergeHeaders,
+        exportInfo,
+        setExportInfo,
+        pageSize,
+        setPageSize,
+        pageOrientation,
+        setPageOrientation,
+        csvDelimiterValue,
+        setCsvDelimiterValue,
+        csvValidationError,
+    } = form;
     const pageSizeDropdownButtonId = useId();
     const pageSizeMenuId = useId();
     const orientationDropdownButtonId = useId();
     const orientationMenuId = useId();
-
-    const settingsLabel = isPdfTabular
-        ? intl.formatMessage({ id: "dialogs.export.pdf.headline" })
-        : isCsv
-          ? intl.formatMessage({
-                id: "dialogs.schedule.management.attachments.csv.settings",
-                defaultMessage: "CSV options",
-            })
-          : intl.formatMessage({ id: "dialogs.schedule.management.attachments.xlsx.settings" });
 
     const pageSizeMenuItems = useMemo<IUiMenuInteractiveItem<PageSizeMenuData>[]>(
         () => [
@@ -155,42 +293,176 @@ export function AttachmentSettings({ type, settings, onSettingsChange }: IAttach
         [intl],
     );
 
-    const resetSettings = () => {
-        const nextCsvState = getCsvDelimiterState(settings.delimiter);
-        setMergeHeaders(settings.mergeHeaders ?? true);
-        setExportInfo(settings.exportInfo ?? true);
-        setPageSize(resolvedDefaultPageSize);
-        setPageOrientation(legacyPageOrientation ?? DEFAULT_PDF_PAGE_ORIENTATION);
-        setCsvDelimiterValue(nextCsvState);
-    };
+    const isPdfTabular = type === "PDF_TABULAR";
+    const isCsv = type === "CSV" || type === "CSV_RAW";
 
-    const isPdfSettingsDirty =
-        pageSize !== resolvedDefaultPageSize ||
-        (mapPageOrientationToLegacyOrientation(pageOrientation) ?? DEFAULT_PDF_ORIENTATION) !==
-            (legacyOrientation ?? DEFAULT_PDF_ORIENTATION) ||
-        exportInfo !== (settings.exportInfo ?? true);
-    const isXlsxSettingsDirty =
-        mergeHeaders !== (settings.mergeHeaders ?? true) || exportInfo !== (settings.exportInfo ?? true);
-    const selectedDelimiter = getCsvDelimiterValue(
-        csvDelimiterValue.selectedPreset,
-        csvDelimiterValue.customDelimiter,
+    return (
+        <>
+            {isPdfTabular ? (
+                <>
+                    <div className="gd-input gd-pdf-export-dialog-item">
+                        <label className="gd-label" htmlFor={pageSizeDropdownButtonId}>
+                            <FormattedMessage id="dialogs.export.pdf.pageSize" />
+                        </label>
+                        <Dropdown
+                            fullscreenOnMobile={false}
+                            renderButton={({ isOpen, toggleDropdown }) => (
+                                <DropdownButton
+                                    id={pageSizeDropdownButtonId}
+                                    value={
+                                        pageSizeMenuItems.find((item) => item.data === pageSize)?.stringTitle
+                                    }
+                                    isOpen={isOpen}
+                                    onClick={toggleDropdown}
+                                    accessibilityConfig={{
+                                        ariaHaspopup: "true",
+                                        ariaExpanded: isOpen,
+                                        ...(isOpen
+                                            ? {
+                                                  ariaControls: `pdf-page-size-menu-${pageSizeMenuId}`,
+                                              }
+                                            : {}),
+                                    }}
+                                    isFullWidth
+                                />
+                            )}
+                            renderBody={({ closeDropdown: closePageSizeDropdown }) => (
+                                <UiMenu<PageSizeMenuData>
+                                    items={pageSizeMenuItems.map((item) => ({
+                                        ...item,
+                                        isSelected: pageSize === item.data,
+                                    }))}
+                                    onSelect={(item) => {
+                                        setPageSize(item.data);
+                                    }}
+                                    onClose={closePageSizeDropdown}
+                                    shouldCloseOnSelect
+                                    ariaAttributes={{
+                                        "aria-label": intl.formatMessage({
+                                            id: "dialogs.export.pdf.pageSize",
+                                        }),
+                                        id: `pdf-page-size-menu-${pageSizeMenuId}`,
+                                    }}
+                                    maxWidth={150}
+                                />
+                            )}
+                            autofocusOnOpen
+                        />
+                    </div>
+                    <div className="gd-input gd-pdf-export-dialog-item">
+                        <label className="gd-label" htmlFor={orientationDropdownButtonId}>
+                            <FormattedMessage id="dialogs.export.pdf.pageOrientation" />
+                        </label>
+                        <Dropdown
+                            fullscreenOnMobile={false}
+                            renderButton={({ isOpen, toggleDropdown }) => (
+                                <DropdownButton
+                                    id={orientationDropdownButtonId}
+                                    value={
+                                        orientationMenuItems.find((item) => item.data === pageOrientation)
+                                            ?.stringTitle
+                                    }
+                                    isOpen={isOpen}
+                                    onClick={toggleDropdown}
+                                    accessibilityConfig={{
+                                        ariaHaspopup: "true",
+                                        ariaExpanded: isOpen,
+                                        ...(isOpen
+                                            ? {
+                                                  ariaControls: `pdf-orientation-menu-${orientationMenuId}`,
+                                              }
+                                            : {}),
+                                    }}
+                                    isFullWidth
+                                />
+                            )}
+                            renderBody={({ closeDropdown: closeOrientationDropdown }) => (
+                                <UiMenu<OrientationMenuData>
+                                    items={orientationMenuItems.map((item) => ({
+                                        ...item,
+                                        isSelected: pageOrientation === item.data,
+                                    }))}
+                                    onSelect={(item) => {
+                                        setPageOrientation(item.data);
+                                    }}
+                                    onClose={closeOrientationDropdown}
+                                    shouldCloseOnSelect
+                                    ariaAttributes={{
+                                        "aria-label": intl.formatMessage({
+                                            id: "dialogs.export.pdf.pageOrientation",
+                                        }),
+                                        id: `pdf-orientation-menu-${orientationMenuId}`,
+                                    }}
+                                    maxWidth={150}
+                                />
+                            )}
+                            autofocusOnOpen
+                        />
+                    </div>
+                    <label className="input-checkbox-label">
+                        <input
+                            type="checkbox"
+                            className="input-checkbox"
+                            onChange={() => setExportInfo(!exportInfo)}
+                            checked={exportInfo}
+                        />
+                        <span className="input-label-text">
+                            <FormattedMessage id="dialogs.export.pdf.includePageExportInfo" />
+                        </span>
+                    </label>
+                </>
+            ) : isCsv ? (
+                <div className="gd-attachment-settings-dropdown-item">
+                    <CsvDelimiterPicker
+                        value={csvDelimiterValue}
+                        onChange={setCsvDelimiterValue}
+                        validationError={csvValidationError}
+                        label={intl.formatMessage({
+                            id: "dialogs.export.csv.delimiter",
+                            defaultMessage: "CSV delimiter",
+                        })}
+                        onEnterKeyPress={onEnterKeyPress}
+                    />
+                </div>
+            ) : (
+                <>
+                    <label className="input-checkbox-label">
+                        <input
+                            type="checkbox"
+                            className="input-checkbox"
+                            onChange={() => setMergeHeaders(!mergeHeaders)}
+                            checked={mergeHeaders}
+                        />
+                        <span className="input-label-text">
+                            <FormattedMessage id="dialogs.schedule.management.attachments.cells.merged" />
+                        </span>
+                    </label>
+                    <label className="input-checkbox-label">
+                        <input
+                            type="checkbox"
+                            className="input-checkbox"
+                            onChange={() => setExportInfo(!exportInfo)}
+                            checked={exportInfo}
+                        />
+                        <span className="input-label-text">
+                            <FormattedMessage id="dialogs.schedule.management.attachments.exportInfo" />
+                        </span>
+                    </label>
+                </>
+            )}
+        </>
     );
-    const csvValidationError =
-        csvDelimiterValue.selectedPreset === "custom"
-            ? getCsvDelimiterValidationError(csvDelimiterValue.customDelimiter)
-            : undefined;
-    const isCsvSettingsDirty = selectedDelimiter !== settings.delimiter;
-    const isSettingsDirty = isPdfTabular
-        ? isPdfSettingsDirty
-        : isCsv
-          ? isCsvSettingsDirty
-          : isXlsxSettingsDirty;
-    const isSaveDisabled =
-        !isSettingsDirty ||
-        (isCsv &&
-            (csvDelimiterValue.selectedPreset === "custom"
-                ? !csvDelimiterValue.customDelimiter || Boolean(csvValidationError)
-                : false));
+}
+
+/**
+ * The settings button of one format and its settings dropdown.
+ */
+export function AttachmentSettings({ type, settings, onSettingsChange }: IAttachmentSettingsProps) {
+    const intl = useIntl();
+    const isCsv = type === "CSV" || type === "CSV_RAW";
+    const form = useAttachmentSettingsForm(type, settings);
+    const { isSaveDisabled, getSettings, reset } = form;
+    const settingsLabel = useAttachmentSettingsLabel(type);
 
     return (
         <Dropdown
@@ -200,7 +472,7 @@ export function AttachmentSettings({ type, settings, onSettingsChange }: IAttach
             autofocusOnOpen
             onOpenStateChanged={(isOpen) => {
                 if (!isOpen) {
-                    resetSettings();
+                    reset();
                 }
             }}
             renderButton={({ toggleDropdown, buttonRef }) => (
@@ -240,170 +512,17 @@ export function AttachmentSettings({ type, settings, onSettingsChange }: IAttach
                         />
                     </span>
                     <div className="gd-attachment-settings-dropdown-content">
-                        {isPdfTabular ? (
-                            <>
-                                <div className="gd-input gd-pdf-export-dialog-item">
-                                    <label className="gd-label" htmlFor={pageSizeDropdownButtonId}>
-                                        <FormattedMessage id="dialogs.export.pdf.pageSize" />
-                                    </label>
-                                    <Dropdown
-                                        fullscreenOnMobile={false}
-                                        renderButton={({ isOpen, toggleDropdown }) => (
-                                            <DropdownButton
-                                                id={pageSizeDropdownButtonId}
-                                                value={
-                                                    pageSizeMenuItems.find((item) => item.data === pageSize)
-                                                        ?.stringTitle
-                                                }
-                                                isOpen={isOpen}
-                                                onClick={toggleDropdown}
-                                                accessibilityConfig={{
-                                                    ariaHaspopup: "true",
-                                                    ariaExpanded: isOpen,
-                                                    ...(isOpen
-                                                        ? {
-                                                              ariaControls: `pdf-page-size-menu-${pageSizeMenuId}`,
-                                                          }
-                                                        : {}),
-                                                }}
-                                                isFullWidth
-                                            />
-                                        )}
-                                        renderBody={({ closeDropdown: closePageSizeDropdown }) => (
-                                            <UiMenu<PageSizeMenuData>
-                                                items={pageSizeMenuItems.map((item) => ({
-                                                    ...item,
-                                                    isSelected: pageSize === item.data,
-                                                }))}
-                                                onSelect={(item) => {
-                                                    setPageSize(item.data);
-                                                }}
-                                                onClose={closePageSizeDropdown}
-                                                shouldCloseOnSelect
-                                                ariaAttributes={{
-                                                    "aria-label": intl.formatMessage({
-                                                        id: "dialogs.export.pdf.pageSize",
-                                                    }),
-                                                    id: `pdf-page-size-menu-${pageSizeMenuId}`,
-                                                }}
-                                                maxWidth={150}
-                                            />
-                                        )}
-                                        autofocusOnOpen
-                                    />
-                                </div>
-                                <div className="gd-input gd-pdf-export-dialog-item">
-                                    <label className="gd-label" htmlFor={orientationDropdownButtonId}>
-                                        <FormattedMessage id="dialogs.export.pdf.pageOrientation" />
-                                    </label>
-                                    <Dropdown
-                                        fullscreenOnMobile={false}
-                                        renderButton={({ isOpen, toggleDropdown }) => (
-                                            <DropdownButton
-                                                id={orientationDropdownButtonId}
-                                                value={
-                                                    orientationMenuItems.find(
-                                                        (item) => item.data === pageOrientation,
-                                                    )?.stringTitle
-                                                }
-                                                isOpen={isOpen}
-                                                onClick={toggleDropdown}
-                                                accessibilityConfig={{
-                                                    ariaHaspopup: "true",
-                                                    ariaExpanded: isOpen,
-                                                    ...(isOpen
-                                                        ? {
-                                                              ariaControls: `pdf-orientation-menu-${orientationMenuId}`,
-                                                          }
-                                                        : {}),
-                                                }}
-                                                isFullWidth
-                                            />
-                                        )}
-                                        renderBody={({ closeDropdown: closeOrientationDropdown }) => (
-                                            <UiMenu<OrientationMenuData>
-                                                items={orientationMenuItems.map((item) => ({
-                                                    ...item,
-                                                    isSelected: pageOrientation === item.data,
-                                                }))}
-                                                onSelect={(item) => {
-                                                    setPageOrientation(item.data);
-                                                }}
-                                                onClose={closeOrientationDropdown}
-                                                shouldCloseOnSelect
-                                                ariaAttributes={{
-                                                    "aria-label": intl.formatMessage({
-                                                        id: "dialogs.export.pdf.pageOrientation",
-                                                    }),
-                                                    id: `pdf-orientation-menu-${orientationMenuId}`,
-                                                }}
-                                                maxWidth={150}
-                                            />
-                                        )}
-                                        autofocusOnOpen
-                                    />
-                                </div>
-                                <label className="input-checkbox-label">
-                                    <input
-                                        type="checkbox"
-                                        className="input-checkbox"
-                                        onChange={() => setExportInfo(!exportInfo)}
-                                        checked={exportInfo}
-                                    />
-                                    <span className="input-label-text">
-                                        <FormattedMessage id="dialogs.export.pdf.includePageExportInfo" />
-                                    </span>
-                                </label>
-                            </>
-                        ) : isCsv ? (
-                            <div className="gd-attachment-settings-dropdown-item">
-                                <CsvDelimiterPicker
-                                    value={csvDelimiterValue}
-                                    onChange={setCsvDelimiterValue}
-                                    validationError={csvValidationError}
-                                    label={intl.formatMessage({
-                                        id: "dialogs.export.csv.delimiter",
-                                        defaultMessage: "CSV delimiter",
-                                    })}
-                                    onEnterKeyPress={
-                                        isSaveDisabled
-                                            ? undefined
-                                            : () => {
-                                                  onSettingsChange({
-                                                      ...settings,
-                                                      delimiter: selectedDelimiter,
-                                                  });
-                                                  closeDropdown();
-                                              }
-                                    }
-                                />
-                            </div>
-                        ) : (
-                            <>
-                                <label className="input-checkbox-label">
-                                    <input
-                                        type="checkbox"
-                                        className="input-checkbox"
-                                        onChange={() => setMergeHeaders(!mergeHeaders)}
-                                        checked={mergeHeaders}
-                                    />
-                                    <span className="input-label-text">
-                                        <FormattedMessage id="dialogs.schedule.management.attachments.cells.merged" />
-                                    </span>
-                                </label>
-                                <label className="input-checkbox-label">
-                                    <input
-                                        type="checkbox"
-                                        className="input-checkbox"
-                                        onChange={() => setExportInfo(!exportInfo)}
-                                        checked={exportInfo}
-                                    />
-                                    <span className="input-label-text">
-                                        <FormattedMessage id="dialogs.schedule.management.attachments.exportInfo" />
-                                    </span>
-                                </label>
-                            </>
-                        )}
+                        <AttachmentSettingsFields
+                            form={form}
+                            onEnterKeyPress={
+                                isSaveDisabled
+                                    ? undefined
+                                    : () => {
+                                          onSettingsChange(getSettings());
+                                          closeDropdown();
+                                      }
+                            }
+                        />
                     </div>
                     <ContentDivider className="gd-divider-without-margin" />
                     <div className="gd-attachment-settings-dropdown-footer">
@@ -416,25 +535,7 @@ export function AttachmentSettings({ type, settings, onSettingsChange }: IAttach
                             value={intl.formatMessage({ id: "save" })}
                             className="gd-button-action"
                             onClick={() => {
-                                if (isPdfTabular) {
-                                    onSettingsChange({
-                                        pageSize,
-                                        exportInfo,
-                                        orientation:
-                                            mapPageOrientationToLegacyOrientation(pageOrientation) ??
-                                            DEFAULT_PDF_ORIENTATION,
-                                    });
-                                } else if (isCsv) {
-                                    onSettingsChange({
-                                        ...settings,
-                                        delimiter: selectedDelimiter,
-                                    });
-                                } else {
-                                    onSettingsChange({
-                                        mergeHeaders,
-                                        exportInfo,
-                                    });
-                                }
+                                onSettingsChange(getSettings());
                                 closeDropdown();
                             }}
                             disabled={isSaveDisabled}

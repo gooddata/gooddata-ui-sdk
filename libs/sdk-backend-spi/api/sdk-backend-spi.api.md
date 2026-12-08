@@ -8,9 +8,9 @@ import { AccessGranteeDetail } from '@gooddata/sdk-model';
 import { AccessGranularPermission } from '@gooddata/sdk-model';
 import type { AgentCustomSkill } from '@gooddata/sdk-model';
 import type { AttributeHierarchy } from '@gooddata/sdk-code-schemas/v1';
+import { CatalogCollectionObjectType } from '@gooddata/sdk-model';
 import { CatalogItem } from '@gooddata/sdk-model';
 import { CatalogItemType } from '@gooddata/sdk-model';
-import { CatalogViewObjectType } from '@gooddata/sdk-model';
 import type { ComputedAttribute } from '@gooddata/sdk-code-schemas/v1';
 import type { Dashboard } from '@gooddata/sdk-code-schemas/v1';
 import { DashboardFiltersApplyMode } from '@gooddata/sdk-model';
@@ -53,12 +53,12 @@ import { IAvailableAccessGrantee } from '@gooddata/sdk-model';
 import { IBucket } from '@gooddata/sdk-model';
 import { ICatalogAttribute } from '@gooddata/sdk-model';
 import { ICatalogAttributeHierarchy } from '@gooddata/sdk-model';
+import { ICatalogCollectionResolution } from '@gooddata/sdk-model';
 import { ICatalogComputedAttribute } from '@gooddata/sdk-model';
 import { ICatalogDateDataset } from '@gooddata/sdk-model';
 import { ICatalogFact } from '@gooddata/sdk-model';
 import { ICatalogGroup } from '@gooddata/sdk-model';
 import { ICatalogMeasure } from '@gooddata/sdk-model';
-import { ICatalogViewResolution } from '@gooddata/sdk-model';
 import { IColorPalette } from '@gooddata/sdk-model';
 import { IColorPaletteDefinition } from '@gooddata/sdk-model';
 import { IColorPaletteMetadataObject } from '@gooddata/sdk-model';
@@ -465,7 +465,7 @@ export interface IAnalyticalWorkspace {
     automations(): IWorkspaceAutomationService;
     catalog(): IWorkspaceCatalogFactory;
     // @alpha
-    catalogViews(): IWorkspaceCatalogViewsService;
+    catalogCollections(): IWorkspaceCatalogCollectionsService;
     computedAttributes(): IWorkspaceComputedAttributesService;
     // @alpha
     customApplicationSettings(): IWorkspaceCustomApplicationSettingsService;
@@ -717,6 +717,7 @@ export interface IBackendCapabilities {
     supportsHyperlinkAttributeLabels?: boolean;
     supportsInlineMeasures?: boolean;
     supportsKeepingDependentFiltersSelection?: boolean;
+    // @deprecated
     supportsKpiWidget?: boolean;
     supportsMetadataObjectLocking?: boolean;
     supportsMultipleDateFilters?: boolean;
@@ -3424,6 +3425,13 @@ export interface IWorkspaceCatalogAvailableItemsFactory extends IWorkspaceCatalo
     load(): Promise<IWorkspaceCatalogWithAvailableItems>;
 }
 
+// @alpha
+export interface IWorkspaceCatalogCollectionsService {
+    resolveCollection(types: CatalogCollectionObjectType[], options?: {
+        surface?: string;
+    }): Promise<ICatalogCollectionResolution>;
+}
+
 // @public
 export interface IWorkspaceCatalogFactory extends IWorkspaceCatalogFactoryMethods<IWorkspaceCatalogFactory, IWorkspaceCatalogFactoryOptions> {
     load(): Promise<IWorkspaceCatalog>;
@@ -3467,13 +3475,6 @@ export interface IWorkspaceCatalogMethods {
     facts(): ICatalogFact[];
     groups(): ICatalogGroup[];
     measures(): ICatalogMeasure[];
-}
-
-// @alpha
-export interface IWorkspaceCatalogViewsService {
-    resolveView(types: CatalogViewObjectType[], options?: {
-        surface?: string;
-    }): Promise<ICatalogViewResolution>;
 }
 
 // @public

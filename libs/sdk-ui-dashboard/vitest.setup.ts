@@ -61,6 +61,7 @@ global.IntersectionObserver = class IntersectionObserver {
 
 afterEach(() => {
     cleanup();
+    vi.useRealTimers();
 });
 
 /**

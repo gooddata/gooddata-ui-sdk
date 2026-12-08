@@ -101,6 +101,8 @@ const DRAFT_MEMBERS = [
 
 const ACTIONS_MEMBERS = [
     "applyCurrentScheduleTimezone",
+    "onAttachmentChange",
+    "onAttachmentRemove",
     "onCsvRawSettingsChange",
     "onCsvSettingsChange",
     "onDashboardAttachmentsChange",

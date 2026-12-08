@@ -45,8 +45,8 @@ import {
     type IWorkspaceAnalyticsAsCodeService,
     type IWorkspaceAttributesService,
     type IWorkspaceAutomationService,
+    type IWorkspaceCatalogCollectionsService,
     type IWorkspaceCatalogFactory,
-    type IWorkspaceCatalogViewsService,
     type IWorkspaceComputedAttributesService,
     type IWorkspaceCustomApplicationSettingsService,
     type IWorkspaceDashboardsService,
@@ -138,7 +138,6 @@ export const defaultRecordedBackendCapabilities: IBackendCapabilities = {
     canCalculateTotals: true,
     canCalculateNativeTotals: true,
     supportsCsvUploader: true,
-    supportsKpiWidget: false,
     supportsWidgetEntity: true,
     supportsOwners: true,
     allowsInconsistentRelations: false,
@@ -709,8 +708,8 @@ function recordedWorkspace(
         localization(): IWorkspaceLocalizationService {
             return recordedLocalizationService();
         },
-        catalogViews(): IWorkspaceCatalogViewsService {
-            return { resolveView: () => Promise.resolve({ availableViews: [] }) };
+        catalogCollections(): IWorkspaceCatalogCollectionsService {
+            return { resolveCollection: () => Promise.resolve({ availableCollections: [] }) };
         },
         delete(): Promise<void> {
             return Promise.resolve();

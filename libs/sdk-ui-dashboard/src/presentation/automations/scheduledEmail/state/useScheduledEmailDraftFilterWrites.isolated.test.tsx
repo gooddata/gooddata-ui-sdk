@@ -333,6 +333,36 @@ describe("useScheduledEmailDraftFilterWrites — applyFiltersToDraft widget bran
     });
 });
 
+describe("useScheduledEmailDraftFilterWrites — applyFiltersToDraft widget branch with other widgets' exports", () => {
+    it("writes the filters to the widget's exports and to exports without a widget, and keeps other widgets' exports", () => {
+        const { result, setEditedAutomation } = renderDraftFilterWritesHook({ widget, insight });
+        const ownDef = makeWidgetExportDefinition("CSV");
+        const otherWidgetDef = makeWidgetExportDefinition("CSV", {
+            content: {
+                visualizationObject: "insight-2",
+                widget: "w2",
+                dashboard: "dashboard-1",
+                filters: [fakeExecutionFilter("w2-saved")],
+            },
+        });
+        const noWidgetDef = makeWidgetExportDefinition("XLSX", {
+            content: { visualizationObject: "insight-1", dashboard: "dashboard-1" },
+        });
+        const stateBefore = makeAutomation({ exportDefinitions: [ownDef, otherWidgetDef, noWidgetDef] });
+
+        result.current.applyFiltersToDraft([fakeFilterContextItem("f1")]);
+
+        const returned = extractUpdater(setEditedAutomation.mock.calls[0][0])(stateBefore);
+        expect(widgetRequestPayloadOf(returned.exportDefinitions![0]).content.filters).toBe(
+            WIDGET_FILTERS_WITH_INSIGHT,
+        );
+        expect(returned.exportDefinitions![1]).toBe(otherWidgetDef);
+        expect(widgetRequestPayloadOf(returned.exportDefinitions![2]).content.filters).toBe(
+            DASHBOARD_FILTERS_STORE_TRUE,
+        );
+    });
+});
+
 // ---------------------------------------------------------------------------
 // Case 3: applyFiltersToDraft — non-matching payload shapes pass through untouched
 // ---------------------------------------------------------------------------

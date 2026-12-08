@@ -1,12 +1,14 @@
 // (C) 2024-2026 GoodData Corporation
 
 import { type SagaIterator } from "redux-saga";
-import { call } from "redux-saga/effects";
+import { call, select } from "redux-saga/effects";
 
 import { type ICatalogDateDataset } from "@gooddata/sdk-model";
 
+import { dashboardCatalogOptions } from "../../_staging/catalog/dashboardCatalogOptions.js";
 import { type IQueryAvailableDatasetsForItems } from "../queries/availableDatasetsForItems.js";
 import { createQueryService } from "../store/_infra/queryService.js";
+import { selectObjectAvailabilityConfig } from "../store/config/configSelectors.js";
 import { type DashboardContext } from "../types/commonTypes.js";
 import { type PromiseFnReturnType } from "../types/sagas.js";
 
@@ -24,8 +26,15 @@ function* queryService(
     } = query;
 
     const { backend, workspace } = ctx;
+    const availability: ReturnType<typeof selectObjectAvailabilityConfig> = yield select(
+        selectObjectAvailabilityConfig,
+    );
 
-    const catalogLoader = backend.workspace(workspace).catalog();
+    // the options of the catalog loaded at initialization, so that the caching backend serves it
+    const catalogLoader = backend
+        .workspace(workspace)
+        .catalog()
+        .withOptions(dashboardCatalogOptions(availability));
     const catalog: PromiseFnReturnType<typeof catalogLoader.load> = yield call([
         catalogLoader,
         catalogLoader.load,

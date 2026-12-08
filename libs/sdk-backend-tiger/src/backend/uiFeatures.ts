@@ -129,7 +129,6 @@ export const TigerFeatureDefinitions = {
     enableComputedAttributes: booleanFeature(false),
     enableBusinessBriefingReportsApp: booleanFeature(false),
     enableReportsSubsections: booleanFeature(false),
-    enablePublisherDocumentV3: booleanFeature(false),
     enableGenAiReportTakeaways: booleanFeature(false),
     enableEmbeddingWriteCommands: booleanFeature(false),
     enableEmbeddingOriginValidation: booleanFeature(false),
@@ -149,7 +148,7 @@ export const TigerFeatureDefinitions = {
     enableAiAssistantEmbedding: booleanFeature(false),
     enableLocalizationValidations: booleanFeature(false),
     enableFeatureFlagOverrides: booleanFeature(false),
-    enableCatalogViews: booleanFeature(false),
+    enableCatalogCollections: booleanFeature(false),
 } as const;
 
 /**

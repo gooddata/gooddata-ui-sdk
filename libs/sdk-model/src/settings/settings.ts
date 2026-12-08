@@ -1304,11 +1304,6 @@ export interface IFeatureFlags {
     enableReportsSubsections?: boolean;
 
     /**
-     * Save Publisher documents, document templates and page templates in stored version 3.
-     */
-    enablePublisherDocumentV3?: boolean;
-
-    /**
      * Enable AI takeaways in the Business Briefing reports application: generating them and their instructions.
      *
      * @remarks
@@ -1399,7 +1394,7 @@ export interface IFeatureFlags {
     enableFeatureFlagOverrides?: boolean;
 
     /**
-     * Enable catalog views: admin-defined folder trees of catalog objects shown in built-in surfaces.
+     * Enable catalog collections: admin-defined folder trees of catalog objects shown in built-in surfaces.
      */
-    enableCatalogViews?: boolean;
+    enableCatalogCollections?: boolean;
 }

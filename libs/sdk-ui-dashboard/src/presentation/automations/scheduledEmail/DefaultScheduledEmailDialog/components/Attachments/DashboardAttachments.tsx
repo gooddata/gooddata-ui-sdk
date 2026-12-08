@@ -10,14 +10,15 @@ import { Message } from "@gooddata/sdk-ui-kit";
 import { AUTOMATION_ATTACHMENTS_GROUP_LABEL_ID } from "../../../../../constants/automations.js";
 import { type IScheduledEmailDialogDashboardAttachmentsProps } from "../../../types.js";
 
-import { partitionAttachments } from "./attachmentFormats.js";
+import {
+    ALL_DASHBOARD_ATTACHMENTS,
+    SLIDE_DASHBOARD_ATTACHMENTS,
+    TABULAR_DASHBOARD_ATTACHMENTS,
+    partitionAttachments,
+} from "./attachmentFormats.js";
 import { AttachmentsList } from "./AttachmentsList.js";
 import { AttachmentsSelect } from "./AttachmentsSelect.js";
 import { AttachmentsWrapper } from "./AttachmentsWrapper.js";
-
-const ALL_DASHBOARD_ATTACHMENTS: DashboardAttachmentType[] = ["PDF", "PDF_SLIDES", "PPTX", "XLSX"];
-const SLIDE_DASHBOARD_ATTACHMENTS: DashboardAttachmentType[] = ["PDF_SLIDES", "PPTX"];
-const TABULAR_DASHBOARD_ATTACHMENTS: DashboardAttachmentType[] = ["XLSX"];
 
 export function DashboardAttachments({
     dashboardFilters,

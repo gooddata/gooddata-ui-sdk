@@ -248,6 +248,29 @@ $min-content-height: 110px;
         }
     }
 
+    .gd-attachment-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .gd-attachment-pills__item {
+        display: flex;
+        min-width: 0;
+        max-width: 100%;
+
+        // 26 × 27 px remove target from the spec: wider padding, and over the pill's top and bottom border.
+        .gd-ui-kit-chip__delete {
+            height: 27px;
+            margin: -1px 0;
+            padding: 0 8px 0 4px;
+        }
+    }
+
     .gd-attachment-list-old {
         display: flex;
         flex-direction: row;
@@ -1156,6 +1179,44 @@ $min-content-height: 110px;
 // Fix label width for recurrence form
 .gd-recurrence-form .gd-input-component .gd-label {
     min-width: unset;
+}
+
+.gd-attachment-formats-popover {
+    width: 300px;
+
+    .gd-attachment-formats-popover__header {
+        display: flex;
+        align-items: center;
+        gap: var(--gd-spacing-5px);
+        box-sizing: border-box;
+        min-height: 35px;
+        padding: 0 30px 0 5px;
+    }
+
+    .gd-attachment-formats-popover__title {
+        margin: 0;
+        overflow: hidden;
+        font: inherit;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .gd-attachment-formats-popover__item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--gd-spacing-5px);
+    }
+
+    .gd-attachment-formats-popover__warning {
+        margin-top: var(--gd-spacing-10px);
+    }
+}
+
+.gd-attachment-pill-tooltip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
 .gd-attachment-type-label {

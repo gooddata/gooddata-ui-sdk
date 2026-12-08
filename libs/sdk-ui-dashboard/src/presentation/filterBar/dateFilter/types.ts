@@ -63,6 +63,11 @@ export interface IDashboardDateFilterProps {
     ) => void;
 
     /**
+     * Callback to be called when the user closes the filter dropdown.
+     */
+    onClose?: () => void;
+
+    /**
      * Additional DateFilter configuration.
      */
     config: IDashboardDateFilterConfig;

@@ -51,12 +51,13 @@ beforeEach(() => {
 function renderDialog(
     props?: Partial<IDefaultScheduledEmailDialogProps>,
     dialogContext = SCHEDULED_EMAIL_DIALOG_CONTEXT,
+    automationsContext = AUTOMATIONS_CONTEXT,
 ) {
     return render(
         <BackendProvider backend={dummyBackend()}>
             <WorkspaceProvider workspace="ws-1">
                 <IntlWrapper>
-                    <AutomationsContextProvider value={AUTOMATIONS_CONTEXT}>
+                    <AutomationsContextProvider value={automationsContext}>
                         <ScheduledEmailDialogContextProvider value={dialogContext}>
                             <ScheduledEmailDialogStateProvider>
                                 <DefaultScheduledEmailDialog onCancel={() => {}} {...props} />
@@ -116,5 +117,39 @@ describe("DefaultScheduledEmailDialog topContent/bottomContent", () => {
         await selectFiltersTab(baseElement);
         expect(getByTestId("top-content")).toBeInTheDocument();
         expect(getByTestId("bottom-content")).toBeInTheDocument();
+    });
+});
+
+describe("DefaultScheduledEmailDialog attachments", () => {
+    const withAttachments = (enableScheduledExportMultipleAttachments: boolean) => ({
+        ...AUTOMATIONS_CONTEXT,
+        isSecondaryTitleVisible: true,
+        features: { ...AUTOMATIONS_CONTEXT.features, enableScheduledExportMultipleAttachments },
+    });
+
+    it("lists one pill per object and drops the dashboard name from the header when the flag is on", () => {
+        const { baseElement } = renderDialog(
+            undefined,
+            SCHEDULED_EMAIL_DIALOG_CONTEXT,
+            withAttachments(true),
+        );
+        const section = baseElement.querySelector(".s-notifications-channels-attachments") as HTMLElement;
+
+        expect(within(section).getByText("Attachments (1)")).toBeInTheDocument();
+        expect(within(section).getByTestId("attachment-pill-dashboard")).toHaveTextContent("Dashboard(.pdf)");
+        expect(baseElement.querySelector(".gd-notifications-channels-dialog-title-secondary")).toBeNull();
+    });
+
+    it("keeps today's section and header when the flag is off", () => {
+        const { baseElement } = renderDialog(
+            undefined,
+            SCHEDULED_EMAIL_DIALOG_CONTEXT,
+            withAttachments(false),
+        );
+        const section = baseElement.querySelector(".s-notifications-channels-attachments") as HTMLElement;
+
+        expect(within(section).queryByTestId("attachment-pill-dashboard")).toBeNull();
+        expect(within(section).getByTestId("add_attachments")).toBeInTheDocument();
+        expect(baseElement.querySelector(".gd-notifications-channels-dialog-title-secondary")).not.toBeNull();
     });
 });

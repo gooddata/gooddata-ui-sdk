@@ -121,6 +121,11 @@ export {
 } from "./automations/constants.js";
 // exported for sdk-ui-dashboard
 export {
+    DASHBOARD_EXPORT_OBJECT_KEY,
+    getExportDefinitionObjectKey,
+    getWidgetExportObjectKey,
+} from "./automations/attachments/exportDefinitionObjectKey.js";
+export {
     type IDrillDownDefinition,
     type IVisualizationSizeInfo,
     type IVisualizationDefaultSizeInfo,

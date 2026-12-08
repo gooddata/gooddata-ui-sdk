@@ -6,6 +6,7 @@ import * as yup from "yup";
 import { type IMeasureMetadataObject, type MetricType } from "@gooddata/sdk-model";
 import { isCurrencyFormat } from "@gooddata/sdk-ui-kit";
 
+import { deriveIdFromTitle } from "../metric/nameGenerators.js";
 import { addPrefixToId } from "../metric/prefixHelper.js";
 
 import { type MaqlValue, getMaqlValid, getMaqlValue } from "./maqlFieldFunctions.js";
@@ -29,6 +30,18 @@ export function getMetricValidationSchema(
     if (!locked) {
         const usedIds = otherMetrics.map((otherMetric) => otherMetric.id);
         const usedPrefixes = prefixes.parents;
+
+        idValidationObject = idValidationObject.test((value, context) => {
+            if (!value?.trim() && deriveIdFromTitle(context.parent.title) === "") {
+                return context.createError({
+                    path: context.path,
+                    message: intl.formatMessage({
+                        id: "metricComponent.editMetricForm.idEmpty",
+                    }),
+                });
+            }
+            return true;
+        });
 
         idValidationObject = idValidationObject.test((value, context) => {
             const withPrefix = addPrefixToId(context.parent.prefix, value || "");

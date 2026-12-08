@@ -672,6 +672,7 @@
     "objectShare.adminNote": "Anda dan administrator lainnya memiliki akses penuh ke semua objek.",
     "objectShare.visualizationManagerNote": "Anda dapat mengedit dan membagikan visualisasi apa pun di ruang kerja ini.",
     "objectShare.grantee.coveredByWorkspacePermission": "Izin ruang kerja Anda memungkinkan Anda mengedit dan membagikan semua visualisasi, sehingga akses ini tidak dapat diturunkan atau dihapus di sini.",
+    "objectShare.grantee.soleEditor": "Hanya Anda yang memiliki izin edit untuk objek ini. Berikan izin edit kepada orang lain terlebih dahulu.",
     "objectShare.emptyGrantees": "Objek belum dibagikan kepada siapa pun.",
     "objectShare.emptyGrantees.hint": "Tambahkan pengguna atau grup pengguna.",
     "objectShare.toast.granteeAdded": "Berhasil! Akses diberikan.",

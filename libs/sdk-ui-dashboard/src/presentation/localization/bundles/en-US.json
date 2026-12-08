@@ -459,10 +459,6 @@
         "text": "Alerts and email schedules will not be duplicated",
         "crowdinContext": "Warning message shown when saving a dashboard as new, indicating that alerts and email schedules won't be copied"
     },
-    "dialogs.save.as.new.alertsMessage": {
-        "text": "Alerts will not be duplicated",
-        "crowdinContext": "Warning message in Save As dialog about alerts not being copied"
-    },
     "dialogs.save.as.new.emailsMessage": {
         "text": "Email schedules will not be duplicated",
         "crowdinContext": "Warning message in Save As dialog about email schedules not being copied"
@@ -766,6 +762,10 @@
     "dialogs.schedule.email.attachments.label": {
         "text": "Attachments",
         "crowdinContext": "Attachments of the scheduled email."
+    },
+    "dialogs.schedule.email.attachments.labelWithCount": {
+        "text": "Attachments ({count})",
+        "crowdinContext": "Label of the attachments of a scheduled export with the number of files it sends, for example 'Attachments (3)'. Keep the {count} placeholder."
     },
     "dialogs.schedule.email.title.placeholder": {
         "text": "Untitled schedule",
@@ -1262,6 +1262,146 @@
     "scheduledEmail.attachments.error.noAttachmentsSelected": {
         "text": "Error: No attachments selected — select at least one attachment to schedule an export.",
         "crowdinContext": "Error message shown when no attachments are selected in scheduled export dialog"
+    },
+    "scheduledEmail.attachments.pill.ariaLabel": {
+        "text": "{title}, {type}, {count, plural, one {# format} other {# formats}}: {formats}. Edit formats",
+        "crowdinContext": "Screen reader name of the button of one attachment (the dashboard or a widget) in a scheduled export; the button opens its formats. Example: 'Return vs benchmark, line chart, 2 formats: Snapshot (.png), Formatted data (.xlsx). Edit formats'. {type} is the object type, for example 'dashboard' or 'line chart'; {formats} is a comma-separated list of format names."
+    },
+    "scheduledEmail.attachments.pill.remove": {
+        "text": "Remove {title}",
+        "crowdinContext": "Screen reader name of the button that removes one attachment (the dashboard or a widget) from a scheduled export. {title} is the dashboard or widget name."
+    },
+    "scheduledEmail.attachments.formats.title": {
+        "text": "Formats",
+        "crowdinContext": "Title of the popover that lists the export formats of one attachment of a scheduled export."
+    },
+    "scheduledEmail.attachments.formats.ariaLabel": {
+        "text": "Formats for {title}",
+        "crowdinContext": "Screen reader name of the popover with the export formats of one attachment of a scheduled export. {title} is the dashboard or widget name."
+    },
+    "scheduledEmail.attachments.formats.add": {
+        "text": "Add",
+        "crowdinContext": "Button that applies the formats checked in the formats popover of a scheduled export attachment."
+    },
+    "scheduledEmail.attachments.formats.settings": {
+        "text": "Settings for {format}",
+        "crowdinContext": "Screen reader name of the button that opens the settings of one export format, for example 'Settings for Formatted data (.xlsx)'."
+    },
+    "scheduledEmail.attachments.formats.back": {
+        "text": "Back to formats",
+        "crowdinContext": "Screen reader name of the button that returns from the settings of one format to the list of formats."
+    },
+    "scheduledEmail.attachments.formats.warning.widget": {
+        "text": "Select at least one format. To stop sending this widget, remove it from the attachments.",
+        "crowdinContext": "Warning in the formats popover of a widget attachment when no format is checked."
+    },
+    "scheduledEmail.attachments.formats.warning.dashboard": {
+        "text": "Select at least one format. To stop sending this dashboard, remove it from the attachments.",
+        "crowdinContext": "Warning in the formats popover of the dashboard attachment when no format is checked."
+    },
+    "scheduledEmail.attachments.announcement.removed": {
+        "text": "{title} removed. Attachments: {count, plural, one {# file} other {# files}}",
+        "crowdinContext": "Screen reader announcement after an attachment (the dashboard or a widget) is removed from a scheduled export. Example: 'Gap by sector removed. Attachments: 3 files'."
+    },
+    "scheduledEmail.attachments.announcement.changed": {
+        "text": "Formats of {title} changed. Attachments: {count, plural, one {# file} other {# files}}",
+        "crowdinContext": "Screen reader announcement after the formats of an attachment of a scheduled export are changed. Example: 'Formats of Gap by sector changed. Attachments: 3 files'."
+    },
+    "scheduledEmail.attachments.objectType.dashboard": {
+        "text": "dashboard",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, dashboard, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.visualization": {
+        "text": "visualization",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, visualization, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.area": {
+        "text": "area chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, area chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.bar": {
+        "text": "bar chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, bar chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.bubble": {
+        "text": "bubble chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, bubble chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.bullet": {
+        "text": "bullet chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, bullet chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.column": {
+        "text": "column chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, column chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.combo": {
+        "text": "combo chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, combo chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.dependencywheel": {
+        "text": "dependency wheel chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, dependency wheel chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.donut": {
+        "text": "donut chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, donut chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.funnel": {
+        "text": "funnel chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, funnel chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.headline": {
+        "text": "headline",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, headline, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.heatmap": {
+        "text": "heatmap",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, heatmap, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.line": {
+        "text": "line chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, line chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.pie": {
+        "text": "pie chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, pie chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.pushpin": {
+        "text": "geo chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, geo chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.pyramid": {
+        "text": "pyramid chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, pyramid chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.repeater": {
+        "text": "repeater",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, repeater, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.sankey": {
+        "text": "sankey chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, sankey chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.scatter": {
+        "text": "scatter plot",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, scatter plot, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.table": {
+        "text": "table",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, table, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.treemap": {
+        "text": "treemap",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, treemap, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.waterfall": {
+        "text": "waterfall chart",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, waterfall chart, 2 formats: …'. Lowercase unless the language capitalizes it."
+    },
+    "scheduledEmail.attachments.objectType.xirr": {
+        "text": "XIRR",
+        "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, XIRR, 2 formats: …'. Lowercase unless the language capitalizes it."
     },
     "dialogs.schedule.management.load.error": {
         "text": "Failed to load. Try again later.",

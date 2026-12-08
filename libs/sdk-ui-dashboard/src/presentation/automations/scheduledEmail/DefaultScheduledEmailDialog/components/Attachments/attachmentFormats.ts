@@ -1,6 +1,34 @@
 // (C) 2026 GoodData Corporation
 
-import { type WidgetAttachmentType } from "@gooddata/sdk-model";
+import { type DashboardAttachmentType, type WidgetAttachmentType } from "@gooddata/sdk-model";
+
+/**
+ * Every widget format a scheduled export can offer, in the order the dialog lists them.
+ */
+export const ALL_WIDGET_ATTACHMENTS: WidgetAttachmentType[] = [
+    "PNG",
+    "PPTX",
+    "PDF",
+    "PDF_TABULAR",
+    "XLSX",
+    "CSV",
+    "CSV_RAW",
+];
+
+/**
+ * Every dashboard format a scheduled export can offer, in the order the dialog lists them.
+ */
+export const ALL_DASHBOARD_ATTACHMENTS: DashboardAttachmentType[] = ["PDF", "PDF_SLIDES", "PPTX", "XLSX"];
+
+/**
+ * The dashboard formats that need slide exports.
+ */
+export const SLIDE_DASHBOARD_ATTACHMENTS: DashboardAttachmentType[] = ["PDF_SLIDES", "PPTX"];
+
+/**
+ * The dashboard formats that need the tabular export permission.
+ */
+export const TABULAR_DASHBOARD_ATTACHMENTS: DashboardAttachmentType[] = ["XLSX"];
 
 /**
  * Partitions attachment formats for the schedule picker based on their current availability.

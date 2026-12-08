@@ -105,7 +105,7 @@ export function TimezoneDialog(): ReactElement | null {
                     searchPlaceholder={intl.formatMessage({
                         id: "timezoneDialog.select.searchPlaceholder",
                     })}
-                    ariaLabel={intl.formatMessage({ id: "timezoneDialog.title" })}
+                    accessibilityConfig={{ ariaLabel: intl.formatMessage({ id: "timezoneDialog.title" }) }}
                     noMatchLabel={intl.formatMessage({ id: "timezoneDialog.select.noMatch" })}
                 />
                 {/* the live region is always rendered so that time updates on selection change
