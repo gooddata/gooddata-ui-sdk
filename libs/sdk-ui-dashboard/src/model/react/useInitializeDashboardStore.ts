@@ -123,10 +123,10 @@ export const useInitializeDashboardStore = (
     useNotifyDeinitializedOnUnmount(dashboardStore, currentInitProps);
 
     useEffect(() => {
-        if (dashboardStore) {
+        if (dashboardStore && !props.preloadedState) {
             dashboardStore.store.dispatch(configActions.setAiMode(props.config?.aiMode));
         }
-    }, [dashboardStore, props.config?.aiMode]);
+    }, [dashboardStore, props.config?.aiMode, props.preloadedState]);
 
     // oxlint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
@@ -186,16 +186,19 @@ export const useInitializeDashboardStore = (
                     preloadedDashboard: isDashboard(dashboard) ? dashboard : undefined,
                 },
                 initialRenderMode: props.initialRenderMode ?? "view",
+                preloadedState: props.preloadedState,
             });
-            newDashboardStore.store.dispatch(
-                initializeDashboardWithPersistedDashboard(
-                    enrichConfig(props.config, mapboxToken, agGridToken),
-                    props.permissions,
-                    persistedDashboard,
-                    InitialLoadCorrelationId,
-                    props.initialTabId,
-                ) as Action,
-            );
+            if (!props.preloadedState) {
+                newDashboardStore.store.dispatch(
+                    initializeDashboardWithPersistedDashboard(
+                        enrichConfig(props.config, mapboxToken, agGridToken),
+                        props.permissions,
+                        persistedDashboard,
+                        InitialLoadCorrelationId,
+                        props.initialTabId,
+                    ) as Action,
+                );
+            }
             setDashboardStore(newDashboardStore);
         }
     });

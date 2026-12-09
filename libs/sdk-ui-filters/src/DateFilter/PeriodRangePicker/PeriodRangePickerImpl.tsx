@@ -445,15 +445,14 @@ export function PeriodRangePickerImpl({
         setOpen(true);
     }, [open, openYearPage]);
 
-    // Whether a field shows its empty or invalid error. As in the classic DateInput, a field is checked only
-    // when the user leaves it or presses Enter in it, never while it is being typed into, and the error goes
-    // away as soon as its text is valid again. Editing the field after that waits for the next check.
+    // Whether a field shows its empty or invalid error. A field is checked only when the user leaves it or
+    // presses Enter in it, and the error goes away as soon as its text is valid again.
     const [checkedFields, setCheckedFields] = useState<Record<PeriodRangeSide, boolean>>({
         start: false,
         end: false,
     });
 
-    // Fields typed into since the user last left them or pressed Enter; their order error waits until then.
+    // Fields typed into since the user last left them or pressed Enter; their errors wait until then.
     const [typingFields, setTypingFields] = useState<Record<PeriodRangeSide, boolean>>({
         start: false,
         end: false,

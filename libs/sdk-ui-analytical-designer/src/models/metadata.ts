@@ -1474,7 +1474,7 @@ function transformVisualizationParameterizedDateFilter(
         type: "date",
         localIdentifier: generateBucketItemIdentifier(),
         cacheItemIdentifier: DATE_DATASET_ATTRIBUTE,
-        // AD does not offer the comparison with a period, but keeps a saved one like with any date filter:
+        // AD may not offer the comparison with this period, but keeps a saved one like with any date filter:
         // "nothing" would drop the saved derived metrics
         ...(ignoreOverTimeComparisonType
             ? { overTimeComparisonType: "nothing" }

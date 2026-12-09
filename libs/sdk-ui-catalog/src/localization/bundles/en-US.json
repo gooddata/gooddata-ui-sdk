@@ -732,8 +732,8 @@
         "crowdinContext": "Error shown when the parameter YAML declares an unsupported parameter type. {enabledTypes} is a comma-separated list of the supported type names (e.g. 'NUMBER' or 'NUMBER and STRING')."
     },
     "analyticsCatalog.parameter.validation.invalidDefaultValue": {
-        "text": "Default value must be {type, select, STRING {a string, listed in allowedValues when they are defined} DATE_RANGE {a period with granularity and from, to, or both} other {a number}}.",
-        "crowdinContext": "Error shown when the parameter YAML contains a defaultValue that does not match the declared parameter type or, for STRING, is not one of the defined allowedValues. {type} is the declared type: STRING expects a string that is among allowedValues when those are set, DATE_RANGE expects a period, otherwise a number. Do not translate granularity, from and to: they are YAML keys."
+        "text": "Default value must be {type, select, STRING {a string, listed in allowedValues when they are defined} DATE_RANGE {a date range with granularity and from, to, or both} other {a number}}.",
+        "crowdinContext": "Error shown when the parameter YAML contains a defaultValue that does not match the declared parameter type or, for STRING, is not one of the defined allowedValues. {type} is the declared type: STRING expects a string that is among allowedValues when those are set, DATE_RANGE expects a date range, otherwise a number. Do not translate granularity, from and to: they are YAML keys."
     },
     "analyticsCatalog.parameter.validation.invalidConstraints": {
         "text": "Invalid constraints: {type, select, STRING {STRING parameters allow non-negative integer minLength and maxLength, or allowedValues} other {NUMBER parameters allow numeric min and max}}.",
@@ -777,27 +777,27 @@
     },
     "analyticsCatalog.parameter.validation.invalidPeriodValue": {
         "text": "{field} must be written as {format}, for example {example}.",
-        "crowdinContext": "Error shown when the start or the end of a date range parameter's period does not match its granularity or is not a real date, e.g. month 13. {field} is the YAML key, 'from' or 'to'. {format} is the expected format, e.g. 'YYYY-MM', and {example} a valid value, e.g. '2025-08'. Do not translate the placeholders."
+        "crowdinContext": "Error shown when the start or the end of a date range parameter does not match its granularity or is not a real date, e.g. month 13. {field} is the YAML key, 'from' or 'to'. {format} is the expected format, e.g. 'YYYY-MM', and {example} a valid value, e.g. '2025-08'. Do not translate the placeholders."
     },
     "analyticsCatalog.parameter.validation.emptyPeriod": {
-        "text": "A period needs from, to, or both. Leave one out to keep that end open.",
-        "crowdinContext": "Error shown when the YAML of a date range parameter sets neither the start (from) nor the end (to) of its period. Do not translate from and to: they are YAML keys."
+        "text": "A date range needs from, to, or both. Leave one out to keep that end open.",
+        "crowdinContext": "Error shown when the YAML of a date range parameter sets neither the start (from) nor the end (to) of its range. Do not translate from and to: they are YAML keys."
     },
     "analyticsCatalog.parameter.validation.invalidPeriodOrder": {
         "text": "from cannot be after to.",
-        "crowdinContext": "Error shown when the start (from) of a date range parameter's period is later than its end (to). Do not translate from and to: they are YAML keys."
+        "crowdinContext": "Error shown when the start (from) of a date range parameter is later than its end (to). Do not translate from and to: they are YAML keys."
     },
     "analyticsCatalog.parameter.detail.granularity": {
         "text": "Granularity",
-        "crowdinContext": "Label in the catalog detail of a date range parameter, next to the granularity of its period, e.g. 'Month'."
+        "crowdinContext": "Label in the catalog detail of a date range parameter, next to its granularity, e.g. 'Month'."
     },
     "analyticsCatalog.parameter.detail.currentRange": {
         "text": "Current range",
-        "crowdinContext": "Label in the catalog detail of a date range parameter, next to the period it holds now, e.g. 'Aug 2025 – Aug 2026'."
+        "crowdinContext": "Label in the catalog detail of a date range parameter, next to the date range it holds now, e.g. 'Aug 2025 – Aug 2026'."
     },
     "analyticsCatalog.parameter.period.granularity": {
         "text": "{granularity, select, YEAR {Year} QUARTER {Quarter} MONTH {Month} WEEK {Week} DAY {Day} HOUR {Hour} MINUTE {Minute} other {Second}}",
-        "crowdinContext": "Granularity of a date range parameter's period, shown in its catalog detail. Translate only the words inside the braces (Year, Quarter, Month, Week, Day, Hour, Minute, Second), not the uppercase keys."
+        "crowdinContext": "Granularity of a date range parameter, shown in its catalog detail. Translate only the words inside the braces (Year, Quarter, Month, Week, Day, Hour, Minute, Second), not the uppercase keys."
     },
     "analyticsCatalog.parameter.create.defaultTitle": {
         "text": "My Parameter",

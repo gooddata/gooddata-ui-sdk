@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "Tämä luettelo sisältää vain nykyisen työtilan objektit, jotka käyttävät mittaria.",
     "metricComponent.editMetricForm.idInvalid": "Tämä tunnus ei ole kelvollinen.",
     "metricComponent.editMetricForm.idExists": "Tämä tunnus on jo olemassa.",
+    "metricComponent.editMetricForm.idEmpty": "Tunnus on pakollinen.",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "Tämä tunnus alkaa jollakin ylätason työtilan etuliitteellä \"{conflict}\", eikä sitä voi käyttää.",
     "metricComponent.editMetricForm.titleEmpty": "Nimi on pakollinen.",
     "metricComponent.editMetricForm.titleExists": "Tämä nimi on jo olemassa.",

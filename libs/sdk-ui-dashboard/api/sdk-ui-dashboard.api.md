@@ -6233,6 +6233,7 @@ export interface IDashboardStoreProviderProps {
     permissions?: IWorkspacePermissions;
     // (undocumented)
     persistedDashboard?: IDashboard;
+    preloadedState?: DashboardState;
     // (undocumented)
     widgetsOverlayFn?: WidgetsOverlayFn;
     // (undocumented)
@@ -15162,6 +15163,9 @@ export const useParentFilters: (filter: DashboardAttributeFilterItem, tabId?: st
 
 // @public
 export type UseParentFiltersResult = Pick<IAttributeFilterBaseProps, "parentFilters" | "parentFilterOverAttribute">;
+
+// @internal
+export function useReturnFocusTo(): RefObject<HTMLElement | null>;
 
 // @alpha (undocumented)
 export const useRichTextExportData: () => RichTextExportData | undefined;

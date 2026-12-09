@@ -7,6 +7,7 @@ import { type IntlShape, useIntl } from "react-intl";
 import { ConfirmDialog } from "@gooddata/sdk-ui-kit";
 import { useTheme } from "@gooddata/sdk-ui-theme-provider";
 
+import { useReturnFocusTo } from "../../_staging/accessibility/useReturnFocusTo.js";
 import { changeDashboardDensity } from "../../model/commands/density.js";
 import { useDashboardDispatch, useDashboardSelector } from "../../model/react/DashboardStoreProvider.js";
 import { uiActions } from "../../model/store/ui/index.js";
@@ -33,6 +34,7 @@ export function DensityDialog(): ReactElement | null {
     const intl = useIntl();
     const dispatch = useDashboardDispatch();
     const currentDensity = useDashboardSelector(selectDashboardDensity);
+    const returnFocusTo = useReturnFocusTo();
     const theme = useTheme();
     const defaultDensity = theme?.dashboards?.density ?? "comfortable";
     const [selected, setSelected] = useState<DashboardDensity>(currentDensity);
@@ -50,6 +52,7 @@ export function DensityDialog(): ReactElement | null {
         <ConfirmDialog
             onCancel={onCancel}
             onSubmit={onApply}
+            returnFocusTo={returnFocusTo}
             isPositive
             className="s-dialog s-density-dialog gd-density-dialog"
             headline={intl.formatMessage({ id: "density.dialog.title" })}

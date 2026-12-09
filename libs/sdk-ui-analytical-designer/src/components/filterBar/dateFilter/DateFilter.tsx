@@ -30,7 +30,7 @@ import { STATIC_DATE_RANGE_BUTTON_LABEL_FORMAT } from "./constants.js";
 import { datasetRefWithGranularitiesHasSeconds } from "./dateDatasetGranularities.js";
 import { DateDatasetSection } from "./DateDatasetSection/DateDatasetSection.js";
 import {
-    getUncomparableDateFilter,
+    getUncomparableDateFilters,
     isAllTimeOption,
     isOptionStoringEmptyValuesMode,
 } from "./dateFilterOptionFactory.js";
@@ -375,7 +375,7 @@ export function DateFilter(ownProps: IDateFilterProps) {
                     onMeasuresSelected={handleTimeComparisonMeasuresSelected}
                     compatibleMeasures={timeComparisonCompatibleMeasures}
                     supportedTypes={supportedTimeComparisonTypes}
-                    uncomparableDateFilter={getUncomparableDateFilter(selectedFilter)}
+                    uncomparableDateFilters={getUncomparableDateFilters(selectedFilter)}
                     isPoPAvailable={isValidDateDataset}
                     isSectionHidden={!isFirstDateFilter}
                     isDisabled={isOtherFiltersDisabled}

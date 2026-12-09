@@ -88,7 +88,7 @@ describe("TypesDropdownItem", () => {
         });
     });
 
-    describe("with a named period", () => {
+    describe("with a date range parameter", () => {
         const bubbleText = async (container: HTMLElement) => {
             fireEvent.mouseEnter(container.querySelector(".gd-bubble-trigger"));
             let text: string;
@@ -99,32 +99,45 @@ describe("TypesDropdownItem", () => {
         };
 
         it.each([OverTimeComparisonTypes.PREVIOUS_PERIOD, OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR])(
-            "disables %s and says it is because of the named period",
+            "disables %s and says the parameter is unavailable",
             async (item) => {
                 const onClick = vi.fn();
-                const { container } = renderComponent({ uncomparableDateFilter: "period", item, onClick });
+                const { container } = renderComponent({
+                    uncomparableDateFilter: "unavailablePeriod",
+                    item,
+                    onClick,
+                });
 
                 fireEvent.click(container.querySelector(".s-list-item"));
 
                 expect(container.querySelector(".s-list-item")).toHaveClass("is-disabled");
                 expect(onClick).not.toHaveBeenCalled();
-                expect(await bubbleText(container)).toBe("This option is disabled for a named period");
+                expect(await bubbleText(container)).toBe(
+                    "This option is disabled for an unavailable date range parameter",
+                );
             },
         );
 
-        it("keeps Nothing enabled", () => {
+        it("disables the previous period and says the parameter has no start or no end", async () => {
             const onClick = vi.fn();
-            const { container } = renderComponent({ uncomparableDateFilter: "period", onClick });
+            const { container } = renderComponent({
+                uncomparableDateFilter: "openEndedPeriod",
+                item: OverTimeComparisonTypes.PREVIOUS_PERIOD,
+                onClick,
+            });
 
             fireEvent.click(container.querySelector(".s-list-item"));
 
-            expect(container.querySelector(".s-list-item")).not.toHaveClass("is-disabled");
-            expect(onClick).toHaveBeenCalledWith(OverTimeComparisonTypes.NOTHING);
+            expect(container.querySelector(".s-list-item")).toHaveClass("is-disabled");
+            expect(onClick).not.toHaveBeenCalled();
+            expect(await bubbleText(container)).toBe(
+                "This option is disabled for a date range parameter without a start or an end",
+            );
         });
 
         it("says the date dimension is the reason when it does not allow the comparison either", async () => {
             const { container } = renderComponent({
-                uncomparableDateFilter: "period",
+                uncomparableDateFilter: "openEndedPeriod",
                 isPoPAvailable: false,
                 item: OverTimeComparisonTypes.PREVIOUS_PERIOD,
             });

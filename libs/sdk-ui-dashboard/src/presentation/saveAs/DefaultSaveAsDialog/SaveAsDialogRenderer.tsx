@@ -1,21 +1,12 @@
 // (C) 2020-2026 GoodData Corporation
 
-import {
-    type FocusEvent,
-    type RefObject,
-    memo,
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from "react";
+import { type FocusEvent, memo, useCallback, useEffect, useRef, useState } from "react";
 
 import { defineMessage, useIntl } from "react-intl";
 
 import { ConfirmDialog, Input, Message, Typography } from "@gooddata/sdk-ui-kit";
 
-import { DEFAULT_MENU_BUTTON_ID } from "../../../_staging/accessibility/elementId.js";
+import { useReturnFocusTo } from "../../../_staging/accessibility/useReturnFocusTo.js";
 import {
     DASHBOARD_TITLE_MAX_LENGTH,
     truncateDashboardTitle,
@@ -24,29 +15,6 @@ import { messages } from "../../../locales.js";
 import { IntlWrapper } from "../../localization/IntlWrapper.js";
 
 const defaultTitleMessage = defineMessage({ id: "dialogs.save.as.new.default.title" });
-
-/**
- * The dialog is usually opened from a menu item that is gone once the dialog closes.
- * Return the focus to the element that opened the dialog while it is still on the page,
- * otherwise to the dashboard "More actions" menu button, so the focus is never lost.
- */
-function useReturnFocusTo(): RefObject<HTMLElement | null> {
-    const [opener] = useState(() =>
-        typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null),
-    );
-
-    return useMemo(
-        () => ({
-            get current(): HTMLElement | null {
-                if (opener && opener !== document.body && opener.isConnected) {
-                    return opener;
-                }
-                return document.getElementById(DEFAULT_MENU_BUTTON_ID);
-            },
-        }),
-        [opener],
-    );
-}
 
 export interface ISaveAsDialogRendererOwnProps {
     dashboardTitle: string;

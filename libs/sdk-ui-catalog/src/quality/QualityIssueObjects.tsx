@@ -8,6 +8,7 @@ import { useIntl } from "react-intl";
 import { type ISemanticQualityIssueObject } from "@gooddata/sdk-model";
 import { UiIcon, UiTooltip } from "@gooddata/sdk-ui-kit";
 
+import { getCatalogItemTitle } from "../catalogItem/guards.js";
 import { type ICatalogItemRef } from "../catalogItem/types.js";
 import { mapObjectType } from "../objectType/mapping.js";
 import { ObjectTypeIconMemo } from "../objectType/ObjectTypeIcon.js";
@@ -41,7 +42,7 @@ export function QualityIssueObjects({ objects, onObjectClick }: Props) {
                                 onObjectClick?.(event, { identifier: obj.identifier, type });
                             }}
                         >
-                            {obj.title || obj.identifier}
+                            {getCatalogItemTitle(obj)}
                         </span>
                         <UiTooltip
                             triggerBy={["hover", "click"]}

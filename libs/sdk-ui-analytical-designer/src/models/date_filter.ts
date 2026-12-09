@@ -2,7 +2,11 @@
 
 import { type IntlShape } from "react-intl";
 
-import { type IDateRangeParameterMetadataObject, type WeekStart } from "@gooddata/sdk-model";
+import {
+    type IDateRangeParameterMetadataObject,
+    type IDateRangeParameterPeriod,
+    type WeekStart,
+} from "@gooddata/sdk-model";
 import { DateFilterHelpers, getLocalizedIcuDateFormatPattern } from "@gooddata/sdk-ui-filters";
 
 import { ALL_TIME } from "../constants/presets.js";
@@ -15,7 +19,7 @@ import { type IBucketItemMetricFilter } from "../typings/bucket_item_filter.js";
 
 import { type IDecoratedDateDatasetMeta } from "./date_dataset.js";
 import { getPeriodTitleWithEmptyValues } from "./empty_date_values_title.js";
-import { getPeriodTitle } from "./period.js";
+import { getPeriodRange, getPeriodTitle } from "./period.js";
 import {
     DecoratedPresetItem,
     type IDecoratedPresetItem,
@@ -28,6 +32,8 @@ export interface IDecoratedDateFilter {
     interval: IDecoratedPresetItem;
     /** the title of the period the filter references, or its id when the catalog does not have it */
     periodTitle?: string;
+    /** the range of the period the filter references, none when the catalog does not have it */
+    periodRange?: IDateRangeParameterPeriod;
     /**
      * The raw bucket filter, as stored in `data.buckets[i].items[j].filters[k]`. Write-back paths
      * dispatch it verbatim.
@@ -115,7 +121,10 @@ export function createDecoratedDateFilter(
         original: filter,
         interval: createDecoratedPresetItem(filter?.interval || PRESETS[0]),
         ...(isParameterizedDateFilterConfig(period)
-            ? { periodTitle: getPeriodTitle(period.parameterRef, dateRangeParameters) }
+            ? {
+                  periodTitle: getPeriodTitle(period.parameterRef, dateRangeParameters),
+                  periodRange: getPeriodRange(period.parameterRef, dateRangeParameters),
+              }
             : {}),
         isModified: isMeasure ? true : bucketsMeta?.modified?.[filter?.attribute],
         dateDataset,

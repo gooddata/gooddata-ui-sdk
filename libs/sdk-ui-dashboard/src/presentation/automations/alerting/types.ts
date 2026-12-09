@@ -764,8 +764,10 @@ export type AlertMetric = {
     comparators: AlertMetricComparator[];
     /**
      * Whether the comparisons can be alert conditions; `false` when the widget is filtered by a
-     * period, whose range does not follow the current period of a granularity. Anomaly detection
-     * still takes its date data set from the comparisons. Not set means they can.
+     * date range parameter that the catalog does not have (deleted, the `enableDateRangeParameters`
+     * setting is off, or the parameters did not load), or by one without a start or an end while
+     * a previous period comparison has no granularity. Anomaly detection still takes its date data
+     * set from the comparisons. Not set means they can.
      */
     comparisonsOffered?: boolean;
 };

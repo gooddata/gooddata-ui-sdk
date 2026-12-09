@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "Danh sách này chỉ bao gồm các đối tượng trong không gian làm việc hiện tại sử dụng chỉ số.",
     "metricComponent.editMetricForm.idInvalid": "ID này không hợp lệ.",
     "metricComponent.editMetricForm.idExists": "ID này đã tồn tại.",
+    "metricComponent.editMetricForm.idEmpty": "ID là bắt buộc.",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "ID này bắt đầu bằng một tiền tố không gian làm việc cha \"{conflict}\" và không thể được sử dụng.",
     "metricComponent.editMetricForm.titleEmpty": "Tên là bắt buộc.",
     "metricComponent.editMetricForm.titleExists": "Tên này đã tồn tại.",

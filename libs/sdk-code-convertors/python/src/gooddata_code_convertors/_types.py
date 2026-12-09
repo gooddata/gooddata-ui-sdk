@@ -1,5 +1,5 @@
 # (C) 2026 GoodData Corporation
-# schema-hash: 58f055b3ff34f52a3f05086841a58ca38f335a9043e21aa411ce2372e3be6c1f
+# schema-hash: 681f337999cf6f977ad3c5b86d9a79a2b277e8f79318a9fac9b5e863a531ade1
 
 from __future__ import annotations
 

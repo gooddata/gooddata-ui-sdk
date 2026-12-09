@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "此列表仅包含当前工作区中使用此度量的对象。",
     "metricComponent.editMetricForm.idInvalid": "此 ID 无效。",
     "metricComponent.editMetricForm.idExists": "此 ID 已存在。",
+    "metricComponent.editMetricForm.idEmpty": "ID 为必填项。",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "此 ID 以某些父工作区前缀“{conflict}”开头，无法使用。",
     "metricComponent.editMetricForm.titleEmpty": "名称为必填项。",
     "metricComponent.editMetricForm.titleExists": "此名称已存在。",

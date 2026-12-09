@@ -166,6 +166,7 @@ const DEFAULT_AUTOMATIONS_CONTEXT_VALUE = {
     features: { enableAlertOncePerInterval: false },
     maxAutomationsRecipients: 5,
     externalRecipient: undefined as string | undefined,
+    parameters: { dateRangeCatalog: [] },
 };
 
 // Create-mode default: no `alertToEdit`, a widget present, no stored dashboard tab/parameter

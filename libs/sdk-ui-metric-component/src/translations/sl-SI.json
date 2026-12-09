@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "Ta seznam vključuje le objekte v trenutnem delovišču, ki uporabljajo metriko.",
     "metricComponent.editMetricForm.idInvalid": "Ta ID ni veljaven.",
     "metricComponent.editMetricForm.idExists": "Ta ID že obstaja.",
+    "metricComponent.editMetricForm.idEmpty": "ID je obvezen.",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "Ta ID se začne s predpono nadrejenega delovišča \"{conflict}\" in ga ni mogoče uporabiti.",
     "metricComponent.editMetricForm.titleEmpty": "Ime je obvezno.",
     "metricComponent.editMetricForm.titleExists": "To ime že obstaja.",

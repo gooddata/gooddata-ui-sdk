@@ -3,7 +3,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { idRef } from "@gooddata/sdk-model";
+import { type IDateRangeParameterPeriod, idRef } from "@gooddata/sdk-model";
 import { type OverTimeComparisonType, OverTimeComparisonTypes } from "@gooddata/sdk-ui";
 
 import { type EmptyDateValuesFilterMode } from "../../../../store/filter_bar/filter_bar_types.js";
@@ -34,13 +34,18 @@ const lastYear: IDateFilterOption = {
     excludeCurrentPeriod: false,
 };
 // a period (DATE_RANGE parameter) sits on an All time option, but it is a period for the empty values mode
-const namedPeriod: IDateFilterOption = {
+const periodOption = (range?: IDateRangeParameterPeriod): IDateFilterOption => ({
     ...allTime,
     period: {
         config: { type: "parameterized", parameterRef: idRef("lastQuarter", "parameter") },
         title: "Most recent quarter",
+        ...(range ? { range } : {}),
     },
-};
+});
+// the catalog does not have it
+const unavailablePeriod = periodOption();
+const closedPeriod = periodOption({ granularity: "GDC.time.quarter", from: "2025-1", to: "2025-4" });
+const openEndedPeriod = periodOption({ granularity: "GDC.time.quarter", from: "2025-1" });
 
 const isApplyEnabled = (
     filter: IDateFilterOption,
@@ -84,9 +89,9 @@ describe("useApplyButtonEnabled empty date values mode", () => {
     });
 
     it.each<EmptyDateValuesFilterMode>(["include", "exclude", "only"])(
-        "sees %s added to a named period without a mode as a change, like for any period",
+        "sees %s added to a date range parameter without a mode as a change, like for any period",
         (mode) => {
-            expect(isApplyEnabled(namedPeriod, mode, undefined)).toBe(true);
+            expect(isApplyEnabled(closedPeriod, mode, undefined)).toBe(true);
         },
     );
 
@@ -95,7 +100,7 @@ describe("useApplyButtonEnabled empty date values mode", () => {
     });
 });
 
-describe("comparison over time with a date filter that has no previous period", () => {
+describe("comparison over time", () => {
     const comparedOption = (selectedFilter: IDateFilterOption, comparison: OverTimeComparisonType) => {
         const { result } = renderHook(
             () => ({
@@ -133,24 +138,46 @@ describe("comparison over time with a date filter that has no previous period", 
             "You can't compare All time to same period previous year.",
         ],
         [
-            "a named period",
-            namedPeriod,
+            "an unavailable date range parameter",
+            unavailablePeriod,
             OverTimeComparisonTypes.PREVIOUS_PERIOD,
-            "You can't compare a named period to previous period.",
+            "You can't compare an unavailable date range parameter to previous period.",
         ],
         [
-            "a named period",
-            namedPeriod,
+            "an unavailable date range parameter",
+            unavailablePeriod,
             OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
-            "You can't compare a named period to same period previous year.",
+            "You can't compare an unavailable date range parameter to same period previous year.",
+        ],
+        [
+            "a date range parameter open at one end",
+            openEndedPeriod,
+            OverTimeComparisonTypes.PREVIOUS_PERIOD,
+            "You can't compare a date range parameter without a start or an end to previous period.",
         ],
     ])("blocks Apply for %s compared to %s and says why", (_filter, selectedFilter, comparison, tooltip) => {
         expect(comparedOption(selectedFilter, comparison)).toEqual({ isEnabled: false, tooltip });
     });
 
+    it.each<[string, IDateFilterOption, OverTimeComparisonType]>([
+        ["a date range parameter with both ends", closedPeriod, OverTimeComparisonTypes.PREVIOUS_PERIOD],
+        [
+            "a date range parameter with both ends",
+            closedPeriod,
+            OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
+        ],
+        [
+            "a date range parameter open at one end",
+            openEndedPeriod,
+            OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
+        ],
+    ])("allows Apply for %s compared to %s", (_filter, selectedFilter, comparison) => {
+        expect(comparedOption(selectedFilter, comparison)).toEqual({ isEnabled: true, tooltip: undefined });
+    });
+
     it.each([
         ["All time", allTime],
-        ["a named period", namedPeriod],
+        ["an unavailable date range parameter", unavailablePeriod],
     ])("allows Apply for %s without a comparison", (_filter, selectedFilter) => {
         expect(comparedOption(selectedFilter, OverTimeComparisonTypes.NOTHING)).toEqual({
             isEnabled: true,

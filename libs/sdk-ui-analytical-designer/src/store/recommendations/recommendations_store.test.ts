@@ -202,6 +202,17 @@ describe("Recommendations Reducer tests", () => {
             const state = await dispatchAction(stateWithDateFilter, action);
             expect(state.data.referencePoint.buckets).toEqual(state.data.buckets);
         });
+
+        it("should keep the empty date values setting of the date filter", async () => {
+            const stateWithEmptyDates = FilterBarService.addFilter(preparedState, {
+                ...FilterBarService.createDateFilter(DATE_DATASET_REF),
+                emptyDateValuesFilter: "include",
+            });
+
+            const state = await dispatchAction(stateWithEmptyDates, action);
+
+            expect(getFirstDateFilter(state).emptyDateValuesFilter).toEqual("include");
+        });
     });
 
     describe("Apply Trending", () => {

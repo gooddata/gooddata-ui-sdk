@@ -5,8 +5,9 @@ import { PointerEventsCheckLevel, userEvent } from "@testing-library/user-event"
 import { describe, expect, it } from "vitest";
 
 import { render } from "../../../../test/render.js";
+import { MOBILE_VIEWPORT, TABLET_VIEWPORT } from "../../../../test/viewport.js";
 
-import { DashboardTabsWrapper } from "./DashboardHeader.js";
+import { DashboardHeader, DashboardTabsWrapper } from "./DashboardHeader.js";
 
 type SetupState = NonNullable<Parameters<typeof render>[1]>["state"];
 
@@ -101,5 +102,94 @@ describe("DashboardTabsWrapper", () => {
         await user.type(screen.getByDisplayValue("Tab 2"), "{enter}");
 
         expect(screen.getByRole("tab", { name: "Tab 2" })).toHaveFocus();
+    });
+});
+
+describe("DashboardHeader", () => {
+    it("should return focus to the menu button after closing the time zone dialog with Escape", async () => {
+        const { user } = render(<DashboardHeader />, {
+            state: {
+                config: { config: { settings: { enableTimezoneChange: true } } },
+                meta: { descriptor: { timezoneConfig: { allowUserOverrideInViewMode: true } } },
+            },
+        });
+
+        await user.click(screen.getByRole("button", { name: "More actions" }));
+        await user.click(await screen.findByRole("menuitem", { name: "Change time zone" }));
+        await screen.findByRole("dialog", { name: "Change time zone" });
+        await user.keyboard("{Escape}");
+
+        expect(screen.getByRole("button", { name: "More actions" })).toHaveFocus();
+    });
+
+    it("should return focus to the menu button after closing the density dialog with Escape", async () => {
+        const { user } = render(<DashboardHeader />, {
+            state: { config: { config: { settings: { enableDashboardDensitySetting: true } } } },
+        });
+
+        await user.click(screen.getByRole("button", { name: "More actions" }));
+        await user.click(await screen.findByRole("menuitem", { name: "Content density" }));
+        await screen.findByRole("dialog", { name: "Content density" });
+        await user.keyboard("{Escape}");
+
+        expect(screen.getByRole("button", { name: "More actions" })).toHaveFocus();
+    });
+
+    it("should return focus to the menu button after closing the delete dialog with Escape", async () => {
+        const { user } = render(<DashboardHeader />, { state: { renderMode: { renderMode: "edit" } } });
+
+        await user.click(screen.getByRole("button", { name: "More actions" }));
+        await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+        await screen.findByRole("dialog", { name: "Delete dashboard?" });
+        await user.keyboard("{Escape}");
+
+        expect(screen.getByRole("button", { name: "More actions" })).toHaveFocus();
+    });
+
+    it("should return focus to the menu button after closing the settings dialog with Escape", async () => {
+        window.happyDOM.setViewport(TABLET_VIEWPORT);
+        const { user } = render(<DashboardHeader />, { state: { renderMode: { renderMode: "edit" } } });
+
+        await user.click(screen.getByRole("button", { name: "More actions" }));
+        await user.click(await screen.findByRole("menuitem", { name: "Settings" }));
+        await screen.findByRole("dialog", { name: "Dashboard settings" });
+        await user.keyboard("{Escape}");
+
+        expect(screen.getByRole("button", { name: "More actions" })).toHaveFocus();
+    });
+
+    it("should return focus to the settings button after closing its dialog with Escape", async () => {
+        const { user } = render(<DashboardHeader />, { state: { renderMode: { renderMode: "edit" } } });
+
+        await user.click(screen.getByRole("button", { name: "Settings" }));
+        await screen.findByRole("dialog", { name: "Dashboard settings" });
+        await user.keyboard("{Escape}");
+
+        expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+    });
+
+    it("should return focus to the menu button after closing the saved views dialog with Escape", async () => {
+        window.happyDOM.setViewport(MOBILE_VIEWPORT);
+        const { user } = render(<DashboardHeader />);
+
+        await user.click(screen.getByRole("button", { name: "More actions" }));
+        await user.click(await screen.findByRole("menuitem", { name: "Show my views" }));
+        await screen.findByRole("dialog", { name: "My saved views" });
+        // The first Escape only closes the tooltip of the focused button
+        await user.keyboard("{Escape}{Escape}");
+
+        expect(screen.getByRole("button", { name: "More actions" })).toHaveFocus();
+    });
+
+    it("should return focus to the menu button after closing the create view dialog with Escape", async () => {
+        window.happyDOM.setViewport(MOBILE_VIEWPORT);
+        const { user } = render(<DashboardHeader />);
+
+        await user.click(screen.getByRole("button", { name: "More actions" }));
+        await user.click(await screen.findByRole("menuitem", { name: "Create view" }));
+        await screen.findByRole("dialog", { name: "Create view" });
+        await user.keyboard("{Escape}");
+
+        expect(screen.getByRole("button", { name: "More actions" })).toHaveFocus();
     });
 });

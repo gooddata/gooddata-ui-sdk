@@ -40,5 +40,9 @@ export interface IDashboardStoreProviderProps {
     customizationFns?: DashboardModelCustomizationFns;
     widgetsOverlayFn?: WidgetsOverlayFn;
     initialRenderMode?: RenderMode;
+    /**
+     * Start the store with this state and skip the initialization. Useful in component testing.
+     */
+    preloadedState?: DashboardState;
     children?: ReactNode;
 }

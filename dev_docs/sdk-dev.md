@@ -36,6 +36,8 @@ The main constraints - hard rules - in the architecture are:
 **Strictly defined and controlled package API** - Each package MUST have an index.ts(x) in its source root.
 This is where API surface of the package is defined. API surface of each package is enumerated _exactly_.
 Wildcard re-exports are not allowed. All production packages MUST include api-extractor in their build pipeline.
+It writes the package's API report, `api/<package>.api.md`. Never edit the report by hand: run `env -u CI rushx build`
+in the package directory and commit the diff. With `CI` set, the build only checks the report and fails when it is out of date.
 
 **Fully documented and annotated public API** - Types and code exported as package's public API MUST have 100% TSDoc and
 MUST be annotated as @public, @alpha, @beta or @internal.

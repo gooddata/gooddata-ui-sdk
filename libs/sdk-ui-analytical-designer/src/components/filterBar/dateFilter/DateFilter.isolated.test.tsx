@@ -166,6 +166,21 @@ const lastMonthPreset = namedPeriod("lastMonth", "Closed month", {
     granularity: "GDC.time.month",
     from: "2026-10",
 });
+// stored filters on periods the catalog has, as the selector builds them
+const lastQuarterFilter = buildPeriodDateFilterOption(
+    {
+        type: "parameterized",
+        parameterRef: idRef("lastQuarter", "parameter"),
+        granularity: "GDC.time.quarter",
+    },
+    "Most recent quarter",
+    lastQuarterPreset.period,
+);
+const sprintFilter = buildPeriodDateFilterOption(
+    { type: "parameterized", parameterRef: idRef("sprint", "parameter"), granularity: "GDC.time.week_us" },
+    "Sprint",
+    sprintPreset.period,
+);
 
 const isApplyDisabled = () =>
     document.querySelector(".s-date-filter-apply").getAttribute("aria-disabled") === "true";
@@ -409,24 +424,76 @@ describe("DateFilter", () => {
             expect(document.querySelector(".s-date-preset-button").textContent).toBe("Most recent quarter");
         });
 
-        it("greys out the comparison over time", () => {
-            const { getByText } = renderDateFilter({
-                filter: periodFilter,
-                dateBucketItemDateDatasetRefs: [],
-            });
-
-            fireEvent.click(getByText("Most recent quarter"));
+        const openComparisonTypes = (title: string, filter: IDateFilterOption) => {
+            const { getByText } = renderDateFilter({ filter, dateBucketItemDateDatasetRefs: [] });
+            fireEvent.click(getByText(title));
             fireEvent.click(document.querySelector(".s-comparison-types-button"));
+            return {
+                previousPeriod: document.querySelector(".s-compare-types-list .s-previous_period"),
+                samePeriodPreviousYear: document.querySelector(
+                    ".s-compare-types-list .s-same_period_previous_year",
+                ),
+            };
+        };
 
-            expect(document.querySelector(".s-compare-types-list .s-previous_period")).toHaveClass(
-                "is-disabled",
+        it("offers both comparisons over time with a date range parameter that has both ends", () => {
+            const { previousPeriod, samePeriodPreviousYear } = openComparisonTypes("Sprint", sprintFilter);
+
+            expect(previousPeriod).not.toHaveClass("is-disabled");
+            expect(samePeriodPreviousYear).not.toHaveClass("is-disabled");
+        });
+
+        it("greys out only the previous period with a date range parameter without an end", () => {
+            const { previousPeriod, samePeriodPreviousYear } = openComparisonTypes(
+                "Most recent quarter",
+                lastQuarterFilter,
             );
-            expect(document.querySelector(".s-compare-types-list .s-same_period_previous_year")).toHaveClass(
-                "is-disabled",
+
+            expect(previousPeriod).toHaveClass("is-disabled");
+            expect(samePeriodPreviousYear).not.toHaveClass("is-disabled");
+        });
+
+        it("greys out the comparison over time with a date range parameter the catalog does not have", () => {
+            const { previousPeriod, samePeriodPreviousYear } = openComparisonTypes(
+                "lastQuarter",
+                buildPeriodDateFilterOption(
+                    { type: "parameterized", parameterRef: idRef("lastQuarter", "parameter") },
+                    "lastQuarter",
+                    undefined,
+                ),
             );
+
+            expect(previousPeriod).toHaveClass("is-disabled");
+            expect(samePeriodPreviousYear).toHaveClass("is-disabled");
             // not the note meant for a filter that is not the first one
             expect(document.querySelector(".s-date-filter-error-message")).toBeNull();
         });
+
+        it.each([OverTimeComparisonTypes.PREVIOUS_PERIOD, OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR])(
+            "applies a date range parameter with both ends compared to %s",
+            (comparison) => {
+                const onApply = vi.fn<IDateFilterProps["onApply"]>();
+                const { getByText, getByLabelText } = renderDateFilter({
+                    periodPresets: [sprintPreset],
+                    dateBucketItemDateDatasetRefs: [],
+                    onApply,
+                });
+
+                fireEvent.click(getByText("All time"));
+                fireEvent.click(getByLabelText("Period"));
+                fireEvent.click(periodRow("Sprint"));
+                fireEvent.click(document.querySelector(".s-comparison-types-button"));
+                fireEvent.click(document.querySelector(`.s-compare-types-list .s-${comparison}`));
+                fireEvent.click(document.querySelector(".s-date-filter-apply"));
+
+                expect(onApply).toHaveBeenCalledWith(
+                    expect.objectContaining({
+                        period: sprintFilter.period.config,
+                        overTimeComparisonType: comparison,
+                    }),
+                );
+            },
+        );
 
         it("offers the comparison over time once another period replaces it", () => {
             const { getByText, getByLabelText } = renderDateFilter({
@@ -471,8 +538,37 @@ describe("DateFilter", () => {
             );
             await waitFor(() =>
                 expect(document.querySelector(".s-date-filter-apply-button-bubble").textContent).toBe(
-                    "You can't compare a named period to previous period.",
+                    "You can't compare a date range parameter without a start or an end to previous period.",
                 ),
+            );
+        });
+
+        it("keeps the same period previous year picked before a date range parameter without an end", () => {
+            const onApply = vi.fn<IDateFilterProps["onApply"]>();
+            const lastFourQuarters: IDateFilterOption = {
+                filterOption: RELATIVE_DATE_FILTER_PRESETS["GDC.time.quarter"].find(
+                    (preset) => preset.localIdentifier === "LAST_4_QUARTERS",
+                ),
+                excludeCurrentPeriod: false,
+            };
+            const { getByText, getByLabelText } = renderDateFilter({
+                filter: lastFourQuarters,
+                timeComparisonType: OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
+                periodPresets: [lastQuarterPreset],
+                dateBucketItemDateDatasetRefs: [],
+                onApply,
+            });
+
+            fireEvent.click(getByText("Last 4 quarters"));
+            fireEvent.click(getByLabelText("Period"));
+            fireEvent.click(periodRow("Most recent quarter"));
+            fireEvent.click(document.querySelector(".s-date-filter-apply"));
+
+            expect(onApply).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    period: lastQuarterFilter.period.config,
+                    overTimeComparisonType: OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
+                }),
             );
         });
 
@@ -562,6 +658,7 @@ describe("DateFilter", () => {
                     localIdentifier: "my_yaml_key",
                 },
                 "Most recent quarter",
+                lastQuarterPreset.period,
             );
 
             it("keeps Apply disabled when another period is picked and the saved one back", () => {
@@ -653,6 +750,7 @@ describe("DateFilter", () => {
             const deletedPeriod = buildPeriodDateFilterOption(
                 { type: "parameterized", parameterRef: idRef("lastQuarter", "parameter") },
                 "lastQuarter",
+                undefined,
             );
 
             it("lists no period and keeps the saved one, titled by its id", () => {
@@ -940,6 +1038,7 @@ describe("DateFilter", () => {
                         granularity: "GDC.time.month",
                     },
                     "Most recent quarter",
+                    { granularity: "GDC.time.month", from: "2026-7", to: "2026-9" },
                 );
                 const monthAttribute = (id: string) => ({
                     ref: uriRef(`/gdc/md/${id}`),

@@ -127,7 +127,7 @@
         },
         "dateRangeParameterDefinition": {
             "title": "Date Range Parameter Definition",
-            "description": "A named period: a range of whole periods of one granularity. A date filter that uses the parameter filters by its current range.",
+            "description": "Definition of a date range parameter: its default value is a range of whole periods of one granularity. A date filter that uses the parameter filters by its current range.",
             "type": "object",
             "additionalProperties": false,
             "properties": {

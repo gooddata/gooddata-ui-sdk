@@ -1223,6 +1223,7 @@
     "message.accessibility.dismiss.notification": "Ignorer la notification",
     "datePicker.accessibility.label": "Sélectionner la date de début",
     "timePicker.accessibility.label": "Sélectionner l’heure de début",
+    "timezoneSelect.dialog.accessibility.label": "Sélectionner le fuseau horaire",
     "timezoneSelect.search.accessibility.label": "Rechercher des fuseaux horaires",
     "menu.close": "Fermer le menu",
     "menu.back": "Retour au menu parent",

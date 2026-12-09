@@ -22,6 +22,7 @@ import {
     type INotificationChannelMetadataObject,
     type INotificationChannelMetadataObjectDefinition,
     type INotificationChannelTestResponse,
+    type IS3NotificationChannelMetadataObject,
     type ISmtpNotificationChannelMetadataObject,
     type IWebhookNotificationChannelMetadataObject,
     type ToNotificationChannelMetadataObject,
@@ -158,6 +159,8 @@ export class OrganizationNotificationChannelService implements IOrganizationNoti
                     return this.updateSmtpNotificationChannel(notificationChannel) as unknown as T;
                 case "webhook":
                     return this.updateWebhookNotificationChannel(notificationChannel) as unknown as T;
+                case "s3":
+                    return this.updateS3NotificationChannel(notificationChannel) as unknown as T;
                 case "inPlatform": {
                     const channel = await EntitiesApi_UpdateEntityNotificationChannels(
                         client.axios,
@@ -254,6 +257,39 @@ export class OrganizationNotificationChannelService implements IOrganizationNoti
                 channel.data.data,
             ) as ISmtpNotificationChannelMetadataObject;
             if (!convertedChannel) {
+                throw new UnexpectedError(`Failed to update notification channel`);
+            }
+            return convertedChannel;
+        });
+    };
+
+    /**
+     * @internal
+     */
+    private updateS3NotificationChannel = async (
+        s3: IS3NotificationChannelMetadataObject,
+    ): Promise<IS3NotificationChannelMetadataObject> => {
+        const auth = s3.destinationConfig?.auth;
+        // PATCH preserves the stored secret access key that the caller has not retyped.
+        const preserveSecret = auth?.hasSecretAccessKey === true && !auth.secretAccessKey;
+
+        return this.authCall(async (client: ITigerClientBase) => {
+            const channel = preserveSecret
+                ? await EntitiesApi_PatchEntityNotificationChannels(client.axios, client.basePath, {
+                      id: s3.id,
+                      jsonApiNotificationChannelPatchDocument: {
+                          data: convertNotificationChannelToBackend(s3, "merge"),
+                      },
+                  })
+                : await EntitiesApi_UpdateEntityNotificationChannels(client.axios, client.basePath, {
+                      id: s3.id,
+                      jsonApiNotificationChannelInDocument: {
+                          data: convertNotificationChannelToBackend(s3),
+                      },
+                  });
+
+            const convertedChannel = convertNotificationChannelFromBackend(channel.data.data);
+            if (convertedChannel?.destinationType !== "s3") {
                 throw new UnexpectedError(`Failed to update notification channel`);
             }
             return convertedChannel;

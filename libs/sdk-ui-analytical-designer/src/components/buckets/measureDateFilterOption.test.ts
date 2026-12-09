@@ -156,11 +156,21 @@ describe("measureDateFilterOption", () => {
             granularity: "GDC.time.quarter",
             localIdentifier: "period-filter",
         };
-        const lastQuarter = {
-            ref: idRef("lastQuarter", "parameter"),
+        const lastQuarter: IDateRangeParameterMetadataObject = {
+            type: "parameter",
             id: "lastQuarter",
+            uri: "/lastQuarter",
+            ref: idRef("lastQuarter", "parameter"),
             title: "Most recent quarter",
-        } as IDateRangeParameterMetadataObject;
+            description: "",
+            production: true,
+            deprecated: false,
+            unlisted: false,
+            definition: {
+                type: "DATE_RANGE",
+                defaultValue: { granularity: "GDC.time.quarter", from: "2026-3" },
+            },
+        };
         const storedPeriod = (dateRangeParameters: IDateRangeParameterMetadataObject[]) =>
             createDecoratedDateFilter(
                 { attribute: DATE_DATASET_ATTRIBUTE, interval: config } as IBucketItemMetricFilter,
@@ -170,11 +180,11 @@ describe("measureDateFilterOption", () => {
                 dateRangeParameters,
             );
 
-        it("maps the stored period to an option with the period's title", () => {
+        it("maps the stored period to an option with the period's title and range", () => {
             expect(measureDateFilterToOption(storedPeriod([lastQuarter]))).toEqual({
                 filterOption: expect.objectContaining({ type: "allTime" }),
                 excludeCurrentPeriod: false,
-                period: { config, title: "Most recent quarter" },
+                period: { config, title: "Most recent quarter", range: lastQuarter.definition.defaultValue },
             });
         });
 

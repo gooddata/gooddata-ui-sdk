@@ -7,7 +7,6 @@ import {
     type IAutomationMetadataObject,
     type IInsight,
     type IWidget,
-    isParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 import { fillMissingTitles } from "@gooddata/sdk-ui";
 
@@ -17,6 +16,7 @@ import { useAttributeValuesFromExecResults } from "../hooks/useAttributeValuesFr
 import { getAlertExecutionFilters } from "../utils/convertors.js";
 import { getMeasureFormatsFromExecution } from "../utils/getters.js";
 import {
+    getAlertPeriodFilterLimit,
     getSupportedInsightAttributesByInsight,
     getSupportedInsightMeasuresByInsight,
 } from "../utils/items.js";
@@ -50,7 +50,7 @@ export function useAlertSupportedMetrics({
     alertToEdit,
     selectedFilters,
 }: IUseAlertSupportedMetricsProps): IAlertSupportedMetrics {
-    const { locale, separators, catalogDateDatasets, catalogAttributes, availableFilters } =
+    const { locale, separators, catalogDateDatasets, catalogAttributes, availableFilters, parameters } =
         useAutomationsContext();
 
     const { executionResultByRef, hiddenFilters, commonDateFilterId } = useAlertingDialogContext();
@@ -74,14 +74,17 @@ export function useAlertSupportedMetrics({
 
     // the same merge the alert runs with: a dashboard date filter on the insight's date data set,
     // All time included, replaces the insight's own period
-    const filteredByPeriod = getAlertExecutionFilters(
-        selectedFilters ?? availableFilters,
-        hiddenFilters,
-        widget,
-        insight,
-        commonDateFilterId,
-        withoutWidget,
-    ).some(isParameterizedDateFilter);
+    const periodFilterLimit = getAlertPeriodFilterLimit(
+        getAlertExecutionFilters(
+            selectedFilters ?? availableFilters,
+            hiddenFilters,
+            widget,
+            insight,
+            commonDateFilterId,
+            withoutWidget,
+        ),
+        parameters.dateRangeCatalog,
+    );
 
     const supportedMeasures = useMemo(
         () =>
@@ -89,9 +92,9 @@ export function useAlertSupportedMetrics({
                 effectiveInsight,
                 catalogDateDatasets,
                 alertToEdit,
-                filteredByPeriod,
+                periodFilterLimit,
             ),
-        [effectiveInsight, catalogDateDatasets, alertToEdit, filteredByPeriod],
+        [effectiveInsight, catalogDateDatasets, alertToEdit, periodFilterLimit],
     );
 
     const supportedAttributes = useMemo(

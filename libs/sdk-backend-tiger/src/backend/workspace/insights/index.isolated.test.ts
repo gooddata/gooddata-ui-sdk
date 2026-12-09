@@ -67,6 +67,7 @@ describe("TigerWorkspaceInsights.getInsightReferencingObjects", () => {
     it("splits the dependents graph into dashboards and documents with templates", async () => {
         const insightNode = { id: "insight", type: "visualizationObject", title: "Insight" };
         const dashboardNode = { id: "board", type: "analyticalDashboard", title: "Board" };
+        const untitledDashboardNode = { id: "untitled-board", type: "analyticalDashboard", title: "" };
         const documentNode = { id: "pack", type: "document", title: "Q3 board pack" };
         const untitledDocumentNode = { id: "untitled-doc", type: "document" };
         const documentTemplateNode = { id: "monthly", type: "documentTemplate", title: "Monthly review" };
@@ -77,6 +78,7 @@ describe("TigerWorkspaceInsights.getInsightReferencingObjects", () => {
                 [
                     insightNode,
                     dashboardNode,
+                    untitledDashboardNode,
                     documentNode,
                     untitledDocumentNode,
                     documentTemplateNode,
@@ -85,6 +87,7 @@ describe("TigerWorkspaceInsights.getInsightReferencingObjects", () => {
                 ],
                 [
                     [insightNode, dashboardNode],
+                    [insightNode, untitledDashboardNode],
                     [insightNode, documentNode],
                     [insightNode, untitledDocumentNode],
                     [insightNode, documentTemplateNode],
@@ -97,7 +100,10 @@ describe("TigerWorkspaceInsights.getInsightReferencingObjects", () => {
         const result = await service.getInsightReferencingObjects(idRef("insight", "insight"));
 
         expect(result).toEqual({
-            analyticalDashboards: [metadataObject("analyticalDashboard", "board", "Board")],
+            analyticalDashboards: [
+                metadataObject("analyticalDashboard", "board", "Board"),
+                metadataObject("analyticalDashboard", "untitled-board", "untitled-board"),
+            ],
             documents: [
                 metadataObject("document", "pack", "Q3 board pack"),
                 metadataObject("document", "untitled-doc", "untitled-doc"),

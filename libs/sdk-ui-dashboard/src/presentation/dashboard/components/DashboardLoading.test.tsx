@@ -15,6 +15,7 @@ describe("DashboardLoading", () => {
             <DashboardLoading
                 config={{ initialRenderMode: "export", settings: { enableExportTimeoutFix: true } }}
             />,
+            { state: { loading: { loading: true } } },
         );
 
         const exportElement = container.querySelector("[data-export-status]");
@@ -27,7 +28,9 @@ describe("DashboardLoading", () => {
     });
 
     it("should not emit any export status in export mode when enableExportTimeoutFix is off", () => {
-        const { container } = render(<DashboardLoading config={{ initialRenderMode: "export" }} />);
+        const { container } = render(<DashboardLoading config={{ initialRenderMode: "export" }} />, {
+            state: { loading: { loading: true } },
+        });
 
         expect(container.querySelector("[data-export-status]")).toBeNull();
         expect(container.querySelector(".s-loading")).not.toBeNull();
@@ -38,6 +41,7 @@ describe("DashboardLoading", () => {
             <DashboardLoading
                 config={{ initialRenderMode: "view", settings: { enableExportTimeoutFix: true } }}
             />,
+            { state: { loading: { loading: true } } },
         );
 
         expect(container.querySelector("[data-export-status]")).toBeNull();
@@ -45,7 +49,7 @@ describe("DashboardLoading", () => {
     });
 
     it("should not emit any export status while the dashboard is loading when no render mode is set", () => {
-        const { container } = render(<DashboardLoading />);
+        const { container } = render(<DashboardLoading />, { state: { loading: { loading: true } } });
 
         expect(container.querySelector("[data-export-status]")).toBeNull();
     });

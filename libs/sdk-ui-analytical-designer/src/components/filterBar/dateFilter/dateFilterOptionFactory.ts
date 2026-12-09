@@ -2,10 +2,12 @@
 
 import {
     type DateFilterGranularity,
+    type IDateRangeParameterPeriod,
     isAbsoluteDateFilterForm,
     isAllTimeDateFilterOption,
     isRelativeDateFilterPreset,
 } from "@gooddata/sdk-model";
+import { type OverTimeComparisonType, OverTimeComparisonTypes } from "@gooddata/sdk-ui";
 import {
     type DateFilterOption,
     type IUiAbsoluteDateFilterForm,
@@ -18,6 +20,7 @@ import {
 
 import { ALL_TIME } from "../../../constants/presets.js";
 import { periodGranularityToGranularity } from "../../../models/granularity.js";
+import { type UncomparablePeriod, getUncomparablePeriod } from "../../../models/period.js";
 import {
     type IAbsoluteGranularityDateFilterConfig,
     type IDateFilterConfig,
@@ -43,6 +46,8 @@ export interface IDateFilterOptionPeriod {
     config: IParameterizedDateFilterConfig;
     /** the period's title, or its id when the catalog does not have the period */
     title: string;
+    /** the period's range, none when the catalog does not have the period */
+    range?: IDateRangeParameterPeriod;
 }
 
 /** The option is All time, not a period, which is All time underneath. */
@@ -57,14 +62,18 @@ export const isAllTimeOption = ({ filterOption, period }: IDateFilterOption): bo
 export const isOptionStoringEmptyValuesMode = ({ filterOption, period }: IDateFilterOption): boolean =>
     !!period || isUiAbsoluteGranularityDateFilterForm(filterOption);
 
-/** The option of a filter with a period. */
+/**
+ * The option of a filter with a period. The option picked from the list of periods and the option of the stored
+ * filter are equal when they have the same period, so both take the title and the range from the catalog.
+ */
 export const buildPeriodDateFilterOption = (
     config: IParameterizedDateFilterConfig,
     title: string,
+    range: IDateRangeParameterPeriod | undefined,
 ): IDateFilterOption => ({
     filterOption: ALL_TIME_FILTER_OPTION,
     excludeCurrentPeriod: false,
-    period: { config, title },
+    period: { config, title, ...(range ? { range } : {}) },
 });
 
 /** The option of a period picked from the list of periods, in the filter with the given local identifier. */
@@ -80,17 +89,40 @@ export const buildPeriodDateFilterOptionFromPreset = (
             ...(localIdentifier ? { localIdentifier } : {}),
         },
         name,
+        period,
     );
 
-/** A date filter the comparison over time does not work with: it has no previous period to compare to. */
-export type UncomparableDateFilter = "allTime" | "period";
+/** Why a comparison over time does not work with a date filter; All time has no previous period to compare to. */
+export type UncomparableDateFilter = "allTime" | UncomparablePeriod;
 
-export const getUncomparableDateFilter = (option: IDateFilterOption): UncomparableDateFilter | undefined => {
+/** Why each comparison over time does not work with a date filter, undefined for a comparison that works. */
+export type UncomparableDateFilters = Partial<Record<OverTimeComparisonType, UncomparableDateFilter>>;
+
+/** Why the comparison does not work with the option, or undefined when it works. */
+export const getUncomparableDateFilter = (
+    option: IDateFilterOption,
+    comparisonType: OverTimeComparisonType,
+): UncomparableDateFilter | undefined => {
+    if (comparisonType === OverTimeComparisonTypes.NOTHING) {
+        return undefined;
+    }
     if (option.period) {
-        return "period";
+        return getUncomparablePeriod(option.period.range, comparisonType);
     }
     return isAllTimeOption(option) ? "allTime" : undefined;
 };
+
+/** Why each comparison over time does not work with the option. */
+export const getUncomparableDateFilters = (option: IDateFilterOption): UncomparableDateFilters => ({
+    [OverTimeComparisonTypes.PREVIOUS_PERIOD]: getUncomparableDateFilter(
+        option,
+        OverTimeComparisonTypes.PREVIOUS_PERIOD,
+    ),
+    [OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR]: getUncomparableDateFilter(
+        option,
+        OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
+    ),
+});
 
 const virtualPresetBase = {
     name: "",

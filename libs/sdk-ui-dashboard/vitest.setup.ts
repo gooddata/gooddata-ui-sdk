@@ -7,6 +7,8 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, vi } from "vitest";
 
+import { DESKTOP_VIEWPORT } from "./test/viewport.js";
+
 /**
  * The test run spends most of its wall-clock time importing modules: every test file gets a fresh
  * worker, and each one natively imports the (very large) `@gooddata/sdk-ui-*` module graph again.
@@ -62,6 +64,8 @@ global.IntersectionObserver = class IntersectionObserver {
 afterEach(() => {
     cleanup();
     vi.useRealTimers();
+    // Test files that run in the node environment have no window
+    globalThis.window?.happyDOM.setViewport(DESKTOP_VIEWPORT);
 });
 
 /**

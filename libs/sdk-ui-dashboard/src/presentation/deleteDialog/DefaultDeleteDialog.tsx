@@ -7,6 +7,7 @@ import { FormattedMessage, defineMessages, useIntl } from "react-intl";
 import { ConfirmDialog } from "@gooddata/sdk-ui-kit";
 import { _compact } from "@gooddata/util";
 
+import { useReturnFocusTo } from "../../_staging/accessibility/useReturnFocusTo.js";
 import { deleteDashboard } from "../../model/commands/dashboard.js";
 import { useDashboardDispatch, useDashboardSelector } from "../../model/react/DashboardStoreProvider.js";
 import { dispatchAndWaitFor } from "../../model/store/_infra/dispatchAndWaitFor.js";
@@ -72,19 +73,19 @@ export function useDeleteDialogProps(): IDeleteDialogProps {
 /**
  * @internal
  */
-export function DefaultDeleteDialog({
-    isVisible,
+export function DefaultDeleteDialog(props: IDeleteDialogProps): ReactElement | null {
+    return props.isVisible ? <DefaultDeleteDialogCore {...props} /> : null;
+}
+
+function DefaultDeleteDialogCore({
     onDelete,
     onCancel,
     dashboardTitle,
     showAlertsMessage,
     showSchedulesMessage,
-}: IDeleteDialogProps): ReactElement | null {
+}: IDeleteDialogProps): ReactElement {
     const intl = useIntl();
-
-    if (!isVisible) {
-        return null;
-    }
+    const returnFocusTo = useReturnFocusTo();
 
     // Names of the object types deleted along with the dashboard, woven into one sentence.
     const objectTypes = _compact([
@@ -96,6 +97,7 @@ export function DefaultDeleteDialog({
         <ConfirmDialog
             onCancel={onCancel}
             onSubmit={onDelete}
+            returnFocusTo={returnFocusTo}
             isPositive={false}
             className="s-dialog s-delete_dashboard_dialog"
             headline={intl.formatMessage({ id: "deleteDashboardDialog.headline" })}

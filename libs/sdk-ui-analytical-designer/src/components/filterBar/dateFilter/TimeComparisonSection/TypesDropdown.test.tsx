@@ -24,6 +24,7 @@ describe("TimeComparisonTypesDropdown", () => {
             <TypesDropdownWrapper
                 selectedType={OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR}
                 supportedTypes={supportedTypes}
+                uncomparableDateFilters={{}}
                 defaultDialogHeight={100}
                 itemHeight={DROPDOWN_ITEM_HEIGHT}
                 {...props}
@@ -58,5 +59,28 @@ describe("TimeComparisonTypesDropdown", () => {
     it("should always render 'Nothing' option as first item in dropdown", () => {
         renderOpenedDropdown();
         expect(document.querySelectorAll(".s-list-item")[0].textContent).toEqual("Nothing");
+    });
+
+    it("disables only the comparisons the date filter does not work with", () => {
+        const { container } = render(
+            <TypesDropdownWrapper
+                selectedType={OverTimeComparisonTypes.NOTHING}
+                supportedTypes={[
+                    OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
+                    OverTimeComparisonTypes.PREVIOUS_PERIOD,
+                ]}
+                uncomparableDateFilters={{ [OverTimeComparisonTypes.PREVIOUS_PERIOD]: "openEndedPeriod" }}
+                defaultDialogHeight={200}
+                itemHeight={DROPDOWN_ITEM_HEIGHT}
+                isPoPAvailable
+            />,
+        );
+        clickOnDropdownButton(container);
+
+        expect(document.querySelector(".s-list-item.s-nothing")).not.toHaveClass("is-disabled");
+        expect(document.querySelector(".s-list-item.s-same_period_previous_year")).not.toHaveClass(
+            "is-disabled",
+        );
+        expect(document.querySelector(".s-list-item.s-previous_period")).toHaveClass("is-disabled");
     });
 });

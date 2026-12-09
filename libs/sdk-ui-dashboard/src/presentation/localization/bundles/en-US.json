@@ -1649,7 +1649,7 @@
     },
     "export.filters.periodWithRange": {
         "text": "{title} ({range})",
-        "crowdinContext": "Value of a date filter in the filter list of an exported slide deck when the filter holds a named period. {title} is the name of the period, {range} the dates it covers now, e.g. 'Fiscal year (August 2025 – August 2026)' or 'Fiscal year (From August 2025)'."
+        "crowdinContext": "Value of a date filter in the filter list of an exported slide deck when the filter uses a date range parameter. {title} is the name of the parameter, {range} the dates it covers now, e.g. 'Fiscal year (August 2025 – August 2026)' or 'Fiscal year (From August 2025)'."
     },
     "partial_data_warning.title": {
         "text": "Partial results only.",

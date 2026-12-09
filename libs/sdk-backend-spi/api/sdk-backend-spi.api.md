@@ -2579,6 +2579,7 @@ export interface IOrganizationAutomationsQuery {
     withFilter(filter: {
         title?: string;
     }): IOrganizationAutomationsQuery;
+    withNotificationChannel(notificationChannel: string): IOrganizationAutomationsQuery;
     withPage(page: number | undefined): IOrganizationAutomationsQuery;
     withRecipient(recipient: string | undefined, filterType?: AutomationFilterType): IOrganizationAutomationsQuery;
     withSize(size: number | undefined): IOrganizationAutomationsQuery;

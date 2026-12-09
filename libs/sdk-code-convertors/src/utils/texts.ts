@@ -36,7 +36,7 @@ export const PARAMETER_COMMENT = [
 ].join("\n");
 
 export const PERIOD_PARAMETER_COMMENT = [
-    " A date range parameter is a named period: a range of whole years, quarters, months, weeks, days, hours, minutes or seconds.",
+    " A date range parameter holds a range of whole years, quarters, months, weeks, days, hours, minutes or seconds.",
     " Date filters in visualizations and dashboards use it instead of fixed dates, so changing its range changes every filter that uses it.",
 ].join("\n");
 

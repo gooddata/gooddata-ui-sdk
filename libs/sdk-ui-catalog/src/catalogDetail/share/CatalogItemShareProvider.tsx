@@ -10,6 +10,8 @@ import {
     isPermissionsNotAvailable,
 } from "@gooddata/sdk-ui-ext";
 
+import { getCatalogItemTitle } from "../../catalogItem/guards.js";
+
 import type { ShareableCatalogItem } from "./types.js";
 import type { IShareableLabels } from "./useShareableLabels.js";
 
@@ -195,7 +197,7 @@ export function CatalogItemShareProvider({
                       summary,
                       summaryError,
                       target,
-                      objectTitle: shareableItem.title,
+                      objectTitle: getCatalogItemTitle(shareableItem),
                       isOpen,
                       labels,
                   }

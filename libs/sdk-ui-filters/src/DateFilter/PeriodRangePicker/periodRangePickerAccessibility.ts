@@ -126,8 +126,9 @@ export interface IPeriodRangeAccessibility {
  * pressed Enter in it - never while it is still being typed into. Until then it shows no order error either,
  * as that would come from the last date the field parsed, not from its current text.
  *
- * The order error waits while the field is typed into too, as a half-typed date such as 1/1/2 (year 2) can land
- * before the other field's date.
+ * Typing into a field hides its error until the field is checked again, also an error shown before, so the user
+ * can fix the value without the error on screen. The order error waits too, as a half-typed date such as 1/1/2
+ * (year 2) can land before the other field's date.
  */
 export function resolveFieldErrorKind({
     hasParseError,
@@ -145,7 +146,7 @@ export function resolveFieldErrorKind({
     isDateOrderError: boolean;
 }): PeriodRangeFieldErrorKind {
     if (hasParseError || isEmpty) {
-        if (!isChecked) {
+        if (!isChecked || isTyping) {
             return undefined;
         }
         if (!hasParseError) {

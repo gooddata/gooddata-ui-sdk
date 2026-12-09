@@ -47,6 +47,7 @@ export class OrganizationAutomationsQuery implements IOrganizationAutomationsQue
     private statusFilterType: AutomationFilterType = "exact";
     private workspace: string | null | undefined = null;
     private workspaceFilterType: AutomationFilterType = "exact";
+    private notificationChannel: string | null | undefined = null;
     private filter: { title?: string } = {};
     private sort = {};
     private type: AutomationType | undefined = undefined;
@@ -140,6 +141,12 @@ export class OrganizationAutomationsQuery implements IOrganizationAutomationsQue
     ): IOrganizationAutomationsQuery {
         this.workspace = workspace;
         this.workspaceFilterType = filterType;
+        return this;
+    }
+
+    public withNotificationChannel(notificationChannel: string): IOrganizationAutomationsQuery {
+        this.notificationChannel = notificationChannel;
+        this.setTotalCount(undefined);
         return this;
     }
 
@@ -291,6 +298,10 @@ export class OrganizationAutomationsQuery implements IOrganizationAutomationsQue
             } else {
                 allFilters.push(`workspace.id=='${this.workspace}'`);
             }
+        }
+
+        if (this.notificationChannel) {
+            allFilters.push(`notificationChannel.id=='${this.notificationChannel}'`);
         }
 
         // NEVER_RUN is not a valid status and cannot be used in RSQL, we have to handle it separately

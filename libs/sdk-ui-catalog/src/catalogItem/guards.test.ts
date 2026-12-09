@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { isCatalogItemTextGenerable } from "./guards.js";
+import { getCatalogItemTitle, isCatalogItemTextGenerable } from "./guards.js";
 import type { ICatalogItem } from "./types.js";
 
 function buildItem(type: ICatalogItem["type"]): ICatalogItem {
@@ -42,5 +42,15 @@ describe("isCatalogItemTextGenerable", () => {
 
     it.each([undefined, null])("returns false for %s", (item) => {
         expect(isCatalogItemTextGenerable(item)).toBe(false);
+    });
+});
+
+describe("getCatalogItemTitle", () => {
+    it("returns the title", () => {
+        expect(getCatalogItemTitle({ identifier: "obj.id", title: "Title" })).toBe("Title");
+    });
+
+    it("returns the id when there is no title", () => {
+        expect(getCatalogItemTitle({ identifier: "obj.id", title: "" })).toBe("obj.id");
     });
 });

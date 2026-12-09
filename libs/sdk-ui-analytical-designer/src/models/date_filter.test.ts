@@ -241,11 +241,21 @@ describe("DecoratedDateFilter", () => {
 
     describe("with a period", () => {
         const intl = mockIntlProp();
-        const lastQuarter = {
-            ref: idRef("lastQuarter", "parameter"),
+        const lastQuarter: IDateRangeParameterMetadataObject = {
+            type: "parameter",
             id: "lastQuarter",
+            uri: "/lastQuarter",
+            ref: idRef("lastQuarter", "parameter"),
             title: "Most recent quarter",
-        } as IDateRangeParameterMetadataObject;
+            description: "",
+            production: true,
+            deprecated: false,
+            unlisted: false,
+            definition: {
+                type: "DATE_RANGE",
+                defaultValue: { granularity: "GDC.time.quarter", from: "2026-3" },
+            },
+        };
         const periodFilter = (emptyDateValuesFilter?: "exclude" | "only") => ({
             attribute: defaultAttribute,
             interval: { type: "parameterized", parameterRef: idRef("lastQuarter", "parameter") },

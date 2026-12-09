@@ -391,6 +391,19 @@ describe("CatalogItemShareProvider", () => {
         expect(actionsRenders.mock.calls.length).toBe(actionsRendersBefore);
     });
 
+    it("names an item without a title by its id", async () => {
+        const backend = makeBackend(vi.fn(async () => ({ grants: [USER_GRANT] })));
+        let objectTitle: string | undefined;
+        function Probe() {
+            objectTitle = useCatalogItemShareState().objectTitle;
+            return null;
+        }
+
+        renderProvider(backend, <Probe />, makeItem("attr.region", ""));
+
+        await settle(() => expect(objectTitle).toBe("attr.region"));
+    });
+
     it("reports inactive when the item is not shareable", () => {
         const getAccessList = vi.fn(async () => ({ grants: [] }));
         const backend = makeBackend(getAccessList);

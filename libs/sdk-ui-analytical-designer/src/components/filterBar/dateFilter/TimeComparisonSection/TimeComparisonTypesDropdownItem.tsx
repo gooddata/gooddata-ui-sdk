@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { type MouseEvent, useCallback } from "react";
+import { type MouseEvent } from "react";
 
 import classNames from "classnames";
 import { type MessageDescriptor, defineMessage, useIntl } from "react-intl";
@@ -12,7 +12,12 @@ import { type UncomparableDateFilter } from "../dateFilterOptionFactory.js";
 
 const UNCOMPARABLE_DATE_FILTER_TOOLTIPS: Record<UncomparableDateFilter, MessageDescriptor> = {
     allTime: defineMessage({ id: "filter.compare.type.dropdown.disabled_for_all_time_period_tooltip" }),
-    period: defineMessage({ id: "filter.compare.type.dropdown.disabled_for_named_period_tooltip" }),
+    unavailablePeriod: defineMessage({
+        id: "filter.compare.type.dropdown.disabled_for_unavailable_date_range_parameter_tooltip",
+    }),
+    openEndedPeriod: defineMessage({
+        id: "filter.compare.type.dropdown.disabled_for_open_ended_date_range_parameter_tooltip",
+    }),
 };
 
 function getComparisonTypeDropdownMessageId(type: OverTimeComparisonType): string {
@@ -32,7 +37,7 @@ export interface ITypesDropdownItemProps {
     selected: OverTimeComparisonType;
     item?: OverTimeComparisonType;
     onClick?: (selectedType: OverTimeComparisonType) => void;
-    /** the selected date filter, when the comparison does not work with it */
+    /** why the item's comparison does not work with the selected date filter */
     uncomparableDateFilter?: UncomparableDateFilter;
     isPoPAvailable: boolean;
 }
@@ -45,66 +50,42 @@ export function TimeComparisonTypesDropdownItem({
     isPoPAvailable,
 }: ITypesDropdownItemProps) {
     const intl = useIntl();
-    const isIncompatible = useCallback(() => {
-        const disabledForDateFilter =
-            uncomparableDateFilter !== undefined &&
-            (item === OverTimeComparisonTypes.PREVIOUS_PERIOD ||
-                item === OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR);
+    const isIncompatible = uncomparableDateFilter !== undefined || !isPoPAvailable;
+    const isDisabled = isIncompatible && item !== OverTimeComparisonTypes.NOTHING;
 
-        return disabledForDateFilter || !isPoPAvailable;
-    }, [item, uncomparableDateFilter, isPoPAvailable]);
+    const handleClick = (e: MouseEvent<HTMLElement>) => {
+        e.preventDefault();
+        const isResettable = item === OverTimeComparisonTypes.NOTHING;
+        if (!isIncompatible || isResettable) {
+            onClick(item);
+        }
+    };
 
-    const isSelected = useCallback(() => {
-        return item === selected;
-    }, [item, selected]);
-
-    const isDisabled = useCallback(() => {
-        return isIncompatible() && item !== OverTimeComparisonTypes.NOTHING;
-    }, [item, isIncompatible]);
-
-    const getBubbleText = useCallback(() => {
-        return isPoPAvailable && uncomparableDateFilter
-            ? intl.formatMessage(UNCOMPARABLE_DATE_FILTER_TOOLTIPS[uncomparableDateFilter])
-            : intl.formatMessage({
-                  id: defineMessage({ id: "filter.compare.type.dropdown.disabled_for_pop" }).id,
-              });
-    }, [intl, isPoPAvailable, uncomparableDateFilter]);
-
-    const handleClick = useCallback(
-        (e: MouseEvent<HTMLElement>) => {
-            e.preventDefault();
-            const isResettable = item === OverTimeComparisonTypes.NOTHING;
-            if (!isIncompatible() || isResettable) {
-                onClick(item);
-            }
-        },
-        [item, onClick, isIncompatible],
+    const className = classNames("gd-list-item", "s-list-item", "gd-list-item-shortened", `s-${item}`, {
+        "is-selected": item === selected,
+        "is-disabled": isDisabled,
+    });
+    const title = intl.formatMessage({ id: getComparisonTypeDropdownMessageId(item) });
+    const dropdownItem = (
+        <div className={className} onClick={handleClick}>
+            <span title={isDisabled ? null : title}>{title}</span>
+        </div>
     );
 
-    const renderDropdownItem = useCallback(() => {
-        const className = classNames("gd-list-item", "s-list-item", "gd-list-item-shortened", `s-${item}`, {
-            "is-selected": isSelected(),
-            "is-disabled": isDisabled(),
-        });
-        const title = intl.formatMessage({ id: getComparisonTypeDropdownMessageId(item) });
+    if (!isDisabled) {
+        return dropdownItem;
+    }
 
-        return (
-            <div className={className} onClick={handleClick}>
-                <span title={isDisabled() ? null : title}>{title}</span>
-            </div>
-        );
-    }, [item, intl, isSelected, isDisabled, handleClick]);
-
-    const renderDropdownItemWithBubble = useCallback(() => {
-        return (
-            <BubbleHoverTrigger>
-                {renderDropdownItem()}
-                <Bubble className="bubble-primary" alignPoints={[{ align: "tc bl" }]}>
-                    {getBubbleText()}
-                </Bubble>
-            </BubbleHoverTrigger>
-        );
-    }, [renderDropdownItem, getBubbleText]);
-
-    return isDisabled() ? renderDropdownItemWithBubble() : renderDropdownItem();
+    return (
+        <BubbleHoverTrigger>
+            {dropdownItem}
+            <Bubble className="bubble-primary" alignPoints={[{ align: "tc bl" }]}>
+                {isPoPAvailable && uncomparableDateFilter
+                    ? intl.formatMessage(UNCOMPARABLE_DATE_FILTER_TOOLTIPS[uncomparableDateFilter])
+                    : intl.formatMessage({
+                          id: defineMessage({ id: "filter.compare.type.dropdown.disabled_for_pop" }).id,
+                      })}
+            </Bubble>
+        </BubbleHoverTrigger>
+    );
 }

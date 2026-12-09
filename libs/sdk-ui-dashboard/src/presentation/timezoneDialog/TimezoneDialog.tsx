@@ -15,6 +15,7 @@ import {
     useToastMessage,
 } from "@gooddata/sdk-ui-kit";
 
+import { useReturnFocusTo } from "../../_staging/accessibility/useReturnFocusTo.js";
 import { changeDashboardTimezoneOverride } from "../../model/commands/timezone.js";
 import { useDashboardDispatch, useDashboardSelector } from "../../model/react/DashboardStoreProvider.js";
 import { selectTimezone } from "../../model/store/config/configSelectors.js";
@@ -38,6 +39,7 @@ export function TimezoneDialog(): ReactElement | null {
     const intl = useIntl();
     const dispatch = useDashboardDispatch();
     const { addSuccess } = useToastMessage();
+    const returnFocusTo = useReturnFocusTo();
     const currentOverride = useDashboardSelector(selectTimezoneOverride);
     const timezoneConfig = useDashboardSelector(selectDashboardTimezoneConfig);
     const workspaceTimezone = useDashboardSelector(selectTimezone);
@@ -91,6 +93,7 @@ export function TimezoneDialog(): ReactElement | null {
         <ConfirmDialog
             onCancel={onCancel}
             onSubmit={onApply}
+            returnFocusTo={returnFocusTo}
             isPositive
             className="s-dialog s-timezone-dialog gd-timezone-dialog"
             headline={intl.formatMessage({ id: "timezoneDialog.title" })}

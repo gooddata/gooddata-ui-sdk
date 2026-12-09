@@ -1,5 +1,7 @@
 // (C) 2026 GoodData Corporation
 
+import { type Dispatch, type SetStateAction } from "react";
+
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,12 +10,14 @@ import {
     type IAutomationMetadataObject,
     type IAutomationMetadataObjectDefinition,
     type IAutomationVisibleFilter,
+    type IDateRangeParameterMetadataObject,
     type IInsight,
     type IWidget,
     idRef,
     newAttribute,
     newMeasure,
     newParameterizedDateFilter,
+    newPopMeasure,
     newPositiveAttributeFilter,
     newPreviousPeriodMeasure,
     newRelativeDateFilter,
@@ -32,8 +36,15 @@ vi.mock("../../shared/filters/index.js", () => ({
     getVisibleFiltersByFilters: vi.fn(),
 }));
 
+const { dateRangeCatalogMock } = vi.hoisted(() => ({
+    dateRangeCatalogMock: vi.fn<() => IDateRangeParameterMetadataObject[]>(),
+}));
+
 vi.mock("../../contexts/AutomationsContext.js", () => ({
-    useAutomationsContext: () => ({ isFilterRestricted: () => false }),
+    useAutomationsContext: () => ({
+        isFilterRestricted: () => false,
+        parameters: { dateRangeCatalog: dateRangeCatalogMock() },
+    }),
 }));
 
 vi.mock("../utils/transformation.js", async (importOriginal) => {
@@ -70,7 +81,14 @@ const transformAlertByMetricSpy = vi.mocked(transformAlertByMetric);
 // Fixtures
 // ---------------------------------------------------------------------------
 
-const mockSetEditedAutomation = vi.fn();
+const mockSetEditedAutomation =
+    vi.fn<Dispatch<SetStateAction<IAutomationMetadataObjectDefinition | undefined>>>();
+
+/** The update the hook passed to setEditedAutomation, applied to the given draft. */
+function updateDraft(draft: IAutomationMetadataObjectDefinition | undefined) {
+    const [update] = mockSetEditedAutomation.mock.calls[0];
+    return typeof update === "function" ? update(draft) : update;
+}
 
 // Minimal-but-valid IDashboardAttributeFilter — only localIdentifier varies between fixtures,
 // the rest is filled with throwaway-but-type-correct values so no cast is needed.
@@ -164,6 +182,7 @@ const BASE_PROPS: IUseAlertDraftFilterWritesProps = {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    dateRangeCatalogMock.mockReturnValue([]);
     getAppliedWidgetFiltersSpy.mockReturnValue(SENTINEL_APPLIED_FILTERS);
     getVisibleFiltersByFiltersSpy.mockReturnValue(SENTINEL_VISIBLE_FILTERS_RESULT);
     transformAlertByAttributeSpy.mockReturnValue(SENTINEL_ATTRIBUTE_TRANSFORM_RESULT);
@@ -210,7 +229,7 @@ describe("useAlertDraftFilterWrites — restricted filter fallback", () => {
         });
 
         result.current.applyFiltersToDraft(SENTINEL_FILTERS);
-        mockSetEditedAutomation.mock.calls[0][0](makeState({ metadata: {} }));
+        updateDraft(makeState({ metadata: {} }));
 
         expect(getVisibleFiltersByFiltersSpy).toHaveBeenCalledWith(
             SENTINEL_FILTERS,
@@ -228,8 +247,8 @@ describe("useAlertDraftFilterWrites — applyFiltersToDraft wiring", () => {
         result.current.applyFiltersToDraft(SENTINEL_FILTERS);
 
         expect(mockSetEditedAutomation).toHaveBeenCalledOnce();
-        const updater = mockSetEditedAutomation.mock.calls[0][0];
-        expect(typeof updater).toBe("function");
+        expect(mockSetEditedAutomation.mock.calls[0][0]).toBeTypeOf("function");
+        const updater = updateDraft;
 
         const state = makeState({ metadata: {} });
 
@@ -283,20 +302,38 @@ describe("useAlertDraftFilterWrites — applyFiltersToDraft wiring", () => {
     });
 });
 
-describe("useAlertDraftFilterWrites — filters that bring in a period", () => {
-    it("hands the selected metric to the metric transform with its comparisons not offered", () => {
+describe("useAlertDraftFilterWrites — filters that bring in a date range parameter", () => {
+    const LAST_QUARTER = idRef("last_quarter", "parameter");
+    const lastQuarterParameter: IDateRangeParameterMetadataObject = {
+        type: "parameter",
+        id: "last_quarter",
+        uri: "/last_quarter",
+        ref: LAST_QUARTER,
+        title: "Last quarter",
+        description: "",
+        production: true,
+        deprecated: false,
+        unlisted: false,
+        definition: { type: "DATE_RANGE", defaultValue: { granularity: "GDC.time.quarter", from: "2026-3" } },
+    };
+
+    it.each<[string, IDateRangeParameterMetadataObject[], boolean]>([
+        ["not offered when the catalog does not have it", [], false],
+        ["offered when the catalog has it, also without an end", [lastQuarterParameter], true],
+    ])("hands the selected metric to the metric transform with its comparisons %s", (_, catalog, offered) => {
+        dateRangeCatalogMock.mockReturnValue(catalog);
         getAppliedWidgetFiltersSpy.mockReturnValueOnce([
-            newParameterizedDateFilter(idRef("date", "dataSet"), idRef("last_quarter", "parameter")),
+            newParameterizedDateFilter(idRef("date", "dataSet"), LAST_QUARTER),
         ]);
         const { result } = renderDraftFilterWritesHook();
 
         result.current.applyFiltersToDraft(SENTINEL_FILTERS);
-        mockSetEditedAutomation.mock.calls[0][0](makeState());
+        updateDraft(makeState());
 
         expect(transformAlertByMetricSpy).toHaveBeenCalledWith(
             SENTINEL_SUPPORTED_MEASURES,
             SENTINEL_ATTRIBUTE_TRANSFORM_RESULT,
-            { ...SENTINEL_MEASURE, comparisonsOffered: false },
+            { ...SENTINEL_MEASURE, comparisonsOffered: offered },
             SENTINEL_MEASURE_FORMAT_MAP,
             SENTINEL_WEEK_START,
             SENTINEL_TIMEZONE,
@@ -304,8 +341,109 @@ describe("useAlertDraftFilterWrites — filters that bring in a period", () => {
     });
 });
 
-describe("useAlertDraftFilterWrites — filters that take a period away", () => {
-    it("keeps the comparison of an alert loaded with a period", async () => {
+describe("useAlertDraftFilterWrites — filters that bring in a date range parameter without an end", () => {
+    // the insight's own comparisons on a headline: no data set and no granularity
+    const revenue = newMeasure("revenue", (m) => m.localId("revenue"));
+    const previousPeriodRevenue = newPreviousPeriodMeasure(
+        "revenue",
+        [{ dataSet: idRef("date", "dataSet"), periodsAgo: 1 }],
+        (m) => m.localId("revenue_pp"),
+    );
+    const previousYearRevenue = newPopMeasure("revenue", idRef("date.year", "attribute"), (m) =>
+        m.localId("revenue_pop"),
+    );
+    const revenueWithOwnComparisons: AlertMetric = {
+        measure: revenue,
+        isPrimary: true,
+        comparators: [
+            {
+                comparator: AlertMetricComparatorType.PreviousPeriod,
+                isPrimary: false,
+                measure: previousPeriodRevenue,
+            },
+            {
+                comparator: AlertMetricComparatorType.SamePeriodPreviousYear,
+                isPrimary: false,
+                measure: previousYearRevenue,
+            },
+        ],
+    };
+
+    beforeEach(() => {
+        dateRangeCatalogMock.mockReturnValue([
+            {
+                type: "parameter",
+                id: "since_quarter",
+                uri: "/since_quarter",
+                ref: idRef("since_quarter", "parameter"),
+                title: "Since quarter",
+                description: "",
+                production: true,
+                deprecated: false,
+                unlisted: false,
+                definition: {
+                    type: "DATE_RANGE",
+                    defaultValue: { granularity: "GDC.time.quarter", from: "2026-3" },
+                },
+            },
+        ]);
+        getAppliedWidgetFiltersSpy.mockReturnValueOnce([
+            newParameterizedDateFilter(idRef("date", "dataSet"), idRef("since_quarter", "parameter")),
+        ]);
+    });
+
+    it("offers no comparison of a metric whose previous period has no granularity, which reads the open range", () => {
+        const { result } = renderDraftFilterWritesHook({ selectedMeasure: revenueWithOwnComparisons });
+
+        result.current.applyFiltersToDraft(SENTINEL_FILTERS);
+        updateDraft(makeState());
+
+        expect(transformAlertByMetricSpy).toHaveBeenCalledWith(
+            SENTINEL_SUPPORTED_MEASURES,
+            SENTINEL_ATTRIBUTE_TRANSFORM_RESULT,
+            { ...revenueWithOwnComparisons, comparisonsOffered: false },
+            SENTINEL_MEASURE_FORMAT_MAP,
+            SENTINEL_WEEK_START,
+            SENTINEL_TIMEZONE,
+        );
+    });
+
+    it("turns a previous period condition into a plain one, not into the same period previous year", async () => {
+        const actual = await vi.importActual<typeof import("../utils/transformation.js")>(
+            "../utils/transformation.js",
+        );
+        transformAlertByMetricSpy.mockImplementationOnce(actual.transformAlertByMetric);
+        transformAlertByAttributeSpy.mockImplementationOnce((_attributes, alert) => alert);
+        const draft: IAutomationMetadataObjectDefinition = {
+            type: "automation",
+            title: "Revenue change",
+            alert: {
+                condition: {
+                    type: "relative",
+                    operator: "INCREASES_BY",
+                    measure: { operator: "CHANGE", left: { id: "revenue" }, right: { id: "revenue_pp" } },
+                    threshold: 10,
+                },
+                execution: { measures: [revenue, previousPeriodRevenue], filters: [], attributes: [] },
+                trigger: { state: "ACTIVE", mode: "ALWAYS" },
+            },
+            metadata: { widget: "widget-local-id" },
+        };
+        const { result } = renderDraftFilterWritesHook({
+            supportedMeasures: [revenueWithOwnComparisons],
+            selectedMeasure: revenueWithOwnComparisons,
+        });
+
+        result.current.applyFiltersToDraft(SENTINEL_FILTERS);
+        const updated = updateDraft(draft);
+
+        expect(updated?.alert?.condition.type).toBe("comparison");
+        expect(updated?.alert?.execution.measures).toEqual([revenue]);
+    });
+});
+
+describe("useAlertDraftFilterWrites — filters that take an unavailable date range parameter away", () => {
+    it("keeps the comparison of an alert loaded with the parameter", async () => {
         const actual = await vi.importActual<typeof import("../utils/transformation.js")>(
             "../utils/transformation.js",
         );
@@ -367,9 +505,9 @@ describe("useAlertDraftFilterWrites — filters that take a period away", () => 
         });
 
         result.current.applyFiltersToDraft(SENTINEL_FILTERS);
-        const updated = mockSetEditedAutomation.mock.calls[0][0](draft);
+        const updated = updateDraft(draft);
 
-        expect(updated.alert.condition.type).toBe("relative");
+        expect(updated?.alert?.condition.type).toBe("relative");
     });
 });
 
@@ -384,7 +522,7 @@ describe("useAlertDraftFilterWrites — selectedMeasure branch", () => {
         });
 
         result.current.applyFiltersToDraft(SENTINEL_FILTERS);
-        const updater = mockSetEditedAutomation.mock.calls[0][0];
+        const updater = updateDraft;
 
         const returnValue = updater(makeState());
 
@@ -396,7 +534,7 @@ describe("useAlertDraftFilterWrites — selectedMeasure branch", () => {
         const { result } = renderDraftFilterWritesHook({ selectedMeasure: undefined });
 
         result.current.applyFiltersToDraft(SENTINEL_FILTERS);
-        const updater = mockSetEditedAutomation.mock.calls[0][0];
+        const updater = updateDraft;
 
         const returnValue = updater(makeState());
 
@@ -414,7 +552,7 @@ describe("useAlertDraftFilterWrites — !s.metadata?.widget flag", () => {
         const { result } = renderDraftFilterWritesHook();
 
         result.current.applyFiltersToDraft(SENTINEL_FILTERS);
-        const updater = mockSetEditedAutomation.mock.calls[0][0];
+        const updater = updateDraft;
 
         updater(makeState({ metadata: {} }));
 
@@ -433,7 +571,7 @@ describe("useAlertDraftFilterWrites — !s.metadata?.widget flag", () => {
         const { result } = renderDraftFilterWritesHook();
 
         result.current.applyFiltersToDraft(SENTINEL_FILTERS);
-        const updater = mockSetEditedAutomation.mock.calls[0][0];
+        const updater = updateDraft;
 
         updater(makeState({ metadata: { widget: "widget-local-id" } }));
 
@@ -459,7 +597,7 @@ describe("useAlertDraftFilterWrites — undefined state", () => {
 
         result.current.applyFiltersToDraft(SENTINEL_FILTERS);
 
-        const updater = mockSetEditedAutomation.mock.calls[0][0];
+        const updater = updateDraft;
 
         expect(() => updater(undefined)).not.toThrow();
         expect(updater(undefined)).toBeUndefined();
@@ -476,7 +614,7 @@ describe("useAlertDraftFilterWrites — selectedValue nullish", () => {
         const { result } = renderDraftFilterWritesHook({ selectedValue: undefined });
 
         result.current.applyFiltersToDraft(SENTINEL_FILTERS);
-        const updater = mockSetEditedAutomation.mock.calls[0][0];
+        const updater = updateDraft;
         updater(makeState());
 
         expect(transformAlertByAttributeSpy).toHaveBeenCalledWith(
@@ -491,7 +629,7 @@ describe("useAlertDraftFilterWrites — selectedValue nullish", () => {
         const { result } = renderDraftFilterWritesHook({ selectedValue: null });
 
         result.current.applyFiltersToDraft(SENTINEL_FILTERS);
-        const updater = mockSetEditedAutomation.mock.calls[0][0];
+        const updater = updateDraft;
         updater(makeState());
 
         expect(transformAlertByAttributeSpy).toHaveBeenCalledWith(

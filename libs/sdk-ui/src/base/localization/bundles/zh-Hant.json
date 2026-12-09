@@ -1223,6 +1223,7 @@
     "message.accessibility.dismiss.notification": "解除通知",
     "datePicker.accessibility.label": "選擇開始日期",
     "timePicker.accessibility.label": "選擇開始時間",
+    "timezoneSelect.dialog.accessibility.label": "選擇時區",
     "timezoneSelect.search.accessibility.label": "搜尋時區",
     "menu.close": "關閉選單",
     "menu.back": "返回父選單",

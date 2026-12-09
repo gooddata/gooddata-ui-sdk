@@ -10,6 +10,7 @@ import { EditableLabel, UiCard, UiCopyButton, UiSkeleton } from "@gooddata/sdk-u
 import { catalogDetailDescription, catalogDetailTitle } from "../automation/testIds.js";
 import { CatalogItemLockMemo } from "../catalogItem/CatalogItemLock.js";
 import {
+    getCatalogItemTitle,
     getVisualizationType,
     isCatalogItemAttribute,
     isCatalogItemFact,
@@ -148,7 +149,7 @@ export function CatalogDetailHeader({
                                     )
                                 ) : (
                                     <span className="gd-analytics-catalog-detail__card__header__title__name__text">
-                                        {item.title}
+                                        {getCatalogItemTitle(item)}
                                     </span>
                                 )}
                                 <CatalogCertificationIconMemo

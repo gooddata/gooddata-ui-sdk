@@ -1,4 +1,4 @@
-// (C) 2024-2025 GoodData Corporation
+// (C) 2024-2026 GoodData Corporation
 
 import { type IAutomationMetadataObject } from "@gooddata/sdk-model";
 
@@ -124,6 +124,14 @@ export interface IOrganizationAutomationsQuery {
         workspace: string | undefined,
         filterType?: AutomationFilterType,
     ): IOrganizationAutomationsQuery;
+
+    /**
+     * Filter automations by the notification channel they send to.
+     *
+     * @param notificationChannel - notification channel ID to filter by
+     * @returns organization automations query
+     */
+    withNotificationChannel(notificationChannel: string): IOrganizationAutomationsQuery;
 
     /**
      * Starts the organization automations query.

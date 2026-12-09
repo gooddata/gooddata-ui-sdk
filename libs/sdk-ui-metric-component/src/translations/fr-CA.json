@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "Cette liste comporte uniquement des objets de l’espace de travail actuel qui utilisent la métrique.",
     "metricComponent.editMetricForm.idInvalid": "Cet ID n’est pas valide.",
     "metricComponent.editMetricForm.idExists": "Cet ID existe déjà.",
+    "metricComponent.editMetricForm.idEmpty": "L’ID est obligatoire.",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "Cet ID commence par un préfixe d’espace de travail parent « {conflict} » et ne peut pas être utilisé.",
     "metricComponent.editMetricForm.titleEmpty": "Le nom est obligatoire.",
     "metricComponent.editMetricForm.titleExists": "Ce nom existe déjà.",

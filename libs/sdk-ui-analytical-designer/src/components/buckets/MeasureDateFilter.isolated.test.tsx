@@ -1263,6 +1263,7 @@ describe("MeasureDateFilter", () => {
                                     granularity: "GDC.time.week_us",
                                 },
                                 title: "Sprint",
+                                range: sprint.period,
                             },
                         },
                     }),
@@ -1301,8 +1302,12 @@ describe("MeasureDateFilter", () => {
                 const renderSavedSprint = (onApply = vi.fn()) =>
                     renderComponent({
                         ...improvedProps,
-                        // titled by the catalog, like the period the list offers
-                        filter: { ...createDecoratedDateFilter(savedSprint, null), periodTitle: "Sprint" },
+                        // titled and ranged by the catalog, like the period the list offers
+                        filter: {
+                            ...createDecoratedDateFilter(savedSprint, null),
+                            periodTitle: "Sprint",
+                            periodRange: sprint.period,
+                        },
                         periodPresets: [sprint, quarter],
                         onApply,
                     });
@@ -1338,6 +1343,7 @@ describe("MeasureDateFilter", () => {
                                         localIdentifier: "my_yaml_key",
                                     },
                                     title: "Quarter",
+                                    range: quarter.period,
                                 },
                             }),
                         }),

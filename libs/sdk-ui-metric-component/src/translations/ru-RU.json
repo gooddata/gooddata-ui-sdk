@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "В этот список входят только объекты в текущей рабочей области, использующие метрику.",
     "metricComponent.editMetricForm.idInvalid": "Этот ИД недействителен.",
     "metricComponent.editMetricForm.idExists": "Этот ИД уже существует.",
+    "metricComponent.editMetricForm.idEmpty": "Укажите ID.",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "Этот идентификатор начинается с некоторого префикса родительской рабочей области \"{conflict}\" и не может использоваться.",
     "metricComponent.editMetricForm.titleEmpty": "Укажите имя.",
     "metricComponent.editMetricForm.titleExists": "Это имя уже существует.",

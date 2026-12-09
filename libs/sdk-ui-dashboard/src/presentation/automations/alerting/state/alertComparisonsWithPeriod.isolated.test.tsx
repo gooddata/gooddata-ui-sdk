@@ -8,12 +8,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     type FilterContextItem,
     type IAutomationMetadataObject,
+    type IDateRangeParameterMetadataObject,
     type IInsight,
     idRef,
     isParameterizedDateFilter,
     newBucket,
     newDashboardParameterizedDateFilter,
     newInsightDefinition,
+    newPreviousPeriodMeasure,
     newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 
@@ -26,6 +28,7 @@ import {
     AUTOMATIONS_CONTEXT,
     SENTINEL_MEASURE,
 } from "../tests/alerting.test.helpers.js";
+import { AlertMetricComparatorType } from "../types.js";
 
 import { useAlertData } from "./AlertDataContext.js";
 import { useAlertDraft } from "./AlertDraftContext.js";
@@ -104,7 +107,15 @@ const insight: IInsight = {
 
 function renderAlertingDialog(
     dashboardFilters: FilterContextItem[],
-    { alertToEdit, insight }: { alertToEdit?: IAutomationMetadataObject; insight?: IInsight },
+    {
+        alertToEdit,
+        insight,
+        dateRangeCatalog = [],
+    }: {
+        alertToEdit?: IAutomationMetadataObject;
+        insight?: IInsight;
+        dateRangeCatalog?: IDateRangeParameterMetadataObject[];
+    },
 ) {
     function Wrapper({ children }: PropsWithChildren) {
         return (
@@ -115,6 +126,7 @@ function renderAlertingDialog(
                         availableFilters: dashboardFilters,
                         defaultSelectedFilters: dashboardFilters,
                         automationAvailableFilters: dashboardFilters,
+                        parameters: { ...AUTOMATIONS_CONTEXT.parameters, dateRangeCatalog },
                     }}
                 >
                     <AlertingDialogContextProvider
@@ -148,37 +160,99 @@ const period = newDashboardParameterizedDateFilter(LAST_QUARTER, {
     localIdentifier: "closed",
 });
 const lastMonth = newRelativeDashboardDateFilter("GDC.time.month", -1, -1, CLOSED, "closed");
+// no end, which the comparisons do not need: they shift the current period of the alert's granularity
+const lastQuarter: IDateRangeParameterMetadataObject = {
+    type: "parameter",
+    id: "last_quarter",
+    uri: "/last_quarter",
+    ref: LAST_QUARTER,
+    title: "Last quarter",
+    description: "",
+    production: true,
+    deprecated: false,
+    unlisted: false,
+    definition: { type: "DATE_RANGE", defaultValue: { granularity: "GDC.time.quarter", from: "2026-3" } },
+};
 
 function expectComparisonsOffered(
     result: ReturnType<typeof renderAlertingDialog>["result"],
+    savesPeriod: boolean,
     offered: boolean,
 ) {
     const savedFilters = result.current.draft.editedAutomation?.alert?.execution.filters ?? [];
-    expect(savedFilters.some(isParameterizedDateFilter)).toBe(!offered);
+    expect(savedFilters.some(isParameterizedDateFilter)).toBe(savesPeriod);
     expect(
         result.current.data.supportedMeasures.map((measure) => measure.comparisonsOffered !== false),
     ).toEqual([offered]);
 }
 
 describe("the comparisons an alert without a widget offers", () => {
-    it.each<[string, FilterContextItem, boolean]>([
-        ["not with a period an edited alert saves", period, false],
-        ["with another date filter an edited alert saves", lastMonth, true],
-    ])("are offered %s", (_, dateFilter, offered) => {
-        const { result } = renderAlertingDialog([dateFilter], { alertToEdit: alertWithoutWidget });
+    it.each<[string, FilterContextItem, IDateRangeParameterMetadataObject[], boolean, boolean]>([
+        ["not with a period the catalog does not have an edited alert saves", period, [], true, false],
+        ["with a period the catalog has an edited alert saves", period, [lastQuarter], true, true],
+        ["with another date filter an edited alert saves", lastMonth, [], false, true],
+    ])("are offered %s", (_, dateFilter, dateRangeCatalog, savesPeriod, offered) => {
+        const { result } = renderAlertingDialog([dateFilter], {
+            alertToEdit: alertWithoutWidget,
+            dateRangeCatalog,
+        });
 
         act(() => result.current.filters.onFiltersChange([dateFilter]));
 
-        expectComparisonsOffered(result, offered);
+        expectComparisonsOffered(result, savesPeriod, offered);
     });
 
     // a new alert has measures without a widget only from an insight a context decorator gives
-    it.each<[string, FilterContextItem, boolean]>([
-        ["not with a period a new alert saves", period, false],
-        ["with another date filter a new alert saves", lastMonth, true],
-    ])("are offered %s", (_, dateFilter, offered) => {
-        const { result } = renderAlertingDialog([dateFilter], { insight });
+    it.each<[string, FilterContextItem, IDateRangeParameterMetadataObject[], boolean, boolean]>([
+        ["not with a period the catalog does not have a new alert saves", period, [], true, false],
+        ["with a period the catalog has a new alert saves", period, [lastQuarter], true, true],
+        ["with another date filter a new alert saves", lastMonth, [], false, true],
+    ])("are offered %s", (_, dateFilter, dateRangeCatalog, savesPeriod, offered) => {
+        const { result } = renderAlertingDialog([dateFilter], { insight, dateRangeCatalog });
 
-        expectComparisonsOffered(result, offered);
+        expectComparisonsOffered(result, savesPeriod, offered);
+    });
+});
+
+describe("the previous period an alert offers with a headline that compares with its own measure", () => {
+    const previousPeriod = newPreviousPeriodMeasure("m1", [{ dataSet: CLOSED, periodsAgo: 1 }], (m) =>
+        m.localId("m1_previous_period"),
+    );
+    const headlineWithPreviousPeriod: IInsight = {
+        insight: {
+            ...newInsightDefinition("local:headline", (b) =>
+                b.buckets([
+                    newBucket("measures", SENTINEL_MEASURE.measure),
+                    newBucket("secondary_measures", previousPeriod),
+                ]),
+            ).insight,
+            identifier: "insight-2",
+            uri: "/insight-2",
+            ref: idRef("insight-2", "insight"),
+        },
+    };
+    const withRange = (to?: string): IDateRangeParameterMetadataObject => ({
+        ...lastQuarter,
+        definition: {
+            type: "DATE_RANGE",
+            defaultValue: { granularity: "GDC.time.quarter", from: "2026-3", ...(to ? { to } : {}) },
+        },
+    });
+
+    // the headline has no granularity, so its comparison reads the parameter's range, which needs both ends
+    it.each<[string, IDateRangeParameterMetadataObject, boolean]>([
+        ["with both ends", withRange("2026-4"), true],
+        ["not without an end", withRange(), false],
+    ])("is offered %s", (_, parameter, offered) => {
+        const { result } = renderAlertingDialog([period], {
+            insight: headlineWithPreviousPeriod,
+            dateRangeCatalog: [parameter],
+        });
+
+        const [metric] = result.current.data.supportedMeasures;
+        expect(metric.comparators.map((comparator) => comparator.comparator)).toEqual([
+            AlertMetricComparatorType.PreviousPeriod,
+        ]);
+        expect(metric.comparisonsOffered !== false).toBe(offered);
     });
 });

@@ -3,8 +3,9 @@
 import { describe, expect, it } from "vitest";
 
 import { type IDateRangeParameterMetadataObject, idRef } from "@gooddata/sdk-model";
+import { OverTimeComparisonTypes } from "@gooddata/sdk-ui";
 
-import { findPeriod, getPeriodTitle } from "./period.js";
+import { findPeriod, getPeriodRange, getPeriodTitle, getUncomparablePeriod } from "./period.js";
 
 const lastHoldingMonth: IDateRangeParameterMetadataObject = {
     type: "parameter",
@@ -52,4 +53,46 @@ describe("getPeriodTitle", () => {
         expect(getPeriodTitle(idRef("deleted", "parameter"), periods)).toBe("deleted");
         expect(getPeriodTitle(topNRef, periods)).toBe("topN");
     });
+});
+
+describe("getPeriodRange", () => {
+    it("returns the range the catalog holds, none for a period it does not have", () => {
+        expect(getPeriodRange(lastHoldingMonth.ref, periods)).toBe(lastHoldingMonth.definition.defaultValue);
+        expect(getPeriodRange(idRef("deleted", "parameter"), periods)).toBeUndefined();
+    });
+});
+
+describe("getUncomparablePeriod", () => {
+    const { PREVIOUS_PERIOD, SAME_PERIOD_PREVIOUS_YEAR } = OverTimeComparisonTypes;
+
+    it("needs both ends for the previous period", () => {
+        expect(
+            getUncomparablePeriod(
+                { granularity: "GDC.time.month", from: "2025-08", to: "2025-10" },
+                PREVIOUS_PERIOD,
+            ),
+        ).toBeUndefined();
+        expect(
+            getUncomparablePeriod({ granularity: "GDC.time.month", from: "2025-08" }, PREVIOUS_PERIOD),
+        ).toBe("openEndedPeriod");
+        expect(getUncomparablePeriod({ granularity: "GDC.time.month", to: "2025-08" }, PREVIOUS_PERIOD)).toBe(
+            "openEndedPeriod",
+        );
+    });
+
+    it("needs no end for the same period previous year", () => {
+        expect(
+            getUncomparablePeriod(
+                { granularity: "GDC.time.month", from: "2025-08" },
+                SAME_PERIOD_PREVIOUS_YEAR,
+            ),
+        ).toBeUndefined();
+    });
+
+    it.each([PREVIOUS_PERIOD, SAME_PERIOD_PREVIOUS_YEAR])(
+        "allows no %s with a period the catalog does not have",
+        (type) => {
+            expect(getUncomparablePeriod(undefined, type)).toBe("unavailablePeriod");
+        },
+    );
 });

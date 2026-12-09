@@ -7,6 +7,7 @@ import {
     type JsonApiNotificationChannelOutAttributesAllowedRecipientsEnum,
     type JsonApiNotificationChannelOutAttributesDashboardLinkVisibilityEnum,
     type JsonApiNotificationChannelPostOptionalId,
+    type S3,
     type Smtp,
     type Webhook,
 } from "@gooddata/api-client-tiger";
@@ -18,6 +19,9 @@ import {
     type IInPlatformNotificationChannelMetadataObjectDefinition,
     type INotificationChannelMetadataObject,
     type INotificationChannelMetadataObjectDefinition,
+    type IS3DestinationConfiguration,
+    type IS3NotificationChannelMetadataObject,
+    type IS3NotificationChannelMetadataObjectDefinition,
     type ISmtpNotificationChannelMetadataObject,
     type ISmtpNotificationChannelMetadataObjectDefinition,
     type IWebhookNotificationChannelMetadataObject,
@@ -55,6 +59,8 @@ export function convertNotificationChannelToBackend<
                 : (convertDefaultSmtpNotificationChannelToBackend(channel) as BackendReturnType<T>);
         case "inPlatform":
             return convertInPlatformNotificationChannelToBackend(channel) as BackendReturnType<T>;
+        case "s3":
+            return convertS3NotificationChannelToBackend(channel, mode) as BackendReturnType<T>;
         default:
             assertNever(channel);
             throw new UnexpectedError(
@@ -174,6 +180,46 @@ function convertWebhookNotificationChannelToBackend<
     };
 }
 
+function convertS3NotificationChannelToBackend<
+    T extends IS3NotificationChannelMetadataObject | IS3NotificationChannelMetadataObjectDefinition,
+>(channel: T, mode: NotificationChannelConversionMode): BackendReturnType<T> {
+    const shared = convertSharedNotificationChannelPropertiesToBackend(channel);
+    const config = channel.destinationConfig;
+
+    return {
+        ...shared,
+        attributes: {
+            ...shared.attributes,
+            inPlatformNotification: channel.sendInPlatformNotifications ? "ENABLED" : "DISABLED",
+            destination: config ? convertS3DestinationToBackend(config, mode) : { type: "S3" },
+        },
+    };
+}
+
+function convertS3DestinationToBackend(
+    config: IS3DestinationConfiguration,
+    mode: NotificationChannelConversionMode,
+): S3 {
+    // The caller sends the whole destination, so a missing prefix or endpoint means there is none.
+    // Merging removes the stored value with an empty string; replacing leaves it out, because the
+    // backend rejects an empty prefix there.
+    const prefix = config.prefix ?? "";
+    const endpoint = config.endpoint ?? "";
+
+    return {
+        type: "S3",
+        bucket: config.bucket,
+        region: config.region,
+        ...(prefix || mode === "merge" ? { prefix } : {}),
+        ...(endpoint || mode === "merge" ? { endpoint } : {}),
+        auth: {
+            type: "ACCESS_KEY",
+            accessKeyId: config.auth.accessKeyId,
+            ...(config.auth.secretAccessKey ? { secretAccessKey: config.auth.secretAccessKey } : {}),
+        },
+    };
+}
+
 function convertAllowedRecipientsToBackend(
     allowedRecipients: NotificationChannelAllowedRecipients | undefined,
 ): JsonApiNotificationChannelOutAttributesAllowedRecipientsEnum | undefined {
@@ -215,6 +261,8 @@ function convertNotificationChannelTypeToBackend(
             return ["SMTP", "DEFAULT_SMTP"];
         case "inPlatform":
             return ["IN_PLATFORM"];
+        case "s3":
+            return ["S3"];
         default:
             assertNever(type);
             return ["WEBHOOK"];

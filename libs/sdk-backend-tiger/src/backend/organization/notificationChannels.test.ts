@@ -4,6 +4,8 @@ import axios from "axios";
 import { describe, expect, it } from "vitest";
 
 import {
+    type IS3DestinationConfiguration,
+    type IS3NotificationChannelMetadataObject,
     type IWebhookDestinationConfiguration,
     type IWebhookNotificationChannelMetadataObject,
 } from "@gooddata/sdk-model";
@@ -232,6 +234,205 @@ describe("OrganizationNotificationChannelService webhook credentials", () => {
 
         expect(requests[0]?.body).toEqual({
             destination: { type: "WEBHOOK", url: "https://receiver.example" },
+        });
+    });
+});
+
+const s3Config: IS3DestinationConfiguration = {
+    bucket: "acme-exports",
+    region: "eu-west-1",
+    prefix: "gooddata/exports",
+    auth: { type: "accessKey", accessKeyId: "AKIAIOSFODNN7EXAMPLE", hasSecretAccessKey: true },
+};
+
+const s3Channel = (destinationConfig: IS3DestinationConfiguration): IS3NotificationChannelMetadataObject => ({
+    type: "notificationChannel",
+    destinationType: "s3",
+    id: "s3-id",
+    title: "Exports",
+    sendInPlatformNotifications: false,
+    allowedRecipients: "creator",
+    destinationConfig,
+});
+
+const s3Response = {
+    data: {
+        id: "s3-id",
+        type: "notificationChannel",
+        attributes: {
+            name: "Exports",
+            destinationType: "S3",
+            allowedRecipients: "CREATOR",
+            destination: {
+                type: "S3",
+                bucket: "acme-exports",
+                region: "eu-west-1",
+                auth: { type: "ACCESS_KEY", accessKeyId: "AKIAIOSFODNN7EXAMPLE", hasSecretAccessKey: true },
+            },
+        },
+    },
+};
+
+describe("OrganizationNotificationChannelService S3 channels", () => {
+    it("creates a channel with the typed secret and without an empty base path", async () => {
+        const { service, requests } = createService(s3Response);
+        const created = await service.createNotificationChannel({
+            type: "notificationChannel",
+            destinationType: "s3",
+            title: "Exports",
+            sendInPlatformNotifications: false,
+            allowedRecipients: "creator",
+            destinationConfig: {
+                bucket: "acme-exports",
+                region: "eu-west-1",
+                prefix: "",
+                auth: { type: "accessKey", accessKeyId: "AKIAIOSFODNN7EXAMPLE", secretAccessKey: "secret" },
+            },
+        });
+
+        expect(created.destinationType).toBe("s3");
+        expect(requests[0]?.method).toBe("post");
+        expect(requests[0]?.body).toEqual({
+            data: expect.objectContaining({
+                attributes: expect.objectContaining({
+                    allowedRecipients: "CREATOR",
+                    destination: {
+                        type: "S3",
+                        bucket: "acme-exports",
+                        region: "eu-west-1",
+                        auth: {
+                            type: "ACCESS_KEY",
+                            accessKeyId: "AKIAIOSFODNN7EXAMPLE",
+                            secretAccessKey: "secret",
+                        },
+                    },
+                }),
+            }),
+        });
+    });
+
+    it("patches without the secret and clears the base path and endpoint when the secret is untouched", async () => {
+        const { service, requests } = createService(s3Response);
+        await service.updateNotificationChannel(s3Channel({ ...s3Config, prefix: undefined }));
+
+        expect(requests[0]?.method).toBe("patch");
+        expect(requests[0]?.body).toEqual({
+            data: expect.objectContaining({
+                attributes: expect.objectContaining({
+                    destination: {
+                        type: "S3",
+                        bucket: "acme-exports",
+                        region: "eu-west-1",
+                        prefix: "",
+                        endpoint: "",
+                        auth: { type: "ACCESS_KEY", accessKeyId: "AKIAIOSFODNN7EXAMPLE" },
+                    },
+                }),
+            }),
+        });
+    });
+
+    it("puts the typed secret and omits the base path the caller cleared", async () => {
+        const { service, requests } = createService(s3Response);
+        await service.updateNotificationChannel(
+            s3Channel({
+                ...s3Config,
+                prefix: "",
+                auth: { ...s3Config.auth, secretAccessKey: "new-secret" },
+            }),
+        );
+
+        expect(requests[0]?.method).toBe("put");
+        expect(requests[0]?.body).toEqual({
+            data: expect.objectContaining({
+                attributes: expect.objectContaining({
+                    destination: {
+                        type: "S3",
+                        bucket: "acme-exports",
+                        region: "eu-west-1",
+                        auth: {
+                            type: "ACCESS_KEY",
+                            accessKeyId: "AKIAIOSFODNN7EXAMPLE",
+                            secretAccessKey: "new-secret",
+                        },
+                    },
+                }),
+            }),
+        });
+    });
+
+    it("puts when the channel has no stored secret and none was typed", async () => {
+        const { service, requests } = createService(s3Response);
+        await service.updateNotificationChannel(
+            s3Channel({ ...s3Config, auth: { ...s3Config.auth, hasSecretAccessKey: false } }),
+        );
+
+        expect(requests[0]?.method).toBe("put");
+    });
+
+    it.each(["patch", "put"] as const)("keeps an endpoint set through the API in a %s", async (method) => {
+        const { service, requests } = createService(s3Response);
+        const secret = method === "put" ? { secretAccessKey: "new-secret" } : {};
+        await service.updateNotificationChannel(
+            s3Channel({
+                ...s3Config,
+                endpoint: "https://s3.example.com",
+                auth: { ...s3Config.auth, ...secret },
+            }),
+        );
+
+        expect(requests[0]?.method).toBe(method);
+        expect(requests[0]?.body).toEqual({
+            data: expect.objectContaining({
+                attributes: expect.objectContaining({
+                    destination: expect.objectContaining({ endpoint: "https://s3.example.com" }),
+                }),
+            }),
+        });
+    });
+
+    it("tests a new channel against the generic test endpoint", async () => {
+        const { service, requests } = createService({ successful: true });
+        await expect(
+            service.testNotificationChannel({
+                type: "notificationChannel",
+                destinationType: "s3",
+                title: "Exports",
+                sendInPlatformNotifications: false,
+                destinationConfig: {
+                    bucket: "acme-exports",
+                    region: "eu-west-1",
+                    auth: { type: "accessKey", accessKeyId: "key", secretAccessKey: "secret" },
+                },
+            }),
+        ).resolves.toEqual({ successful: true });
+
+        expect(requests[0]?.method).toBe("post");
+        expect(requests[0]?.url).not.toContain("s3-id");
+        expect(requests[0]?.body).toEqual({
+            destination: {
+                type: "S3",
+                bucket: "acme-exports",
+                region: "eu-west-1",
+                auth: { type: "ACCESS_KEY", accessKeyId: "key", secretAccessKey: "secret" },
+            },
+        });
+    });
+
+    it("tests an existing channel without the stored secret and without a stored endpoint", async () => {
+        const { service, requests } = createService({ successful: true });
+        await service.testNotificationChannel(s3Channel(s3Config));
+
+        expect(requests[0]?.url).toContain("s3-id");
+        expect(requests[0]?.body).toEqual({
+            destination: {
+                type: "S3",
+                bucket: "acme-exports",
+                region: "eu-west-1",
+                prefix: "gooddata/exports",
+                endpoint: "",
+                auth: { type: "ACCESS_KEY", accessKeyId: "AKIAIOSFODNN7EXAMPLE" },
+            },
         });
     });
 });

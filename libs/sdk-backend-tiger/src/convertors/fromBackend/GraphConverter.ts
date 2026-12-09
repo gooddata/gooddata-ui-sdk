@@ -25,7 +25,7 @@ const convertGraphEntityNode = <T extends ObjectType>(
         id: node.id,
         ref: idRef(node.id, type),
         type,
-        title: node.title ?? node.id,
+        title: node.title || node.id,
         uri: "",
         description: "",
         production: false,

@@ -1,5 +1,7 @@
 // (C) 2022-2026 GoodData Corporation
 
+import { type ReactNode } from "react";
+
 import { DndProvider } from "@evil-internetmann/react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 
@@ -13,6 +15,7 @@ import { OverlayController, OverlayControllerProvider } from "@gooddata/sdk-ui-k
 import { ThemeProvider } from "@gooddata/sdk-ui-theme-provider";
 
 import { DashboardStoreProvider } from "../../../model/react/DashboardStoreProvider.js";
+import { type DashboardState } from "../../../model/store/types.js";
 import { DefaultAlertingDialog } from "../../automations/alerting/DefaultAlertingDialog/DefaultAlertingDialog.js";
 import { DefaultAlertingManagementDialogNew } from "../../automations/alerting/DefaultAlertingManagementDialog/DefaultAlertingManagementDialogNew.js";
 import { DefaultScheduledEmailDialog } from "../../automations/scheduledEmail/DefaultScheduledEmailDialog/DefaultScheduledEmailDialog.js";
@@ -113,10 +116,15 @@ function shouldUseThemeProvider(props: IDashboardProps, hasThemeProvider: boolea
     return Boolean(props.theme || (!hasThemeProvider && !props.disableThemeLoading));
 }
 
+interface IDashboardProvidersProps extends Omit<IDashboardProps, "children"> {
+    children: ReactNode;
+    preloadedState?: DashboardState;
+}
+
 /**
  * @internal
  */
-export function DashboardRenderer(props: IDashboardProps) {
+export function DashboardProviders({ children, preloadedState, ...props }: IDashboardProvidersProps) {
     const {
         backend,
         workspace,
@@ -171,6 +179,7 @@ export function DashboardRenderer(props: IDashboardProps) {
                         customizationFns={props.customizationFns}
                         widgetsOverlayFn={props.widgetsOverlayFn}
                         initialTabId={props.initialTabId}
+                        preloadedState={preloadedState}
                     >
                         {/* Export dialog context providers (Xlsx, Csv, PdfTabular, Template) */}
                         <ExportTemplateDialogContextProvider>
@@ -287,8 +296,7 @@ export function DashboardRenderer(props: IDashboardProps) {
                                                         <LayoutResizeStateProvider>
                                                             <DashboardItemPathAndSizeProvider>
                                                                 <HoveredWidgetProvider>
-                                                                    <DensityInitializer />
-                                                                    <DashboardLoading {...props} />
+                                                                    {children}
                                                                 </HoveredWidgetProvider>
                                                             </DashboardItemPathAndSizeProvider>
                                                         </LayoutResizeStateProvider>
@@ -324,4 +332,16 @@ export function DashboardRenderer(props: IDashboardProps) {
     }
 
     return dashboardRender;
+}
+
+/**
+ * @internal
+ */
+export function DashboardRenderer(props: IDashboardProps) {
+    return (
+        <DashboardProviders {...props}>
+            <DensityInitializer />
+            <DashboardLoading {...props} />
+        </DashboardProviders>
+    );
 }
