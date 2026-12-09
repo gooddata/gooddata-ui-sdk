@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "이 목록에는 현재 작업 공간에서 해당 지표를 사용하는 객체만 포함됩니다.",
     "metricComponent.editMetricForm.idInvalid": "이 ID는 유효하지 않습니다.",
     "metricComponent.editMetricForm.idExists": "이 ID는 이미 존재합니다.",
+    "metricComponent.editMetricForm.idEmpty": "ID는 필수 항목입니다.",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "이 ID는 일부 상위 작업 공간 접두사 \"{conflict}\"로 시작하며 사용할 수 없습니다.",
     "metricComponent.editMetricForm.titleEmpty": "이름은 필수 항목입니다.",
     "metricComponent.editMetricForm.titleExists": "이 이름은 이미 존재합니다.",

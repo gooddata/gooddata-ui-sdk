@@ -1223,6 +1223,7 @@
     "message.accessibility.dismiss.notification": "Usuń powiadomienie",
     "datePicker.accessibility.label": "Wybierz datę początkową",
     "timePicker.accessibility.label": "Wybierz czas rozpoczęcia",
+    "timezoneSelect.dialog.accessibility.label": "Wybierz strefę czasową",
     "timezoneSelect.search.accessibility.label": "Wyszukaj strefy czasowe",
     "menu.close": "Zamknij menu",
     "menu.back": "Powrót do menu nadrzędnego",

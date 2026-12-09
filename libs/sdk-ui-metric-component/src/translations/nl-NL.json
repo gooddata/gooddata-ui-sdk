@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "De lijst bevat uitsluitend objecten in de huidige werkruimte die de meetgegevens gebruiken.",
     "metricComponent.editMetricForm.idInvalid": "Deze ID is niet geldig.",
     "metricComponent.editMetricForm.idExists": "Deze ID bestaat al.",
+    "metricComponent.editMetricForm.idEmpty": "ID is verplicht.",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "Deze ID begint met een bovenliggende workspace-prefix \"{conflict}\" en kan niet worden gebruikt.",
     "metricComponent.editMetricForm.titleEmpty": "Naam is verplicht.",
     "metricComponent.editMetricForm.titleExists": "Deze naam bestaat al.",

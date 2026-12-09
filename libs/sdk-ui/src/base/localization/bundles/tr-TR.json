@@ -1223,6 +1223,7 @@
     "message.accessibility.dismiss.notification": "Bildirimi kapat",
     "datePicker.accessibility.label": "Başlangıç tarihini seçin",
     "timePicker.accessibility.label": "Başlangıç zamanını seç",
+    "timezoneSelect.dialog.accessibility.label": "Saat dilimi seçin",
     "timezoneSelect.search.accessibility.label": "Saat dilimlerini ara",
     "menu.close": "Menüyü kapat",
     "menu.back": "Ana menüye geri dön",

@@ -4276,6 +4276,7 @@ export interface IFeatureFlags {
     enableReportsSubsections?: boolean;
     // @alpha
     enableRichTextWidgetFilterConfiguration?: boolean;
+    enableS3NotificationChannel?: boolean;
     enableSavFileStorage?: boolean;
     enableScheduledExportMultipleAttachments?: boolean;
     enableSecondGranularities?: boolean;
@@ -5566,7 +5567,7 @@ export interface INotificationChannelIdentifier {
 }
 
 // @beta (undocumented)
-export type INotificationChannelMetadataObject = IWebhookNotificationChannelMetadataObject | ISmtpNotificationChannelMetadataObject | IInPlatformNotificationChannelMetadataObject;
+export type INotificationChannelMetadataObject = IWebhookNotificationChannelMetadataObject | ISmtpNotificationChannelMetadataObject | IInPlatformNotificationChannelMetadataObject | IS3NotificationChannelMetadataObject;
 
 // @beta
 export interface INotificationChannelMetadataObjectBase {
@@ -5579,7 +5580,7 @@ export interface INotificationChannelMetadataObjectBase {
 }
 
 // @beta (undocumented)
-export type INotificationChannelMetadataObjectDefinition = IWebhookNotificationChannelMetadataObjectDefinition | ISmtpNotificationChannelMetadataObjectDefinition | IInPlatformNotificationChannelMetadataObjectDefinition;
+export type INotificationChannelMetadataObjectDefinition = IWebhookNotificationChannelMetadataObjectDefinition | ISmtpNotificationChannelMetadataObjectDefinition | IInPlatformNotificationChannelMetadataObjectDefinition | IS3NotificationChannelMetadataObjectDefinition;
 
 // @beta (undocumented)
 export interface INotificationChannelTestResponse {
@@ -7397,6 +7398,39 @@ export interface IRichTextWidgetBase extends IAnalyticalWidget {
 // @public (undocumented)
 export interface IRichTextWidgetDefinition extends IRichTextWidgetBase, Partial<IDashboardObjectIdentity> {
 }
+
+// @beta
+export interface IS3AccessKeyAuth {
+    accessKeyId: string;
+    hasSecretAccessKey?: boolean;
+    secretAccessKey?: string;
+    type: "accessKey";
+}
+
+// @beta
+export type IS3Auth = IS3AccessKeyAuth;
+
+// @beta
+export interface IS3DestinationConfiguration {
+    auth: IS3Auth;
+    bucket: string;
+    endpoint?: string;
+    prefix?: string;
+    region: string;
+}
+
+// @beta
+export interface IS3NotificationChannelMetadataObject extends INotificationChannelMetadataObjectBase, IMdObject {
+    destinationConfig?: IS3DestinationConfiguration;
+    // (undocumented)
+    destinationType: "s3";
+    sendInPlatformNotifications: boolean;
+    // (undocumented)
+    type: "notificationChannel";
+}
+
+// @beta
+export type IS3NotificationChannelMetadataObjectDefinition = ToMdObjectDefinition<IS3NotificationChannelMetadataObject>;
 
 // @alpha
 export function isAbsoluteDashboardDateFilter(dateFilter: IDashboardDateFilter): boolean;
@@ -10332,7 +10366,7 @@ export type NotificationChannelAllowedRecipients = "creator" | "internal" | "ext
 export type NotificationChannelDashboardLinkVisibility = "hidden" | "visible" | "internalOnly";
 
 // @beta
-export type NotificationChannelDestinationType = "webhook" | "smtp" | "inPlatform";
+export type NotificationChannelDestinationType = "webhook" | "smtp" | "inPlatform" | "s3";
 
 // @public
 export type NotificationType = "alertNotification" | "scheduleNotification" | "testNotification";
@@ -10934,7 +10968,7 @@ export function toDatePeriodRange(from: DatePeriodLiteral | undefined, to: DateP
 export type ToMdObjectDefinition<T extends IMdObject> = Omit<T, "id">;
 
 // @beta
-export type ToNotificationChannelMetadataObject<T extends INotificationChannelMetadataObjectDefinition> = T extends IWebhookNotificationChannelMetadataObjectDefinition ? IWebhookNotificationChannelMetadataObject : T extends ISmtpNotificationChannelMetadataObjectDefinition ? ISmtpNotificationChannelMetadataObject : T extends IInPlatformNotificationChannelMetadataObjectDefinition ? IInPlatformNotificationChannelMetadataObject : never;
+export type ToNotificationChannelMetadataObject<T extends INotificationChannelMetadataObjectDefinition> = T extends IWebhookNotificationChannelMetadataObjectDefinition ? IWebhookNotificationChannelMetadataObject : T extends ISmtpNotificationChannelMetadataObjectDefinition ? ISmtpNotificationChannelMetadataObject : T extends IInPlatformNotificationChannelMetadataObjectDefinition ? IInPlatformNotificationChannelMetadataObject : T extends IS3NotificationChannelMetadataObjectDefinition ? IS3NotificationChannelMetadataObject : never;
 
 // @alpha
 export function toPluggableApplicationWorkspacePermissions(permissions: IWorkspacePermissions): IPluggableApplicationWorkspacePermissions;

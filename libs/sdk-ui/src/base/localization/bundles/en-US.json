@@ -1533,11 +1533,11 @@
     },
     "filters.staticPeriod.openEnd.title": {
         "text": "From {from}",
-        "crowdinContext": "Title of a date filter that selects whole weeks, months, quarters or years with only the first period set, so it has no end. Also the range of a named date period (a date range parameter, e.g. 'Most Recent 13 Months') that has a start but no end, shown next to the period's name in the date filter and in the catalog. The {from} placeholder is the first period, e.g. 'March 2026', the first day of the first week, e.g. '3/1/2026', or a day with a time, e.g. '3/1/2026, 09:00'."
+        "crowdinContext": "Title of a date filter that selects whole weeks, months, quarters or years with only the first period set, so it has no end. Also the range of a date range parameter, e.g. 'Most Recent 13 Months', that has a start but no end, shown next to the parameter's name in the date filter and in the catalog. The {from} placeholder is the first period, e.g. 'March 2026', the first day of the first week, e.g. '3/1/2026', or a day with a time, e.g. '3/1/2026, 09:00'."
     },
     "filters.staticPeriod.openStart.title": {
         "text": "To {to}",
-        "crowdinContext": "Title of a date filter that selects whole weeks, months, quarters or years with only the last period set, so it has no start. Also the range of a named date period (a date range parameter, e.g. 'Most Recent 13 Months') that has an end but no start, shown next to the period's name in the date filter and in the catalog. The {to} placeholder is the last period, e.g. 'March 2026', the last day of the last week, e.g. '3/7/2026', or a day with a time, e.g. '3/7/2026, 17:59'."
+        "crowdinContext": "Title of a date filter that selects whole weeks, months, quarters or years with only the last period set, so it has no start. Also the range of a date range parameter, e.g. 'Most Recent 13 Months', that has an end but no start, shown next to the parameter's name in the date filter and in the catalog. The {to} placeholder is the last period, e.g. 'March 2026', the last day of the last week, e.g. '3/7/2026', or a day with a time, e.g. '3/7/2026, 17:59'."
     },
     "filters.staticPeriod.previousYears": {
         "text": "Previous {count} years",

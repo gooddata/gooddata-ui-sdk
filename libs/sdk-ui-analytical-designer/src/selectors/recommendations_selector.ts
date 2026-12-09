@@ -2,10 +2,13 @@
 
 import { createSelector } from "reselect";
 
+import { OverTimeComparisonTypes } from "@gooddata/sdk-ui";
+
 import { getGeoLabelTypeFromVisualization } from "../constants/geo.js";
+import { getPeriodRange, getUncomparablePeriod } from "../models/period.js";
 import { isPoPAvailable } from "../selectors/date_filter_selector.js";
 import { getVisualizationClassTypeFromState } from "../services/visualization_class_service.js";
-import { getAvailableAttributes } from "../store/catalog/catalog_selector.js";
+import { getAvailableAttributes, getCatalogDateRangeParameters } from "../store/catalog/catalog_selector.js";
 import { getAvailableDateDatasets } from "../store/date_datasets/date_datasets_selectors.js";
 import { getFirstDateFilter, isMultiline } from "../store/filter_bar/filter_bar_selector.js";
 import { isParameterizedDateFilterConfig } from "../store/filter_bar/filter_bar_types.js";
@@ -29,8 +32,7 @@ export const isRecommendationComparisonWithPeriodEnabledSelector = (state: IAppS
 
 const hasShortcutDatasetsErrorSelector = (state: IAppState) => !!getShortcutDateDatasetsError(state);
 
-// applying the recommendation replaces the first date filter's period with a preset, and AD does not offer the
-// comparison over time with a period
+// applying the recommendation replaces the first date filter's period with a preset
 export const displayRecommendationComparisonWithPeriodSelector = createSelector(
     isRecommendationComparisonWithPeriodEnabledSelector,
     getAvailableDateDatasets,
@@ -61,16 +63,28 @@ export const displayRecommendationContributionInPercentsSelector = (state: IAppS
 export const isDisplayRecommendationsMetricWithPeriodSelector = (state: IAppState) =>
     getUiConfigRecommendation(state, "overTimeComparison");
 
-// AD does not offer the comparison over time with a period (a date filter that references a DATE_RANGE parameter)
+// applying the recommendation compares the first date filter with the same period previous year, which a period
+// (a date filter that references a DATE_RANGE parameter) allows when the catalog has it
 export const displayRecommendationsMetricWithPeriodSelector = createSelector(
     isDisplayRecommendationsMetricWithPeriodSelector,
     isPoPAvailable,
     getFirstDateFilter,
-    (isDisplayRecommendationsMetricWithPeriodEnabled, popIsAvailable: boolean, firstDateFilter) => {
+    getCatalogDateRangeParameters,
+    (
+        isDisplayRecommendationsMetricWithPeriodEnabled,
+        popIsAvailable: boolean,
+        firstDateFilter,
+        dateRangeParameters,
+    ) => {
+        const filterConfig = firstDateFilter?.filterConfig;
         return (
             isDisplayRecommendationsMetricWithPeriodEnabled &&
             popIsAvailable &&
-            !isParameterizedDateFilterConfig(firstDateFilter?.filterConfig)
+            (!isParameterizedDateFilterConfig(filterConfig) ||
+                getUncomparablePeriod(
+                    getPeriodRange(filterConfig.parameterRef, dateRangeParameters),
+                    OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
+                ) === undefined)
         );
     },
 );

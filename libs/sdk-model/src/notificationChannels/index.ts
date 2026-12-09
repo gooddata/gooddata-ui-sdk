@@ -12,7 +12,7 @@ import {
  *
  * @beta
  */
-export type NotificationChannelDestinationType = "webhook" | "smtp" | "inPlatform";
+export type NotificationChannelDestinationType = "webhook" | "smtp" | "inPlatform" | "s3";
 
 /**
  * Visibility of the dashboard link in the email notification.
@@ -254,12 +254,115 @@ export type IInPlatformNotificationChannelMetadataObjectDefinition =
     ToMdObjectDefinition<IInPlatformNotificationChannelMetadataObject>;
 
 /**
+ * Metadata object for Amazon S3 notification channel.
+ *
+ * @beta
+ */
+export interface IS3NotificationChannelMetadataObject
+    extends INotificationChannelMetadataObjectBase, IMdObject {
+    type: "notificationChannel";
+    destinationType: "s3";
+
+    /**
+     * Send also in-platform notifications for this channel.
+     */
+    sendInPlatformNotifications: boolean;
+
+    /**
+     * Configuration of the bucket, where the exported files are to be written.
+     */
+    destinationConfig?: IS3DestinationConfiguration;
+}
+
+/**
+ * Metadata object definition for Amazon S3 notification channel.
+ * @beta
+ */
+export type IS3NotificationChannelMetadataObjectDefinition =
+    ToMdObjectDefinition<IS3NotificationChannelMetadataObject>;
+
+/**
+ * Configuration of the bucket, where the exported files are to be written.
+ *
+ * @remarks
+ * An update writes the whole configuration, so a prefix or endpoint left out removes the stored one.
+ * Only a secret access key left out is kept, see {@link IS3AccessKeyAuth}.
+ *
+ * @beta
+ */
+export interface IS3DestinationConfiguration {
+    /**
+     * Name of the bucket.
+     */
+    bucket: string;
+
+    /**
+     * Region of the bucket.
+     */
+    region: string;
+
+    /**
+     * Key prefix under which all files are written. No leading or trailing slash.
+     * Leave it out to write into the root of the bucket.
+     */
+    prefix?: string;
+
+    /**
+     * Endpoint of an S3-compatible store. Leave it out for Amazon S3.
+     */
+    endpoint?: string;
+
+    /**
+     * Credentials used to write into the bucket.
+     */
+    auth: IS3Auth;
+}
+
+/**
+ * Authentication of the Amazon S3 notification channel.
+ *
+ * @beta
+ */
+export type IS3Auth = IS3AccessKeyAuth;
+
+/**
+ * Authentication with the access key of an IAM user.
+ *
+ * @beta
+ */
+export interface IS3AccessKeyAuth {
+    /**
+     * Type of the authentication.
+     */
+    type: "accessKey";
+
+    /**
+     * The access key ID.
+     */
+    accessKeyId: string;
+
+    /**
+     * The secret access key. The backend never returns it.
+     * Omit the value and set `hasSecretAccessKey` to true to preserve a stored secret when updating the channel.
+     * The backend keeps the stored secret only while the bucket, the endpoint and the access key ID stay the same.
+     * An update that changes any of them without the secret fails, so ask the user for the secret again.
+     */
+    secretAccessKey?: string;
+
+    /**
+     * Flag indicating whether the channel has a stored secret access key.
+     */
+    hasSecretAccessKey?: boolean;
+}
+
+/**
  * @beta
  */
 export type INotificationChannelMetadataObject =
     | IWebhookNotificationChannelMetadataObject
     | ISmtpNotificationChannelMetadataObject
-    | IInPlatformNotificationChannelMetadataObject;
+    | IInPlatformNotificationChannelMetadataObject
+    | IS3NotificationChannelMetadataObject;
 
 /**
  * Type guard checking whether input is an instance of {@link INotificationChannelMetadataObject}.
@@ -276,7 +379,8 @@ export function isNotificationChannelMetadataObject(obj: unknown): obj is INotif
 export type INotificationChannelMetadataObjectDefinition =
     | IWebhookNotificationChannelMetadataObjectDefinition
     | ISmtpNotificationChannelMetadataObjectDefinition
-    | IInPlatformNotificationChannelMetadataObjectDefinition;
+    | IInPlatformNotificationChannelMetadataObjectDefinition
+    | IS3NotificationChannelMetadataObjectDefinition;
 
 /**
  * Type guard checking whether input is an instance of {@link INotificationChannelMetadataObjectDefinition}.
@@ -304,7 +408,9 @@ export type ToNotificationChannelMetadataObject<T extends INotificationChannelMe
           ? ISmtpNotificationChannelMetadataObject
           : T extends IInPlatformNotificationChannelMetadataObjectDefinition
             ? IInPlatformNotificationChannelMetadataObject
-            : never;
+            : T extends IS3NotificationChannelMetadataObjectDefinition
+              ? IS3NotificationChannelMetadataObject
+              : never;
 
 /**
  * @beta

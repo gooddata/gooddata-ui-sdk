@@ -40,4 +40,10 @@ describe("NotificationChannelsQuery", () => {
 
         expect(requestedFilter()).toBe("(destinationType==WEBHOOK)");
     });
+
+    it("should request S3 channels only when asked for them", async () => {
+        await new NotificationChannelsQuery(authCall).withTypes(["s3"]).queryIdentifiers();
+
+        expect(requestedFilter()).toBe("(destinationType==S3)");
+    });
 });

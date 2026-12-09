@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "Daftar ini hanya menyertakan objek di ruang kerja saat ini yang menggunakan metrik.",
     "metricComponent.editMetricForm.idInvalid": "ID ini tidak valid.",
     "metricComponent.editMetricForm.idExists": "ID ini sudah ada.",
+    "metricComponent.editMetricForm.idEmpty": "ID wajib diisi.",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "ID ini diawali dengan beberapa prefiks ruang kerja induk \"{conflict}\" dan tidak dapat digunakan.",
     "metricComponent.editMetricForm.titleEmpty": "Nama wajib diisi.",
     "metricComponent.editMetricForm.titleExists": "Nama ini sudah ada.",

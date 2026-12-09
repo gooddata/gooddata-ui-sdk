@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "รายการนี้รวมเฉพาะออบเจ็กต์ในพื้นที่ทำงานปัจจุบันที่ใช้เมตริกเท่านั้น",
     "metricComponent.editMetricForm.idInvalid": "ID นี้ไม่ถูกต้อง",
     "metricComponent.editMetricForm.idExists": "ID นี้มีอยู่แล้ว",
+    "metricComponent.editMetricForm.idEmpty": "ต้องระบุ ID",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "ID นี้ขึ้นต้นด้วยคำนำหน้าของพื้นที่ทำงานแม่ \"{conflict}\" และไม่สามารถใช้งานได้",
     "metricComponent.editMetricForm.titleEmpty": "ต้องระบุชื่อ",
     "metricComponent.editMetricForm.titleExists": "ชื่อนี้มีอยู่แล้ว",

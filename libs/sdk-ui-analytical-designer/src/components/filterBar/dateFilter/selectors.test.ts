@@ -214,15 +214,19 @@ describe("selectors", () => {
             filterConfig: { type: "parameterized", parameterRef: idRef("lastQuarter", "parameter") },
         });
 
-        it("titles the period by the catalog", () => {
+        it("titles the period and gives it the range by the catalog", () => {
             expect(DateFilterSelectorTest.selectDateFilter.resultFunc(periodFilter, [lastQuarter])).toEqual({
                 filterOption: expect.objectContaining({ type: "allTime" }),
                 excludeCurrentPeriod: false,
-                period: { config: periodFilter.filterConfig, title: "Most recent quarter" },
+                period: {
+                    config: periodFilter.filterConfig,
+                    title: "Most recent quarter",
+                    range: { granularity: "GDC.time.quarter", from: "2026-3" },
+                },
             });
         });
 
-        it("titles a period the catalog does not have by its id", () => {
+        it("titles a period the catalog does not have by its id, without a range", () => {
             // the enableDateRangeParameters setting is off, or the period was deleted
             expect(DateFilterSelectorTest.selectDateFilter.resultFunc(periodFilter, []).period).toEqual({
                 config: periodFilter.filterConfig,

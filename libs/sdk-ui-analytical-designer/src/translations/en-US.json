@@ -1291,9 +1291,13 @@
         "text": "This option is disabled for All time period",
         "crowdinContext": "Displayed in a tooltip when hovering a compare type option disabled for All time period."
     },
-    "filter.compare.type.dropdown.disabled_for_named_period_tooltip": {
-        "text": "This option is disabled for a named period",
-        "crowdinContext": "Displayed in a tooltip when hovering a compare type option (previous period, same period previous year) that is disabled because the date filter uses a named period (a reusable date range defined in the workspace)."
+    "filter.compare.type.dropdown.disabled_for_open_ended_date_range_parameter_tooltip": {
+        "text": "This option is disabled for a date range parameter without a start or an end",
+        "crowdinContext": "Displayed in a tooltip when hovering the Previous period compare option, disabled because the date filter uses a date range parameter (a reusable date range defined in the workspace) whose range has no start date or no end date."
+    },
+    "filter.compare.type.dropdown.disabled_for_unavailable_date_range_parameter_tooltip": {
+        "text": "This option is disabled for an unavailable date range parameter",
+        "crowdinContext": "Displayed in a tooltip when hovering a compare type option (previous period, same period previous year), disabled because the date filter uses a date range parameter (a reusable date range defined in the workspace) that was deleted or is turned off."
     },
     "filter.compare.type.dropdown.disabled_for_pop": {
         "text": "This option is disabled for the selected date dimension (Date as). To compare, use the same date dimension in Date as and in the visualization definition.",
@@ -1327,13 +1331,17 @@
         "text": "You can't compare All time to same period previous year.",
         "crowdinContext": "Displayed in a tooltip for Apply button when the user tries to compare same Same period previous year with All time period."
     },
-    "filter.compare.previous_period.named_period_not_supported": {
-        "text": "You can't compare a named period to previous period.",
-        "crowdinContext": "Displayed in a tooltip for the disabled Apply button of the date filter when the user tries to compare a named period (a reusable date range defined in the workspace) to the previous period."
+    "filter.compare.previous_period.open_ended_date_range_parameter_not_supported": {
+        "text": "You can't compare a date range parameter without a start or an end to previous period.",
+        "crowdinContext": "Displayed in a tooltip for the disabled Apply button of the date filter when the user tries to compare a date range parameter (a reusable date range defined in the workspace) whose range has no start date or no end date to the previous period."
     },
-    "filter.compare.same_period_previous_year.named_period_not_supported": {
-        "text": "You can't compare a named period to same period previous year.",
-        "crowdinContext": "Displayed in a tooltip for the disabled Apply button of the date filter when the user tries to compare a named period (a reusable date range defined in the workspace) to the same period previous year."
+    "filter.compare.previous_period.unavailable_date_range_parameter_not_supported": {
+        "text": "You can't compare an unavailable date range parameter to previous period.",
+        "crowdinContext": "Displayed in a tooltip for the disabled Apply button of the date filter when the user tries to compare a date range parameter (a reusable date range defined in the workspace) that was deleted or is turned off to the previous period."
+    },
+    "filter.compare.same_period_previous_year.unavailable_date_range_parameter_not_supported": {
+        "text": "You can't compare an unavailable date range parameter to same period previous year.",
+        "crowdinContext": "Displayed in a tooltip for the disabled Apply button of the date filter when the user tries to compare a date range parameter (a reusable date range defined in the workspace) that was deleted or is turned off to the same period previous year."
     },
     "filter.measure.percentage_warning": {
         "text": "The filter uses actual metric values, not percentages.",

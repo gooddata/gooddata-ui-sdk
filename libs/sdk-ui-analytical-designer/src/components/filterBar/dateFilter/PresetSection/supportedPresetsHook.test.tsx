@@ -258,6 +258,7 @@ describe("useResetPeriodWhenUnsupportedByDateDataset", () => {
     const yearPeriod = buildPeriodDateFilterOption(
         { type: "parameterized", parameterRef: idRef("lastYear", "parameter"), granularity: "GDC.time.year" },
         "Last year",
+        { granularity: "GDC.time.year", from: "2025", to: "2025" },
     );
     // a period's week is GDC.time.week, the date dataset's week attribute GDC.time.week_us
     const weekPeriod = buildPeriodDateFilterOptionFromPreset({
@@ -271,6 +272,7 @@ describe("useResetPeriodWhenUnsupportedByDateDataset", () => {
     const periodWithoutGranularity = buildPeriodDateFilterOption(
         { type: "parameterized", parameterRef: idRef("deleted", "parameter") },
         "deleted",
+        undefined,
     );
 
     const wholePeriods = (

@@ -1,4 +1,5 @@
-// (C) 2021-2025 GoodData Corporation
+// (C) 2021-2026 GoodData Corporation
+
 import { type MutableRefObject, useCallback } from "react";
 
 import { type ContentRect } from "react-measure";
@@ -22,8 +23,13 @@ export function useRowsCalculator(
                 return CalculatedRowsDefault;
             }
 
-            const { height } = dimensions.bounds;
             const determinedRows = determineRows(current);
+            // No filter has a width while the filter bar is not displayed, so there is nothing to measure
+            if (determinedRows[0].length === 0) {
+                return CalculatedRowsDefault;
+            }
+
+            const { height } = dimensions.bounds;
             const rows = createRows(determinedRows);
 
             return { expandedHeight: height, collapsedHeight: rows[0], rows };

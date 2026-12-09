@@ -54,7 +54,7 @@ export function measureDateFilterToOption(
         return undefined;
     }
     if (isParameterizedDateFilterConfig(stored)) {
-        return buildPeriodDateFilterOption(stored, filter.periodTitle);
+        return buildPeriodDateFilterOption(stored, filter.periodTitle, filter.periodRange);
     }
     if (isAbsoluteGranularityDateFilterConfig(stored)) {
         return matchDateFilterValueToDateFilterOption(stored);

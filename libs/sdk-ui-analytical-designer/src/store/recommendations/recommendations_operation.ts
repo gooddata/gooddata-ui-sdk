@@ -234,6 +234,7 @@ function applyMetricWithPeriod(input: WorkingValues, deps: IRecommendationApplyD
         filterConfig: dateFilter.filterConfig,
         overTimeComparisonType: OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR,
         dateDatasetRef: dateFilter.dateDatasetRef,
+        emptyDateValuesFilter: dateFilter.emptyDateValuesFilter,
     });
 
     return setOverTimeComparisonForFirstMasterMeasure({ ...input, filterBar }, deps);

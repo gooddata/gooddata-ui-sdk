@@ -1223,6 +1223,7 @@
     "message.accessibility.dismiss.notification": "Bỏ qua thông báo",
     "datePicker.accessibility.label": "Chọn ngày bắt đầu",
     "timePicker.accessibility.label": "Chọn giờ bắt đầu",
+    "timezoneSelect.dialog.accessibility.label": "Chọn múi giờ",
     "timezoneSelect.search.accessibility.label": "Tìm kiếm múi giờ",
     "menu.close": "Đóng menu",
     "menu.back": "Quay lại menu cha",

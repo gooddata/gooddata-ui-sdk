@@ -21,7 +21,6 @@ import { _debounce, _isEqual } from "@gooddata/util";
 import { isClickInsideOwnSubtree } from "../@ui/hooks/useCloseOnOutsideClick.js";
 import { type Alignment, type OverlayPositionType, type SameAsTargetPosition } from "../typings/overlay.js";
 import { type IAlignPoint } from "../typings/positioning.js";
-import { ENUM_KEY_CODE } from "../typings/utilities.js";
 import { elementRegion, isFixedPosition } from "../utils/domUtilities.js";
 import { GOODSTRAP_DRAG_EVENT } from "../utils/drag.js";
 import { DEFAULT_ALIGN_POINTS, getOptimalAlignment, getOverlayStyles } from "../utils/overlay.js";
@@ -636,11 +635,15 @@ export class Overlay<T = HTMLElement> extends Component<IOverlayProps<T>, IOverl
     }
 
     public closeOnEscape(e: KeyboardEvent): void {
-        if (
-            this.isComponentMounted &&
-            this.props.closeOnEscape &&
-            e.keyCode === (ENUM_KEY_CODE.KEY_CODE_ESCAPE as number)
-        ) {
+        /**
+         * Keys pressed while an input method composes text (e.g. Japanese) are its own. Safari reports
+         * the key that ends the composition after it, with only the keyCode 229 left.
+         */
+        if (e.isComposing || e.keyCode === 229) {
+            return;
+        }
+
+        if (this.isComponentMounted && this.props.closeOnEscape && e.key === "Escape") {
             this.props.onClose?.();
         }
     }

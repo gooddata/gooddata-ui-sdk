@@ -903,6 +903,10 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
+    readonly enableS3NotificationChannel: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
     readonly enableDashboardShareDialogLink: {
         type: "BOOLEAN";
         defaultValue: boolean;

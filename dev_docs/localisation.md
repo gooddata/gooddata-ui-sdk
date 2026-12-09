@@ -36,6 +36,10 @@ What follows from this:
   every locale file of the same PR.
 - `*.localization-bundle.ts` files are generated at build time. Do not edit
   them; changes are lost on the next build.
+- **A bundle on a `# crowdin-exempt:` line in `crowdin.yml` is outside this
+  pipeline.** Nothing fills its other locale files, so update each of them in
+  the same PR, for example `cs-CZ.json` in
+  `tools/gdc-ui-health-checker/client/locales/`.
 
 ## 2. Structure of localisation json file
 

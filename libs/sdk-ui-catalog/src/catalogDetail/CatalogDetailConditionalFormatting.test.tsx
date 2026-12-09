@@ -117,3 +117,9 @@ describe("CatalogDetailConditionalFormatting — kind='attribute'", () => {
         expect(onConditionalFormattingChange).toHaveBeenCalledWith({ ...RULE, enabled: false });
     });
 });
+
+describe("measureTargetOption", () => {
+    it("names a metric without a title by its id", () => {
+        expect(measureTargetOption({ identifier: "metric.id", title: "" }).title).toBe("metric.id");
+    });
+});

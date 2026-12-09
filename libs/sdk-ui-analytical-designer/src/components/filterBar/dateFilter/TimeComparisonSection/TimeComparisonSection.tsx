@@ -7,7 +7,7 @@ import { Message } from "@gooddata/sdk-ui-kit";
 
 import { DisableableFilterWrapper } from "../AdditionalFiltersSection/DisableableFilterWrapper.js";
 import { DROPDOWN_ITEM_HEIGHT } from "../constants.js";
-import { type UncomparableDateFilter } from "../dateFilterOptionFactory.js";
+import { type UncomparableDateFilters } from "../dateFilterOptionFactory.js";
 import { type IComparisonCompatibleMeasure } from "../types.js";
 
 import { ComparedMeasuresDropdown } from "./ComparedMeasuresDropdown.js";
@@ -29,8 +29,8 @@ export interface ITimeComparisonSectionProps extends IComparedMeasuresSection {
     supportedTypes: OverTimeComparisonType[];
     onTypeSelected: (selectedType: OverTimeComparisonType) => void;
     isPoPAvailable: boolean;
-    /** the selected date filter, when the comparison does not work with it */
-    uncomparableDateFilter?: UncomparableDateFilter;
+    /** why each comparison does not work with the selected date filter */
+    uncomparableDateFilters: UncomparableDateFilters;
     isSectionHidden: boolean;
     isDisabled?: boolean;
 }
@@ -72,7 +72,7 @@ export function TimeComparisonSection({
     compatibleMeasures,
     onTypeSelected,
     onMeasuresSelected,
-    uncomparableDateFilter,
+    uncomparableDateFilters,
     isPoPAvailable,
     isSectionHidden,
     isDisabled,
@@ -106,7 +106,7 @@ export function TimeComparisonSection({
             <TimeComparisonTypesDropdown
                 className="s-filter-date-compare-switch adi-date-preset-select-dropdown"
                 supportedTypes={supportedTypes}
-                uncomparableDateFilter={uncomparableDateFilter}
+                uncomparableDateFilters={uncomparableDateFilters}
                 selectedType={selectedType}
                 onSelect={onTypeSelected}
                 itemHeight={DROPDOWN_ITEM_HEIGHT}

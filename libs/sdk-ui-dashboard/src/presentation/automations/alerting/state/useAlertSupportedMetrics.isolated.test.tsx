@@ -8,6 +8,7 @@ import {
     type IAutomationMetadataObject,
     type ICatalogAttribute,
     type ICatalogDateDataset,
+    type IDateRangeParameterMetadataObject,
     type IInsight,
     type IInsightWidget,
     type IWidget,
@@ -35,10 +36,18 @@ vi.mock("@gooddata/sdk-ui", async (importOriginal) => {
     };
 });
 
-vi.mock("../utils/items.js", () => ({
-    getSupportedInsightMeasuresByInsight: vi.fn().mockReturnValue([]),
-    getSupportedInsightAttributesByInsight: vi.fn().mockReturnValue([]),
-}));
+vi.mock("../utils/items.js", async (importOriginal) => {
+    const original = await importOriginal<typeof import("../utils/items.js")>();
+    return {
+        ...original,
+        getSupportedInsightMeasuresByInsight: vi
+            .fn<typeof original.getSupportedInsightMeasuresByInsight>()
+            .mockReturnValue([]),
+        getSupportedInsightAttributesByInsight: vi
+            .fn<typeof original.getSupportedInsightAttributesByInsight>()
+            .mockReturnValue([]),
+    };
+});
 
 vi.mock("../utils/getters.js", async (importOriginal) => {
     const original = await importOriginal<typeof import("../utils/getters.js")>();
@@ -54,6 +63,7 @@ vi.mock("../utils/getters.js", async (importOriginal) => {
 const executionResultByRefMock = vi.fn();
 const noHiddenFilters: FilterContextItem[] = [];
 const availableFiltersMock = vi.fn<() => FilterContextItem[]>();
+const dateRangeCatalogMock = vi.fn<() => IDateRangeParameterMetadataObject[]>(() => []);
 
 vi.mock("../../contexts/AutomationsContext.js", () => ({
     useAutomationsContext: () => ({
@@ -61,6 +71,7 @@ vi.mock("../../contexts/AutomationsContext.js", () => ({
         catalogDateDatasets: [] as ICatalogDateDataset[],
         catalogAttributes: [] as ICatalogAttribute[],
         availableFilters: availableFiltersMock(),
+        parameters: { dateRangeCatalog: dateRangeCatalogMock() },
     }),
 }));
 
@@ -169,7 +180,7 @@ describe("useAlertSupportedMetrics — insight hydration routing", () => {
                 sentinelHydratedInsight,
                 [],
                 undefined,
-                false,
+                undefined,
             );
         });
 
@@ -205,7 +216,7 @@ describe("useAlertSupportedMetrics — alertToEdit threading", () => {
                 expect.anything(),
                 [],
                 alertToEdit,
-                false,
+                undefined,
             );
         });
     });
@@ -302,12 +313,25 @@ describe("useAlertSupportedMetrics — no widget", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Tests — Case 6: a period the widget computes with reaches the supported measures
+// Tests — Case 6: the date range parameters the widget computes with reach the supported measures
 // ---------------------------------------------------------------------------
 
-describe("useAlertSupportedMetrics — widget filtered by a period", () => {
+// the catalog does not have the parameter unless a test adds it
+describe("useAlertSupportedMetrics — widget filtered by a date range parameter", () => {
     const DATE_DATA_SET = idRef("date.dataset", "dataSet");
     const LAST_QUARTER = idRef("last_quarter", "parameter");
+    const lastQuarterParameter: IDateRangeParameterMetadataObject = {
+        type: "parameter",
+        id: "last_quarter",
+        uri: "/last_quarter",
+        ref: LAST_QUARTER,
+        title: "Last quarter",
+        description: "",
+        production: true,
+        deprecated: false,
+        unlisted: false,
+        definition: { type: "DATE_RANGE", defaultValue: { granularity: "GDC.time.quarter", from: "2026-3" } },
+    };
 
     const dashboardPeriod: FilterContextItem = {
         dashboardParameterizedDateFilter: { parameter: LAST_QUARTER },
@@ -343,16 +367,20 @@ describe("useAlertSupportedMetrics — widget filtered by a period", () => {
         ignoreDashboardFilters: [],
     });
 
-    const expectFilteredByPeriod = async (filteredByPeriod: boolean) => {
+    const expectFilteredByPeriod = async (filteredByUnavailablePeriod: boolean) => {
         await waitFor(() => {
             expect(getSupportedInsightMeasuresByInsightSpy).toHaveBeenCalledWith(
                 expect.anything(),
                 [],
                 undefined,
-                filteredByPeriod,
+                filteredByUnavailablePeriod ? "unavailablePeriod" : undefined,
             );
         });
     };
+
+    beforeEach(() => {
+        dateRangeCatalogMock.mockReturnValue([]);
+    });
 
     it("reports the period when the dashboard's common date filter is one the widget uses", async () => {
         availableFiltersMock.mockReturnValue([dashboardPeriod]);
@@ -360,6 +388,22 @@ describe("useAlertSupportedMetrics — widget filtered by a period", () => {
         renderSupportedMetricsHook({ widget: insightWidget(DATE_DATA_SET) });
 
         await expectFilteredByPeriod(true);
+    });
+
+    it("reports a period the catalog has without an end as open-ended", async () => {
+        availableFiltersMock.mockReturnValue([dashboardPeriod]);
+        dateRangeCatalogMock.mockReturnValue([lastQuarterParameter]);
+
+        renderSupportedMetricsHook({ widget: insightWidget(DATE_DATA_SET) });
+
+        await waitFor(() => {
+            expect(getSupportedInsightMeasuresByInsightSpy).toHaveBeenCalledWith(
+                expect.anything(),
+                [],
+                undefined,
+                "openEndedPeriod",
+            );
+        });
     });
 
     it("reports no period when the widget has no date data set for that filter", async () => {

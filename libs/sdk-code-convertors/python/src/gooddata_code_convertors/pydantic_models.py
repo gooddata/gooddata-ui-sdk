@@ -1,5 +1,5 @@
 # (C) 2026 GoodData Corporation
-# schema-hash: 58f055b3ff34f52a3f05086841a58ca38f335a9043e21aa411ce2372e3be6c1f
+# schema-hash: 681f337999cf6f977ad3c5b86d9a79a2b277e8f79318a9fac9b5e863a531ade1
 
 from __future__ import annotations
 
@@ -786,7 +786,7 @@ class DashboardPeriodDateFilter(BaseModel):
     title: str | None = Field(None, description='Optional title of the filter')
     type: Type1
     parameter: Identifier = Field(
-        ..., description='An id of the date range parameter (period) the filter uses'
+        ..., description='An id of the date range parameter the filter uses'
     )
     mode: Mode | None = Field(
         None,
@@ -3777,7 +3777,7 @@ class QueryDateFilter3(BaseModel):
         ..., description='Date dataset identifier to use for this field.'
     )
     parameter: str = Field(
-        ..., description='An id of the date range parameter (period) the filter uses.'
+        ..., description='An id of the date range parameter the filter uses.'
     )
     with_: (
         dict[constr(pattern=r'^(?!\.)[.A-Za-z0-9_-]{1,255}$'), QueryAttributeFilter]

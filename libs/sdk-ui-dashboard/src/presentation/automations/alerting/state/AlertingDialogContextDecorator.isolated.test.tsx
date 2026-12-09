@@ -211,6 +211,7 @@ beforeEach(() => {
         features: { enableAlertOncePerInterval: false },
         maxAutomationsRecipients: 5,
         externalRecipient: undefined as string | undefined,
+        parameters: { dateRangeCatalog: [] },
     });
     mockUseAutomationFiltersSelect.mockReturnValue({
         editedAutomationFilters: [],

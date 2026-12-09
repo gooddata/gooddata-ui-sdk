@@ -4,10 +4,19 @@
 
 import { describe, expect, it } from "vitest";
 
+import { type IDateRangeParameterPeriod, idRef } from "@gooddata/sdk-model";
+import { OverTimeComparisonTypes } from "@gooddata/sdk-ui";
+
 import { ALL_TIME } from "../../../constants/presets.js";
 
 import {
+    type IDateFilterOption,
+    type UncomparableDateFilter,
     buildDateFilterValueFromDateFilterOption,
+    buildPeriodDateFilterOption,
+    buildPeriodDateFilterOptionFromPreset,
+    getUncomparableDateFilter,
+    getUncomparableDateFilters,
     isOptionStoringEmptyValuesMode,
     matchDateFilterValueToDateFilterOption,
     withStoredLocalIdentifier,
@@ -205,6 +214,83 @@ describe("Date filter option factory", () => {
                     excludeCurrentPeriod: false,
                 }),
             ).toBe(false);
+        });
+    });
+
+    describe("comparison over time", () => {
+        const { PREVIOUS_PERIOD, SAME_PERIOD_PREVIOUS_YEAR, NOTHING } = OverTimeComparisonTypes;
+        const period = (range?: IDateRangeParameterPeriod) =>
+            buildPeriodDateFilterOption(
+                { type: "parameterized", parameterRef: idRef("sprint", "parameter") },
+                "Sprint",
+                range,
+            );
+        const allTime: IDateFilterOption = {
+            filterOption: ALL_TIME_FILTER_OPTION,
+            excludeCurrentPeriod: false,
+        };
+        const lastQuarter: IDateFilterOption = {
+            filterOption: RELATIVE_PERIOD_FILTER_OPTION,
+            excludeCurrentPeriod: false,
+        };
+
+        type RangeCase = [string, IDateRangeParameterPeriod | undefined, UncomparableDateFilter | undefined];
+
+        it.each<RangeCase>([
+            ["both ends", { granularity: "GDC.time.week", from: "2026-10", to: "2026-11" }, undefined],
+            ["no end", { granularity: "GDC.time.week", from: "2026-10" }, "openEndedPeriod"],
+            ["no start", { granularity: "GDC.time.week", to: "2026-11" }, "openEndedPeriod"],
+            ["no range in the catalog", undefined, "unavailablePeriod"],
+        ])("compares a date range parameter with %s to the previous period", (_, range, reason) => {
+            expect(getUncomparableDateFilter(period(range), PREVIOUS_PERIOD)).toBe(reason);
+        });
+
+        it.each<RangeCase>([
+            ["both ends", { granularity: "GDC.time.week", from: "2026-10", to: "2026-11" }, undefined],
+            ["no end", { granularity: "GDC.time.week", from: "2026-10" }, undefined],
+            ["no range in the catalog", undefined, "unavailablePeriod"],
+        ])("compares a date range parameter with %s to the same period previous year", (_, range, reason) => {
+            expect(getUncomparableDateFilter(period(range), SAME_PERIOD_PREVIOUS_YEAR)).toBe(reason);
+        });
+
+        it("compares All time to nothing and any other option to both", () => {
+            expect(getUncomparableDateFilters(allTime)).toEqual({
+                [PREVIOUS_PERIOD]: "allTime",
+                [SAME_PERIOD_PREVIOUS_YEAR]: "allTime",
+            });
+            expect(getUncomparableDateFilters(lastQuarter)).toEqual({
+                [PREVIOUS_PERIOD]: undefined,
+                [SAME_PERIOD_PREVIOUS_YEAR]: undefined,
+            });
+        });
+
+        it("finds no reason when nothing is compared", () => {
+            expect(getUncomparableDateFilter(allTime, NOTHING)).toBeUndefined();
+            expect(getUncomparableDateFilter(period(), NOTHING)).toBeUndefined();
+        });
+
+        it("builds the same option of a period from the list of periods and from the stored filter", () => {
+            const range: IDateRangeParameterPeriod = { granularity: "GDC.time.year", from: "2025" };
+            const picked = buildPeriodDateFilterOptionFromPreset({
+                type: "periodPreset",
+                localIdentifier: "period_ytd",
+                name: "Year to date",
+                visible: true,
+                parameter: idRef("ytd", "parameter"),
+                period: range,
+            });
+            const stored = buildPeriodDateFilterOption(
+                {
+                    type: "parameterized",
+                    parameterRef: idRef("ytd", "parameter"),
+                    granularity: "GDC.time.year",
+                },
+                "Year to date",
+                range,
+            );
+
+            expect(picked).toEqual(stored);
+            expect(stored.period?.range).toBe(range);
         });
     });
 });

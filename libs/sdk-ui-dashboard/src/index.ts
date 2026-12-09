@@ -2715,6 +2715,7 @@ export type {
     ISettingButtonProps,
     CustomSettingButtonComponent,
 } from "./presentation/topBar/buttonBar/button/settingButton/types.js";
+export { useReturnFocusTo } from "./_staging/accessibility/useReturnFocusTo.js";
 export { DefaultMenuButton } from "./presentation/topBar/menuButton/DefaultMenuButton.js";
 export { HiddenMenuButton } from "./presentation/topBar/menuButton/HiddenMenuButton.js";
 export { MenuButton } from "./presentation/topBar/menuButton/MenuButton.js";

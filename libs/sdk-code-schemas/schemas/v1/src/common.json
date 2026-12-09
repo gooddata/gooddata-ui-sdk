@@ -980,7 +980,7 @@
         "dashboardPeriodDateFilter": {
             "type": "object",
             "title": "Dashboard period date filter",
-            "description": "A dashboard date filter set to a period: a date range parameter, whose current range the filter uses at every computation",
+            "description": "A dashboard date filter that uses a date range parameter and filters by the parameter's current range at every computation",
             "properties": {
                 "title": {
                     "type": "string",
@@ -992,7 +992,7 @@
                 },
                 "parameter": {
                     "$ref": "#/$defs/identifier",
-                    "description": "An id of the date range parameter (period) the filter uses",
+                    "description": "An id of the date range parameter the filter uses",
                     "$semantic": {
                         "type": "reference",
                         "source": "dateRangeParameter.id"
@@ -1959,7 +1959,7 @@
                 },
                 "parameter": {
                     "type": "string",
-                    "description": "An id of the date range parameter (period) the filter uses, instead of 'granularity', 'from' and 'to'."
+                    "description": "An id of the date range parameter the filter uses, instead of 'granularity', 'from' and 'to'."
                 },
                 "with": {
                     "type": "object",
@@ -2356,7 +2356,7 @@
                             },
                             "parameter": {
                                 "type": "string",
-                                "description": "An id of the date range parameter (period) the filter uses.",
+                                "description": "An id of the date range parameter the filter uses.",
                                 "$semantic": {
                                     "type": "reference",
                                     "source": "dateRangeParameter.id"

@@ -1223,6 +1223,7 @@
     "message.accessibility.dismiss.notification": "Notificación de despido",
     "datePicker.accessibility.label": "Seleccione la fecha de inicio",
     "timePicker.accessibility.label": "Seleccione la hora de inicio",
+    "timezoneSelect.dialog.accessibility.label": "Seleccionar zona horaria",
     "timezoneSelect.search.accessibility.label": "Buscar zonas horarias",
     "menu.close": "Cerrar menú",
     "menu.back": "Volver al menú principal",

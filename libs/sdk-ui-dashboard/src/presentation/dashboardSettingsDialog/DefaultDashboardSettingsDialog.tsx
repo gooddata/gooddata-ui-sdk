@@ -24,6 +24,7 @@ import {
     simpleRecurrenceTypeMappingFn,
 } from "@gooddata/sdk-ui-kit";
 
+import { useReturnFocusTo } from "../../_staging/accessibility/useReturnFocusTo.js";
 import {
     type IInsightDateDatasets,
     type IQueryInsightDateDatasets,
@@ -51,10 +52,17 @@ import { useDialogData } from "./useDialogData.js";
  */
 export function DefaultDashboardSettingsDialog({
     isVisible,
+    ...props
+}: IDashboardSettingsDialogProps): ReactElement | null {
+    return isVisible ? <DefaultDashboardSettingsDialogCore {...props} /> : null;
+}
+
+function DefaultDashboardSettingsDialogCore({
     onApply,
     onCancel /*, onError*/,
-}: IDashboardSettingsDialogProps): ReactElement | null {
+}: IDashboardSettingsDialogProps): ReactElement {
     const intl = useIntl();
+    const returnFocusTo = useReturnFocusTo();
 
     const [cronValid, setCronValid] = useState(true);
     const { currentData, setCurrentData, isDirty } = useDialogData();
@@ -85,23 +93,20 @@ export function DefaultDashboardSettingsDialog({
     });
 
     useEffect(() => {
-        if (isVisible && enableDashboardSectionHeadersDateDataSet) {
+        if (enableDashboardSectionHeadersDateDataSet) {
             queryDateDatasets();
         }
-    }, [queryDateDatasets, isVisible, enableDashboardSectionHeadersDateDataSet]);
+    }, [queryDateDatasets, enableDashboardSectionHeadersDateDataSet]);
 
     const onApplyHandler = useCallback(() => {
         onApply(currentData);
     }, [onApply, currentData]);
 
-    if (!isVisible) {
-        return null;
-    }
-
     return (
         <ConfirmDialog
             onCancel={onCancel}
             onSubmit={onApplyHandler}
+            returnFocusTo={returnFocusTo}
             isPositive
             className="s-dialog s-settings_dashboard_dialog gd-dashboard-settings-dialog"
             headline={intl.formatMessage({ id: "settingsDashboardDialog.headline" })}

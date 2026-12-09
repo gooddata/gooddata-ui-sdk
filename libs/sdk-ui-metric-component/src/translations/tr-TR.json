@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "Bu liste, yalnızca metriği kullanan mevcut çalışma alanındaki nesneleri içerir.",
     "metricComponent.editMetricForm.idInvalid": "Bu kimlik geçerli değil.",
     "metricComponent.editMetricForm.idExists": "Bu kimlik zaten mevcut.",
+    "metricComponent.editMetricForm.idEmpty": "ID gereklidir.",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "Bu kimlik, bazı üst alan çalışma alanı öneki \"{conflict}\" ile başlıyor ve kullanılamaz.",
     "metricComponent.editMetricForm.titleEmpty": "Ad gereklidir.",
     "metricComponent.editMetricForm.titleExists": "Bu ad zaten mevcut.",

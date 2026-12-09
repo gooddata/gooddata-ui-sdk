@@ -1223,6 +1223,7 @@
     "message.accessibility.dismiss.notification": "Закрити сповіщення",
     "datePicker.accessibility.label": "Вибрати дату початку",
     "timePicker.accessibility.label": "Вибрати час початку",
+    "timezoneSelect.dialog.accessibility.label": "Виберіть часовий пояс",
     "timezoneSelect.search.accessibility.label": "Шукати часові пояси",
     "menu.close": "Закрити меню",
     "menu.back": "Назад до батьківського меню",

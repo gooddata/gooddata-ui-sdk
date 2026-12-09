@@ -3,6 +3,7 @@
 import type {
     ICatalogItem,
     ICatalogItemAttribute,
+    ICatalogItemBase,
     ICatalogItemComputedAttribute,
     ICatalogItemDashboard,
     ICatalogItemDataSet,
@@ -140,4 +141,12 @@ export function isCatalogItemLoaded(
  */
 export function getVisualizationType(item: ICatalogItem | undefined | null): VisualizationType | undefined {
     return isCatalogItemInsight(item) ? item.visualizationType : undefined;
+}
+
+/**
+ * The title to show for a catalog item: its id when it has no title.
+ * @internal
+ */
+export function getCatalogItemTitle(item: Pick<ICatalogItemBase, "title" | "identifier">): string {
+    return item.title || item.identifier;
 }

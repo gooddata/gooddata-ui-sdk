@@ -20,6 +20,8 @@ import {
 } from "@gooddata/sdk-ui-ext";
 import { UiButton, useId } from "@gooddata/sdk-ui-kit";
 
+import { getCatalogItemTitle } from "../catalogItem/guards.js";
+
 import { CatalogDetailContentRow } from "./CatalogDetailContentRow.js";
 
 const messages = defineMessages({
@@ -35,7 +37,7 @@ export function measureTargetOption(measure: {
 }): ITargetOption {
     return {
         value: `measure:${measure.identifier}`,
-        title: measure.title,
+        title: getCatalogItemTitle(measure),
         target: { kind: "measure", measureIdentifier: measure.identifier },
         isPercent: isPercentFormat(measure.format ?? undefined),
     };

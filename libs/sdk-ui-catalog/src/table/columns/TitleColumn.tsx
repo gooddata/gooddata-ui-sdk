@@ -8,7 +8,7 @@ import { type IUiAsyncTableColumn } from "@gooddata/sdk-ui-kit";
 
 import { CatalogItemLockMemo } from "../../catalogItem/CatalogItemLock.js";
 import { CatalogItemVisibilityIconMemo } from "../../catalogItem/CatalogItemVisibilityIcon.js";
-import { getVisualizationType } from "../../catalogItem/guards.js";
+import { getCatalogItemTitle, getVisualizationType } from "../../catalogItem/guards.js";
 import { type ICatalogItem, type VisualizationType } from "../../catalogItem/types.js";
 import { CatalogCertificationIconMemo } from "../../certification/CatalogCertificationIcon.js";
 import { ObjectTypeIconMemo } from "../../objectType/ObjectTypeIcon.js";
@@ -56,8 +56,8 @@ export const titleColumn: (intl: IntlShape, width: number) => IUiAsyncTableColum
                 </>
             );
         },
-        getTextContent: (item) => item.title,
-        getTextTitle: (item) => item.title,
+        getTextContent: getCatalogItemTitle,
+        getTextTitle: getCatalogItemTitle,
     };
 };
 

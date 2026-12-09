@@ -6,7 +6,7 @@ import { type OverTimeComparisonType, OverTimeComparisonTypes } from "@gooddata/
 import { convertDateRangeParametersToPeriodPresets } from "@gooddata/sdk-ui-filters";
 
 import { DecoratedDateDataset as DecoratedDataset } from "../../../models/decorated_date_dataset.js";
-import { getPeriodTitle } from "../../../models/period.js";
+import { getPeriodRange, getPeriodTitle } from "../../../models/period.js";
 import { getAdditionalDateFiltersLabel } from "../../../selectors/additional_date_filter_selector.js";
 import {
     areGenericDateAttributeElementsSupported,
@@ -106,6 +106,7 @@ const selectDateFilter = createSelector(
             ? buildPeriodDateFilterOption(
                   filterConfig,
                   getPeriodTitle(filterConfig.parameterRef, dateRangeParameters),
+                  getPeriodRange(filterConfig.parameterRef, dateRangeParameters),
               )
             : matchDateFilterValueToDateFilterOption(filterConfig);
     },

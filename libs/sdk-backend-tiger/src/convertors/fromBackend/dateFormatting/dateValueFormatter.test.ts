@@ -33,6 +33,10 @@ describe("createDateValueFormatter", () => {
         ["2020-01-31 19", "GDC.time.hour", "1/31/2020, 7 PM"],
         ["13", "GDC.time.hour_in_day", "1 PM"],
         ["2020-01-31", "GDC.time.date", "1/31/2020"],
+        // custom fiscal calendars: ordinals beyond the Gregorian range
+        ["2023-13", "GDC.time.fiscal_month", "P13/2023"],
+        ["2023-12", "GDC.time.fiscal_month", "P12/2023"],
+        ["2023-5", "GDC.time.fiscal_quarter", "Q5 2023"],
         ["00", "GDC.time.day_in_week", "Sun"],
         ["01", "GDC.time.day_in_week", "Mon"],
         ["01", "GDC.time.day_in_month", "1"],
@@ -49,6 +53,21 @@ describe("createDateValueFormatter", () => {
     it.each(scenarios)("should format (%s, %s) as %s", (value, granularity, expected) => {
         const actual = defaultDateValueFormatter(value, granularity);
         expect(actual).toBe(expected);
+    });
+
+    it("should format out-of-range fiscal ordinals by the backend pattern", () => {
+        const format = (value: string, granularity: DateAttributeGranularity, pattern: string) =>
+            defaultDateValueFormatter(value, granularity, "en-US", pattern);
+        expect(format("2023-13", "GDC.time.fiscal_month", "'FYCUS'y-MM")).toBe("FYCUS2023-13");
+        expect(format("2023-13", "GDC.time.fiscal_month", "'P'MM/yy")).toBe("P13/23");
+        // the extended year is only padded, never truncated
+        expect(format("2023-02", "GDC.time.fiscal_month", "'P'M/uu")).toBe("P2/2023");
+        // month names cannot be printed for a non-existent month, the raw value is shown
+        expect(format("2023-13", "GDC.time.fiscal_month", "MMM y")).toBe("2023-13");
+        // in-range periods take the same path as out-of-range ones...
+        expect(format("2023-02", "GDC.time.fiscal_month", "'P'MM/yy")).toBe("P02/23");
+        // ...unless the pattern needs a real date, then the date path renders them
+        expect(format("2023-02", "GDC.time.fiscal_month", "MMM y")).toBe("Feb 2023");
     });
 
     type LocalizedScenario = [string, DateAttributeGranularity, FormattingLocale, string];

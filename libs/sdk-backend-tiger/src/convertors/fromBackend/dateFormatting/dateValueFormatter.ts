@@ -5,6 +5,7 @@ import { invariant } from "ts-invariant";
 import { type DateAttributeGranularity } from "@gooddata/sdk-model";
 
 import { parseDateValue, serializeDateValue } from "./dateValueParser.js";
+import { formatFiscalOrdinalValue } from "./fiscalOrdinalFormatter.js";
 import { type DateFormatter, type DateParseFormatter, type DateStringifier } from "./types.js";
 
 /**
@@ -17,6 +18,14 @@ export function createDateValueFormatter(dateFormatter: DateFormatter): DatePars
     return (value, granularity, locale, pattern, timezone) => {
         if (value === null) {
             return "";
+        }
+        // Fiscal values are printed from their numeric parts, never via a calendar date: a custom fiscal
+        // calendar defines its own period counts (e.g. the 13th month), which no Gregorian date has. Using
+        // one path for every fiscal value keeps all the periods of a calendar formatted the same way. Patterns
+        // that need a real date (e.g. month names) are not handled there and fall through to the date path.
+        const fiscal = formatFiscalOrdinalValue(value, granularity, pattern);
+        if (fiscal !== undefined) {
+            return fiscal;
         }
         const parsed = parseDateValue(value, granularity);
         // Some backend values cannot be represented as a Date and parse to an Invalid Date — e.g. the inclusive

@@ -10,7 +10,6 @@ import {
     type IInsight,
     type IWidget,
     type WeekStart,
-    isParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
@@ -18,6 +17,7 @@ import { getVisibleFiltersByFilters } from "../../shared/filters/index.js";
 import { type AlertAttribute, type AlertMetric } from "../types.js";
 import { getAlertCommonDateFilter, getAlertExecutionFilters } from "../utils/convertors.js";
 import { type IMeasureFormatMap } from "../utils/getters.js";
+import { getAlertPeriodFilterLimit, limitAlertMetricComparisons } from "../utils/items.js";
 import { transformAlertByAttribute, transformAlertByMetric } from "../utils/transformation.js";
 
 /**
@@ -65,7 +65,7 @@ export function useAlertDraftFilterWrites({
     weekStart,
     timezone,
 }: IUseAlertDraftFilterWritesProps): { applyFiltersToDraft: (filters: FilterContextItem[]) => void } {
-    const { isFilterRestricted } = useAutomationsContext();
+    const { isFilterRestricted, parameters } = useAutomationsContext();
     // Read from the loaded alert, not from the draft, so an entry the dashboard cannot name survives
     // every rewrite of the filter list.
     const restrictedFallback = useMemo(
@@ -129,13 +129,16 @@ export function useAlertDraftFilterWrites({
                 );
 
                 // the supported measures still reflect the filters before this change
-                const filteredByPeriod = appliedFilters.some(isParameterizedDateFilter);
+                const periodFilterLimit = getAlertPeriodFilterLimit(
+                    appliedFilters,
+                    parameters.dateRangeCatalog,
+                );
 
                 return selectedMeasure
                     ? transformAlertByMetric(
                           supportedMeasures,
                           updatedAutomationWithAttribute,
-                          { ...selectedMeasure, comparisonsOffered: !filteredByPeriod },
+                          limitAlertMetricComparisons(selectedMeasure, periodFilterLimit),
                           measureFormatMap,
                           weekStart,
                           timezone,
@@ -151,6 +154,7 @@ export function useAlertDraftFilterWrites({
             insight,
             dashboardHiddenFilters,
             commonDateFilterId,
+            parameters.dateRangeCatalog,
             //
             selectedAttribute,
             selectedValue,

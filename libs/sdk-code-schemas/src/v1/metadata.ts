@@ -873,7 +873,7 @@ export type DateFilter4 = {
      */
     using: string;
     /**
-     * An id of the date range parameter (period) the filter uses.
+     * An id of the date range parameter the filter uses.
      */
     parameter: string;
     /**
@@ -3135,7 +3135,7 @@ export interface DashboardRelativeDateFilter {
     [k: string]: unknown;
 }
 /**
- * A dashboard date filter set to a period: a date range parameter, whose current range the filter uses at every computation
+ * A dashboard date filter that uses a date range parameter and filters by the parameter's current range at every computation
  */
 export interface DashboardPeriodDateFilter {
     type: "date_filter" | "attribute_filter" | "text_filter" | "metric_value_filter" | "filter_group";
@@ -3609,7 +3609,7 @@ export interface NumberParameterConstraints {
     max?: number;
 }
 /**
- * A named period: a range of whole periods of one granularity. A date filter that uses the parameter filters by its current range.
+ * Definition of a date range parameter: its default value is a range of whole periods of one granularity. A date filter that uses the parameter filters by its current range.
  */
 export interface DateRangeParameterDefinition {
     type: "DATE_RANGE";

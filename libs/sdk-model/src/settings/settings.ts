@@ -890,6 +890,11 @@ export interface IFeatureFlags {
     enableNotificationChannelIdentifiers?: boolean;
 
     /**
+     * Enable Amazon S3 notification channels.
+     */
+    enableS3NotificationChannel?: boolean;
+
+    /**
      * Enable dashboard share dialog link
      */
     enableDashboardShareDialogLink?: boolean;

@@ -1,7 +1,7 @@
 // (C) 2022-2026 GoodData Corporation
 
 import moment from "moment";
-import { type MessageDescriptor, defineMessage, useIntl } from "react-intl";
+import { type MessageDescriptor, defineMessages, useIntl } from "react-intl";
 
 import { areObjRefsEqual } from "@gooddata/sdk-model";
 import { type OverTimeComparisonType, OverTimeComparisonTypes } from "@gooddata/sdk-ui";
@@ -26,38 +26,38 @@ import {
     isAllTimeOption,
 } from "../dateFilterOptionFactory.js";
 
-/** The comparisons each date filter without a previous period blocks, with the reason Apply tells. */
-const UNCOMPARABLE_DATE_FILTER_APPLY_TOOLTIPS: Record<
-    UncomparableDateFilter,
-    Partial<Record<OverTimeComparisonType, MessageDescriptor>>
-> = {
-    allTime: {
-        [OverTimeComparisonTypes.PREVIOUS_PERIOD]: defineMessage({
-            id: "filter.compare.previous_period.all_time_not_supported",
-        }),
-        [OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR]: defineMessage({
-            id: "filter.compare.same_period_previous_year.all_time_not_supported",
-        }),
+const APPLY_TOOLTIPS = defineMessages({
+    previousPeriodAllTime: { id: "filter.compare.previous_period.all_time_not_supported" },
+    samePeriodPreviousYearAllTime: { id: "filter.compare.same_period_previous_year.all_time_not_supported" },
+    previousPeriodUnavailablePeriod: {
+        id: "filter.compare.previous_period.unavailable_date_range_parameter_not_supported",
     },
-    period: {
-        [OverTimeComparisonTypes.PREVIOUS_PERIOD]: defineMessage({
-            id: "filter.compare.previous_period.named_period_not_supported",
-        }),
-        [OverTimeComparisonTypes.SAME_PERIOD_PREVIOUS_YEAR]: defineMessage({
-            id: "filter.compare.same_period_previous_year.named_period_not_supported",
-        }),
+    samePeriodPreviousYearUnavailablePeriod: {
+        id: "filter.compare.same_period_previous_year.unavailable_date_range_parameter_not_supported",
     },
-};
+    previousPeriodOpenEndedPeriod: {
+        id: "filter.compare.previous_period.open_ended_date_range_parameter_not_supported",
+    },
+});
 
-/** Why the selected date filter cannot have the selected comparison, undefined when it can. */
+/** What Apply tells when the selected date filter cannot have the selected comparison. */
 const getUncomparableDateFilterApplyTooltip = (
-    selectedFilter: IDateFilterOption,
+    uncomparableDateFilter: UncomparableDateFilter,
     selectedTimeComparisonType: OverTimeComparisonType,
-) => {
-    const uncomparableDateFilter = getUncomparableDateFilter(selectedFilter);
-    return uncomparableDateFilter
-        ? UNCOMPARABLE_DATE_FILTER_APPLY_TOOLTIPS[uncomparableDateFilter][selectedTimeComparisonType]
-        : undefined;
+): MessageDescriptor => {
+    const isPreviousPeriod = selectedTimeComparisonType === OverTimeComparisonTypes.PREVIOUS_PERIOD;
+    switch (uncomparableDateFilter) {
+        case "allTime":
+            return isPreviousPeriod
+                ? APPLY_TOOLTIPS.previousPeriodAllTime
+                : APPLY_TOOLTIPS.samePeriodPreviousYearAllTime;
+        case "unavailablePeriod":
+            return isPreviousPeriod
+                ? APPLY_TOOLTIPS.previousPeriodUnavailablePeriod
+                : APPLY_TOOLTIPS.samePeriodPreviousYearUnavailablePeriod;
+        case "openEndedPeriod":
+            return APPLY_TOOLTIPS.previousPeriodOpenEndedPeriod;
+    }
 };
 
 const areSameMeasuresSelected = (
@@ -178,7 +178,7 @@ export const useApplyButtonEnabled = (
     );
     const ignoreTimeComparison = selectedTimeComparisonType === OverTimeComparisonTypes.NOTHING;
     const isUncomparableDateFilterCompared =
-        getUncomparableDateFilterApplyTooltip(selectedFilter, selectedTimeComparisonType) !== undefined;
+        getUncomparableDateFilter(selectedFilter, selectedTimeComparisonType) !== undefined;
     const isInvalidEmptyValuesInclude = isEmptyValuesIncludeInvalid(
         selectedFilter,
         selectedEmptyDateValuesFilterMode,
@@ -205,10 +205,7 @@ export const useDisabledApplyButtonTooltip = (
     const intl = useIntl();
 
     const ignoreTimeComparison = selectedTimeComparisonType === OverTimeComparisonTypes.NOTHING;
-    const uncomparableDateFilterTooltip = getUncomparableDateFilterApplyTooltip(
-        selectedFilter,
-        selectedTimeComparisonType,
-    );
+    const uncomparableDateFilter = getUncomparableDateFilter(selectedFilter, selectedTimeComparisonType);
 
     if (
         isEmptyValuesIncludeInvalid(
@@ -222,5 +219,9 @@ export const useDisabledApplyButtonTooltip = (
     if (!isValidDateDataset && !ignoreTimeComparison) {
         return intl.formatMessage({ id: "filter.compare.type.dropdown.disabled_for_pop_apply" });
     }
-    return uncomparableDateFilterTooltip ? intl.formatMessage(uncomparableDateFilterTooltip) : undefined;
+    return uncomparableDateFilter
+        ? intl.formatMessage(
+              getUncomparableDateFilterApplyTooltip(uncomparableDateFilter, selectedTimeComparisonType),
+          )
+        : undefined;
 };

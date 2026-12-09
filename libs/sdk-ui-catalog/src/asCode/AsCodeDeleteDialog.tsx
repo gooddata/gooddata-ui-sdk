@@ -12,6 +12,7 @@ import {
 } from "@gooddata/sdk-ui";
 import { ConfirmDialog, LoadingSpinner, useToastMessage } from "@gooddata/sdk-ui-kit";
 
+import { getCatalogItemTitle } from "../catalogItem/guards.js";
 import type { ICatalogItem, ICatalogItemRef } from "../catalogItem/types.js";
 
 import type { AsCodeUsageCheck, IAsCodeDescriptor, IAsCodeReference } from "./descriptor.js";
@@ -54,7 +55,7 @@ export function AsCodeDeleteDialog({ descriptor, item, onClose, onDeleted, onCat
         onCatalogItemNavigation,
     );
 
-    const displayName = item.title || item.identifier;
+    const displayName = getCatalogItemTitle(item);
 
     const handleDelete = useCallback(async () => {
         setIsDeleting(true);

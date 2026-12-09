@@ -16,6 +16,7 @@ import {
     useMediaQuery,
 } from "@gooddata/sdk-ui-kit";
 
+import { DEFAULT_MENU_BUTTON_ID } from "../../../../_staging/accessibility/elementId.js";
 import {
     useDashboardDispatch,
     useDashboardSelector,
@@ -211,7 +212,9 @@ export function FilterViews() {
                 <div className={dropdownAnchorClassName} />
             )}
             {isDialogOpen ? (
-                <UiReturnFocusOnUnmount returnFocusTo={triggerId}>
+                <UiReturnFocusOnUnmount
+                    returnFocusTo={showDropdownButton ? triggerId : DEFAULT_MENU_BUTTON_ID}
+                >
                     <ConfigurationBubble
                         id={dropdownId}
                         classNames="gd-filters-views__panel"

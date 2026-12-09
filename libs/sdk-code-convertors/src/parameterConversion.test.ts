@@ -402,14 +402,14 @@ describe("parameter conversion", () => {
             },
         );
 
-        it("introduces a period file as a period, not as a value metrics reference", () => {
+        it("introduces a date range parameter file as a date range, not as a value metrics reference", () => {
             const { content } = declarativeParameterToYaml({
                 id: "this_year",
                 title: "This year",
                 content: { type: "DATE_RANGE", defaultValue: { granularity: "YEAR", from: "2025" } },
             });
 
-            expect(content.startsWith("# A date range parameter is a named period")).toBe(true);
+            expect(content.startsWith("# A date range parameter holds a range of whole years")).toBe(true);
         });
 
         it("keeps a year that looks like a number a string in the YAML text", () => {

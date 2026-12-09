@@ -2,7 +2,11 @@
 
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { type IVisualizationClassBody, idRef } from "@gooddata/sdk-model";
+import {
+    type IDateRangeParameterMetadataObject,
+    type IVisualizationClassBody,
+    idRef,
+} from "@gooddata/sdk-model";
 import { ErrorCodes } from "@gooddata/sdk-ui";
 
 import { FILTERS, MEASURES, VIEW } from "../constants/bucket.js";
@@ -284,30 +288,58 @@ describe("Recommendations selector test", () => {
             expect(shouldShow).toEqual(true);
         });
 
-        it("should hide the comparison with a period in the date filter", () => {
-            state = withData(state, {
-                extendedReferencePoint: withRecommendationsUiConfig(state.data.extendedReferencePoint, {
-                    overTimeComparison: true,
-                }),
-                filterBar: {
-                    ...state.data.filterBar,
-                    items: [
-                        {
-                            type: DATE_TYPE,
-                            localIdentifier: "period-filter",
-                            cacheItemIdentifier: DATE_DATASET_ATTRIBUTE,
-                            overTimeComparisonType: "nothing",
-                            filterConfig: {
-                                type: "parameterized",
-                                parameterRef: idRef("lastQuarter", "parameter"),
-                            },
-                            dateDatasetRef: { uri: "uri" },
-                        },
-                    ],
+        describe("with a date range parameter in the date filter", () => {
+            const lastQuarter: IDateRangeParameterMetadataObject = {
+                type: "parameter",
+                id: "lastQuarter",
+                uri: "/lastQuarter",
+                ref: idRef("lastQuarter", "parameter"),
+                title: "Most recent quarter",
+                description: "",
+                production: true,
+                deprecated: false,
+                unlisted: false,
+                // no end, which allows the same period previous year the recommendation adds
+                definition: {
+                    type: "DATE_RANGE",
+                    defaultValue: { granularity: "GDC.time.quarter", from: "2026-3" },
                 },
+            };
+            const withPeriodInDateFilter = (dateRangeParameters: IDateRangeParameterMetadataObject[]) =>
+                withData(state, {
+                    extendedReferencePoint: withRecommendationsUiConfig(state.data.extendedReferencePoint, {
+                        overTimeComparison: true,
+                    }),
+                    catalog: { ...state.data.catalog, dateRangeParameters },
+                    filterBar: {
+                        ...state.data.filterBar,
+                        items: [
+                            {
+                                type: DATE_TYPE,
+                                localIdentifier: "period-filter",
+                                cacheItemIdentifier: DATE_DATASET_ATTRIBUTE,
+                                overTimeComparisonType: "nothing",
+                                filterConfig: {
+                                    type: "parameterized",
+                                    parameterRef: idRef("lastQuarter", "parameter"),
+                                },
+                                dateDatasetRef: { uri: "uri" },
+                            },
+                        ],
+                    },
+                });
+
+            it("should show the comparison with a parameter the catalog has", () => {
+                expect(
+                    displayRecommendationsMetricWithPeriodSelector(withPeriodInDateFilter([lastQuarter])),
+                ).toBe(true);
             });
 
-            expect(displayRecommendationsMetricWithPeriodSelector(state)).toEqual(false);
+            it("should hide the comparison with a parameter the catalog does not have", () => {
+                expect(displayRecommendationsMetricWithPeriodSelector(withPeriodInDateFilter([]))).toBe(
+                    false,
+                );
+            });
         });
 
         it("should return comparsion with period visible flag set to false", () => {

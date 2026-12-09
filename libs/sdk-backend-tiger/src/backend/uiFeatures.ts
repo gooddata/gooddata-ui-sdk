@@ -61,6 +61,7 @@ export const TigerFeatureDefinitions = {
     enableExportTimeoutFix: booleanFeature(false),
     enableExportToDocumentStorage: booleanFeature(false),
     enableNotificationChannelIdentifiers: booleanFeature(false),
+    enableS3NotificationChannel: booleanFeature(false),
     enableDashboardShareDialogLink: booleanFeature(false),
     enableDashboardPartialRendering: booleanFeature(false),
     productionFeatures: jsonFeature<IProductionFeaturesConfig>(),

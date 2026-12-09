@@ -10,6 +10,7 @@ import { type IDataSetMetadataObject, idRef } from "@gooddata/sdk-model";
 import { BackendProvider, WorkspaceProvider } from "@gooddata/sdk-ui";
 import { ToastsCenterContextProvider } from "@gooddata/sdk-ui-kit";
 
+import { catalogDetailTitle } from "../automation/testIds.js";
 import type { ICatalogItem, ICatalogItemBase } from "../catalogItem/types.js";
 import { TestIntlProvider } from "../localization/TestIntlProvider.js";
 import { TestPermissionsProvider } from "../permission/TestPermissionsProvider.js";
@@ -73,12 +74,12 @@ function Wrapper({ children }: PropsWithChildren) {
     );
 }
 
-function renderHeader(item: ICatalogItem) {
+function renderHeader(item: ICatalogItem, canEdit = true) {
     const headerRef = createRef<ICatalogDetailHeaderRef>();
     render(
         <CatalogDetailHeader
             item={item}
-            canEdit
+            canEdit={canEdit}
             actions={null}
             updateItemTitle={noop}
             updateItemDescription={noop}
@@ -109,5 +110,22 @@ describe("CatalogDetailHeader", () => {
 
         act(() => headerRef.current?.focusDescription());
         expect(screen.queryByTestId("analytics-catalog-generate-description-button")).not.toBeInTheDocument();
+    });
+
+    it("shows the id of a read-only item without a title", () => {
+        renderHeader({ ...baseItem, type: "measure", title: "" }, false);
+
+        expect(screen.getByTestId(catalogDetailTitle)).toHaveTextContent("item.id");
+    });
+
+    it.each<ICatalogItem>([
+        { ...baseItem, title: "", type: "measure" },
+        { ...baseItem, title: "", type: "parameter", definition: { type: "NUMBER", defaultValue: 0 } },
+    ])("offers an editor to add a title to a $type without one", (item) => {
+        renderHeader(item);
+
+        const title = screen.getByTestId(catalogDetailTitle);
+        expect(title).toHaveTextContent("Add title…");
+        expect(title).not.toHaveTextContent("item.id");
     });
 });

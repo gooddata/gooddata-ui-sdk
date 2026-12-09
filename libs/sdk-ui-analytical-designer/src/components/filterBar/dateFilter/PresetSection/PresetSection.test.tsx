@@ -342,6 +342,7 @@ describe("PresetSection", () => {
             buildPeriodDateFilterOption(
                 { type: "parameterized", parameterRef: preset.parameter },
                 preset.name,
+                preset.period,
             );
 
         it("lists the periods of the granularities the date dataset has", () => {
@@ -386,6 +387,7 @@ describe("PresetSection", () => {
                 period: {
                     config: { type: "parameterized", parameterRef: preset.parameter, granularity },
                     title: preset.name,
+                    range: preset.period,
                 },
             });
         });
@@ -454,6 +456,7 @@ describe("PresetSection", () => {
                 filter: buildPeriodDateFilterOption(
                     { type: "parameterized", parameterRef: idRef("deleted", "parameter") },
                     "deleted",
+                    undefined,
                 ),
             });
 

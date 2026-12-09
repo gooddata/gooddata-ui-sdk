@@ -9,6 +9,7 @@ import {
     type ICatalogAttribute,
     type ICatalogDateAttribute,
     type ICatalogDateDataset,
+    type IDateRangeParameterMetadataObject,
     type IFilter,
     type IInsight,
     type IMeasure,
@@ -21,6 +22,7 @@ import {
     insightFilters,
     insightVisualizationType,
     isArithmeticMeasure,
+    isParameterizedDateFilter,
     isPoPMeasure,
     isPoPMeasureDefinition,
     isPreviousPeriodMeasure,
@@ -105,13 +107,14 @@ const ValidGranularities: DateAttributeGranularity[] = [
  * @param insight - insight to get supported measures for
  * @param dateDatasets - date datasets to filter out date attributes
  * @param alert - alert to get supported measures for
- * @param isFilteredByPeriod - whether the widget's data is restricted to a date range parameter's period
+ * @param periodFilterLimit - how the date range parameters the alert runs with limit its comparisons, see
+ *  {@link getAlertPeriodFilterLimit}
  */
 export function getSupportedInsightMeasuresByInsight(
     insight: IInsight | null | undefined,
     dateDatasets: ICatalogDateDataset[] = [],
     alert?: IAutomationMetadataObject,
-    isFilteredByPeriod?: boolean,
+    periodFilterLimit?: AlertPeriodFilterLimit,
 ): AlertMetric[] {
     const insightType = insight ? (insightVisualizationType(insight) as InsightType) : null;
 
@@ -147,11 +150,69 @@ export function getSupportedInsightMeasuresByInsight(
         );
     }
 
-    if (isFilteredByPeriod) {
-        return simpleMetrics.map((metric) => ({ ...metric, comparisonsOffered: false }));
+    if (periodFilterLimit) {
+        return simpleMetrics.map((metric) => limitAlertMetricComparisons(metric, periodFilterLimit));
     }
 
     return simpleMetrics;
+}
+
+/** How the date range parameters among the filters an alert runs with limit its comparisons. */
+export type AlertPeriodFilterLimit = "unavailablePeriod" | "openEndedPeriod";
+
+/**
+ * How the date range parameters among the filters an alert runs with limit its comparisons.
+ *
+ * - `unavailablePeriod`: the catalog does not have one of them (deleted, the `enableDateRangeParameters`
+ *   setting is off, or the parameters did not load).
+ * - `openEndedPeriod`: one of them has no start or no end, see {@link limitAlertMetricComparisons}.
+ *
+ * @param filters - the filters the alert runs with
+ * @param dateRangeCatalog - the workspace's date range parameters
+ */
+export function getAlertPeriodFilterLimit(
+    filters: readonly IFilter[],
+    dateRangeCatalog: readonly IDateRangeParameterMetadataObject[],
+): AlertPeriodFilterLimit | undefined {
+    const ranges = filters
+        .filter(isParameterizedDateFilter)
+        .map(
+            (filter) =>
+                dateRangeCatalog.find((parameter) =>
+                    areObjRefsEqual(parameter.ref, filter.parameterizedDateFilter.parameter),
+                )?.definition.defaultValue,
+        );
+    if (ranges.some((range) => range === undefined)) {
+        return "unavailablePeriod";
+    }
+    if (ranges.some((range) => !range?.from || !range.to)) {
+        return "openEndedPeriod";
+    }
+    return undefined;
+}
+
+/**
+ * The metric with its comparisons offered as alert conditions or not, under the limit of
+ * {@link getAlertPeriodFilterLimit}. A date range parameter the catalog does not have offers none.
+ *
+ * One without a start or an end offers them unless the metric compares with a previous period that has no
+ * data set and granularity, as an insight's own measure on a headline. The backend takes the previous period
+ * from the first date filter on its data set. A Change or Difference condition puts its own filter of the
+ * current period there first when the comparison has a granularity; without one, the backend reads the open
+ * range and refuses it, as it does for the widget. The same period previous year reads no filter.
+ */
+export function limitAlertMetricComparisons(
+    metric: AlertMetric,
+    limit: AlertPeriodFilterLimit | undefined,
+): AlertMetric {
+    const readsOpenRange =
+        limit === "openEndedPeriod" &&
+        metric.comparators.some(
+            (comparator) =>
+                comparator.comparator === AlertMetricComparatorType.PreviousPeriod &&
+                (comparator.dataset === undefined || comparator.granularity === undefined),
+        );
+    return { ...metric, comparisonsOffered: limit !== "unavailablePeriod" && !readsOpenRange };
 }
 
 function getSupportedBucketsForComparison(insightType: InsightType | null) {

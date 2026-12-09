@@ -4,7 +4,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type IInsightReferencing, type IPublisherDocumentSummaryV2 } from "@gooddata/sdk-backend-spi";
-import { type IInsight, type IMetadataObject, type ObjectType, idRef } from "@gooddata/sdk-model";
+import {
+    type IInsight,
+    type IListedDashboard,
+    type IMetadataObject,
+    type ObjectType,
+    idRef,
+} from "@gooddata/sdk-model";
 
 import { newMapForObjectWithIdentity } from "../../../../_staging/metadata/objRefMap.js";
 import { selectAccessibleDashboardsMap } from "../../../../model/store/accessibleDashboards/accessibleDashboardsSelectors.js";
@@ -17,12 +23,18 @@ import { DeleteInsightDialog } from "./DeleteInsightDialog.js";
 const USED_ON_THIS_DASHBOARD = "usedOnThisDashboard";
 const mockReferencing = vi.fn<() => Promise<IInsightReferencing>>();
 const mockDocumentSummaries = vi.fn<() => Promise<IPublisherDocumentSummaryV2[]>>();
-const mockSelectorState = vi.hoisted(() => ({ usedOnThisDashboard: false, canCreateDocument: true }));
+const mockSelectorState = vi.hoisted(
+    (): {
+        usedOnThisDashboard: boolean;
+        canCreateDocument: boolean;
+        accessibleDashboards: IListedDashboard[];
+    } => ({ usedOnThisDashboard: false, canCreateDocument: true, accessibleDashboards: [] }),
+);
 
 vi.mock("../../../../model/react/DashboardStoreProvider.js", () => ({
     useDashboardSelector: (selector: unknown) => {
         if (selector === selectAccessibleDashboardsMap) {
-            return newMapForObjectWithIdentity([]);
+            return newMapForObjectWithIdentity(mockSelectorState.accessibleDashboards);
         }
         if (selector === selectDashboardId) {
             return "current";
@@ -97,6 +109,20 @@ function metadataObject(id: string, type: ObjectType): IMetadataObject {
     };
 }
 
+function listedDashboard(id: string, title: string): IListedDashboard {
+    return {
+        ref: idRef(id, "analyticalDashboard"),
+        uri: "",
+        identifier: id,
+        title,
+        description: "",
+        created: "",
+        updated: "",
+        availability: "full",
+        shareStatus: "private",
+    };
+}
+
 function documentSummary(id: string): IPublisherDocumentSummaryV2 {
     return { ref: idRef(id, "document") } as IPublisherDocumentSummaryV2;
 }
@@ -128,6 +154,33 @@ describe("DeleteInsightDialog", () => {
         mockDocumentSummaries.mockReset();
         mockSelectorState.usedOnThisDashboard = false;
         mockSelectorState.canCreateDocument = true;
+        mockSelectorState.accessibleDashboards = [];
+    });
+
+    it("names an accessible dashboard by its title from the dashboard list", async () => {
+        mockSelectorState.accessibleDashboards = [listedDashboard("sales", "Predaj")];
+        renderDialog({
+            analyticalDashboards: [metadataObject("sales", "analyticalDashboard")],
+            documents: [],
+        });
+
+        expect(await screen.findByText(/1 dashboard/)).toBeTruthy();
+        fireEvent.click(screen.getByText("Show more"));
+        expect(screen.getByText("Predaj")).toBeTruthy();
+        expect(screen.queryByText("sales title")).toBeNull();
+    });
+
+    it("names an accessible dashboard without a title by the title the usage check returns", async () => {
+        mockSelectorState.accessibleDashboards = [listedDashboard("sales", "")];
+        renderDialog({
+            analyticalDashboards: [metadataObject("sales", "analyticalDashboard")],
+            documents: [],
+        });
+
+        expect(await screen.findByText(/1 dashboard/)).toBeTruthy();
+        fireEvent.click(screen.getByText("Show more"));
+        expect(screen.getByText("sales title")).toBeTruthy();
+        expect(screen.queryByText(/not shared with you/)).toBeNull();
     });
 
     it("blocks the delete and names the document when only a document uses the visualization", async () => {

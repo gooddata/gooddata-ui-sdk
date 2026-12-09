@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "このリストは現在メトリックを使用しているワークスペース内のオブジェクトのみ含んでいます。",
     "metricComponent.editMetricForm.idInvalid": "この ID は無効です。",
     "metricComponent.editMetricForm.idExists": "この ID は既に存在します。",
+    "metricComponent.editMetricForm.idEmpty": "ID が必要です。",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "このIDは親ワークスペースに\"{conflict}\"プレフィックスがあるため使用できません。",
     "metricComponent.editMetricForm.titleEmpty": "名前が必要です。",
     "metricComponent.editMetricForm.titleExists": "この名前は既に存在します。",

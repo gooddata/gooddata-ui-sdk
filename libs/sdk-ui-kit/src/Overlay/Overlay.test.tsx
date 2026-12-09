@@ -599,16 +599,25 @@ describe("Overlay", () => {
                 };
 
                 renderOverlayComponent(props);
-                const event = new KeyboardEvent("keydown", {
-                    key: "Escape",
-                });
-                window.dispatchEvent(
-                    Object.defineProperty(event, "keyCode", {
-                        get: () => 27,
-                    }),
-                );
+                window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
 
                 expect(props.onClose).toHaveBeenCalledTimes(1);
+            });
+
+            it("should not call onClose when ESC key ends a text composition", () => {
+                const props = {
+                    closeOnEscape: true,
+                    onClose: vi.fn(),
+                };
+
+                renderOverlayComponent(props);
+                /**
+                 * Safari reports this key after the composition ended, marked only by the keyCode 229:
+                 * https://bugs.webkit.org/show_bug.cgi?id=165004
+                 */
+                window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", keyCode: 229 }));
+
+                expect(props.onClose).not.toHaveBeenCalled();
             });
         });
 

@@ -7,6 +7,7 @@ import { defineMessages, useIntl } from "react-intl";
 import { Dropdown, type IUiMenuItem, UiButton, UiIconButton, UiMenu } from "@gooddata/sdk-ui-kit";
 
 import { catalogDetailActionsTrigger } from "../automation/testIds.js";
+import { getCatalogItemTitle } from "../catalogItem/guards.js";
 import type { ICatalogItem } from "../catalogItem/types.js";
 
 import { toOpenHandlerEvent } from "./openHandlerEvent.js";
@@ -89,7 +90,7 @@ export function CatalogDetailActionBar({
                         accessibilityConfig={{
                             ...accessibilityConfig,
                             ariaLabel: intl.formatMessage(messages.actionsMenuAriaLabel, {
-                                name: item.title || item.identifier,
+                                name: getCatalogItemTitle(item),
                             }),
                             ariaExpanded: ariaAttributes["aria-expanded"],
                             ariaHaspopup: ariaAttributes["aria-haspopup"],

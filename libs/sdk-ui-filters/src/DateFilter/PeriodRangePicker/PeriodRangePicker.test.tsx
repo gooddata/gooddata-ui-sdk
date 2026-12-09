@@ -1785,14 +1785,33 @@ describe("PeriodRangePicker", () => {
             expect(describedByText(startInput)).toContain("Invalid start year");
         });
 
-        it("keeps the error while a field that was left with an error is still invalid", () => {
+        it("hides the error of a field left with one while it is typed into, until it is left again", () => {
+            renderPicker("GDC.time.year", { from: undefined, to: undefined });
+            openPicker();
+            const [startInput] = getFields();
+            typeIntoField(startInput, "20");
+            fireEvent.blur(startInput);
+            expect(describedByText(startInput)).toContain("Invalid start year");
+
+            fireEvent.focus(startInput);
+            typeIntoField(startInput, "202");
+            expect(describedByText(startInput)).toBe("Date format: YYYY");
+            expect(startInput).toHaveAttribute("aria-invalid", "false");
+
+            fireEvent.blur(startInput);
+            expect(describedByText(startInput)).toContain("Invalid start year");
+        });
+
+        it("shows the error of a field typed into again on Enter", () => {
             renderPicker("GDC.time.year", { from: undefined, to: undefined });
             openPicker();
             const [startInput] = getFields();
             typeIntoField(startInput, "20");
             fireEvent.blur(startInput);
 
+            fireEvent.focus(startInput);
             typeIntoField(startInput, "202");
+            fireEvent.keyDown(startInput, { key: "Enter", code: "Enter" });
             expect(describedByText(startInput)).toContain("Invalid start year");
         });
 
@@ -1886,6 +1905,7 @@ describe("PeriodRangePicker", () => {
             typeIntoField(startInput, "2/29/2026");
             fireEvent.blur(startInput);
             typeIntoField(startInput, "2/29/26x");
+            fireEvent.blur(startInput);
             expect(describedByText(startInput)).toBe("Error: Invalid start date — use M/D/YYYY format.");
         });
 
@@ -2017,6 +2037,8 @@ describe("PeriodRangePicker", () => {
 
                 typeIntoField(startInput, "garbage");
                 typeIntoField(endInput, "garbage");
+                fireEvent.blur(startInput);
+                fireEvent.blur(endInput);
                 expect(describedByText(startInput)).toBe(
                     `Error: Invalid start ${unit} — use ${displayFormat} format.`,
                 );

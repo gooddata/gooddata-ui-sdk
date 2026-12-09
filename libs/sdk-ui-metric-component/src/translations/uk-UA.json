@@ -99,6 +99,7 @@
     "metricComponent.objectUsage.usedIn.titleTooltip": "Цей список містить лише об’єкти в поточній робочій області, які використовують метрику.",
     "metricComponent.editMetricForm.idInvalid": "Цей ID недійсний.",
     "metricComponent.editMetricForm.idExists": "Цей ID уже існує.",
+    "metricComponent.editMetricForm.idEmpty": "Ідентифікатор обов’язковий.",
     "metricComponent.editMetricForm.idMatchParentPrefixName": "Цей ID починається з префікса батьківської робочої області \"{conflict}\" і не може використовуватися.",
     "metricComponent.editMetricForm.titleEmpty": "Назва обов’язкова.",
     "metricComponent.editMetricForm.titleExists": "Така назва вже існує.",

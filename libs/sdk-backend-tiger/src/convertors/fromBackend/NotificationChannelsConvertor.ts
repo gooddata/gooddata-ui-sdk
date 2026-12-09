@@ -7,6 +7,7 @@ import {
     type JsonApiNotificationChannelOutAttributesAllowedRecipientsEnum,
     type JsonApiNotificationChannelOutAttributesDashboardLinkVisibilityEnum,
     type JsonApiNotificationChannelOutAttributesDestinationTypeEnum,
+    type S3AccessKeyAuth,
     type Smtp,
     type Webhook,
 } from "@gooddata/api-client-tiger";
@@ -14,6 +15,8 @@ import {
     type IInPlatformNotificationChannelMetadataObject,
     type INotificationChannelIdentifier,
     type INotificationChannelMetadataObject,
+    type IS3Auth,
+    type IS3NotificationChannelMetadataObject,
     type ISmtpNotificationChannelMetadataObject,
     type IWebhookNotificationChannelMetadataObject,
     type NotificationChannelAllowedRecipients,
@@ -59,7 +62,7 @@ export const convertJsonApiNotificationChannelOutAttributesDestinationTypeEnum =
         case "WEBHOOK":
             return "webhook";
         case "S3":
-            return undefined;
+            return "s3";
     }
 };
 
@@ -88,7 +91,9 @@ export function convertNotificationChannelFromBackend(
         case "IN_PLATFORM": {
             return convertInPlatformNotificationChannelFromBackend(channel);
         }
-        case "S3":
+        case "S3": {
+            return convertS3NotificationChannelFromBackend(channel);
+        }
         case undefined:
         case null:
             return undefined;
@@ -197,6 +202,41 @@ function convertWebhookNotificationChannelFromBackend(
                   hasSecretKey: destination.hasSecretKey ?? undefined,
               }
             : undefined,
+    };
+}
+
+function convertS3NotificationChannelFromBackend(
+    channel: JsonApiNotificationChannelOut,
+): IS3NotificationChannelMetadataObject {
+    const destination = channel.attributes?.destination;
+    const shared = convertSharedNotificationChannelPropertiesFromBackend(channel);
+
+    return {
+        ...shared,
+        destinationType: "s3",
+        sendInPlatformNotifications: channel.attributes?.inPlatformNotification === "ENABLED",
+        destinationConfig:
+            destination?.type === "S3"
+                ? {
+                      bucket: destination.bucket ?? "",
+                      region: destination.region ?? "",
+                      prefix: destination.prefix ?? undefined,
+                      endpoint: destination.endpoint ?? undefined,
+                      auth: convertS3AuthFromBackend(destination.auth),
+                  }
+                : undefined,
+    };
+}
+
+function convertS3AuthFromBackend(auth: S3AccessKeyAuth | undefined): IS3Auth {
+    if (!auth) {
+        return { type: "accessKey", accessKeyId: "", hasSecretAccessKey: false };
+    }
+
+    return {
+        type: "accessKey",
+        accessKeyId: auth.accessKeyId ?? "",
+        hasSecretAccessKey: auth.hasSecretAccessKey ?? undefined,
     };
 }
 

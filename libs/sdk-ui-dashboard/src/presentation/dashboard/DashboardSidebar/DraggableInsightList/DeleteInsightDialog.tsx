@@ -213,9 +213,11 @@ export function DeleteInsightDialog({ insight, onClose, onDeleted }: IDeleteInsi
     const documentsCount = usage.result?.documentsCount ?? 0;
     const documentTitles = usage.result?.visibleDocumentTitles ?? [];
     const otherDashboards = dashboards.filter((dashboard) => dashboard.id !== dashboardId);
-    const accessibleTitles = otherDashboards
-        .map((dashboard) => accessibleDashboards.get(dashboard.ref)?.title)
-        .filter((dashboardTitle): dashboardTitle is string => dashboardTitle !== undefined);
+    const accessibleTitles = otherDashboards.flatMap((dashboard) => {
+        const accessible = accessibleDashboards.get(dashboard.ref);
+        // the dashboard list holds the title in the user's metadata language, the usage check the base one
+        return accessible ? [accessible.title || dashboard.title || dashboard.id] : [];
+    });
     const inaccessibleCount = otherDashboards.length - accessibleTitles.length;
 
     const isChecking = usage.status === "pending" || usage.status === "loading";

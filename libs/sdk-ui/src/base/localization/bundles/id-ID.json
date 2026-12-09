@@ -1223,6 +1223,7 @@
     "message.accessibility.dismiss.notification": "Tutup notifikasi",
     "datePicker.accessibility.label": "Pilih tanggal mulai",
     "timePicker.accessibility.label": "Pilih waktu mulai",
+    "timezoneSelect.dialog.accessibility.label": "Pilih zona waktu",
     "timezoneSelect.search.accessibility.label": "Cari zona waktu",
     "menu.close": "Tutup menu",
     "menu.back": "Kembali ke menu induk",

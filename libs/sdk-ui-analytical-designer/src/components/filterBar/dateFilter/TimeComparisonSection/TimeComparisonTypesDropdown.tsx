@@ -16,7 +16,7 @@ import {
     subscribeEvents,
 } from "../../../../utils/dropdown.js";
 import { DropdownButtonWrapper } from "../../../DropdownButtonWrapper.js";
-import { type UncomparableDateFilter } from "../dateFilterOptionFactory.js";
+import { type UncomparableDateFilters } from "../dateFilterOptionFactory.js";
 
 import { TimeComparisonTypesDropdownItem } from "./TimeComparisonTypesDropdownItem.js";
 
@@ -27,8 +27,8 @@ export interface ITimeComparisonTypesDropdownProps {
     itemHeight: number;
     className?: string;
     defaultDialogHeight?: number;
-    /** the selected date filter, when the comparison does not work with it */
-    uncomparableDateFilter?: UncomparableDateFilter;
+    /** why each comparison does not work with the selected date filter */
+    uncomparableDateFilters: UncomparableDateFilters;
     isPoPAvailable: boolean;
 }
 
@@ -51,7 +51,7 @@ export function TimeComparisonTypesDropdown({
     itemHeight,
     className = "s-compare-types-dropdown",
     defaultDialogHeight = DROPDOWN_MIN_HEIGHT,
-    uncomparableDateFilter,
+    uncomparableDateFilters,
     isPoPAvailable,
     supportedTypes,
 }: ITimeComparisonTypesDropdownProps) {
@@ -170,7 +170,7 @@ export function TimeComparisonTypesDropdown({
                                 onSelect(item);
                                 closeDropdown();
                             }}
-                            uncomparableDateFilter={uncomparableDateFilter}
+                            uncomparableDateFilter={uncomparableDateFilters[item]}
                             isPoPAvailable={isPoPAvailable}
                         />
                     )}
