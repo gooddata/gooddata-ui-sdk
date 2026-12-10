@@ -17,6 +17,7 @@ import type {
     IChatConversations,
     IDashboardSummary,
     IDashboardSummaryRequest,
+    IGenAIActiveLlmProvider,
     IGenAIService,
     IKnowledgeDocumentsService,
     IMemoryItemsService,
@@ -55,12 +56,20 @@ export class GenAIService implements IGenAIService {
     }
 
     async getLlmConfigured(): Promise<boolean> {
+        return Boolean(await this.getActiveLlmProvider());
+    }
+
+    async getActiveLlmProvider(): Promise<IGenAIActiveLlmProvider | undefined> {
         const result = await this.authCall((client) =>
             SmartFunctionsAi_ResolveLlmProviders(client.axios, client.basePath, {
                 workspaceId: this.workspaceId,
             }),
         );
-        return Boolean(result.data.data);
+        const provider = result.data.data;
+        if (!provider) {
+            return undefined;
+        }
+        return { id: provider.id, title: provider.title, type: provider.type };
     }
 
     getKnowledgeDocuments(): IKnowledgeDocumentsService {

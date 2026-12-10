@@ -46,7 +46,7 @@ export function AutomationMenu({
     item,
     workspace,
     canManage,
-    isSubscribed,
+    canUnsubscribe,
     automationsType,
     canPause,
     canResume,
@@ -63,7 +63,7 @@ export function AutomationMenu({
     item: IAutomationMetadataObject;
     workspace: string;
     canManage: boolean;
-    isSubscribed: boolean;
+    canUnsubscribe: boolean;
     automationsType: AutomationsType;
     canPause: boolean;
     canResume: boolean;
@@ -176,7 +176,7 @@ export function AutomationMenu({
             });
         }
 
-        if (isSubscribed) {
+        if (canUnsubscribe) {
             items.push({
                 id: "unsubscribe",
                 label: intl.formatMessage(messages.menuUnsubscribe),
@@ -230,7 +230,7 @@ export function AutomationMenu({
         return items;
     }, [
         canManage,
-        isSubscribed,
+        canUnsubscribe,
         canResume,
         canPause,
         canTrigger,

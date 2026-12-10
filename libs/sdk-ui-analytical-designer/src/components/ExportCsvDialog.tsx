@@ -17,6 +17,7 @@ import { hideDialog } from "../actions/dialogs_actions.js";
 import { exportRaw, exportResult } from "../actions/export_report_actions.js";
 import { CSV } from "../constants/export_types.js";
 import { exportCsvDialogSelector } from "../selectors/dialogs_selector.js";
+import { getInheritedCsvDelimiter } from "../selectors/export_selector.js";
 import { VisualizationPropertiesSelectors } from "../selectors/visualization_properties_selector.js";
 import { getReportTitle } from "../services/report_service.js";
 import { type AppDispatch, type IAppState } from "../store/types.js";
@@ -49,6 +50,7 @@ function ExportCsvDialogContent() {
     const currentReportTitle = useSelector(getReportTitle);
     const grandTotalsPosition = useSelector(VisualizationPropertiesSelectors.getGrandTotalsPosition);
     const mode = useSelector((state: IAppState) => exportCsvDialogSelector(state).mode);
+    const inheritedDelimiter = useSelector(getInheritedCsvDelimiter);
 
     const [value, setValue] = useState(() => getCsvDelimiterState());
     const validationContextValue = useValidationContextValue(createInvalidNode());
@@ -107,6 +109,7 @@ function ExportCsvDialogContent() {
                             validationError={validationError}
                             label={intl.formatMessage(messages.delimiterLabel)}
                             onEnterKeyPress={isSubmitDisabled ? undefined : handleSubmit}
+                            inheritedDelimiter={inheritedDelimiter}
                         />
                     </div>
                 </ConfirmDialogBase>

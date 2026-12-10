@@ -110,6 +110,41 @@ const areFiltersEqual = (filterA: IAttributeFilter, filterB: IAttributeFilter | 
     return false;
 };
 
+/**
+ * Tells whether the filter prop differs from the handler state because of an external change.
+ *
+ * @remarks
+ * When the handler migrated the filter internally to a different label (displayAs handling of
+ * filters saved directly with a secondary label), the handler's filter never equals the
+ * label-based prop again. A prop that has not changed since the previous sync and is still
+ * identical to the filter the handler was initialized from is then not an external change —
+ * without this, a working-selection edit racing the parent's display-form sync re-render is
+ * mistaken for an external update and resets the in-progress selection. A prop that changed
+ * back to that original filter (a dashboard reset to its saved filter) is an external change.
+ *
+ * @internal
+ */
+export function isExternalFilterChange(
+    filter: IAttributeFilter,
+    previousFilter: IAttributeFilter | undefined,
+    handler: Pick<
+        IMultiSelectAttributeFilterHandler,
+        "getFilter" | "getFilterToDisplay" | "getOriginalFilter"
+    >,
+): boolean {
+    const isMigratedToOtherLabel = !areObjRefsEqual(filterObjRef(filter), filterObjRef(handler.getFilter()));
+    const isUnchangedOriginalOfMigrated =
+        isMigratedToOtherLabel &&
+        areFiltersEqual(filter, previousFilter) &&
+        areFiltersEqual(filter, handler.getOriginalFilter());
+
+    return (
+        !areFiltersEqual(filter, handler.getFilter()) &&
+        !areFiltersEqual(filter, handler.getFilterToDisplay()) &&
+        !isUnchangedOriginalOfMigrated
+    );
+}
+
 type UpdateFilterProps = {
     filter: IAttributeFilter;
     displayAsLabel?: ObjRef;
@@ -484,6 +519,7 @@ function useInitOrReload(
     } = props;
 
     const prevIsTextModeRef = useRef(isTextMode);
+    const prevFilterRef = useRef(filter);
 
     // Ref for isTextMode so the displayAsLabel sync effect can read it without
     // having it in its dependency array (avoids re-firing on mode switch).
@@ -534,27 +570,6 @@ function useInitOrReload(
         const limitingDateFiltersChanged =
             shouldIncludeLimitingFilters && !_isEqual(limitingDateFilters, handler.getLimitingDateFilters());
 
-        const getFilterChanged = (filter: IAttributeFilter, handler: IMultiSelectAttributeFilterHandler) => {
-            // When the handler migrated the filter internally to a different label (displayAs
-            // handling of filters saved directly with a secondary label), the handler's filter
-            // never equals the label-based prop again. A prop that is still identical to the
-            // filter the handler was initialized from is then not an external change — without
-            // this, a working-selection edit racing the parent's display-form sync re-render is
-            // mistaken for an external update and resets the in-progress selection.
-            const isMigratedToOtherLabel = !areObjRefsEqual(
-                filterObjRef(filter),
-                filterObjRef(handler.getFilter()),
-            );
-            const isUnchangedOriginalOfMigrated =
-                isMigratedToOtherLabel && areFiltersEqual(filter, handler.getOriginalFilter());
-
-            return (
-                !areFiltersEqual(filter, handler.getFilter()) &&
-                !areFiltersEqual(filter, handler.getFilterToDisplay()) &&
-                !isUnchangedOriginalOfMigrated
-            );
-        };
-
         // When text→elements mode switch happens, resetForModeSwitch already committed the target
         // selection (restored List selection or "All") to the handler. Suppress filterChanged so we
         // don't override that reset with the stale filter prop (parent's onChange may not have
@@ -562,8 +577,13 @@ function useInitOrReload(
         const justSwitchedFromText = prevIsTextModeRef.current && !isTextMode;
         prevIsTextModeRef.current = isTextMode;
 
+        const previousFilter = prevFilterRef.current;
+        prevFilterRef.current = filter;
+
         const filterChanged =
-            justSwitchedFromText || selectionTypeChanged ? false : getFilterChanged(filter, handler);
+            justSwitchedFromText || selectionTypeChanged
+                ? false
+                : isExternalFilterChange(filter, previousFilter, handler);
 
         const limitingValidationItemsChanged =
             shouldIncludeLimitingFilters &&

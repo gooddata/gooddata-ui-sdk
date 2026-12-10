@@ -14,7 +14,11 @@ import {
     NotAuthenticated,
     UnexpectedResponseError,
 } from "@gooddata/sdk-backend-spi";
-import { type IPublisherDocumentDefinitionV2, type IUserWorkspaceSettings } from "@gooddata/sdk-model";
+import {
+    type GenAIChatEffort,
+    type IPublisherDocumentDefinitionV2,
+    type IUserWorkspaceSettings,
+} from "@gooddata/sdk-model";
 
 import { type IChatConversationLocal, makeUserItem } from "../../model.js";
 import { chatWindowSliceReducer, onDefinitionReceivedAction } from "../chatWindow/chatWindowSlice.js";
@@ -34,8 +38,9 @@ import {
 
 import { onUserMessage } from "./onUserMessage.js";
 
-function sentPublisherDocumentFormats() {
+function sentQueryOptions(llmProviderType?: string) {
     const formats: GenAIPublisherDocumentFormat[] = [];
+    const efforts: Array<GenAIChatEffort | undefined> = [];
     const queryBuilder: IChatConversationThreadQuery = {
         withSearchLimit: () => queryBuilder,
         withCreateLimit: () => queryBuilder,
@@ -44,7 +49,10 @@ function sentPublisherDocumentFormats() {
         withAllowedRelationshipTypes: () => queryBuilder,
         withIncludeTags: () => queryBuilder,
         withExcludeTags: () => queryBuilder,
-        withEffort: () => queryBuilder,
+        withEffort: (effort) => {
+            efforts.push(effort);
+            return queryBuilder;
+        },
         withPublisherDocumentFormat: (format) => {
             formats.push(format);
             return queryBuilder;
@@ -70,8 +78,13 @@ function sentPublisherDocumentFormats() {
                 createdAt: new Date(1).toISOString(),
                 updatedAt: new Date(1).toISOString(),
             },
+            conversationsData: { local_conversation_1: { order: [], items: {}, reasoningEffort: "MEDIUM" } },
         },
-        chatWindow: { ...chatWindowSliceReducer(undefined, { type: "test/init" }), settings: SETTINGS },
+        chatWindow: {
+            ...chatWindowSliceReducer(undefined, { type: "test/init" }),
+            settings: SETTINGS,
+            llmProviderType,
+        },
     });
 
     return runSaga(
@@ -84,7 +97,7 @@ function sentPublisherDocumentFormats() {
         newMessageAction(makeUserItem({ type: "text", text: "Draft a report" })),
     )
         .toPromise()
-        .then(() => formats);
+        .then(() => ({ formats, efforts }));
 }
 
 const SETTINGS: IUserWorkspaceSettings = {
@@ -537,7 +550,17 @@ describe("onUserMessage raw content", () => {
 
 describe("onUserMessage publisher document format", () => {
     it("asks for aac-v2", async () => {
-        expect(await sentPublisherDocumentFormats()).toEqual(["aac-v2"]);
+        expect((await sentQueryOptions()).formats).toEqual(["aac-v2"]);
+    });
+});
+
+describe("onUserMessage reasoning effort", () => {
+    it("sends the conversation's effort to a provider that supports it", async () => {
+        expect((await sentQueryOptions("OPENAI")).efforts).toEqual(["MEDIUM"]);
+    });
+
+    it("sends no effort to the GoodData.AI native provider", async () => {
+        expect((await sentQueryOptions("GOODDATA_AI")).efforts).toEqual([undefined]);
     });
 });
 

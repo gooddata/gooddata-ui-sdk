@@ -36,6 +36,16 @@ export const getWorkspaceId = (
 export const isAutomationRestricted = (automation: IAutomationMetadataObject): boolean =>
     !!automation.unavailable?.some((reference) => reference.reason === "forbidden");
 
+/**
+ * Whether the automation's destination delivers anything to its recipients. An Amazon S3 destination
+ * writes to a bucket and sends its recipients nothing. The backend runs an S3 export for its creator even
+ * when no recipient is left, so unsubscribing would not stop the export.
+ *
+ * @internal
+ */
+export const deliversToRecipients = (automation: IAutomationMetadataObject): boolean =>
+    automation.notificationChannelDestinationType !== "s3";
+
 export const defaultEditAutomation = (
     automation: IAutomationMetadataObject,
     workspaceId: string | undefined,

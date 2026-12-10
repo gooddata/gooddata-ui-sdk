@@ -59,9 +59,6 @@ export const convertAnalyticalDashboard = (
         AnalyticalDashboardModelV3.isAnalyticalDashboard(content)
             ? cloneWithSanitizedIdsTyped<ITigerDashboardTab[], IDashboardTab[]>(content.tabs ?? [])
             : [];
-    // NOTE: `summary` is present on the backend response, but may not be reflected in older generated API typings.
-    const summary = (attributes as unknown as { summary?: unknown } | undefined)?.summary;
-    const normalizedSummary = typeof summary === "string" ? summary : undefined;
     const certification = convertCertificationFromBackend(
         attributes,
         convertUserIdentifier(certifiedBy, included),
@@ -73,7 +70,6 @@ export const convertAnalyticalDashboard = (
         identifier: id,
         title: attributes?.title ?? "",
         description: attributes?.description ?? "",
-        ...(normalizedSummary === undefined ? {} : { summary: normalizedSummary }),
         created: createdAt ?? "",
         createdBy: convertUserIdentifier(createdBy, included),
         updated: modifiedAt ?? "",

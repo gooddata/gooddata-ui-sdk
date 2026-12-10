@@ -89,6 +89,7 @@ import {
     convertVisualExportRequest,
     wrapExportDefinition,
 } from "./ExportDefinitionsConverter.js";
+import { convertJsonApiNotificationChannelOutAttributesDestinationTypeEnum } from "./NotificationChannelsConvertor.js";
 import { type IIncludedWithUserIdentifier, convertUserIdentifier } from "./UsersConverter.js";
 
 function convertRecipient(
@@ -170,13 +171,18 @@ const convertNotificationChannel = (
     included?: JsonApiAutomationOutIncludes[],
 ) => {
     const id = relationships?.notificationChannel?.data?.id;
-    const title = (
+    const attributes = (
         included?.find(
             (i) => i.type === "notificationChannel" && i.id === id,
         ) as JsonApiNotificationChannelOutWithLinks
-    )?.attributes?.name;
+    )?.attributes;
 
-    return title ?? undefined;
+    return {
+        notificationChannelTitle: attributes?.name ?? undefined,
+        notificationChannelDestinationType: attributes?.destinationType
+            ? convertJsonApiNotificationChannelOutAttributesDestinationTypeEnum(attributes.destinationType)
+            : undefined,
+    };
 };
 
 const convertAutomationResult = (
@@ -285,7 +291,10 @@ export function convertAutomation(
 
     const dashboard = convertDashboard(relationships, included);
 
-    const notificationChannelTitle = convertNotificationChannel(relationships, included);
+    const { notificationChannelTitle, notificationChannelDestinationType } = convertNotificationChannel(
+        relationships,
+        included,
+    );
 
     const automationResult = convertAutomationResult(relationships, included);
 
@@ -328,6 +337,7 @@ export function convertAutomation(
         recipients,
         notificationChannel,
         notificationChannelTitle,
+        notificationChannelDestinationType,
         createdBy: convertUserIdentifier(createdBy, included as IIncludedWithUserIdentifier[]),
         updatedBy: convertUserIdentifier(modifiedBy, included as IIncludedWithUserIdentifier[]),
         lastRun: automationResult,

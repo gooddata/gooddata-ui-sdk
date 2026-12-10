@@ -11,6 +11,7 @@ import {
     type CsvDelimiterPresetId,
     type CsvDelimiterValidationError,
     DEFAULT_CSV_DELIMITER_PRESET_ID,
+    getCsvDelimiterPreviewSymbol,
 } from "@gooddata/sdk-model";
 import {
     ValidationContextStore,
@@ -42,7 +43,7 @@ const messages = defineMessages({
     validationUnsupported: { id: "csvDelimiterPicker.validation.unsupported" },
 });
 
-type CsvDelimiterMenuData = { interactive: CsvDelimiterPreset };
+type CsvDelimiterMenuData = { interactive: { preset: CsvDelimiterPreset; previewSymbol?: string } };
 
 const getPresetLabels = (intl: IntlShape) => ({
     inherit: intl.formatMessage(messages.optionInherit),
@@ -53,52 +54,61 @@ const getPresetLabels = (intl: IntlShape) => ({
     custom: intl.formatMessage(messages.optionCustom),
 });
 
-// "custom" and "inherit" have no fixed delimiter character, so there's nothing to preview.
-const getPresetPreview = (preset: CsvDelimiterPreset) =>
-    preset === "custom" || preset === "inherit" ? undefined : CSV_DELIMITER_PRESETS[preset];
+// "custom" has no fixed delimiter character, and "inherit" has one only when the inherited delimiter is known.
+const getPresetPreviewSymbol = (
+    preset: CsvDelimiterPreset,
+    inheritedDelimiter: string | undefined,
+): string | undefined => {
+    if (preset === "custom") {
+        return undefined;
+    }
+    if (preset === "inherit") {
+        return inheritedDelimiter ? getCsvDelimiterPreviewSymbol(inheritedDelimiter) : undefined;
+    }
+    return CSV_DELIMITER_PRESETS[preset].previewSymbol;
+};
 
 const getMenuItems = (
     presetLabels: Record<CsvDelimiterPreset, string>,
     hideInherit: boolean,
+    inheritedDelimiter: string | undefined,
 ): IUiMenuInteractiveItem<CsvDelimiterMenuData>[] => {
-    const items: IUiMenuInteractiveItem<CsvDelimiterMenuData>[] = [];
-    if (!hideInherit) {
-        items.push({
-            type: "interactive",
-            id: "inherit",
-            stringTitle: presetLabels.inherit,
-            data: "inherit",
-        });
-    }
+    const presets: CsvDelimiterPreset[] = hideInherit ? [] : ["inherit"];
     let id: CsvDelimiterPresetId;
     for (id in CSV_DELIMITER_PRESETS) {
-        items.push({
-            type: "interactive",
-            id,
-            stringTitle: presetLabels[id],
-            data: id,
-        });
+        presets.push(id);
     }
-    items.push({
-        type: "interactive",
-        id: "custom",
-        stringTitle: presetLabels.custom,
-        data: "custom",
+    presets.push("custom");
+
+    return presets.map((preset) => {
+        const previewSymbol = getPresetPreviewSymbol(preset, inheritedDelimiter);
+
+        return {
+            type: "interactive",
+            id: preset,
+            stringTitle: presetLabels[preset],
+            data: { preset, previewSymbol },
+            // The preview is aria-hidden; unlike the preset labels, "Inherit" alone does not name the delimiter.
+            ariaAttributes:
+                preset === "inherit" && previewSymbol
+                    ? { "aria-label": `${presetLabels[preset]} (${previewSymbol})` }
+                    : undefined,
+        };
     });
-    return items;
 };
 
 const getButtonLabel = (
     presetLabels: Record<CsvDelimiterPreset, string>,
     selectedPreset: CsvDelimiterPreset,
+    inheritedDelimiter: string | undefined,
 ): string => {
     const label = presetLabels[selectedPreset];
-    const preset = getPresetPreview(selectedPreset);
-    return preset ? `${label} (${preset.previewSymbol})` : label;
+    const previewSymbol = getPresetPreviewSymbol(selectedPreset, inheritedDelimiter);
+    return previewSymbol ? `${label} (${previewSymbol})` : label;
 };
 
 function CsvDelimiterMenuItem({ item, isFocused }: IUiMenuInteractiveItemProps<CsvDelimiterMenuData>) {
-    const preset = getPresetPreview(item.data);
+    const { previewSymbol } = item.data;
 
     return (
         <div
@@ -109,10 +119,10 @@ function CsvDelimiterMenuItem({ item, isFocused }: IUiMenuInteractiveItemProps<C
         >
             <span className="gd-csv-delimiter-picker-label">
                 <span>{item.stringTitle}</span>
-                {preset ? (
+                {previewSymbol ? (
                     <span className="gd-csv-delimiter-picker-preview" aria-hidden="true">
                         {" ("}
-                        <span className="gd-csv-delimiter-picker-preview-char">{preset.previewSymbol}</span>
+                        <span className="gd-csv-delimiter-picker-preview-char">{previewSymbol}</span>
                         {")"}
                     </span>
                 ) : null}
@@ -151,6 +161,8 @@ export interface ICsvDelimiterPickerProps {
     layout?: "row" | "column";
     /** When true, hides the "Inherit" preset — there's nothing above this level to inherit from. */
     hideInherit?: boolean;
+    /** Delimiter the "Inherit" preset resolves to; shown next to it when provided. */
+    inheritedDelimiter?: string;
 }
 
 /**
@@ -169,6 +181,7 @@ export function CsvDelimiterPicker({
     onEnterKeyPress,
     layout = "column",
     hideInherit = false,
+    inheritedDelimiter,
 }: ICsvDelimiterPickerProps) {
     const intl = useIntl();
     const { selectedPreset: rawSelectedPreset, customDelimiter } = value;
@@ -210,11 +223,11 @@ export function CsvDelimiterPicker({
     }, [validationErrorMessage, errorPrefix, errorId, setInvalidDatapoints]);
 
     const presetLabels = getPresetLabels(intl);
-    const menuItems = getMenuItems(presetLabels, hideInherit);
+    const menuItems = getMenuItems(presetLabels, hideInherit, inheritedDelimiter);
 
     const customInputLabel = intl.formatMessage(messages.customInput);
     const menuAriaLabel = intl.formatMessage(messages.menuLabel);
-    const buttonLabel = getButtonLabel(presetLabels, selectedPreset);
+    const buttonLabel = getButtonLabel(presetLabels, selectedPreset, inheritedDelimiter);
 
     return (
         <ValidationContextStore value={validationContextValue}>
@@ -251,13 +264,13 @@ export function CsvDelimiterPicker({
                         <UiMenu
                             items={menuItems.map((item) => ({
                                 ...item,
-                                isSelected: selectedPreset === item.data,
+                                isSelected: selectedPreset === item.data.preset,
                                 selectionRole: "radio",
                             }))}
                             itemDataTestId={(item) => `s-csv-delimiter-${item.id}`}
                             onSelect={(item) => {
                                 setIsCustomInputDirty(false);
-                                onChange({ selectedPreset: item.data, customDelimiter });
+                                onChange({ selectedPreset: item.data.preset, customDelimiter });
                             }}
                             onClose={closeDropdown}
                             shouldCloseOnSelect

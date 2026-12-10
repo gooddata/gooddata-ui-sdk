@@ -25,11 +25,16 @@ const messages = defineMessages({
 });
 
 export interface IExportCsvDialogProps {
+    inheritedDelimiter?: string;
     onCancel: () => void;
     onSubmit: (data: IExportCsvDialogData) => void;
 }
 
-export const ExportCsvDialog = memo(function ExportCsvDialog({ onCancel, onSubmit }: IExportCsvDialogProps) {
+export const ExportCsvDialog = memo(function ExportCsvDialog({
+    inheritedDelimiter,
+    onCancel,
+    onSubmit,
+}: IExportCsvDialogProps) {
     const intl = useIntl();
     const [value, setValue] = useState(() => getCsvDelimiterState());
     const validationContextValue = useValidationContextValue(createInvalidNode());
@@ -69,6 +74,7 @@ export const ExportCsvDialog = memo(function ExportCsvDialog({ onCancel, onSubmi
                             validationError={validationError}
                             label={intl.formatMessage(messages.delimiterLabel)}
                             onEnterKeyPress={isSubmitDisabled ? undefined : handleSubmit}
+                            inheritedDelimiter={inheritedDelimiter}
                         />
                     </div>
                 </ConfirmDialogBase>

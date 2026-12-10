@@ -11,7 +11,6 @@ import { enrichMapboxToken, useMapboxToken } from "@gooddata/sdk-ui-geo";
 import { enrichAgGridToken, useAgGridToken } from "@gooddata/sdk-ui-pivot/next";
 import { shallowEqualObjects } from "@gooddata/util";
 
-import { newDashboardSummaryWorkflowWorker } from "../commandHandlers/dashboard/dashboardSummaryWorkflowWorker.js";
 import { newParameterDependenciesWorker } from "../commandHandlers/parameters/parameterDependenciesWorker.js";
 import { newRenderingWorker } from "../commandHandlers/render/renderingWorker.js";
 import {
@@ -159,7 +158,6 @@ export const useInitializeDashboardStore = (
                     asyncRenderExpectedCount,
                     isExport: config?.isExport,
                 }),
-                newDashboardSummaryWorkflowWorker(),
                 newParameterDependenciesWorker(),
             ];
 

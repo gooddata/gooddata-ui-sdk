@@ -227,13 +227,13 @@ function getMeasureIdentifier(catalogItems: CatalogItem[], metric: IMeasure) {
         : undefined;
 
     function getOperatorTitle(title: string) {
-        return operator ? `${operator.toUpperCase()}({${title}})` : title;
+        return operator ? `${operator.toUpperCase()}({${title}})` : `{${title}}`;
     }
 
     return catalogItems
         .map((i) => {
             if (objRef && isCatalogMeasure(i) && areObjRefsEqual(i.measure.ref, objRef)) {
-                return getOperatorTitle(`measure/${objRefToString(objRef)}`);
+                return getOperatorTitle(`metric/${objRefToString(objRef)}`);
             }
             if (objRef && isCatalogFact(i) && areObjRefsEqual(i.fact.ref, objRef)) {
                 return getOperatorTitle(`fact/${objRefToString(objRef)}`);

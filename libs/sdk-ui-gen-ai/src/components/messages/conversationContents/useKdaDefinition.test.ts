@@ -138,7 +138,7 @@ describe("useKdaDefinition", () => {
                 "MMMM yyyy",
             );
             const info = renderHook(() => useKdaInfo(catalogItems, def, "-"), { wrapper });
-            expect(info.result.current.title).toBe("measure//gdc/md/project/obj/1");
+            expect(info.result.current.title).toBe("{metric//gdc/md/project/obj/1}");
             expect(info.result.current.range).toBe("Mai 2024 - Juni 2024");
         });
 

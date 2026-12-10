@@ -13,6 +13,10 @@ import { IntlWrapper } from "../localization/IntlWrapper.js";
 
 import { ExportCsvDialogProvider } from "./ExportCsvDialogProvider.js";
 
+vi.mock("../../model/react/DashboardStoreProvider.js", () => ({
+    useDashboardSelector: () => "|",
+}));
+
 const TRIGGER_ID = "export-trigger";
 
 function ExportMenu({ onSubmit }: { onSubmit: () => void }) {

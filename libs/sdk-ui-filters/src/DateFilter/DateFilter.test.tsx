@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
     type DashboardDateFilterOfAnyType,
     type DateFilterGranularity,
+    type DatePeriodRange,
     type IRelativeDateFilterPresetOfGranularity,
     newDashboardParameterizedDateFilter,
     newRelativeDashboardDateFilter,
@@ -337,6 +338,57 @@ describe("DateFilter", () => {
             openRelativeFormFilter();
 
             expect(getDateFilterButtonText()).toBe("All time");
+        });
+    });
+
+    describe("stored static period with only a start or an end", () => {
+        const filterOptions: IDateFilterOptionsByType = {
+            ...defaultDateFilterOptions,
+            absoluteForm: {
+                ...defaultDateFilterOptions.absoluteForm!,
+                availableGranularities: ["GDC.time.date", "GDC.time.month"],
+            },
+        };
+
+        const renderStoredMonths = (edge: DatePeriodRange, withoutApply: boolean) => {
+            const { dateFilterOption, excludeCurrentPeriod } = matchDateFilterToDateFilterOption(
+                { dashboardAbsoluteGranularityDateFilter: { granularity: "GDC.time.month", ...edge } },
+                filterOptions,
+            );
+            createDateFilter({
+                filterOptions,
+                selectedFilterOption: dateFilterOption,
+                excludeCurrentPeriod,
+                ...(withoutApply
+                    ? {
+                          workingSelectedFilterOption: dateFilterOption,
+                          workingExcludeCurrentPeriod: excludeCurrentPeriod,
+                      }
+                    : {}),
+                withoutApply,
+                isAbsoluteDateFilterGranularityEnabled: true,
+            });
+        };
+
+        it.each([
+            ["only a start", true, { from: "2026-03" }, "From March 2026"],
+            ["only an end", true, { to: "2026-10" }, "To October 2026"],
+            ["only a start", false, { from: "2026-03" }, "From March 2026"],
+            ["only an end", false, { to: "2026-10" }, "To October 2026"],
+        ])(
+            "names a range with %s on the button, all filters applied at once: %s",
+            (_case, withoutApply, edge, expected) => {
+                renderStoredMonths(edge, withoutApply);
+
+                expect(getDateFilterButtonText()).toBe(expected);
+            },
+        );
+
+        it("keeps naming it while its form is open with the other edge empty", () => {
+            renderStoredMonths({ from: "2026-03" }, true);
+            openAbsoluteFormFilter();
+
+            expect(getDateFilterButtonText()).toBe("From March 2026");
         });
     });
 });

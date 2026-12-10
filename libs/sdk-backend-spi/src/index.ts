@@ -149,6 +149,7 @@ export {
     type IAnalyticsCatalogGenerateDescriptionRequest,
     type IAnalyticsCatalogGenerateDescriptionResponse,
     type IGenAIService,
+    type IGenAIActiveLlmProvider,
     type IDashboardSummaryRequest,
     type IVisualizationsSummaryRequest,
     type IVisualizationSummaryPlacement,
@@ -384,9 +385,6 @@ export type {
     IDashboardExportImageOptions,
     IDashboardExportPresentationOptions,
     FiltersByTab,
-    DashboardSummaryWorkflowStatus,
-    IDashboardSummaryWorkflowStartResult,
-    IDashboardSummaryWorkflowStatusResult,
 } from "./workspace/dashboards/index.js";
 export {
     type IWidgetWithLayoutPath,

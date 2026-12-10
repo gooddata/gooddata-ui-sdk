@@ -1,16 +1,25 @@
 // (C) 2026 GoodData Corporation
 
-import { act, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { type IAnalyticalBackend, type IUserWorkspaceSettings } from "@gooddata/sdk-backend-spi";
+import {
+    type IAutomationMetadataObject,
+    type NotificationChannelDestinationType,
+    idRef,
+} from "@gooddata/sdk-model";
 
 import { Automations } from "./Automations.js";
 import { type IAutomationsProps } from "./types.js";
 
+const listed = vi.hoisted((): { automations: IAutomationMetadataObject[] } => ({ automations: [] }));
+
 const service = vi.hoisted(() => ({
-    promiseGetAutomationsQuery: () => Promise.resolve({ items: [], totalCount: 0 }),
-    promiseGetCurrentUser: () => Promise.resolve({ login: "user" }),
+    promiseGetAutomationsQuery: () =>
+        Promise.resolve({ items: listed.automations, totalCount: listed.automations.length }),
+    promiseGetCurrentUser: () => Promise.resolve({ login: "user", email: "user@example.com" }),
     promiseCanManageWorkspace: () => Promise.resolve(undefined),
     promiseGetUsers: () => Promise.resolve([]),
     promiseGetDashboards: () => Promise.resolve([]),
@@ -69,5 +78,90 @@ describe("Automations columns", () => {
         await renderList({ type: "alert" });
 
         expect(headers()).toContain("Dashboard");
+    });
+});
+
+describe("Automations unsubscribe", () => {
+    afterEach(() => {
+        listed.automations = [];
+    });
+
+    const schedule = (
+        title: string,
+        notificationChannelDestinationType: NotificationChannelDestinationType,
+    ): IAutomationMetadataObject => ({
+        type: "automation",
+        id: title,
+        uri: title,
+        ref: idRef(title, "automation"),
+        title,
+        description: "",
+        production: true,
+        deprecated: false,
+        unlisted: false,
+        state: "ACTIVE",
+        dashboard: { id: "dashboard", title: "Placeholder dashboard" },
+        createdBy: { ref: idRef("user", "user"), login: "user", email: "user@example.com" },
+        recipients: [{ type: "user", id: "user", name: "Placeholder User", email: "user@example.com" }],
+        notificationChannelDestinationType,
+    });
+
+    const s3Schedule = schedule("Bucket schedule", "s3");
+    const emailSchedule = schedule("Email schedule", "smtp");
+
+    const renderSchedules = async () => {
+        listed.automations = [s3Schedule, emailSchedule];
+        const { loadSettings } = await renderList();
+        loadSettings({});
+        await screen.findByText(emailSchedule.title);
+    };
+
+    const rowMenuItems = async (title: string) => {
+        await userEvent.click(screen.getByRole("button", { name: `Actions for ${title}` }));
+        const items = (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
+        await userEvent.keyboard("{Escape}");
+        return items;
+    };
+
+    const bulkMenuItems = async (titles: string[]) => {
+        for (const title of titles) {
+            await userEvent.click(
+                screen.getByRole("checkbox", { name: `Select scheduled export: ${title}` }),
+            );
+        }
+        await userEvent.click(screen.getByRole("button", { name: "Choose an action..." }));
+        return within(await screen.findByRole("menu"))
+            .getAllByRole("menuitem")
+            .map((item) => item.textContent);
+    };
+
+    it("offers no Unsubscribe in the row menu of a schedule to an Amazon S3 destination", async () => {
+        await renderSchedules();
+
+        const items = await rowMenuItems(s3Schedule.title);
+
+        expect(items).not.toContain("Unsubscribe");
+        expect(items).toEqual(expect.arrayContaining(["Edit", "Pause", "Delete"]));
+    });
+
+    it("offers Unsubscribe in the row menu of an email schedule", async () => {
+        await renderSchedules();
+
+        expect(await rowMenuItems(emailSchedule.title)).toContain("Unsubscribe");
+    });
+
+    it("offers no bulk Unsubscribe while a schedule to an Amazon S3 destination is selected", async () => {
+        await renderSchedules();
+
+        const items = await bulkMenuItems([s3Schedule.title, emailSchedule.title]);
+
+        expect(items).not.toContain("Unsubscribe");
+        expect(items).toEqual(expect.arrayContaining(["Delete", "Pause"]));
+    });
+
+    it("offers bulk Unsubscribe for email schedules only", async () => {
+        await renderSchedules();
+
+        expect(await bulkMenuItems([emailSchedule.title])).toContain("Unsubscribe");
     });
 });

@@ -6198,6 +6198,18 @@ export const AiLlmModelFamily: {
 export type AiLlmModelFamily = typeof AiLlmModelFamily[keyof typeof AiLlmModelFamily];
 
 // @public (undocumented)
+export const AiLlmProviderType: {
+    readonly OPENAI: 'OPENAI';
+    readonly AZURE_FOUNDRY: 'AZURE_FOUNDRY';
+    readonly AWS_BEDROCK: 'AWS_BEDROCK';
+    readonly ANTHROPIC: 'ANTHROPIC';
+    readonly GOODDATA_AI: 'GOODDATA_AI';
+};
+
+// @public (undocumented)
+export type AiLlmProviderType = typeof AiLlmProviderType[keyof typeof AiLlmProviderType];
+
+// @public (undocumented)
 export interface AiMatchAttributeFilterBodyInput {
     // (undocumented)
     'applyOnResult'?: boolean | null;
@@ -7611,6 +7623,7 @@ export interface AiResolvedLlmProvider {
     'id': string;
     'models': Array<AiLlmModel>;
     'title': string;
+    'type': AiLlmProviderType;
 }
 
 // @public (undocumented)

@@ -11536,6 +11536,17 @@
                 ],
                 "title": "LlmModelFamily"
             },
+            "LlmProviderType": {
+                "type": "string",
+                "enum": [
+                    "OPENAI",
+                    "AZURE_FOUNDRY",
+                    "AWS_BEDROCK",
+                    "ANTHROPIC",
+                    "GOODDATA_AI"
+                ],
+                "title": "LlmProviderType"
+            },
             "MatchAttributeFilter-Input": {
                 "properties": {
                     "matchAttributeFilter": {
@@ -15329,12 +15340,17 @@
                         "type": "string",
                         "title": "Title",
                         "description": "Provider Title"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/LlmProviderType",
+                        "description": "Provider type."
                     }
                 },
                 "type": "object",
                 "required": [
                     "id",
                     "title",
+                    "type",
                     "models"
                 ],
                 "title": "ResolvedLlmProvider"

@@ -5,6 +5,7 @@ import { Provider } from "react-redux";
 import { describe, expect, it, vi } from "vitest";
 
 import { type IUserWorkspaceSettings } from "@gooddata/sdk-backend-spi";
+import { DEFAULT_CSV_DELIMITER } from "@gooddata/sdk-model";
 
 import { hideDialog } from "../actions/dialogs_actions.js";
 import {
@@ -92,22 +93,24 @@ describe("ExportCsvDialog", () => {
         expect(document.querySelector(".s-gd-csv-export-dialog")).not.toBeInTheDocument();
     });
 
-    it("should default to inherit when no resolved delimiter is provided", () => {
+    it("should default to inherit the default delimiter when no resolved delimiter is provided", () => {
         renderComponent();
 
-        expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Inherit");
+        expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent(
+            `Inherit (${DEFAULT_CSV_DELIMITER})`,
+        );
     });
 
-    it("should default to inherit even when a resolved delimiter is provided", () => {
+    it("should default to inherit the resolved delimiter when one is provided", () => {
         renderComponent({ defaultDelimiter: ";" });
 
-        expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Inherit");
+        expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Inherit (;)");
     });
 
-    it("should default to inherit even when the resolved delimiter is custom", () => {
+    it("should default to inherit the resolved delimiter when it is custom", () => {
         renderComponent({ defaultDelimiter: "^" });
 
-        expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Inherit");
+        expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Inherit (^)");
         expect(getCustomInput()).not.toBeInTheDocument();
     });
 
@@ -124,7 +127,7 @@ describe("ExportCsvDialog", () => {
             store.dispatch(showDialogExportCsv("formatted"));
         });
 
-        expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Inherit");
+        expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Inherit (;)");
     });
 
     it("should submit without an explicit delimiter when inherit is selected despite a resolved delimiter", () => {

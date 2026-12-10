@@ -1,5 +1,7 @@
 // (C) 2026 GoodData Corporation
 
+import { type ISettings } from "../settings/index.js";
+
 /**
  * Built-in CSV delimiter presets keyed by preset id.
  *
@@ -95,6 +97,40 @@ export function getCsvDelimiterPreset(delimiter?: string): CsvDelimiterPreset {
     }
 
     return delimiter ? "custom" : "inherit";
+}
+
+/**
+ * Resolves the CSV delimiter an export uses when it does not set its own.
+ *
+ * @remarks
+ * Reads the `exportCsvCustomDelimiter` setting, defaulting to {@link DEFAULT_CSV_DELIMITER} when it
+ * (or the whole settings object) is missing or an empty string, consistent with
+ * {@link getCsvDelimiterPreset} treating an empty string as no delimiter.
+ *
+ * @param settings - settings to read; `undefined` yields the default delimiter
+ * @returns the resolved delimiter character
+ * @alpha
+ */
+export function resolveCsvDelimiter(settings: ISettings | undefined): string {
+    return settings?.exportCsvCustomDelimiter || DEFAULT_CSV_DELIMITER;
+}
+
+/**
+ * Returns the symbol used to display a delimiter character in the UI.
+ *
+ * Preset delimiters use their preset preview symbol (e.g. `"⇥"` for tab); any other
+ * character is displayed as-is.
+ *
+ * @param delimiter - the delimiter character to display
+ * @returns the preview symbol for the delimiter
+ * @alpha
+ */
+export function getCsvDelimiterPreviewSymbol(delimiter: string): string {
+    const preset = getCsvDelimiterPreset(delimiter);
+
+    return preset === "custom" || preset === "inherit"
+        ? delimiter
+        : CSV_DELIMITER_PRESETS[preset].previewSymbol;
 }
 
 /**

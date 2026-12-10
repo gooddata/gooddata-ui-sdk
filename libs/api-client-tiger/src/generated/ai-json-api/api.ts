@@ -2866,6 +2866,17 @@ export const AiLlmModelFamily = {
 export type AiLlmModelFamily = typeof AiLlmModelFamily[keyof typeof AiLlmModelFamily];
 
 
+export const AiLlmProviderType = {
+    OPENAI: 'OPENAI',
+    AZURE_FOUNDRY: 'AZURE_FOUNDRY',
+    AWS_BEDROCK: 'AWS_BEDROCK',
+    ANTHROPIC: 'ANTHROPIC',
+    GOODDATA_AI: 'GOODDATA_AI'
+} as const;
+
+export type AiLlmProviderType = typeof AiLlmProviderType[keyof typeof AiLlmProviderType];
+
+
 export interface AiMatchAttributeFilterBodyInput {
     'applyOnResult'?: boolean | null;
     'caseSensitive'?: boolean;
@@ -4220,7 +4231,12 @@ export interface AiResolvedLlmProvider {
      * Provider Title
      */
     'title': string;
+    /**
+     * Provider type.
+     */
+    'type': AiLlmProviderType;
 }
+
 
 export interface AiResolvedLlms {
     'data'?: AiResolvedLlmProvider | null;
