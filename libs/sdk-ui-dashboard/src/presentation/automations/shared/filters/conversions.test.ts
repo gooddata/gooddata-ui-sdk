@@ -16,7 +16,6 @@ import {
     idRef,
     localIdRef,
     newAbsoluteDashboardDateFilter,
-    newAbsoluteDateFilter,
     newAllTimeDashboardDateFilter,
     newAllTimeFilter,
     newAttribute,
@@ -329,24 +328,33 @@ describe("widget automation filter round trip", () => {
         ) as IDashboardDateFilter;
     };
 
-    // Saved alerts used to reopen as Day whatever granularity the author had picked.
     it.each([
         ["GDC.time.month", "2026-03-01", "2026-04-30"],
         ["GDC.time.quarter", "2026-01-01", "2026-06-30"],
         ["GDC.time.year", "2025-01-01", "2026-12-31"],
         ["GDC.time.week_us", "2026-07-20", "2026-07-26"],
-    ] as const)("keeps the %s granularity of an absolute date filter", (granularity, from, to) => {
-        const filter = newAbsoluteDashboardDateFilter(
-            from,
-            to,
-            idRef("closed", "dataSet"),
-            "date-filter-1",
-            undefined,
-            granularity,
-        );
+    ] as const)(
+        "reads an absolute date filter stored at %s in 11.62.0 as a day range",
+        (granularity, from, to) => {
+            const filter: IDashboardDateFilter = {
+                dateFilter: {
+                    type: "absolute",
+                    granularity,
+                    from,
+                    to,
+                    dataSet: idRef("closed", "dataSet"),
+                    localIdentifier: "date-filter-1",
+                },
+            };
 
-        expect(roundTrip(filter).dateFilter).toMatchObject({ type: "absolute", granularity, from, to });
-    });
+            expect(roundTrip(filter).dateFilter).toMatchObject({
+                type: "absolute",
+                granularity: "GDC.time.date",
+                from,
+                to,
+            });
+        },
+    );
 
     it("reads an absolute date filter with no granularity as a day range", () => {
         const filter = newAbsoluteDashboardDateFilter(
@@ -361,21 +369,6 @@ describe("widget automation filter round trip", () => {
             granularity: "GDC.time.date",
             from: "2026-03-15",
             to: "2026-04-10",
-        });
-    });
-
-    it("reads an absolute date filter at a granularity the date filter cannot select as a day range", () => {
-        const filter = newAbsoluteDateFilter(idRef("closed", "dataSet"), "2026-07-20", "2026-07-26", {
-            granularity: "GDC.time.week",
-        });
-
-        expect(dashboardFilterToFilterContextItem(filter, true)).toMatchObject({
-            dateFilter: {
-                type: "absolute",
-                granularity: "GDC.time.date",
-                from: "2026-07-20",
-                to: "2026-07-26",
-            },
         });
     });
 });

@@ -56,6 +56,25 @@ function renderAnswer(message: IChatConversationLocalItem) {
 afterEach(cleanup);
 
 describe("AssistantItemComponent", () => {
+    it.each([
+        { state: "streaming", complete: false, streaming: true },
+        { state: "completed", complete: true, streaming: false },
+    ])("hides $state references messages", ({ complete, streaming }) => {
+        const message: IChatConversationLocalItem = {
+            ...ANSWER,
+            content: {
+                type: "references",
+                references: [{ id: "metric-1", type: "measure", title: "Revenue" }],
+            },
+            complete,
+            streaming,
+        };
+
+        renderAnswer(message);
+
+        expect(screen.queryByTestId("gen-ai-conversation-assistant-message")).not.toBeInTheDocument();
+    });
+
     it("shows Stopped only once for cancelled skills in an expanded reasoning group", () => {
         renderAnswer({ ...ANSWER, content: { type: "skillsActivated", skills: [] }, cancelled: true });
 

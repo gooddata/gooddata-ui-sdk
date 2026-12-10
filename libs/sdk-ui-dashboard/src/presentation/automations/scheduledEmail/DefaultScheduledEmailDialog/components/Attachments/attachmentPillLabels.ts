@@ -138,7 +138,10 @@ const VISUALIZATION_TYPES: Partial<Record<string, IVisualizationTypeMeta>> = {
 /**
  * The icon of an attachment pill: the dashboard icon, or the chart type of the widget.
  */
-export function getAttachmentIcon({ type, visualizationType }: IScheduledEmailDialogAttachment): IconType {
+export function getAttachmentIcon({
+    type,
+    visualizationType,
+}: Pick<IScheduledEmailDialogAttachment, "type" | "visualizationType">): IconType {
     if (type === "dashboard") {
         return "dashboard";
     }

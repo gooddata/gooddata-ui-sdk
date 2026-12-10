@@ -203,6 +203,7 @@ export interface IAiAssistantPublisherDocumentDefinition {
 export interface IAiAssistantPublisherDocumentDefinitionV2 {
     readonly baseDocumentId?: string;
     readonly documentRef?: string;
+    readonly insights?: IInsight[];
     readonly publisherDocumentV2: IPublisherDocumentDefinitionV2;
     readonly refines?: string;
     readonly reworksOpenDocument?: boolean;
@@ -219,6 +220,10 @@ export interface IAiAssistantPublisherDocumentSavedAppEvent extends IAiAssistant
         readonly documentRef?: string;
         readonly savedDocumentId: string;
         readonly format?: "aac-v1" | "aac-v2";
+        readonly savedInsights?: ReadonlyArray<{
+            readonly originalInsightId: string;
+            readonly savedInsightId: string;
+        }>;
     };
 }
 

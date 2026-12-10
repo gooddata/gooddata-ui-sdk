@@ -34,7 +34,6 @@ import {
     isAllTimeDateFilter,
     isArbitraryAttributeFilter,
     isAttributeFilterWithSelection,
-    isDateFilterGranularity,
     isMatchAttributeFilter,
     isParameterizedDateFilter,
     isPositiveAttributeFilter,
@@ -65,20 +64,17 @@ export type DateFilterSelection = {
      * Indicates whether the filter should select absolute or relative values.
      *
      * @remarks
-     * -  Absolute values: `from` and `to` props should be exact dates on the defined granularity
+     * -  Absolute values: `from` and `to` props should be exact days
      * -  Relative values: `from` and `to` are offsets on the defined granularity
      */
     readonly type: DateFilterType;
 
     /**
-     * Date filter granularity. For absolute dates this indicates what is the expected input format.
+     * Date filter granularity of the relative values.
      *
      * @remarks
-     * -  Date = MM/DD/YYYY
-     * -  Month = MM/YYYY
-     * -  Year = YYYY
-     * -  Quarter = Q#/YYYY
-     * -  Week = WW/YYYY
+     * Absolute values are days whatever the granularity is. For whole weeks, months, quarters and years use
+     * {@link ChangeDateFilterSelectionOfAnyType} with an absolute date filter with granularity.
      */
     readonly granularity: DateFilterGranularity;
 
@@ -157,7 +153,7 @@ export type ChangeDateFilterSelection = IDashboardCommand & {
  * update (e.g. hidden date filter option by dateFilterConfig).
  *
  * @param type - date filter type; absolute filters use exact start and end dates, while relative filters use offsets from today
- * @param granularity - granularity on which the filter works; days, weeks, months, quarters or years.
+ * @param granularity - granularity of a relative filter; an absolute filter selects days whatever it is
  * @param from - start date; if not specified, then the start date will be unbounded
  * @param to - end date; if not specified, then the end date will be unbounded
  * @param dateFilterOptionLocalId - localId of the {@link @gooddata/sdk-backend-spi#IDateFilterOption} selected
@@ -312,7 +308,7 @@ export function applyDateFilter(
         const emptyValueHandling = filter.absoluteDateFilter.emptyValueHandling;
         return changeDateFilterSelection(
             "absolute",
-            isDateFilterGranularity(values.granularity) ? values.granularity : "GDC.time.date",
+            "GDC.time.date",
             values.from,
             values.to,
             undefined,

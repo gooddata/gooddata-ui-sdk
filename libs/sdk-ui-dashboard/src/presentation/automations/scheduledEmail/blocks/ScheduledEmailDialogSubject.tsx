@@ -3,7 +3,7 @@
 import { type ReactElement } from "react";
 
 import { DefaultScheduledEmailDialogSubject } from "../DefaultScheduledEmailDialog/components/DefaultScheduledEmailDialogSubject.js";
-import { useIsInPlatformChannel } from "../state/useIsInPlatformChannel.js";
+import { useScheduledExportDestinationFields } from "../state/scheduledExportDestinationFields.js";
 import { useScheduledEmailDialogSubjectProps } from "../state/useScheduledEmailDialogFieldProps.js";
 import { type IScheduledEmailDialogSubjectProps } from "../types.js";
 
@@ -18,8 +18,8 @@ const noop = () => {};
  * {@link useScheduledEmailDialogSubjectProps}; every prop passed here replaces the hook's value for
  * that prop wholesale. Pass `onKeyDownSubmit` to submit on Enter from the subject input — the
  * default dialog passes its save action; without it Enter does nothing here. Renders nothing while
- * `useScheduledEmailDialogContext().isLoading` is true and for an in-platform notification channel
- * (which has no e-mail subject), the same visibility the default dialog gives the field.
+ * `useScheduledEmailDialogContext().isLoading` is true and for a notification channel without an
+ * e-mail subject (in-platform and Amazon S3), the same visibility the default dialog gives the field.
  *
  * @beta
  */
@@ -36,8 +36,8 @@ function ConnectedScheduledEmailDialogSubject({
     ...overrides
 }: Partial<IScheduledEmailDialogSubjectProps>) {
     const defaultProps = useScheduledEmailDialogSubjectProps({ onKeyDownSubmit: onKeyDownSubmit ?? noop });
-    const isInPlatformChannel = useIsInPlatformChannel();
-    if (isInPlatformChannel) {
+    const fields = useScheduledExportDestinationFields();
+    if (!fields.subject) {
         return null;
     }
     return <DefaultScheduledEmailDialogSubject {...defaultProps} {...overrides} />;

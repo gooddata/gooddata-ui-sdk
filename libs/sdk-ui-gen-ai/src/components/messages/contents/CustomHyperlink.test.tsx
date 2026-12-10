@@ -6,6 +6,7 @@ import { Provider } from "react-redux";
 import { describe, expect, it, vi } from "vitest";
 
 import type { IUserWorkspaceSettings } from "@gooddata/sdk-backend-spi";
+import { WorkspaceProvider } from "@gooddata/sdk-ui";
 
 import {
     chatWindowSliceName,
@@ -13,7 +14,12 @@ import {
     setSettingsAction,
 } from "../../../store/chatWindow/chatWindowSlice.js";
 import { messagesSliceName, messagesSliceReducer } from "../../../store/messages/messagesSlice.js";
-import { type ConfigContext, ConfigProvider, type LinkHandlerEvent } from "../../ConfigContext.js";
+import {
+    type ConfigContext,
+    ConfigProvider,
+    type ExternalLinkHandlerEvent,
+    type LinkHandlerEvent,
+} from "../../ConfigContext.js";
 
 import { CustomHyperlink, CustomHyperlinkComponent } from "./CustomHyperlink.js";
 
@@ -29,6 +35,9 @@ type RenderCustomHyperlinkOptions = {
     canCreateDocument?: boolean;
     reportsAppEnabled?: boolean;
     linkHandler?: (event: LinkHandlerEvent) => string | undefined;
+    allowedExternalLinkPrefixes?: string[];
+    onExternalLinkHandler?: ConfigContext["onExternalLinkHandler"];
+    workspaceId?: string;
 };
 
 function renderCustomHyperlinkComponent({
@@ -41,8 +50,11 @@ function renderCustomHyperlinkComponent({
     reportsAppEnabled = true,
     linkHandler,
     isLinkEnabled,
+    allowedExternalLinkPrefixes,
+    onExternalLinkHandler,
+    workspaceId,
 }: RenderCustomHyperlinkOptions = {}) {
-    return render(
+    const component = (
         <ConfigProvider
             allowNativeLinks={allowNativeLinks}
             canManage={canManage}
@@ -50,9 +62,15 @@ function renderCustomHyperlinkComponent({
             canCreateDocument={canCreateDocument}
             linkHandler={linkHandler}
             isLinkEnabled={isLinkEnabled}
+            allowedExternalLinkPrefixes={allowedExternalLinkPrefixes}
+            onExternalLinkHandler={onExternalLinkHandler}
         >
             <CustomHyperlinkComponent href={href} text={text} reportsAppEnabled={reportsAppEnabled} />
-        </ConfigProvider>,
+        </ConfigProvider>
+    );
+
+    return render(
+        workspaceId ? <WorkspaceProvider workspace={workspaceId}>{component}</WorkspaceProvider> : component,
     );
 }
 
@@ -351,6 +369,61 @@ describe("CustomHyperlinkComponent", () => {
         expect(event.preventDefault).toEqual(expect.any(Function));
     });
 
+    it("sets newTab for Ctrl-click", () => {
+        const linkHandler = vi.fn((_event: LinkHandlerEvent) => undefined);
+        renderCustomHyperlinkComponent({ linkHandler });
+
+        fireEvent.click(screen.getByRole("link"), { ctrlKey: true });
+
+        expect(linkHandler).toHaveBeenCalledWith(expect.objectContaining({ newTab: true }));
+    });
+
+    it("does not set newTab for an ordinary internal link click", () => {
+        const linkHandler = vi.fn((_event: LinkHandlerEvent) => undefined);
+        renderCustomHyperlinkComponent({ linkHandler });
+
+        fireEvent.click(screen.getByRole("link"));
+
+        expect(linkHandler).toHaveBeenCalledWith(expect.objectContaining({ newTab: false }));
+    });
+
+    it("dispatches internal link handlers for middle-click without cancelling native navigation", () => {
+        const linkHandler = vi.fn((_event: LinkHandlerEvent) => undefined);
+        renderCustomHyperlinkComponent({ linkHandler });
+        const clickEvent = new MouseEvent("auxclick", { button: 1, bubbles: true, cancelable: true });
+
+        fireEvent(screen.getByRole("link"), clickEvent);
+
+        expect(clickEvent.defaultPrevented).toBe(false);
+        expect(linkHandler).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ type: "dashboard", id: "dashboard_1", newTab: true }),
+        );
+    });
+
+    it("does not dispatch internal link handlers for right-button auxiliary clicks", () => {
+        const linkHandler = vi.fn((_event: LinkHandlerEvent) => undefined);
+        renderCustomHyperlinkComponent({ linkHandler });
+        const clickEvent = new MouseEvent("auxclick", { button: 2, bubbles: true, cancelable: true });
+
+        fireEvent(screen.getByRole("link"), clickEvent);
+
+        expect(clickEvent.defaultPrevented).toBe(false);
+        expect(linkHandler).not.toHaveBeenCalled();
+    });
+
+    it("lets the internal link handler prevent default navigation", () => {
+        const linkHandler = vi.fn((event: LinkHandlerEvent) => {
+            event.preventDefault();
+            return undefined;
+        });
+        renderCustomHyperlinkComponent({ linkHandler });
+        const clickEvent = new MouseEvent("click", { bubbles: true, cancelable: true });
+
+        fireEvent(screen.getByRole("link"), clickEvent);
+
+        expect(clickEvent.defaultPrevented).toBe(true);
+    });
+
     it("does not fail when linkHandler is not provided", () => {
         renderCustomHyperlinkComponent({ linkHandler: undefined });
 
@@ -374,6 +447,91 @@ describe("CustomHyperlinkComponent", () => {
         });
 
         expect(screen.getByText("http://www.seznam.cz")).toBeInTheDocument();
+    });
+
+    it("renders and dispatches allowed external links without cancelling native navigation", () => {
+        const href = "https://docs.example.com/guide";
+        const matchedPrefix = "https://docs.example.com/";
+        const onExternalLinkHandler = vi.fn((_event: ExternalLinkHandlerEvent) => undefined);
+        renderCustomHyperlinkComponent({
+            href,
+            allowedExternalLinkPrefixes: [matchedPrefix],
+            onExternalLinkHandler,
+            workspaceId: "workspace_1",
+        });
+        const link = screen.getByRole("link", { name: plainText });
+        const clickEvent = new MouseEvent("click", { bubbles: true, cancelable: true });
+
+        expect(link).toHaveAttribute("href", href);
+        fireEvent(link, clickEvent);
+
+        expect(clickEvent.defaultPrevented).toBe(false);
+        expect(onExternalLinkHandler).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                url: href,
+                matchedPrefix,
+                workspaceId: "workspace_1",
+                newTab: false,
+                preventDefault: expect.any(Function),
+            }),
+        );
+    });
+
+    it("dispatches external link handlers for middle-click", () => {
+        const href = "https://docs.example.com/guide";
+        const matchedPrefix = "https://docs.example.com/";
+        const onExternalLinkHandler = vi.fn((_event: ExternalLinkHandlerEvent) => undefined);
+        renderCustomHyperlinkComponent({
+            href,
+            allowedExternalLinkPrefixes: [matchedPrefix],
+            onExternalLinkHandler,
+            workspaceId: "workspace_1",
+        });
+        const clickEvent = new MouseEvent("auxclick", { button: 1, bubbles: true, cancelable: true });
+
+        fireEvent(screen.getByRole("link", { name: plainText }), clickEvent);
+
+        expect(clickEvent.defaultPrevented).toBe(false);
+        expect(onExternalLinkHandler).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                url: href,
+                matchedPrefix,
+                workspaceId: "workspace_1",
+                newTab: true,
+                preventDefault: expect.any(Function),
+            }),
+        );
+    });
+
+    it("does not dispatch external link handlers for right-button auxiliary clicks", () => {
+        const onExternalLinkHandler = vi.fn((_event: ExternalLinkHandlerEvent) => undefined);
+        renderCustomHyperlinkComponent({
+            href: "https://docs.example.com/guide",
+            allowedExternalLinkPrefixes: ["https://docs.example.com/"],
+            onExternalLinkHandler,
+            workspaceId: "workspace_1",
+        });
+        const clickEvent = new MouseEvent("auxclick", { button: 2, bubbles: true, cancelable: true });
+
+        fireEvent(screen.getByRole("link", { name: plainText }), clickEvent);
+
+        expect(clickEvent.defaultPrevented).toBe(false);
+        expect(onExternalLinkHandler).not.toHaveBeenCalled();
+    });
+
+    it("lets the external link handler prevent default navigation", () => {
+        const onExternalLinkHandler = vi.fn((event: ExternalLinkHandlerEvent) => event.preventDefault());
+        renderCustomHyperlinkComponent({
+            href: "https://docs.example.com/guide",
+            allowedExternalLinkPrefixes: ["https://docs.example.com/"],
+            onExternalLinkHandler,
+            workspaceId: "workspace_1",
+        });
+        const clickEvent = new MouseEvent("click", { bubbles: true, cancelable: true });
+
+        fireEvent(screen.getByRole("link", { name: plainText }), clickEvent);
+
+        expect(clickEvent.defaultPrevented).toBe(true);
     });
 });
 

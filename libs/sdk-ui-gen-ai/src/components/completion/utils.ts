@@ -231,16 +231,23 @@ export function objRefToTextContentObject(
         return {
             id: objRef.identifier,
             title: title ?? objRef.identifier,
-            type:
-                forceType ??
-                ((type === "measure"
-                    ? "metric"
-                    : type === "displayForm"
-                      ? "label"
-                      : type) as TextContentObject["type"]),
+            type: forceType ?? getSupportedTypeFromAny(type),
         };
     }
     return null;
+}
+
+export function getSupportedTypeFromAny(type?: string | ObjectType): TextContentObject["type"] {
+    switch (type) {
+        case "measure":
+            return "metric";
+        case "displayForm":
+            return "label";
+        case "analyticalDashboard":
+            return "dashboard";
+        default:
+            return type as TextContentObject["type"];
+    }
 }
 
 // Utility: Get completion item ID

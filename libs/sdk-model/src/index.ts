@@ -1650,6 +1650,7 @@ export type {
     GenAIUserContextFilter,
     IGenAIUserContextAttributeFilter,
     IGenAIUserContextAbsoluteDateFilter,
+    IGenAIUserContextAbsoluteGranularityDateFilter,
     IGenAIUserContextRelativeDateFilter,
     GenAIObjectReferenceType,
     IGenAIObjectReference,

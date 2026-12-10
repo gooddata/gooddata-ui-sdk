@@ -34,6 +34,49 @@ export interface IScheduledEmailDialogAttachmentWidget {
 }
 
 /**
+ * Why a widget cannot be added to a scheduled export: an old widget without a local identifier, a
+ * custom widget, or a widget whose insight does not allow scheduling.
+ *
+ * @beta
+ */
+export type ScheduledEmailDialogAttachmentDisabledReason =
+    | "incompatibleWidget"
+    | "oldWidget"
+    | "disabledOnInsight";
+
+/**
+ * An object the attachment picker of a scheduled export lists.
+ *
+ * @beta
+ */
+export interface IScheduledEmailDialogAttachmentOption {
+    /** Id of the attachment the object becomes. */
+    id: string;
+    /** Whether the object is the dashboard or a widget. */
+    type: "dashboard" | "widget";
+    /** Title of the dashboard or the widget. */
+    title: string;
+    /** Visualization type of the widget's insight; undefined for the dashboard and a custom widget. */
+    visualizationType?: string;
+    /** Why the object cannot be added; undefined when it can. */
+    disabledReason?: ScheduledEmailDialogAttachmentDisabledReason;
+}
+
+/**
+ * A group of the attachment picker: the dashboard, or the widgets of one dashboard tab in layout order.
+ *
+ * @beta
+ */
+export interface IScheduledEmailDialogAttachmentOptionGroup {
+    /** Whether the group holds the dashboard or widgets. */
+    type: "dashboard" | "widgets";
+    /** Name of the tab of the widgets on a dashboard with tabs; undefined otherwise. */
+    tabTitle?: string;
+    /** The objects of the group. */
+    options: IScheduledEmailDialogAttachmentOption[];
+}
+
+/**
  * Sub-context for the scheduled-email create/edit dialog.
  *
  * The connector hydrates this from dashboard state and provides the CRUD callbacks; the dialog and its
@@ -102,6 +145,11 @@ export interface IScheduledEmailDialogContextValue {
      * Undefined when they are not provided; the section then knows only the dialog's own widget.
      */
     attachmentWidgets?: IScheduledEmailDialogAttachmentWidget[];
+    /**
+     * The widget groups the attachment picker lists: the widgets of the open tab in layout order. Undefined
+     * when the dialog offers no picker.
+     */
+    attachmentWidgetOptionGroups?: IScheduledEmailDialogAttachmentOptionGroup[];
     /** True while the dialog's initial data (automations) is still loading. */
     isLoading: boolean;
 }

@@ -90,6 +90,11 @@ export function getFiscalTabsConfig(
     return { hasFiscal, hasStandard, showTabs };
 }
 
+const getPresetGranularity = (preset: DateFilterOption): DateFilterGranularity | undefined => {
+    const granularity = "granularity" in preset ? preset.granularity : undefined;
+    return isDateFilterGranularity(granularity) ? granularity : undefined;
+};
+
 /**
  * Determine the default calendar tab based on active calendars configuration.
  *
@@ -114,7 +119,7 @@ export function getDefaultCalendarTab(
     }
 
     if (currentPreset) {
-        const granularity = "granularity" in currentPreset ? currentPreset.granularity : undefined;
+        const granularity = getPresetGranularity(currentPreset);
 
         if (granularity) {
             // Fiscal-only granularities → always fiscal tab
@@ -190,7 +195,7 @@ export function filterFiscalPresets(presets: DateFilterRelativeOptionGroup): Dat
  * @alpha
  */
 export function getTabForPreset(preset: DateFilterOption): CalendarTabType {
-    const granularity = "granularity" in preset ? preset.granularity : undefined;
+    const granularity = getPresetGranularity(preset);
     return FISCAL_ONLY_GRANULARITIES.some((g) => g === granularity) ? "fiscal" : "standard";
 }
 

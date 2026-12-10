@@ -28,7 +28,6 @@ import {
     isDashboardDateFilterOfAnyType,
     isDashboardMeasureValueFilter,
     isDashboardParameterizedDateFilter,
-    isDateFilterGranularity,
     isDateFilterOfAnyType,
     isInsightWidget,
     isLocalIdRef,
@@ -197,6 +196,46 @@ export const getAppliedWidgetFilters = (
 };
 
 /**
+ * The filters a widget export of a scheduled export stores for a selection of dashboard filters: the
+ * selection without the filters the widget ignores, in the shape of each kind of widget export. All are
+ * undefined when the schedule does not store filters.
+ */
+export function getAppliedWidgetExportFilters(
+    selectedAutomationFilters: FilterContextItem[],
+    hiddenFilters: FilterContextItem[],
+    widget: ExtendedDashboardWidget,
+    insight: IInsight,
+    commonDateFilterId: string | undefined,
+    storeFilters: boolean,
+): {
+    dashboardFilters: FilterContextItem[] | undefined;
+    widgetFilters: IFilter[] | undefined;
+    widgetFiltersWithInsight: IFilter[] | undefined;
+} {
+    if (!storeFilters) {
+        return { dashboardFilters: undefined, widgetFilters: undefined, widgetFiltersWithInsight: undefined };
+    }
+    const widgetFilters = (mergeInsightFilters: boolean) =>
+        getAppliedWidgetFilters(
+            selectedAutomationFilters,
+            hiddenFilters,
+            widget,
+            insight,
+            commonDateFilterId,
+            mergeInsightFilters,
+        );
+    return {
+        dashboardFilters: getAppliedDashboardFilters(
+            removeIgnoredWidgetFilters([...selectedAutomationFilters, ...hiddenFilters], widget),
+            [],
+            true,
+        ),
+        widgetFilters: widgetFilters(false),
+        widgetFiltersWithInsight: widgetFilters(true),
+    };
+}
+
+/**
  * Get final filters for the dashboard scheduled export.
  */
 export const getAppliedDashboardFilters = (
@@ -256,9 +295,6 @@ export function dashboardFilterToFilterContextItem(
             keepDatasets ? filter.absoluteDateFilter.dataSet : undefined,
             filter.absoluteDateFilter.localIdentifier,
             filter.absoluteDateFilter.emptyValueHandling,
-            isDateFilterGranularity(filter.absoluteDateFilter.granularity)
-                ? filter.absoluteDateFilter.granularity
-                : "GDC.time.date",
         );
     } else if (isAllTimeDateFilter(filter)) {
         return newAllTimeDashboardDateFilter(

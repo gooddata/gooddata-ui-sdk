@@ -9,6 +9,8 @@ import {
     type INotificationChannelIdentifier,
     type INotificationChannelMetadataObject,
     type IWidget,
+    insightVisualizationType,
+    isInsightWidget,
     objRefToString,
 } from "@gooddata/sdk-model";
 
@@ -19,7 +21,10 @@ import {
 import type { IDashboardScheduledEmailCreated } from "../../../../model/events/scheduledEmail.js";
 import { useDashboardSelector } from "../../../../model/react/DashboardStoreProvider.js";
 import { useExportTemplates } from "../../../../model/react/useExportTemplates.js";
-import { selectDateFormat } from "../../../../model/store/config/configSelectors.js";
+import {
+    selectDateFormat,
+    selectEnableScheduledExportMultipleAttachments,
+} from "../../../../model/store/config/configSelectors.js";
 import { selectIsCrossFiltering } from "../../../../model/store/drill/drillSelectors.js";
 import {
     selectAutomationCommonDateFilterId,
@@ -30,14 +35,23 @@ import { selectDashboardId, selectDashboardTitle } from "../../../../model/store
 import { selectEffectiveAttributeFiltersModeMap } from "../../../../model/store/tabs/attributeFilterConfigs/attributeFilterConfigsSelectors.js";
 import { selectEffectiveDateFilterMode } from "../../../../model/store/tabs/dateFilterConfig/dateFilterConfigSelectors.js";
 import { selectEffectiveDateFiltersModeMap } from "../../../../model/store/tabs/dateFilterConfigs/dateFilterConfigsSelectors.js";
-import { selectAllTabsInsightWidgetContexts } from "../../../../model/store/tabs/layout/layoutSelectors.js";
+import {
+    type IWidgetTabContext,
+    selectAllTabsInsightWidgetContexts,
+    selectAllTabsWidgetContexts,
+} from "../../../../model/store/tabs/layout/layoutSelectors.js";
 import { selectExportEffectiveParameters } from "../../../../model/store/tabs/parameters/parametersSelectors.js";
-import { selectActiveTabLocalIdentifier } from "../../../../model/store/tabs/tabsSelectors.js";
+import { selectActiveTabLocalIdentifier, selectTabs } from "../../../../model/store/tabs/tabsSelectors.js";
+import { type ExtendedDashboardWidget, isCustomWidget } from "../../../../model/types/layoutTypes.js";
 import { getWidgetTitle } from "../../../../model/utils/dashboardItemUtils.js";
+import { getScheduleExportDisabledReason } from "../../../widget/insightMenu/DefaultDashboardInsightMenu/schedulingDisabledReason.js";
 import type {
+    IScheduledEmailDialogAttachmentOption,
+    IScheduledEmailDialogAttachmentOptionGroup,
     IScheduledEmailDialogAttachmentWidget,
     IScheduledEmailDialogContextValue,
 } from "../../contexts/ScheduledEmailDialogContext.js";
+import { getWidgetAttachmentId } from "../../scheduledEmail/state/attachments.js";
 import { getRawExportWidgetIdsToPrepare } from "../../scheduledEmail/state/exportDefinitions.js";
 
 import { useCommandAsPromise, useDeleteAutomation } from "./useCommandAsPromise.js";
@@ -61,8 +75,11 @@ export function useBuildScheduledEmailDialogContext(
     const dashboardId = useDashboardSelector(selectDashboardId);
     const dashboardTitle = useDashboardSelector(selectDashboardTitle);
     const commonDateFilterId = useDashboardSelector(selectAutomationCommonDateFilterId);
+    const isMultipleAttachmentsEnabled = useDashboardSelector(selectEnableScheduledExportMultipleAttachments);
+    // with multiple attachments, the parameters follow the dashboard, not the widget the dialog is opened for
+    const scopeWidget = isMultipleAttachmentsEnabled ? undefined : widget;
     const exportParametersByTab = useDashboardSelector(
-        selectExportEffectiveParameters(widget ? [objRefToString(widget.ref)] : undefined),
+        selectExportEffectiveParameters(scopeWidget ? [objRefToString(scopeWidget.ref)] : undefined),
     );
     const exportTemplates = useExportTemplates();
 
@@ -74,6 +91,8 @@ export function useBuildScheduledEmailDialogContext(
     const insightWidgetContexts = useDashboardSelector(selectAllTabsInsightWidgetContexts);
     const insightsMap = useDashboardSelector(selectInsightsMap);
     const activeTabLocalIdentifier = useDashboardSelector(selectActiveTabLocalIdentifier);
+    const widgetContexts = useDashboardSelector(selectAllTabsWidgetContexts);
+    const tabs = useDashboardSelector(selectTabs);
 
     const attachmentWidgets = useMemo(
         (): IScheduledEmailDialogAttachmentWidget[] =>
@@ -85,6 +104,25 @@ export function useBuildScheduledEmailDialogContext(
             })),
         [insightWidgetContexts, insightsMap, activeTabLocalIdentifier],
     );
+
+    const attachmentWidgetOptionGroups = useMemo(():
+        | IScheduledEmailDialogAttachmentOptionGroup[]
+        | undefined => {
+        if (!isMultipleAttachmentsEnabled) {
+            return undefined;
+        }
+        const activeTab = tabs?.find((tab) => tab.localIdentifier === activeTabLocalIdentifier);
+        const options = widgetContexts
+            .filter(({ tab }) => tab.localIdentifier === activeTabLocalIdentifier)
+            .flatMap((context) => toAttachmentOption(context, insightsMap));
+        return [
+            {
+                type: "widgets",
+                tabTitle: (tabs?.length ?? 0) > 1 ? activeTab?.title : undefined,
+                options,
+            },
+        ];
+    }, [isMultipleAttachmentsEnabled, widgetContexts, insightsMap, tabs, activeTabLocalIdentifier]);
 
     const widgetTitle = useMemo(() => {
         if (widget) {
@@ -105,15 +143,21 @@ export function useBuildScheduledEmailDialogContext(
         resolveWith: (_event, input: IAutomationMetadataObject) => input,
     });
 
-    const widgetId = widget?.identifier;
+    const widgetId = scopeWidget?.identifier;
     const saveScheduledEmail = useCallback(
         (scheduledEmail: IAutomationMetadataObject) =>
             saveScheduledEmailCommand(
                 scheduledEmail,
                 undefined,
-                getRawExportWidgetIdsToPrepare(scheduledEmail, scheduledExportToEdit, widgetId),
+                getRawExportWidgetIdsToPrepare(
+                    scheduledEmail,
+                    scheduledExportToEdit,
+                    widgetId,
+                    // with multiple attachments, a filter or parameter change reaches the raw exports of every widget
+                    isMultipleAttachmentsEnabled,
+                ),
             ),
-        [saveScheduledEmailCommand, widgetId, scheduledExportToEdit],
+        [saveScheduledEmailCommand, widgetId, scheduledExportToEdit, isMultipleAttachmentsEnabled],
     );
 
     const deleteScheduledEmail = useDeleteAutomation();
@@ -141,6 +185,7 @@ export function useBuildScheduledEmailDialogContext(
             scheduledExportToEdit,
             notificationChannels,
             attachmentWidgets,
+            attachmentWidgetOptionGroups,
             isLoading,
         }),
         [
@@ -165,7 +210,46 @@ export function useBuildScheduledEmailDialogContext(
             scheduledExportToEdit,
             notificationChannels,
             attachmentWidgets,
+            attachmentWidgetOptionGroups,
             isLoading,
         ],
     );
+}
+
+function toAttachmentOption(
+    { widget }: IWidgetTabContext,
+    insightsMap: ReturnType<typeof selectInsightsMap>,
+): IScheduledEmailDialogAttachmentOption[] {
+    if (isInsightWidget(widget)) {
+        const insight = insightsMap.get(widget.insight);
+        return [
+            {
+                id: getWidgetAttachmentId(widget.identifier),
+                type: "widget",
+                title: getWidgetTitle(widget),
+                visualizationType: insight ? insightVisualizationType(insight) : undefined,
+                disabledReason: getScheduleExportDisabledReason(widget, insight),
+            },
+        ];
+    }
+    const customWidgetTitle = getCustomWidgetTitle(widget);
+    return customWidgetTitle
+        ? [
+              {
+                  id: getWidgetAttachmentId(widget.identifier),
+                  type: "widget",
+                  title: customWidgetTitle,
+                  disabledReason: "incompatibleWidget",
+              },
+          ]
+        : [];
+}
+
+// custom widgets have no title of their own; one is listed only when its extras carry one
+function getCustomWidgetTitle(widget: ExtendedDashboardWidget): string | undefined {
+    if (!isCustomWidget(widget)) {
+        return undefined;
+    }
+    const title = "title" in widget ? widget.title : undefined;
+    return typeof title === "string" && title ? title : undefined;
 }

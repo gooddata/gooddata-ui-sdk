@@ -152,6 +152,7 @@ export {
 } from "./store/chatWindow/chatWindowSlice.js";
 export {
     type LinkHandlerEvent,
+    type ExternalLinkHandlerEvent,
     type DashboardProposalOpenEvent,
     isDashboardProposalOpenEvent,
     type GenAIAssistantMode,

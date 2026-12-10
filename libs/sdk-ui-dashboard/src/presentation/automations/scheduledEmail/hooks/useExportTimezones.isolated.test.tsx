@@ -206,6 +206,18 @@ describe("useExportTimezones — widget exports of a dashboard schedule at Defau
         const { result } = renderHook(() => useExportTimezones(false));
 
         expect(result.current.widgetExportsDefaultTimezoneId).toBe("Asia/Tokyo");
+        expect(result.current.isWidgetExportsDefaultTimezoneDetected).toBe(false);
+    });
+
+    it("tells when the configured timezone is detected from the browser", () => {
+        mockStore({
+            ...CONFIGURED_SCENARIO,
+            timezoneConfig: { timezoneId: BROWSER_DETECTED } as IDashboardTimezoneConfig,
+        });
+
+        const { result } = renderHook(() => useExportTimezones(false));
+
+        expect(result.current.isWidgetExportsDefaultTimezoneDetected).toBe(true);
     });
 
     it("bakes nothing when the dashboard has no configured timezone or the feature is off", () => {

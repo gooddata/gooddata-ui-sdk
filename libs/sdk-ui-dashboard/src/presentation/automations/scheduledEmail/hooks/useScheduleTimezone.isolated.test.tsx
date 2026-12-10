@@ -47,10 +47,12 @@ function setup({
     scheduledExportToEdit,
     widget,
     automation = makeAutomation(),
+    widgetExportsFollowDashboard,
 }: {
     scheduledExportToEdit?: IAutomationMetadataObject;
     widget?: IWidget;
     automation?: IAutomationMetadataObjectDefinition;
+    widgetExportsFollowDashboard?: boolean;
 } = {}) {
     let current = automation;
     const setEditedAutomation = vi.fn(
@@ -63,6 +65,7 @@ function setup({
             scheduledExportToEdit,
             widget,
             setEditedAutomation: setEditedAutomation as never,
+            widgetExportsFollowDashboard,
         }),
     );
     return { hook, getAutomation: () => current };
@@ -83,6 +86,7 @@ beforeEach(() => {
         initialSelection: { id: undefined, shouldSave: false },
         defaultResolvedTimezone: "Europe/Prague",
         widgetExportsDefaultTimezoneId: undefined,
+        isWidgetExportsDefaultTimezoneDetected: false,
     });
 });
 
@@ -104,6 +108,7 @@ describe("useScheduleTimezone — new schedule", () => {
             initialSelection: { id: "America/New_York", shouldSave: true },
             defaultResolvedTimezone: "Europe/Prague",
             widgetExportsDefaultTimezoneId: undefined,
+            isWidgetExportsDefaultTimezoneDetected: false,
         });
 
         const { hook } = setup();
@@ -187,6 +192,7 @@ describe("useScheduleTimezone — dashboard schedule with widget exports", () =>
             initialSelection: { id: undefined, shouldSave: false },
             defaultResolvedTimezone: "Asia/Tokyo",
             widgetExportsDefaultTimezoneId: "Asia/Tokyo",
+            isWidgetExportsDefaultTimezoneDetected: false,
         });
         const { hook, getAutomation } = setup({
             automation: withWidgetExport(makeAutomation("America/New_York"), "America/New_York"),
@@ -207,6 +213,198 @@ describe("useScheduleTimezone — dashboard schedule with widget exports", () =>
 
         expect(hook.result.current.scheduleTimezoneSelection).toEqual({ id: undefined, shouldSave: false });
     });
+    describe("without a dashboard export", () => {
+        const widgetsOnly = (timezoneId?: string): IAutomationMetadataObject =>
+            ({
+                type: "automation",
+                id: "schedule-1",
+                title: "Automation",
+                exportDefinitions: [widgetExport(timezoneId)],
+            }) as unknown as IAutomationMetadataObject;
+
+        beforeEach(() => {
+            useExportTimezonesSpy.mockReturnValue({
+                isTimezoneFeatureEnabled: true,
+                canSelectScheduleTimezone: true,
+                workspaceTimezone: "Europe/Prague",
+                effectiveTimezone: "Asia/Tokyo",
+                exportTimezoneId: undefined,
+                initialSelection: { id: undefined, shouldSave: false },
+                defaultResolvedTimezone: "Asia/Tokyo",
+                widgetExportsDefaultTimezoneId: "Asia/Tokyo",
+                isWidgetExportsDefaultTimezoneDetected: false,
+            });
+        });
+
+        it("reads the default timezone of widget exports as Default when they follow the dashboard", () => {
+            const stored = widgetsOnly("Asia/Tokyo");
+            const { hook } = setup({
+                scheduledExportToEdit: stored,
+                automation: stored,
+                widgetExportsFollowDashboard: true,
+            });
+
+            expect(hook.result.current.scheduleTimezoneSelection).toEqual({
+                id: undefined,
+                shouldSave: false,
+            });
+        });
+
+        it("reads the stored timezone as selected when they do not", () => {
+            const stored = widgetsOnly("Asia/Tokyo");
+            const { hook } = setup({ scheduledExportToEdit: stored, automation: stored });
+
+            expect(hook.result.current.scheduleTimezoneSelection).toEqual({
+                id: "Asia/Tokyo",
+                shouldSave: true,
+            });
+        });
+
+        it("reads any other timezone as selected", () => {
+            const stored = widgetsOnly("America/New_York");
+            const { hook } = setup({
+                scheduledExportToEdit: stored,
+                automation: stored,
+                widgetExportsFollowDashboard: true,
+            });
+
+            expect(hook.result.current.scheduleTimezoneSelection).toEqual({
+                id: "America/New_York",
+                shouldSave: true,
+            });
+        });
+
+        it("flags widget exports without a timezone as stale and gives them the dashboard's when they follow it", () => {
+            const stored = widgetsOnly();
+            const { hook, getAutomation } = setup({
+                scheduledExportToEdit: stored,
+                automation: stored,
+                widgetExportsFollowDashboard: true,
+            });
+
+            expect(hook.result.current.scheduleTimezoneIsStale).toBe(true);
+            expect(definitionTimezone(getAutomation())).toBeUndefined();
+
+            act(() => {
+                hook.result.current.applyCurrentScheduleTimezone();
+            });
+
+            expect(definitionTimezone(getAutomation())).toBe("Asia/Tokyo");
+            expect(hook.result.current.scheduleTimezoneSelection).toEqual({
+                id: undefined,
+                shouldSave: false,
+            });
+        });
+
+        it("is not stale for widget exports without a timezone when they do not follow the dashboard", () => {
+            const stored = widgetsOnly();
+            const { hook } = setup({ scheduledExportToEdit: stored, automation: stored });
+
+            expect(hook.result.current.scheduleTimezoneIsStale).toBe(false);
+        });
+
+        it("is not stale for widget exports without a timezone when the dashboard configures none", () => {
+            useExportTimezonesSpy.mockReturnValue({
+                isTimezoneFeatureEnabled: true,
+                canSelectScheduleTimezone: true,
+                workspaceTimezone: "Europe/Prague",
+                effectiveTimezone: "Europe/Prague",
+                exportTimezoneId: undefined,
+                initialSelection: { id: undefined, shouldSave: false },
+                defaultResolvedTimezone: "Europe/Prague",
+                widgetExportsDefaultTimezoneId: undefined,
+                isWidgetExportsDefaultTimezoneDetected: false,
+            });
+            const stored = widgetsOnly();
+            const { hook } = setup({
+                scheduledExportToEdit: stored,
+                automation: stored,
+                widgetExportsFollowDashboard: true,
+            });
+
+            expect(hook.result.current.scheduleTimezoneIsStale).toBe(false);
+        });
+    });
+
+    it("flags widget exports that keep an outdated default timezone as stale", () => {
+        useExportTimezonesSpy.mockReturnValue({
+            isTimezoneFeatureEnabled: true,
+            canSelectScheduleTimezone: true,
+            workspaceTimezone: "Europe/Prague",
+            effectiveTimezone: "Asia/Tokyo",
+            exportTimezoneId: undefined,
+            initialSelection: { id: undefined, shouldSave: false },
+            defaultResolvedTimezone: "Asia/Tokyo",
+            widgetExportsDefaultTimezoneId: "Asia/Tokyo",
+            isWidgetExportsDefaultTimezoneDetected: false,
+        });
+        const stored = withWidgetExport(makeAutomation(), "Europe/Prague") as IAutomationMetadataObject;
+        const { hook, getAutomation } = setup({
+            scheduledExportToEdit: stored,
+            automation: stored,
+            widgetExportsFollowDashboard: true,
+        });
+
+        expect(hook.result.current.scheduleTimezoneIsStale).toBe(true);
+        act(() => {
+            hook.result.current.applyCurrentScheduleTimezone();
+        });
+
+        expect(
+            getAutomation().exportDefinitions?.map(({ requestPayload }) => requestPayload.timezoneId),
+        ).toEqual(["Asia/Tokyo", undefined]);
+    });
+
+    it("does not flag widget exports with another viewer's timezone when the dashboard detects it from the browser", () => {
+        useExportTimezonesSpy.mockReturnValue({
+            isTimezoneFeatureEnabled: true,
+            canSelectScheduleTimezone: true,
+            workspaceTimezone: "Europe/Prague",
+            effectiveTimezone: "Asia/Tokyo",
+            exportTimezoneId: undefined,
+            initialSelection: { id: undefined, shouldSave: false },
+            defaultResolvedTimezone: "Asia/Tokyo",
+            widgetExportsDefaultTimezoneId: "Asia/Tokyo",
+            isWidgetExportsDefaultTimezoneDetected: true,
+        });
+        const stored = withWidgetExport(makeAutomation(), "Europe/Prague") as IAutomationMetadataObject;
+        const { hook } = setup({
+            scheduledExportToEdit: stored,
+            automation: stored,
+            widgetExportsFollowDashboard: true,
+        });
+
+        expect(hook.result.current.scheduleTimezoneIsStale).toBe(false);
+    });
+
+    it("gives the widget exports of a schedule at Default the dashboard's timezone when they miss it", () => {
+        useExportTimezonesSpy.mockReturnValue({
+            isTimezoneFeatureEnabled: true,
+            canSelectScheduleTimezone: false,
+            workspaceTimezone: "Europe/Prague",
+            effectiveTimezone: "Asia/Tokyo",
+            exportTimezoneId: undefined,
+            initialSelection: { id: undefined, shouldSave: false },
+            defaultResolvedTimezone: "Asia/Tokyo",
+            widgetExportsDefaultTimezoneId: "Asia/Tokyo",
+            isWidgetExportsDefaultTimezoneDetected: false,
+        });
+        const stored = withWidgetExport(makeAutomation()) as IAutomationMetadataObject;
+        const { hook, getAutomation } = setup({
+            scheduledExportToEdit: stored,
+            automation: stored,
+            widgetExportsFollowDashboard: true,
+        });
+
+        expect(hook.result.current.scheduleTimezoneIsStale).toBe(true);
+        act(() => {
+            hook.result.current.applyCurrentScheduleTimezone();
+        });
+
+        expect(
+            getAutomation().exportDefinitions?.map(({ requestPayload }) => requestPayload.timezoneId),
+        ).toEqual(["Asia/Tokyo", undefined]);
+    });
 });
 
 describe("useScheduleTimezone — section modes", () => {
@@ -220,6 +418,7 @@ describe("useScheduleTimezone — section modes", () => {
             initialSelection: { id: undefined, shouldSave: false },
             defaultResolvedTimezone: "Europe/Prague",
             widgetExportsDefaultTimezoneId: undefined,
+            isWidgetExportsDefaultTimezoneDetected: false,
         });
 
         const { hook, getAutomation } = setup();
@@ -262,6 +461,7 @@ describe("useScheduleTimezone — widget selection has no Default", () => {
             initialSelection: { id: "Europe/Prague", shouldSave: false },
             defaultResolvedTimezone: "Europe/Prague",
             widgetExportsDefaultTimezoneId: undefined,
+            isWidgetExportsDefaultTimezoneDetected: false,
         });
         const widget = { localIdentifier: "w1", ref: idRef("w1") } as unknown as IWidget;
         const stored = makeAutomation() as IAutomationMetadataObject;
@@ -286,6 +486,7 @@ describe("useScheduleTimezone — widget selection has no Default", () => {
             initialSelection: { id: "Europe/Prague", shouldSave: false },
             defaultResolvedTimezone: "Europe/Prague",
             widgetExportsDefaultTimezoneId: undefined,
+            isWidgetExportsDefaultTimezoneDetected: false,
         });
         const widget = { localIdentifier: "w1", ref: idRef("w1") } as unknown as IWidget;
 
@@ -309,6 +510,7 @@ describe("useScheduleTimezone — widget timezone staleness on edit", () => {
         initialSelection: { id: "Asia/Tokyo", shouldSave: true },
         defaultResolvedTimezone: "America/Argentina/Buenos_Aires",
         widgetExportsDefaultTimezoneId: undefined,
+        isWidgetExportsDefaultTimezoneDetected: false,
     };
 
     it("flags an edited widget schedule missing a dashboard-scoped timezone as stale", () => {

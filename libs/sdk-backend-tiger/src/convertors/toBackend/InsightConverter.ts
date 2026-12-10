@@ -23,14 +23,9 @@ import {
 } from "@gooddata/sdk-model";
 import { _omit } from "@gooddata/util";
 
-import {
-    type IStoredFilterConversionOptions,
-    convertSdkFiltersToTiger,
-} from "../shared/storedFilterConverter.js";
+import { convertSdkFiltersToTiger } from "../shared/storedFilterConverter.js";
 
 import { cloneWithSanitizedIdsTyped } from "./IdSanitization.js";
-
-const insightFilterConversionOptions: IStoredFilterConversionOptions = { dropAbsoluteDateGranularity: true };
 
 function removeIdentifiers(insight: IInsight): IInsightDefinition {
     const insightData = _omit(insight.insight, ["ref", "uri", "identifier"]);
@@ -74,10 +69,7 @@ export const convertInsight = (
                           ITigerInsightLayerDefinition
                       >(layer);
 
-                      const convertedFilters = convertSdkFiltersToTiger(
-                          layer.filters,
-                          insightFilterConversionOptions,
-                      );
+                      const convertedFilters = convertSdkFiltersToTiger(layer.filters);
 
                       return {
                           ...tigerLayer,
@@ -100,7 +92,7 @@ export const convertInsight = (
 
     return {
         buckets: cloneWithSanitizedIdsTyped<IBucket[], ITigerBucket[]>(sanitizedInsight.insight.buckets),
-        filters: convertSdkFiltersToTiger(sanitizedInsight.insight.filters, insightFilterConversionOptions),
+        filters: convertSdkFiltersToTiger(sanitizedInsight.insight.filters),
         ...(sanitizedInsight.insight.attributeFilterConfigs
             ? {
                   attributeFilterConfigs: cloneWithSanitizedIdsTyped<

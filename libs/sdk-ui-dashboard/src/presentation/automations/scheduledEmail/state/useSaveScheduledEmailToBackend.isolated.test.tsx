@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
     type IAutomationMetadataObject,
     type IAutomationMetadataObjectDefinition,
+    type IAutomationRecipient,
+    type INotificationChannelIdentifier,
 } from "@gooddata/sdk-model";
 
 import { IntlWrapper } from "../../../localization/IntlWrapper.js";
@@ -23,17 +25,36 @@ const draftState = vi.hoisted(() => ({
     editedAutomation: undefined as unknown as IAutomationMetadataObject | IAutomationMetadataObjectDefinition,
 }));
 
+const { S3_CHANNEL, CURRENT_USER } = vi.hoisted(() => {
+    const S3_CHANNEL: INotificationChannelIdentifier = {
+        type: "notificationChannel",
+        id: "s3-channel",
+        destinationType: "s3",
+        allowedRecipients: "creator",
+    };
+    const CURRENT_USER: IAutomationRecipient = { type: "user", id: "current-user", email: "me@example.com" };
+    return { S3_CHANNEL, CURRENT_USER };
+});
+
 vi.mock("../../contexts/ScheduledEmailDialogContext.js", () => ({
     useScheduledEmailDialogContext: () => ({
         createScheduledEmail: createScheduledEmailMock,
         saveScheduledEmail: saveScheduledEmailMock,
         deleteScheduledEmail: vi.fn(),
         widgetLocalIdToTabIdMap: {},
+        notificationChannels: [S3_CHANNEL],
     }),
 }));
 
 vi.mock("./ScheduledExportDraftContext.js", () => ({
     useScheduledExportDraft: () => ({ editedAutomation: draftState.editedAutomation }),
+}));
+
+vi.mock("./ScheduledExportDataContext.js", () => ({
+    useScheduledExportData: () => ({
+        defaultUser: CURRENT_USER,
+        defaultRecipient: { type: "externalUser", id: "guest@example.com", email: "guest@example.com" },
+    }),
 }));
 
 import { type IUseSaveScheduledEmailCallbacks } from "./types.js";
@@ -328,5 +349,96 @@ describe("useSaveScheduledEmailToBackend — update path", () => {
         });
 
         expect(result.current.isSavingScheduledEmail).toBe(false);
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Tests — S3 destination
+// ---------------------------------------------------------------------------
+
+describe("useSaveScheduledEmailToBackend — S3 destination", () => {
+    const leftoverEmailFields = {
+        notificationChannel: S3_CHANNEL.id,
+        recipients: [
+            { type: "user", id: "colleague", email: "colleague@example.com" },
+            { type: "externalUser", id: "guest@example.com", email: "guest@example.com" },
+        ],
+        details: { subject: "Weekly numbers", message: "Hi team", widgetName: "Revenue" },
+        evaluationMode: "SHARED",
+    } satisfies Partial<IAutomationMetadataObjectDefinition>;
+
+    it("creates the schedule with the current user as the only recipient and no subject or message", async () => {
+        createScheduledEmailMock.mockResolvedValue(createdAutomation);
+        const { result } = renderSaveHook({ ...newAutomation, ...leftoverEmailFields });
+
+        await act(async () => {
+            result.current.handleSaveScheduledEmail();
+        });
+
+        expect(createScheduledEmailMock).toHaveBeenCalledWith(
+            expect.objectContaining({
+                notificationChannel: S3_CHANNEL.id,
+                recipients: [CURRENT_USER],
+                details: { subject: "", message: "", widgetName: "Revenue" },
+                evaluationMode: "SHARED",
+            }),
+        );
+    });
+
+    it("updates the schedule stripped the same way", async () => {
+        saveScheduledEmailMock.mockResolvedValue(existingAutomation);
+        const { result } = renderSaveHook({ ...existingAutomation, ...leftoverEmailFields });
+
+        await act(async () => {
+            result.current.handleSaveScheduledEmail();
+        });
+
+        expect(saveScheduledEmailMock).toHaveBeenCalledWith(
+            expect.objectContaining({
+                id: existingAutomation.id,
+                recipients: [CURRENT_USER],
+                details: { subject: "", message: "", widgetName: "Revenue" },
+            }),
+        );
+    });
+
+    it("updates another user's schedule with that user as the only recipient", async () => {
+        // A workspace manager edits it. The backend runs an S3 export only for the schedule's creator.
+        saveScheduledEmailMock.mockResolvedValue(existingAutomation);
+        const { result } = renderSaveHook({
+            ...existingAutomation,
+            ...leftoverEmailFields,
+            createdBy: { ref: { identifier: "creator" }, login: "creator", email: "creator@example.com" },
+        });
+
+        await act(async () => {
+            result.current.handleSaveScheduledEmail();
+        });
+
+        expect(saveScheduledEmailMock).toHaveBeenCalledWith(
+            expect.objectContaining({
+                recipients: [{ type: "user", id: "creator", email: "creator@example.com" }],
+            }),
+        );
+    });
+
+    it("keeps the recipients, subject and message of a destination missing from the list", async () => {
+        createScheduledEmailMock.mockResolvedValue(createdAutomation);
+        const { result } = renderSaveHook({
+            ...newAutomation,
+            ...leftoverEmailFields,
+            notificationChannel: "deleted-channel",
+        });
+
+        await act(async () => {
+            result.current.handleSaveScheduledEmail();
+        });
+
+        expect(createScheduledEmailMock).toHaveBeenCalledWith(
+            expect.objectContaining({
+                recipients: leftoverEmailFields.recipients,
+                details: leftoverEmailFields.details,
+            }),
+        );
     });
 });

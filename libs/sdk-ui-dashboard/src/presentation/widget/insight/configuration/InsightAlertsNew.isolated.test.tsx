@@ -2,8 +2,11 @@
 
 import { type ReactNode } from "react";
 
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { type IAutomationMetadataObject } from "@gooddata/sdk-model";
+import { ToastsCenterContextProvider } from "@gooddata/sdk-ui-kit";
 
 import { useAlertingManagementDialogContext } from "../../../automations/contexts/AlertingManagementDialogContext.js";
 import { useAutomationsContext } from "../../../automations/contexts/AutomationsContext.js";
@@ -23,11 +26,22 @@ const fixtures = vi.hoisted(() => ({
         pauseAlert: vi.fn(),
         resumeAlert: vi.fn(),
     },
+    // whether pausing, resuming and deleting an alert reach the backend
+    backendSucceeds: true,
 }));
 
-vi.mock("@gooddata/sdk-ui", () => ({
+vi.mock("@gooddata/sdk-ui", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@gooddata/sdk-ui")>()),
     fillMissingTitles: vi.fn((insight) => Promise.resolve(insight)),
-    useBackendStrict: () => ({ workspace: () => ({ automations: () => ({}) }) }),
+    useBackendStrict: () => ({
+        workspace: () => ({
+            automations: () => {
+                const call = () =>
+                    fixtures.backendSucceeds ? Promise.resolve() : Promise.reject(new Error("backend"));
+                return { deleteAutomation: call, unsubscribeAutomation: call };
+            },
+        }),
+    }),
     useWorkspaceStrict: () => "workspace-id",
 }));
 
@@ -38,7 +52,6 @@ vi.mock("@gooddata/sdk-ui-kit", async () => {
         OverlayController: { getInstance: () => ({}) },
         OverlayControllerProvider: ({ children }: { children: ReactNode }) => children,
         ScrollablePanel: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-        useToastMessage: () => ({ addSuccess: vi.fn(), addError: vi.fn() }),
     };
 });
 
@@ -94,17 +107,9 @@ vi.mock("../../../../model/store/user/userSelectors.js", () => ({
 }));
 
 vi.mock("../../../automations/alerting/DefaultAlertingDialog/components/AlertDeleteDialog.js", () => ({
-    AlertDeleteDialog: () => null,
-}));
-
-vi.mock("../../../automations/alerting/DefaultAlertingDialog/messages.js", () => ({
-    messages: {
-        alertPauseSuccess: { id: "alert.pause.success" },
-        alertResumeSuccess: { id: "alert.resume.success" },
-        alertSaveError: { id: "alert.save.error" },
-        alertDeleteSuccess: { id: "alert.delete.success" },
-        alertDeleteError: { id: "alert.delete.error" },
-    },
+    AlertDeleteDialog: ({ onDelete }: { onDelete: () => void }) => (
+        <button onClick={onDelete}>confirm delete</button>
+    ),
 }));
 
 vi.mock("../../../automations/alerting/utils/items.js", () => ({
@@ -122,19 +127,43 @@ vi.mock("../../../automations/contexts/AlertingManagementDialogContext.js", () =
 }));
 
 vi.mock("./InsightAlertConfig/hooks/useSaveAlertToBackend.js", () => ({
-    useSaveAlertToBackend: () => ({
-        handlePauseAlert: vi.fn(),
-        handleResumeAlert: vi.fn(),
+    useSaveAlertToBackend: (callbacks: {
+        onPauseSuccess: () => void;
+        onPauseError: () => void;
+        onResumeSuccess: () => void;
+        onResumeError: () => void;
+    }) => ({
+        handlePauseAlert: () =>
+            fixtures.backendSucceeds ? callbacks.onPauseSuccess() : callbacks.onPauseError(),
+        handleResumeAlert: () =>
+            fixtures.backendSucceeds ? callbacks.onResumeSuccess() : callbacks.onResumeError(),
         isSavingAlert: false,
     }),
 }));
 
 vi.mock("./InsightAlertConfig/AlertsList.js", () => ({
-    AlertsList: () => {
+    AlertsList: ({
+        alerts,
+        onPauseAlert,
+        onResumeAlert,
+        onDeleteAlert,
+    }: {
+        alerts: IAutomationMetadataObject[];
+        onPauseAlert: (alert: IAutomationMetadataObject) => void;
+        onResumeAlert: (alert: IAutomationMetadataObject) => void;
+        onDeleteAlert: (alert: IAutomationMetadataObject) => void;
+    }) => {
         useAutomationsContext();
         useAlertingManagementDialogContext();
 
-        return <div>alerts list</div>;
+        return (
+            <div>
+                alerts list
+                <button onClick={() => onPauseAlert(alerts[0])}>pause</button>
+                <button onClick={() => onResumeAlert(alerts[0])}>resume</button>
+                <button onClick={() => onDeleteAlert(alerts[0])}>delete</button>
+            </div>
+        );
     },
 }));
 
@@ -142,18 +171,67 @@ vi.mock("./InsightAlertConfig/NoAvailableAlerts.js", () => ({
     NoAvailableMeasures: () => <div>no measures</div>,
 }));
 
+import { IntlWrapper } from "../../../localization/IntlWrapper.js";
+
 import { InsightAlertsNew } from "./InsightAlertsNew.js";
+
+// the toasts render in English, as a person sees them
+function renderAlerts() {
+    render(
+        <IntlWrapper>
+            <ToastsCenterContextProvider>
+                <InsightAlertsNew
+                    widget={{ ref: { identifier: "widget-1" }, localIdentifier: "widget-1" } as never}
+                    onClose={vi.fn()}
+                    onGoBack={vi.fn()}
+                />
+            </ToastsCenterContextProvider>
+        </IntlWrapper>,
+    );
+}
+
+beforeEach(() => {
+    fixtures.backendSucceeds = true;
+});
 
 describe("InsightAlertsNew", () => {
     it("renders the alerts list when automation contexts are provided", () => {
-        render(
-            <InsightAlertsNew
-                widget={{ ref: { identifier: "widget-1" }, localIdentifier: "widget-1" } as never}
-                onClose={vi.fn()}
-                onGoBack={vi.fn()}
-            />,
-        );
+        renderAlerts();
 
         expect(screen.getByText("alerts list")).toBeInTheDocument();
+    });
+
+    it.each([
+        ["the alert is paused", true, ["pause"], "Success: Alert paused."],
+        ["the alert is resumed", true, ["resume"], "Success: Alert resumed."],
+        [
+            "the alert could not be paused",
+            false,
+            ["pause"],
+            "Error: Unable to save the alert — try again later.",
+        ],
+        [
+            "the alert could not be resumed",
+            false,
+            ["resume"],
+            "Error: Unable to save the alert — try again later.",
+        ],
+        ["the alert is deleted", true, ["delete", "confirm delete"], "Success: Alert deleted."],
+        [
+            "the alert could not be deleted",
+            false,
+            ["delete", "confirm delete"],
+            "Error: Unable to delete the alert — try again later.",
+        ],
+    ])("tells a person %s", async (_, backendSucceeds, clicks, text) => {
+        fixtures.backendSucceeds = backendSucceeds;
+        renderAlerts();
+
+        for (const name of clicks) {
+            fireEvent.click(screen.getByRole("button", { name }));
+        }
+
+        const toasts = await screen.findByRole("region");
+        expect(await within(toasts).findByText(text)).toBeInTheDocument();
     });
 });

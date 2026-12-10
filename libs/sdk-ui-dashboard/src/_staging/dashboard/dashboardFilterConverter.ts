@@ -8,7 +8,6 @@ import {
     absoluteGranularityDateFilterValues,
     idRef,
     isAbsoluteDateFilter,
-    isAbsoluteDateFilterForm,
     isAbsoluteGranularityDateFilter,
     isEmptyValuesDateFilterOption,
     isParameterizedDateFilter,
@@ -77,9 +76,7 @@ export function dateFilterOptionToDashboardDateFilter(
         return {
             dateFilter: {
                 type: "absolute",
-                granularity: isAbsoluteDateFilterForm(dateFilterOption)
-                    ? (dateFilterOption.granularity ?? "GDC.time.date")
-                    : "GDC.time.date",
+                granularity: "GDC.time.date",
                 from,
                 to,
                 dataSet,

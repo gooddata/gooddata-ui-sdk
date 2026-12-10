@@ -1129,6 +1129,10 @@ const messagesSlice = createSlice({
                 documentRef?: string;
                 savedDocumentId: string;
                 format?: GenAIPublisherDocumentFormat;
+                savedInsights?: ReadonlyArray<{
+                    originalInsightId: string;
+                    savedInsightId: string;
+                }>;
             }>,
         ) => {
             const conversation = [state.currentConversation, ...(state.conversations ?? [])].find(
@@ -1145,6 +1149,13 @@ const messagesSlice = createSlice({
             const target = findPublisherDocumentPart(item.content.parts, payload.documentRef);
             if (target) {
                 target.saved = payload.savedDocumentId;
+                // The saved charts exist now: the card's version must not create them again.
+                const saved = new Set(payload.savedInsights?.map((insight) => insight.originalInsightId));
+                if (target.type === "publisherDocumentV2" && target.insights && saved.size > 0) {
+                    target.insights = target.insights.filter(
+                        (insight) => !saved.has(insight.insight.identifier),
+                    );
+                }
             }
         },
         dashboardSavedAction: (

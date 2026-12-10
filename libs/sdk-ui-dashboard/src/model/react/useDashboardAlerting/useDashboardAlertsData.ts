@@ -16,8 +16,8 @@ import {
 } from "../../store/entitlements/entitlementsSelectors.js";
 import { selectInsightByWidgetRef } from "../../store/insights/insightsSelectors.js";
 import {
-    selectNotificationChannels,
-    selectNotificationChannelsCount,
+    selectAlertNotificationChannels,
+    selectAlertNotificationChannelsCount,
 } from "../../store/notificationChannels/notificationChannelsSelectors.js";
 import {
     selectCanCreateAutomation,
@@ -64,8 +64,8 @@ export const useDashboardAlertsData = ({ alertToEdit }: IUseDashboardAlertsDataP
     const unlimitedAutomationsEntitlement = useDashboardSelector(selectEntitlementUnlimitedAutomations);
     const maxAutomations = parseInt(maxAutomationsEntitlement?.value ?? DEFAULT_MAX_AUTOMATIONS, 10);
 
-    const notificationChannels = useDashboardSelector(selectNotificationChannels);
-    const numberOfAvailableDestinations = useDashboardSelector(selectNotificationChannelsCount);
+    const notificationChannels = useDashboardSelector(selectAlertNotificationChannels);
+    const numberOfAvailableDestinations = useDashboardSelector(selectAlertNotificationChannelsCount);
     const maxAutomationsReached = automationsCount >= maxAutomations && !unlimitedAutomationsEntitlement;
 
     /**

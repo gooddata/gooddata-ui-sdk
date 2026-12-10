@@ -3,6 +3,7 @@
 import { type ReactElement } from "react";
 
 import { DefaultScheduledEmailDialogRecipients } from "../DefaultScheduledEmailDialog/components/DefaultScheduledEmailDialogRecipients.js";
+import { useScheduledExportDestinationFields } from "../state/scheduledExportDestinationFields.js";
 import { useScheduledEmailDialogRecipientsProps } from "../state/useScheduledEmailDialogRegionProps.js";
 import { type IScheduledEmailDialogRecipientsProps } from "../types.js";
 
@@ -18,7 +19,9 @@ const noop = () => {};
  * for that prop wholesale, e.g. `<ScheduledEmailDialogRecipients maxRecipients={3} />`. Pass
  * `onKeyDownSubmit` to submit on Enter from the recipients input — the default dialog passes a
  * handler over its single {@link useSaveScheduledEmailToBackend} instance; without it Enter does
- * nothing here. Renders nothing while `useScheduledEmailDialogContext().isLoading` is true.
+ * nothing here. Renders nothing while `useScheduledEmailDialogContext().isLoading` is true and for a
+ * notification channel without recipients (Amazon S3), the same visibility the default dialog gives
+ * the region.
  *
  * @beta
  */
@@ -37,5 +40,9 @@ function ConnectedScheduledEmailDialogRecipients({
     ...overrides
 }: Partial<IScheduledEmailDialogRecipientsProps>) {
     const defaultProps = useScheduledEmailDialogRecipientsProps({ onKeyDownSubmit: onKeyDownSubmit ?? noop });
+    const fields = useScheduledExportDestinationFields();
+    if (!fields.recipients) {
+        return null;
+    }
     return <DefaultScheduledEmailDialogRecipients {...defaultProps} {...overrides} />;
 }

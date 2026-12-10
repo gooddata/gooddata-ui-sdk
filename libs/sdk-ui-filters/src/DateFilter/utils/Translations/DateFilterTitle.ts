@@ -34,37 +34,10 @@ import {
     isUiAbsoluteGranularityDateFilterForm,
     isUiPeriodPreset,
 } from "../../interfaces/index.js";
-import { convertPlatformDateStringToDate } from "../DateConversions.js";
 import { formatAbsoluteDateRange } from "../FormattingUtils.js";
 
-import { formatDateRangeParameterPeriod, formatPeriodRangeLabel } from "./DateRangeParameterPeriod.js";
-import {
-    type IDateAndMessageTranslator,
-    type IDateTranslator,
-    type IMessageTranslator,
-} from "./Translators.js";
-
-const STATIC_PERIOD_LABEL_GRANULARITIES = new Set<DateFilterGranularity>([
-    "GDC.time.month",
-    "GDC.time.quarter",
-    "GDC.time.year",
-]);
-
-// Formats a static from/to range.
-const formatStaticPeriodDateRange = (
-    from: string,
-    to: string,
-    granularity: DateFilterGranularity,
-    translator: IDateTranslator,
-): string => {
-    const fromDate = convertPlatformDateStringToDate(from) ?? undefined;
-    const toDate = convertPlatformDateStringToDate(to) ?? undefined;
-    if (!fromDate || !toDate) {
-        return "";
-    }
-
-    return formatPeriodRangeLabel(fromDate, toDate, granularity, translator);
-};
+import { formatDateRangeParameterPeriod } from "./DateRangeParameterPeriod.js";
+import { type IDateAndMessageTranslator, type IMessageTranslator } from "./Translators.js";
 
 const relativeDateRangeFormatters: Array<{
     predicate: (from: number, to: number) => boolean;
@@ -190,14 +163,10 @@ const getEmptyValuesFilterRepresentation = (translator: IMessageTranslator): str
 
 const getAbsoluteFormFilterRepresentation = (
     filter: IUiAbsoluteDateFilterForm,
-    translator: IDateAndMessageTranslator,
     dateFormat: string,
 ): string => {
     if (!filter.from || !filter.to) {
         return "";
-    }
-    if (filter.granularity && STATIC_PERIOD_LABEL_GRANULARITIES.has(filter.granularity)) {
-        return formatStaticPeriodDateRange(filter.from, filter.to, filter.granularity, translator);
     }
     return formatAbsoluteDateRange(filter.from, filter.to, dateFormat);
 };
@@ -344,7 +313,7 @@ const getDateFilterRepresentationUsingTranslator = (
     weekStart: WeekStart,
 ): string => {
     if (isAbsoluteDateFilterForm(filter)) {
-        return getAbsoluteFormFilterRepresentation(filter, translator, dateFormat);
+        return getAbsoluteFormFilterRepresentation(filter, dateFormat);
     } else if (isUiAbsoluteGranularityDateFilterForm(filter)) {
         // whole weeks to years read the same as the period of a date range parameter
         return formatDateRangeParameterPeriod(filter, translator, dateFormat, weekStart) ?? "";

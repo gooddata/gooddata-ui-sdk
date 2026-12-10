@@ -36,7 +36,7 @@ export function useSettingsClick() {
                             workspaceId,
                             type: "setting",
                             action: "open",
-                            newTab: e.metaKey,
+                            newTab: e.metaKey || e.ctrlKey,
                             section: GEN_AI_SECTION,
                             preventDefault: e.preventDefault.bind(e),
                             itemUrl: getShellAppWorkspaceSettingHref(
@@ -60,7 +60,7 @@ export function useSettingsClick() {
                             workspaceId,
                             action: "open",
                             type: "setting",
-                            newTab: e.metaKey,
+                            newTab: e.metaKey || e.ctrlKey,
                             section: GEN_AI_SECTION,
                             preventDefault: e.preventDefault.bind(e),
                             itemUrl: getShellAppOrgSettingHref(GEN_AI_SECTION, CREATE_LLM_PROVIDER_ACTION),

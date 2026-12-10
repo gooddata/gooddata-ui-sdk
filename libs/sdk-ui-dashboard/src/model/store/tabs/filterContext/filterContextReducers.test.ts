@@ -152,6 +152,36 @@ describe("upsertDateFilter of the common date filter", () => {
     });
 });
 
+describe("upsertDateFilter of an absolute date filter", () => {
+    let Tester: DashboardTester;
+
+    beforeEach(async () => {
+        await preloadedTesterFactory((tester) => {
+            Tester = tester;
+        }, SimpleDashboardIdentifier);
+    });
+
+    it("keeps the granularity it is given, such as the hours of an as-code datetime range", () => {
+        Tester.dispatch(
+            tabsActions.upsertDateFilter({
+                type: "absolute",
+                granularity: "GDC.time.hour",
+                from: "2026-01-01 08:00",
+                to: "2026-01-01 18:00",
+            }),
+        );
+
+        expect(selectFilterContextDateFilterOfAnyType(Tester.state())).toMatchObject({
+            dateFilter: {
+                type: "absolute",
+                granularity: "GDC.time.hour",
+                from: "2026-01-01 08:00",
+                to: "2026-01-01 18:00",
+            },
+        });
+    });
+});
+
 describe("date filter with a dimension of the new type", () => {
     let Tester: DashboardTester;
     const dataSet = idRef("closed", "dataSet");

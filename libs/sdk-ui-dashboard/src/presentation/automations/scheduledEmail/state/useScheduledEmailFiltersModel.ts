@@ -12,7 +12,10 @@ import {
 
 import type { IAutomationFiltersTab } from "../../../../model/store/filtering/types.js";
 import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
-import { useValidateExistingAutomationFilters } from "../../shared/automationFilters/hooks/useValidateExistingAutomationFilters.js";
+import {
+    type IAutomationExportWidget,
+    useValidateExistingAutomationFilters,
+} from "../../shared/automationFilters/hooks/useValidateExistingAutomationFilters.js";
 import { useAutomationExportParameters } from "../../shared/automationFilters/useAutomationExportParameters.js";
 import { getDefaultSelectedFiltersFromFiltersByTab } from "../../shared/automationFilters/useAutomationFiltersSelect.js";
 import { useShallowStable } from "../../shared/hooks/useShallowStable.js";
@@ -38,6 +41,11 @@ export interface IUseScheduledEmailFiltersModelProps {
         newFiltersByTab: Record<string, FilterContextItem[]>,
         storeFiltersParam?: boolean,
     ) => void;
+    /**
+     * The widgets of the dashboard, when a schedule without a dialog widget stores its filters in its
+     * widget exports; each export is validated against its widget.
+     */
+    exportWidgets?: IAutomationExportWidget[];
 }
 
 /**
@@ -70,6 +78,7 @@ export function useScheduledEmailFiltersModel({
     setParametersWire,
     applyFiltersToDraft,
     applyFiltersByTabToDraft,
+    exportWidgets,
 }: IUseScheduledEmailFiltersModelProps): IScheduledExportFiltersContextValue {
     const { exportParametersByTab } = useScheduledEmailDialogContext();
 
@@ -107,6 +116,7 @@ export function useScheduledEmailFiltersModel({
         automationToEdit: scheduledExportToEdit,
         widget,
         insight,
+        exportWidgets,
     });
 
     const parameters = useAutomationExportParameters({

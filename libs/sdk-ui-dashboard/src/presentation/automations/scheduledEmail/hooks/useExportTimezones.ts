@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { resolveTimezoneId } from "@gooddata/sdk-model";
+import { isBrowserDetectedTimezone, resolveTimezoneId } from "@gooddata/sdk-model";
 
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { type IScheduleTimezoneSelection } from "../types.js";
@@ -60,6 +60,11 @@ export function useExportTimezones(isWidgetSchedule: boolean): {
      * time but cannot derive for widget exports. Undefined when the workspace timezone applies.
      */
     widgetExportsDefaultTimezoneId: string | undefined;
+    /**
+     * True when the dashboard's configured timezone is detected from the browser, so the default of
+     * widget exports differs per viewer.
+     */
+    isWidgetExportsDefaultTimezoneDetected: boolean;
 } {
     const { exportTimezones } = useAutomationsContext();
     const {
@@ -94,6 +99,9 @@ export function useExportTimezones(isWidgetSchedule: boolean): {
             ? resolveTimezoneId(configuredTimezoneId)
             : undefined;
 
+    const isWidgetExportsDefaultTimezoneDetected =
+        !!widgetExportsDefaultTimezoneId && isBrowserDetectedTimezone(configuredTimezoneId);
+
     return {
         isTimezoneFeatureEnabled,
         canSelectScheduleTimezone,
@@ -103,5 +111,6 @@ export function useExportTimezones(isWidgetSchedule: boolean): {
         initialSelection,
         defaultResolvedTimezone,
         widgetExportsDefaultTimezoneId,
+        isWidgetExportsDefaultTimezoneDetected,
     };
 }

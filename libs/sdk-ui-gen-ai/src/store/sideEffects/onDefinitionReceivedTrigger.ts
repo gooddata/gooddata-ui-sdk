@@ -80,6 +80,7 @@ export function* notifyDefinitionReceived(
                     agentId: item.agentId,
                     definitionType: "publisherDocumentV2",
                     publisherDocumentV2: multipartContent.publisherDocument,
+                    insights: multipartContent.insights ?? [],
                     documentRef: multipartContent.ref ?? undefined,
                     refines: multipartContent.refines ?? undefined,
                     reworksOpenDocument: multipartContent.reworksOpenDocument === true,

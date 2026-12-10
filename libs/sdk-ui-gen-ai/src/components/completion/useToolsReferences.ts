@@ -3,14 +3,18 @@
 import { useMemo } from "react";
 
 import {
+    type IChatConversationReferences,
     type IChatConversationToolCallContent,
     type IChatConversationToolResultContent,
+    isChatConversationReferences,
     isChatConversationToolCallContent,
     isChatConversationToolResultContent,
 } from "@gooddata/sdk-backend-spi";
 
 import { type TextContentObject } from "../../model.js";
 import { type IChatMessagesGroup } from "../utils/groupUtility.js";
+
+import { getSupportedTypeFromAny } from "./utils.js";
 
 type TextContentObjectWithoutTitle = Omit<TextContentObject, "title"> & { title?: string };
 
@@ -31,6 +35,9 @@ export function useToolsReferences(groups: IChatMessagesGroup[]): TextContentObj
                 }
                 if (isChatConversationToolResultContent(cont)) {
                     parseToolResults(references, mapping[cont.callId], cont);
+                }
+                if (isChatConversationReferences(cont)) {
+                    parseReferencesResults(references, cont);
                 }
             });
         });
@@ -116,7 +123,7 @@ function parseToolResults(
     if (Array.isArray(res.parsed_objects)) {
         const created: TextContentObjectWithoutTitle[] = res.parsed_objects.map(
             (obj: ParsedObjectItem): TextContentObjectWithoutTitle => ({
-                type: obj.object_type as TextContentObject["type"],
+                type: getSupportedTypeFromAny(obj.object_type),
                 id: obj.object_id,
             }),
         );
@@ -127,7 +134,7 @@ function parseToolResults(
     if (Array.isArray(res.objects)) {
         const created: TextContentObjectWithoutTitle[] = res.objects.map(
             (obj: ObjectItem): TextContentObjectWithoutTitle => ({
-                type: (obj.final_type ?? obj.type) as TextContentObject["type"],
+                type: getSupportedTypeFromAny(obj.final_type ?? obj.type),
                 id: obj.id,
                 title: obj.title,
             }),
@@ -139,7 +146,7 @@ function parseToolResults(
     if (Array.isArray(res.data?.metrics)) {
         const created: TextContentObjectWithoutTitle[] = res.data.metrics.map(
             (obj: DataMetricsItem): TextContentObjectWithoutTitle => ({
-                type: obj.type as TextContentObject["type"],
+                type: getSupportedTypeFromAny(obj.type),
                 id: obj.id,
                 title: obj.attributes?.title,
             }),
@@ -205,7 +212,7 @@ function parseToolResults(
         const par = res.parent as ObjectItem;
         mergeReferenceObjectInfos(references, [
             {
-                type: (par.final_type ?? par.type) as TextContentObject["type"],
+                type: getSupportedTypeFromAny(par.final_type ?? par.type),
                 id: par.id,
                 title: par.title,
             },
@@ -217,11 +224,27 @@ function parseToolResults(
         mergeReferenceObjectInfos(
             references,
             children.map((child) => ({
-                type: (child.final_type ?? child.type) as TextContentObject["type"],
+                type: getSupportedTypeFromAny(child.final_type ?? child.type),
                 id: child.id,
                 title: child.title,
             })),
         );
+    }
+}
+
+function parseReferencesResults(
+    references: TextContentObjectWithoutTitle[],
+    cont: IChatConversationReferences,
+) {
+    const res = cont.references ?? [];
+
+    if (Array.isArray(res)) {
+        const created: TextContentObjectWithoutTitle[] = res.map((obj): TextContentObjectWithoutTitle => ({
+            type: getSupportedTypeFromAny(obj.type),
+            id: obj.id,
+            title: obj.title,
+        }));
+        mergeReferenceObjectInfos(references, created);
     }
 }
 

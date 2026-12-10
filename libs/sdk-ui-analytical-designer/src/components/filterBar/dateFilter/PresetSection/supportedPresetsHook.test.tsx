@@ -399,7 +399,6 @@ describe("useShowHiddenWeeksAsDays", () => {
             excludeCurrentPeriod: false,
             filterOption: expect.objectContaining({
                 type: "absoluteForm",
-                granularity: "GDC.time.date",
                 from: "2026-11-23",
                 to: "2026-11-29",
             }),

@@ -6,6 +6,7 @@ import {
     type DashboardAttachmentType,
     type FilterContextItem,
     type IAutomationMetadataObjectDefinition,
+    type IAutomationVisibleFilter,
     type IDashboardExportParameter,
     type IExportDefinitionMetadataObjectDefinition,
     type IExportDefinitionVisualizationObjectSettings,
@@ -20,11 +21,11 @@ import {
     getAutomationExportParametersByTab,
     setExportParametersByTab,
 } from "../../../../_staging/automation/index.js";
+import type { IAutomationFiltersTab } from "../../../../model/store/filtering/types.js";
 import {
     type IScheduledEmailDialogAttachmentWidget,
     useScheduledEmailDialogContext,
 } from "../../contexts/ScheduledEmailDialogContext.js";
-import { getAppliedDashboardFilters, getAppliedWidgetFilters } from "../../shared/filters/index.js";
 import { ALL_DASHBOARD_ATTACHMENTS } from "../DefaultScheduledEmailDialog/components/Attachments/attachmentFormats.js";
 import { useExportTimezones } from "../hooks/useExportTimezones.js";
 import {
@@ -41,11 +42,17 @@ import {
     withObjectExportSettings,
 } from "./attachments.js";
 import {
+    type IAttachmentFilterSelection,
+    getAttachmentWidgetExportFilters,
+} from "./attachmentWidgetFilters.js";
+import {
     isExportDefinitionOfDialogObject,
     newDashboardExportDefinitionMetadataObjectDefinition,
     newWidgetExportDefinitionMetadataObjectDefinition,
     withObjectExportFormats,
+    withRebuiltExportDefinitions,
 } from "./exportDefinitions.js";
+import { withSelectedFiltersMetadata } from "./selectedFiltersMetadata.js";
 import { type IScheduledEmailExportSettings } from "./types.js";
 
 export interface IUseScheduledEmailExportSettingsProps {
@@ -70,8 +77,17 @@ export interface IUseScheduledEmailExportSettingsProps {
      * another widget still applies them.
      */
     filtersIgnoredByDialogWidget?: FilterContextItem[];
+    /**
+     * The tabs of a dashboard with tabs, with their hidden filters.
+     */
+    filtersByTab?: IAutomationFiltersTab[];
     effectiveDashboardFilters: FilterContextItem[] | undefined;
     effectiveDashboardFiltersByTab: Record<string, FilterContextItem[]> | undefined;
+    /**
+     * The visible filters of each tab, which a schedule that gains the dashboard stores when it has
+     * none yet; its filters cannot be restored per tab without them.
+     */
+    effectiveVisibleDashboardFiltersByTab?: Record<string, IAutomationVisibleFilter[]>;
     effectiveWidgetFilters: IFilter[];
     effectiveWidgetFiltersWithInsight: IFilter[];
     defaultPdfPageSize?: IExportDefinitionVisualizationObjectSettings["pageSize"];
@@ -80,6 +96,11 @@ export interface IUseScheduledEmailExportSettingsProps {
      * defaults for export definitions created by attachment changes.
      */
     scheduleTimezone?: { active: boolean; timezoneId: string | undefined };
+    /**
+     * Whether the widget exports follow the dialog's filter selection, as the dashboard export does; a
+     * schedule without a dashboard export then keeps the selection in its metadata.
+     */
+    widgetExportsFollowDashboard?: boolean;
 }
 
 /**
@@ -105,12 +126,15 @@ export function useScheduledEmailExportSettings({
     editedAutomationFilters,
     editedAutomationFiltersByTab,
     filtersIgnoredByDialogWidget,
+    filtersByTab,
     effectiveDashboardFilters,
     effectiveDashboardFiltersByTab,
+    effectiveVisibleDashboardFiltersByTab,
     effectiveWidgetFilters,
     effectiveWidgetFiltersWithInsight,
     defaultPdfPageSize,
     scheduleTimezone,
+    widgetExportsFollowDashboard = false,
 }: IUseScheduledEmailExportSettingsProps): IScheduledEmailExportSettings {
     const { dashboardId, dashboardTitle, attachmentWidgets, hiddenFilters, commonDateFilterId } =
         useScheduledEmailDialogContext();
@@ -314,14 +338,14 @@ export function useScheduledEmailExportSettings({
                       widgetFilters: effectiveWidgetFilters,
                       widgetFiltersWithInsight: effectiveWidgetFiltersWithInsight,
                   }
-                : resolveOtherAttachmentWidget(attachmentId, {
-                      attachmentWidgets,
-                      storesFilters: isWidget || !!storeFilters,
-                      editedAutomationFilters,
-                      editedAutomationFiltersByTab,
-                      filtersIgnoredByDialogWidget,
+                : resolveOtherAttachmentWidget(attachmentId, attachmentWidgets, {
+                      // the dialog's widget leaves out the filters it ignores; another widget still applies them
+                      filters: [...(editedAutomationFilters ?? []), ...(filtersIgnoredByDialogWidget ?? [])],
+                      filtersByTab: editedAutomationFiltersByTab,
+                      tabs: filtersByTab,
                       hiddenFilters,
                       commonDateFilterId,
+                      storeFilters: isWidget || !!storeFilters,
                   });
             if (!target) {
                 return [];
@@ -354,9 +378,22 @@ export function useScheduledEmailExportSettings({
             editedAutomationFilters,
             editedAutomationFiltersByTab,
             filtersIgnoredByDialogWidget,
+            filtersByTab,
             hiddenFilters,
             commonDateFilterId,
         ],
+    );
+
+    // adding or removing the dashboard export moves the selected filters out of or into the metadata
+    const withSelectedFilters = useCallback(
+        (automation: IAutomationMetadataObjectDefinition) =>
+            widgetExportsFollowDashboard
+                ? withSelectedFiltersMetadata(automation, {
+                      filters: effectiveDashboardFilters,
+                      filtersByTab: effectiveDashboardFiltersByTab,
+                  })
+                : automation,
+        [widgetExportsFollowDashboard, effectiveDashboardFilters, effectiveDashboardFiltersByTab],
     );
 
     const onAttachmentChange = useCallback(
@@ -367,32 +404,77 @@ export function useScheduledEmailExportSettings({
             const isOfAttachment = (exportDefinition: ExportDefinition) =>
                 getExportDefinitionAttachmentId(exportDefinition) === attachmentId;
             setEditedAutomation((s) =>
-                withObjectExportSettings(
-                    withObjectExportFormats(
-                        s,
-                        isOfAttachment,
-                        formats,
-                        (formatsToAdd) => createAttachmentExportDefinitions(attachmentId, formatsToAdd),
-                        latestParametersWireRef.current,
+                withSelectedFilters(
+                    withDashboardVisibleFiltersByTab(
+                        withObjectExportSettings(
+                            withObjectExportFormats(
+                                s,
+                                isOfAttachment,
+                                formats,
+                                (formatsToAdd) =>
+                                    createAttachmentExportDefinitions(attachmentId, formatsToAdd),
+                                latestParametersWireRef.current,
+                            ),
+                            isOfAttachment,
+                            { settings, slidesTemplateIds },
+                        ),
+                        effectiveVisibleDashboardFiltersByTab,
                     ),
-                    isOfAttachment,
-                    { settings, slidesTemplateIds },
                 ),
             );
         },
-        [setEditedAutomation, createAttachmentExportDefinitions],
+        [
+            setEditedAutomation,
+            createAttachmentExportDefinitions,
+            effectiveVisibleDashboardFiltersByTab,
+            withSelectedFilters,
+        ],
     );
 
     const onAttachmentRemove = useCallback(
         (attachmentId: string) => {
-            setEditedAutomation((s) => ({
-                ...s,
-                exportDefinitions: s.exportDefinitions?.filter(
-                    (exportDefinition) => getExportDefinitionAttachmentId(exportDefinition) !== attachmentId,
-                ),
-            }));
+            setEditedAutomation((s) =>
+                withSelectedFilters({
+                    ...s,
+                    exportDefinitions: s.exportDefinitions?.filter(
+                        (exportDefinition) =>
+                            getExportDefinitionAttachmentId(exportDefinition) !== attachmentId,
+                    ),
+                }),
+            );
         },
-        [setEditedAutomation],
+        [setEditedAutomation, withSelectedFilters],
+    );
+
+    const onAttachmentsSelect = useCallback(
+        (attachmentIds: string[], offeredAttachmentIds: string[]) => {
+            setEditedAutomation((s) => {
+                const current = s.exportDefinitions ?? [];
+                const currentIds = new Set(current.map(getExportDefinitionAttachmentId));
+                const removedIds = new Set(offeredAttachmentIds.filter((id) => !attachmentIds.includes(id)));
+                const added = attachmentIds
+                    .filter((id) => offeredAttachmentIds.includes(id) && !currentIds.has(id))
+                    .flatMap((id) => createAttachmentExportDefinitions(id, [getDefaultAttachmentFormat(id)]));
+                const kept = current.filter(
+                    (exportDefinition) => !removedIds.has(getExportDefinitionAttachmentId(exportDefinition)),
+                );
+                const addedWithParameters =
+                    withRebuiltExportDefinitions(s, added, latestParametersWireRef.current)
+                        .exportDefinitions ?? [];
+                return withSelectedFilters(
+                    withDashboardVisibleFiltersByTab(
+                        { ...s, exportDefinitions: [...kept, ...addedWithParameters] },
+                        effectiveVisibleDashboardFiltersByTab,
+                    ),
+                );
+            });
+        },
+        [
+            setEditedAutomation,
+            createAttachmentExportDefinitions,
+            effectiveVisibleDashboardFiltersByTab,
+            withSelectedFilters,
+        ],
     );
 
     return {
@@ -406,36 +488,41 @@ export function useScheduledEmailExportSettings({
         onSlidesTemplateIdChange,
         onAttachmentChange,
         onAttachmentRemove,
+        onAttachmentsSelect,
     };
 }
 
 type ExportDefinition = NonNullable<IAutomationMetadataObjectDefinition["exportDefinitions"]>[number];
 
 /**
+ * Stores the visible filters of each tab in a schedule whose dashboard export stores filters per tab
+ * and which has none yet, as a widget schedule saved before multiple attachments that gains the dashboard.
+ */
+function withDashboardVisibleFiltersByTab(
+    automation: IAutomationMetadataObjectDefinition,
+    visibleFiltersByTab: Record<string, IAutomationVisibleFilter[]> | undefined,
+): IAutomationMetadataObjectDefinition {
+    const storesFiltersByTab = automation.exportDefinitions?.some(
+        ({ requestPayload }) =>
+            isExportDefinitionDashboardRequestPayload(requestPayload) &&
+            !!requestPayload.content.filtersByTab,
+    );
+    if (!visibleFiltersByTab || !storesFiltersByTab || automation.metadata?.visibleFiltersByTab) {
+        return automation;
+    }
+    return { ...automation, metadata: { ...automation.metadata, visibleFiltersByTab } };
+}
+
+/**
  * The widget, insight and filters of a new export of a widget other than the dialog's own. Only a
  * widget on the open tab qualifies, because its filters and raw-export execution are resolved there.
- * The filters are the dialog's selection for the widget's tab, plus the filters the dialog's widget
- * ignores. Without stored filters, the export stores none.
+ * The filters are the selection for the widget's tab without the filters the widget ignores. Without
+ * stored filters, the export stores none.
  */
 function resolveOtherAttachmentWidget(
     attachmentId: string,
-    {
-        attachmentWidgets,
-        storesFilters,
-        editedAutomationFilters,
-        editedAutomationFiltersByTab,
-        filtersIgnoredByDialogWidget,
-        hiddenFilters,
-        commonDateFilterId,
-    }: {
-        attachmentWidgets: IScheduledEmailDialogAttachmentWidget[] | undefined;
-        storesFilters: boolean;
-        editedAutomationFilters: FilterContextItem[] | undefined;
-        editedAutomationFiltersByTab: Record<string, FilterContextItem[]> | undefined;
-        filtersIgnoredByDialogWidget: FilterContextItem[] | undefined;
-        hiddenFilters: FilterContextItem[];
-        commonDateFilterId: string | undefined;
-    },
+    attachmentWidgets: IScheduledEmailDialogAttachmentWidget[] | undefined,
+    selection: IAttachmentFilterSelection,
 ) {
     const attachmentWidget = attachmentWidgets?.find(
         ({ widget, isOnActiveTab }) =>
@@ -445,28 +532,20 @@ function resolveOtherAttachmentWidget(
     if (!attachmentWidget || !insight) {
         return undefined;
     }
-    const selectedFilters = editedAutomationFiltersByTab?.[attachmentWidget.tabId] ?? [
-        ...(editedAutomationFilters ?? []),
-        ...(filtersIgnoredByDialogWidget ?? []),
-    ];
-    const appliedWidgetFilters = (mergeInsightFilters: boolean) =>
-        storesFilters
-            ? getAppliedWidgetFilters(
-                  selectedFilters,
-                  hiddenFilters,
-                  attachmentWidget.widget,
-                  insight,
-                  commonDateFilterId,
-                  mergeInsightFilters,
-              )
-            : undefined;
     return {
         widget: attachmentWidget.widget,
         insight,
-        dashboardFilters: getAppliedDashboardFilters(selectedFilters, hiddenFilters, storesFilters),
-        widgetFilters: appliedWidgetFilters(false),
-        widgetFiltersWithInsight: appliedWidgetFilters(true),
+        ...getAttachmentWidgetExportFilters(
+            attachmentWidget.widget,
+            insight,
+            attachmentWidget.tabId,
+            selection,
+        ),
     };
+}
+
+function getDefaultAttachmentFormat(attachmentId: string): ScheduledEmailDialogAttachmentFormat {
+    return attachmentId === DASHBOARD_ATTACHMENT_ID ? "PDF" : "PNG";
 }
 
 function isDashboardAttachmentType(format: string): format is DashboardAttachmentType {

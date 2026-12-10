@@ -12,6 +12,8 @@ export type ConfigContext = {
     canFullControl?: boolean;
     canCreateDocument?: boolean;
     linkHandler?: (linkClickEvent: LinkHandlerEvent) => string | undefined;
+    allowedExternalLinkPrefixes?: string[];
+    onExternalLinkHandler?: (event: ExternalLinkHandlerEvent) => void;
     catalogItems?: CatalogItem[];
     inputPlaceholder?: string;
 };
@@ -97,6 +99,24 @@ export type LinkHandlerEvent = {
 };
 
 /**
+ * Event passed to the external link handler when a user opens an allowed link in an assistant answer.
+ *
+ * @public
+ */
+export type ExternalLinkHandlerEvent = {
+    /** The complete URL of the external link. */
+    url: string;
+    /** The first configured URL prefix that matched the link. */
+    matchedPrefix: string;
+    /** Identifier of the workspace in which the assistant is running. */
+    workspaceId: string;
+    /** Whether the user requested opening the link in a new tab (Meta-click). */
+    newTab: boolean;
+    /** Prevents the default browser action for the link. */
+    preventDefault: () => void;
+};
+
+/**
  * Request to open a dashboard proposal, including its complete rendering definitions.
  *
  * @remarks
@@ -158,6 +178,8 @@ export function ConfigProvider({
     canAnalyze,
     canFullControl,
     canCreateDocument,
+    allowedExternalLinkPrefixes,
+    onExternalLinkHandler,
     inputPlaceholder,
 }: PropsWithChildren<ConfigContext>) {
     const parentConfig = useConfig();
@@ -178,6 +200,9 @@ export function ConfigProvider({
             canAnalyze: canAnalyze ?? parentConfig.canAnalyze,
             canFullControl: canFullControl ?? parentConfig.canFullControl,
             canCreateDocument: canCreateDocument ?? parentConfig.canCreateDocument,
+            allowedExternalLinkPrefixes:
+                allowedExternalLinkPrefixes ?? parentConfig.allowedExternalLinkPrefixes,
+            onExternalLinkHandler: onExternalLinkHandler ?? parentConfig.onExternalLinkHandler,
             inputPlaceholder: inputPlaceholder ?? parentConfig.inputPlaceholder,
         }),
         [
@@ -190,6 +215,8 @@ export function ConfigProvider({
             canAnalyze,
             canFullControl,
             canCreateDocument,
+            allowedExternalLinkPrefixes,
+            onExternalLinkHandler,
             inputPlaceholder,
         ],
     );

@@ -1,8 +1,11 @@
 // (C) 2026 GoodData Corporation
 
-import { type AiReportPart } from "@gooddata/api-client-tiger";
+import { type IPublisherDocumentReportPart } from "./publisherDocumentPartConvertor.js";
 
-export const PUBLISHER_DOCUMENT_COPILOT_SAMPLE_PART: AiReportPart = {
+// The part as the backend sends it, with a field the conversion does not read.
+export const PUBLISHER_DOCUMENT_COPILOT_SAMPLE_PART: IPublisherDocumentReportPart & {
+    page_count?: number | null;
+} = {
     type: "report",
     report: {
         id: "top-customers-h2-2025-m644lc",

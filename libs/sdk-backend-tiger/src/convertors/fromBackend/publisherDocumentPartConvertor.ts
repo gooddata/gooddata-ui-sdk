@@ -1,9 +1,27 @@
 // (C) 2026 GoodData Corporation
 
-import { type AiReportPart } from "@gooddata/api-client-tiger";
 import { type IChatConversationPublisherDocumentContent } from "@gooddata/sdk-backend-spi";
 import { type AacPublisherDocument, yamlPublisherDocumentToDefinition } from "@gooddata/sdk-code-convertors";
 import { type IPublisherDocumentDefinition, isIdentifierRef } from "@gooddata/sdk-model";
+
+/**
+ * The `report` part of a conversation message, a Publisher document drafted in "aac-v1", with the fields
+ * the conversion reads. A conversation can hold such a part whether or not the API client describes it.
+ */
+export interface IPublisherDocumentReportPart {
+    type?: "report";
+    report?: object | null;
+    format?: string;
+    saved_report_id?: string | null;
+    report_ref?: string | null;
+    base_report_id?: string | null;
+    refines_ref?: string | null;
+    reworks_open_report?: boolean;
+}
+
+export function isPublisherDocumentReportPart(part: { type?: string }): part is IPublisherDocumentReportPart {
+    return part.type === "report";
+}
 
 type PublisherDocumentFormatConvertor = (
     publisherDocument: AacPublisherDocument,
@@ -80,7 +98,9 @@ function toPublisherDocumentDefinition(
  * Converts a report part. A document that cannot be read still yields a part, with `publisherDocument`
  * null, so the chat can say the document is unavailable instead of dropping it.
  */
-export function convertPublisherDocumentPart(part: AiReportPart): IChatConversationPublisherDocumentContent {
+export function convertPublisherDocumentPart(
+    part: IPublisherDocumentReportPart,
+): IChatConversationPublisherDocumentContent {
     return {
         type: "publisherDocument",
         publisherDocument: part.report

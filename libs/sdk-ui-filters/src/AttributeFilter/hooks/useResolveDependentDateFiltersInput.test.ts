@@ -28,13 +28,18 @@ describe("useResolveDependentDateFiltersInput", () => {
     it.each([
         ["GDC.time.month", "2026-03-01", "2026-03-31"],
         ["GDC.time.week_us", "2026-07-19", "2026-07-25"],
-    ] as const)("keeps the %s granularity of an absolute filter", (granularity, from, to) => {
-        const filter = newAbsoluteDashboardDateFilter(from, to, dataSet, "local", undefined, granularity);
+    ] as const)(
+        "resolves an absolute filter stored at %s in 11.62.0 to its days",
+        (granularity, from, to) => {
+            const filter: DashboardDateFilterOfAnyType = {
+                dateFilter: { type: "absolute", granularity, from, to, dataSet, localIdentifier: "local" },
+            };
 
-        expect(resolve([filter])).toEqual([
-            { absoluteDateFilter: { dataSet, from, to, localIdentifier: "local", granularity } },
-        ]);
-    });
+            expect(resolve([filter])).toEqual([
+                { absoluteDateFilter: { dataSet, from, to, localIdentifier: "local" } },
+            ]);
+        },
+    );
 
     it("resolves an absolute day range to a day filter", () => {
         const filter = newAbsoluteDashboardDateFilter("2026-03-01", "2026-03-05", dataSet, "local");

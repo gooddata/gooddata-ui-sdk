@@ -3,12 +3,13 @@
 import { type ReactElement, type ReactNode } from "react";
 
 import { configureStore } from "@reduxjs/toolkit";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { Provider } from "react-redux";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { type CatalogItem } from "@gooddata/sdk-model";
+import { WorkspaceProvider } from "@gooddata/sdk-ui";
 
 import { en_US } from "../../../localization/bundles/en-US.localization-bundle.js";
 import {
@@ -217,6 +218,121 @@ describe("MarkdownComponent", () => {
 
         expect(screen.getByText("Help Center").tagName.toLowerCase()).toBe("strong");
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    });
+
+    it("renders allowed external links as clickable and keeps other Markdown content intact", () => {
+        const onExternalLinkHandler = vi.fn((event: { newTab: boolean; preventDefault: () => void }) => {
+            if (event.newTab) {
+                event.preventDefault();
+            }
+        });
+        const href = "https://example.com/help";
+        const matchedPrefix = "https://example.com/";
+        const imageHref = "https://example.com/assistant.png";
+        const { container } = render(
+            withStoreAndIntl(
+                <WorkspaceProvider workspace="workspace_1">
+                    <ConfigProvider
+                        canManage
+                        allowNativeLinks
+                        allowedExternalLinkPrefixes={["", matchedPrefix, "https://example.com"]}
+                        onExternalLinkHandler={onExternalLinkHandler}
+                    >
+                        <MarkdownComponent allowMarkdown>
+                            {`[Help Center](${href}) ![Assistant icon](${imageHref}) [Metric](gooddata://metric?ws=workspace&id=amount_id)`}
+                        </MarkdownComponent>
+                    </ConfigProvider>
+                </WorkspaceProvider>,
+            ),
+        );
+
+        const externalLink = screen.getByRole("link", { name: "Help Center" });
+        expect(externalLink).toHaveAttribute("href", href);
+
+        const clickEvent = new MouseEvent("click", { bubbles: true, cancelable: true });
+        fireEvent(externalLink, clickEvent);
+        expect(clickEvent.defaultPrevented).toBe(false);
+        expect(onExternalLinkHandler).toHaveBeenCalledExactlyOnceWith({
+            url: href,
+            matchedPrefix,
+            workspaceId: "workspace_1",
+            newTab: false,
+            preventDefault: expect.any(Function),
+        });
+
+        const modifiedClickEvent = new MouseEvent("click", {
+            bubbles: true,
+            cancelable: true,
+            metaKey: true,
+        });
+        fireEvent(externalLink, modifiedClickEvent);
+        expect(modifiedClickEvent.defaultPrevented).toBe(true);
+        expect(onExternalLinkHandler).toHaveBeenLastCalledWith({
+            url: href,
+            matchedPrefix,
+            workspaceId: "workspace_1",
+            newTab: true,
+            preventDefault: expect.any(Function),
+        });
+
+        expect(screen.getByRole("img", { name: "Assistant icon" })).toHaveAttribute("src", imageHref);
+        expect(screen.getByRole("link", { name: "Metric" })).toHaveAttribute(
+            "href",
+            "/workspace/workspace/metrics/metric/amount_id",
+        );
+        expect(container.textContent).toContain("Help Center");
+    });
+
+    it("keeps external links unmatched by literal URL prefixes as text", () => {
+        const onExternalLinkHandler = vi.fn();
+        const href = "https://exampleXcom/help";
+        const { container } = render(
+            withStoreAndIntl(
+                <ConfigProvider
+                    allowedExternalLinkPrefixes={["https://example.com/"]}
+                    onExternalLinkHandler={onExternalLinkHandler}
+                >
+                    <MarkdownComponent allowMarkdown>{`[Help Center](${href})`}</MarkdownComponent>
+                </ConfigProvider>,
+            ),
+        );
+
+        expect(container.textContent).toBe("Help Center");
+        expect(screen.queryByRole("link")).not.toBeInTheDocument();
+        expect(onExternalLinkHandler).not.toHaveBeenCalled();
+    });
+
+    it("keeps matched external URLs as text when no external handler is provided", () => {
+        const href = "https://example.com/help";
+        const { container } = render(
+            withStoreAndIntl(
+                <ConfigProvider allowedExternalLinkPrefixes={["https://example.com/"]}>
+                    <MarkdownComponent allowMarkdown>{`[Help Center](${href})`}</MarkdownComponent>
+                </ConfigProvider>,
+            ),
+        );
+
+        expect(container.textContent).toBe("Help Center");
+        expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    });
+
+    it("does not make non-HTTP(S) URLs clickable even when their prefix is allowed", () => {
+        const onExternalLinkHandler = vi.fn();
+        const href = "mailto:help@example.com";
+        const { container } = render(
+            withStoreAndIntl(
+                <ConfigProvider
+                    allowedExternalLinkPrefixes={["mailto:"]}
+                    onExternalLinkHandler={onExternalLinkHandler}
+                >
+                    <MarkdownComponent allowMarkdown>{`[Email support](${href})`}</MarkdownComponent>
+                </ConfigProvider>,
+            ),
+        );
+
+        expect(container.textContent).toBe("Email support");
+        expect(screen.queryByRole("link")).not.toBeInTheDocument();
+        expect(onExternalLinkHandler).not.toHaveBeenCalled();
     });
 
     it("does not render a raw HTML anchor as an interactive link", () => {

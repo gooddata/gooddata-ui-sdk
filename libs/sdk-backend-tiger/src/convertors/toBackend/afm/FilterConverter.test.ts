@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 
 import { ReferenceMd } from "@gooddata/reference-workspace";
 import {
-    type DateAttributeGranularity,
     DateGranularity,
     type IFilter,
     type IMeasureValueFilter,
@@ -151,35 +150,6 @@ describe("tiger filter converter from model to AFM", () => {
         it.each(Scenarios)("should convert %s", (_desc, input) => {
             expect(convertFilter(input as IFilter | IFilterWithApplyOnResult)).toMatchSnapshot();
         });
-
-        it.each([
-            ["GDC.time.week_us", "2026-07-19", "2026-07-25"],
-            ["GDC.time.month", "2026-03-01", "2026-04-30"],
-            ["GDC.time.quarter", "2026-01-01", "2026-06-30"],
-            ["GDC.time.year", "2025-01-01", "2026-12-31"],
-            ["GDC.time.date", "2019-08-06", "2019-08-12"],
-            ["GDC.time.hour", "2026-03-01 08:00", "2026-03-01 18:00"],
-            ["GDC.time.fiscal_month", "2026-03-01", "2026-04-30"],
-            ["GDC.time.week", "2026-07-20", "2026-07-26"],
-        ] as [DateAttributeGranularity, string, string][])(
-            "should send a range at the %s granularity as its days",
-            (granularity, from, to) => {
-                const filter = newAbsoluteDateFilter(ReferenceMd.DateDatasets.Closed.ref, from, to, {
-                    granularity,
-                    emptyValueHandling: "include",
-                });
-
-                expect(convertFilter(filter)).toEqual({
-                    absoluteDateFilter: {
-                        dataset: { identifier: { id: "dt_closedate_timestamp", type: "dataset" } },
-                        from,
-                        to,
-                        localIdentifier: undefined,
-                        emptyValueHandling: "INCLUDE",
-                    },
-                });
-            },
-        );
     });
 
     describe("convert absolute granularity date filter", () => {

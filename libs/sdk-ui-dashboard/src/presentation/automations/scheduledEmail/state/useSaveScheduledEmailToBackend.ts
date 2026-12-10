@@ -19,13 +19,19 @@ import { _omit } from "@gooddata/util";
 
 import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
 
+import { useScheduledExportData } from "./ScheduledExportDataContext.js";
+import {
+    getScheduledExportDestinationFields,
+    toSavedAutomation,
+} from "./scheduledExportDestinationFields.js";
 import { useScheduledExportDraft } from "./ScheduledExportDraftContext.js";
 import { type IScheduledEmailSaveState, type IUseSaveScheduledEmailCallbacks } from "./types.js";
 
 /**
  * Saves the scheduled-export dialog's draft: creates a new schedule or updates the edited one after
  * sanitizing it, keeps a 400 response's detail as an in-dialog error message, and routes everything
- * else to the matching callback.
+ * else to the matching callback. For a notification channel without recipients (Amazon S3), the
+ * schedule is saved with the current user as its only recipient and an empty subject and message.
  *
  * Reads the draft from the scheduled-export state contexts, so it throws outside them.
  *
@@ -41,8 +47,10 @@ export function useSaveScheduledEmailToBackend({
     const [savingErrorMessage, setSavingErrorMessage] = useState<string | undefined>(undefined);
     const [isSavingScheduledEmail, setIsSavingScheduledEmail] = useState(false);
 
-    const { createScheduledEmail, saveScheduledEmail } = useScheduledEmailDialogContext();
+    const { createScheduledEmail, saveScheduledEmail, notificationChannels } =
+        useScheduledEmailDialogContext();
     const { editedAutomation } = useScheduledExportDraft();
+    const { defaultUser } = useScheduledExportData();
     const submitInFlight = useRef(false);
 
     const handleCreateScheduledEmail = useCallback(
@@ -112,12 +120,23 @@ export function useSaveScheduledEmailToBackend({
     );
 
     const handleSaveScheduledEmail = useCallback((): void => {
-        if (editedAutomation.id) {
-            void handleUpdateScheduledEmail(editedAutomation);
+        const automation = toSavedAutomation(
+            editedAutomation,
+            getScheduledExportDestinationFields(notificationChannels, editedAutomation.notificationChannel),
+            defaultUser,
+        );
+        if (automation.id) {
+            void handleUpdateScheduledEmail(automation);
         } else {
-            void handleCreateScheduledEmail(editedAutomation);
+            void handleCreateScheduledEmail(automation);
         }
-    }, [editedAutomation, handleUpdateScheduledEmail, handleCreateScheduledEmail]);
+    }, [
+        editedAutomation,
+        notificationChannels,
+        defaultUser,
+        handleUpdateScheduledEmail,
+        handleCreateScheduledEmail,
+    ]);
 
     return { handleSaveScheduledEmail, isSavingScheduledEmail, savingErrorMessage };
 }

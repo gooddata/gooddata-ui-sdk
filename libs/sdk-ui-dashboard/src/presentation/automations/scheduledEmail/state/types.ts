@@ -165,6 +165,12 @@ export interface IScheduledExportActionsContextValue {
      */
     onAttachmentRemove: (attachmentId: string) => void;
     /**
+     * Sets which of the offered attachments the schedule sends: a selected one that is missing is added
+     * with its default format, an offered one that is not selected is removed, and the attachments that
+     * are not offered stay as they are.
+     */
+    onAttachmentsSelect: (attachmentIds: string[], offeredAttachmentIds: string[]) => void;
+    /**
      * Picks the export-content timezone; undefined selects the Default option.
      */
     onScheduleTimezoneChange: (timezoneId: string | undefined) => void;
@@ -353,6 +359,7 @@ export type IScheduledEmailExportSettings = Pick<
     | "onSlidesTemplateIdChange"
     | "onAttachmentChange"
     | "onAttachmentRemove"
+    | "onAttachmentsSelect"
 > & {
     setParametersWire: (wire: Record<string, IDashboardExportParameter[]> | undefined) => void;
 };

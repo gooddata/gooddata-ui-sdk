@@ -43,7 +43,6 @@ import {
 } from "@gooddata/sdk-model";
 
 import { type FromEntities } from "../types.js";
-import { subDayYamlGranularity } from "../utils/absoluteGranularityDateFilter.js";
 import { CoreErrorCode, type IErrorContext, newError, updateErrorContext } from "../utils/errors.js";
 import { matchConditionToYaml, parseDateValuesToYaml } from "../utils/filterUtils.js";
 import { parseGranularity } from "../utils/granularityUtils.js";
@@ -495,10 +494,6 @@ export function declarativeAbsoluteDateFilterToYaml(
     // base date filter attributes
 
     map.add(new Pair("type", "date_filter"));
-    const granularity = subDayYamlGranularity(parseGranularity(absoluteDateFilter.granularity ?? null));
-    if (granularity) {
-        map.add(new Pair("granularity", granularity));
-    }
 
     map.add(new Pair("from", absoluteDateFilter.from));
     map.add(new Pair("to", absoluteDateFilter.to));

@@ -37,7 +37,10 @@ vi.mock("../../contexts/ScheduledEmailDialogContext.js", () => ({
 }));
 
 vi.mock("../../contexts/AutomationsContext.js", () => ({
-    useAutomationsContext: () => ({ isFilterRestricted: () => false }),
+    useAutomationsContext: () => ({
+        isFilterRestricted: () => false,
+        features: { enableScheduledExportMultipleAttachments: false },
+    }),
 }));
 
 vi.mock("../../shared/filters/index.js", () => ({

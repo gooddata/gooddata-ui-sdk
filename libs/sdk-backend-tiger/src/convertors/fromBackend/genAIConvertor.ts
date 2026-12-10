@@ -17,6 +17,7 @@ import {
     type AiInteractionStepResponse,
     type AiKeyDriverAnalysis,
     type AiMultipartContentPartsInner,
+    type AiPublisherDocumentReferences,
     type AiSearchObject,
     type AiSearchRelationship,
     type AiSendClarifyingAnswersContent,
@@ -68,6 +69,7 @@ import {
     type IDashboard,
     type IFilterContext,
     type IFilterContextDefinition,
+    type IInsight,
     type ISemanticSearchRelationship,
     type ISemanticSearchResultItem,
     type ITempFilterContext,
@@ -91,7 +93,10 @@ import type { FormattingLocale } from "./dateFormatting/defaultDateFormatter.js"
 import { type DateNormalizer } from "./dateFormatting/types.js";
 import { cloneWithSanitizedIds } from "./IdSanitization.js";
 import { visualizationObjectsItemToInsight } from "./InsightConverter.js";
-import { convertPublisherDocumentPart } from "./publisherDocumentPartConvertor.js";
+import {
+    convertPublisherDocumentPart,
+    isPublisherDocumentReportPart,
+} from "./publisherDocumentPartConvertor.js";
 import { convertPublisherDocumentPartV2 } from "./publisherDocumentPartConvertorV2.js";
 
 export function convertChatConversationFromBackend(conversation: AiConversationResponse): IChatConversation {
@@ -238,6 +243,15 @@ function convertChatConversationContentFromBackend(
                 callId: content.callId,
                 result: tryParseJson(content.result),
             };
+        case "collectedReferences":
+            return {
+                type: "references",
+                references: content.references.map(({ id, type, title }) => ({
+                    id,
+                    title,
+                    type: type as ObjectType,
+                })),
+            };
         case "skillsActivated":
             return {
                 type: "skillsActivated",
@@ -322,6 +336,10 @@ function convertMultipartPart(
     locale?: FormattingLocale,
     timezone?: string,
 ): IChatConversationMultipartPart | undefined {
+    // A report part is told by its type as sent, so it converts whether or not the API client lists it.
+    if (isPublisherDocumentReportPart(part)) {
+        return convertPublisherDocumentPart(part);
+    }
     switch (part.type) {
         case "text":
             return {
@@ -362,10 +380,13 @@ function convertMultipartPart(
                 ...applyDashboardPatch(history, siblings, part.patch),
             };
         }
-        case "report":
-            return convertPublisherDocumentPart(part);
-        case "document":
-            return convertPublisherDocumentPartV2(part);
+        case "document": {
+            const insights = buildNewInsights(part.references);
+            return {
+                ...convertPublisherDocumentPartV2(part),
+                ...(insights.length > 0 ? { insights } : {}),
+            };
+        }
         case "kda":
             if (!part.kda) {
                 return undefined;
@@ -888,8 +909,40 @@ function applyDashboardDefinition(part: AiDashboardPart) {
     };
 }
 
+/**
+ * The charts a document draft shows that the workspace does not hold yet, as draft insights under the
+ * ids their bodies carry, as a dashboard draft gets them.
+ */
+function buildNewInsights(references: AiPublisherDocumentReferences | null | undefined): IInsight[] {
+    const entities = buildDatasetEntities(references);
+    // A chart that cannot be read is left out rather than losing the whole document part.
+    return (references?.new_visualizations ?? []).flatMap((vis) => {
+        const data = vis as AacVisualisation;
+        try {
+            const insight = visualizationObjectsItemToInsight({
+                type: "visualizationObject",
+                id: data.id,
+                attributes: yamlVisualisationToDeclarative(
+                    entities,
+                    data,
+                ) as JsonApiVisualizationObjectOut["attributes"],
+            });
+            insight.insight.isDraft = true;
+            return [insight];
+        } catch (e) {
+            console.error("Failed to convert a new visualization of the document", data.id, e);
+            return [];
+        }
+    });
+}
+
 function buildDatasetEntities(
-    references: AiDashboardReferences | AiVisualizationReferences | null | undefined,
+    references:
+        | AiDashboardReferences
+        | AiVisualizationReferences
+        | AiPublisherDocumentReferences
+        | null
+        | undefined,
 ): ExportEntities {
     const dateDatasets: ExportEntities =
         references?.datedatasets?.map((ds) => {
@@ -933,7 +986,12 @@ function buildDatasetEntities(
 type AiReferencesWithMetrics = AiDashboardReferences & { metrics?: object[] };
 
 function getReferencedMetrics(
-    references: AiDashboardReferences | AiVisualizationReferences | null | undefined,
+    references:
+        | AiDashboardReferences
+        | AiVisualizationReferences
+        | AiPublisherDocumentReferences
+        | null
+        | undefined,
 ): AacMetric[] {
     return ((references as AiReferencesWithMetrics | null | undefined)?.metrics ?? []) as AacMetric[];
 }

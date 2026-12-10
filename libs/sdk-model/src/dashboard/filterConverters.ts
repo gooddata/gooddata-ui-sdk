@@ -331,7 +331,6 @@ export function dashboardDateFilterToDateFilterByWidget(
             {
                 localIdentifier: filter.dateFilter.localIdentifier,
                 emptyValueHandling: filter.dateFilter.emptyValueHandling,
-                granularity: filter.dateFilter.granularity,
             },
         );
     }
@@ -394,7 +393,6 @@ export function dashboardDateFilterToDateFilterByDateDataSet(
             {
                 localIdentifier: filter.dateFilter.localIdentifier,
                 emptyValueHandling: filter.dateFilter.emptyValueHandling,
-                granularity: filter.dateFilter.granularity,
             },
         );
     }

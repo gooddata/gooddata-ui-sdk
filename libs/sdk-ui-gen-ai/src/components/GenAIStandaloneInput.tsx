@@ -86,6 +86,10 @@ export type GenAIStandaloneInputProps = Omit<GenAiStoreProps, "children"> & {
      * Skills an agent must support to be listed in the input.
      */
     requiredSkills?: AgentCustomSkill[];
+    /**
+     * Skills of which an agent must support at least one to be listed in the input.
+     */
+    anyOfSkills?: AgentCustomSkill[];
 };
 
 function StandaloneInputContent({
@@ -99,11 +103,12 @@ function StandaloneInputContent({
     placeholder,
     autofocus = true,
     requiredSkills,
+    anyOfSkills,
 }: Omit<GenAIStandaloneInputProps, keyof GenAiStoreProps>) {
     const intl = useIntl();
     const [value, setValue] = useState("");
     const [editorApi, setApi] = useState<EditorView | null>(null);
-    const { selectedAgentId, agents } = useGenAIStandaloneInputData(requiredSkills);
+    const { selectedAgentId, agents } = useGenAIStandaloneInputData(requiredSkills, anyOfSkills);
     // The input's store never has a current conversation, so the pick lives in the global selection.
     const selectedEffort = useSelector(selectedEffortSelector);
 

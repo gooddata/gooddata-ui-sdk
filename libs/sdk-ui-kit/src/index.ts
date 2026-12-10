@@ -709,6 +709,7 @@ export { Reset as IconReset } from "./Icon/icons/Reset.js";
 export { RichText as IconRichText } from "./Icon/icons/RichText.js";
 export { Rows as IconRows, type IRowsIconProps } from "./Icon/icons/Rows.js";
 export { Run as IconRun } from "./Icon/icons/Run.js";
+export { S3 as IconS3 } from "./Icon/icons/S3.js";
 export { Save as IconSave } from "./Icon/icons/Save.js";
 export { Schedule as IconSchedule } from "./Icon/icons/Schedule.js";
 export { Search as IconSearch } from "./Icon/icons/Search.js";

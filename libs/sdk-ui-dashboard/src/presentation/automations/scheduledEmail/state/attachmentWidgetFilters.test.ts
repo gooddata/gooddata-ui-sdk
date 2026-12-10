@@ -1,0 +1,251 @@
+// (C) 2026 GoodData Corporation
+
+import { describe, expect, it } from "vitest";
+
+import {
+    type FilterContextItem,
+    type IExportDefinitionMetadataObjectDefinition,
+    type IInsight,
+    type IInsightWidget,
+    type WidgetAttachmentType,
+    idRef,
+} from "@gooddata/sdk-model";
+
+import type { IAutomationFiltersTab } from "../../../../model/store/filtering/types.js";
+import { type IScheduledEmailDialogAttachmentWidget } from "../../contexts/ScheduledEmailDialogContext.js";
+
+import {
+    type IAttachmentFilterSelection,
+    getAttachmentWidgetExportFilters,
+    withAttachmentWidgetExportFilters,
+} from "./attachmentWidgetFilters.js";
+
+const attributeFilter = (displayForm: string): FilterContextItem => ({
+    attributeFilter: {
+        displayForm: idRef(displayForm),
+        negativeSelection: true,
+        attributeElements: { uris: ["excluded"] },
+        localIdentifier: displayForm,
+    },
+});
+
+const region = attributeFilter("label.region");
+const product = attributeFilter("label.product");
+const hidden = attributeFilter("label.hidden");
+
+const insight: IInsight = {
+    insight: {
+        identifier: "insight-1",
+        uri: "/insight-1",
+        ref: idRef("insight-1", "insight"),
+        title: "Insight",
+        visualizationUrl: "local:table",
+        buckets: [],
+        filters: [],
+        sorts: [],
+        properties: {},
+    },
+};
+
+const newWidget = (identifier: string, ignoredDisplayForms: string[] = []): IInsightWidget => ({
+    type: "insight",
+    insight: idRef("insight-1", "insight"),
+    ref: idRef(identifier),
+    uri: `/${identifier}`,
+    identifier,
+    localIdentifier: identifier,
+    title: identifier,
+    description: "",
+    ignoreDashboardFilters: ignoredDisplayForms.map((displayForm) => ({
+        type: "attributeFilterReference",
+        displayForm: idRef(displayForm),
+    })),
+    drills: [],
+});
+
+const selection = (overrides: Partial<IAttachmentFilterSelection> = {}): IAttachmentFilterSelection => ({
+    filters: [region, product],
+    hiddenFilters: [],
+    commonDateFilterId: undefined,
+    storeFilters: true,
+    ...overrides,
+});
+
+const tab = (
+    tabId: string,
+    hiddenFilters: FilterContextItem[],
+    defaultSelectedFilters: FilterContextItem[] = [],
+) => ({ tabId, hiddenFilters, defaultSelectedFilters }) as unknown as IAutomationFiltersTab;
+
+describe("getAttachmentWidgetExportFilters", () => {
+    it("takes the selection without the filters the widget ignores", () => {
+        const filters = getAttachmentWidgetExportFilters(
+            newWidget("w1", ["label.product"]),
+            insight,
+            "tab-1",
+            selection(),
+        );
+
+        expect(filters.dashboardFilters).toEqual([region]);
+        expect(filters.widgetFilters).toHaveLength(1);
+        expect(filters.widgetFiltersWithInsight).toHaveLength(1);
+    });
+
+    it("takes the selection and the hidden filters of the widget's tab", () => {
+        const filters = getAttachmentWidgetExportFilters(
+            newWidget("w1"),
+            insight,
+            "tab-2",
+            selection({
+                filtersByTab: { "tab-1": [product], "tab-2": [region] },
+                tabs: [tab("tab-1", []), tab("tab-2", [hidden])],
+            }),
+        );
+
+        expect(filters.dashboardFilters).toEqual([region, hidden]);
+    });
+
+    it("takes the defaults of a tab without a selection of its own", () => {
+        const filters = getAttachmentWidgetExportFilters(
+            newWidget("w1"),
+            insight,
+            "tab-2",
+            selection({
+                filtersByTab: { "tab-1": [region] },
+                tabs: [tab("tab-1", []), tab("tab-2", [], [product])],
+            }),
+        );
+
+        expect(filters.dashboardFilters).toEqual([product]);
+    });
+
+    it("leaves out the hidden filters the widget ignores", () => {
+        const filters = getAttachmentWidgetExportFilters(
+            newWidget("w1", ["label.hidden"]),
+            insight,
+            undefined,
+            selection({ hiddenFilters: [hidden] }),
+        );
+
+        expect(filters.dashboardFilters).toEqual([region, product]);
+        expect(filters.widgetFilters).toHaveLength(2);
+    });
+
+    it("falls back to the selection of a dashboard without tabs", () => {
+        const filters = getAttachmentWidgetExportFilters(
+            newWidget("w1"),
+            insight,
+            "tab-3",
+            selection({ filtersByTab: { "tab-1": [product] }, hiddenFilters: [hidden] }),
+        );
+
+        expect(filters.dashboardFilters).toEqual([region, product, hidden]);
+    });
+
+    it("gives no filters when the schedule does not store them", () => {
+        expect(
+            getAttachmentWidgetExportFilters(
+                newWidget("w1"),
+                insight,
+                "tab-1",
+                selection({ storeFilters: false }),
+            ),
+        ).toEqual({
+            dashboardFilters: undefined,
+            widgetFilters: undefined,
+            widgetFiltersWithInsight: undefined,
+        });
+    });
+});
+
+describe("withAttachmentWidgetExportFilters", () => {
+    const widgetExport = (
+        widget: string,
+        format: WidgetAttachmentType,
+        filters?: FilterContextItem[],
+    ): IExportDefinitionMetadataObjectDefinition => ({
+        type: "exportDefinition",
+        title: widget,
+        requestPayload: {
+            type: "visualizationObject",
+            fileName: widget,
+            format,
+            content: { visualizationObject: "insight-1", widget, ...(filters ? { filters } : {}) },
+        },
+    });
+    const dashboardExport: IExportDefinitionMetadataObjectDefinition = {
+        type: "exportDefinition",
+        title: "Dashboard",
+        requestPayload: {
+            type: "dashboard",
+            fileName: "Dashboard",
+            format: "PDF",
+            content: { dashboard: "dashboard-1", filters: [product] },
+        },
+    };
+    const attachmentWidgets: IScheduledEmailDialogAttachmentWidget[] = [
+        { widget: newWidget("w1", ["label.product"]), insight, tabId: "tab-1", isOnActiveTab: true },
+        { widget: newWidget("w2"), insight, tabId: "tab-2", isOnActiveTab: false },
+        { widget: newWidget("w3"), tabId: "tab-1", isOnActiveTab: true },
+    ];
+
+    it("writes the selection of its tab to every widget export whose widget and insight are known", () => {
+        const result = withAttachmentWidgetExportFilters(
+            [
+                dashboardExport,
+                widgetExport("w1", "PNG", []),
+                widgetExport("w2", "XLSX", []),
+                widgetExport("w3", "PNG", [hidden]),
+                widgetExport("deleted", "PNG", [hidden]),
+            ],
+            attachmentWidgets,
+            selection({ filtersByTab: { "tab-1": [region, product], "tab-2": [product] } }),
+        );
+
+        expect(result?.map(({ requestPayload }) => requestPayload.content.filters)).toEqual([
+            [product],
+            [region],
+            [product],
+            [hidden],
+            [hidden],
+        ]);
+    });
+
+    it("writes only the widgets on the given tabs", () => {
+        const result = withAttachmentWidgetExportFilters(
+            [widgetExport("w1", "PNG", []), widgetExport("w2", "PNG", [])],
+            attachmentWidgets,
+            selection({ filtersByTab: { "tab-1": [region] } }),
+            ["tab-1"],
+        );
+
+        expect(result?.map(({ requestPayload }) => requestPayload.content.filters)).toEqual([[region], []]);
+    });
+
+    it("keeps the filters of a raw CSV export of a widget on another tab", () => {
+        const onOpenTab = widgetExport("w1", "CSV_RAW", []);
+        const onOtherTab = widgetExport("w2", "CSV_RAW", [region]);
+
+        const result = withAttachmentWidgetExportFilters(
+            [onOpenTab, onOtherTab],
+            attachmentWidgets,
+            selection({ filtersByTab: { "tab-1": [region], "tab-2": [product] } }),
+        );
+
+        expect(result?.[0]).not.toEqual(onOpenTab);
+        expect(result?.[1]).toBe(onOtherTab);
+    });
+
+    it("removes the filters of the widget exports when the schedule does not store them", () => {
+        const result = withAttachmentWidgetExportFilters(
+            [widgetExport("w1", "CSV", [region])],
+            attachmentWidgets,
+            selection({ storeFilters: false }),
+        );
+
+        expect(result?.[0].requestPayload.content).toEqual({
+            visualizationObject: "insight-1",
+            widget: "w1",
+        });
+    });
+});

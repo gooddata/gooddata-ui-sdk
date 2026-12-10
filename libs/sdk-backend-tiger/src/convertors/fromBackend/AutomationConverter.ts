@@ -73,6 +73,7 @@ import { _compact } from "@gooddata/util";
 
 import { convertSkippingNotSupported } from "../../utils/convertSkippingNotSupported.js";
 import { fixNumber } from "../../utils/fixNumber.js";
+import { convertAutomationMetadataFromTiger } from "../shared/automationMetadataConverter.js";
 
 import { convertFilter } from "./afm/FilterConverter.js";
 import { convertMeasure } from "./afm/MeasureConverter.js";
@@ -299,7 +300,7 @@ export function convertAutomation(
     const evaluationModeObj = evaluationMode ? { evaluationMode } : {};
     const metadataObj = metadata
         ? {
-              metadata,
+              metadata: convertAutomationMetadataFromTiger(metadata),
           }
         : {};
     const unavailable = resolveAutomationUnavailableReferences(automation, restricted);

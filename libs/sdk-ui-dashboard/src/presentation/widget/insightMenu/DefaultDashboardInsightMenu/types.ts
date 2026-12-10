@@ -1,9 +1,11 @@
 // (C) 2025-2026 GoodData Corporation
 
+import { type ScheduledEmailDialogAttachmentDisabledReason } from "../../../automations/contexts/ScheduledEmailDialogContext.js";
+
 /**
  * @internal
  */
-export type SchedulingDisabledReason = "incompatibleWidget" | "oldWidget" | "disabledOnInsight";
+export type SchedulingDisabledReason = ScheduledEmailDialogAttachmentDisabledReason;
 
 /**
  * @internal

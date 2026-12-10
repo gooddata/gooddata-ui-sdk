@@ -10,6 +10,8 @@ export {
     type ActionsApiWorkspaceResolveAllSettingsRequest,
     ActionsApi_ResolveAllEntitlements,
     ActionsApi_ResolveAllSettingsWithoutWorkspace,
+    ActionsApi_ResolveCatalogCollection,
+    type ActionsApiResolveCatalogCollectionRequest,
     ActionsApi_DeleteWorkspaceAutomations,
     type ActionsApiDeleteWorkspaceAutomationsRequest,
     ActionsApi_PauseWorkspaceAutomations,

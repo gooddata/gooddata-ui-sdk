@@ -1,6 +1,8 @@
 // (C) 2026 GoodData Corporation
 
-import { renderHook } from "@testing-library/react";
+import { type ReactNode } from "react";
+
+import { act, renderHook, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -8,9 +10,13 @@ import {
     type IExportDefinitionMetadataObject,
     type IInsight,
     type IInsightWidget,
+    type INotificationChannelIdentifier,
+    type NotificationChannelDestinationType,
     idRef,
 } from "@gooddata/sdk-model";
+import { ToastsCenterContextProvider } from "@gooddata/sdk-ui-kit";
 
+import { IntlWrapper } from "../../../presentation/localization/IntlWrapper.js";
 import { type AutomationInteractionData } from "../../events/userInteraction.js";
 import { selectInsights } from "../../store/insights/insightsSelectors.js";
 import { selectNotificationChannels } from "../../store/notificationChannels/notificationChannelsSelectors.js";
@@ -32,10 +38,14 @@ vi.mock("../useDashboardUserInteraction.js", () => ({
     useDashboardUserInteraction: () => ({ automationInteraction }),
 }));
 
-vi.mock("@gooddata/sdk-ui-kit", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("@gooddata/sdk-ui-kit")>();
-    return { ...actual, useToastMessage: () => ({ addSuccess: vi.fn(), addError: vi.fn() }) };
-});
+// the toasts the hook adds render in English, as a person sees them
+function DashboardToasts({ children }: { children: ReactNode }) {
+    return (
+        <IntlWrapper>
+            <ToastsCenterContextProvider>{children}</ToastsCenterContextProvider>
+        </IntlWrapper>
+    );
+}
 
 const WIDGET: IInsightWidget = {
     type: "insight",
@@ -100,9 +110,11 @@ describe("useDashboardScheduledEmailsDialog", () => {
         state.set(selectWidgets, [WIDGET]);
         state.set(selectInsights, [INSIGHT]);
         state.set(selectNotificationChannels, []);
-        const { result } = renderHook(() => useDashboardScheduledEmailsDialog());
+        const { result } = renderHook(() => useDashboardScheduledEmailsDialog(), {
+            wrapper: DashboardToasts,
+        });
 
-        result.current.onScheduleEmailingCreateSuccess(SCHEDULE);
+        act(() => result.current.onScheduleEmailingCreateSuccess(SCHEDULE));
 
         expect(automationInteraction).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
@@ -114,5 +126,65 @@ describe("useDashboardScheduledEmailsDialog", () => {
                 ],
             }),
         );
+    });
+
+    it.each<[string, NotificationChannelDestinationType]>([
+        ["email", "smtp"],
+        ["a webhook", "webhook"],
+        ["the Notification Panel", "inPlatform"],
+        ["Amazon S3", "s3"],
+    ])("tells a person the export is scheduled when it goes to %s", async (_, destinationType) => {
+        const destination: INotificationChannelIdentifier = {
+            type: "notificationChannel",
+            id: "destination",
+            title: "Destination",
+            destinationType,
+        };
+        state.set(selectWidgets, [WIDGET]);
+        state.set(selectInsights, [INSIGHT]);
+        state.set(selectNotificationChannels, [destination]);
+        const { result } = renderHook(() => useDashboardScheduledEmailsDialog(), {
+            wrapper: DashboardToasts,
+        });
+
+        act(() =>
+            result.current.onScheduleEmailingCreateSuccess({
+                ...SCHEDULE,
+                notificationChannel: destination.id,
+            }),
+        );
+
+        const toasts = await screen.findByRole("region");
+        expect(within(toasts).getByText("Success: Export scheduled.")).toBeInTheDocument();
+    });
+
+    it.each<[string, (dialog: ReturnType<typeof useDashboardScheduledEmailsDialog>) => void, string]>([
+        [
+            "the export could not be scheduled",
+            (dialog) => dialog.onScheduleEmailingCreateError(),
+            "Error: Unable to schedule the export — try again later.",
+        ],
+        [
+            "the schedule is saved",
+            (dialog) => dialog.onScheduleEmailingUpdateSuccess(),
+            "Success: Schedule saved.",
+        ],
+        [
+            "the schedule could not be saved",
+            (dialog) => dialog.onScheduleEmailingUpdateError(),
+            "Error: Unable to save the schedule — try again later.",
+        ],
+    ])("tells a person %s, whatever its destination", async (_, callback, text) => {
+        state.set(selectWidgets, []);
+        state.set(selectInsights, []);
+        state.set(selectNotificationChannels, []);
+        const { result } = renderHook(() => useDashboardScheduledEmailsDialog(), {
+            wrapper: DashboardToasts,
+        });
+
+        act(() => callback(result.current));
+
+        const toasts = await screen.findByRole("region");
+        expect(within(toasts).getByText(text)).toBeInTheDocument();
     });
 });

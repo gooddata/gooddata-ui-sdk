@@ -16,6 +16,7 @@ import { ScheduledEmailDialogRecurrence } from "../blocks/ScheduledEmailDialogRe
 import { ScheduledEmailDialogShell } from "../blocks/ScheduledEmailDialogShell.js";
 import { ScheduledEmailDialogSubject } from "../blocks/ScheduledEmailDialogSubject.js";
 import { ScheduledEmailDialogWidgetAttachments } from "../blocks/ScheduledEmailDialogWidgetAttachments.js";
+import { useScheduledExportDestinationFields } from "../state/scheduledExportDestinationFields.js";
 import { useScheduledExportDraft } from "../state/ScheduledExportDraftContext.js";
 import { useSaveScheduledEmailToBackend } from "../state/useSaveScheduledEmailToBackend.js";
 import {
@@ -109,6 +110,7 @@ function DefaultScheduledEmailDialogBody({
     const RecipientsSlot = slots?.Recipients;
 
     const { canSelectScheduleTimezone } = useScheduledExportDraft();
+    const fields = useScheduledExportDestinationFields();
     const { handleSaveScheduledEmail, isSavingScheduledEmail, savingErrorMessage } =
         useSaveScheduledEmailToBackend({ onCreateSuccess, onCreateError, onUpdateSuccess, onUpdateError });
 
@@ -147,14 +149,16 @@ function DefaultScheduledEmailDialogBody({
                 <DefaultScheduledEmailDialogDestination {...destinationDefaultProps} />
             )}
             <ContentDivider className="gd-divider-with-margin" />
-            {RecipientsSlot ? (
-                <RecipientsSlot
-                    Default={DefaultScheduledEmailDialogRecipients}
-                    defaultProps={recipientsDefaultProps}
-                />
-            ) : (
-                <DefaultScheduledEmailDialogRecipients {...recipientsDefaultProps} />
-            )}
+            {fields.recipients ? (
+                RecipientsSlot ? (
+                    <RecipientsSlot
+                        Default={DefaultScheduledEmailDialogRecipients}
+                        defaultProps={recipientsDefaultProps}
+                    />
+                ) : (
+                    <DefaultScheduledEmailDialogRecipients {...recipientsDefaultProps} />
+                )
+            ) : null}
             <ScheduledEmailDialogSubject onKeyDownSubmit={handleSaveScheduledEmail} />
             <ScheduledEmailDialogMessage />
             <ScheduledEmailDialogAttachments />

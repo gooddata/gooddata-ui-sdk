@@ -689,7 +689,7 @@ function useHandlers({ visualization, setSaveDialogOpen }: IUseHandlersProps) {
                         id: visualization.insight.identifier,
                         type: "visualization",
                         workspaceId,
-                        newTab: e.metaKey,
+                        newTab: e.metaKey || e.ctrlKey,
                         preventDefault: e.preventDefault.bind(e),
                         itemUrl: getVisualizationHref(
                             workspaceId,
@@ -729,7 +729,7 @@ function useHandlers({ visualization, setSaveDialogOpen }: IUseHandlersProps) {
                     id: visualization.insight.identifier,
                     type: "visualization",
                     workspaceId,
-                    newTab: e.metaKey,
+                    newTab: e.metaKey || e.ctrlKey,
                     preventDefault: e.preventDefault.bind(e),
                     itemUrl: getAbsoluteVisualizationHref(
                         workspaceId,

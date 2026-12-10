@@ -258,17 +258,6 @@ export interface IAbsoluteDateFilterBody extends IIdentifiableFilter {
     to: string;
 
     /**
-     * Granularity of the selected periods. When not set, the range is a plain range of days.
-     *
-     * 'from' and 'to' stay day-level even when this is set: they are the first day of the first
-     * selected period and the last day of the last selected period.
-     *
-     * @deprecated For whole weeks, months, quarters and years use {@link IAbsoluteGranularityDateFilter}.
-     * This field will be removed in the next major version.
-     */
-    granularity?: DateAttributeGranularity;
-
-    /**
      * How to treat empty date values.
      */
     emptyValueHandling?: EmptyValues;
@@ -1438,11 +1427,6 @@ export interface IAbsoluteDateFilterValues {
     from: string;
     to: string;
     dataSet?: ObjRef;
-    /**
-     * @deprecated For whole weeks, months, quarters and years use {@link IAbsoluteGranularityDateFilter}.
-     * This field will be removed in the next major version.
-     */
-    granularity?: DateAttributeGranularity;
     emptyValueHandling?: EmptyValues;
 }
 
@@ -1460,13 +1444,11 @@ export function absoluteDateFilterValues(
 ): IAbsoluteDateFilterValues {
     invariant(filter, "filter must be specified");
     const emptyValueHandling = filter.absoluteDateFilter.emptyValueHandling;
-    const granularity = filter.absoluteDateFilter.granularity;
 
     return {
         from: filter.absoluteDateFilter.from,
         to: filter.absoluteDateFilter.to,
         ...(includeDataSet ? { dataSet: filter.absoluteDateFilter.dataSet } : {}),
-        ...(granularity === undefined ? {} : { granularity }),
         ...(emptyValueHandling === undefined ? {} : { emptyValueHandling }),
     };
 }

@@ -847,7 +847,7 @@ export type IChatConversationComposeAnswerDetail = {
 };
 
 // @internal
-export type IChatConversationContent = IChatConversationTextContent | IChatConversationClarifyingAnswersContent | IChatConversationReasoningContent | IChatConversationMultipartContent | IChatConversationSkillActivatedContent | IChatConversationToolCallContent | IChatConversationToolResultContent;
+export type IChatConversationContent = IChatConversationTextContent | IChatConversationClarifyingAnswersContent | IChatConversationReasoningContent | IChatConversationMultipartContent | IChatConversationSkillActivatedContent | IChatConversationToolCallContent | IChatConversationReferences | IChatConversationToolResultContent;
 
 // @internal
 export type IChatConversationCreateOptions = {
@@ -991,12 +991,23 @@ export type IChatConversationPublisherDocumentContent = {
 export type IChatConversationPublisherDocumentContentV2 = Omit<IChatConversationPublisherDocumentContent, "type" | "publisherDocument"> & {
     type: "publisherDocumentV2";
     publisherDocument: IPublisherDocumentDefinitionV2 | null;
+    insights?: IInsight[];
 };
 
 // @internal
 export type IChatConversationReasoningContent = {
     type: "reasoning";
     summary: string;
+};
+
+// @internal
+export type IChatConversationReferences = {
+    type: "references";
+    references: {
+        type: ObjectType;
+        id: string;
+        title?: string;
+    }[];
 };
 
 // @internal
@@ -3112,6 +3123,9 @@ export function isChatConversationPublisherDocumentContentV2(content: IChatConve
 
 // @internal
 export function isChatConversationReasoningContent(content: IChatConversationContent): content is IChatConversationReasoningContent;
+
+// @internal
+export function isChatConversationReferences(content: IChatConversationContent): content is IChatConversationReferences;
 
 // @internal
 export function isChatConversationSearchContent(content: IChatConversationMultipartPart): content is IChatConversationSearchContent;

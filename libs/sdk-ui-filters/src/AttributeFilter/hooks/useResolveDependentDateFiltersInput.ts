@@ -81,7 +81,6 @@ export const useResolveDependentDateFiltersInput = (
                     return newAbsoluteDateFilter(dataSet!, from!.toString(), to!.toString(), {
                         localIdentifier,
                         emptyValueHandling,
-                        granularity,
                     });
                 }
             })

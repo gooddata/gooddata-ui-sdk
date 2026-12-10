@@ -24,20 +24,13 @@ describe("ConversationThread.resavePublisherDocument", () => {
         request.mockResolvedValue({ status: 204 });
     });
 
-    it("records the saved report under the draft's name in the conversation", async () => {
-        await threadOf("conversation").resavePublisherDocument("report_1", "saved-1");
+    it.each([
+        ["of no named format", undefined],
+        ["named as v2", { format: "aac-v2" as const }],
+    ])("records a saved document %s under the draft's name in the conversation", async (_, options) => {
+        await threadOf("conversation").resavePublisherDocument("report_2", "saved-2", options);
 
         expect(request).toHaveBeenCalledTimes(1);
-        expect(request.mock.calls[0][0]).toMatchObject({
-            method: "PATCH",
-            url: "/api/v1/ai/workspaces/workspace/chat/conversations/conversation/reports/report_1",
-        });
-        expect(JSON.parse(request.mock.calls[0][0].data)).toEqual({ id: "saved-1" });
-    });
-
-    it("records a saved v2 document through the documents path", async () => {
-        await threadOf("conversation").resavePublisherDocument("report_2", "saved-2", { format: "aac-v2" });
-
         expect(request.mock.calls[0][0]).toMatchObject({
             method: "PATCH",
             url: "/api/v1/ai/workspaces/workspace/chat/conversations/conversation/documents/report_2",
@@ -45,19 +38,19 @@ describe("ConversationThread.resavePublisherDocument", () => {
         expect(JSON.parse(request.mock.calls[0][0].data)).toEqual({ id: "saved-2" });
     });
 
-    it("records a saved v1 report through the reports path", async () => {
-        await threadOf("conversation").resavePublisherDocument("report_1", "saved-1", { format: "aac-v1" });
+    it("sends nothing for a saved v1 draft, and still resolves", async () => {
+        await expect(
+            threadOf("conversation").resavePublisherDocument("report_1", "saved-1", { format: "aac-v1" }),
+        ).resolves.toBeUndefined();
 
-        expect(request.mock.calls[0][0].url).toBe(
-            "/api/v1/ai/workspaces/workspace/chat/conversations/conversation/reports/report_1",
-        );
+        expect(request).not.toHaveBeenCalled();
     });
 
     it("puts the client's base path in front of the path", async () => {
         await threadOf("conversation", "https://acme.test").resavePublisherDocument("report_1", "saved-1");
 
         expect(request.mock.calls[0][0].url).toBe(
-            "https://acme.test/api/v1/ai/workspaces/workspace/chat/conversations/conversation/reports/report_1",
+            "https://acme.test/api/v1/ai/workspaces/workspace/chat/conversations/conversation/documents/report_1",
         );
     });
 
@@ -65,7 +58,7 @@ describe("ConversationThread.resavePublisherDocument", () => {
         await threadOf("conversation").resavePublisherDocument("a/b?c#d", "saved-1");
 
         expect(request.mock.calls[0][0].url).toBe(
-            "/api/v1/ai/workspaces/workspace/chat/conversations/conversation/reports/a%2Fb%3Fc%23d",
+            "/api/v1/ai/workspaces/workspace/chat/conversations/conversation/documents/a%2Fb%3Fc%23d",
         );
     });
 

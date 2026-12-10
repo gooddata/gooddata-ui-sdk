@@ -33,10 +33,12 @@ function renderInputData({
     availableAgents = agents,
     selectedAgentId,
     requiredSkills,
+    anyOfSkills,
 }: {
     availableAgents?: GenAIAgent[];
     selectedAgentId?: string;
     requiredSkills?: AgentCustomSkill[];
+    anyOfSkills?: AgentCustomSkill[];
 } = {}) {
     const store = configureStore({
         reducer: { messages: messagesSliceReducer },
@@ -53,7 +55,7 @@ function renderInputData({
         return <Provider store={store}>{children}</Provider>;
     }
     return {
-        ...renderHook(({ skills }) => useGenAIStandaloneInputData(skills), {
+        ...renderHook(({ skills }) => useGenAIStandaloneInputData(skills, anyOfSkills), {
             wrapper: Wrapper,
             initialProps: { skills: requiredSkills },
         }),
@@ -86,6 +88,33 @@ describe("useGenAIStandaloneInputData selection", () => {
         rerender({ skills: [] });
         expect(result.current.agents).toEqual(agents);
         expect(result.current.selectedAgentId).toBe("sales");
+    });
+
+    it("lists the agents that support at least one of the alternative skills", () => {
+        const builders: GenAIAgent[] = [
+            { id: "current", title: "Current", effectiveSkills: ["document_builder"] },
+            { id: "legacy", title: "Legacy", effectiveSkills: ["report_builder"] },
+            { id: "both", title: "Both", effectiveSkills: ["report_builder", "document_builder"] },
+            { id: "other", title: "Other", effectiveSkills: ["alert"] },
+            { id: "unskilled", title: "No skills" },
+        ];
+
+        const { result } = renderInputData({
+            availableAgents: builders,
+            anyOfSkills: ["document_builder", "report_builder"],
+        });
+
+        expect(result.current.agents?.map((agent) => agent.id)).toEqual(["current", "legacy", "both"]);
+        expect(result.current.selectedAgentId).toBe("current");
+    });
+
+    it("requires every required skill next to one of the alternatives", () => {
+        const { result } = renderInputData({
+            requiredSkills: ["alert"],
+            anyOfSkills: ["anomaly_detection", "document_builder"],
+        });
+
+        expect(result.current.agents).toEqual([agents[1]]);
     });
 
     it("returns no selection when no agent matches the required skills", () => {

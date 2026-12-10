@@ -20,6 +20,7 @@ import {
     useIdPrefixed,
 } from "@gooddata/sdk-ui-kit";
 
+import { getNotificationChannelTitle } from "../../../../../../model/store/notificationChannels/notificationChannelTitle.js";
 import { DEFAULT_DROPDOWN_ALIGN_POINTS } from "../../constants.js";
 
 const DROPDOWN_WIDTH = 199;
@@ -32,6 +33,7 @@ interface IDestinationItem {
 interface IDestinationSelectProps {
     notificationChannels: INotificationChannelIdentifier[] | INotificationChannelMetadataObject[];
     selectedItemId: string | undefined;
+    isNotificationChannelDeleted?: boolean;
     onChange: (selectedItemId: string) => void;
     closeOnParentScroll?: boolean;
     overlayPositionType?: OverlayPositionType;
@@ -40,16 +42,18 @@ interface IDestinationSelectProps {
 export function DestinationSelect({
     notificationChannels,
     selectedItemId,
+    isNotificationChannelDeleted,
     onChange,
     closeOnParentScroll,
     overlayPositionType,
 }: IDestinationSelectProps) {
     const intl = useIntl();
+    // The list keeps the order it is given: the notification channel selectors return it by title, A to Z.
     const items = useMemo(() => {
         return (
             notificationChannels?.map((wh): IDestinationItem => ({
                 id: wh.id,
-                title: wh?.title ?? wh.id,
+                title: getNotificationChannelTitle(wh),
             })) ?? []
         );
     }, [notificationChannels]);
@@ -61,25 +65,47 @@ export function DestinationSelect({
     const accessibilityValue = "schedule.destination";
     const labelId = useIdPrefixed("destinationLabel");
     const missingDestinationId = useIdPrefixed("destinationMissing");
+    const deletedDestinationId = useIdPrefixed("destinationDeleted");
     const isEmpty = items.length === 0;
+    // Without this the field of a schedule whose destination was deleted is an empty button and the
+    // author cannot tell why. With no destination left at all, the empty state below explains the
+    // field instead.
+    const isSelectedDestinationDeleted = !isEmpty && !!isNotificationChannelDeleted;
 
-    // Registers the "no destination" warning in the dialog's validation tree, so the disabled submit
-    // button references it through its validation-driven aria-describedby.
+    // Registers what is wrong with the destination in the dialog's validation tree, so the blocked
+    // submit button references it through its validation-driven aria-describedby. Both cases block
+    // submit: the dialog's validity has no destination to save the schedule to either way.
     const { setInvalidDatapoints } = useValidationContextValue(
         createInvalidNode({ id: "DestinationSelect" }),
     );
     useEffect(() => {
-        setInvalidDatapoints(() =>
-            isEmpty
-                ? [
-                      createInvalidDatapoint({
-                          id: missingDestinationId,
-                          message: intl.formatMessage({ id: "dialogs.schedule.email.destination.missing" }),
-                      }),
-                  ]
-                : [],
-        );
-    }, [isEmpty, missingDestinationId, intl, setInvalidDatapoints]);
+        setInvalidDatapoints(() => {
+            if (isEmpty) {
+                return [
+                    createInvalidDatapoint({
+                        id: missingDestinationId,
+                        message: intl.formatMessage({ id: "dialogs.schedule.email.destination.missing" }),
+                    }),
+                ];
+            }
+            if (isSelectedDestinationDeleted) {
+                return [
+                    createInvalidDatapoint({
+                        id: deletedDestinationId,
+                        message: intl.formatMessage({ id: "dialogs.schedule.email.destination.deleted" }),
+                    }),
+                ];
+            }
+            return [];
+        });
+    }, [
+        isEmpty,
+        isSelectedDestinationDeleted,
+        missingDestinationId,
+        deletedDestinationId,
+        intl,
+        setInvalidDatapoints,
+    ]);
 
     return (
         <div
@@ -102,72 +128,85 @@ export function DestinationSelect({
                     />
                 </div>
             ) : (
-                <Dropdown
-                    overlayPositionType={overlayPositionType}
-                    closeOnParentScroll={closeOnParentScroll}
-                    alignPoints={DEFAULT_DROPDOWN_ALIGN_POINTS}
-                    className="gd-notifications-channels-dialog-destination s-gd-notifications-channels-dialog-destination"
-                    autofocusOnOpen
-                    renderButton={({ toggleDropdown, dropdownId, isOpen, buttonRef }) => (
-                        <DropdownButton
-                            id={accessibilityValue}
-                            value={selectedItem?.title}
-                            onClick={toggleDropdown}
-                            className="gd-notifications-channels-dialog-destination-button"
-                            buttonRef={buttonRef as MutableRefObject<HTMLElement>}
-                            dropdownId={dropdownId}
-                            isOpen={isOpen}
-                            accessibilityConfig={{
-                                popupType: "listbox",
-                            }}
-                        />
-                    )}
-                    renderBody={({ closeDropdown, ariaAttributes }) => {
-                        const listboxItems: IUiListboxInteractiveItem<IDestinationItem>[] = items.map(
-                            (item) => ({
-                                type: "interactive",
-                                id: item.id,
-                                stringTitle: item.title,
-                                data: item,
-                            }),
-                        );
-                        const handleKeyDown = (e: KeyboardEvent) => {
-                            if (e.key !== "Tab") {
-                                return;
-                            }
-
-                            closeDropdown();
-                        };
-
-                        return (
-                            <UiListbox
-                                shouldKeyboardActionStopPropagation
-                                shouldKeyboardActionPreventDefault
-                                dataTestId="s-gd-notifications-channels-dialog-destination-list"
-                                items={listboxItems}
-                                maxWidth={DROPDOWN_WIDTH}
-                                selectedItemId={selectedItemId}
-                                onSelect={(item) => {
-                                    onChange(item.id);
-                                }}
-                                onUnhandledKeyDown={handleKeyDown}
-                                onClose={closeDropdown}
-                                ariaAttributes={ariaAttributes}
-                                InteractiveItemComponent={({ item, isSelected, onSelect, isFocused }) => {
-                                    return (
-                                        <SingleSelectListItem
-                                            title={item.stringTitle}
-                                            isSelected={isSelected}
-                                            isFocused={isFocused}
-                                            onClick={onSelect}
-                                            className="gd-notifications-channels-dialog-destination-list-item"
-                                        />
-                                    );
+                <div className="gd-notifications-channels-dialog-destination-field">
+                    <Dropdown
+                        overlayPositionType={overlayPositionType}
+                        closeOnParentScroll={closeOnParentScroll}
+                        alignPoints={DEFAULT_DROPDOWN_ALIGN_POINTS}
+                        className="gd-notifications-channels-dialog-destination s-gd-notifications-channels-dialog-destination"
+                        autofocusOnOpen
+                        renderButton={({ toggleDropdown, dropdownId, isOpen, buttonRef }) => (
+                            <DropdownButton
+                                id={accessibilityValue}
+                                value={selectedItem?.title}
+                                onClick={toggleDropdown}
+                                className="gd-notifications-channels-dialog-destination-button"
+                                buttonRef={buttonRef as MutableRefObject<HTMLElement>}
+                                dropdownId={dropdownId}
+                                isOpen={isOpen}
+                                accessibilityConfig={{
+                                    popupType: "listbox",
+                                    ariaDescribedBy: isSelectedDestinationDeleted
+                                        ? deletedDestinationId
+                                        : undefined,
                                 }}
                             />
-                        );
-                    }}
-                />
+                        )}
+                        renderBody={({ closeDropdown, ariaAttributes }) => {
+                            const listboxItems: IUiListboxInteractiveItem<IDestinationItem>[] = items.map(
+                                (item) => ({
+                                    type: "interactive",
+                                    id: item.id,
+                                    stringTitle: item.title,
+                                    data: item,
+                                }),
+                            );
+                            const handleKeyDown = (e: KeyboardEvent) => {
+                                if (e.key !== "Tab") {
+                                    return;
+                                }
+
+                                closeDropdown();
+                            };
+
+                            return (
+                                <UiListbox
+                                    shouldKeyboardActionStopPropagation
+                                    shouldKeyboardActionPreventDefault
+                                    dataTestId="s-gd-notifications-channels-dialog-destination-list"
+                                    items={listboxItems}
+                                    maxWidth={DROPDOWN_WIDTH}
+                                    selectedItemId={selectedItemId}
+                                    onSelect={(item) => {
+                                        onChange(item.id);
+                                    }}
+                                    onUnhandledKeyDown={handleKeyDown}
+                                    onClose={closeDropdown}
+                                    ariaAttributes={ariaAttributes}
+                                    InteractiveItemComponent={({ item, isSelected, onSelect, isFocused }) => {
+                                        return (
+                                            <SingleSelectListItem
+                                                title={item.stringTitle}
+                                                isSelected={isSelected}
+                                                isFocused={isFocused}
+                                                onClick={onSelect}
+                                                className="gd-notifications-channels-dialog-destination-list-item"
+                                            />
+                                        );
+                                    }}
+                                />
+                            );
+                        }}
+                    />
+                    {isSelectedDestinationDeleted ? (
+                        <div
+                            id={deletedDestinationId}
+                            className="gd-notifications-channels-dialog-destination-deleted"
+                        >
+                            <FormattedMessage id="dialogs.schedule.email.destination.deleted" />
+                        </div>
+                    ) : null}
+                </div>
             )}
         </div>
     );

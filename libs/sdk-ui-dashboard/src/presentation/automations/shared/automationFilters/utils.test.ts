@@ -5,7 +5,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-    type DateAttributeGranularity,
     type EmptyValues,
     type FilterContextItem,
     type IAttributeDisplayFormMetadataObject,
@@ -224,31 +223,6 @@ describe("automationFilters/utils", () => {
         });
 
         it.each([
-            ["no granularity", "a week", true, undefined, "GDC.time.week_us"],
-            ["a month", "no granularity", true, "GDC.time.month", undefined],
-            ["a month", "a quarter", false, "GDC.time.month", "GDC.time.quarter"],
-        ] as [
-            string,
-            string,
-            boolean,
-            DateAttributeGranularity | undefined,
-            DateAttributeGranularity | undefined,
-        ][])(
-            "should compare absolute date filters of the same days at %s and at %s as equal: %s",
-            (_desc1, _desc2, expected, granularity1, granularity2) => {
-                const ref = idRef("date", "dataSet");
-                const filter1 = newAbsoluteDateFilter(ref, "2026-01-01", "2026-03-31", {
-                    granularity: granularity1,
-                });
-                const filter2 = newAbsoluteDateFilter(ref, "2026-01-01", "2026-03-31", {
-                    granularity: granularity2,
-                });
-
-                expect(areFiltersEqual(filter1, filter2)).toBe(expected);
-            },
-        );
-
-        it.each([
             ["no empty value handling", "exclude", true, undefined, "exclude"],
             ["exclude", "no empty value handling", true, "exclude", undefined],
             ["no empty value handling", "include", false, undefined, "include"],
@@ -291,14 +265,10 @@ describe("automationFilters/utils", () => {
             );
         });
 
-        it("should treat absolute date filters of different days at the same granularity as unequal", () => {
+        it("should treat absolute date filters of different days as unequal", () => {
             const ref = idRef("date", "dataSet");
-            const filter1 = newAbsoluteDateFilter(ref, "2026-01-01", "2026-03-31", {
-                granularity: "GDC.time.month",
-            });
-            const filter2 = newAbsoluteDateFilter(ref, "2026-01-01", "2026-04-30", {
-                granularity: "GDC.time.month",
-            });
+            const filter1 = newAbsoluteDateFilter(ref, "2026-01-01", "2026-03-31");
+            const filter2 = newAbsoluteDateFilter(ref, "2026-01-01", "2026-04-30");
 
             expect(areFiltersEqual(filter1, filter2)).toBe(false);
         });

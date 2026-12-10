@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-model, sdk-ui-filters: BREAKING: the `granularity` that 11.62.0 added to the absolute date filter is removed. `IAbsoluteDateFilter`, `IAbsoluteDateFilterValues`, `IUiAbsoluteDateFilterForm` and the options of `newAbsoluteDateFilter` no longer have it, and `newAbsoluteDashboardDateFilter` no longer takes it. An absolute date filter always selects days. For whole weeks, months, quarters or years use `IAbsoluteGranularityDateFilter` (`newAbsoluteGranularityDateFilter`), or `IDashboardAbsoluteGranularityDateFilter` in a dashboard filter context. A stored filter that still carries the old granularity works as a range of days.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

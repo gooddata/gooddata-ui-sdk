@@ -621,6 +621,7 @@ function hasVisibleContent(content: IChatConversationLocalContent): boolean {
             return content.skills.length > 0;
         case "toolCall":
         case "toolResult":
+        case "references":
             return false;
         default:
             return true;

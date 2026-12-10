@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: Behind the enableScheduledExportMultipleAttachments feature flag, one scheduled export can send the dashboard and several of its widgets. The + button next to the attachments opens a picker with the dashboard and the widgets of the open tab; a newly checked dashboard is added as Snapshot (.pdf) and a widget as Snapshot (.png), and an unchecked one is removed. The picker searches when it lists more than seven items, and shows the widgets that cannot be scheduled as disabled with the reason. The Filters tab works as for a dashboard in every schedule, with the option to save the filters, and each widget export saves the filters of its tab without the ones the widget ignores; a schedule started from a widget saves its filters by default. The time zone and the parameters follow the dashboard too, and every attached widget is checked for being on the dashboard. Saving prepares the raw data (.csv) query of each widget whose filters changed. New @beta API: attachmentOptionGroups and onAttachmentsSelect on the attachments props, onAttachmentsSelect on the scheduled export actions, attachmentWidgetOptionGroups on the scheduled email dialog context, and the IScheduledEmailDialogAttachmentOption, IScheduledEmailDialogAttachmentOptionGroup and ScheduledEmailDialogAttachmentDisabledReason types. A schedule without a dashboard export keeps the selected filters in its metadata (new @alpha selectedFilters and selectedFiltersByTab of the automation metadata in sdk-model), so a filter that all its widgets ignore survives a reopen; sdk-backend-tiger stores them in the format of the filters of a dashboard export. The schedule is checked against them, and each widget export against its widget. A raw data (.csv) export of a widget on another tab keeps its filters, because its query can be rebuilt only on the open tab, and widget exports that keep an outdated default time zone are offered the repair. With the flag off, the dialog is unchanged.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "nikola.cech@gooddata.com"
+}

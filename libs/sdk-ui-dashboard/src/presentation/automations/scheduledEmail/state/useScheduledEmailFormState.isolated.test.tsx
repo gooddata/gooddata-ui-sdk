@@ -136,6 +136,12 @@ const SENTINEL_CHANNEL_1: INotificationChannelIdentifier = {
     id: "channel-1",
     allowedRecipients: "internal",
 };
+const S3_CHANNEL: INotificationChannelIdentifier = {
+    type: "notificationChannel",
+    destinationType: "s3",
+    id: "s3-channel",
+    allowedRecipients: "creator",
+};
 const SENTINEL_CHANNEL_2: INotificationChannelIdentifier = {
     type: "notificationChannel",
     destinationType: "webhook",
@@ -788,6 +794,22 @@ describe("useScheduledEmailFormState — defaults", () => {
         expect(result.current.editedAutomation.notificationChannel).toBe(SENTINEL_CHANNEL_1.id);
     });
 
+    it("starts a new automation on the first destination that is not S3, even when S3 comes first", () => {
+        const { result } = renderFormStateHook({
+            notificationChannels: [S3_CHANNEL, SENTINEL_CHANNEL_2, SENTINEL_CHANNEL_1],
+        });
+
+        expect(result.current.editedAutomation.notificationChannel).toBe(SENTINEL_CHANNEL_2.id);
+    });
+
+    it("starts a new automation on the first S3 destination when all destinations are S3", () => {
+        const { result } = renderFormStateHook({
+            notificationChannels: [S3_CHANNEL, { ...S3_CHANNEL, id: "s3-channel-2" }],
+        });
+
+        expect(result.current.editedAutomation.notificationChannel).toBe(S3_CHANNEL.id);
+    });
+
     it("derives defaultRecipient from convertExternalRecipientToAutomationRecipient when externalRecipientOverride is set", () => {
         const { result } = renderFormStateHook({ externalRecipientOverride: "ext@example.com" });
 
@@ -916,5 +938,61 @@ describe("useScheduledEmailFormState — schedule timezone source", () => {
         });
 
         expect(toModifiedISOStringToTimezoneSpy).toHaveBeenCalledWith(startDate, "Europe/Prague");
+    });
+});
+
+describe("useScheduledEmailFormState — new schedule with multiple attachments started from a widget", () => {
+    it("starts with the widget as Snapshot (.png) and the dashboard's filters metadata and tab", () => {
+        mockUseAutomationsContext.mockReturnValue({
+            ...DEFAULT_AUTOMATIONS_CONTEXT_VALUE,
+            widgetLocalIdToTabIdMap: { w1: "tab-1" },
+        });
+        const filters = {
+            dashboardFilters: [fakeFilterContextItem("a")],
+            widgetFilters: [fakeAttributeFilter("a")],
+            widgetFiltersWithInsight: [fakeAttributeFilter("a")],
+        };
+        const visibleFilters = [fakeVisibleFilter("a"), fakeVisibleFilter("ignored-by-widget")];
+
+        const { result } = renderFormStateHook({
+            effectiveVisibleDashboardFilters: visibleFilters,
+            initialAttachmentWidget: { widget: SENTINEL_WIDGET, insight: SENTINEL_INSIGHT, filters },
+        });
+
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                widget: SENTINEL_WIDGET,
+                insight: SENTINEL_INSIGHT,
+                format: "PNG",
+                ...filters,
+            }),
+        );
+        expect(newDashboardExportDefinitionMetadataObjectDefinitionSpy).not.toHaveBeenCalled();
+        expect(result.current.editedAutomation.exportDefinitions).toEqual([
+            SENTINEL_WIDGET_EXPORT_DEFINITION,
+        ]);
+        expect(result.current.editedAutomation.metadata).toEqual({
+            visibleFilters,
+            targetTabIdentifier: "tab-1",
+        });
+    });
+
+    it("keeps the selected filters in the metadata, because it has no dashboard export", () => {
+        const selectedFilters = [fakeFilterContextItem("a"), fakeFilterContextItem("ignored-by-widget")];
+
+        const { result } = renderFormStateHook({
+            effectiveDashboardFilters: selectedFilters,
+            initialAttachmentWidget: {
+                widget: SENTINEL_WIDGET,
+                insight: SENTINEL_INSIGHT,
+                filters: {
+                    dashboardFilters: [fakeFilterContextItem("a")],
+                    widgetFilters: undefined,
+                    widgetFiltersWithInsight: undefined,
+                },
+            },
+        });
+
+        expect(result.current.editedAutomation.metadata?.selectedFilters).toEqual(selectedFilters);
     });
 });

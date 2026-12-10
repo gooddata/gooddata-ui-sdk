@@ -8,6 +8,7 @@ import { UiIcon } from "@gooddata/sdk-ui-kit";
 import { _compact } from "@gooddata/util";
 
 import { type IExecutionResultEnvelope } from "../../../../model/store/executionResults/types.js";
+import { SCHEDULING_DISABLED_REASON_MESSAGES } from "../../../automations/shared/utils/schedulingDisabledReasonMessages.js";
 import { InsightAlerts } from "../../insight/configuration/InsightAlerts.js";
 import { type IInsightMenuItem } from "../types.js";
 
@@ -253,17 +254,8 @@ export function getDefaultInsightMenuItems(
     const defaultWidgetTooltip = isDataError
         ? intl.formatMessage({ id: "options.menu.unsupported.error" })
         : intl.formatMessage({ id: "options.menu.unsupported.loading" });
-    const oldWidgetTooltip = intl.formatMessage({
-        id: "options.menu.unsupported.oldWidget",
-    });
     const alertingOldWidgetTooltip = intl.formatMessage({
         id: "options.menu.unsupported.alertingOldWidget",
-    });
-    const incompatibleWidgetTooltip = intl.formatMessage({
-        id: "options.menu.unsupported.incompatibleWidget",
-    });
-    const schedulingForInsightNotEnabledTooltip = intl.formatMessage({
-        id: "options.menu.unsupported.schedulingForInsightNotEnabled",
     });
     const alertingForInsightNotEnabledTooltip = intl.formatMessage({
         id: "options.menu.unsupported.alertingForInsightNotEnabled",
@@ -291,14 +283,9 @@ export function getDefaultInsightMenuItems(
                 ? alertingForInsightNotEnabledTooltip
                 : undefined;
 
-    const scheduleExportDisabledTooltip =
-        scheduleExportDisabledReason === "incompatibleWidget"
-            ? incompatibleWidgetTooltip
-            : scheduleExportDisabledReason === "oldWidget"
-              ? oldWidgetTooltip
-              : scheduleExportDisabledReason === "disabledOnInsight"
-                ? schedulingForInsightNotEnabledTooltip
-                : undefined;
+    const scheduleExportDisabledTooltip = scheduleExportDisabledReason
+        ? intl.formatMessage(SCHEDULING_DISABLED_REASON_MESSAGES[scheduleExportDisabledReason])
+        : undefined;
 
     // Disabled-reason tooltip shared by all formatted export entries (submenu items + quick-export bubbles):
     // export in progress / too large / data error / old widget / loading.

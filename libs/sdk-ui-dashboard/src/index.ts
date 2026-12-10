@@ -2405,6 +2405,7 @@ export type {
     IScheduleTimezoneSelection,
     IScheduledEmailDialogTimezoneProps,
     ScheduledEmailDialogTimezoneDefaultProps,
+    IScheduledEmailDialogDestinationProps,
     IScheduledEmailDialogRecipientsProps,
     IScheduledEmailDialogSlots,
     IDefaultScheduledEmailDialogProps,
@@ -2644,6 +2645,9 @@ export {
     useScheduledEmailDialogContext,
     type IScheduledEmailDialogContextValue,
     type IScheduledEmailDialogAttachmentWidget,
+    type IScheduledEmailDialogAttachmentOption,
+    type IScheduledEmailDialogAttachmentOptionGroup,
+    type ScheduledEmailDialogAttachmentDisabledReason,
 } from "./presentation/automations/contexts/ScheduledEmailDialogContext.js";
 export {
     ScheduledEmailManagementDialogContextProvider,

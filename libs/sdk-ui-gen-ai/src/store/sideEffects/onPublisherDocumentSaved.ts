@@ -51,6 +51,15 @@ export function* onPublisherDocumentSaved({ payload }: ReturnType<typeof publish
             .getChatConversations({ isPreview })
             .getConversationThread(conversation.id);
 
+        // As a saved dashboard does: else gen-ai offers the charts as new again (GDAI-2380).
+        for (const { originalInsightId, savedInsightId } of payload.savedInsights ?? []) {
+            try {
+                yield call(thread.resaveVisualisation.bind(thread), originalInsightId, savedInsightId);
+            } catch (error) {
+                console.error("Failed to notify GenAI about the saved visualization", error);
+            }
+        }
+
         yield call(
             thread.resavePublisherDocument.bind(thread),
             payload.documentRef,

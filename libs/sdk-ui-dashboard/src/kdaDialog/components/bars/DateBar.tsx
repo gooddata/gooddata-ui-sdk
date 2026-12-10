@@ -29,7 +29,12 @@ export function DateBar(props: IDateBarProps) {
     const label = intl.formatMessage(
         { id: "kdaDialog.dialog.bars.date.title" },
         {
-            title: formatKeyDriverAnalysisDateRange(props.options?.range, splitter, intl.locale),
+            title: formatKeyDriverAnalysisDateRange(
+                props.options?.range,
+                splitter,
+                intl.locale,
+                props.options?.dateAttribute?.granularity,
+            ),
         },
     );
 

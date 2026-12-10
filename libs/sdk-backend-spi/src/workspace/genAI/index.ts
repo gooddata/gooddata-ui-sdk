@@ -1235,6 +1235,7 @@ export type IChatConversationContent =
     | IChatConversationMultipartContent
     | IChatConversationSkillActivatedContent
     | IChatConversationToolCallContent
+    | IChatConversationReferences
     | IChatConversationToolResultContent;
 
 /**
@@ -1270,6 +1271,29 @@ export function isChatConversationTextContent(
     content: IChatConversationContent,
 ): content is IChatConversationTextContent {
     return content.type === "text";
+}
+
+/**
+ * GenAI Chat Conversation references
+ * @internal
+ */
+export type IChatConversationReferences = {
+    type: "references";
+    references: {
+        type: ObjectType;
+        id: string;
+        title?: string;
+    }[];
+};
+
+/**
+ * Is chat conversation references
+ * @internal
+ */
+export function isChatConversationReferences(
+    content: IChatConversationContent,
+): content is IChatConversationReferences {
+    return content.type === "references";
 }
 
 /**
@@ -1711,6 +1735,11 @@ export type IChatConversationPublisherDocumentContentV2 = Omit<
      * does not resolve or does not validate.
      */
     publisherDocument: IPublisherDocumentDefinitionV2 | null;
+    /**
+     * Draft insights (`isDraft`) the document shows that the workspace does not hold yet. Saving the
+     * document creates each under its own id first.
+     */
+    insights?: IInsight[];
 };
 
 /**
@@ -1735,7 +1764,7 @@ export type GenAIPublisherDocumentFormat = "aac-v1" | "aac-v2";
  */
 export type IChatConversationResavePublisherDocumentOptions = {
     /**
-     * Format of the draft that was saved. Defaults to "aac-v1".
+     * Format of the draft that was saved. Defaults to "aac-v2".
      */
     format?: GenAIPublisherDocumentFormat;
 };
@@ -1833,7 +1862,8 @@ export interface IChatConversationThread {
      */
     resaveDashboard(dashboardId: string, newDashboardId: string): Promise<void>;
     /**
-     * Records the saved document that a document drafted in the conversation became.
+     * Records the saved document that a document drafted in the conversation became. A draft in "aac-v1"
+     * is not recorded: the call resolves without telling the server.
      *
      * @param documentRef - name of the draft in the conversation
      * @param savedDocumentId - id of the document it was saved as
@@ -1891,7 +1921,7 @@ export interface IChatConversationThreadQuery {
      */
     withEffort(effort?: GenAIChatEffort): IChatConversationThreadQuery;
     /**
-     * Define the Publisher document format the assistant reads and drafts in. Defaults to "aac-v1".
+     * Define the Publisher document format the assistant reads and drafts in. Defaults to "aac-v2".
      */
     withPublisherDocumentFormat(format: GenAIPublisherDocumentFormat): IChatConversationThreadQuery;
     /**

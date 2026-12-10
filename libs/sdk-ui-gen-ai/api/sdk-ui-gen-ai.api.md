@@ -471,6 +471,15 @@ conversation: IChatConversationLocal;
 }, "messages/deleteConversationAction">;
 
 // @public
+export type ExternalLinkHandlerEvent = {
+    url: string;
+    matchedPrefix: string;
+    workspaceId: string;
+    newTab: boolean;
+    preventDefault: () => void;
+};
+
+// @public
 export type GenAIAgent = {
     id: string;
     title: string;
@@ -494,6 +503,8 @@ export type GenAIAssistantProps = Omit<GenAiStoreProps, "children"> & {
     locale?: string;
     inputPlaceholder?: string;
     onLinkClick?: (linkClickEvent: LinkHandlerEvent) => string | undefined;
+    allowedExternalLinkPrefixes?: string[];
+    onExternalLinkHandler?: (event: ExternalLinkHandlerEvent) => void;
     allowNativeLinks?: boolean;
     disableManage?: boolean;
     disableAnalyze?: boolean;
@@ -1233,6 +1244,10 @@ itemId: string;
 documentRef?: string;
 savedDocumentId: string;
 format?: GenAIPublisherDocumentFormat;
+savedInsights?: ReadonlyArray<{
+originalInsightId: string;
+savedInsightId: string;
+}>;
 }, "messages/publisherDocumentSavedAction">;
 
 // @public (undocumented)

@@ -3,18 +3,19 @@
 import {
     type INotificationChannelIdentifier,
     type INotificationChannelMetadataObject,
-    type NotificationChannelDestinationType,
 } from "@gooddata/sdk-model";
 
+import { getDestinationTypesToLoad } from "../../store/notificationChannels/notificationChannelsDestinationTypes.js";
 import { type DashboardContext } from "../../types/commonTypes.js";
 
 export function loadNotificationChannels(
     ctx: DashboardContext,
     enableNotificationChannelIdentifiers: boolean,
+    enableS3NotificationChannel: boolean,
 ): Promise<INotificationChannelIdentifier[] | INotificationChannelMetadataObject[]> {
     const { backend } = ctx;
 
-    const typesToLoad: NotificationChannelDestinationType[] = ["smtp", "webhook", "inPlatform"];
+    const typesToLoad = getDestinationTypesToLoad(enableS3NotificationChannel);
 
     if (enableNotificationChannelIdentifiers) {
         return backend

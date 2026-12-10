@@ -3,6 +3,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import deDE from "../../../localization/bundles/de-DE.json" with { type: "json" };
 import { IntlWrapper } from "../../../localization/IntlWrapper.js";
 import { AutomationsContextProvider } from "../../contexts/AutomationsContext.js";
 import { ScheduledEmailDialogContextProvider } from "../../contexts/ScheduledEmailDialogContext.js";
@@ -23,6 +24,9 @@ describe("DefaultScheduledEmailDialog loading skeleton locale", () => {
             </IntlWrapper>,
         );
 
-        expect(await screen.findByText("Geplante E-Mails")).toBeInTheDocument();
+        // read from the bundle, so the next Crowdin translation of the title keeps this test green
+        expect(
+            await screen.findByText(deDE["dialogs.schedule.email.accessibilityTitle"]),
+        ).toBeInTheDocument();
     });
 });

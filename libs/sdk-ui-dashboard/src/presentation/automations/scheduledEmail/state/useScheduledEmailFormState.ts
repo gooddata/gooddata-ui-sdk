@@ -11,6 +11,7 @@ import {
     type IAutomationRecipient,
     type IAutomationVisibleFilter,
     type IDashboardExportParameter,
+    type IExportDefinitionMetadataObjectDefinition,
     type IExportDefinitionVisualizationObjectSettings,
     type IFilter,
     type IInsight,
@@ -39,6 +40,8 @@ import {
     newDashboardExportDefinitionMetadataObjectDefinition,
     newWidgetExportDefinitionMetadataObjectDefinition,
 } from "./exportDefinitions.js";
+import { getDefaultNotificationChannelId } from "./scheduledExportDestinationFields.js";
+import { type ISelectedFiltersToStore, withSelectedFiltersMetadata } from "./selectedFiltersMetadata.js";
 import { type IScheduledEmailFormState } from "./types.js";
 
 export interface IUseScheduledEmailFormStateProps {
@@ -56,6 +59,20 @@ export interface IUseScheduledEmailFormStateProps {
     effectiveVisibleDashboardFiltersByTab: Record<string, IAutomationVisibleFilter[]> | undefined;
     parametersByTabForNewAutomation: Record<string, IDashboardExportParameter[]> | undefined;
     defaultPdfPageSize?: IExportDefinitionVisualizationObjectSettings["pageSize"];
+    /**
+     * The widget a new schedule with multiple attachments starts with, and the filters of its export.
+     * The schedule's filters, time zone and parameters follow the dashboard, so `widget` and `insight`
+     * are not given then.
+     */
+    initialAttachmentWidget?: {
+        widget: IWidget;
+        insight: IInsight;
+        filters: {
+            dashboardFilters: FilterContextItem[] | undefined;
+            widgetFilters: IFilter[] | undefined;
+            widgetFiltersWithInsight: IFilter[] | undefined;
+        };
+    };
 }
 
 /**
@@ -87,6 +104,7 @@ export function useScheduledEmailFormState({
     effectiveVisibleDashboardFiltersByTab,
     parametersByTabForNewAutomation,
     defaultPdfPageSize,
+    initialAttachmentWidget,
 }: IUseScheduledEmailFormStateProps): IScheduledEmailFormState {
     const { timezone, currentUser, widgetLocalIdToTabIdMap: widgetTabMap } = useAutomationsContext();
     const { dashboardId, dashboardTitle } = useScheduledEmailDialogContext();
@@ -95,12 +113,15 @@ export function useScheduledEmailFormState({
     // override/browser-resolution for dashboard schedules, additionally the dashboard's stored
     // configuration for widget schedules (the backend has only workspace/organization settings
     // available for those).
-    const { exportTimezoneId } = useExportTimezones(!!widget && !!insight);
+    const { exportTimezoneId, widgetExportsDefaultTimezoneId } = useExportTimezones(!!widget && !!insight);
 
     const isWidget = !!widget && !!insight;
 
     // Determine target tab ID if widget is present
-    const targetTabId = widget?.localIdentifier ? widgetTabMap[widget.localIdentifier] : undefined;
+    const targetWidget = widget ?? initialAttachmentWidget?.widget;
+    const targetTabId = targetWidget?.localIdentifier
+        ? widgetTabMap[targetWidget.localIdentifier]
+        : undefined;
 
     const defaultUser = useMemo(() => convertUserToAutomationRecipient(currentUser), [currentUser]);
 
@@ -112,12 +133,12 @@ export function useScheduledEmailFormState({
         [externalRecipientOverride, currentUser],
     );
 
-    const firstChannel = notificationChannels[0]?.id;
+    const firstChannel = getDefaultNotificationChannelId(notificationChannels);
 
     const [editedAutomation, setEditedAutomation] = useState<IAutomationMetadataObjectDefinition>(
         () =>
             scheduledExportToEdit ??
-            newAutomationMetadataObjectDefinition(
+            withNewScheduleSelectedFilters(
                 isWidget
                     ? {
                           timezone,
@@ -150,7 +171,25 @@ export function useScheduledEmailFormState({
                           evaluationMode: "PER_RECIPIENT",
                           parametersByTab: parametersByTabForNewAutomation,
                           exportTimezoneId,
+                          ...(initialAttachmentWidget
+                              ? {
+                                    initialExportDefinition:
+                                        newWidgetExportDefinitionMetadataObjectDefinition({
+                                            ...initialAttachmentWidget.filters,
+                                            insight: initialAttachmentWidget.insight,
+                                            widget: initialAttachmentWidget.widget,
+                                            dashboardId: dashboardId!,
+                                            format: "PNG",
+                                            defaultPdfPageSize,
+                                            timezoneId: exportTimezoneId ?? widgetExportsDefaultTimezoneId,
+                                        }),
+                                    targetTabId,
+                                }
+                              : {}),
                       },
+                isWidget
+                    ? {}
+                    : { filters: effectiveDashboardFilters, filtersByTab: effectiveDashboardFiltersByTab },
             ),
     );
 
@@ -255,6 +294,17 @@ export function useScheduledEmailFormState({
     };
 }
 
+/**
+ * A new schedule. One that starts with a widget export instead of the dashboard keeps the selected filters
+ * in its metadata.
+ */
+function withNewScheduleSelectedFilters(
+    props: Parameters<typeof newAutomationMetadataObjectDefinition>[0],
+    selectedFilters: ISelectedFiltersToStore,
+): IAutomationMetadataObjectDefinition {
+    return withSelectedFiltersMetadata(newAutomationMetadataObjectDefinition(props), selectedFilters);
+}
+
 function newAutomationMetadataObjectDefinition({
     timezone,
     dashboardId,
@@ -274,10 +324,11 @@ function newAutomationMetadataObjectDefinition({
     targetTabId,
     parametersByTab,
     exportTimezoneId,
+    initialExportDefinition,
 }: {
     timezone?: string;
     dashboardId: string;
-    notificationChannel: string;
+    notificationChannel?: string;
     title?: string;
     insight?: IInsight;
     widget?: IWidget;
@@ -299,10 +350,15 @@ function newAutomationMetadataObjectDefinition({
      * dashboard/settings timezone itself.
      */
     exportTimezoneId?: string;
+    /**
+     * The export the schedule starts with, instead of the one of the widget or the dashboard.
+     */
+    initialExportDefinition?: IExportDefinitionMetadataObjectDefinition;
 }): IAutomationMetadataObjectDefinition {
     const { firstRun, cron } = toNormalizedFirstRunAndCron(timezone);
     const exportDefinition =
-        widget && insight
+        initialExportDefinition ??
+        (widget && insight
             ? newWidgetExportDefinitionMetadataObjectDefinition({
                   insight,
                   widget,
@@ -321,7 +377,7 @@ function newAutomationMetadataObjectDefinition({
                   filtersByTab,
                   format: "PDF",
                   timezoneId: exportTimezoneId,
-              });
+              }));
 
     let metadataObj: { metadata?: IAutomationMetadataObjectBase["metadata"] } =
         visibleFiltersMetadata || visibleFiltersByTab

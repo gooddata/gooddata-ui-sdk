@@ -681,6 +681,40 @@ export interface AiClarifyingQuestionsPart {
 
 export type AiClarifyingQuestionsPartTypeEnum = 'clarifyingQuestions';
 
+/**
+ * An object an answer names with a ``{type/id}`` reference.
+ */
+export interface AiCollectedReference {
+    /**
+     * Object ID, as in the reference.
+     */
+    'id': string;
+    /**
+     * User-facing title a tool result gave the object.
+     */
+    'title': string;
+    /**
+     * Object type, as in the reference (e.g. metric).
+     */
+    'type': string;
+}
+
+/**
+ * The objects the next answer item names, so a client can show each ``{type/id}`` as its title.  The server streams it right before that answer, with the answer\'s itemIndex and createdAt. The server returns it again when the conversation is loaded. It lists only references that a tool result of the conversation gave a title. An answer that names no such reference gets no item.
+ */
+export interface AiCollectedReferencesContent {
+    /**
+     * Each reference once, in the order the answer first shows it. Never empty.
+     */
+    'references': Array<AiCollectedReference>;
+    /**
+     * Type of item content.
+     */
+    'type'?: AiCollectedReferencesContentTypeEnum;
+}
+
+export type AiCollectedReferencesContentTypeEnum = 'collectedReferences';
+
 export interface AiColorDefinition {
     'negative'?: AiSimpleColorItem | null;
     'positive'?: AiSimpleColorItem | null;
@@ -1095,7 +1129,7 @@ export interface AiConfig {
  * @type AiContent
  * Conversation item content payload.
  */
-export type AiContent = { type: 'clarifyingAnswers' } & AiClarifyingAnswersContent | { type: 'multipart' } & AiMultipartContent | { type: 'reasoning' } & AiReasoningContent | { type: 'skillsActivated' } & AiSkillsActivatedContent | { type: 'text' } & AiTextMessageContent | { type: 'toolCall' } & AiFunctionCallContent | { type: 'toolResult' } & AiFunctionResultContent;
+export type AiContent = { type: 'clarifyingAnswers' } & AiClarifyingAnswersContent | { type: 'collectedReferences' } & AiCollectedReferencesContent | { type: 'multipart' } & AiMultipartContent | { type: 'reasoning' } & AiReasoningContent | { type: 'skillsActivated' } & AiSkillsActivatedContent | { type: 'text' } & AiTextMessageContent | { type: 'toolCall' } & AiFunctionCallContent | { type: 'toolResult' } & AiFunctionResultContent;
 
 /**
  * @type AiContent1
@@ -1134,7 +1168,7 @@ export interface AiConversationItemResponse {
     'createdAt': string;
     'detail'?: AiConversationItemResponseDetail | null;
     /**
-     * True for items streamed as live progress. For reasoning items, replay returns one merged reasoning item instead. Replay returns a skillsActivated item as interim, at the itemIndex it streamed at.
+     * True for items streamed as live progress. For reasoning items, replay returns one merged reasoning item instead. Replay returns a skillsActivated item as interim, at the itemIndex it streamed at. A collectedReferences item is always interim, in the stream and on replay.
      */
     'interim'?: boolean;
     /**
@@ -1194,13 +1228,15 @@ export interface AiConversationListResponse {
 }
 
 /**
- * What a conversation exists to serve.  USER is a person\'s own thread in the assistant. The others are utility modes, where the conversation serves something else and is kept out of the user\'s history: PREVIEW backs the Agent Builder preview pane, MCP backs a single-purpose MCP tool call.
+ * What a conversation exists to serve.  USER is a person\'s own thread in the assistant. EVAL marks an evaluation run and behaves exactly like USER. A2A is a thread that another agent starts through the A2A protocol. The server sets it, and it behaves exactly like USER. PREVIEW and MCP are utility modes, kept out of the user\'s history. PREVIEW backs the Agent Builder preview pane. MCP backs a single-purpose MCP tool call.
  */
 
 export const AiConversationMode = {
     USER: 'USER',
     PREVIEW: 'PREVIEW',
-    MCP: 'MCP'
+    MCP: 'MCP',
+    EVAL: 'EVAL',
+    A2_A: 'A2A'
 } as const;
 
 export type AiConversationMode = typeof AiConversationMode[keyof typeof AiConversationMode];
@@ -1229,7 +1265,7 @@ export interface AiConversationResponse {
      */
     'lastActivityAt': string;
     /**
-     * What this conversation serves. USER is the user\'s own thread; PREVIEW backs the Agent Builder preview pane; MCP backs a single-purpose MCP tool call. Anything other than USER is a utility conversation, kept out of the user\'s history.
+     * What this conversation serves. USER is the user\'s own thread. EVAL is an evaluation run that behaves like USER. A2A is a thread that another agent starts through the A2A protocol. It behaves like USER. PREVIEW backs the Agent Builder preview pane. MCP backs a single-purpose MCP tool call. PREVIEW and MCP are utility conversations, kept out of the user\'s history.
      */
     'mode'?: AiConversationMode;
     /**
@@ -1284,11 +1320,25 @@ export interface AiConversationUpdateRequest {
 }
 
 /**
+ * The conversation modes a client may request when it creates a conversation.  The server sets A2A, so a client cannot request it. Sending it is a validation error.
+ */
+
+export const AiCreatableConversationMode = {
+    USER: 'USER',
+    PREVIEW: 'PREVIEW',
+    MCP: 'MCP',
+    EVAL: 'EVAL'
+} as const;
+
+export type AiCreatableConversationMode = typeof AiCreatableConversationMode[keyof typeof AiCreatableConversationMode];
+
+
+/**
  * POST /conversations body.
  */
 export interface AiCreateConversationRequest {
     'agentId'?: string | null;
-    'mode'?: AiConversationMode | null;
+    'mode'?: AiCreatableConversationMode | null;
 }
 
 
@@ -2152,7 +2202,7 @@ export interface AiDocumentPatch {
      */
     'document_id': string;
     /**
-     * RFC 6902 operations turning the document the client sent with the message into the document the part carries (`report` or `document`). A `test` operation guards each one that overwrites, moves or removes a page, section or field. A failing `test` means the client copy differs from the one sent. In that case, use the document the part carries.
+     * RFC 6902 operations turning the document the client sent with the message into the document the part carries. A `test` operation guards each one that overwrites, moves or removes a page, section or field. A failing `test` means the client copy differs from the one sent. In that case, use the document the part carries.
      */
     'operations': Array<object>;
 }
@@ -3061,7 +3111,7 @@ export type AiMultipartContentTypeEnum = 'multipart';
 /**
  * @type AiMultipartContentPartsInner
  */
-export type AiMultipartContentPartsInner = { type: 'alertProposal' } & AiAlertProposalPart | { type: 'clarifyingQuestions' } & AiClarifyingQuestionsPart | { type: 'dashboard' } & AiDashboardPart | { type: 'dashboardPatch' } & AiDashboardPatchPart | { type: 'document' } & AiPublisherDocumentPart | { type: 'kda' } & AiKeyDriverAnalysisPart | { type: 'report' } & AiReportPart | { type: 'searchResults' } & AiSearchResults | { type: 'text' } & AiTextPart | { type: 'visualization' } & AiVisualizationPart | { type: 'whatIf' } & AiWhatIfAnalysisPart;
+export type AiMultipartContentPartsInner = { type: 'alertProposal' } & AiAlertProposalPart | { type: 'clarifyingQuestions' } & AiClarifyingQuestionsPart | { type: 'dashboard' } & AiDashboardPart | { type: 'dashboardPatch' } & AiDashboardPatchPart | { type: 'document' } & AiPublisherDocumentPart | { type: 'kda' } & AiKeyDriverAnalysisPart | { type: 'searchResults' } & AiSearchResults | { type: 'text' } & AiTextPart | { type: 'visualization' } & AiVisualizationPart | { type: 'whatIf' } & AiWhatIfAnalysisPart;
 
 export interface AiMvfCondition {
     'condition': AiCondition4;
@@ -4146,44 +4196,6 @@ export const AiRenderAs = {
 
 export type AiRenderAs = typeof AiRenderAs[keyof typeof AiRenderAs];
 
-
-/**
- * PATCH /conversations/{conversationId}/reports/{reportRef} body.
- */
-export interface AiReportIdUpdateRequest {
-    /**
-     * Id of the report entity the client saved the draft as.
-     */
-    'id': string;
-}
-
-/**
- * A report draft the assistant composed, resolved from conversation state.  Like a dashboard draft it is not persisted until the user saves it; ``report`` is null when the ref no longer resolves, so the client can still show that a report was promised. Every refinement is a new version under a new ``report_ref``, so an earlier card keeps its version.
- */
-export interface AiReportPart {
-    'base_report_id'?: string | null;
-    /**
-     * Publisher content version of the draft. It is always `aac-v1`. `report` is the Analytics-as-Code document of Publisher content v1. A draft in `aac-v2` comes as a `document` part instead.
-     */
-    'format'?: AiReportPartFormatEnum;
-    'page_count'?: number | null;
-    'patch'?: AiDocumentPatch | null;
-    'refines_ref'?: string | null;
-    'report'?: object | null;
-    'report_ref'?: string | null;
-    /**
-     * True when this version was written from the report open in the editor (`view.report`). A client still showing that report, unchanged since the message was sent, can apply it there. Applies to the answer to a message just sent; a part replayed from history must not be applied again.
-     */
-    'reworks_open_report'?: boolean;
-    'saved_report_id'?: string | null;
-    /**
-     * Type of multipart part.
-     */
-    'type'?: AiReportPartTypeEnum;
-}
-
-export type AiReportPartFormatEnum = 'aac-v1';
-export type AiReportPartTypeEnum = 'report';
 
 
 export const AiRequestedReasoningEffort = {
@@ -5605,17 +5617,6 @@ export interface AiUserContextPublisherDocument {
     'title'?: string | null;
 }
 
-/**
- * The report open in the report editor, so refinements can target it without an id.
- */
-export interface AiUserContextReport {
-    'definition'?: object | null;
-    'draftConversationId'?: string | null;
-    'draftRef'?: string | null;
-    'id'?: string | null;
-    'title'?: string | null;
-}
-
 export interface AiUserContextRichTextWidgetDescriptor {
     'content'?: string | null;
     'filters'?: Array<AiVisualizationFilter> | null;
@@ -5636,7 +5637,6 @@ export interface AiUserContextSwitcherVisualization {
 export interface AiUserContextView {
     'dashboard'?: AiUserContextDashboard | null;
     'document'?: AiUserContextPublisherDocument | null;
-    'report'?: AiUserContextReport | null;
 }
 
 /**
@@ -6883,6 +6883,9 @@ export async function AISearchDataAiAxiosParamCreator_RebuildOrgAiSearchData(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -6991,6 +6994,9 @@ export async function AgentsAiAxiosParamCreator_ListAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -7032,6 +7038,9 @@ export async function AgentsAiAxiosParamCreator_ListAvailableSkills(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -7206,6 +7215,9 @@ export async function ConversationsAiAxiosParamCreator_DeleteConversationApiV1Ai
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -7255,6 +7267,9 @@ export async function ConversationsAiAxiosParamCreator_GetConversationApiV1AiWor
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -7305,6 +7320,9 @@ export async function ConversationsAiAxiosParamCreator_GetConversationInteractio
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (responseId !== undefined) {
         localVarQueryParameter['responseId'] = responseId;
     }
@@ -7358,6 +7376,9 @@ export async function ConversationsAiAxiosParamCreator_GetConversationItemsApiV1
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -7407,6 +7428,9 @@ export async function ConversationsAiAxiosParamCreator_GetConversationResponsesA
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -7455,6 +7479,9 @@ export async function ConversationsAiAxiosParamCreator_GetConversationsApiV1AiWo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (isPreview !== undefined) {
         localVarQueryParameter['isPreview'] = isPreview;
     }
@@ -7519,6 +7546,9 @@ export async function ConversationsAiAxiosParamCreator_PatchConversationApiV1AiW
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -7589,6 +7619,9 @@ export async function ConversationsAiAxiosParamCreator_PatchDashboardApiV1AiWork
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -7659,6 +7692,9 @@ export async function ConversationsAiAxiosParamCreator_PatchDocumentApiV1AiWorks
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -7682,76 +7718,6 @@ export async function ConversationsAiAxiosParamCreator_PatchDocumentApiV1AiWorks
     localVarRequestOptions.data = needsSerialization
         ? JSON.stringify(aiPublisherDocumentIdUpdateRequest !== undefined ? aiPublisherDocumentIdUpdateRequest : {})
         : aiPublisherDocumentIdUpdateRequest || "";
-
-    return {
-        url: toPathString(localVarUrlObj),
-        options: localVarRequestOptions,
-    };
-}
-
-
-// ConversationsAi FP - ConversationsAiAxiosParamCreator
-/**
- * Deprecated: call `PATCH .../conversations/{conversation_id}/documents/{document_ref}` instead. Records the report entity the user saved the conversation\'s report draft as.
- * @summary Link a saved report
- * @param {string} workspaceId 
- * @param {string} conversationId 
- * @param {string} reportRef 
- * @param {AiReportIdUpdateRequest} aiReportIdUpdateRequest 
- * @param {*} [options] Override http request option.
- * @param {Configuration} [configuration] Optional configuration.
- * @throws {RequiredError}
- */
-export async function ConversationsAiAxiosParamCreator_PatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(
-    workspaceId: string, conversationId: string, reportRef: string, aiReportIdUpdateRequest: AiReportIdUpdateRequest, 
-    options: AxiosRequestConfig = {},
-    configuration?: Configuration,
-): Promise<RequestArgs> {
-    // verify required parameter 'workspaceId' is not null or undefined
-    assertParamExists('patchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch', 'workspaceId', workspaceId)
-    // verify required parameter 'conversationId' is not null or undefined
-    assertParamExists('patchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch', 'conversationId', conversationId)
-    // verify required parameter 'reportRef' is not null or undefined
-    assertParamExists('patchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch', 'reportRef', reportRef)
-    // verify required parameter 'aiReportIdUpdateRequest' is not null or undefined
-    assertParamExists('patchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch', 'aiReportIdUpdateRequest', aiReportIdUpdateRequest)
-    const localVarPath = `/api/v1/ai/workspaces/{workspace_id}/chat/conversations/{conversation_id}/reports/{report_ref}`
-        .replace(`{${"workspace_id"}}`, encodeURIComponent(String(workspaceId)))
-        .replace(`{${"conversation_id"}}`, encodeURIComponent(String(conversationId)))
-        .replace(`{${"report_ref"}}`, encodeURIComponent(String(reportRef)));
-    // use dummy base URL string because the URL constructor only accepts absolute URLs.
-    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-    let baseOptions;
-    if (configuration) {
-        baseOptions = configuration.baseOptions;
-    }
-    const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
-    const localVarHeaderParameter = {} as any;
-    const localVarQueryParameter = {} as any;
-
-
-    
-    const consumes = [
-        'application/json'
-    ];
-    // use application/json if present, otherwise fallback to the first one
-    localVarHeaderParameter['Content-Type'] = consumes.includes('application/json')
-        ? 'application/json'
-        : consumes[0];
-
-    setSearchParams(localVarUrlObj, localVarQueryParameter);
-    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
-    localVarRequestOptions.headers = {
-        ...localVarHeaderParameter,
-        ...headersFromBaseOptions,
-        ...options.headers,
-    };
-    const needsSerialization =
-        typeof aiReportIdUpdateRequest !== "string" ||
-        localVarRequestOptions.headers["Content-Type"] === "application/json";
-    localVarRequestOptions.data = needsSerialization
-        ? JSON.stringify(aiReportIdUpdateRequest !== undefined ? aiReportIdUpdateRequest : {})
-        : aiReportIdUpdateRequest || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -7799,6 +7765,9 @@ export async function ConversationsAiAxiosParamCreator_PatchResponseApiV1AiWorks
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -7869,6 +7838,9 @@ export async function ConversationsAiAxiosParamCreator_PatchVisualizationApiV1Ai
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -7932,6 +7904,9 @@ export async function ConversationsAiAxiosParamCreator_PostCancelApiV1AiWorkspac
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -7979,6 +7954,9 @@ export async function ConversationsAiAxiosParamCreator_PostConversationsApiV1AiW
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (isPreview !== undefined) {
         localVarQueryParameter['isPreview'] = isPreview;
     }
@@ -8049,6 +8027,9 @@ export async function ConversationsAiAxiosParamCreator_PostFeedbackApiV1AiWorksp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -8112,6 +8093,9 @@ export async function ConversationsAiAxiosParamCreator_PostGenerateConversationT
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -8164,6 +8148,9 @@ export async function ConversationsAiAxiosParamCreator_PostMessagesApiV1AiWorksp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -8230,6 +8217,9 @@ export async function ConversationsAiAxiosParamCreator_SwitchAgent(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -8489,32 +8479,6 @@ export async function ConversationsAi_PatchDocumentApiV1AiWorkspacesWorkspaceIdC
 ): AxiosPromise<void> {
     const localVarAxiosArgs = await ConversationsAiAxiosParamCreator_PatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatch(
         requestParameters.workspaceId, requestParameters.conversationId, requestParameters.documentRef, requestParameters.aiPublisherDocumentIdUpdateRequest, 
-        options || {},
-        configuration,
-    );
-    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
-}
-
-
-// ConversationsAi Api FP
-/**
- * Deprecated: call `PATCH .../conversations/{conversation_id}/documents/{document_ref}` instead. Records the report entity the user saved the conversation\'s report draft as.
- * @summary Link a saved report
- * @param {AxiosInstance} axios Axios instance.
- * @param {string} basePath Base path.
- * @param {ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest} requestParameters Request parameters.
- * @param {*} [options] Override http request option.
- * @param {Configuration} [configuration] Optional configuration.
- * @throws {RequiredError}
- */
-export async function ConversationsAi_PatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(
-    axios: AxiosInstance, basePath: string,
-    requestParameters: ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest, 
-    options?: AxiosRequestConfig,
-    configuration?: Configuration,
-): AxiosPromise<void> {
-    const localVarAxiosArgs = await ConversationsAiAxiosParamCreator_PatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(
-        requestParameters.workspaceId, requestParameters.conversationId, requestParameters.reportRef, requestParameters.aiReportIdUpdateRequest, 
         options || {},
         configuration,
     );
@@ -8825,17 +8789,6 @@ export interface ConversationsAiInterface {
      * @memberof ConversationsAiInterface
      */
     patchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatch(requestParameters: ConversationsAiPatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
-
-    /**
-     * Deprecated: call `PATCH .../conversations/{conversation_id}/documents/{document_ref}` instead. Records the report entity the user saved the conversation\'s report draft as.
-     * @summary Link a saved report
-     * @param {ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @deprecated
-     * @throws {RequiredError}
-     * @memberof ConversationsAiInterface
-     */
-    patchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(requestParameters: ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * Attaches positive or negative feedback, with optional free-text, to one response.
@@ -9162,41 +9115,6 @@ export interface ConversationsAiPatchDocumentApiV1AiWorkspacesWorkspaceIdChatCon
      * @memberof ConversationsAiPatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatch
      */
     readonly aiPublisherDocumentIdUpdateRequest: AiPublisherDocumentIdUpdateRequest
-}
-
-/**
- * Request parameters for patchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch operation in ConversationsAi.
- * @export
- * @interface ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest
- */
-export interface ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch
-     */
-    readonly workspaceId: string
-
-    /**
-     * 
-     * @type {string}
-     * @memberof ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch
-     */
-    readonly conversationId: string
-
-    /**
-     * 
-     * @type {string}
-     * @memberof ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch
-     */
-    readonly reportRef: string
-
-    /**
-     * 
-     * @type {AiReportIdUpdateRequest}
-     * @memberof ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch
-     */
-    readonly aiReportIdUpdateRequest: AiReportIdUpdateRequest
 }
 
 /**
@@ -9539,19 +9457,6 @@ export class ConversationsAi extends BaseAPI implements ConversationsAiInterface
     }
 
     /**
-     * Deprecated: call `PATCH .../conversations/{conversation_id}/documents/{document_ref}` instead. Records the report entity the user saved the conversation\'s report draft as.
-     * @summary Link a saved report
-     * @param {ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @deprecated
-     * @throws {RequiredError}
-     * @memberof ConversationsAi
-     */
-    public patchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(requestParameters: ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest, options?: AxiosRequestConfig) {
-        return ConversationsAi_PatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(this.axios, this.basePath, requestParameters, options, this.configuration);
-    }
-
-    /**
      * Attaches positive or negative feedback, with optional free-text, to one response.
      * @summary Rate a response
      * @param {ConversationsAiPatchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatchRequest} requestParameters Request parameters.
@@ -9680,6 +9585,9 @@ export async function DashboardSummaryAiAxiosParamCreator_SummarizeDashboard(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -9742,6 +9650,9 @@ export async function DashboardSummaryAiAxiosParamCreator_SummarizeVisualization
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -9960,6 +9871,9 @@ export async function DocumentTakeawayAiAxiosParamCreator_GenerateTakeaway(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -10112,6 +10026,9 @@ export async function KnowledgeAiAxiosParamCreator_CreateDocument(
     const localVarQueryParameter = {} as any;
     const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     if (file !== undefined) { 
         localVarFormParams.append('file', file as any);
@@ -10174,6 +10091,9 @@ export async function KnowledgeAiAxiosParamCreator_CreateOrgDocument(
     const localVarQueryParameter = {} as any;
     const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     if (file !== undefined) { 
         localVarFormParams.append('file', file as any);
@@ -10238,6 +10158,9 @@ export async function KnowledgeAiAxiosParamCreator_DeleteDocument(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -10283,6 +10206,9 @@ export async function KnowledgeAiAxiosParamCreator_DeleteOrgDocument(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -10332,6 +10258,9 @@ export async function KnowledgeAiAxiosParamCreator_DownloadDocument(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -10377,6 +10306,9 @@ export async function KnowledgeAiAxiosParamCreator_DownloadOrgDocument(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -10426,6 +10358,9 @@ export async function KnowledgeAiAxiosParamCreator_GetDocument(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -10471,6 +10406,9 @@ export async function KnowledgeAiAxiosParamCreator_GetOrgDocument(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -10522,6 +10460,9 @@ export async function KnowledgeAiAxiosParamCreator_ListDocuments(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (scopes) {
         localVarQueryParameter['scopes'] = scopes;
     }
@@ -10593,6 +10534,9 @@ export async function KnowledgeAiAxiosParamCreator_ListOrgDocuments(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (scopes) {
         localVarQueryParameter['scopes'] = scopes;
     }
@@ -10669,6 +10613,9 @@ export async function KnowledgeAiAxiosParamCreator_PatchDocument(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -10731,6 +10678,9 @@ export async function KnowledgeAiAxiosParamCreator_PatchOrgDocument(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -10796,6 +10746,9 @@ export async function KnowledgeAiAxiosParamCreator_SearchKnowledge(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (query !== undefined) {
         localVarQueryParameter['query'] = query;
     }
@@ -10859,6 +10812,9 @@ export async function KnowledgeAiAxiosParamCreator_SearchOrgKnowledge(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (query !== undefined) {
         localVarQueryParameter['query'] = query;
     }
@@ -10926,6 +10882,9 @@ export async function KnowledgeAiAxiosParamCreator_UpsertDocument(
     const localVarQueryParameter = {} as any;
     const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     if (file !== undefined) { 
         localVarFormParams.append('file', file as any);
@@ -10988,6 +10947,9 @@ export async function KnowledgeAiAxiosParamCreator_UpsertOrgDocument(
     const localVarQueryParameter = {} as any;
     const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     if (file !== undefined) { 
         localVarFormParams.append('file', file as any);
@@ -12292,6 +12254,9 @@ export async function ObservabilityAiAxiosParamCreator_GetObservabilityOverview(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -12403,6 +12368,9 @@ export async function SmartFunctionsAiAxiosParamCreator_AiSearch(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -12462,6 +12430,9 @@ export async function SmartFunctionsAiAxiosParamCreator_ResolveLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -12507,6 +12478,9 @@ export async function SmartFunctionsAiAxiosParamCreator_ResolveLlmProvidersV2(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -12555,6 +12529,9 @@ export async function SmartFunctionsAiAxiosParamCreator_SemanticSearch(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [

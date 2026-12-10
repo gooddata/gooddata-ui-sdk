@@ -2,6 +2,8 @@
 
 import { type ReactNode, useState } from "react";
 
+import { isInsightWidget } from "@gooddata/sdk-model";
+
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
 import { useAutomationFiltersSelect } from "../../shared/automationFilters/useAutomationFiltersSelect.js";
@@ -9,6 +11,7 @@ import { useShallowStable } from "../../shared/hooks/useShallowStable.js";
 import { useScheduleTimezone } from "../hooks/useScheduleTimezone.js";
 import { getDefaultPdfPageSize } from "../utils/pdfPageSize.js";
 
+import { getAttachmentWidgetExportFilters } from "./attachmentWidgetFilters.js";
 import { ScheduledExportActionsContextProvider } from "./ScheduledExportActionsContext.js";
 import { ScheduledExportDataContextProvider } from "./ScheduledExportDataContext.js";
 import { ScheduledExportDraftContextProvider } from "./ScheduledExportDraftContext.js";
@@ -23,6 +26,7 @@ import { useScheduledEmailEffectiveFilters } from "./useScheduledEmailEffectiveF
 import { useScheduledEmailExportSettings } from "./useScheduledEmailExportSettings.js";
 import { useScheduledEmailFiltersModel } from "./useScheduledEmailFiltersModel.js";
 import { useScheduledEmailFormState } from "./useScheduledEmailFormState.js";
+import { useScheduledEmailScopeWidget } from "./useScheduledEmailScopeWidget.js";
 
 /**
  * Publishes the scheduled-export create/edit dialog's state as the four scheduled-export state
@@ -61,8 +65,29 @@ export function ScheduledEmailDialogStateProvider({ children }: { children: Reac
 }
 
 function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) {
-    const { settings, externalRecipient } = useAutomationsContext();
-    const { scheduledExportToEdit, widget, insight, notificationChannels } = useScheduledEmailDialogContext();
+    const {
+        settings,
+        externalRecipient,
+        features: { enableScheduledExportMultipleAttachments },
+    } = useAutomationsContext();
+    const {
+        scheduledExportToEdit,
+        widget: dialogWidget,
+        insight: dialogInsight,
+        notificationChannels,
+        attachmentWidgets,
+        hiddenFilters,
+        commonDateFilterId,
+    } = useScheduledEmailDialogContext();
+    // with multiple attachments undefined: the filters, time zone and parameters follow the dashboard
+    const { widget, insight } = useScheduledEmailScopeWidget();
+    const initialWidget =
+        enableScheduledExportMultipleAttachments &&
+        !scheduledExportToEdit &&
+        isInsightWidget(dialogWidget) &&
+        dialogInsight
+            ? { widget: dialogWidget, insight: dialogInsight }
+            : undefined;
 
     const defaultPdfPageSize = getDefaultPdfPageSize(settings?.formatLocale);
 
@@ -79,7 +104,13 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
         editedAutomationFiltersByTab,
         setEditedAutomationFiltersByTab,
         availableFiltersAsVisibleFiltersByTab,
-    } = useAutomationFiltersSelect({ automationToEdit: scheduledExportToEdit, widget });
+    } = useAutomationFiltersSelect({
+        automationToEdit: scheduledExportToEdit,
+        widget,
+        // a schedule started from a widget saves its filters, as a widget schedule always did
+        storeFiltersByDefault: !!initialWidget,
+        showsWidgetExportFiltersByTab: enableScheduledExportMultipleAttachments,
+    });
 
     const {
         effectiveWidgetFilters,
@@ -101,6 +132,29 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
         storeFilters,
     });
 
+    // read only by the draft's initial value
+    const initialAttachmentWidget = initialWidget
+        ? {
+              ...initialWidget,
+              filters: getAttachmentWidgetExportFilters(
+                  initialWidget.widget,
+                  initialWidget.insight,
+                  attachmentWidgets?.find(
+                      (attachmentWidget) =>
+                          attachmentWidget.widget.identifier === initialWidget.widget.identifier,
+                  )?.tabId,
+                  {
+                      filters: editedAutomationFilters,
+                      filtersByTab: editedAutomationFiltersByTab,
+                      tabs: filtersByTab,
+                      hiddenFilters,
+                      commonDateFilterId,
+                      storeFilters,
+                  },
+              ),
+          }
+        : undefined;
+
     const formState = useScheduledEmailFormState({
         scheduledExportToEdit,
         widget,
@@ -116,12 +170,14 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
         effectiveVisibleDashboardFiltersByTab,
         parametersByTabForNewAutomation,
         defaultPdfPageSize,
+        initialAttachmentWidget,
     });
 
     const scheduleTimezoneState = useScheduleTimezone({
         scheduledExportToEdit,
         widget,
         setEditedAutomation: formState.setEditedAutomation,
+        widgetExportsFollowDashboard: enableScheduledExportMultipleAttachments,
     });
 
     const exportSettings = useScheduledEmailExportSettings({
@@ -133,12 +189,15 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
         editedAutomationFilters,
         editedAutomationFiltersByTab,
         filtersIgnoredByDialogWidget: filtersIgnoredByWidget,
+        filtersByTab,
         effectiveDashboardFilters,
         effectiveDashboardFiltersByTab,
+        effectiveVisibleDashboardFiltersByTab,
         effectiveWidgetFilters,
         effectiveWidgetFiltersWithInsight,
         defaultPdfPageSize,
         scheduleTimezone: scheduleTimezoneState.scheduleTimezone,
+        widgetExportsFollowDashboard: enableScheduledExportMultipleAttachments,
     });
 
     const { applyFiltersToDraft, applyFiltersByTabToDraft } = useScheduledEmailDraftFilterWrites({
@@ -168,6 +227,7 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
         setParametersWire: exportSettings.setParametersWire,
         applyFiltersToDraft,
         applyFiltersByTabToDraft,
+        exportWidgets: enableScheduledExportMultipleAttachments ? attachmentWidgets : undefined,
     });
 
     const draft = useShallowStable<IScheduledExportDraftContextValue>({
@@ -203,6 +263,7 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
         onSlidesTemplateIdChange: exportSettings.onSlidesTemplateIdChange,
         onAttachmentChange: exportSettings.onAttachmentChange,
         onAttachmentRemove: exportSettings.onAttachmentRemove,
+        onAttachmentsSelect: exportSettings.onAttachmentsSelect,
         onScheduleTimezoneChange: scheduleTimezoneState.onScheduleTimezoneChange,
         applyCurrentScheduleTimezone: scheduleTimezoneState.applyCurrentScheduleTimezone,
     });

@@ -5,12 +5,13 @@ import { type KeyboardEvent, type MouseEvent, type ReactNode, useMemo } from "re
 import { useSelector } from "react-redux";
 
 import { type GenAIObjectType } from "@gooddata/sdk-model";
+import { useWorkspaceStrict } from "@gooddata/sdk-ui";
 
 import { type IChatConversationLocal } from "../../../model.js";
 import { settingsSelector } from "../../../store/chatWindow/chatWindowSelectors.js";
 import { conversationSelector } from "../../../store/messages/messagesSelectors.js";
 import { getPublisherDocumentHref } from "../../../utils.js";
-import { type LinkHandlerEvent, useConfig } from "../../ConfigContext.js";
+import { type ExternalLinkHandlerEvent, type LinkHandlerEvent, useConfig } from "../../ConfigContext.js";
 
 export type CustomHyperlinkOwnProps = {
     href: string;
@@ -32,8 +33,16 @@ export function CustomHyperlinkComponent({
     conversation,
     reportsAppEnabled,
 }: CustomHyperlinkProps) {
-    const { linkHandler, allowNativeLinks, isLinkEnabled, canManage, canAnalyze, canCreateDocument } =
-        useConfig();
+    const {
+        linkHandler,
+        allowNativeLinks,
+        isLinkEnabled,
+        canManage,
+        canAnalyze,
+        canCreateDocument,
+        allowedExternalLinkPrefixes,
+        onExternalLinkHandler,
+    } = useConfig();
     const canManageMetrics = canManage || canAnalyze;
     const canManageVisualisations = canManage || canAnalyze;
 
@@ -71,10 +80,25 @@ export function CustomHyperlinkComponent({
     }, [href]);
 
     if (!parsedRef) {
-        return text;
+        const matchedPrefix = allowedExternalLinkPrefixes?.find(
+            (prefix) => prefix.length > 0 && href.startsWith(prefix),
+        );
+
+        if (!matchedPrefix || !onExternalLinkHandler || !isHttpUrl(href)) {
+            return text;
+        }
+
+        return (
+            <ExternalHyperlink
+                href={href}
+                text={text}
+                matchedPrefix={matchedPrefix}
+                onExternalLinkHandler={onExternalLinkHandler}
+            />
+        );
     }
 
-    const handleLinkClick = (e: MouseEvent | KeyboardEvent) => {
+    const handleLinkClick = (e: MouseEvent | KeyboardEvent, newTab: boolean = false) => {
         if (!linkHandler) {
             return;
         }
@@ -84,7 +108,7 @@ export function CustomHyperlinkComponent({
             id: parsedRef.id,
             workspaceId: parsedRef.workspaceId,
             itemUrl: parsedRef.itemUrl,
-            newTab: e.metaKey,
+            newTab: e.metaKey || e.ctrlKey || newTab,
             preventDefault: e.preventDefault.bind(e),
             action: "open",
             conversationId: conversation?.localId,
@@ -115,7 +139,16 @@ export function CustomHyperlinkComponent({
 
     if (allowNativeLinks) {
         return (
-            <a className="gd-hyperlink" href={parsedRef.itemUrl} onClick={handleLinkClick}>
+            <a
+                className="gd-hyperlink"
+                href={parsedRef.itemUrl}
+                onClick={handleLinkClick}
+                onAuxClick={(event) => {
+                    if (event.button === 1) {
+                        handleLinkClick(event, true);
+                    }
+                }}
+            >
                 <span className="gd-hyperlink-text">{text}</span>
             </a>
         );
@@ -136,6 +169,45 @@ export function CustomHyperlinkComponent({
         >
             <span className="gd-hyperlink-text">{text}</span>
         </span>
+    );
+}
+
+function ExternalHyperlink({
+    href,
+    text,
+    matchedPrefix,
+    onExternalLinkHandler,
+}: {
+    href: string;
+    text: ReactNode;
+    matchedPrefix: string;
+    onExternalLinkHandler: (event: ExternalLinkHandlerEvent) => void;
+}) {
+    const workspaceId = useWorkspaceStrict();
+
+    const handleLinkClick = (e: MouseEvent | KeyboardEvent, newTab: boolean = false) => {
+        onExternalLinkHandler({
+            url: href,
+            matchedPrefix,
+            workspaceId,
+            newTab: e.metaKey || e.ctrlKey || newTab,
+            preventDefault: e.preventDefault.bind(e),
+        });
+    };
+
+    return (
+        <a
+            className="gd-hyperlink"
+            href={href}
+            onClick={handleLinkClick}
+            onAuxClick={(event) => {
+                if (event.button === 1) {
+                    handleLinkClick(event, true);
+                }
+            }}
+        >
+            <span className="gd-hyperlink-text">{text}</span>
+        </a>
     );
 }
 
@@ -183,4 +255,13 @@ export function CustomHyperlink({ href, text }: CustomHyperlinkOwnProps) {
             reportsAppEnabled={!!settings?.enableBusinessBriefingReportsApp}
         />
     );
+}
+
+function isHttpUrl(href: string) {
+    try {
+        const protocol = new URL(href).protocol;
+        return protocol === "http:" || protocol === "https:";
+    } catch {
+        return false;
+    }
 }

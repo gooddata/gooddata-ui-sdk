@@ -2160,140 +2160,140 @@
         "crowdinContext": "Success message when automation ID is copied to clipboard"
     },
     "automations.message.schedule.delete.success": {
-        "text": "Success! Your scheduled email was deleted.",
-        "crowdinContext": "Success message when schedule is deleted"
+        "text": "Success: Schedule deleted.",
+        "crowdinContext": "Success message shown after a person deleted one schedule in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.delete.error": {
-        "text": "Error! Failed to delete your scheduled email.",
-        "crowdinContext": "Error message when schedule cannot be deleted"
+        "text": "Error: Unable to delete the schedule — try again later.",
+        "crowdinContext": "Error message shown when a person fails to delete one schedule in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.unsubscribe.success": {
-        "text": "Success! You have unsubscribed from the scheduled email.",
-        "crowdinContext": "Success message when schedule is unsubscribed from"
+        "text": "Success: Unsubscribed from the schedule.",
+        "crowdinContext": "Success message shown after a person unsubscribed from one schedule in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.unsubscribe.error": {
-        "text": "Error! Failed to unsubscribe from the scheduled email.",
-        "crowdinContext": "Error message when schedule cannot be unsubscribed from"
+        "text": "Error: Unable to unsubscribe from the schedule — try again later.",
+        "crowdinContext": "Error message shown when a person fails to unsubscribe from one schedule in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.bulk.delete.success": {
-        "text": "Success! Your scheduled emails were deleted.",
-        "crowdinContext": "Success message when schedules are deleted"
+        "text": "Success: Schedules deleted.",
+        "crowdinContext": "Success message shown after a person deleted several selected schedules at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedules can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.bulk.delete.error": {
-        "text": "Error! Failed to delete your scheduled emails.",
-        "crowdinContext": "Error message when schedules cannot be deleted"
+        "text": "Error: Unable to delete the schedules — try again later.",
+        "crowdinContext": "Error message shown when a person fails to delete several selected schedules at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedules can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.bulk.unsubscribe.success": {
-        "text": "Success! You have unsubscribed from the scheduled emails.",
-        "crowdinContext": "Success message when schedules are unsubscribed from"
+        "text": "Success: Unsubscribed from the schedules.",
+        "crowdinContext": "Success message shown after a person unsubscribed from several selected schedules at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedules can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.bulk.unsubscribe.error": {
-        "text": "Error! Failed to unsubscribe from the scheduled emails.",
-        "crowdinContext": "Error message when schedules cannot be unsubscribed from"
+        "text": "Error: Unable to unsubscribe from the schedules — try again later.",
+        "crowdinContext": "Error message shown when a person fails to unsubscribe from several selected schedules at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedules can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.pause.success": {
-        "text": "Success! Your scheduled email was paused.",
-        "crowdinContext": "Success message when schedule is paused"
+        "text": "Success: Schedule paused.",
+        "crowdinContext": "Success message shown after a person paused one schedule in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.pause.error": {
-        "text": "Error! Failed to pause your scheduled email.",
-        "crowdinContext": "Error message when schedule cannot be paused"
+        "text": "Error: Unable to pause the schedule — try again later.",
+        "crowdinContext": "Error message shown when a person fails to pause one schedule in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.bulk.pause.success": {
-        "text": "Success! Your scheduled emails were paused.",
-        "crowdinContext": "Success message when schedules are paused"
+        "text": "Success: Schedules paused.",
+        "crowdinContext": "Success message shown after a person paused several selected schedules at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedules can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.bulk.pause.error": {
-        "text": "Error! Failed to pause your scheduled emails.",
-        "crowdinContext": "Error message when schedules cannot be paused"
+        "text": "Error: Unable to pause the schedules — try again later.",
+        "crowdinContext": "Error message shown when a person fails to pause several selected schedules at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedules can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.resume.success": {
-        "text": "Success! Your scheduled email was resumed.",
-        "crowdinContext": "Success message when schedule is resumed"
+        "text": "Success: Schedule resumed.",
+        "crowdinContext": "Success message shown after a person resumed one schedule in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.resume.error": {
-        "text": "Error! Failed to resume your scheduled email.",
-        "crowdinContext": "Error message when schedule cannot be resumed"
+        "text": "Error: Unable to resume the schedule — try again later.",
+        "crowdinContext": "Error message shown when a person fails to resume one schedule in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.bulk.resume.success": {
-        "text": "Success! Your scheduled emails were resumed.",
-        "crowdinContext": "Success message when schedules are resumed"
+        "text": "Success: Schedules resumed.",
+        "crowdinContext": "Success message shown after a person resumed several selected schedules at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedules can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.bulk.resume.error": {
-        "text": "Error! Failed to resume your scheduled emails.",
-        "crowdinContext": "Error message when schedules cannot be resumed"
+        "text": "Error: Unable to resume the schedules — try again later.",
+        "crowdinContext": "Error message shown when a person fails to resume several selected schedules at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The schedules can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.trigger.success": {
-        "text": "Success! Your scheduled email was sent.",
-        "crowdinContext": "Success message when schedule is triggered to run immediately"
+        "text": "Success: Export sent.",
+        "crowdinContext": "Success message shown after a person used Send now on a schedule in the list of schedules or alerts (a dashboard management dialog or the Automations page), which sends its export at once. The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.schedule.trigger.error": {
-        "text": "Error! Failed to send your scheduled email.",
-        "crowdinContext": "Error message when schedule cannot be triggered"
+        "text": "Error: Unable to send the export — try again later.",
+        "crowdinContext": "Error message shown when Send now on a schedule in the list of schedules or alerts (a dashboard management dialog or the Automations page) fails. The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "automations.message.alert.delete.success": {
-        "text": "Success! Your alert was deleted.",
-        "crowdinContext": "Success message when alert is deleted"
+        "text": "Success: Alert deleted.",
+        "crowdinContext": "Success message shown after a person deleted one alert in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alert can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.delete.error": {
-        "text": "Error! Failed to delete your alert.",
-        "crowdinContext": "Error message when alert cannot be deleted"
+        "text": "Error: Unable to delete the alert — try again later.",
+        "crowdinContext": "Error message shown when a person fails to delete one alert in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alert can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.unsubscribe.success": {
-        "text": "Success! You have unsubscribed from the alert.",
-        "crowdinContext": "Success message when alert is unsubscribed from"
+        "text": "Success: Unsubscribed from the alert.",
+        "crowdinContext": "Success message shown after a person unsubscribed from one alert in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alert can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.unsubscribe.error": {
-        "text": "Error! Failed to unsubscribe from the alert.",
-        "crowdinContext": "Error message when alert cannot be unsubscribed from"
+        "text": "Error: Unable to unsubscribe from the alert — try again later.",
+        "crowdinContext": "Error message shown when a person fails to unsubscribe from one alert in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alert can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.pause.success": {
-        "text": "Success! Your alert was paused.",
-        "crowdinContext": "Success message when alert is paused"
+        "text": "Success: Alert paused.",
+        "crowdinContext": "Success message shown after a person paused one alert in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alert can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.pause.error": {
-        "text": "Error! Failed to pause your alert.",
-        "crowdinContext": "Error message when alert cannot be paused"
+        "text": "Error: Unable to pause the alert — try again later.",
+        "crowdinContext": "Error message shown when a person fails to pause one alert in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alert can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.resume.success": {
-        "text": "Success! Your alert was resumed.",
-        "crowdinContext": "Success message when alert is resumed"
+        "text": "Success: Alert resumed.",
+        "crowdinContext": "Success message shown after a person resumed one alert in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alert can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.resume.error": {
-        "text": "Error! Failed to resume your alert.",
-        "crowdinContext": "Error message when alert cannot be resumed"
+        "text": "Error: Unable to resume the alert — try again later.",
+        "crowdinContext": "Error message shown when a person fails to resume one alert in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alert can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.bulk.delete.success": {
-        "text": "Success! Your alerts were deleted.",
-        "crowdinContext": "Success message when alerts are deleted"
+        "text": "Success: Alerts deleted.",
+        "crowdinContext": "Success message shown after a person deleted several selected alerts at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alerts can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.bulk.delete.error": {
-        "text": "Error! Failed to delete your alerts.",
-        "crowdinContext": "Error message when alerts cannot be deleted"
+        "text": "Error: Unable to delete the alerts — try again later.",
+        "crowdinContext": "Error message shown when a person fails to delete several selected alerts at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alerts can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.bulk.unsubscribe.success": {
-        "text": "Success! You have unsubscribed from the alerts.",
-        "crowdinContext": "Success message when alerts are unsubscribed from"
+        "text": "Success: Unsubscribed from the alerts.",
+        "crowdinContext": "Success message shown after a person unsubscribed from several selected alerts at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alerts can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.bulk.unsubscribe.error": {
-        "text": "Error! Failed to unsubscribe from the alerts.",
-        "crowdinContext": "Error message when alerts cannot be unsubscribed from"
+        "text": "Error: Unable to unsubscribe from the alerts — try again later.",
+        "crowdinContext": "Error message shown when a person fails to unsubscribe from several selected alerts at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alerts can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.bulk.pause.success": {
-        "text": "Success! Your alerts were paused.",
-        "crowdinContext": "Success message when alerts are paused"
+        "text": "Success: Alerts paused.",
+        "crowdinContext": "Success message shown after a person paused several selected alerts at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alerts can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.bulk.pause.error": {
-        "text": "Error! Failed to pause your alerts.",
-        "crowdinContext": "Error message when alerts cannot be paused"
+        "text": "Error: Unable to pause the alerts — try again later.",
+        "crowdinContext": "Error message shown when a person fails to pause several selected alerts at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alerts can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.bulk.resume.success": {
-        "text": "Success! Your alerts were resumed.",
-        "crowdinContext": "Success message when alerts are resumed"
+        "text": "Success: Alerts resumed.",
+        "crowdinContext": "Success message shown after a person resumed several selected alerts at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alerts can notify any destination type, so the text must not mention email."
     },
     "automations.message.alert.bulk.resume.error": {
-        "text": "Error! Failed to resume your alerts.",
-        "crowdinContext": "Error message when alerts cannot be resumed"
+        "text": "Error: Unable to resume the alerts — try again later.",
+        "crowdinContext": "Error message shown when a person fails to resume several selected alerts at once in the list of schedules or alerts (a dashboard management dialog or the Automations page). The alerts can notify any destination type, so the text must not mention email."
     },
     "automations.message.automationIconTooltipTraceIdCopied": {
         "text": "Trace ID copied to clipboard",

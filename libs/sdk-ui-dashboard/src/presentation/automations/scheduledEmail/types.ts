@@ -17,6 +17,7 @@ import {
 import { type ISlotProps } from "@gooddata/sdk-ui-kit";
 
 import { type IAutomationFiltersTab } from "../../../model/store/filtering/types.js";
+import { type IScheduledEmailDialogAttachmentOptionGroup } from "../contexts/ScheduledEmailDialogContext.js";
 import {
     type IAutomationParameter,
     type IAvailableAutomationParameter,
@@ -223,6 +224,19 @@ export interface IScheduledEmailDialogTimezoneProps {
  * @beta
  */
 export type ScheduledEmailDialogTimezoneDefaultProps = IScheduledEmailDialogTimezoneProps;
+
+/**
+ * Props of the default scheduled email dialog's destination region.
+ *
+ * @beta
+ */
+export interface IScheduledEmailDialogDestinationProps extends IAutomationDialogDestinationProps {
+    /**
+     * True when the schedule being edited has lost its destination: the backend clears it when somebody
+     * deletes the destination. The region then says so and asks for another one.
+     */
+    isNotificationChannelDeleted?: boolean;
+}
 
 /**
  * Props of the default scheduled email dialog's recipients region.
@@ -663,6 +677,17 @@ export interface IScheduledEmailDialogAttachmentsProps {
      * reflect cross-filtering.
      */
     isCrossFiltering: boolean;
+    /**
+     * The objects the add button offers: the dashboard group, then the widget groups. Without them the
+     * field has no add button.
+     */
+    attachmentOptionGroups?: IScheduledEmailDialogAttachmentOptionGroup[];
+    /**
+     * Sets which of the offered objects the schedule sends. A newly selected object is added as Snapshot
+     * (.pdf) for the dashboard or Snapshot (.png) for a widget, and an offered object left out is removed.
+     * Attachments that are not offered stay as they are.
+     */
+    onAttachmentsSelect?: (attachmentIds: string[]) => void;
 }
 
 /**
@@ -714,7 +739,7 @@ export interface IScheduledEmailDialogSlots {
      * not while the dialog context reports loading, and not while the stale-filters confirmation
      * step is shown. It unmounts — losing any local state — on every switch to the Filters tab.
      */
-    Destination?: ComponentType<ISlotProps<IAutomationDialogDestinationProps>>;
+    Destination?: ComponentType<ISlotProps<IScheduledEmailDialogDestinationProps>>;
 
     /**
      * Wraps or replaces the dialog's recipients region on the General tab. Must have a stable
@@ -723,6 +748,8 @@ export interface IScheduledEmailDialogSlots {
      * Renders only in the fully rendered dialog **and only while the General tab is selected**:
      * not while the dialog context reports loading, and not while the stale-filters confirmation
      * step is shown. It unmounts — losing any local state — on every switch to the Filters tab.
+     * It is not rendered either while the selected notification channel has no recipients
+     * (Amazon S3).
      */
     Recipients?: ComponentType<ISlotProps<IScheduledEmailDialogRecipientsProps>>;
 

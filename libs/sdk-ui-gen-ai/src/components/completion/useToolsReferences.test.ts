@@ -4,6 +4,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+    type IChatConversationReferences,
     type IChatConversationToolCallContent,
     type IChatConversationToolResultContent,
 } from "@gooddata/sdk-backend-spi";
@@ -103,6 +104,77 @@ describe("useToolsReferences", () => {
         const { result } = renderHook(() => useToolsReferences([group as never]));
 
         expect(result.current).toEqual([]);
+    });
+
+    it("should collect backend references and default missing titles to the reference id", () => {
+        const group = {
+            type: "reasoning",
+            messages: [
+                {
+                    role: "assistant",
+                    content: {
+                        type: "references",
+                        references: [
+                            { type: "metric", id: "metric-1", title: "Revenue" },
+                            { type: "displayForm", id: "label-1", title: "Label" },
+                            { type: "analyticalDashboard", id: "dashboard-1" },
+                        ],
+                    } as IChatConversationReferences,
+                },
+            ],
+        } as IChatMessagesGroup;
+
+        const { result } = renderHook(() => useToolsReferences([group]));
+
+        expect(result.current).toEqual([
+            { type: "metric", id: "metric-1", title: "Revenue" },
+            { type: "label", id: "label-1", title: "Label" },
+            { type: "dashboard", id: "dashboard-1", title: "dashboard-1" },
+        ]);
+    });
+
+    it("should merge backend references with tool references by id and type", () => {
+        const group = {
+            type: "reasoning",
+            messages: [
+                {
+                    role: "tool",
+                    content: toolResult({
+                        parsed_objects: [
+                            {
+                                object_id: "shared-id",
+                                object_type: "metric",
+                                raw_match: "{metric/shared-id}",
+                            },
+                        ],
+                        objects: [
+                            { id: "titled-id", type: "metric", title: "Tool title", description: "" },
+                            { id: "same-id", type: "metric", title: "Metric title", description: "" },
+                        ],
+                    }),
+                },
+                {
+                    role: "assistant",
+                    content: {
+                        type: "references",
+                        references: [
+                            { type: "metric", id: "shared-id", title: "Backend title" },
+                            { type: "metric", id: "titled-id", title: "Backend title" },
+                            { type: "attribute", id: "same-id", title: "Attribute title" },
+                        ],
+                    } as IChatConversationReferences,
+                },
+            ],
+        } as IChatMessagesGroup;
+
+        const { result } = renderHook(() => useToolsReferences([group]));
+
+        expect(result.current).toEqual([
+            { type: "metric", id: "shared-id", title: "Backend title" },
+            { type: "metric", id: "titled-id", title: "Tool title" },
+            { type: "metric", id: "same-id", title: "Metric title" },
+            { type: "attribute", id: "same-id", title: "Attribute title" },
+        ]);
     });
 
     it("should ignore system/error messages and keep first non-empty title for duplicate reference", () => {

@@ -174,9 +174,9 @@ describe("Test SaveAsNewDashboardDialog:", () => {
         });
     });
 
-    it("Should not render the alerts will not be duplicated note", () => {
+    it("Should not render a note that alerts or schedules will not be duplicated", () => {
         renderComponent();
 
-        expect(screen.queryByText("Alerts will not be duplicated")).not.toBeInTheDocument();
+        expect(screen.queryByText(/will not be duplicated/)).not.toBeInTheDocument();
     });
 });

@@ -48,8 +48,6 @@ export const messages = defineMessages({
     alertingDeleteSuccess: { id: "dialogs.alerting.delete.success" },
     alertingCreateNoMeasureTooltip: { id: "dialogs.alerting.create.noMeasure.tooltip" },
 
-    saveAsNewAlertsAndEmailsMessage: { id: "dialogs.save.as.new.alertsAndEmailsMessage" },
-    saveAsNewEmailsMessage: { id: "dialogs.save.as.new.emailsMessage" },
     alertMessageRelativePresetInPeriod: { id: "filters.alertMessage.relativePreset.inPeriod" },
     alertMessageRelativePreset: { id: "filters.alertMessage.relativePreset" },
     tabsMy: { id: "gs.visualizationsList.tabs.my" },

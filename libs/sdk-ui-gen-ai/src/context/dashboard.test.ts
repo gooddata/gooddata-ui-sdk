@@ -199,8 +199,7 @@ describe("buildFiltersContext", () => {
         });
     });
 
-    it("leaves out absolute date filters with granularity with a warning", () => {
-        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    it("sends an absolute date filter with granularity with its period literals", () => {
         const filters: FilterContextItem[] = [
             {
                 dashboardAbsoluteGranularityDateFilter: {
@@ -208,25 +207,80 @@ describe("buildFiltersContext", () => {
                     from: "2026-01",
                     to: "2026-03",
                     dataSet: idRef("ds1"),
-                },
-            },
-            {
-                dateFilter: {
-                    type: "relative",
-                    from: 0,
-                    to: 0,
-                    granularity: "GDC.time.month",
-                    dataSet: idRef("ds2"),
+                    localIdentifier: "df1",
                 },
             },
         ];
 
-        const result = buildFiltersContext(filters);
+        expect(buildFiltersContext(filters)).toEqual([
+            {
+                type: "date_filter",
+                using: "ds1",
+                granularity: "MONTH",
+                from: "2026-01",
+                to: "2026-03",
+                title: "January 2026 – March 2026",
+            },
+        ]);
+    });
 
-        expect(result).toEqual([expect.objectContaining({ type: "date_filter", using: "ds2" })]);
-        expect(warn).toHaveBeenCalledExactlyOnceWith(
-            "The AI assistant does not support absolute date filters with granularity yet. The filter is left out of its context.",
+    it.each([
+        ["GDC.time.week", "WEEK", "2026-05", "2026-06"],
+        ["GDC.time.quarter", "QUARTER", "2025-4", "2026-1"],
+        ["GDC.time.year", "YEAR", "2024", "2024"],
+    ] as const)("names the granularity of %s as %s", (granularity, expected, from, to) => {
+        const result = buildFiltersContext([
+            { dashboardAbsoluteGranularityDateFilter: { granularity, from, to } },
+        ]);
+
+        expect(result).toEqual([expect.objectContaining({ granularity: expected, from, to })]);
+        // the common date filter has no date data set
+        expect(result[0].using).toBeUndefined();
+    });
+
+    it.each([
+        ["Sunday", "01/25/2026 – 02/07/2026"],
+        ["Monday", "01/26/2026 – 02/08/2026"],
+    ] as const)("titles whole weeks that start on %s by their days", (weekStart, title) => {
+        const result = buildFiltersContext(
+            [
+                {
+                    dashboardAbsoluteGranularityDateFilter: {
+                        granularity: "GDC.time.week",
+                        from: "2026-05",
+                        to: "2026-06",
+                    },
+                },
+            ],
+            undefined,
+            weekStart,
         );
+
+        expect(result).toEqual([expect.objectContaining({ from: "2026-05", to: "2026-06", title })]);
+    });
+
+    it("leaves out a stored absolute date filter with granularity that has no edge", () => {
+        const noEdge = {
+            dashboardAbsoluteGranularityDateFilter: { granularity: "GDC.time.month" },
+        } as unknown as FilterContextItem;
+
+        expect(buildFiltersContext([noEdge])).toEqual([]);
+    });
+
+    it.each([
+        [{ from: "2026-01" }, "From January 2026"],
+        [{ to: "2026-03" }, "To March 2026"],
+    ])("keeps an absolute date filter with granularity open on one side: %o", (range, title) => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+        const result = buildFiltersContext([
+            { dashboardAbsoluteGranularityDateFilter: { granularity: "GDC.time.month", ...range } },
+        ]);
+
+        expect(result).toEqual([
+            { type: "date_filter", using: undefined, granularity: "MONTH", ...range, title },
+        ]);
+        expect(warn).not.toHaveBeenCalled();
     });
 
     it("does not warn about other filters", () => {

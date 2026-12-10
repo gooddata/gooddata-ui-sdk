@@ -120,20 +120,11 @@ export const messages = defineMessages({
     alertDeleteSuccess: {
         id: "insightAlert.config.delete.success",
     },
-    alertAddSuccess: {
-        id: "insightAlert.config.add.success",
-    },
-    alertUpdateSuccess: {
-        id: "insightAlert.config.update.success",
-    },
     alertPauseSuccess: {
         id: "insightAlert.config.pause.success",
     },
     alertResumeSuccess: {
         id: "insightAlert.config.resume.success",
-    },
-    alertLoadingError: {
-        id: "insightAlert.config.loading.error",
     },
     alertSaveError: {
         id: "insightAlert.config.save.error",

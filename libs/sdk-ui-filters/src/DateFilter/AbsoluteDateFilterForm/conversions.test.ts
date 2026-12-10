@@ -25,14 +25,14 @@ const baseOption: IUiAbsoluteDateFilterForm = {
 };
 
 describe("dateRangeToDateFilterValue", () => {
-    it("writes day granularity", () => {
-        expect(
-            dateRangeToDateFilterValue(
-                { from: new Date(2026, 3, 5), to: new Date(2026, 5, 30) },
-                "ABS",
-                false,
-            ),
-        ).toMatchObject({ from: "2026-04-05", to: "2026-06-30", granularity: "GDC.time.date" });
+    it("writes the days without a granularity", () => {
+        const value = dateRangeToDateFilterValue(
+            { from: new Date(2026, 3, 5), to: new Date(2026, 5, 30) },
+            "ABS",
+            false,
+        );
+        expect(value).toMatchObject({ from: "2026-04-05", to: "2026-06-30" });
+        expect(value).not.toHaveProperty("granularity");
     });
 });
 
@@ -104,14 +104,14 @@ describe("periodRangeToDateFilterValue", () => {
         ).toMatchObject({ from: undefined, to: undefined });
     });
 
-    it("writes day granularity", () => {
-        expect(
-            periodRangeToDateFilterValue({
-                range,
-                localIdentifier: "ABS",
-                isTimeForAbsoluteRangeEnabled: false,
-            }),
-        ).toMatchObject({ type: "absoluteForm", granularity: "GDC.time.date" });
+    it("writes the days without a granularity", () => {
+        const value = periodRangeToDateFilterValue({
+            range,
+            localIdentifier: "ABS",
+            isTimeForAbsoluteRangeEnabled: false,
+        });
+        expect(value).toMatchObject({ type: "absoluteForm" });
+        expect(value).not.toHaveProperty("granularity");
     });
 });
 
@@ -180,7 +180,6 @@ describe("switchAbsoluteFormTab", () => {
             type: "absoluteForm",
             name: "",
             visible: true,
-            granularity: "GDC.time.date",
             emptyValueHandling: "include",
         });
     });
