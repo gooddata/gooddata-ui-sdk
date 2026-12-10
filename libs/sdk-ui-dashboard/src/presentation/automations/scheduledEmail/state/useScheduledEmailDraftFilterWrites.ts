@@ -25,7 +25,9 @@ import {
     getVisibleFiltersByFiltersByTab,
 } from "../../shared/filters/index.js";
 
+import { withAttachmentWidgetExportFilters } from "./attachmentWidgetFilters.js";
 import { widgetExportFilters } from "./exportDefinitions.js";
+import { withSelectedFiltersMetadata } from "./selectedFiltersMetadata.js";
 
 /**
  * Props for {@link useScheduledEmailDraftFilterWrites}.
@@ -48,7 +50,9 @@ export interface IUseScheduledEmailDraftFilterWritesProps {
  * selection into the edited automation's export definitions and metadata.
  *
  * With a widget, the selection is written to the widget's exports and to exports without a widget;
- * exports of other widgets keep their filters, as they do without a widget.
+ * exports of other widgets keep their filters. Without a widget, it is written to the dashboard exports
+ * and, with multiple attachments, to every widget export as well, each with the selection of its tab
+ * without the filters it ignores.
  *
  * @internal
  */
@@ -68,8 +72,15 @@ export function useScheduledEmailDraftFilterWrites({
         storeFiltersParam?: boolean,
     ) => void;
 } {
-    const { hiddenFilters: dashboardHiddenFilters, commonDateFilterId } = useScheduledEmailDialogContext();
-    const { isFilterRestricted } = useAutomationsContext();
+    const {
+        hiddenFilters: dashboardHiddenFilters,
+        commonDateFilterId,
+        attachmentWidgets,
+    } = useScheduledEmailDialogContext();
+    const {
+        isFilterRestricted,
+        features: { enableScheduledExportMultipleAttachments },
+    } = useAutomationsContext();
     // Read from the loaded schedule, not from the draft: turning the store-filters checkbox off
     // empties the draft's entries, and turning it back on must restore them.
     const restrictedFallback = useMemo(
@@ -181,29 +192,44 @@ export function useScheduledEmailDraftFilterWrites({
                         restrictedFallback,
                     );
 
-                    return {
-                        ...s,
-                        exportDefinitions: s.exportDefinitions?.map((exportDefinition) => {
-                            if (isExportDefinitionDashboardRequestPayload(exportDefinition.requestPayload)) {
-                                return {
-                                    ...exportDefinition,
-                                    requestPayload: {
-                                        ...exportDefinition.requestPayload,
-                                        content: {
-                                            ...exportDefinition.requestPayload.content,
-                                            filters: appliedFilters,
-                                        },
+                    const exportDefinitions = s.exportDefinitions?.map((exportDefinition) => {
+                        if (isExportDefinitionDashboardRequestPayload(exportDefinition.requestPayload)) {
+                            return {
+                                ...exportDefinition,
+                                requestPayload: {
+                                    ...exportDefinition.requestPayload,
+                                    content: {
+                                        ...exportDefinition.requestPayload.content,
+                                        filters: appliedFilters,
                                     },
-                                };
-                            } else {
-                                return exportDefinition;
-                            }
-                        }),
-                        metadata: {
-                            ...s.metadata,
-                            visibleFilters,
+                                },
+                            };
+                        } else {
+                            return exportDefinition;
+                        }
+                    });
+
+                    // with tabs, the widget exports follow the selection of their tab instead
+                    if (!enableScheduledExportMultipleAttachments || filtersByTab) {
+                        return { ...s, exportDefinitions, metadata: { ...s.metadata, visibleFilters } };
+                    }
+                    return withSelectedFiltersMetadata(
+                        {
+                            ...s,
+                            exportDefinitions: withAttachmentWidgetExportFilters(
+                                exportDefinitions,
+                                attachmentWidgets,
+                                {
+                                    filters,
+                                    hiddenFilters: dashboardHiddenFilters,
+                                    commonDateFilterId,
+                                    storeFilters: shouldStoreFilters,
+                                },
+                            ),
+                            metadata: { ...s.metadata, visibleFilters },
                         },
-                    };
+                        { filters: appliedFilters },
+                    );
                 });
             }
         },
@@ -217,6 +243,9 @@ export function useScheduledEmailDraftFilterWrites({
             isWidget,
             commonDateFilterId,
             restrictedFallback,
+            enableScheduledExportMultipleAttachments,
+            filtersByTab,
+            attachmentWidgets,
         ],
     );
 
@@ -252,9 +281,8 @@ export function useScheduledEmailDraftFilterWrites({
             );
 
             // Sync to export definitions AND metadata
-            setEditedAutomation((s) => ({
-                ...s,
-                exportDefinitions: s.exportDefinitions?.map((exportDefinition) => {
+            setEditedAutomation((s) => {
+                const exportDefinitions = s.exportDefinitions?.map((exportDefinition) => {
                     if (isExportDefinitionDashboardRequestPayload(exportDefinition.requestPayload)) {
                         return {
                             ...exportDefinition,
@@ -268,12 +296,32 @@ export function useScheduledEmailDraftFilterWrites({
                         };
                     }
                     return exportDefinition;
-                }),
-                metadata: {
-                    ...s.metadata,
-                    visibleFiltersByTab: newVisibleFiltersByTab,
-                },
-            }));
+                });
+                const metadata = { ...s.metadata, visibleFiltersByTab: newVisibleFiltersByTab };
+                if (!enableScheduledExportMultipleAttachments) {
+                    return { ...s, exportDefinitions, metadata };
+                }
+                return withSelectedFiltersMetadata(
+                    {
+                        ...s,
+                        exportDefinitions: withAttachmentWidgetExportFilters(
+                            exportDefinitions,
+                            attachmentWidgets,
+                            {
+                                filters: [],
+                                filtersByTab: newFiltersByTab,
+                                tabs: filtersByTab,
+                                hiddenFilters: dashboardHiddenFilters,
+                                commonDateFilterId,
+                                storeFilters: shouldStoreFilters,
+                            },
+                            Object.keys(newFiltersByTab),
+                        ),
+                        metadata,
+                    },
+                    { filtersByTab: newEffectiveFiltersByTab },
+                );
+            });
         },
         [
             storeFilters,
@@ -281,6 +329,10 @@ export function useScheduledEmailDraftFilterWrites({
             availableFiltersAsVisibleFiltersByTab,
             filtersByTab,
             restrictedFallbackByTab,
+            enableScheduledExportMultipleAttachments,
+            attachmentWidgets,
+            dashboardHiddenFilters,
+            commonDateFilterId,
         ],
     );
 

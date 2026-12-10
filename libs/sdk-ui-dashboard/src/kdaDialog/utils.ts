@@ -1,11 +1,14 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { TZDate } from "@date-fns/tz";
+import { TZDate, tz } from "@date-fns/tz";
+import { format } from "date-fns";
+import { format as formatWithTimeZoneTokens } from "date-fns-tz";
 import { invariant } from "ts-invariant";
 
 import { ClientFormatterFacade, type ISeparators } from "@gooddata/number-formatter";
 import {
     type DashboardAttributeFilterItem,
+    type DateAttributeGranularity,
     type ICatalogAttribute,
     type IDashboardAttributeFilter,
     type ObjRef,
@@ -17,7 +20,16 @@ import {
     isDashboardMatchAttributeFilter,
     objRefToString,
 } from "@gooddata/sdk-model";
-import { DateFilterHelpers } from "@gooddata/sdk-ui-filters";
+import {
+    ICU_DATE_PATTERN_FORMAT_OPTIONS,
+    getDefaultIcuDatePattern,
+    getFallbackIcuDatePattern,
+    hasTimeZoneTokens,
+    stripTimeZoneTokens,
+    tokenizeIcuPattern,
+    translateIcuDatePattern,
+} from "@gooddata/sdk-model/internal";
+import { convertLocale } from "@gooddata/sdk-ui-filters/internal";
 
 import { DEFAULT_MEASURE_FORMAT } from "./const.js";
 import { type IKdaState } from "./internalTypes.js";
@@ -41,18 +53,115 @@ export function formatValue(
 
 //Format title
 
+const utc = tz("UTC");
+const LAST_RESORT_PATTERN = "y-MM-dd";
+
+function hasWeekFields(pattern: string): boolean {
+    return tokenizeIcuPattern(pattern).fields.some(({ letter }) => letter === "w" || letter === "Y");
+}
+
+function resolveGranularity(
+    pattern: string,
+    granularity: DateAttributeGranularity | undefined,
+): DateAttributeGranularity {
+    // Execution sends ISO week numbers for both week granularities. The translator knows only the first one.
+    if (granularity === "GDC.time.week") {
+        return "GDC.time.week_us";
+    }
+    if (granularity) {
+        return granularity;
+    }
+    return hasWeekFields(pattern) ? "GDC.time.week_us" : "GDC.time.date";
+}
+
+function formatByDateFnsPattern(
+    value: Date,
+    pattern: string,
+    locale: string | undefined,
+    timezone: string | undefined,
+): string {
+    const options = { in: utc, locale: convertLocale(locale), ...ICU_DATE_PATTERN_FORMAT_OPTIONS } as const;
+
+    if (!hasTimeZoneTokens(pattern)) {
+        return format(value, pattern, options);
+    }
+
+    // The timezone tokens need the instant that the wall-clock denotes in the backend timezone.
+    const instant =
+        timezone &&
+        new TZDate(
+            value.getUTCFullYear(),
+            value.getUTCMonth(),
+            value.getUTCDate(),
+            value.getUTCHours(),
+            value.getUTCMinutes(),
+            value.getUTCSeconds(),
+            value.getUTCMilliseconds(),
+            timezone,
+        );
+    // A timezone that the browser does not know makes the TZDate invalid.
+    if (!instant || Number.isNaN(instant.getTime())) {
+        return format(value, stripTimeZoneTokens(pattern), options);
+    }
+    return formatWithTimeZoneTokens(value, pattern, {
+        ...options,
+        timeZone: timezone,
+        originalDate: instant.getTime(),
+    });
+}
+
+function formatDataPointDate(
+    point: DeepReadonly<IKdaDataPoint>,
+    format: DeepReadonly<IKdaDataPoint>["format"],
+    locale: string | undefined,
+    granularity: DateAttributeGranularity | undefined,
+): string {
+    const resolvedGranularity = resolveGranularity(format?.pattern ?? LAST_RESORT_PATTERN, granularity);
+    const pattern =
+        format?.pattern ??
+        (granularity ? getDefaultIcuDatePattern(resolvedGranularity) : undefined) ??
+        LAST_RESORT_PATTERN;
+    const patterns = [
+        pattern,
+        getFallbackIcuDatePattern(resolvedGranularity) ?? getDefaultIcuDatePattern(resolvedGranularity),
+        LAST_RESORT_PATTERN,
+    ];
+    // The date carries the backend wall-clock in UTC (see IKdaDataPoint.date).
+    const value = new Date(point.date);
+
+    for (const icuPattern of patterns) {
+        const dateFnsPattern = icuPattern && translateIcuDatePattern(icuPattern, resolvedGranularity);
+        if (!dateFnsPattern) {
+            continue;
+        }
+        try {
+            return formatByDateFnsPattern(value, dateFnsPattern, format?.locale ?? locale, format?.timezone);
+        } catch {
+            // The next pattern is tried.
+        }
+    }
+    return point.date;
+}
+
 /**
- * Formats the analysis dates using the date attribute's pattern and the active locale.
+ * Formats the analysis dates the same way as the chart they come from.
+ *
+ * @remarks
+ * The pattern, the locale and the timezone come from the format of the first date. A pattern that cannot
+ * be applied is replaced by the built-in pattern of the granularity. Dates with the same text are printed
+ * once.
  *
  * @param range - analysis date range
  * @param splitter - separator between range endpoints
- * @param locale - active UI locale; falls back to the range's locale, then English
+ * @param locale - locale to use when the range has none; defaults to English
+ * @param granularity - granularity of the dates; when missing, a pattern with week fields means weeks
  * @beta
  */
 export function formatKeyDriverAnalysisDateRange(
     range: DeepReadonly<[IKdaDataPoint, IKdaDataPoint]> | undefined,
     splitter: string,
     locale?: string,
+    granularity?: DateAttributeGranularity,
 ): string {
     const [from, to] = range ?? [null, null];
 
@@ -61,19 +170,10 @@ export function formatKeyDriverAnalysisDateRange(
         return " - ";
     }
 
-    // NOTE: Normalize server-supplied pattern so date-fns uses ISO week tokens (I/R/etc.)
-    // instead of locale-based ones.
-    const pattern = toIsoPattern(from.format?.pattern ?? "yyyy-MM-dd");
+    const fromTitle = formatDataPointDate(from, from.format, locale, granularity);
+    const toTitle = formatDataPointDate(to, from.format, locale, granularity);
 
-    // The dates carry the backend wall-clock in UTC (see IKdaDataPoint.date), so they are formatted in UTC
-    // to show it unchanged in every browser timezone.
-    return DateFilterHelpers.formatAbsoluteDateRange(
-        new TZDate(from.date, "UTC"),
-        new TZDate(to.date, "UTC"),
-        pattern,
-        splitter,
-        locale ?? from.format?.locale,
-    );
+    return fromTitle === toTitle ? fromTitle : `${fromTitle} ${splitter} ${toTitle}`;
 }
 
 //Attribute filters
@@ -172,14 +272,4 @@ export function clearSummaryValue(definition: DeepReadonly<IKdaDefinition> | nul
               toValue: { ...definition?.range[1], value: undefined },
           }
         : {};
-}
-
-const ISO_TOKEN_MAP: Array<[RegExp, (match: string) => string]> = [
-    [/(Y{1,4})/g, (match) => match.replace(/Y/g, "R")],
-    [/(w{1,2})/g, (match) => match.replace(/w/g, "I")],
-    [/(e{1,4})/g, (match) => match.replace(/e/g, "i")],
-];
-
-function toIsoPattern(pattern: string): string {
-    return ISO_TOKEN_MAP.reduce((acc, [regex, replacer]) => acc.replace(regex, replacer), pattern);
 }

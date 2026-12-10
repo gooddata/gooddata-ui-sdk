@@ -1917,7 +1917,7 @@ export function DefaultScheduledEmailDialogAttachments(props: IScheduledEmailDia
 export function DefaultScheduledEmailDialogDashboardAttachments(props: IScheduledEmailDialogDashboardAttachmentsProps): ReactElement;
 
 // @beta
-export function DefaultScheduledEmailDialogDestination(input: IAutomationDialogDestinationProps): ReactElement;
+export function DefaultScheduledEmailDialogDestination(input: IScheduledEmailDialogDestinationProps): ReactElement;
 
 // @beta
 export function DefaultScheduledEmailDialogEvaluationMode(props: IScheduledEmailDialogEvaluationModeProps): ReactElement;
@@ -2334,7 +2334,7 @@ export type FilterViewDialogMode = "list" | "add";
 export type FluidLayoutCustomizationFn = (layout: IDashboardLayout<ExtendedDashboardWidget>, customizer: IFluidLayoutCustomizer) => void;
 
 // @beta
-export function formatKeyDriverAnalysisDateRange(range: DeepReadonly<[IKdaDataPoint, IKdaDataPoint]> | undefined, splitter: string, locale?: string): string;
+export function formatKeyDriverAnalysisDateRange(range: DeepReadonly<[IKdaDataPoint, IKdaDataPoint]> | undefined, splitter: string, locale?: string, granularity?: DateAttributeGranularity): string;
 
 // @alpha
 export const generateMeasureValueFilterLocalIdentifier: (ref: ObjRef, index: number) => string;
@@ -8990,6 +8990,22 @@ export interface IScheduledEmailDialogAttachmentChange {
 }
 
 // @beta
+export interface IScheduledEmailDialogAttachmentOption {
+    disabledReason?: ScheduledEmailDialogAttachmentDisabledReason;
+    id: string;
+    title: string;
+    type: "dashboard" | "widget";
+    visualizationType?: string;
+}
+
+// @beta
+export interface IScheduledEmailDialogAttachmentOptionGroup {
+    options: IScheduledEmailDialogAttachmentOption[];
+    tabTitle?: string;
+    type: "dashboard" | "widgets";
+}
+
+// @beta
 export interface IScheduledEmailDialogAttachmentSettings {
     CSV?: IExportDefinitionVisualizationObjectSettings;
     CSV_RAW?: IExportDefinitionVisualizationObjectSettings;
@@ -8999,11 +9015,13 @@ export interface IScheduledEmailDialogAttachmentSettings {
 
 // @beta
 export interface IScheduledEmailDialogAttachmentsProps {
+    attachmentOptionGroups?: IScheduledEmailDialogAttachmentOptionGroup[];
     attachments: IScheduledEmailDialogAttachment[];
     exportTemplates?: IExportTemplate[];
     isCrossFiltering: boolean;
     onAttachmentChange: (attachmentId: string, change: IScheduledEmailDialogAttachmentChange) => void;
     onAttachmentRemove: (attachmentId: string) => void;
+    onAttachmentsSelect?: (attachmentIds: string[]) => void;
 }
 
 // @beta
@@ -9023,6 +9041,7 @@ export interface IScheduledEmailDialogAttachmentWidget {
 
 // @beta
 export interface IScheduledEmailDialogContextValue {
+    attachmentWidgetOptionGroups?: IScheduledEmailDialogAttachmentOptionGroup[];
     attachmentWidgets?: IScheduledEmailDialogAttachmentWidget[];
     attributeFiltersModeMap: Map<string, DashboardAttributeFilterConfigMode>;
     commonDateFilterId?: string;
@@ -9064,6 +9083,11 @@ export interface IScheduledEmailDialogDashboardAttachmentsProps {
         PDF?: string;
     };
     xlsxSettings: IExportDefinitionVisualizationObjectSettings;
+}
+
+// @beta
+export interface IScheduledEmailDialogDestinationProps extends IAutomationDialogDestinationProps {
+    isNotificationChannelDeleted?: boolean;
 }
 
 // @beta
@@ -9141,7 +9165,7 @@ export interface IScheduledEmailDialogShellProps extends Pick<IScheduledEmailDia
 // @beta
 export interface IScheduledEmailDialogSlots {
     ActionBar?: ComponentType<ISlotProps<IAutomationDialogActionBarProps>>;
-    Destination?: ComponentType<ISlotProps<IAutomationDialogDestinationProps>>;
+    Destination?: ComponentType<ISlotProps<IScheduledEmailDialogDestinationProps>>;
     Filters?: ComponentType<ISlotProps<IScheduledEmailDialogFiltersProps>>;
     Header?: ComponentType<ISlotProps<ScheduledEmailDialogHeaderDefaultProps>>;
     Recipients?: ComponentType<ISlotProps<IScheduledEmailDialogRecipientsProps>>;
@@ -9221,6 +9245,7 @@ export interface IScheduledExportActionsContextValue {
     applyCurrentScheduleTimezone: () => void;
     onAttachmentChange: (attachmentId: string, change: IScheduledEmailDialogAttachmentChange) => void;
     onAttachmentRemove: (attachmentId: string) => void;
+    onAttachmentsSelect: (attachmentIds: string[], offeredAttachmentIds: string[]) => void;
     onCsvRawSettingsChange: (settings: IExportDefinitionVisualizationObjectSettings) => void;
     onCsvSettingsChange: (settings: IExportDefinitionVisualizationObjectSettings) => void;
     onDashboardAttachmentsChange: (formats: DashboardAttachmentType[]) => void;
@@ -12156,6 +12181,9 @@ export function ScheduledEmailDialog(props: IScheduledEmailDialogProps): ReactEl
 export function ScheduledEmailDialogActionBar(props: IScheduledEmailDialogActionBarBlockProps): ReactElement;
 
 // @beta
+export type ScheduledEmailDialogAttachmentDisabledReason = "incompatibleWidget" | "oldWidget" | "disabledOnInsight";
+
+// @beta
 export type ScheduledEmailDialogAttachmentFormat = DashboardAttachmentType | WidgetAttachmentType;
 
 // @beta
@@ -12168,7 +12196,7 @@ export const ScheduledEmailDialogContextProvider: Provider<IScheduledEmailDialog
 export function ScheduledEmailDialogDashboardAttachments(props: Partial<IScheduledEmailDialogDashboardAttachmentsProps>): ReactElement;
 
 // @beta
-export function ScheduledEmailDialogDestination(overrides: Partial<IAutomationDialogDestinationProps>): ReactElement;
+export function ScheduledEmailDialogDestination(overrides: Partial<IScheduledEmailDialogDestinationProps>): ReactElement;
 
 // @beta
 export function ScheduledEmailDialogEvaluationMode(props: Partial<IScheduledEmailDialogEvaluationModeProps>): ReactElement;
@@ -12215,7 +12243,7 @@ export function ScheduledEmailManagementDialog(props: IScheduledEmailManagementD
 export const ScheduledEmailManagementDialogContextProvider: Provider<IScheduledEmailManagementDialogContextValue | undefined>;
 
 // @internal (undocumented)
-export type SchedulingDisabledReason = "incompatibleWidget" | "oldWidget" | "disabledOnInsight";
+export type SchedulingDisabledReason = ScheduledEmailDialogAttachmentDisabledReason;
 
 // @alpha
 export type SectionDescriptionExportDataAttributes = CommonExportDataAttributes & {
@@ -15212,7 +15240,7 @@ export function useScheduledEmailDialogContext(): IScheduledEmailDialogContextVa
 export function useScheduledEmailDialogDashboardAttachmentsProps(): IScheduledEmailDialogDashboardAttachmentsProps;
 
 // @beta
-export function useScheduledEmailDialogDestinationProps(): IAutomationDialogDestinationProps;
+export function useScheduledEmailDialogDestinationProps(): IScheduledEmailDialogDestinationProps;
 
 // @beta
 export function useScheduledEmailDialogEvaluationModeProps(): IScheduledEmailDialogEvaluationModeProps;

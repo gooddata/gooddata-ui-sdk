@@ -2,6 +2,7 @@
 
 import {
     type DateFilterGranularity,
+    type DatePeriodGranularity,
     type FilterContextItem,
     type GenAIUserContextFilter,
     type IAttributeDisplayFormMetadataObject,
@@ -10,11 +11,13 @@ import {
     type IGenAIDashboardLiveFilters,
     type IGenAIObjectReference,
     type IGenAIUserContext,
+    type IGenAIUserContextAbsoluteGranularityDateFilter,
     type IGenAIUserContextRelativeDateFilter,
     type IGenAIWidgetDescriptor,
     type IInsight,
     type IWidget,
     type ObjRef,
+    type WeekStart,
     insightVisualizationUrl,
     isAttributeElementsByRef,
     isComputedAttributeRef,
@@ -26,6 +29,7 @@ import {
     isVisualizationSwitcherWidget,
     objRefToString,
     serializeObjRef,
+    toDatePeriodRange,
 } from "@gooddata/sdk-model";
 import { DEFAULT_MESSAGES } from "@gooddata/sdk-ui";
 import { DateFilterHelpers } from "@gooddata/sdk-ui-filters";
@@ -77,11 +81,21 @@ function attributeFilterUsing(displayForm: ObjRef): string {
 }
 
 /**
+ * Converts the dashboard filters to the filters of the AI assistant's context.
+ *
+ * @remarks
+ * An absolute date filter with granularity keeps its period literals. Its title writes whole weeks as their
+ * days, which depend on `weekStart`.
+ *
+ * @param filters - filter context items to convert
+ * @param displayForms - display forms that give a title to an attribute filter without one
+ * @param weekStart - the first day of a week for the filter titles, defaults to Sunday
  * @internal
  */
 export function buildFiltersContext(
     filters: FilterContextItem[],
     displayForms?: Pick<Map<ObjRef, IAttributeDisplayFormMetadataObject>, "get">,
+    weekStart: WeekStart = "Sunday",
 ): GenAIUserContextFilter[] {
     const converted: GenAIUserContextFilter[] = [];
 
@@ -103,9 +117,32 @@ export function buildFiltersContext(
             }
         }
         if (isDashboardAbsoluteGranularityDateFilter(filter)) {
-            console.warn(
-                "The AI assistant does not support absolute date filters with granularity yet. The filter is left out of its context.",
-            );
+            const { granularity, from, to, dataSet, localIdentifier } =
+                filter.dashboardAbsoluteGranularityDateFilter;
+            // The type promises one edge at least; a stored filter that has none selects no range.
+            if (from !== undefined || to !== undefined) {
+                converted.push({
+                    title: DateFilterHelpers.getDateFilterRepresentation(
+                        {
+                            type: "absoluteGranularityForm",
+                            visible: true,
+                            localIdentifier: localIdentifier!,
+                            granularity,
+                            from,
+                            to,
+                        },
+                        "en-US",
+                        DEFAULT_MESSAGES["en-US"],
+                        "full",
+                        undefined,
+                        weekStart,
+                    ),
+                    using: dataSet ? objRefToString(dataSet) : undefined,
+                    type: "date_filter",
+                    granularity: PERIOD_GRANULARITY_TO_GENAI[granularity],
+                    ...toDatePeriodRange(from, to),
+                });
+            }
         }
         if (isDashboardDateFilter(filter)) {
             const { type, granularity, from, to, dataSet } = filter.dateFilter;
@@ -266,6 +303,16 @@ function visualizationUrlOf(
 
     return insight ? { visualizationUrl: insightVisualizationUrl(insight) } : {};
 }
+
+const PERIOD_GRANULARITY_TO_GENAI: Record<
+    DatePeriodGranularity,
+    IGenAIUserContextAbsoluteGranularityDateFilter["granularity"]
+> = {
+    "GDC.time.week": "WEEK",
+    "GDC.time.month": "MONTH",
+    "GDC.time.quarter": "QUARTER",
+    "GDC.time.year": "YEAR",
+};
 
 type GenAIRelativeGranularity = IGenAIUserContextRelativeDateFilter["granularity"];
 

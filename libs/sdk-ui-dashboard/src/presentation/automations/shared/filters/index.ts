@@ -7,6 +7,7 @@ export {
     getVisibleFiltersByFiltersByTab,
     getAppliedWidgetFilters,
     getAppliedDashboardFilters,
+    getAppliedWidgetExportFilters,
     dashboardFilterToFilterContextItem,
     resolveFilterDimensionalityLocalRefs,
     isNoopAllTimeDateFilterFixed,

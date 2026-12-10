@@ -78,6 +78,7 @@ import {
     selectEnableDashboardPartialRendering,
     selectEnableNotificationChannelIdentifiers,
     selectEnableParameters,
+    selectEnableS3NotificationChannel,
     selectExternalRecipient,
     selectFocusObject,
     selectIsExport,
@@ -130,6 +131,9 @@ export function* initializeAutomationsHandler(
     const enableNotificationChannelIdentifiers: ReturnType<
         typeof selectEnableNotificationChannelIdentifiers
     > = yield select(selectEnableNotificationChannelIdentifiers);
+    const enableS3NotificationChannel: ReturnType<typeof selectEnableS3NotificationChannel> = yield select(
+        selectEnableS3NotificationChannel,
+    );
     const automationsInitialized: ReturnType<typeof selectAutomationsIsInitialized> = yield select(
         selectAutomationsIsInitialized,
     );
@@ -175,7 +179,12 @@ export function* initializeAutomationsHandler(
                 includeUnavailableReferences: isPartialRenderingEnabled,
             }),
             call(loadWorkspaceAutomationsCount, ctx),
-            call(loadNotificationChannels, ctx, enableNotificationChannelIdentifiers),
+            call(
+                loadNotificationChannels,
+                ctx,
+                enableNotificationChannelIdentifiers,
+                enableS3NotificationChannel,
+            ),
         ]);
 
         const targetAutomation = automationId ? automations.find((a) => a.id === automationId) : undefined;

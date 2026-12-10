@@ -12,7 +12,6 @@ import {
     type IDashboardMeasureValueFilter,
     type IFilter,
     type MeasureValueFilterCondition,
-    isAbsoluteDateFilter,
     isAbsoluteGranularityDateFilter,
     isComparisonCondition,
     isDashboardAbsoluteGranularityDateFilter,
@@ -31,16 +30,6 @@ import {
     convertMeasureValueFilterTigerToSdk,
 } from "./measureValueFilterConverter.js";
 import { isFilterContextItems, isFilters } from "./sdkFilterTypeGuards.js";
-
-/**
- * Options of the conversion of SDK filters to Tiger stored filters.
- */
-export interface IStoredFilterConversionOptions {
-    /**
-     * Removes the granularity from absolute date filters. It is kept by default.
-     */
-    dropAbsoluteDateGranularity?: boolean;
-}
 
 // The backend cannot execute an absolute date filter with granularity whose granularity or range is invalid,
 // so such a filter is rejected instead of being stored.
@@ -73,32 +62,16 @@ function assertValidFilterContextItem(item: unknown): void {
  * For AFM/execution filters, use the AFM filter converter instead.
  *
  * @param filter - SDK filter to convert
- * @param options - conversion options
  * @returns Tiger stored filter with sanitized IDs and converted formats
  * @public
  */
-export function convertSdkFilterToTigerStored(
-    filter: IFilter,
-    options: IStoredFilterConversionOptions = {},
-): ITigerFilter {
+export function convertSdkFilterToTigerStored(filter: IFilter): ITigerFilter {
     if (isAbsoluteGranularityDateFilter(filter)) {
         const { granularity, from, to } = filter.absoluteGranularityDateFilter;
         assertValidGranularityAndRange(granularity, from, to);
     }
-    const stored = options.dropAbsoluteDateGranularity ? dropAbsoluteDateFilterGranularity(filter) : filter;
-    const sanitized = cloneWithSanitizedIdsTypedToBackend<IFilter, IFilter>(stored);
+    const sanitized = cloneWithSanitizedIdsTypedToBackend<IFilter, IFilter>(filter);
     return convertMeasureValueFilterSdkToTiger(sanitized);
-}
-
-// Insights store absolute date filters without the deprecated granularity. Dropping it cannot change what the
-// filter selects, because the filter is executed by its days.
-function dropAbsoluteDateFilterGranularity(filter: IFilter): IFilter {
-    if (!isAbsoluteDateFilter(filter) || filter.absoluteDateFilter.granularity === undefined) {
-        return filter;
-    }
-
-    const { granularity: _granularity, ...absoluteDateFilter } = filter.absoluteDateFilter;
-    return { absoluteDateFilter };
 }
 
 /**
@@ -220,7 +193,6 @@ type SdkFiltersToTigerOutput<T extends SdkFiltersToTigerInput> = T extends IFilt
 
 export function convertSdkFiltersToTiger<T extends SdkFiltersToTigerInput>(
     filters: T,
-    options: IStoredFilterConversionOptions = {},
 ): SdkFiltersToTigerOutput<T> {
     if (!filters) {
         return undefined as SdkFiltersToTigerOutput<T>;
@@ -235,9 +207,7 @@ export function convertSdkFiltersToTiger<T extends SdkFiltersToTigerInput>(
     }
 
     if (isFilters(filters)) {
-        return filters.map((filter) =>
-            convertSdkFilterToTigerStored(filter, options),
-        ) as SdkFiltersToTigerOutput<T>;
+        return filters.map((filter) => convertSdkFilterToTigerStored(filter)) as SdkFiltersToTigerOutput<T>;
     }
 
     throw new Error("Unsupported filters type");

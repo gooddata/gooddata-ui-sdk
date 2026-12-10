@@ -6,6 +6,7 @@ import {
     type IAutomationMetadataObjectDefinition,
     type IDashboardExportParameter,
     type IExportDefinitionMetadataObjectDefinition,
+    type IExportDefinitionVisualizationObjectContent,
     type IExportDefinitionVisualizationObjectSettings,
     type IFilter,
     type IInsight,
@@ -15,6 +16,7 @@ import {
     isExportDefinitionDashboardRequestPayload,
     isExportDefinitionVisualizationObjectRequestPayload,
 } from "@gooddata/sdk-model";
+import { _isEqual } from "@gooddata/util";
 
 import { setExportParametersByTab } from "../../../../_staging/automation/index.js";
 
@@ -287,29 +289,44 @@ export function newWidgetExportDefinitionMetadataObjectDefinition({
     };
 }
 
-function getRawExportWidgetIds(automation: IAutomationMetadataObjectDefinition | undefined): string[] {
-    return (
-        automation?.exportDefinitions?.flatMap(({ requestPayload }) =>
+type RawExportQueryInputs = Pick<IExportDefinitionVisualizationObjectContent, "filters" | "parametersByTab">;
+
+function getRawExportQueryInputsByWidget(
+    automation: IAutomationMetadataObjectDefinition | undefined,
+): Map<string, RawExportQueryInputs> {
+    const inputsByWidget = new Map<string, RawExportQueryInputs>();
+    for (const { requestPayload } of automation?.exportDefinitions ?? []) {
+        if (
             isExportDefinitionVisualizationObjectRequestPayload(requestPayload) &&
             requestPayload.format === "CSV_RAW" &&
-            requestPayload.content.widget
-                ? [requestPayload.content.widget]
-                : [],
-        ) ?? []
-    );
+            requestPayload.content.widget &&
+            !inputsByWidget.has(requestPayload.content.widget)
+        ) {
+            const { filters, parametersByTab } = requestPayload.content;
+            inputsByWidget.set(requestPayload.content.widget, { filters, parametersByTab });
+        }
+    }
+    return inputsByWidget;
 }
 
 /**
  * The widgets whose raw CSV exports get a newly prepared execution when the schedule is saved: the
- * widget the dialog is opened for, and every widget whose raw export was added in the dialog. Any other
- * raw export keeps the execution stored with it.
+ * widget the dialog is opened for, every widget whose raw export was added in the dialog, and, with
+ * `includeChangedQueryInputs`, every widget whose raw export got other filters or parameters. Any
+ * other raw export keeps the execution stored with it.
  */
 export function getRawExportWidgetIdsToPrepare(
     automation: IAutomationMetadataObjectDefinition,
     storedAutomation: IAutomationMetadataObjectDefinition | undefined,
     dialogWidgetId: string | undefined,
+    includeChangedQueryInputs = false,
 ): string[] {
-    const storedWidgetIds = new Set(getRawExportWidgetIds(storedAutomation));
-    const addedWidgetIds = getRawExportWidgetIds(automation).filter((id) => !storedWidgetIds.has(id));
-    return [...new Set([...(dialogWidgetId ? [dialogWidgetId] : []), ...addedWidgetIds])];
+    const storedInputs = getRawExportQueryInputsByWidget(storedAutomation);
+    const changedWidgetIds = [...getRawExportQueryInputsByWidget(automation)].flatMap(([widgetId, inputs]) =>
+        !storedInputs.has(widgetId) ||
+        (includeChangedQueryInputs && !_isEqual(storedInputs.get(widgetId), inputs))
+            ? [widgetId]
+            : [],
+    );
+    return [...new Set([...(dialogWidgetId ? [dialogWidgetId] : []), ...changedWidgetIds])];
 }

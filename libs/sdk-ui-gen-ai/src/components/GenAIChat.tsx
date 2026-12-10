@@ -9,7 +9,12 @@ import { IntlWrapper } from "../localization/IntlWrapper.js";
 import { PermissionsProvider } from "../permissions/PermissionsContext.js";
 import { usePermissions } from "../permissions/usePermissions.js";
 
-import { ConfigProvider, type GenAIAssistantMode, type LinkHandlerEvent } from "./ConfigContext.js";
+import {
+    ConfigProvider,
+    type ExternalLinkHandlerEvent,
+    type GenAIAssistantMode,
+    type LinkHandlerEvent,
+} from "./ConfigContext.js";
 import { CustomizationProvider } from "./CustomizationProvider.js";
 import { type IGenAIAssistantSlots } from "./customized/types.js";
 import { GenAIChatWrapper } from "./GenAIChatWrapper.js";
@@ -35,6 +40,20 @@ export type GenAIAssistantProps = Omit<GenAiStoreProps, "children"> & {
      * Otherwise, the metadata objects will be rendered as plain text (using object title).
      */
     onLinkClick?: (linkClickEvent: LinkHandlerEvent) => string | undefined;
+
+    /**
+     * URL prefixes that allow links to external sites in assistant answers to be clickable.
+     * Matching is case-sensitive and uses plain string prefix matching; the first matching prefix
+     * is passed to `onExternalLinkHandler`. Empty prefixes are ignored. For a hostname prefix, use
+     * a trailing slash to avoid matching longer hostnames. Only absolute HTTP(S) URLs are eligible.
+     */
+    allowedExternalLinkPrefixes?: string[];
+
+    /**
+     * Called with the link URL, matched prefix, workspace ID, and click controls when a user opens an allowed external link.
+     * The browser's default navigation proceeds unless the handler calls `preventDefault`.
+     */
+    onExternalLinkHandler?: (event: ExternalLinkHandlerEvent) => void;
 
     /**
      * When true, allows the chat to render links that open in a new tab or window. This
@@ -185,6 +204,8 @@ function GenAIContent(props: GenAIChatProps) {
             canManage={canManage}
             canAnalyze={props.disableAnalyze ? false : (permissions.canAnalyzeWorkspace ?? false)}
             canCreateDocument={permissions.canCreateDocument ?? canManage}
+            allowedExternalLinkPrefixes={props.allowedExternalLinkPrefixes}
+            onExternalLinkHandler={props.onExternalLinkHandler}
         >
             <CustomizationProvider slots={slots}>
                 <OverlayAlignOnParentScrollProvider>

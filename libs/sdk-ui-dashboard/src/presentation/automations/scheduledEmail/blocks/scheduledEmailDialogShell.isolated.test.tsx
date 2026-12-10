@@ -135,6 +135,27 @@ describe("ScheduledEmailDialogShell", () => {
         expect(getByTestId("child").closest(CONTENT_SELECTOR)).not.toBeNull();
     });
 
+    // the schedule can go to any destination type, so a screen reader must not hear "email"
+    it("names the dialog and its tab list as a scheduled export for a screen reader", async () => {
+        const { baseElement } = renderShell();
+
+        expect(
+            await within(baseElement).findByRole("dialog", { name: "Scheduled export" }),
+        ).toBeInTheDocument();
+        expect(within(baseElement).getByRole("tablist", { name: "Scheduled export" })).toBeInTheDocument();
+    });
+
+    it("names the loading dialog as a scheduled export for a screen reader", async () => {
+        const { baseElement } = renderShell(undefined, {
+            ...SCHEDULED_EMAIL_DIALOG_CONTEXT,
+            isLoading: true,
+        });
+
+        expect(
+            await within(baseElement).findByRole("dialog", { name: "Scheduled export" }),
+        ).toBeInTheDocument();
+    });
+
     it("frames the body: topContent, the divider, the General tab with children then the error message, bottomContent", () => {
         const { baseElement } = renderShell({
             topContent: <div data-testid="top" />,

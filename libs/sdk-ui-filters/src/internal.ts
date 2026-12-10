@@ -3,6 +3,7 @@
 // oxlint-disable no-barrel-files/no-barrel-files
 
 export { DEFAULT_LOCALE } from "./DateFilter/utils/FormattingUtils.js";
+export { convertLocale } from "./DateFilter/utils/dateFnsLocale.js";
 // Before every export that imports it, or Storybook's bundle does not initialize it for a story that
 // imports only this list.
 export { WeekRangeList } from "./DateFilter/WeekRangeList/WeekRangeList.js";

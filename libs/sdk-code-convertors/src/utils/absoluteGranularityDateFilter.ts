@@ -238,13 +238,3 @@ export function readAbsoluteGranularityDateFilter(
 function isFullDateRange(from: unknown, to: unknown): boolean {
     return isFullDateLiteral(from) && isFullDateLiteral(to);
 }
-
-const SUB_DAY_GRANULARITIES = new Set(["SECOND", "MINUTE", "HOUR"]);
-
-/**
- * The granularity a day or datetime range keeps in YAML: SECOND, MINUTE or HOUR. Any other one, including
- * the deprecated week, month, quarter or year that the range kept with full dates, leaves a range of days.
- */
-export function subDayYamlGranularity(yamlGranularity: string | null): string | undefined {
-    return yamlGranularity && SUB_DAY_GRANULARITIES.has(yamlGranularity) ? yamlGranularity : undefined;
-}

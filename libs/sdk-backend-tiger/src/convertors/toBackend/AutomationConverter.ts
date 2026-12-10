@@ -27,6 +27,7 @@ import {
 import { _isEmpty, _omit } from "@gooddata/util";
 
 import { fixNumber } from "../../utils/fixNumber.js";
+import { convertAutomationMetadataToTiger } from "../shared/automationMetadataConverter.js";
 
 import { convertAfmFilters } from "./afm/AfmFiltersConverter.js";
 import { convertAttribute } from "./afm/AttributeConverter.js";
@@ -157,7 +158,7 @@ export function convertAutomation(
     const state = alert ? alert.trigger.state : automation.state;
     const metadataObj = metadata
         ? {
-              metadata,
+              metadata: convertAutomationMetadataToTiger(metadata),
           }
         : {};
 

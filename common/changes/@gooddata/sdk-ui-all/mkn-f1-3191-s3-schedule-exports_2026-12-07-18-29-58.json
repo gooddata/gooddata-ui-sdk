@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "comment": "sdk-ui-dashboard: Schedule exports to Amazon S3 destinations behind `enableS3NotificationChannel`; alerts never offer S3; the schedule and alert dialogs grow and shrink with their fields up to the window height",
+            "type": "none",
+            "packageName": "@gooddata/sdk-ui-all"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

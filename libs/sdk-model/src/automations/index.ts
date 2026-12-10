@@ -3,6 +3,7 @@
 import { _isEmpty } from "@gooddata/util";
 
 import { type IAuditable } from "../base/metadata.js";
+import { type FilterContextItem } from "../dashboard/filterContext.js";
 import { type IExecutionDefinition } from "../execution/executionDefinition/index.js";
 import { type IMeasure } from "../execution/measure/index.js";
 import { type IInsightParameterValue } from "../execution/parameter/index.js";
@@ -167,6 +168,16 @@ export interface IAutomationMetadataObjectBase {
          * Used for dashboard automations when dashboard tabs are enabled.
          */
         visibleFiltersByTab?: Record<string, IAutomationVisibleFilter[]>;
+        /**
+         * The filters selected for a scheduled export that has no dashboard export, as a dashboard export
+         * would store them. Its widget exports store them without the filters their widgets ignore.
+         */
+        selectedFilters?: FilterContextItem[];
+        /**
+         * The filters selected for a scheduled export that has no dashboard export, by tab ID.
+         * Used instead of `selectedFilters` when dashboard tabs are enabled.
+         */
+        selectedFiltersByTab?: Record<string, FilterContextItem[]>;
         /**
          * The dashboard's common date filter as the alert was saved with it.
          */

@@ -50,7 +50,6 @@ export const dateRangeToDateFilterValue = (
         type: "absoluteForm",
         name: "",
         visible: true,
-        granularity: "GDC.time.date",
         ...(emptyValueHandling ? { emptyValueHandling } : {}),
     };
 };
@@ -110,7 +109,7 @@ export const tabToDatePeriodGranularity = (tab: DateFilterGranularity): DatePeri
 };
 
 /**
- * The granularity tab of an absolute form option. Days are on the day tab, whatever granularity they carry.
+ * The granularity tab of an absolute form option. Days are on the day tab.
  */
 export const getAbsoluteFormTab = (option: AbsoluteFormOption): DateFilterGranularity =>
     isUiAbsoluteGranularityDateFilterForm(option)
@@ -131,7 +130,7 @@ export const switchAbsoluteFormTab = (
 
     return granularity
         ? { ...common, type: "absoluteGranularityForm", granularity }
-        : { ...common, type: "absoluteForm", granularity: "GDC.time.date" };
+        : { ...common, type: "absoluteForm" };
 };
 
 /**
@@ -260,7 +259,6 @@ export const periodRangeToDateFilterValue = ({
         type: "absoluteForm",
         name: "",
         visible: true,
-        granularity: "GDC.time.date",
         ...(emptyValueHandling ? { emptyValueHandling } : {}),
     };
 };

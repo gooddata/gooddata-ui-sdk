@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+    newAbsoluteDateFilter,
     newAbsoluteGranularityDateFilter,
     newParameterizedDateFilter,
     newPositiveAttributeFilter,
@@ -12,6 +13,7 @@ import { idRef, uriRef } from "../objRef/factory.js";
 import {
     type FilterContextItem,
     type IDashboardAbsoluteGranularityDateFilter,
+    type IDashboardDateFilter,
     newDashboardParameterizedDateFilter,
 } from "./filterContext.js";
 import { dashboardAttributeFilter } from "./filterContext.test.helpers.js";
@@ -101,6 +103,34 @@ describe("filter context with an absolute date filter with granularity", () => {
             }),
             newAbsoluteGranularityDateFilter(requestedDataSet, "GDC.time.quarter", undefined, "2026-2", {
                 localIdentifier: "openStart",
+            }),
+        ]);
+    });
+});
+
+describe("filter context with an absolute date filter at the deprecated granularity of 11.62.0", () => {
+    const storedMonths: IDashboardDateFilter = {
+        dateFilter: {
+            type: "absolute",
+            granularity: "GDC.time.month",
+            from: "2026-01-01",
+            to: "2026-03-31",
+            localIdentifier: "months",
+        },
+    };
+
+    it("filterContextItemsToDashboardFiltersByWidget should filter by its days", () => {
+        expect(
+            filterContextItemsToDashboardFiltersByWidget([storedMonths], { dateDataSet: widgetDataSet }),
+        ).toEqual([
+            newAbsoluteDateFilter(widgetDataSet, "2026-01-01", "2026-03-31", { localIdentifier: "months" }),
+        ]);
+    });
+
+    it("filterContextItemsToDashboardFiltersByDateDataSet should filter by its days", () => {
+        expect(filterContextItemsToDashboardFiltersByDateDataSet([storedMonths], requestedDataSet)).toEqual([
+            newAbsoluteDateFilter(requestedDataSet, "2026-01-01", "2026-03-31", {
+                localIdentifier: "months",
             }),
         ]);
     });

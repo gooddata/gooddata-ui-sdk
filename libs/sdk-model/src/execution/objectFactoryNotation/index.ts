@@ -203,18 +203,9 @@ const convertMeasureSortItem: Converter<IMeasureSortItem> = ({ measureSortItem }
 };
 
 const convertAbsoluteDateFilter: Converter<IAbsoluteDateFilter> = ({
-    absoluteDateFilter: { dataSet, from, to, localIdentifier, emptyValueHandling, granularity },
+    absoluteDateFilter: { dataSet, from, to, localIdentifier, emptyValueHandling },
 }) => {
     const requiredArgs = [from, to].map(stringify);
-
-    if (granularity) {
-        const options = {
-            ...(localIdentifier ? { localIdentifier } : {}),
-            ...(emptyValueHandling ? { emptyValueHandling } : {}),
-            granularity,
-        };
-        return `newAbsoluteDateFilter(${[stringifyObjRef(dataSet), ...requiredArgs, stringify(options)].join(ARRAY_JOINER)})`;
-    }
 
     // The factory takes these positionally, so a missing one still needs a placeholder whenever
     // a later one is present.

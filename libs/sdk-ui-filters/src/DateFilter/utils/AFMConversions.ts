@@ -7,7 +7,6 @@ import {
     type IParameterizedDateFilter,
     type IRelativeDateFilter,
     type ObjRef,
-    isAbsoluteDateFilterForm,
     isAllTimeDateFilterOption,
     isEmptyValuesDateFilterOption,
     newAbsoluteDateFilter,
@@ -31,10 +30,7 @@ import { applyExcludeCurrentPeriod } from "./PeriodExclusion.js";
 export const mapAbsoluteFilterToAfm = (
     value: AbsoluteDateFilterOption,
     dataSet: ObjRef,
-): IAbsoluteDateFilter =>
-    newAbsoluteDateFilter(dataSet, value.from ?? "", value.to ?? "", {
-        granularity: isAbsoluteDateFilterForm(value) ? value.granularity : undefined,
-    });
+): IAbsoluteDateFilter => newAbsoluteDateFilter(dataSet, value.from ?? "", value.to ?? "");
 
 export const mapAbsoluteGranularityFilterToAfm = (
     { granularity, from, to }: IUiAbsoluteGranularityDateFilterForm,

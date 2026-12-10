@@ -20,6 +20,7 @@ import {
 } from "../tests/scheduledEmail.test.helpers.js";
 
 import {
+    getRawExportWidgetIdsToPrepare,
     isExportDefinitionOfDialogObject,
     newWidgetExportDefinitionMetadataObjectDefinition,
     widgetExportFilters,
@@ -205,5 +206,26 @@ describe("withObjectExportFormats", () => {
         );
 
         expect(result.exportDefinitions).toEqual([newPng]);
+    });
+});
+
+describe("getRawExportWidgetIdsToPrepare", () => {
+    const rawExport = (value: string) =>
+        makeWidgetExportDefinition("CSV_RAW", {
+            content: {
+                visualizationObject: "insight-1",
+                widget: "w1",
+                filters: dashboardFilters,
+                parametersByTab: { "tab-1": [{ id: "rate", value, title: "Rate" }] },
+            },
+        });
+
+    it("prepares a raw export whose parameters changed, when changed exports count", () => {
+        const stored = makeAutomation({ exportDefinitions: [rawExport("1")] });
+        const edited = makeAutomation({ exportDefinitions: [rawExport("2")] });
+
+        expect(getRawExportWidgetIdsToPrepare(edited, stored, undefined, true)).toEqual(["w1"]);
+        expect(getRawExportWidgetIdsToPrepare(edited, stored, undefined)).toEqual([]);
+        expect(getRawExportWidgetIdsToPrepare(stored, stored, undefined, true)).toEqual([]);
     });
 });

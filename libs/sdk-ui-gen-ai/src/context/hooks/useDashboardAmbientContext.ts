@@ -21,6 +21,7 @@ import {
     selectFilterContextFilters,
     selectIsNewDashboard,
     selectVisualizationSwitcherActiveVisualizations,
+    selectWeekStart,
 } from "@gooddata/sdk-ui-dashboard";
 import { dashboardFilterToFilterContextItem } from "@gooddata/sdk-ui-dashboard/internal";
 import { _isEqual } from "@gooddata/util";
@@ -94,6 +95,8 @@ function buildFromDashboard(dashboardSelector: DashboardSelectorEvaluator) {
         newDisplayFormMap([]),
     );
 
+    const weekStart = selectWithDefault(dashboardSelector, selectWeekStart, "Sunday");
+
     const widgetContexts = selectWithDefault(dashboardSelector, selectAllTabsWidgetContexts, []);
     const widgetsMap = new Map<ObjRef, IWidget>();
     const widgetFiltersMap = new Map<string, ReturnType<typeof buildFiltersContext>>();
@@ -112,6 +115,7 @@ function buildFromDashboard(dashboardSelector: DashboardSelectorEvaluator) {
                     .map((f) => dashboardFilterToFilterContextItem(f, true))
                     .filter((f) => !!f),
                 displayForms,
+                weekStart,
             ),
         );
     }
@@ -131,7 +135,7 @@ function buildFromDashboard(dashboardSelector: DashboardSelectorEvaluator) {
         return acc;
     }, new Map<string, string | undefined>());
 
-    const filters = buildFiltersContext(filterContextItems ?? [], displayForms);
+    const filters = buildFiltersContext(filterContextItems ?? [], displayForms, weekStart);
     const { widgets } = buildWidgetsContext(
         widgetsMap,
         results,

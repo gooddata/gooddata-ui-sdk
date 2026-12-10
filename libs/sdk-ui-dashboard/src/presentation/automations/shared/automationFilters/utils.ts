@@ -395,20 +395,6 @@ export function areFiltersEqual(filter1: IFilter, filter2: IFilter): boolean {
             isParameterizedDateFilter(filter2) &&
             areParameterizedDateFiltersEqual(filter1, filter2)
         );
-    } else if (isAbsoluteDateFilter(filter1) && isAbsoluteDateFilter(filter2)) {
-        // An alert does not store the granularity, so it counts only when both filters have one.
-        const filter1Values = dateFilterValues(filter1);
-        const filter2Values = dateFilterValues(filter2);
-        if (!filter1Values || !filter2Values) {
-            return false;
-        }
-        const { granularity: granularity1, ...values1 } = filter1Values;
-        const { granularity: granularity2, ...values2 } = filter2Values;
-
-        return (
-            _isEqual(values1, values2) &&
-            (granularity1 === undefined || granularity2 === undefined || granularity1 === granularity2)
-        );
     } else if (isDateFilterOfAnyType(filter1) && isDateFilterOfAnyType(filter2)) {
         const values1 = dateFilterValues(filter1);
         const values2 = dateFilterValues(filter2);

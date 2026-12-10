@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
     type FilterContextItem,
@@ -14,6 +14,8 @@ import {
     idRef,
 } from "@gooddata/sdk-model";
 
+import { type ExtendedDashboardWidget, newCustomWidget } from "../../../../model/types/layoutTypes.js";
+
 // ---------------------------------------------------------------------------
 // Hoisted mocks — must be before any import that resolves these modules
 // ---------------------------------------------------------------------------
@@ -21,9 +23,12 @@ import {
 const runCreateMock = vi.fn();
 const runSaveMock = vi.fn();
 
-const { insightWidgetContexts, insights } = vi.hoisted(() => ({
+const { insightWidgetContexts, widgetContexts, insights, tabs, flags } = vi.hoisted(() => ({
     insightWidgetContexts: [] as { tab: { localIdentifier: string }; widget: IInsightWidget }[],
+    widgetContexts: [] as { tab: { localIdentifier: string }; widget: ExtendedDashboardWidget }[],
     insights: new Map<string, IInsight>(),
+    tabs: [] as { localIdentifier: string; title?: string }[],
+    flags: { multipleAttachments: false },
 }));
 
 vi.mock("@gooddata/sdk-ui", () => ({
@@ -76,6 +81,7 @@ vi.mock("../../../../model/store/meta/metaSelectors.js", () => ({
 
 vi.mock("../../../../model/store/config/configSelectors.js", () => ({
     selectDateFormat: () => "MM/dd/yyyy",
+    selectEnableScheduledExportMultipleAttachments: () => flags.multipleAttachments,
 }));
 
 vi.mock("../../../../model/store/drill/drillSelectors.js", () => ({
@@ -95,12 +101,13 @@ vi.mock("../../../../model/store/tabs/attributeFilterConfigs/attributeFilterConf
 }));
 
 vi.mock("../../../../model/store/tabs/tabsSelectors.js", () => ({
-    selectTabs: () => [],
+    selectTabs: () => tabs,
     selectActiveTabLocalIdentifier: () => "tab-1",
 }));
 
 vi.mock("../../../../model/store/tabs/layout/layoutSelectors.js", () => ({
     selectAllTabsInsightWidgetContexts: () => insightWidgetContexts,
+    selectAllTabsWidgetContexts: () => widgetContexts,
 }));
 
 vi.mock("../../../../model/store/insights/insightsSelectors.js", () => ({
@@ -110,7 +117,7 @@ vi.mock("../../../../model/store/insights/insightsSelectors.js", () => ({
 }));
 
 vi.mock("../../../../model/store/tabs/parameters/parametersSelectors.js", () => ({
-    selectExportEffectiveParameters: () => () => ({}),
+    selectExportEffectiveParameters: vi.fn(() => () => ({})),
 }));
 
 vi.mock("../../../../model/react/useExportTemplates.js", () => ({
@@ -118,7 +125,7 @@ vi.mock("../../../../model/react/useExportTemplates.js", () => ({
 }));
 
 vi.mock("../../../../model/utils/dashboardItemUtils.js", () => ({
-    getWidgetTitle: () => "widget title",
+    getWidgetTitle: (widget?: { title?: string }) => widget?.title ?? "",
 }));
 
 vi.mock("./sanitizeAutomationForSave.js", () => ({
@@ -132,6 +139,7 @@ import {
     createScheduledEmail as createScheduledEmailCmd,
     saveScheduledEmail as saveScheduledEmailCmd,
 } from "../../../../model/commands/scheduledEmail.js";
+import { selectExportEffectiveParameters } from "../../../../model/store/tabs/parameters/parametersSelectors.js";
 
 import { sanitizeAutomationForSave } from "./sanitizeAutomationForSave.js";
 import {
@@ -341,6 +349,182 @@ describe("useBuildScheduledEmailDialogContext", () => {
     });
 });
 
+describe("useBuildScheduledEmailDialogContext with multiple attachments", () => {
+    afterEach(() => {
+        flags.multipleAttachments = false;
+        widgetContexts.length = 0;
+        tabs.length = 0;
+        insights.clear();
+    });
+
+    it("lists the widgets of the open tab in layout order, with the reason a widget cannot be added", () => {
+        flags.multipleAttachments = true;
+        insights.set("table", newInsight("table", "local:table"));
+        insights.set("repeater", newInsight("repeater", "local:repeater"));
+        insights.set("off", newInsight("off", "local:bar", { controls: { disableScheduledExports: true } }));
+        widgetContexts.push(
+            { tab: { localIdentifier: "tab-1" }, widget: newLocalWidget("w-table", "table") },
+            { tab: { localIdentifier: "tab-1" }, widget: newLocalWidget("w-repeater", "repeater") },
+            { tab: { localIdentifier: "tab-1" }, widget: newLocalWidget("w-off", "off") },
+            { tab: { localIdentifier: "tab-1" }, widget: newWidget("w-old", "table") },
+            {
+                tab: { localIdentifier: "tab-1" },
+                widget: {
+                    ...newCustomWidget("w-custom", "plugin", { title: "Custom" }),
+                    localIdentifier: "w-custom",
+                },
+            },
+            {
+                tab: { localIdentifier: "tab-1" },
+                widget: { ...newCustomWidget("w-untitled", "plugin"), localIdentifier: "w-untitled" },
+            },
+            { tab: { localIdentifier: "tab-2" }, widget: newLocalWidget("w-other-tab", "table") },
+        );
+
+        const { result } = renderHook(() => useBuildScheduledEmailDialogContext(BASE_OPTS));
+
+        expect(result.current.attachmentWidgetOptionGroups).toEqual([
+            {
+                type: "widgets",
+                tabTitle: undefined,
+                options: [
+                    { id: "widget:w-table", type: "widget", title: "w-table", visualizationType: "table" },
+                    {
+                        id: "widget:w-repeater",
+                        type: "widget",
+                        title: "w-repeater",
+                        visualizationType: "repeater",
+                        disabledReason: "disabledOnInsight",
+                    },
+                    {
+                        id: "widget:w-off",
+                        type: "widget",
+                        title: "w-off",
+                        visualizationType: "bar",
+                        disabledReason: "disabledOnInsight",
+                    },
+                    {
+                        id: "widget:w-old",
+                        type: "widget",
+                        title: "w-old",
+                        visualizationType: "table",
+                        disabledReason: "oldWidget",
+                    },
+                    {
+                        id: "widget:w-custom",
+                        type: "widget",
+                        title: "Custom",
+                        disabledReason: "incompatibleWidget",
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("offers no picker without the multiple attachments flag", () => {
+        widgetContexts.push({
+            tab: { localIdentifier: "tab-1" },
+            widget: newLocalWidget("w-table", "table"),
+        });
+
+        const { result } = renderHook(() => useBuildScheduledEmailDialogContext(BASE_OPTS));
+
+        expect(result.current.attachmentWidgetOptionGroups).toBeUndefined();
+    });
+
+    it("names the widget group after the open tab on a dashboard with tabs", () => {
+        flags.multipleAttachments = true;
+        tabs.push(
+            { localIdentifier: "tab-1", title: "Overview" },
+            { localIdentifier: "tab-2", title: "Detail" },
+        );
+
+        const { result } = renderHook(() => useBuildScheduledEmailDialogContext(BASE_OPTS));
+
+        expect(result.current.attachmentWidgetOptionGroups).toEqual([
+            { type: "widgets", tabTitle: "Overview", options: [] },
+        ]);
+    });
+
+    it("takes the parameters of the dashboard, not of the widget the dialog is opened for", () => {
+        flags.multipleAttachments = true;
+        vi.mocked(selectExportEffectiveParameters).mockClear();
+
+        renderHook(() =>
+            useBuildScheduledEmailDialogContext({ ...BASE_OPTS, widget: newWidget("widget-1") }),
+        );
+
+        expect(selectExportEffectiveParameters).toHaveBeenCalledWith(undefined);
+    });
+
+    it("saveScheduledEmail asks for a new raw export execution of each widget whose raw export changed its filters", () => {
+        flags.multipleAttachments = true;
+        const scheduledExportToEdit = {
+            id: "se-5",
+            exportDefinitions: [rawExport("widget-1"), rawExport("widget-2")],
+        } as IAutomationMetadataObject;
+        const { result } = renderHook(() =>
+            useBuildScheduledEmailDialogContext({
+                ...BASE_OPTS,
+                widget: newWidget("widget-1"),
+                scheduledExportToEdit,
+            }),
+        );
+
+        act(() => {
+            void result.current.saveScheduledEmail({
+                ...scheduledExportToEdit,
+                exportDefinitions: [rawExport("widget-1"), rawExport("widget-2", [])],
+            } as IAutomationMetadataObject);
+        });
+
+        expect(saveScheduledEmailCmd).toHaveBeenLastCalledWith(expect.anything(), undefined, ["widget-2"]);
+    });
+
+    it("saveScheduledEmail keeps the stored execution of a raw export whose filters changed without multiple attachments", () => {
+        const scheduledExportToEdit = {
+            id: "se-6",
+            exportDefinitions: [rawExport("widget-2")],
+        } as IAutomationMetadataObject;
+        const { result } = renderHook(() =>
+            useBuildScheduledEmailDialogContext({
+                ...BASE_OPTS,
+                widget: newWidget("widget-1"),
+                scheduledExportToEdit,
+            }),
+        );
+
+        act(() => {
+            void result.current.saveScheduledEmail({
+                ...scheduledExportToEdit,
+                exportDefinitions: [rawExport("widget-2", [])],
+            } as IAutomationMetadataObject);
+        });
+
+        expect(saveScheduledEmailCmd).toHaveBeenLastCalledWith(expect.anything(), undefined, ["widget-1"]);
+    });
+});
+
+function newLocalWidget(identifier: string, insightIdentifier: string): IInsightWidget {
+    return { ...newWidget(identifier, insightIdentifier), localIdentifier: identifier };
+}
+
+function newInsight(identifier: string, visualizationUrl: string, properties: object = {}): IInsight {
+    return {
+        insight: {
+            identifier,
+            uri: `/${identifier}`,
+            ref: idRef(identifier, "insight"),
+            title: identifier,
+            visualizationUrl,
+            buckets: [],
+            filters: [],
+            sorts: [],
+            properties,
+        },
+    };
+}
+
 function newWidget(identifier: string, insightIdentifier = "insight-1"): IInsightWidget {
     return {
         type: "insight",
@@ -355,7 +539,7 @@ function newWidget(identifier: string, insightIdentifier = "insight-1"): IInsigh
     };
 }
 
-function rawExport(widget: string): IExportDefinitionMetadataObjectDefinition {
+function rawExport(widget: string, filters?: []): IExportDefinitionMetadataObjectDefinition {
     return {
         type: "exportDefinition",
         title: widget,
@@ -363,7 +547,7 @@ function rawExport(widget: string): IExportDefinitionMetadataObjectDefinition {
             type: "visualizationObject",
             fileName: widget,
             format: "CSV_RAW",
-            content: { visualizationObject: "insight-1", widget },
+            content: { visualizationObject: "insight-1", widget, ...(filters ? { filters } : {}) },
         },
     };
 }

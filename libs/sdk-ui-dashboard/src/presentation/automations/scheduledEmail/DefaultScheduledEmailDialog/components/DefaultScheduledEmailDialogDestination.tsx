@@ -2,7 +2,7 @@
 
 import { type ReactElement } from "react";
 
-import { type IAutomationDialogDestinationProps } from "../../../shared/slots/types.js";
+import { type IScheduledEmailDialogDestinationProps } from "../../types.js";
 
 import { DestinationSelect } from "./DestinationSelect/DestinationSelect.js";
 
@@ -20,12 +20,14 @@ const CLOSE_ON_PARENT_SCROLL = true;
 export function DefaultScheduledEmailDialogDestination({
     notificationChannels,
     selectedNotificationChannelId,
+    isNotificationChannelDeleted,
     onChange,
-}: IAutomationDialogDestinationProps): ReactElement {
+}: IScheduledEmailDialogDestinationProps): ReactElement {
     return (
         <DestinationSelect
             notificationChannels={notificationChannels}
             selectedItemId={selectedNotificationChannelId}
+            isNotificationChannelDeleted={isNotificationChannelDeleted}
             onChange={onChange}
             closeOnParentScroll={CLOSE_ON_PARENT_SCROLL}
             overlayPositionType={OVERLAY_POSITION_TYPE}

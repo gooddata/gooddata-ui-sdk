@@ -95,6 +95,47 @@ describe("genAIConvertor", () => {
         });
     });
 
+    describe.each(["history", "live"])("%s collected references", (source) => {
+        it("should convert interim collected references", () => {
+            const item: AiConversationItemResponse = {
+                conversationId: "conv-1",
+                itemIndex: 1,
+                itemId: "item-references",
+                responseId: "resp-1",
+                role: "assistant",
+                createdAt: "2024-01-02T03:04:05.000Z",
+                interim: true,
+                content: {
+                    type: "collectedReferences",
+                    references: [
+                        { id: "metric-1", type: "metric", title: "Revenue" },
+                        { id: "dashboard-1", type: "dashboard", title: "Executive Overview" },
+                    ],
+                },
+            };
+
+            const converted =
+                source === "history"
+                    ? convertChatConversationItemsFromBackend([item], [], dateNormalizer)[0]
+                    : convertChatConversationItemFromBackend(item, undefined, [], dateNormalizer);
+
+            assert(converted?.type === "item");
+            expect(converted).toMatchObject({
+                id: "item-references",
+                role: "assistant",
+                responseId: "resp-1",
+                createdAt: new Date(item.createdAt).getTime(),
+                content: {
+                    type: "references",
+                    references: [
+                        { id: "metric-1", type: "metric", title: "Revenue" },
+                        { id: "dashboard-1", type: "dashboard", title: "Executive Overview" },
+                    ],
+                },
+            });
+        });
+    });
+
     describe("convertWhatIf", () => {
         it("should correctly convert AiWhatIfScenario to IChatWhatIfDefinition", () => {
             const item: AiConversationItemResponse = {
@@ -422,6 +463,74 @@ describe("genAIConvertor", () => {
                 ref: "report_2",
                 publisherDocument: { type: "document", title: "Northwind H1" },
             });
+        });
+    });
+
+    describe("document part with new visualizations", () => {
+        const itemWith = (newVisualizations: unknown[]) =>
+            ({
+                conversationId: "conv-1",
+                itemIndex: 0,
+                itemId: "item-id",
+                role: "assistant",
+                createdAt: "2024-01-01T00:00:00Z",
+                content: {
+                    type: "multipart",
+                    parts: [
+                        {
+                            type: "document",
+                            format: "aac-v2",
+                            document_ref: "report_2",
+                            document: publisherDocumentDefinitionToYamlV2(absolutePeriodDocumentV2).json,
+                            references: { new_visualizations: newVisualizations, visualizations: [] },
+                        },
+                    ],
+                },
+            }) as unknown as AiConversationItemResponse;
+
+        const chart = {
+            type: "bar_chart",
+            id: "new_chart",
+            title: "New chart",
+            query: { fields: { m1: { using: "metric/revenue" } } },
+        };
+
+        it("carries the new visualizations as draft insights", () => {
+            const converted = convertChatConversationItemFromBackend(
+                itemWith([chart]),
+                [],
+                [],
+                dateNormalizer,
+            )!;
+            assert(converted.type === "item");
+
+            const [part] = (converted.content as IChatConversationMultipartContent).parts;
+            assert(part.type === "publisherDocumentV2");
+            expect(part.insights?.map(({ insight }) => [insight.identifier, insight.isDraft])).toEqual([
+                ["new_chart", true],
+            ]);
+        });
+
+        it("keeps the document when one of its new visualizations cannot be read", () => {
+            const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+            const history: (IChatConversationItem | IChatConversationError)[] = [];
+            const broken = { type: "bar_chart", id: "broken_chart", title: "Broken" };
+
+            const converted = convertChatConversationItemFromBackend(
+                itemWith([broken, chart]),
+                [],
+                history,
+                dateNormalizer,
+            )!;
+            assert(converted.type === "item");
+
+            const [part] = (converted.content as IChatConversationMultipartContent).parts;
+            assert(part.type === "publisherDocumentV2");
+            expect(part.publisherDocument).not.toBeNull();
+            expect(part.insights?.map(({ insight }) => insight.identifier)).toEqual(["new_chart"]);
+            expect(history).toEqual([]);
+            expect(errorSpy).toHaveBeenCalled();
+            errorSpy.mockRestore();
         });
     });
 

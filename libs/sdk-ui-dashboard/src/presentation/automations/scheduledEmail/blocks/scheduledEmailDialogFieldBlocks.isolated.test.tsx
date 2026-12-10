@@ -15,7 +15,6 @@ import { getTimezoneDisplayLabel } from "@gooddata/sdk-ui-kit";
 
 import { type useValidateExistingAutomationFilters } from "../../shared/automationFilters/hooks/useValidateExistingAutomationFilters.js";
 import { useScheduledExportDraft } from "../state/ScheduledExportDraftContext.js";
-import { useIsInPlatformChannel } from "../state/useIsInPlatformChannel.js";
 import {
     useScheduledEmailDialogRecurrenceProps,
     useScheduledEmailDialogWidgetAttachmentsProps,
@@ -37,6 +36,7 @@ import { ScheduledEmailDialogAttachments } from "./ScheduledEmailDialogAttachmen
 import { ScheduledEmailDialogDashboardAttachments } from "./ScheduledEmailDialogDashboardAttachments.js";
 import { ScheduledEmailDialogEvaluationMode } from "./ScheduledEmailDialogEvaluationMode.js";
 import { ScheduledEmailDialogMessage } from "./ScheduledEmailDialogMessage.js";
+import { ScheduledEmailDialogRecipients } from "./ScheduledEmailDialogRecipients.js";
 import { ScheduledEmailDialogRecurrence } from "./ScheduledEmailDialogRecurrence.js";
 import { ScheduledEmailDialogSubject } from "./ScheduledEmailDialogSubject.js";
 import { ScheduledEmailDialogWidgetAttachments } from "./ScheduledEmailDialogWidgetAttachments.js";
@@ -236,25 +236,37 @@ const IN_PLATFORM_CHANNEL: INotificationChannelIdentifier = {
     destinationType: "inPlatform",
 };
 
+const S3_CHANNEL: INotificationChannelIdentifier = {
+    ...SENTINEL_CHANNEL,
+    destinationType: "s3",
+    allowedRecipients: "creator",
+};
+
 function inPlatformChannelDialogContext() {
     return { ...SCHEDULED_EMAIL_DIALOG_CONTEXT, notificationChannels: [IN_PLATFORM_CHANNEL] };
 }
 
-describe("useIsInPlatformChannel", () => {
-    function renderIsInPlatform(dialogContext = SCHEDULED_EMAIL_DIALOG_CONTEXT) {
-        return renderHook(() => useIsInPlatformChannel(), {
-            wrapper: ({ children }: { children: ReactNode }) => (
-                <BlockProviders dialogContext={dialogContext}>{children}</BlockProviders>
-            ),
-        });
-    }
+function s3ChannelDialogContext() {
+    return { ...SCHEDULED_EMAIL_DIALOG_CONTEXT, notificationChannels: [S3_CHANNEL] };
+}
 
-    it("is false for the webhook sentinel channel", () => {
-        expect(renderIsInPlatform().result.current).toBe(false);
+describe("ScheduledEmailDialogRecipients", () => {
+    it("renders the recipients for an inPlatform channel, as today", () => {
+        render(
+            <BlockProviders dialogContext={inPlatformChannelDialogContext()}>
+                <ScheduledEmailDialogRecipients />
+            </BlockProviders>,
+        );
+        expect(screen.getByText("Recipients")).toBeInTheDocument();
     });
 
-    it("is true when the draft's channel resolves to an inPlatform destination", () => {
-        expect(renderIsInPlatform(inPlatformChannelDialogContext()).result.current).toBe(true);
+    it("renders nothing when the selected channel is S3", () => {
+        const { container } = render(
+            <BlockProviders dialogContext={s3ChannelDialogContext()}>
+                <ScheduledEmailDialogRecipients />
+            </BlockProviders>,
+        );
+        expect(container).toBeEmptyDOMElement();
     });
 });
 
@@ -269,9 +281,12 @@ describe("ScheduledEmailDialogSubject", () => {
         expect(getByPlaceholderText(SCHEDULED_EMAIL_DIALOG_CONTEXT.dashboardTitle!)).toBeInTheDocument();
     });
 
-    it("renders nothing when the selected channel is inPlatform", () => {
+    it.each([
+        ["inPlatform", inPlatformChannelDialogContext],
+        ["S3", s3ChannelDialogContext],
+    ])("renders nothing when the selected channel is %s", (_, dialogContext) => {
         const { container } = render(
-            <BlockProviders dialogContext={inPlatformChannelDialogContext()}>
+            <BlockProviders dialogContext={dialogContext()}>
                 <ScheduledEmailDialogSubject />
             </BlockProviders>,
         );
@@ -298,10 +313,11 @@ describe("ScheduledEmailDialogSubject", () => {
 });
 
 describe("ScheduledEmailDialogMessage", () => {
+    // the message goes to e-mail and webhook destinations, so its placeholder must not say "email"
     const MESSAGE_PLACEHOLDER =
-        "Hello, Your scheduled email is ready. You can download the dashboard in attachments.";
+        "Hello, your scheduled export is ready. You can download it from the attachments.";
 
-    it("renders the message textarea for a non-inPlatform channel", () => {
+    it("renders the message textarea for a webhook channel", () => {
         const { getByPlaceholderText } = render(
             <BlockProviders>
                 <ScheduledEmailDialogMessage />
@@ -310,9 +326,12 @@ describe("ScheduledEmailDialogMessage", () => {
         expect(getByPlaceholderText(MESSAGE_PLACEHOLDER)).toBeInTheDocument();
     });
 
-    it("renders nothing when the selected channel is inPlatform", () => {
+    it.each([
+        ["inPlatform", inPlatformChannelDialogContext],
+        ["S3", s3ChannelDialogContext],
+    ])("renders nothing when the selected channel is %s", (_, dialogContext) => {
         const { container } = render(
-            <BlockProviders dialogContext={inPlatformChannelDialogContext()}>
+            <BlockProviders dialogContext={dialogContext()}>
                 <ScheduledEmailDialogMessage />
             </BlockProviders>,
         );
@@ -526,6 +545,30 @@ describe("ScheduledEmailDialogEvaluationMode", () => {
     it("renders nothing when the feature is disabled", () => {
         const { container } = render(
             <BlockProviders>
+                <ScheduledEmailDialogEvaluationMode />
+            </BlockProviders>,
+        );
+        expect(container).toBeEmptyDOMElement();
+    });
+
+    it("renders the checkbox for an inPlatform channel, as today", () => {
+        render(
+            <BlockProviders
+                automationsContext={EVALUATION_MODE_ENABLED_CONTEXT}
+                dialogContext={inPlatformChannelDialogContext()}
+            >
+                <ScheduledEmailDialogEvaluationMode />
+            </BlockProviders>,
+        );
+        expect(screen.getByText("Use the same attachments for all recipients")).toBeInTheDocument();
+    });
+
+    it("renders nothing when the selected channel is S3", () => {
+        const { container } = render(
+            <BlockProviders
+                automationsContext={EVALUATION_MODE_ENABLED_CONTEXT}
+                dialogContext={s3ChannelDialogContext()}
+            >
                 <ScheduledEmailDialogEvaluationMode />
             </BlockProviders>,
         );

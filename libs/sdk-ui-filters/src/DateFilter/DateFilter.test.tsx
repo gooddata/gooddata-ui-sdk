@@ -7,7 +7,6 @@ import {
     type DashboardDateFilterOfAnyType,
     type DateFilterGranularity,
     type IRelativeDateFilterPresetOfGranularity,
-    type WeekStart,
     newDashboardParameterizedDateFilter,
     newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
@@ -39,30 +38,6 @@ import {
 import { matchDateFilterToDateFilterOption } from "./utils/DateFilterOptionMapping.js";
 
 describe("DateFilter", () => {
-    const weekFilter: IUiAbsoluteDateFilterForm = {
-        type: "absoluteForm",
-        localIdentifier: "ABSOLUTE_FORM",
-        granularity: "GDC.time.week_us",
-        from: "2026-04-05",
-        to: "2026-04-11",
-        name: "",
-        visible: true,
-    };
-
-    it.each<WeekStart>(["Sunday", "Monday"])(
-        "names an absolute week filter by its days on the button under a %s week start",
-        (weekStart) => {
-            createDateFilter({
-                filterOptions: { absoluteForm: weekFilter },
-                selectedFilterOption: weekFilter,
-                isAbsoluteDateFilterGranularityEnabled: true,
-                weekStart,
-            });
-
-            expect(getDateFilterButtonText()).toBe("04/05/2026 – 04/11/2026");
-        },
-    );
-
     describe("stored whole weeks while the week tab is hidden", () => {
         const absoluteForm = (
             availableGranularities: DateFilterGranularity[],
@@ -111,7 +86,6 @@ describe("DateFilter", () => {
             expect(onApply).toHaveBeenCalledWith(
                 expect.objectContaining({
                     type: "absoluteForm",
-                    granularity: "GDC.time.date",
                     from: "2026-11-22",
                     to: "2026-11-28",
                 }),

@@ -217,7 +217,20 @@ npm install posthog-js
 ```
 
 ```ts
-import posthog from "posthog-js";
+import posthog, { type CaptureResult } from "posthog-js";
+
+const URL_PROPERTY = /^\$(initial_|prev_pageview_)?(current_url|host|pathname|referrer|referring_domain)$/;
+
+function isPageProperty(key: string): boolean {
+    return key === "title" || key.startsWith("$session_entry_") || URL_PROPERTY.test(key);
+}
+
+function withoutPageProperties({ properties, $set_once, ...event }: CaptureResult): CaptureResult {
+    return {
+        ...event,
+        properties: Object.fromEntries(Object.entries(properties).filter(([key]) => !isPageProperty(key))),
+    };
+}
 
 export function createTelemetryProvider(config: Record<string, unknown>): ITelemetryProvider {
     posthog.init(String(config["token"]), {
@@ -234,18 +247,8 @@ export function createTelemetryProvider(config: Record<string, unknown>): ITelem
         capture_performance: false,
         advanced_disable_flags: true,
         disable_external_dependency_loading: true,
-        property_denylist: [
-            "$current_url",
-            "$pathname",
-            "$host",
-            "$referrer",
-            "$referring_domain",
-            "$initial_current_url",
-            "$initial_pathname",
-            "$initial_referrer",
-            "$initial_referring_domain",
-            "title",
-        ],
+        save_campaign_params: false,
+        before_send: withoutPageProperties,
     });
     return {
         identify({ userId, organizationId }) {
@@ -267,6 +270,8 @@ export function createTelemetryProvider(config: Record<string, unknown>): ITelem
     };
 }
 ```
+
+PostHog adds the page context to the event properties, also as `$session_entry_*` properties, and to the person properties in `$set_once`: the URL, host, path and referrer, and the campaign parameters of the query string, for example `utm_source` and `gclid`. The `property_denylist` option removes properties only from the event properties, so the recipe removes the page context in `before_send` and drops `$set_once`, which holds only this context. `save_campaign_params: false` stops the campaign parameters in the event properties.
 
 Registry config: `{ "token": "<project token>", "region": "EU" }`. PostHog personal API keys are server-side only. Without `disable_external_dependency_loading`, PostHog loads extra scripts from `*-assets.i.posthog.com`, which then must be in `script-src`.
 

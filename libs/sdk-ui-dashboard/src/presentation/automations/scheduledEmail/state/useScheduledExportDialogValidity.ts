@@ -29,7 +29,7 @@ export function useScheduledExportDialogValidity(): IScheduledExportDialogValidi
         isSubjectValid,
         isOnMessageValid,
     } = useScheduledExportDraft();
-    const { defaultRecipient } = useScheduledExportData();
+    const { defaultRecipient, defaultUser } = useScheduledExportData();
 
     return useScheduledEmailFormValidity({
         editedAutomation,
@@ -37,6 +37,7 @@ export function useScheduledExportDialogValidity(): IScheduledExportDialogValidi
         scheduledExportToEdit,
         notificationChannels,
         defaultRecipient,
+        defaultUser,
         maxAutomationsRecipients,
         isCronValid,
         isTitleValid,

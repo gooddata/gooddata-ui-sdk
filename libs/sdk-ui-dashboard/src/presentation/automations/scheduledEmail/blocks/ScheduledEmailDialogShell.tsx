@@ -258,12 +258,7 @@ function LoadedScheduledEmailDialogShell({
 
     return (
         <>
-            <Overlay
-                className="gd-notifications-channels-dialog-overlay"
-                isModal
-                positionType="fixed"
-                ensureVisibility
-            >
+            <Overlay className="gd-notifications-channels-dialog-overlay" isModal positionType="fixed">
                 <OverlayControllerProvider overlayController={overlayController}>
                     <ValidationContextStore value={validationContextValue}>
                         <ConfirmDialogBase

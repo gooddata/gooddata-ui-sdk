@@ -56,7 +56,7 @@ export function ConversationDashboardContent(props: ConversationDashboardContent
                     type: "dashboard",
                     id: dashboard.identifier,
                     workspaceId,
-                    newTab: e.metaKey,
+                    newTab: e.metaKey || e.ctrlKey,
                     preventDefault: e.preventDefault.bind(e),
                     itemUrl: getDashboardHref(
                         workspaceId,

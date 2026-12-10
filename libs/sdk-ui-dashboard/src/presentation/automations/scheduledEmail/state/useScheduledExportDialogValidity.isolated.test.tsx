@@ -100,6 +100,7 @@ describe("useScheduledExportDialogValidity", () => {
             isSubjectValid: DRAFT_FIXTURE.isSubjectValid,
             isOnMessageValid: DRAFT_FIXTURE.isOnMessageValid,
             defaultRecipient: DATA_FIXTURE.defaultRecipient,
+            defaultUser: DATA_FIXTURE.defaultUser,
             scheduledExportToEdit,
             notificationChannels: SCHEDULED_EMAIL_DIALOG_CONTEXT.notificationChannels,
             maxAutomationsRecipients: AUTOMATIONS_CONTEXT.maxAutomationsRecipients,

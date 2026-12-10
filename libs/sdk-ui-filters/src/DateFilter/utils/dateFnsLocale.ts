@@ -2,6 +2,7 @@
 
 import { type Locale } from "date-fns";
 import {
+    cs,
     de,
     enAU,
     enGB,
@@ -29,6 +30,8 @@ import {
 
 const convertedLocales: Record<string, Locale> = {
     "en-US": enUS,
+    "en-US-x-24h": enUS,
+    "cs-CZ": cs,
     "de-DE": de,
     "es-ES": es,
     "fr-FR": fr,

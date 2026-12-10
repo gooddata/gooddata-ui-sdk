@@ -55,11 +55,21 @@ export function KdaSummaryHeadline() {
     return (
         <div className={cx("gd-kda-key-driver-headline")}>
             <DateHeadline
-                when={formatKeyDriverAnalysisDateRange(fromOpts?.range, "-", intl.locale)}
+                when={formatKeyDriverAnalysisDateRange(
+                    fromOpts?.range,
+                    "-",
+                    intl.locale,
+                    fromOpts?.dateAttribute?.granularity,
+                )}
                 amount={formatValue(definition, from.value, state.separators)}
             />
             <DateHeadline
-                when={formatKeyDriverAnalysisDateRange(toOpts?.range, "-", intl.locale)}
+                when={formatKeyDriverAnalysisDateRange(
+                    toOpts?.range,
+                    "-",
+                    intl.locale,
+                    toOpts?.dateAttribute?.granularity,
+                )}
                 amount={formatValue(definition, to.value, state.separators)}
             />
             <DiffHeadline change={change} amount={formatValue(definition, diff, state.separators)} />

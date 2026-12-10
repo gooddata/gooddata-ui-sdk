@@ -134,7 +134,7 @@ describe("useKdaDefinition", () => {
                 "previous_period",
                 "2024-05-01",
                 "2024-06-01",
-                "en-US",
+                "de-DE",
                 "MMMM yyyy",
             );
             const info = renderHook(() => useKdaInfo(catalogItems, def, "-"), { wrapper });

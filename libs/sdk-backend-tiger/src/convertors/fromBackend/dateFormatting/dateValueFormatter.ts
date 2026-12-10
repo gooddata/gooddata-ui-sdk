@@ -2,7 +2,7 @@
 
 import { invariant } from "ts-invariant";
 
-import { type DateAttributeGranularity } from "@gooddata/sdk-model";
+import { getFallbackIcuDatePattern } from "@gooddata/sdk-model/internal";
 
 import { parseDateValue, serializeDateValue } from "./dateValueParser.js";
 import { formatFiscalOrdinalValue } from "./fiscalOrdinalFormatter.js";
@@ -37,17 +37,6 @@ export function createDateValueFormatter(dateFormatter: DateFormatter): DatePars
         return dateFormatter(parsed, granularity, locale, pattern, timezone);
     };
 }
-
-/**
- * Fallback patterns that print the date part in the same order for every locale. The default patterns of
- * these granularities use the en-US order M/d/y, which a reader of another locale reads as d/M/y.
- */
-const DEFAULT_PATTERN_FALLBACKS: Partial<Record<DateAttributeGranularity, string>> = {
-    "GDC.time.date": "y-MM-dd",
-    "GDC.time.hour": "y-MM-dd, h a",
-    "GDC.time.minute": "y-MM-dd, h:mm a",
-    "GDC.time.second": "y-MM-dd, h:mm:ss a",
-};
 
 /**
  * What a guarded date value formatter shows when the format of the values cannot be applied.
@@ -100,7 +89,7 @@ export function guardDateValueFormatter(
 
         return fallback === "rawValue"
             ? (value ?? "")
-            : formatter(value, granularity, locale, DEFAULT_PATTERN_FALLBACKS[granularity], timezone);
+            : formatter(value, granularity, locale, getFallbackIcuDatePattern(granularity), timezone);
     };
 }
 

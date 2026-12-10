@@ -438,6 +438,18 @@ describe("onUserMessage failed responses", () => {
                 item({ type: "toolCall", id: "call-1", callId: "call-1", name: "search", arguments: {} }),
             ],
         },
+        {
+            name: "collected references only",
+            chunks: [
+                item(
+                    {
+                        type: "references",
+                        references: [{ id: "metric-1", type: "measure", title: "Revenue" }],
+                    },
+                    "references-1",
+                ),
+            ],
+        },
     ])("surfaces an actionable error for $name", async ({ chunks }) => {
         const run = setup();
         for (const chunk of chunks) {
@@ -457,6 +469,33 @@ describe("onUserMessage failed responses", () => {
         await run.finish();
 
         expect(expectFinished(run).at(-1)?.content).toEqual({ type: "text", text: "Sales are growing." });
+    });
+
+    it("keeps collected references when a visible answer follows them", async () => {
+        const run = setup();
+        await run.send(
+            item(
+                { type: "references", references: [{ id: "metric-1", type: "measure", title: "Revenue" }] },
+                "references-1",
+            ),
+        );
+        await run.send(item({ type: "text", text: "Sales are growing." }, "answer-1"));
+        await run.finish();
+
+        const messages = expectFinished(run);
+        expect(messages).toContainEqual(
+            expect.objectContaining({
+                id: "references-1",
+                content: {
+                    type: "references",
+                    references: [{ id: "metric-1", type: "measure", title: "Revenue" }],
+                },
+            }),
+        );
+        expect(messages.at(-1)).toMatchObject({
+            id: "answer-1",
+            content: { type: "text", text: "Sales are growing." },
+        });
     });
 });
 

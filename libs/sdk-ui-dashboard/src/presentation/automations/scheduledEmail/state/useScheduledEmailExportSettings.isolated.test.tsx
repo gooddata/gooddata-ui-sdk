@@ -821,4 +821,241 @@ describe("useScheduledEmailExportSettings — onAttachmentChange and onAttachmen
 
         expect(returned.exportDefinitions).toEqual([widgetPng]);
     });
+
+    it("keeps the selected filters in the metadata once the dashboard is removed, while widget exports follow them", () => {
+        const selectedFilters: FilterContextItem[] = [
+            {
+                attributeFilter: {
+                    displayForm: idRef("label.region"),
+                    negativeSelection: false,
+                    attributeElements: { uris: ["east"] },
+                    localIdentifier: "label.region",
+                },
+            },
+        ];
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            effectiveDashboardFilters: selectedFilters,
+            widgetExportsFollowDashboard: true,
+        });
+
+        result.current.onAttachmentRemove("dashboard");
+        const returned = applyLastUpdate(
+            makeAutomation({
+                exportDefinitions: [makeDashboardExportDefinition("PDF"), makeWidgetExportDefinition("PNG")],
+            }),
+        );
+
+        expect(returned.metadata?.selectedFilters).toBe(selectedFilters);
+    });
+
+    it("keeps no selected filters in the metadata once the dashboard is added back", () => {
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            effectiveDashboardFilters: [],
+            widgetExportsFollowDashboard: true,
+        });
+
+        result.current.onAttachmentChange("dashboard", { formats: ["PDF"] });
+        const returned = applyLastUpdate(
+            makeAutomation({
+                exportDefinitions: [makeWidgetExportDefinition("PNG")],
+                metadata: { selectedFilters: [] },
+            }),
+        );
+
+        expect(returned.metadata).not.toHaveProperty("selectedFilters");
+    });
+
+    it("keeps nothing in the metadata when widget exports do not follow the selected filters", () => {
+        const { result, applyLastUpdate } = renderExportSettingsHook({ effectiveDashboardFilters: [] });
+
+        result.current.onAttachmentRemove("dashboard");
+        const returned = applyLastUpdate(
+            makeAutomation({
+                exportDefinitions: [makeDashboardExportDefinition("PDF"), makeWidgetExportDefinition("PNG")],
+            }),
+        );
+
+        expect(returned.metadata?.selectedFilters).toBeUndefined();
+    });
+});
+
+describe("useScheduledEmailExportSettings — onAttachmentsSelect and the filters of new widget exports", () => {
+    const otherInsight = { ...insight, insight: { ...insight.insight, identifier: "insight-2" } };
+    const otherWidget = { ...widget, identifier: "widget-2", ref: idRef("widget-2") };
+
+    const attributeFilter = (displayForm: string): FilterContextItem => ({
+        attributeFilter: {
+            displayForm: idRef(displayForm),
+            negativeSelection: true,
+            attributeElements: { uris: ["excluded"] },
+            localIdentifier: displayForm,
+        },
+    });
+
+    const withAttachmentWidgets = (widgetOfTab: typeof otherWidget = otherWidget) =>
+        mockUseScheduledEmailDialogContext.mockReturnValue({
+            dashboardId: "dashboard-1",
+            dashboardTitle: "Dashboard",
+            hiddenFilters: [],
+            attachmentWidgets: [
+                { widget, insight, tabId: "tab-1", isOnActiveTab: true },
+                { widget: widgetOfTab, insight: otherInsight, tabId: "tab-1", isOnActiveTab: true },
+            ],
+        });
+
+    it("adds the dashboard as Snapshot (.pdf) and a widget as Snapshot (.png)", () => {
+        withAttachmentWidgets();
+        const { result, applyLastUpdate } = renderExportSettingsHook({ effectiveDashboardFilters: [] });
+
+        result.current.onAttachmentsSelect(
+            ["dashboard", "widget:widget-2"],
+            ["dashboard", "widget:widget-2"],
+        );
+        const returned = applyLastUpdate(makeAutomation({ exportDefinitions: [] }));
+
+        expect(newDashboardExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ format: "PDF" }),
+        );
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ widget: otherWidget, insight: otherInsight, format: "PNG" }),
+        );
+        expect(returned.exportDefinitions).toEqual([
+            generatedDashboardExportDefinition("PDF"),
+            generatedWidgetExportDefinition("PNG"),
+        ]);
+    });
+
+    it("removes an offered attachment left out, keeps the ones not offered and does not touch the selected ones", () => {
+        withAttachmentWidgets();
+        const dashboardXlsx = makeDashboardExportDefinition("XLSX");
+        const offeredWidgetCsv = makeOtherWidgetExportDefinition("CSV");
+        const notOfferedPng = makeWidgetExportDefinition("PNG", {
+            content: { visualizationObject: "insight-3", widget: "widget-9", dashboard: "dashboard-1" },
+        });
+        const { result, applyLastUpdate } = renderExportSettingsHook();
+
+        result.current.onAttachmentsSelect(["dashboard"], ["dashboard", "widget:widget-2"]);
+        const returned = applyLastUpdate(
+            makeAutomation({ exportDefinitions: [dashboardXlsx, offeredWidgetCsv, notOfferedPng] }),
+        );
+
+        expect(newDashboardExportDefinitionMetadataObjectDefinitionSpy).not.toHaveBeenCalled();
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).not.toHaveBeenCalled();
+        expect(returned.exportDefinitions).toEqual([dashboardXlsx, notOfferedPng]);
+    });
+
+    it("adds no attachment that is not offered", () => {
+        withAttachmentWidgets();
+        const { result, applyLastUpdate } = renderExportSettingsHook();
+
+        result.current.onAttachmentsSelect(["widget:widget-2"], ["dashboard"]);
+        const returned = applyLastUpdate(makeAutomation({ exportDefinitions: [] }));
+
+        expect(returned.exportDefinitions).toEqual([]);
+    });
+
+    it("leaves the filters a widget ignores out of its new export", () => {
+        const region = attributeFilter("label.region");
+        const product = attributeFilter("label.product");
+        withAttachmentWidgets({
+            ...otherWidget,
+            ignoreDashboardFilters: [
+                { type: "attributeFilterReference", displayForm: idRef("label.product") },
+            ],
+        });
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            editedAutomationFilters: [region, product],
+        });
+
+        result.current.onAttachmentChange("widget:widget-2", { formats: ["PNG"] });
+        applyLastUpdate(makeAutomation({ exportDefinitions: [] }));
+
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ dashboardFilters: [region] }),
+        );
+    });
+
+    it("applies the hidden filters of the widget's tab", () => {
+        const region = attributeFilter("label.region");
+        const hiddenOfTab = attributeFilter("label.hidden");
+        withAttachmentWidgets();
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            editedAutomationFilters: [],
+            editedAutomationFiltersByTab: { "tab-1": [region] },
+            filtersByTab: [
+                {
+                    tabId: "tab-1",
+                    hiddenFilters: [hiddenOfTab],
+                } as NonNullable<IUseScheduledEmailExportSettingsProps["filtersByTab"]>[number],
+            ],
+        });
+
+        result.current.onAttachmentChange("widget:widget-2", { formats: ["PNG"] });
+        applyLastUpdate(makeAutomation({ exportDefinitions: [] }));
+
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ dashboardFilters: [region, hiddenOfTab] }),
+        );
+    });
+
+    it("stores no filters in a new widget export when the schedule does not store them", () => {
+        withAttachmentWidgets();
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            storeFilters: false,
+            editedAutomationFilters: [attributeFilter("label.region")],
+        });
+
+        result.current.onAttachmentChange("widget:widget-2", { formats: ["PNG"] });
+        applyLastUpdate(makeAutomation({ exportDefinitions: [] }));
+
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                dashboardFilters: undefined,
+                widgetFilters: undefined,
+                widgetFiltersWithInsight: undefined,
+            }),
+        );
+    });
+});
+
+describe("useScheduledEmailExportSettings — the dashboard joining a schedule saved without filters per tab", () => {
+    const visibleFiltersByTab = { "tab-1": [{ localIdentifier: "label.region", title: "Region" }] };
+
+    const renderWithDashboardFiltersByTab = () => {
+        newDashboardExportDefinitionMetadataObjectDefinitionSpy.mockImplementation(
+            ({ format, filtersByTab }) =>
+                makeDashboardExportDefinition(format, {
+                    content: { dashboard: "dashboard-1", filtersByTab },
+                }),
+        );
+        return renderExportSettingsHook({
+            storeFilters: true,
+            effectiveDashboardFiltersByTab: { "tab-1": [] },
+            effectiveVisibleDashboardFiltersByTab: visibleFiltersByTab,
+        });
+    };
+
+    it("stores the visible filters of each tab", () => {
+        const { result, applyLastUpdate } = renderWithDashboardFiltersByTab();
+
+        result.current.onAttachmentsSelect(["dashboard"], ["dashboard"]);
+        const returned = applyLastUpdate(
+            makeAutomation({
+                exportDefinitions: [makeOtherWidgetExportDefinition("PNG")],
+                metadata: { visibleFilters: [] },
+            }),
+        );
+
+        expect(returned.metadata).toEqual({ visibleFilters: [], visibleFiltersByTab });
+    });
+
+    it("keeps the visible filters of each tab the schedule already stores", () => {
+        const stored = { "tab-1": [] };
+        const { result, applyLastUpdate } = renderWithDashboardFiltersByTab();
+
+        result.current.onAttachmentChange("dashboard", { formats: ["PDF"] });
+        const returned = applyLastUpdate(makeAutomation({ metadata: { visibleFiltersByTab: stored } }));
+
+        expect(returned.metadata?.visibleFiltersByTab).toBe(stored);
+    });
 });

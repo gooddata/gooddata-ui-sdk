@@ -9,6 +9,7 @@ import {
     type IAutomationMetadataObjectDefinition,
     type IAutomationRecipient,
     type INotificationChannelIdentifier,
+    idRef,
 } from "@gooddata/sdk-model";
 
 // ---------------------------------------------------------------------------
@@ -66,6 +67,7 @@ const unknownRecipient: IAutomationRecipient = {
 const userRecipientNoEmail: IAutomationRecipient = { type: "user", id: "user-2" };
 
 const defaultRecipient: IAutomationRecipient = userRecipient;
+const defaultUser: IAutomationRecipient = userRecipient;
 
 // Only `id`, `destinationType` and `allowedRecipients` are read by the hook under test, so
 // fixtures are typed as the lightweight `INotificationChannelIdentifier` (one of the two shapes
@@ -98,6 +100,14 @@ const creatorOnlyChannel: INotificationChannelIdentifier = {
     allowedRecipients: "creator",
 };
 
+// S3 channels accept only the creator as recipient
+const s3Channel: INotificationChannelIdentifier = {
+    ...smtpChannel,
+    id: "s3-channel",
+    destinationType: "s3",
+    allowedRecipients: "creator",
+};
+
 const exportDefinition: NonNullable<IAutomationMetadataObjectDefinition["exportDefinitions"]>[number] = {
     type: "exportDefinition",
     title: "Dashboard export",
@@ -126,6 +136,7 @@ const BASE_PROPS: IUseScheduledEmailFormValidityProps = {
     scheduledExportToEdit: undefined,
     notificationChannels: [nonSmtpChannel],
     defaultRecipient,
+    defaultUser,
     maxAutomationsRecipients: 10,
     isCronValid: true,
     isTitleValid: true,
@@ -434,5 +445,175 @@ describe("useScheduledEmailFormValidity — allow* flags derivation", () => {
 
         expect(result.current.allowExternalRecipients).toBe(false);
         expect(result.current.allowOnlyLoggedUserRecipients).toBe(false);
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Case 8: S3 destination (no recipients, subject or message)
+// ---------------------------------------------------------------------------
+
+describe("useScheduledEmailFormValidity — S3 destination", () => {
+    function savedSchedule(overrides: Partial<IAutomationMetadataObject>): IAutomationMetadataObject {
+        const metadata = { description: "", production: true, deprecated: false, unlisted: false };
+        return {
+            ...metadata,
+            type: "automation",
+            id: "schedule-1",
+            ref: idRef("schedule-1", "automation"),
+            uri: "/schedule-1",
+            title: "Saved schedule",
+            recipients: [userRecipient],
+            exportDefinitions: [
+                {
+                    ...metadata,
+                    ...exportDefinition,
+                    title: "Dashboard export",
+                    id: "export-1",
+                    ref: idRef("export-1"),
+                    uri: "/export-1",
+                },
+            ],
+            ...overrides,
+        };
+    }
+
+    const leftoverEmailFields: Partial<IAutomationMetadataObjectDefinition> = {
+        notificationChannel: s3Channel.id,
+        recipients: [userRecipient, externalRecipient, unknownRecipient, userRecipientNoEmail],
+        details: { subject: "A subject far too long for e-mail", message: "Hello" },
+    };
+
+    it("enables Create whatever the hidden recipients, subject and message hold", () => {
+        const { result } = renderValidityHook({
+            notificationChannels: [smtpChannel, s3Channel],
+            editedAutomation: makeAutomation(leftoverEmailFields),
+            maxAutomationsRecipients: 1,
+            isSubjectValid: false,
+            isOnMessageValid: false,
+        });
+
+        expect(result.current.isSubmitDisabled).toBeFalsy();
+    });
+
+    it("enables Create without any recipient", () => {
+        const { result } = renderValidityHook({
+            notificationChannels: [s3Channel],
+            editedAutomation: makeAutomation({ notificationChannel: s3Channel.id, recipients: [] }),
+        });
+
+        expect(result.current.isSubmitDisabled).toBeFalsy();
+    });
+
+    it("still requires an attachment", () => {
+        const { result } = renderValidityHook({
+            notificationChannels: [s3Channel],
+            editedAutomation: makeAutomation({ notificationChannel: s3Channel.id, exportDefinitions: [] }),
+        });
+
+        expect(result.current.isSubmitDisabled).toBe(true);
+    });
+
+    it("keeps Save disabled when only the hidden fields of an existing S3 schedule changed", () => {
+        const saved = savedSchedule({
+            notificationChannel: s3Channel.id,
+            recipients: [defaultUser],
+            details: { subject: "", message: "" },
+        });
+
+        const { result } = renderValidityHook({
+            notificationChannels: [smtpChannel, s3Channel],
+            scheduledExportToEdit: saved,
+            originalAutomation: saved,
+            editedAutomation: { ...saved, ...leftoverEmailFields },
+        });
+
+        expect(result.current.isSubmitDisabled).toBe(true);
+    });
+
+    it("keeps Save disabled when only the hidden evaluation mode of an existing S3 schedule changed", () => {
+        // The mode was changed while another destination was selected, then S3 was selected again.
+        const saved = savedSchedule({
+            notificationChannel: s3Channel.id,
+            recipients: [defaultUser],
+            details: { subject: "", message: "" },
+            evaluationMode: "PER_RECIPIENT",
+        });
+
+        const { result } = renderValidityHook({
+            notificationChannels: [smtpChannel, s3Channel],
+            scheduledExportToEdit: saved,
+            originalAutomation: saved,
+            editedAutomation: { ...saved, evaluationMode: "SHARED" },
+        });
+
+        expect(result.current.isSubmitDisabled).toBe(true);
+    });
+
+    it("enables Save when a visible field of an existing S3 schedule changed", () => {
+        const saved = savedSchedule({ notificationChannel: s3Channel.id });
+
+        const { result } = renderValidityHook({
+            notificationChannels: [smtpChannel, s3Channel],
+            scheduledExportToEdit: saved,
+            originalAutomation: saved,
+            editedAutomation: { ...saved, ...leftoverEmailFields, title: "Renamed" },
+        });
+
+        expect(result.current.isSubmitDisabled).toBe(false);
+    });
+
+    it("keeps checking the subject on the notification panel destination, as today", () => {
+        const inPlatformChannel: INotificationChannelIdentifier = {
+            ...smtpChannel,
+            id: "in-platform-channel",
+            destinationType: "inPlatform",
+        };
+
+        const { result } = renderValidityHook({
+            notificationChannels: [inPlatformChannel],
+            editedAutomation: makeAutomation({ notificationChannel: inPlatformChannel.id }),
+            isSubjectValid: false,
+        });
+
+        expect(result.current.isSubmitDisabled).toBe(true);
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Case 9: a destination somebody deleted, and one the dialog does not list
+// ---------------------------------------------------------------------------
+
+describe("useScheduledEmailFormValidity — destination", () => {
+    it("blocks submit while the schedule has no destination, as the backend leaves it when its destination is deleted, and allows it once one is picked", () => {
+        const { result, rerender } = renderHook(
+            (props: IUseScheduledEmailFormValidityProps) => useScheduledEmailFormValidity(props),
+            {
+                wrapper: IntlWrapper,
+                initialProps: {
+                    ...BASE_PROPS,
+                    notificationChannels: [smtpChannel],
+                    editedAutomation: makeAutomation({ notificationChannel: undefined }),
+                },
+            },
+        );
+
+        expect(result.current.isSubmitDisabled).toBe(true);
+
+        rerender({
+            ...BASE_PROPS,
+            notificationChannels: [smtpChannel],
+            editedAutomation: makeAutomation({ notificationChannel: smtpChannel.id }),
+        });
+
+        expect(result.current.isSubmitDisabled).toBeFalsy();
+    });
+
+    it("allows submit for a destination the dialog does not list, such as an S3 one while S3 is off", () => {
+        const { result } = renderValidityHook({
+            notificationChannels: [smtpChannel],
+            editedAutomation: makeAutomation({ notificationChannel: s3Channel.id }),
+        });
+
+        expect(result.current.isSubmitDisabled).toBeFalsy();
     });
 });

@@ -412,28 +412,28 @@
         "crowdinContext": "Label for the include page export info checkbox in the export PDF dialog"
     },
     "dialogs.schedule.email.accessibilityTitle": {
-        "text": "Scheduled emails",
-        "crowdinContext": "Accessibility title for scheduled emails dialog"
+        "text": "Scheduled export",
+        "crowdinContext": "Screen-reader title of the dialog that creates or edits a scheduled export of a dashboard or a visualization, also the label of its tab list. The export can go to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "dialogs.schedule.email.delete.success": {
-        "text": "Success! Your scheduled email was deleted.",
-        "crowdinContext": "Success message shown after successfully deleting a schedule"
+        "text": "Success: Schedule deleted.",
+        "crowdinContext": "Success message shown after deleting a schedule. The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "dialogs.schedule.email.submit.success": {
-        "text": "Success! Your dashboard is scheduled for emailing.",
-        "crowdinContext": "Success message shown after successfully scheduling an export"
+        "text": "Success: Export scheduled.",
+        "crowdinContext": "Success message shown after creating a scheduled export of a dashboard or a visualization. The export can go to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "dialogs.schedule.email.submit.error": {
-        "text": "Failed to schedule the dashboard. Try again later.",
-        "crowdinContext": "Error message shown when scheduling an export fails"
+        "text": "Error: Unable to schedule the export — try again later.",
+        "crowdinContext": "Error message shown when creating a scheduled export of a dashboard or a visualization fails. The export can go to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email or the dashboard."
     },
     "dialogs.schedule.email.save.success": {
-        "text": "Success! Your schedule has been saved.",
-        "crowdinContext": "Success message shown after successfully saving an export schedule"
+        "text": "Success: Schedule saved.",
+        "crowdinContext": "Success message shown after saving changes to an existing scheduled export. The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "dialogs.schedule.email.save.error": {
-        "text": "Failed to save the schedule. Try again later.",
-        "crowdinContext": "Error message shown when saving an export schedule fails"
+        "text": "Error: Unable to save the schedule — try again later.",
+        "crowdinContext": "Error message shown when saving changes to an existing scheduled export fails. The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "dialogs.schedule.error.too_long": {
         "text": "Error: Text too long — reduce to {value} characters or fewer.",
@@ -454,14 +454,6 @@
     "dialogs.save.as.new.default.title": {
         "text": "Copy of {title}",
         "crowdinContext": "Default title format when creating a copy of a dashboard. {title} is the original dashboard title."
-    },
-    "dialogs.save.as.new.alertsAndEmailsMessage": {
-        "text": "Alerts and email schedules will not be duplicated",
-        "crowdinContext": "Warning message shown when saving a dashboard as new, indicating that alerts and email schedules won't be copied"
-    },
-    "dialogs.save.as.new.emailsMessage": {
-        "text": "Email schedules will not be duplicated",
-        "crowdinContext": "Warning message in Save As dialog about email schedules not being copied"
     },
     "cancelConfirmationDialog.headline": {
         "text": "Discard changes?",
@@ -907,13 +899,17 @@
         "text": "No destination available.",
         "crowdinContext": "Title when no destination is created"
     },
+    "dialogs.schedule.email.destination.deleted": {
+        "text": "The destination was deleted. Select another one.",
+        "crowdinContext": "Message under the Destination field of a scheduled export whose destination was deleted. Translate the second sentence as imperative."
+    },
     "dialogs.schedule.email.destination.help": {
         "text": "Create destination",
         "crowdinContext": "Title of the help link for destination creation"
     },
     "dialogs.schedule.email.message.placeholder": {
-        "text": "Hello, Your scheduled email is ready. You can download the dashboard in attachments.",
-        "crowdinContext": "Default message text shown in scheduled email message field"
+        "text": "Hello, your scheduled export is ready. You can download it from the attachments.",
+        "crowdinContext": "Placeholder of the Message field in the scheduled export dialog: an example of a message sent with the export. The field shows for email and webhook destinations, so the text must not mention email. 'Attachments' are the exported files, as in the Attachments field of the same dialog."
     },
     "dialogs.schedule.email.create": {
         "text": "Create",
@@ -1307,6 +1303,50 @@
         "text": "Formats of {title} changed. Attachments: {count, plural, one {# file} other {# files}}",
         "crowdinContext": "Screen reader announcement after the formats of an attachment of a scheduled export are changed. Example: 'Formats of Gap by sector changed. Attachments: 3 files'."
     },
+    "scheduledEmail.attachments.add": {
+        "text": "Add attachment",
+        "crowdinContext": "Name and tooltip of the plus button that opens the picker of dashboards and widgets to attach to a scheduled export."
+    },
+    "scheduledEmail.attachments.picker.title": {
+        "text": "Add attachments",
+        "crowdinContext": "Title of the popover that lists the dashboard and its widgets, to choose which of them a scheduled export sends."
+    },
+    "scheduledEmail.attachments.picker.group.dashboard": {
+        "text": "Dashboard",
+        "crowdinContext": "Heading of the group with the dashboard in the picker of scheduled export attachments."
+    },
+    "scheduledEmail.attachments.picker.group.widgets": {
+        "text": "Widgets",
+        "crowdinContext": "Heading of the group with the widgets of a dashboard without tabs in the picker of scheduled export attachments. On a dashboard with tabs the heading is the tab name."
+    },
+    "scheduledEmail.attachments.picker.search": {
+        "text": "Search",
+        "crowdinContext": "Placeholder of the search field in the picker of scheduled export attachments."
+    },
+    "scheduledEmail.attachments.picker.search.ariaLabel": {
+        "text": "Search dashboards and widgets",
+        "crowdinContext": "Screen reader name of the search field in the picker of scheduled export attachments."
+    },
+    "scheduledEmail.attachments.picker.search.clear": {
+        "text": "Clear search",
+        "crowdinContext": "Screen reader name of the button that clears the search field in the picker of scheduled export attachments."
+    },
+    "scheduledEmail.attachments.picker.noMatch": {
+        "text": "No matching dashboards or widgets.",
+        "crowdinContext": "Shown in the picker of scheduled export attachments when the search matches no dashboard or widget."
+    },
+    "scheduledEmail.attachments.picker.add": {
+        "text": "Add",
+        "crowdinContext": "Button that applies the selection of the picker of scheduled export attachments."
+    },
+    "scheduledEmail.attachments.picker.selected": {
+        "text": "{count, plural, one {# selected} other {# selected}}",
+        "crowdinContext": "Screen reader announcement of the number of dashboards and widgets checked in the picker of scheduled export attachments, for example '3 selected'."
+    },
+    "scheduledEmail.attachments.announcement.selected": {
+        "text": "{added, plural, =0 {} one {# attachment added. } other {# attachments added. }}{removed, plural, =0 {} one {# attachment removed. } other {# attachments removed. }}Attachments: {count, plural, one {# file} other {# files}}",
+        "crowdinContext": "Screen reader announcement after the selection of the attachment picker of a scheduled export is applied. Example: '2 attachments added. Attachments: 3 files'. The added and removed parts are left out when they are zero."
+    },
     "scheduledEmail.attachments.objectType.dashboard": {
         "text": "dashboard",
         "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, dashboard, 2 formats: …'. Lowercase unless the language capitalizes it."
@@ -1404,40 +1444,40 @@
         "crowdinContext": "Object type read by screen readers in the name of a scheduled export attachment, after the object name, for example 'Return vs benchmark, XIRR, 2 formats: …'. Lowercase unless the language capitalizes it."
     },
     "dialogs.schedule.management.load.error": {
-        "text": "Failed to load. Try again later.",
-        "crowdinContext": "Error message shown when schedule management data fails to load"
+        "text": "Error: Unable to load scheduled exports — try again later.",
+        "crowdinContext": "Error message shown when the list of scheduled exports of a dashboard fails to load. Scheduled exports can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "dialogs.schedule.management.delete.error": {
-        "text": "Failed to delete schedule. Try again later.",
-        "crowdinContext": "Error message shown when schedule deletion fails"
+        "text": "Error: Unable to delete the schedule — try again later.",
+        "crowdinContext": "Error message shown when deleting a scheduled export from its dialog fails. The schedule can send to any destination type (email, webhook, Notification Panel, Amazon S3), so the text must not mention email."
     },
     "dialogs.alerting.management.title": {
         "text": "Alerts",
         "crowdinContext": "Title of the alerts management dialog"
     },
     "dialogs.alerting.management.load.error": {
-        "text": "Failed to load. Try again later.",
-        "crowdinContext": "Error message shown when alerts fail to load"
+        "text": "Error: Unable to load alerts — try again later.",
+        "crowdinContext": "Error message shown when the list of alerts of a dashboard fails to load. Alerts can notify any destination type, so the text must not mention email."
     },
     "dialogs.alerting.create.error": {
-        "text": "Failed to create alert. Try again later.",
-        "crowdinContext": "Error message shown when alert creation fails"
+        "text": "Error: Unable to create the alert — try again later.",
+        "crowdinContext": "Error message shown when creating an alert fails. The alert can notify any destination type, so the text must not mention email."
     },
     "dialogs.alerting.create.success": {
-        "text": "Alert created successfully.",
-        "crowdinContext": "Success message after alert is created"
+        "text": "Success: Alert created.",
+        "crowdinContext": "Success message shown after creating an alert on a dashboard or a visualization. The alert can notify any destination type, so the text must not mention email."
     },
     "dialogs.alerting.update.error": {
-        "text": "Failed to update alert. Try again later.",
-        "crowdinContext": "Error message shown when alert update fails"
+        "text": "Error: Unable to save the alert — try again later.",
+        "crowdinContext": "Error message shown when saving changes to an existing alert fails. The alert can notify any destination type, so the text must not mention email."
     },
     "dialogs.alerting.update.success": {
-        "text": "Alert updated successfully.",
-        "crowdinContext": "Success message after alert is updated"
+        "text": "Success: Alert saved.",
+        "crowdinContext": "Success message shown after saving changes to an existing alert. The alert can notify any destination type, so the text must not mention email."
     },
     "dialogs.alerting.management.delete.error": {
-        "text": "Failed to delete alert. Try again later.",
-        "crowdinContext": "Error message shown when alert deletion fails"
+        "text": "Error: Unable to delete the alert — try again later.",
+        "crowdinContext": "Error message shown when deleting an alert from its dialog fails. The alert can notify any destination type, so the text must not mention email."
     },
     "dialogs.alerting.management.create": {
         "text": "Create",
@@ -1476,8 +1516,8 @@
         "crowdinContext": "Confirmation message shown when deleting an alert"
     },
     "dialogs.alerting.delete.success": {
-        "text": "Success! Your alert was deleted.",
-        "crowdinContext": "Success message after alert is deleted"
+        "text": "Success: Alert deleted.",
+        "crowdinContext": "Success message shown after deleting an alert from its dialog. The alert can notify any destination type, so the text must not mention email."
     },
     "dialogs.alerting.create.noMeasure.tooltip": {
         "text": "Creating an alert requires a metric. Use a widget with at least one metric.",
@@ -3560,24 +3600,16 @@
         "crowdinContext": "Alert trigger option to send notification only once per interval when condition is met"
     },
     "insightAlert.config.delete.success": {
-        "text": "Success. The alert has been deleted.",
-        "crowdinContext": "Success notification shown after deleting an alert"
+        "text": "Success: Alert deleted.",
+        "crowdinContext": "Success message shown after deleting an alert in the list of alerts opened from the Alert item of a visualization menu. The alert can notify any destination type, so the text must not mention email."
     },
     "insightAlert.config.resume.success": {
-        "text": "Success. The alert has been resumed.",
-        "crowdinContext": "Success notification shown after resuming a paused alert"
+        "text": "Success: Alert resumed.",
+        "crowdinContext": "Success message shown after resuming a paused alert in the list of alerts opened from the Alert item of a visualization menu. The alert can notify any destination type, so the text must not mention email."
     },
     "insightAlert.config.pause.success": {
-        "text": "Success. The alert has been paused.",
-        "crowdinContext": "Success notification shown after pausing an active alert"
-    },
-    "insightAlert.config.update.success": {
-        "text": "Success. The alert has been updated.",
-        "crowdinContext": "Success notification shown after modifying an existing alert"
-    },
-    "insightAlert.config.add.success": {
-        "text": "Success. The alert has been added.",
-        "crowdinContext": "Success notification shown after creating a new alert"
+        "text": "Success: Alert paused.",
+        "crowdinContext": "Success message shown after pausing an alert in the list of alerts opened from the Alert item of a visualization menu. The alert can notify any destination type, so the text must not mention email."
     },
     "insightAlert.config.delete.title": {
         "text": "Delete alert?",
@@ -3599,17 +3631,13 @@
         "text": "To create or edit alerts, reset the dashboard date to today.",
         "crowdinContext": "Warning shown when trying to configure alerts with a historical date selected"
     },
-    "insightAlert.config.loading.error": {
-        "text": "Failed to load necessary information. Try again later.",
-        "crowdinContext": "Error message shown when alert configuration data cannot be loaded"
-    },
     "insightAlert.config.save.error": {
-        "text": "Failed to save alert. Try again later.",
-        "crowdinContext": "Error message shown when alert cannot be saved"
+        "text": "Error: Unable to save the alert — try again later.",
+        "crowdinContext": "Error message shown when pausing or resuming an alert in the list of alerts opened from the Alert item of a visualization menu fails. The alert can notify any destination type, so the text must not mention email."
     },
     "insightAlert.config.delete.error": {
-        "text": "Failed to delete alert. Try again later.",
-        "crowdinContext": "Error message shown when alert cannot be deleted"
+        "text": "Error: Unable to delete the alert — try again later.",
+        "crowdinContext": "Error message shown when deleting an alert in the list of alerts opened from the Alert item of a visualization menu fails. The alert can notify any destination type, so the text must not mention email."
     },
     "insightAlert.config.invalidWidget": {
         "text": "Error: Alert can't be fully edited — the source widget was deleted. Delete the alert or contact your administrator.",

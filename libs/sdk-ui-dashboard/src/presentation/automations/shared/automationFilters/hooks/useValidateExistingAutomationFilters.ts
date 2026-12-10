@@ -33,6 +33,7 @@ import {
     isDashboardAttributeFilter,
     isDashboardCommonDateFilterOfAnyType,
     isDateFilterOfAnyType,
+    isExportDefinitionVisualizationObjectRequestPayload,
     isInsightWidget,
     isLocalIdRef,
     isNegativeAttributeFilter,
@@ -200,14 +201,29 @@ const defaultValidState: IAutomationValidationResult = {
     parametersAreStale: false,
 };
 
+/**
+ * A widget that a widget export of an automation sends, with its insight and the tab it is on.
+ */
+export interface IAutomationExportWidget {
+    widget: ExtendedDashboardWidget;
+    insight?: IInsight;
+    tabId?: string;
+}
+
 export function useValidateExistingAutomationFilters({
     automationToEdit,
     widget,
     insight,
+    exportWidgets,
 }: {
     automationToEdit?: IAutomationMetadataObject;
     widget?: ExtendedDashboardWidget;
     insight?: IInsight;
+    /**
+     * The widgets of the dashboard. Without a widget, a scheduled export that stores its filters only in
+     * its widget exports is validated against them; without them it is not validated.
+     */
+    exportWidgets?: IAutomationExportWidget[];
 }): IAutomationValidationResult {
     const {
         lockedFilters,
@@ -261,6 +277,7 @@ export function useValidateExistingAutomationFilters({
         automationToEdit,
         widget,
         insight,
+        exportWidgets,
         lockedFilters: named(lockedFilters),
         hiddenFilters: named(hiddenFilters),
         dashboardFilters: named(dashboardFilters),
@@ -284,26 +301,11 @@ export function useValidateExistingAutomationFilters({
     };
 }
 
-/**
- * Resolves the filter-only validation result (no parameter staleness) for an existing automation.
- * Pure: it takes everything the hook already read from the store, so the early-return branching stays
- * testable and free of React hooks.
- */
-function resolveFilterValidation({
-    automationToEdit,
-    widget,
-    insight,
-    lockedFilters,
-    hiddenFilters,
-    dashboardFilters,
-    commonDateFilterId,
-    dashboardFiltersByTab,
-    selectionTypeMap,
-    selectionTypeMapByTab,
-}: {
+interface IFilterValidationInput {
     automationToEdit?: IAutomationMetadataObject;
     widget?: ExtendedDashboardWidget;
     insight?: IInsight;
+    exportWidgets?: IAutomationExportWidget[];
     lockedFilters: FilterContextItem[];
     hiddenFilters: FilterContextItem[];
     dashboardFilters: FilterContextItem[];
@@ -311,7 +313,66 @@ function resolveFilterValidation({
     dashboardFiltersByTab: IAutomationFiltersPerTabData[];
     selectionTypeMap?: Map<string, DashboardAttributeFilterSelectionType | undefined>;
     selectionTypeMapByTab?: Record<string, Map<string, DashboardAttributeFilterSelectionType | undefined>>;
-}): IAutomationValidationResult {
+}
+
+/**
+ * Resolves the filter-only validation result (no parameter staleness) for an existing automation.
+ * Pure: it takes everything the hook already read from the store, so the early-return branching stays
+ * testable and free of React hooks.
+ */
+function resolveFilterValidation(input: IFilterValidationInput): IAutomationValidationResult {
+    const { automationToEdit, widget, exportWidgets } = input;
+    // without a dashboard export, the metadata keeps the selection that the widget exports store only in part
+    const savedDashboardFilters =
+        getAutomationDashboardFilters(automationToEdit) ??
+        (widget ? undefined : automationToEdit?.metadata?.selectedFilters);
+    const savedDashboardFiltersByTab =
+        getAutomationDashboardFiltersByTab(automationToEdit) ??
+        (widget ? undefined : automationToEdit?.metadata?.selectedFiltersByTab);
+
+    if (!automationToEdit || widget || !exportWidgets) {
+        return resolveSelectionValidation(input, savedDashboardFilters, savedDashboardFiltersByTab);
+    }
+    const widgetExportsValidation = validateWidgetExportFilters({
+        automationToEdit,
+        exportWidgets,
+        lockedFilters: input.lockedFilters,
+        hiddenFilters: input.hiddenFilters,
+        dashboardFilters: input.dashboardFilters,
+        commonDateFilterId: input.commonDateFilterId,
+        dashboardFiltersByTab: input.dashboardFiltersByTab,
+        selectionTypeMap: input.selectionTypeMap,
+        selectionTypeMapByTab: input.selectionTypeMapByTab,
+    });
+    if (!savedDashboardFilters && !savedDashboardFiltersByTab) {
+        return widgetExportsValidation;
+    }
+    return mergeValidationResults([
+        resolveSelectionValidation(input, savedDashboardFilters, savedDashboardFiltersByTab),
+        widgetExportsValidation,
+    ]);
+}
+
+/**
+ * Validates the selection of the automation: the filters of a widget automation, or the dashboard
+ * selection of a schedule.
+ */
+function resolveSelectionValidation(
+    {
+        automationToEdit,
+        widget,
+        insight,
+        lockedFilters,
+        hiddenFilters,
+        dashboardFilters,
+        commonDateFilterId,
+        dashboardFiltersByTab,
+        selectionTypeMap,
+        selectionTypeMapByTab,
+    }: IFilterValidationInput,
+    savedDashboardFilters: FilterContextItem[] | undefined,
+    savedDashboardFiltersByTab: Record<string, FilterContextItem[]> | undefined,
+): IAutomationValidationResult {
     const savedAutomationVisibleFilters = automationToEdit?.metadata?.visibleFilters;
     const savedAutomationVisibleFiltersByTab = automationToEdit?.metadata?.visibleFiltersByTab;
 
@@ -320,8 +381,6 @@ function resolveFilterValidation({
     const { executionFilters: savedScheduleFilters, filterContextItems: savedScheduleFilterContextItems } =
         getAutomationVisualizationFilters(automationToEdit);
     const savedAlertFilters = getAutomationAlertFilters(automationToEdit);
-    const savedDashboardFilters = getAutomationDashboardFilters(automationToEdit);
-    const savedDashboardFiltersByTab = getAutomationDashboardFiltersByTab(automationToEdit);
 
     if (shouldSkipValidation(automationToEdit, widget, savedDashboardFilters, savedDashboardFiltersByTab)) {
         return defaultValidState;
@@ -375,11 +434,14 @@ function resolveFilterValidation({
                   sanitizeCommonDateFilter(filter, commonDateFilterId),
               );
 
+    // without a widget, a widget export leaves out the filters its own widget ignores
     const savedAutomationFilters =
-        savedScheduleFilters ??
-        savedScheduleFiltersAsExecutionFilters ??
-        savedAlertFilters ??
-        savedDashboardFiltersAsExecutionFilters;
+        !widget && savedDashboardFilters
+            ? savedDashboardFiltersAsExecutionFilters
+            : (savedScheduleFilters ??
+              savedScheduleFiltersAsExecutionFilters ??
+              savedAlertFilters ??
+              savedDashboardFiltersAsExecutionFilters);
 
     return validateExistingAutomationFilters({
         savedAutomationFilters,
@@ -393,6 +455,88 @@ function resolveFilterValidation({
         selectionTypeMap,
         commonDateFilterId,
     });
+}
+
+/**
+ * Validates each widget export that stores filters against its own widget, as a widget automation is
+ * validated. An export whose widget is no longer on the dashboard is left out.
+ */
+function validateWidgetExportFilters({
+    automationToEdit,
+    exportWidgets,
+    lockedFilters,
+    hiddenFilters,
+    dashboardFilters,
+    commonDateFilterId,
+    dashboardFiltersByTab,
+    selectionTypeMap,
+    selectionTypeMapByTab,
+}: {
+    automationToEdit: IAutomationMetadataObject;
+    exportWidgets: IAutomationExportWidget[];
+    lockedFilters: FilterContextItem[];
+    hiddenFilters: FilterContextItem[];
+    dashboardFilters: FilterContextItem[];
+    commonDateFilterId?: string;
+    dashboardFiltersByTab: IAutomationFiltersPerTabData[];
+    selectionTypeMap?: Map<string, DashboardAttributeFilterSelectionType | undefined>;
+    selectionTypeMapByTab?: Record<string, Map<string, DashboardAttributeFilterSelectionType | undefined>>;
+}): IAutomationValidationResult {
+    const { visibleFilters, visibleFiltersByTab } = automationToEdit.metadata ?? {};
+    const results = (automationToEdit.exportDefinitions ?? []).flatMap((exportDefinition) => {
+        const { requestPayload } = exportDefinition;
+        if (
+            !isExportDefinitionVisualizationObjectRequestPayload(requestPayload) ||
+            !requestPayload.content.filters
+        ) {
+            return [];
+        }
+        const exportWidget = exportWidgets.find(
+            ({ widget }) => widget.identifier === requestPayload.content.widget,
+        );
+        if (!exportWidget) {
+            return [];
+        }
+        const { widget, insight, tabId } = exportWidget;
+        const tab =
+            dashboardFiltersByTab.length > 1
+                ? dashboardFiltersByTab.find((candidate) => candidate.tabId === tabId)
+                : undefined;
+        const widgetDashboardFilters = tab?.availableFilters ?? dashboardFilters;
+        // the available filters of a tab leave out the hidden ones, which a widget can ignore too
+        const ignoredFilters = (tab?.allFilters ?? dashboardFilters).filter((filter) =>
+            isFilterIgnoredByWidget(filter, widget),
+        );
+        const ignoredFilterIds = new Set(ignoredFilters.map(dashboardFilterLocalIdentifier));
+        const { executionFilters, filterContextItems } = getAutomationVisualizationFilters({
+            ...automationToEdit,
+            exportDefinitions: [exportDefinition],
+        });
+        const savedVisibleFilters = (tabId ? visibleFiltersByTab?.[tabId] : undefined) ?? visibleFilters;
+        return [
+            validateExistingAutomationFilters({
+                savedAutomationFilters:
+                    executionFilters ??
+                    filtersToCompare(filterContextItems ?? []).map((filter): IDashboardFilter =>
+                        sanitizeCommonDateFilter(filter, commonDateFilterId),
+                    ),
+                // the visible filters cover the whole dashboard, so the export leaves out those its widget ignores
+                savedAutomationVisibleFilters: savedVisibleFilters?.filter(
+                    ({ localIdentifier }) => !ignoredFilterIds.has(localIdentifier),
+                ),
+                hiddenFilters: tab?.hiddenFilters ?? hiddenFilters,
+                lockedFilters: tab?.lockedFilters ?? lockedFilters,
+                ignoredFilters,
+                dashboardFilters: widgetDashboardFilters,
+                existingFilters: tab?.allFilters,
+                widget,
+                insight,
+                selectionTypeMap: tab ? selectionTypeMapByTab?.[tab.tabId] : selectionTypeMap,
+                commonDateFilterId,
+            }),
+        ];
+    });
+    return mergeValidationResults(results);
 }
 
 //
@@ -679,39 +823,43 @@ export function validateExistingAutomationFiltersPerTab({
         });
     });
 
-    // Aggregate validation results - if any tab is invalid, the whole automation is invalid
-    return tabValidationResults.reduce<IAutomationValidationResult>(
-        (aggregated, tabResult) => ({
-            isValid: aggregated.isValid && tabResult.isValid,
+    // if any tab is invalid, the whole automation is invalid
+    return mergeValidationResults(tabValidationResults);
+}
+
+/**
+ * Combines the validation results of the parts of an automation: it is invalid when any part is.
+ */
+function mergeValidationResults(results: IAutomationValidationResult[]): IAutomationValidationResult {
+    return results.reduce<IAutomationValidationResult>(
+        (aggregated, result) => ({
+            isValid: aggregated.isValid && result.isValid,
             hiddenFilterIsMissingInSavedFilters:
-                aggregated.hiddenFilterIsMissingInSavedFilters ||
-                tabResult.hiddenFilterIsMissingInSavedFilters,
+                aggregated.hiddenFilterIsMissingInSavedFilters || result.hiddenFilterIsMissingInSavedFilters,
             hiddenFilterHasDifferentValueInSavedFilter:
                 aggregated.hiddenFilterHasDifferentValueInSavedFilter ||
-                tabResult.hiddenFilterHasDifferentValueInSavedFilter,
+                result.hiddenFilterHasDifferentValueInSavedFilter,
             lockedFilterIsMissingInSavedFilters:
-                aggregated.lockedFilterIsMissingInSavedFilters ||
-                tabResult.lockedFilterIsMissingInSavedFilters,
+                aggregated.lockedFilterIsMissingInSavedFilters || result.lockedFilterIsMissingInSavedFilters,
             lockedFilterHasDifferentValueInSavedFilter:
                 aggregated.lockedFilterHasDifferentValueInSavedFilter ||
-                tabResult.lockedFilterHasDifferentValueInSavedFilter,
+                result.lockedFilterHasDifferentValueInSavedFilter,
             ignoredFilterIsAppliedInSavedFilters:
                 aggregated.ignoredFilterIsAppliedInSavedFilters ||
-                tabResult.ignoredFilterIsAppliedInSavedFilters,
+                result.ignoredFilterIsAppliedInSavedFilters,
             removedFilterIsAppliedInSavedFilters:
                 aggregated.removedFilterIsAppliedInSavedFilters ||
-                tabResult.removedFilterIsAppliedInSavedFilters,
+                result.removedFilterIsAppliedInSavedFilters,
             commonDateFilterIsMissingInSavedVisibleFilters:
                 aggregated.commonDateFilterIsMissingInSavedVisibleFilters ||
-                tabResult.commonDateFilterIsMissingInSavedVisibleFilters,
+                result.commonDateFilterIsMissingInSavedVisibleFilters,
             visibleFilterIsMissingInSavedFilters:
                 aggregated.visibleFilterIsMissingInSavedFilters ||
-                tabResult.visibleFilterIsMissingInSavedFilters,
-            visibleFiltersAreMissing:
-                aggregated.visibleFiltersAreMissing || tabResult.visibleFiltersAreMissing,
+                result.visibleFilterIsMissingInSavedFilters,
+            visibleFiltersAreMissing: aggregated.visibleFiltersAreMissing || result.visibleFiltersAreMissing,
             incompatibleSelectionTypeIsAppliedInSavedFilters:
                 aggregated.incompatibleSelectionTypeIsAppliedInSavedFilters ||
-                tabResult.incompatibleSelectionTypeIsAppliedInSavedFilters,
+                result.incompatibleSelectionTypeIsAppliedInSavedFilters,
         }),
         defaultValidState,
     );

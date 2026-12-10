@@ -2460,77 +2460,6 @@
                 }
             }
         },
-        "/api/v1/ai/workspaces/{workspace_id}/chat/conversations/{conversation_id}/reports/{report_ref}": {
-            "patch": {
-                "tags": [
-                    "Conversations"
-                ],
-                "summary": "Link a saved report",
-                "description": "Deprecated: call `PATCH .../conversations/{conversation_id}/documents/{document_ref}` instead. Records the report entity the user saved the conversation's report draft as.",
-                "operationId": "patch_report_api_v1_ai_workspaces__workspace_id__chat_conversations__conversation_id__reports__report_ref__patch",
-                "deprecated": true,
-                "parameters": [
-                    {
-                        "name": "workspace_id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "title": "Workspace Id"
-                        }
-                    },
-                    {
-                        "name": "conversation_id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "title": "Conversation Id"
-                        }
-                    },
-                    {
-                        "name": "report_ref",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "title": "Report Ref"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ReportIdUpdateRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "description": "Successful Response"
-                    },
-                    "400": {
-                        "description": "Bad request payload."
-                    },
-                    "404": {
-                        "description": "Conversation or report draft not found, or the report builder or Reports app feature is disabled."
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/v1/ai/organization/projections/rebuild": {
             "post": {
                 "tags": [
@@ -3801,9 +3730,9 @@
                 "properties": {
                     "file": {
                         "type": "string",
+                        "format": "binary",
                         "contentMediaType": "application/octet-stream",
-                        "title": "File",
-                        "format": "binary"
+                        "title": "File"
                     },
                     "scopes": {
                         "anyOf": [
@@ -3841,9 +3770,9 @@
                 "properties": {
                     "file": {
                         "type": "string",
+                        "format": "binary",
                         "contentMediaType": "application/octet-stream",
-                        "title": "File",
-                        "format": "binary"
+                        "title": "File"
                     },
                     "scopes": {
                         "anyOf": [
@@ -3881,9 +3810,9 @@
                 "properties": {
                     "file": {
                         "type": "string",
+                        "format": "binary",
                         "contentMediaType": "application/octet-stream",
-                        "title": "File",
-                        "format": "binary"
+                        "title": "File"
                     },
                     "scopes": {
                         "anyOf": [
@@ -3921,9 +3850,9 @@
                 "properties": {
                     "file": {
                         "type": "string",
+                        "format": "binary",
                         "contentMediaType": "application/octet-stream",
-                        "title": "File",
-                        "format": "binary"
+                        "title": "File"
                     },
                     "scopes": {
                         "anyOf": [
@@ -4412,6 +4341,60 @@
                 ],
                 "title": "ClarifyingQuestionsPart",
                 "description": "Questions the assistant needs answered before it can continue.\n\nAppears in a turn whose ``status`` is ``input_required``. Send the answers back as a\n``clarifyingAnswers`` message. It points at this item, and at each question and option by\nposition. A client without these controls can send a text message instead. Start each\nanswered question with its ``text`` in bold. Add a blank line, then the answer. Separate\nthe questions with a blank line. The question text identifies the answer, so an option has\nno submit text of its own."
+            },
+            "CollectedReference": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id",
+                        "description": "Object ID, as in the reference."
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Title",
+                        "description": "User-facing title a tool result gave the object."
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Type",
+                        "description": "Object type, as in the reference (e.g. metric)."
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "type",
+                    "id",
+                    "title"
+                ],
+                "title": "CollectedReference",
+                "description": "An object an answer names with a ``{type/id}`` reference."
+            },
+            "CollectedReferencesContent": {
+                "properties": {
+                    "references": {
+                        "items": {
+                            "$ref": "#/components/schemas/CollectedReference"
+                        },
+                        "type": "array",
+                        "title": "References",
+                        "description": "Each reference once, in the order the answer first shows it. Never empty."
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "collectedReferences",
+                        "title": "Type",
+                        "description": "Type of item content.",
+                        "default": "collectedReferences"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "references"
+                ],
+                "title": "CollectedReferencesContent",
+                "description": "The objects the next answer item names, so a client can show each ``{type/id}`` as its title.\n\nThe server streams it right before that answer, with the answer's itemIndex and createdAt.\nThe server returns it again when the conversation is loaded. It lists only references that a\ntool result of the conversation gave a title. An answer that names no such reference gets no item."
             },
             "ColorDefinition": {
                 "properties": {
@@ -6603,6 +6586,9 @@
                                 "$ref": "#/components/schemas/SkillsActivatedContent"
                             },
                             {
+                                "$ref": "#/components/schemas/CollectedReferencesContent"
+                            },
+                            {
                                 "$ref": "#/components/schemas/ClarifyingAnswersContent"
                             }
                         ],
@@ -6612,6 +6598,7 @@
                             "propertyName": "type",
                             "mapping": {
                                 "clarifyingAnswers": "#/components/schemas/ClarifyingAnswersContent",
+                                "collectedReferences": "#/components/schemas/CollectedReferencesContent",
                                 "multipart": "#/components/schemas/MultipartContent",
                                 "reasoning": "#/components/schemas/ReasoningContent",
                                 "skillsActivated": "#/components/schemas/SkillsActivatedContent",
@@ -6677,7 +6664,7 @@
                     "interim": {
                         "type": "boolean",
                         "title": "Interim",
-                        "description": "True for items streamed as live progress. For reasoning items, replay returns one merged reasoning item instead. Replay returns a skillsActivated item as interim, at the itemIndex it streamed at.",
+                        "description": "True for items streamed as live progress. For reasoning items, replay returns one merged reasoning item instead. Replay returns a skillsActivated item as interim, at the itemIndex it streamed at. A collectedReferences item is always interim, in the stream and on replay.",
                         "default": false
                     },
                     "itemId": {
@@ -6895,10 +6882,12 @@
                 "enum": [
                     "USER",
                     "PREVIEW",
-                    "MCP"
+                    "MCP",
+                    "EVAL",
+                    "A2A"
                 ],
                 "title": "ConversationMode",
-                "description": "What a conversation exists to serve.\n\nUSER is a person's own thread in the assistant. The others are utility modes, where the\nconversation serves something else and is kept out of the user's history: PREVIEW backs\nthe Agent Builder preview pane, MCP backs a single-purpose MCP tool call."
+                "description": "What a conversation exists to serve.\n\nUSER is a person's own thread in the assistant. EVAL marks an evaluation run and\nbehaves exactly like USER. A2A is a thread that another agent starts through the A2A\nprotocol. The server sets it, and it behaves exactly like USER. PREVIEW and MCP are\nutility modes, kept out of the user's history. PREVIEW backs the Agent Builder preview\npane. MCP backs a single-purpose MCP tool call."
             },
             "ConversationResponse": {
                 "properties": {
@@ -6938,7 +6927,7 @@
                     },
                     "mode": {
                         "$ref": "#/components/schemas/ConversationMode",
-                        "description": "What this conversation serves. USER is the user's own thread; PREVIEW backs the Agent Builder preview pane; MCP backs a single-purpose MCP tool call. Anything other than USER is a utility conversation, kept out of the user's history.",
+                        "description": "What this conversation serves. USER is the user's own thread. EVAL is an evaluation run that behaves like USER. A2A is a thread that another agent starts through the A2A protocol. It behaves like USER. PREVIEW backs the Agent Builder preview pane. MCP backs a single-purpose MCP tool call. PREVIEW and MCP are utility conversations, kept out of the user's history.",
                         "default": "USER"
                     },
                     "organizationId": {
@@ -7075,6 +7064,17 @@
                 "title": "ConversationUpdateRequest",
                 "description": "PATCH /conversations/{conversationId} body."
             },
+            "CreatableConversationMode": {
+                "type": "string",
+                "enum": [
+                    "USER",
+                    "PREVIEW",
+                    "MCP",
+                    "EVAL"
+                ],
+                "title": "CreatableConversationMode",
+                "description": "The conversation modes a client may request when it creates a conversation.\n\nThe server sets A2A, so a client cannot request it. Sending it is a validation error."
+            },
             "CreateConversationRequest": {
                 "properties": {
                     "agentId": {
@@ -7091,13 +7091,13 @@
                     "mode": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/ConversationMode"
+                                "$ref": "#/components/schemas/CreatableConversationMode"
                             },
                             {
                                 "type": "null"
                             }
                         ],
-                        "description": "What this conversation serves. Omit for USER — a person's own thread in the assistant. PREVIEW backs the Agent Builder preview pane; MCP backs a single-purpose MCP tool call. Anything other than USER is a utility conversation: it is persisted (so follow-up turns can continue it) but kept out of the user's conversation list and out of per-agent last-activity, and it cannot switch agent.\n\nMutually exclusive with the deprecated isPreview query parameter."
+                        "description": "What this conversation serves. Omit it for USER, a person's own thread in the assistant. EVAL marks an evaluation run and behaves exactly like USER. PREVIEW backs the Agent Builder preview pane. MCP backs a single-purpose MCP tool call. PREVIEW and MCP are utility conversations. They are persisted, so follow-up turns can continue them. They are kept out of the user's conversation list and out of per-agent last activity. They cannot switch agent. A2A cannot be requested. The server sets it.\n\nMutually exclusive with the deprecated isPreview query parameter."
                     }
                 },
                 "type": "object",
@@ -10253,7 +10253,7 @@
                         },
                         "type": "array",
                         "title": "Operations",
-                        "description": "RFC 6902 operations turning the document the client sent with the message into the document the part carries (`report` or `document`). A `test` operation guards each one that overwrites, moves or removes a page, section or field. A failing `test` means the client copy differs from the one sent. In that case, use the document the part carries."
+                        "description": "RFC 6902 operations turning the document the client sent with the message into the document the part carries. A `test` operation guards each one that overwrites, moves or removes a page, section or field. A failing `test` means the client copy differs from the one sent. In that case, use the document the part carries."
                     }
                 },
                 "additionalProperties": false,
@@ -12039,9 +12039,6 @@
                                     "$ref": "#/components/schemas/DashboardPatchPart"
                                 },
                                 {
-                                    "$ref": "#/components/schemas/ReportPart"
-                                },
-                                {
                                     "$ref": "#/components/schemas/PublisherDocumentPart"
                                 },
                                 {
@@ -12069,7 +12066,6 @@
                                     "dashboardPatch": "#/components/schemas/DashboardPatchPart",
                                     "document": "#/components/schemas/PublisherDocumentPart",
                                     "kda": "#/components/schemas/KeyDriverAnalysisPart",
-                                    "report": "#/components/schemas/ReportPart",
                                     "searchResults": "#/components/schemas/SearchResults",
                                     "text": "#/components/schemas/TextPart",
                                     "visualization": "#/components/schemas/VisualizationPart",
@@ -15305,133 +15301,6 @@
                 ],
                 "title": "RenderAs"
             },
-            "ReportIdUpdateRequest": {
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "minLength": 1,
-                        "title": "Id",
-                        "description": "Id of the report entity the client saved the draft as."
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "id"
-                ],
-                "title": "ReportIdUpdateRequest",
-                "description": "PATCH /conversations/{conversationId}/reports/{reportRef} body."
-            },
-            "ReportPart": {
-                "properties": {
-                    "base_report_id": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Base Report Id",
-                        "description": "Id of the saved report this draft edits, null for a new report. Saving the draft updates that report in place instead of creating another."
-                    },
-                    "format": {
-                        "type": "string",
-                        "const": "aac-v1",
-                        "title": "Format",
-                        "description": "Publisher content version of the draft. It is always `aac-v1`. `report` is the Analytics-as-Code document of Publisher content v1. A draft in `aac-v2` comes as a `document` part instead.",
-                        "default": "aac-v1"
-                    },
-                    "page_count": {
-                        "anyOf": [
-                            {
-                                "type": "integer"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Page Count",
-                        "description": "Number of pages in the draft, for the answer card."
-                    },
-                    "patch": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/DocumentPatch"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "description": "This rework as operations against the document the client sent. Null unless this version reworks the saved report open in the editor and could be written as a patch. `report` is the result either way."
-                    },
-                    "refines_ref": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Refines Ref",
-                        "description": "`report_ref` of the draft version this one reworks, null for a first draft. A client showing that version can apply this one in its place instead of opening it as another report."
-                    },
-                    "report": {
-                        "anyOf": [
-                            {
-                                "type": "object"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Report",
-                        "description": "The draft as a document in the format `format` names, when it resolves. Its `id` is the report it will be saved as: `saved_report_id`, else `base_report_id`, else a proposal the client may replace."
-                    },
-                    "report_ref": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Report Ref",
-                        "description": "Conversation-scoped id of this draft version (e.g. `report_2`). Name it in `PATCH .../conversations/{conversationId}/reports/{reportRef}` after saving this version."
-                    },
-                    "reworks_open_report": {
-                        "type": "boolean",
-                        "title": "Reworks Open Report",
-                        "description": "True when this version was written from the report open in the editor (`view.report`). A client still showing that report, unchanged since the message was sent, can apply it there. Applies to the answer to a message just sent; a part replayed from history must not be applied again.",
-                        "default": false
-                    },
-                    "saved_report_id": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Saved Report Id",
-                        "description": "Id of the report entity this version was saved as, recorded by the save-back PATCH; null until the user saves this version."
-                    },
-                    "type": {
-                        "type": "string",
-                        "const": "report",
-                        "title": "Type",
-                        "description": "Type of multipart part.",
-                        "default": "report"
-                    }
-                },
-                "additionalProperties": false,
-                "type": "object",
-                "title": "ReportPart",
-                "description": "A report draft the assistant composed, resolved from conversation state.\n\nLike a dashboard draft it is not persisted until the user saves it; ``report`` is null when\nthe ref no longer resolves, so the client can still show that a report was promised. Every\nrefinement is a new version under a new ``report_ref``, so an earlier card keeps its version."
-            },
             "RequestedReasoningEffort": {
                 "type": "string",
                 "enum": [
@@ -16786,7 +16655,7 @@
                             }
                         ],
                         "title": "Documentformat",
-                        "description": "The Publisher document format the client reads, and the format the turn's drafts are kept in: `aac-v1` or `aac-v2`. Any other value is rejected. Without it, the turn uses `aac-v2`. A draft kept in the other format cannot be continued in this turn."
+                        "description": "The Publisher document format the client reads: `aac-v2`. Without it, the turn uses `aac-v2`. `aac-v1` is deprecated: it is accepted and answered as `aac-v2`. Any other value is rejected."
                     },
                     "pinnedSkills": {
                         "anyOf": [
@@ -18960,7 +18829,7 @@
                             }
                         ],
                         "title": "Definition",
-                        "description": "The document open in the client, as an Analytics as Code (AAC) document. It has the same shape as the `report` answer part. Send the copy the client is holding, including any unsaved edits. The assistant reads its title, period and page count for the context summary. Optional."
+                        "description": "The document open in the client, as an Analytics as Code (AAC) document. It has the same shape as the `document` answer part. Send the copy the client is holding, including any unsaved edits. The assistant reads its title, period and page count for the context summary. Optional."
                     },
                     "id": {
                         "anyOf": [
@@ -19001,74 +18870,6 @@
                 "type": "object",
                 "title": "UserContextPublisherDocument",
                 "description": "The document open in the document editor, so refinements can target it without an id."
-            },
-            "UserContextReport": {
-                "properties": {
-                    "definition": {
-                        "anyOf": [
-                            {
-                                "type": "object"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Definition",
-                        "description": "The report currently open in the client, as an Analytics as Code (AAC) report document: the same shape the `report` answer part carries. Send the copy the client is holding, including any unsaved edits. The assistant reads its title, period and page count for the context summary. Optional."
-                    },
-                    "draftConversationId": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Draftconversationid",
-                        "description": "Deprecated and ignored, like `draftRef`.",
-                        "deprecated": true
-                    },
-                    "draftRef": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Draftref",
-                        "description": "Deprecated and ignored: a change to the open report is marked `reworks_open_report` instead.",
-                        "deprecated": true
-                    },
-                    "id": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Id",
-                        "description": "Id of the saved report open in the editor; null while it is a new report not saved yet."
-                    },
-                    "title": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Title"
-                    }
-                },
-                "type": "object",
-                "title": "UserContextReport",
-                "description": "The report open in the report editor, so refinements can target it without an id."
             },
             "UserContextRichTextWidgetDescriptor": {
                 "properties": {
@@ -19194,18 +18995,6 @@
                             }
                         ],
                         "description": "The document open in the document editor, if the client is showing one. Optional."
-                    },
-                    "report": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/UserContextReport"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "description": "Deprecated: send `document` instead. The report open in the report editor, if the client is showing one. Optional.",
-                        "deprecated": true
                     }
                 },
                 "type": "object",
@@ -24519,6 +24308,13 @@
                 ],
                 "title": "MatchType"
             }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "An API token, or a JWT signed with a key registered as the organization's JWK. Browser sessions use the OIDC login cookie instead; it is not meant for API clients."
+            }
         }
     },
     "tags": [
@@ -24529,6 +24325,11 @@
         {
             "name": "Document Takeaway",
             "description": "Write a short takeaway for a slot of a document from the data of its visualizations, in the voice of an AI Hub agent."
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
         }
     ]
 }

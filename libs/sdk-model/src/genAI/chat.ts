@@ -1,6 +1,6 @@
 // (C) 2023-2026 GoodData Corporation
 
-import type { DateAttributeGranularity } from "../base/dateGranularities.js";
+import type { DateAttributeGranularity, DatePeriodRange } from "../base/dateGranularities.js";
 import type { IDashboardDefinition } from "../dashboard/dashboard.js";
 import type { FilterContextItem } from "../dashboard/filterContext.js";
 import type { IAttribute } from "../execution/attribute/index.js";
@@ -351,7 +351,11 @@ export interface IGenAIUserContextRelativeDateFilter {
      * the backend then uses the filter for prompt context only, not for execution.
      */
     using?: string;
-    granularity: GenAIDateGranularity | "WEEK_US";
+    /**
+     * A relative range of weeks is counted in weeks that start on Sunday; the backend reads no other week
+     * here.
+     */
+    granularity: Exclude<GenAIDateGranularity, "WEEK"> | "WEEK_US";
     from: number;
     to: number;
     /**
@@ -361,13 +365,48 @@ export interface IGenAIUserContextRelativeDateFilter {
 }
 
 /**
+ * Absolute date filter of whole weeks, months, quarters or years in the GenAI user context (wire-aligned
+ * shape).
+ *
+ * @remarks
+ * 'from' is the first and 'to' the last period of the range, both included, and at least one of them is
+ * set; a missing edge leaves the range open on that side. Each is a {@link DatePeriodLiteral} of the
+ * granularity:
+ *
+ * - WEEK: 'YYYY-WW', where 'WW' is the zero-padded ISO-8601 week number, for example '2026-05'
+ * - MONTH: 'YYYY-MM', for example '2026-03'
+ * - QUARTER: 'YYYY-Q', for example '2026-1'
+ * - YEAR: 'YYYY', for example '2026'
+ *
+ * @internal
+ */
+export type IGenAIUserContextAbsoluteGranularityDateFilter = {
+    type: "date_filter";
+    /**
+     * Identifier of the date dataset the filter uses. The dashboard's common date filter has
+     * no dataset ref in the filter context (it resolves per-widget), so it is omitted there;
+     * the backend then uses the filter for prompt context only, not for execution.
+     */
+    using?: string;
+    /**
+     * Granularity of the periods in 'from' and 'to'.
+     */
+    granularity: "WEEK" | "MONTH" | "QUARTER" | "YEAR";
+    /**
+     * Human-readable filter title. Display-only — stripped before the request is sent.
+     */
+    title?: string;
+} & DatePeriodRange;
+
+/**
  * Filter in the GenAI user context (wire-aligned shape).
  * @internal
  */
 export type GenAIUserContextFilter =
     | IGenAIUserContextAttributeFilter
     | IGenAIUserContextAbsoluteDateFilter
-    | IGenAIUserContextRelativeDateFilter;
+    | IGenAIUserContextRelativeDateFilter
+    | IGenAIUserContextAbsoluteGranularityDateFilter;
 
 /**
  * Descriptor for a widget on the dashboard.

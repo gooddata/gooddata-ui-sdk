@@ -21,6 +21,7 @@ import {
 } from "./hooks/useAutomationVisibleFilters.js";
 import {
     getDefaultSelectedFiltersByTabForExistingAutomation,
+    getDefaultSelectedFiltersByTabFromWidgetExports,
     useDefaultSelectedFiltersForExistingAutomation,
 } from "./hooks/useDefaultSelectedFiltersForExistingAutomation.js";
 import { useDefaultSelectedFiltersForNewAutomation } from "./hooks/useDefaultSelectedFiltersForNewAutomation.js";
@@ -130,8 +131,13 @@ function checkAreFiltersStored(automationToEdit: IAutomationMetadataObject | und
     const hasSavedSomeAllTimeDateFiltersPerTab = hasAllTimeDateFiltersPerTab(automationToEdit);
     const hasSavedFiltersByTabInExportDefinitions = hasFiltersByTabInExportDefinitions(automationToEdit);
 
+    const hasSelectedFiltersInMetadata = !!(
+        automationToEdit?.metadata?.selectedFilters ?? automationToEdit?.metadata?.selectedFiltersByTab
+    );
+
     // Filters are stored if either old OR new structure has filters
     return (
+        hasSelectedFiltersInMetadata ||
         hasSavedFiltersInExportDefinitions ||
         hasSavedSomeAllTimeDateFilters ||
         hasSavedFiltersByTabInExportDefinitions ||
@@ -155,6 +161,8 @@ function checkAreParametersStored(automationToEdit: IAutomationMetadataObject | 
 export const useAutomationFiltersSelect = ({
     widget,
     automationToEdit,
+    storeFiltersByDefault = false,
+    showsWidgetExportFiltersByTab = false,
 }: {
     /**
      * Widget to edit automation for (if editing widget related automation).
@@ -166,6 +174,17 @@ export const useAutomationFiltersSelect = ({
      * If not provided, returned filters will be the default filters usable for the automation.
      */
     automationToEdit?: IAutomationMetadataObject;
+
+    /**
+     * Whether a new automation stores its filters. An automation to edit stores them when it has stored ones.
+     */
+    storeFiltersByDefault?: boolean;
+
+    /**
+     * Whether an automation without a dashboard export shows the stored filters of its widget exports on
+     * the tabs of their widgets, when the filters are edited per tab.
+     */
+    showsWidgetExportFiltersByTab?: boolean;
 }): IUseAutomationFiltersSelect => {
     const {
         availableFilters,
@@ -174,6 +193,7 @@ export const useAutomationFiltersSelect = ({
         isFilterRestricted,
         parameters: { enabled: parametersEnabled },
         defaultSelectedFilters,
+        widgetLocalIdToTabIdMap: widgetTabMap,
     } = useAutomationsContext();
     const availableFiltersWithoutIgnoredWidgetFilters = useMemo(
         () => removeIgnoredWidgetFilters(availableFilters, widget),
@@ -220,7 +240,11 @@ export const useAutomationFiltersSelect = ({
     );
 
     // Store filters or not? (checkbox to use latest saved dashboard filters vs "freeze" filters state as is)
-    const [storeFilters, setStoreFilters] = useState(areFiltersOrParametersStored);
+    const [storeFilters, setStoreFilters] = useState(
+        automationToEdit
+            ? areFiltersOrParametersStored
+            : areFiltersOrParametersStored || storeFiltersByDefault,
+    );
 
     const isDashboardAutomationWithoutStoredFilters = useMemo(() => {
         return !widget && !storeFilters;
@@ -250,6 +274,24 @@ export const useAutomationFiltersSelect = ({
             return filtersByTabForExistingAutomation;
         }
 
+        // Widget exports store the filters of their own tab; the other tabs start from their defaults.
+        const widgetExportFiltersByTab = showsWidgetExportFiltersByTab
+            ? getDefaultSelectedFiltersByTabFromWidgetExports(
+                  automationToEdit,
+                  widgetTabMap,
+                  availableFiltersByTab,
+                  availableFiltersAsVisibleFiltersByTab,
+                  commonDateFilterId,
+                  isFilterRestricted,
+              )
+            : undefined;
+        if (widgetExportFiltersByTab) {
+            return filtersByTab.reduce<EditedFiltersByTab>((acc, tab) => {
+                acc[tab.tabId] = widgetExportFiltersByTab[tab.tabId] ?? tab.defaultSelectedFilters;
+                return acc;
+            }, {});
+        }
+
         return undefined;
     }, [
         filtersByTab,
@@ -257,7 +299,10 @@ export const useAutomationFiltersSelect = ({
         isDashboardAutomationWithoutStoredFilters,
         commonDateFilterId,
         availableFiltersByTab,
+        availableFiltersAsVisibleFiltersByTab,
         isFilterRestricted,
+        widgetTabMap,
+        showsWidgetExportFiltersByTab,
     ]);
 
     // State for edited filters per tab (only used when dashboard tabs are enabled)

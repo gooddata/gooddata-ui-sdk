@@ -35,14 +35,6 @@ describe("optionUtils", () => {
             expect(getDateFilterOptionGranularity(relativePresetFilter)).toEqual("GDC.time.date");
         });
 
-        it("should return the absolute form's selected granularity", () => {
-            const absoluteFormWithGranularity = {
-                ...absoluteFormFilter,
-                granularity: "GDC.time.quarter" as const,
-            };
-            expect(getDateFilterOptionGranularity(absoluteFormWithGranularity)).toEqual("GDC.time.quarter");
-        });
-
         it("should return undefined for an absolute preset even if a granularity-like field is absent", () => {
             expect(getDateFilterOptionGranularity(absolutePresetFilter)).toEqual(undefined);
         });

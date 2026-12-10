@@ -242,32 +242,6 @@ describe("ExtendedDateFilterBody", () => {
             );
         });
 
-        it("should switch a stored Month granularity to Day when the days are edited while isAbsoluteDateFilterGranularityEnabled is not set", () => {
-            const storedMonths: IUiAbsoluteDateFilterForm = {
-                ...absoluteForm,
-                granularity: "GDC.time.month",
-                from: "2026-04-01",
-                to: "2026-06-30",
-            };
-            const onSelectedFilterOptionChange = vi.fn();
-
-            renderDateFilterBody({
-                filterOptions: { absoluteForm: storedMonths },
-                selectedFilterOption: storedMonths,
-                onSelectedFilterOptionChange,
-                isTimeForAbsoluteRangeEnabled: false,
-            });
-
-            fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
-            const fromInput = screen.getByDisplayValue("04/01/2026");
-            fireEvent.change(fromInput, { target: { value: "04/05/2026" } });
-            fireEvent.blur(fromInput);
-
-            expect(onSelectedFilterOptionChange).toHaveBeenLastCalledWith(
-                expect.objectContaining({ from: "2026-04-05", granularity: "GDC.time.date" }),
-            );
-        });
-
         it("should keep the name and visibility of stored whole periods when days are entered while isAbsoluteDateFilterGranularityEnabled is not set", () => {
             const storedMonths: IUiAbsoluteGranularityDateFilterForm = {
                 localIdentifier: "ABSOLUTE_FORM",
@@ -301,7 +275,6 @@ describe("ExtendedDateFilterBody", () => {
                 type: "absoluteForm",
                 name: "Custom range",
                 visible: true,
-                granularity: "GDC.time.date",
                 from: "2026-03-02",
                 to: "2026-03-20",
             });

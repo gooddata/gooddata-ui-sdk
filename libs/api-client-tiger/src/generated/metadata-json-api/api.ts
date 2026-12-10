@@ -153,6 +153,34 @@ export type AbsolutePublisherDocumentPeriodGranularityEnum = 'GDC.time.date';
 export type AbstractMeasureValueFilter = ComparisonMeasureValueFilter | CompoundMeasureValueFilter | RangeMeasureValueFilter | RankingFilter;
 
 /**
+ * A top-level catalog collection with the items that the user can see.
+ */
+export interface ActiveCatalogCollection {
+    /**
+     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it.
+     */
+    'catchAll': boolean;
+    /**
+     * The ID of the collection.
+     */
+    'id': string;
+    /**
+     * The folders and objects of the collection, in the order to show them.
+     */
+    'items': Array<CatalogCollectionNode>;
+    /**
+     * How the items of the collection are ordered.
+     */
+    'orderMode': ActiveCatalogCollectionOrderModeEnum;
+    /**
+     * The title of the collection.
+     */
+    'title': string;
+}
+
+export type ActiveCatalogCollectionOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
+
+/**
  * @type AfmIdentifier
  * Reference to the attribute label to which the filter should be applied.
  */
@@ -662,6 +690,20 @@ export interface AvailableAssignees {
     'users': Array<UserAssignee>;
 }
 
+/**
+ * A top-level catalog collection that the user can switch to.
+ */
+export interface AvailableCatalogCollection {
+    /**
+     * The ID of the collection.
+     */
+    'id': string;
+    /**
+     * The title of the collection.
+     */
+    'title': string;
+}
+
 export interface AwsBedrockAccessKeyAuth {
     /**
      * AWS Access Key ID.
@@ -804,6 +846,68 @@ export interface CalendarTableReference {
      * Version of the fiscal calendar table structure.
      */
     'version': string;
+}
+
+/**
+ * A folder of a catalog collection with the items that the user can see.
+ */
+export interface CatalogCollectionFolderNode {
+    /**
+     * The ID of the folder.
+     */
+    'id': string;
+    /**
+     * The folders and objects of the folder, in the order to show them.
+     */
+    'items': Array<CatalogCollectionNode>;
+    /**
+     * How the items of the folder are ordered.
+     */
+    'orderMode': CatalogCollectionFolderNodeOrderModeEnum;
+    /**
+     * The title of the folder.
+     */
+    'title': string;
+    /**
+     * The type of a folder.
+     */
+    'type': CatalogCollectionFolderNodeTypeEnum;
+}
+
+export type CatalogCollectionFolderNodeOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
+export type CatalogCollectionFolderNodeTypeEnum = 'catalogCollection';
+
+/**
+ * @type CatalogCollectionNode
+ * An item of a catalog collection: a folder or a reference to an object.
+ */
+export type CatalogCollectionNode = CatalogCollectionFolderNode | CatalogCollectionObjectNode;
+
+/**
+ * A reference to an object that a catalog collection or a folder holds.
+ */
+export interface CatalogCollectionObjectNode {
+    /**
+     * The ID of the object.
+     */
+    'id': string;
+    /**
+     * A type of object that a catalog collection can hold.
+     */
+    'type': CatalogCollectionObjectNodeTypeEnum;
+}
+
+export type CatalogCollectionObjectNodeTypeEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
+
+/**
+ * The catalog collection that a surface opens, and the collections that the user can switch to.
+ */
+export interface CatalogCollectionResolution {
+    'activeCollection': ActiveCatalogCollection | null;
+    /**
+     * The top-level collections of the workspace and of its parents that hold any requested object type. They are ordered by title.
+     */
+    'availableCollections': Array<AvailableCatalogCollection>;
 }
 
 /**
@@ -2124,7 +2228,7 @@ export interface DeclarativeCalendar {
  */
 export interface DeclarativeCatalogCollection {
     /**
-     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true.
+     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection has it. When it is not set, it is true.
      */
     'catchAll'?: boolean;
     /**
@@ -2136,7 +2240,11 @@ export interface DeclarativeCatalogCollection {
      */
     'id': string;
     /**
-     * The object types that the collection can hold. A top-level collection has at least one, a folder has none.
+     * The folders and the objects that the collection or folder holds, in their order. Each folder is in the items of its top-level collection or of one of its folders.
+     */
+    'items'?: Array<DeclarativeCatalogCollectionItem>;
+    /**
+     * The object types that the collection can hold. Only a top-level collection has it, with at least one type.
      */
     'objectTypes'?: Array<DeclarativeCatalogCollectionObjectTypesEnum>;
     /**
@@ -2172,6 +2280,22 @@ export interface DeclarativeCatalogCollectionIdentifier {
 }
 
 export type DeclarativeCatalogCollectionIdentifierTypeEnum = 'catalogCollection';
+
+/**
+ * A folder or an object that a catalog collection or a folder holds.
+ */
+export interface DeclarativeCatalogCollectionItem {
+    /**
+     * The ID of the folder or the object.
+     */
+    'id': string;
+    /**
+     * A type of item that a catalog collection or a folder can hold: an object type or a folder.
+     */
+    'type': DeclarativeCatalogCollectionItemTypeEnum;
+}
+
+export type DeclarativeCatalogCollectionItemTypeEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard' | 'catalogCollection';
 
 /**
  * Color palette and its properties.
@@ -6852,12 +6976,12 @@ export type JsonApiCatalogCollectionInTypeEnum = 'catalogCollection';
 export interface JsonApiCatalogCollectionInAttributes {
     'areRelationsValid'?: boolean;
     /**
-     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true.
+     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection has it. When it is not set, it is true.
      */
     'catchAll'?: boolean;
     'description'?: string;
     /**
-     * The object types that the collection can hold. A top-level collection has at least one, a folder has none.
+     * The object types that the collection can hold. Only a top-level collection has it, with at least one type.
      */
     'objectTypes'?: Array<JsonApiCatalogCollectionInAttributesObjectTypesEnum>;
     /**
@@ -6915,12 +7039,12 @@ export type JsonApiCatalogCollectionOutTypeEnum = 'catalogCollection';
 export interface JsonApiCatalogCollectionOutAttributes {
     'areRelationsValid'?: boolean;
     /**
-     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true.
+     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection has it. When it is not set, it is true.
      */
     'catchAll'?: boolean;
     'description'?: string;
     /**
-     * The object types that the collection can hold. A top-level collection has at least one, a folder has none.
+     * The object types that the collection can hold. Only a top-level collection has it, with at least one type.
      */
     'objectTypes'?: Array<JsonApiCatalogCollectionOutAttributesObjectTypesEnum>;
     /**
@@ -7035,12 +7159,12 @@ export type JsonApiCatalogCollectionPatchTypeEnum = 'catalogCollection';
 export interface JsonApiCatalogCollectionPatchAttributes {
     'areRelationsValid'?: boolean;
     /**
-     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true.
+     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection has it. When it is not set, it is true.
      */
     'catchAll'?: boolean;
     'description'?: string;
     /**
-     * The object types that the collection can hold. A top-level collection has at least one, a folder has none.
+     * The object types that the collection can hold. Only a top-level collection has it, with at least one type.
      */
     'objectTypes'?: Array<JsonApiCatalogCollectionPatchAttributesObjectTypesEnum>;
     /**
@@ -7087,12 +7211,12 @@ export type JsonApiCatalogCollectionPostOptionalIdTypeEnum = 'catalogCollection'
 export interface JsonApiCatalogCollectionPostOptionalIdAttributes {
     'areRelationsValid'?: boolean;
     /**
-     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true.
+     * Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection has it. When it is not set, it is true.
      */
     'catchAll'?: boolean;
     'description'?: string;
     /**
-     * The object types that the collection can hold. A top-level collection has at least one, a folder has none.
+     * The object types that the collection can hold. Only a top-level collection has it, with at least one type.
      */
     'objectTypes'?: Array<JsonApiCatalogCollectionPostOptionalIdAttributesObjectTypesEnum>;
     /**
@@ -24989,6 +25113,68 @@ export async function ActionsApiAxiosParamCreator_ResolveAllSettingsWithoutWorks
 
 // ActionsApi FP - ActionsApiAxiosParamCreator
 /**
+ * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+ * @summary Resolve the catalog collection to open
+ * @param {string} workspaceId 
+ * @param {Array<'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard'>} objectTypes The object types that the surface shows.
+ * @param {string} [surface] The key of the surface. It selects the default collection.
+ * @param {string} [collection] The ID of the collection that the user or the host picked.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_ResolveCatalogCollection(
+    workspaceId: string, objectTypes: Array<'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard'>, surface?: string, collection?: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('resolveCatalogCollection', 'workspaceId', workspaceId)
+    // verify required parameter 'objectTypes' is not null or undefined
+    assertParamExists('resolveCatalogCollection', 'objectTypes', objectTypes)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/catalogCollections/resolve`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    if (objectTypes) {
+        localVarQueryParameter['objectTypes'] = Array.from(objectTypes).join(COLLECTION_FORMATS.csv);
+    }
+
+    if (surface !== undefined) {
+        localVarQueryParameter['surface'] = surface;
+    }
+
+    if (collection !== undefined) {
+        localVarQueryParameter['collection'] = collection;
+    }
+
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
  * Resolves values for requested entitlements in the organization.
  * @summary Values for requested public entitlements.
  * @param {EntitlementsRequest} entitlementsRequest 
@@ -27690,6 +27876,32 @@ export async function ActionsApi_ResolveAllSettingsWithoutWorkspace(
 
 // ActionsApi Api FP
 /**
+ * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+ * @summary Resolve the catalog collection to open
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiResolveCatalogCollectionRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_ResolveCatalogCollection(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiResolveCatalogCollectionRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<CatalogCollectionResolution> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_ResolveCatalogCollection(
+        requestParameters.workspaceId, requestParameters.objectTypes, requestParameters.surface, requestParameters.collection, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
  * Resolves values for requested entitlements in the organization.
  * @summary Values for requested public entitlements.
  * @param {AxiosInstance} axios Axios instance.
@@ -28834,6 +29046,16 @@ export interface ActionsApiInterface {
      * @memberof ActionsApiInterface
      */
     resolveAllSettingsWithoutWorkspace(requestParameters: ActionsApiResolveAllSettingsWithoutWorkspaceRequest, options?: AxiosRequestConfig): AxiosPromise<Array<ResolvedSetting>>;
+
+    /**
+     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+     * @summary Resolve the catalog collection to open
+     * @param {ActionsApiResolveCatalogCollectionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    resolveCatalogCollection(requestParameters: ActionsApiResolveCatalogCollectionRequest, options?: AxiosRequestConfig): AxiosPromise<CatalogCollectionResolution>;
 
     /**
      * Resolves values for requested entitlements in the organization.
@@ -30094,6 +30316,41 @@ export interface ActionsApiResolveAllSettingsWithoutWorkspaceRequest {
 }
 
 /**
+ * Request parameters for resolveCatalogCollection operation in ActionsApi.
+ * @export
+ * @interface ActionsApiResolveCatalogCollectionRequest
+ */
+export interface ActionsApiResolveCatalogCollectionRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiResolveCatalogCollection
+     */
+    readonly workspaceId: string
+
+    /**
+     * The object types that the surface shows.
+     * @type {Array<'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard'>}
+     * @memberof ActionsApiResolveCatalogCollection
+     */
+    readonly objectTypes: Array<'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard'>
+
+    /**
+     * The key of the surface. It selects the default collection.
+     * @type {string}
+     * @memberof ActionsApiResolveCatalogCollection
+     */
+    readonly surface?: string
+
+    /**
+     * The ID of the collection that the user or the host picked.
+     * @type {string}
+     * @memberof ActionsApiResolveCatalogCollection
+     */
+    readonly collection?: string
+}
+
+/**
  * Request parameters for resolveRequestedEntitlements operation in ActionsApi.
  * @export
  * @interface ActionsApiResolveRequestedEntitlementsRequest
@@ -31209,6 +31466,18 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
      */
     public resolveAllSettingsWithoutWorkspace(requestParameters: ActionsApiResolveAllSettingsWithoutWorkspaceRequest = {}, options?: AxiosRequestConfig) {
         return ActionsApi_ResolveAllSettingsWithoutWorkspace(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+     * @summary Resolve the catalog collection to open
+     * @param {ActionsApiResolveCatalogCollectionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public resolveCatalogCollection(requestParameters: ActionsApiResolveCatalogCollectionRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_ResolveCatalogCollection(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -49995,6 +50264,68 @@ export async function CatalogCollectionsApiAxiosParamCreator_PatchEntityCatalogC
 
 // CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
 /**
+ * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+ * @summary Resolve the catalog collection to open
+ * @param {string} workspaceId 
+ * @param {Array<'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard'>} objectTypes The object types that the surface shows.
+ * @param {string} [surface] The key of the surface. It selects the default collection.
+ * @param {string} [collection] The ID of the collection that the user or the host picked.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function CatalogCollectionsApiAxiosParamCreator_ResolveCatalogCollection(
+    workspaceId: string, objectTypes: Array<'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard'>, surface?: string, collection?: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('resolveCatalogCollection', 'workspaceId', workspaceId)
+    // verify required parameter 'objectTypes' is not null or undefined
+    assertParamExists('resolveCatalogCollection', 'objectTypes', objectTypes)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/catalogCollections/resolve`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    if (objectTypes) {
+        localVarQueryParameter['objectTypes'] = Array.from(objectTypes).join(COLLECTION_FORMATS.csv);
+    }
+
+    if (surface !== undefined) {
+        localVarQueryParameter['surface'] = surface;
+    }
+
+    if (collection !== undefined) {
+        localVarQueryParameter['collection'] = collection;
+    }
+
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
+/**
  * 
  * @summary The search endpoint
  * @param {string} workspaceId 
@@ -50275,6 +50606,32 @@ export async function CatalogCollectionsApi_PatchEntityCatalogCollections(
 
 // CatalogCollectionsApi Api FP
 /**
+ * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+ * @summary Resolve the catalog collection to open
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {CatalogCollectionsApiResolveCatalogCollectionRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function CatalogCollectionsApi_ResolveCatalogCollection(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: CatalogCollectionsApiResolveCatalogCollectionRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<CatalogCollectionResolution> {
+    const localVarAxiosArgs = await CatalogCollectionsApiAxiosParamCreator_ResolveCatalogCollection(
+        requestParameters.workspaceId, requestParameters.objectTypes, requestParameters.surface, requestParameters.collection, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// CatalogCollectionsApi Api FP
+/**
  * 
  * @summary The search endpoint
  * @param {AxiosInstance} axios Axios instance.
@@ -50380,6 +50737,16 @@ export interface CatalogCollectionsApiInterface {
      * @memberof CatalogCollectionsApiInterface
      */
     patchEntityCatalogCollections(requestParameters: CatalogCollectionsApiPatchEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
+
+    /**
+     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+     * @summary Resolve the catalog collection to open
+     * @param {CatalogCollectionsApiResolveCatalogCollectionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CatalogCollectionsApiInterface
+     */
+    resolveCatalogCollection(requestParameters: CatalogCollectionsApiResolveCatalogCollectionRequest, options?: AxiosRequestConfig): AxiosPromise<CatalogCollectionResolution>;
 
     /**
      * 
@@ -50621,6 +50988,41 @@ export interface CatalogCollectionsApiPatchEntityCatalogCollectionsRequest {
 }
 
 /**
+ * Request parameters for resolveCatalogCollection operation in CatalogCollectionsApi.
+ * @export
+ * @interface CatalogCollectionsApiResolveCatalogCollectionRequest
+ */
+export interface CatalogCollectionsApiResolveCatalogCollectionRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof CatalogCollectionsApiResolveCatalogCollection
+     */
+    readonly workspaceId: string
+
+    /**
+     * The object types that the surface shows.
+     * @type {Array<'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard'>}
+     * @memberof CatalogCollectionsApiResolveCatalogCollection
+     */
+    readonly objectTypes: Array<'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard'>
+
+    /**
+     * The key of the surface. It selects the default collection.
+     * @type {string}
+     * @memberof CatalogCollectionsApiResolveCatalogCollection
+     */
+    readonly surface?: string
+
+    /**
+     * The ID of the collection that the user or the host picked.
+     * @type {string}
+     * @memberof CatalogCollectionsApiResolveCatalogCollection
+     */
+    readonly collection?: string
+}
+
+/**
  * Request parameters for searchEntitiesCatalogCollections operation in CatalogCollectionsApi.
  * @export
  * @interface CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest
@@ -50762,6 +51164,18 @@ export class CatalogCollectionsApi extends BaseAPI implements CatalogCollections
      */
     public patchEntityCatalogCollections(requestParameters: CatalogCollectionsApiPatchEntityCatalogCollectionsRequest, options?: AxiosRequestConfig) {
         return CatalogCollectionsApi_PatchEntityCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+     * @summary Resolve the catalog collection to open
+     * @param {CatalogCollectionsApiResolveCatalogCollectionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CatalogCollectionsApi
+     */
+    public resolveCatalogCollection(requestParameters: CatalogCollectionsApiResolveCatalogCollectionRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionsApi_ResolveCatalogCollection(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**

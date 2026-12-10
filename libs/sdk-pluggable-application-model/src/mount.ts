@@ -628,6 +628,12 @@ export interface IAiAssistantPublisherDocumentDefinitionV2 {
      * Identifier of the saved document this version edits.
      */
     readonly baseDocumentId?: string;
+
+    /**
+     * Draft insights the version shows that the workspace does not hold yet. Saving the document
+     * creates each under its own id first.
+     */
+    readonly insights?: IInsight[];
 }
 
 /**
@@ -647,9 +653,10 @@ export function isAiAssistantPublisherDocumentDefinitionV2(obj: unknown): obj is
     if (typeof obj !== "object" || obj === null) {
         return false;
     }
-    const { publisherDocumentV2, documentRef, refines, reworksOpenDocument, baseDocumentId } = obj as {
-        [key in keyof IAiAssistantPublisherDocumentDefinitionV2]?: unknown;
-    };
+    const { publisherDocumentV2, documentRef, refines, reworksOpenDocument, baseDocumentId, insights } =
+        obj as {
+            [key in keyof IAiAssistantPublisherDocumentDefinitionV2]?: unknown;
+        };
     return (
         typeof publisherDocumentV2 === "object" &&
         publisherDocumentV2 !== null &&
@@ -657,7 +664,28 @@ export function isAiAssistantPublisherDocumentDefinitionV2(obj: unknown): obj is
         (documentRef === undefined || typeof documentRef === "string") &&
         (refines === undefined || typeof refines === "string") &&
         (reworksOpenDocument === undefined || typeof reworksOpenDocument === "boolean") &&
-        (baseDocumentId === undefined || typeof baseDocumentId === "string")
+        (baseDocumentId === undefined || typeof baseDocumentId === "string") &&
+        (insights === undefined || (Array.isArray(insights) && insights.every(isDraftInsightEntry)))
+    );
+}
+
+// The editor keys each draft by its identifier, so an entry without one cannot be shown.
+function isDraftInsightEntry(entry: unknown): boolean {
+    const insight =
+        typeof entry === "object" && entry !== null ? (entry as { insight?: unknown }).insight : null;
+    return (
+        typeof insight === "object" &&
+        insight !== null &&
+        typeof (insight as { identifier?: unknown }).identifier === "string"
+    );
+}
+
+function isSavedInsightMapping(entry: unknown): boolean {
+    return (
+        typeof entry === "object" &&
+        entry !== null &&
+        typeof (entry as { originalInsightId?: unknown }).originalInsightId === "string" &&
+        typeof (entry as { savedInsightId?: unknown }).savedInsightId === "string"
     );
 }
 
@@ -708,8 +736,9 @@ export type IAiAssistantDefinitionReceivedPayload = {
      */
     readonly dashboard?: IDashboard;
     /**
-     * Insights the dashboard draft references, populated when `definitionType` is `"dashboard"`.
-     * An empty array means the dashboard content references no insights.
+     * Insights the draft references: for a dashboard draft, those its content references; for a Publisher
+     * document draft (`publisherDocumentV2`), the new visualizations it shows that are not saved yet.
+     * An empty array means there are none.
      */
     readonly insights?: IInsight[];
 } & Partial<IAiAssistantPublisherDocumentDefinition> &
@@ -835,6 +864,13 @@ export interface IAiAssistantPublisherDocumentSavedAppEvent extends IAiAssistant
          * save. Omitted by applications that predate it.
          */
         readonly format?: "aac-v1" | "aac-v2";
+        /**
+         * Draft insights the save created, so the conversation does not offer them as new again.
+         */
+        readonly savedInsights?: ReadonlyArray<{
+            readonly originalInsightId: string;
+            readonly savedInsightId: string;
+        }>;
     };
 }
 
@@ -849,13 +885,15 @@ export function isAiAssistantPublisherDocumentSavedAppEvent(
     if (event.name !== AiAssistantAppEventName.PUBLISHER_DOCUMENT_SAVED) {
         return false;
     }
-    const { conversationId, itemId, documentRef, savedDocumentId, format } = event.payload;
+    const { conversationId, itemId, documentRef, savedDocumentId, format, savedInsights } = event.payload;
     return (
         typeof conversationId === "string" &&
         typeof itemId === "string" &&
         (documentRef === undefined || typeof documentRef === "string") &&
         typeof savedDocumentId === "string" &&
-        (format === undefined || format === "aac-v1" || format === "aac-v2")
+        (format === undefined || format === "aac-v1" || format === "aac-v2") &&
+        (savedInsights === undefined ||
+            (Array.isArray(savedInsights) && savedInsights.every(isSavedInsightMapping)))
     );
 }
 
@@ -894,13 +932,7 @@ export function isAiAssistantDashboardSavedAppEvent(
         typeof originalDashboardId === "string" &&
         typeof savedDashboardId === "string" &&
         Array.isArray(savedInsights) &&
-        savedInsights.every(
-            (insight) =>
-                typeof insight === "object" &&
-                insight !== null &&
-                typeof (insight as { originalInsightId?: unknown }).originalInsightId === "string" &&
-                typeof (insight as { savedInsightId?: unknown }).savedInsightId === "string",
-        )
+        savedInsights.every(isSavedInsightMapping)
     );
 }
 

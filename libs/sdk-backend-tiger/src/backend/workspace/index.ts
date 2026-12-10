@@ -64,6 +64,7 @@ import { TigerAttributeHierarchiesService } from "./attributeHierarchies/index.j
 import { TigerWorkspaceAttributes } from "./attributes/index.js";
 import { TigerWorkspaceAutomationService } from "./automations/index.js";
 import { TigerWorkspaceCatalogFactory } from "./catalog/factory.js";
+import { TigerWorkspaceCatalogCollectionsService } from "./catalogCollections.js";
 import { TigerWorkspaceComputedAttributes } from "./computedAttributes/index.js";
 import { GET_OPTIMIZED_WORKSPACE_PARAMS } from "./constants.js";
 import { TigerWorkspaceCustomApplicationSettingsService } from "./customApplicationSettings/index.js";
@@ -285,10 +286,7 @@ export class TigerWorkspace implements IAnalyticalWorkspace {
     }
 
     public catalogCollections(): IWorkspaceCatalogCollectionsService {
-        return {
-            resolveCollection: () =>
-                Promise.reject(new NotSupported("catalog collections are not supported")),
-        };
+        return new TigerWorkspaceCatalogCollectionsService(this.authCall, this.workspace);
     }
 
     public async delete(): Promise<void> {

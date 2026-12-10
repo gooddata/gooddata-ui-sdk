@@ -1,0 +1,300 @@
+// (C) 2026 GoodData Corporation
+
+import { useState } from "react";
+
+import { render, screen, waitFor } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+
+import { IntlWrapper } from "../../../../localization/IntlWrapper.js";
+import {
+    type IScheduledEmailDialogAttachmentOption,
+    type IScheduledEmailDialogAttachmentOptionGroup,
+} from "../../../contexts/ScheduledEmailDialogContext.js";
+import {
+    type IScheduledEmailDialogAttachment,
+    type IScheduledEmailDialogAttachmentsProps,
+} from "../../types.js";
+
+import { AttachmentPills } from "./Attachments/AttachmentPills.js";
+
+const SETTINGS: IScheduledEmailDialogAttachment["settings"] = {
+    XLSX: { mergeHeaders: true, exportInfo: true },
+    PDF_TABULAR: { pageSize: "A4", orientation: "portrait", exportInfo: true },
+    CSV: { delimiter: undefined },
+    CSV_RAW: { delimiter: undefined },
+};
+
+function attachment(option: IScheduledEmailDialogAttachmentOption): IScheduledEmailDialogAttachment {
+    const formats = option.type === "dashboard" ? (["PDF"] as const) : (["PNG"] as const);
+    return {
+        id: option.id,
+        type: option.type,
+        title: option.title,
+        visualizationType: option.visualizationType,
+        formats: [...formats],
+        visibleFormats: [...formats],
+        selectableFormats: [...formats],
+        settings: SETTINGS,
+        slidesTemplateIds: {},
+    };
+}
+
+const dashboardOption: IScheduledEmailDialogAttachmentOption = {
+    id: "dashboard",
+    type: "dashboard",
+    title: "Portfolio overview",
+};
+
+const widgetOption = (id: string, title: string, visualizationType = "line") =>
+    ({
+        id: `widget:${id}`,
+        type: "widget",
+        title,
+        visualizationType,
+    }) as IScheduledEmailDialogAttachmentOption;
+
+const repeaterOption: IScheduledEmailDialogAttachmentOption = {
+    ...widgetOption("rep", "Monthly repeater", "repeater"),
+    disabledReason: "disabledOnInsight",
+};
+
+function groups(
+    widgets: IScheduledEmailDialogAttachmentOption[],
+    tabTitle?: string,
+): IScheduledEmailDialogAttachmentOptionGroup[] {
+    return [
+        { type: "dashboard", options: [dashboardOption] },
+        { type: "widgets", tabTitle, options: widgets },
+    ];
+}
+
+function renderPicker(
+    optionGroups: IScheduledEmailDialogAttachmentOptionGroup[] | undefined,
+    initial: IScheduledEmailDialogAttachmentOption[] = [dashboardOption],
+    props: Partial<IScheduledEmailDialogAttachmentsProps> = {},
+) {
+    const onAttachmentsSelect = vi.fn<(ids: string[]) => void>();
+    const options = (optionGroups ?? []).flatMap((group) => group.options);
+
+    function StatefulPills() {
+        const [attachments, setAttachments] = useState(initial.map(attachment));
+        return (
+            <IntlWrapper>
+                <AttachmentPills
+                    isCrossFiltering={false}
+                    {...props}
+                    attachments={attachments}
+                    onAttachmentChange={vi.fn()}
+                    onAttachmentRemove={(id) =>
+                        setAttachments((current) => current.filter((item) => item.id !== id))
+                    }
+                    attachmentOptionGroups={optionGroups}
+                    onAttachmentsSelect={
+                        optionGroups
+                            ? (ids) => {
+                                  onAttachmentsSelect(ids);
+                                  setAttachments(
+                                      options.filter(({ id }) => ids.includes(id)).map(attachment),
+                                  );
+                              }
+                            : undefined
+                    }
+                />
+            </IntlWrapper>
+        );
+    }
+
+    render(<StatefulPills />);
+    return { onAttachmentsSelect };
+}
+
+const addButton = () => screen.getByTestId("attachment-add-button");
+// The dropdown overlay stays visibility:hidden without layout, so its controls have no accessible name here.
+const picker = () => document.querySelector<HTMLElement>(".s-attachment-picker");
+const option = (title: string) =>
+    Array.from(picker()!.querySelectorAll("label"))
+        .find((label) => label.textContent === title)!
+        .querySelector<HTMLInputElement>("input")!;
+const pickerAdd = () => picker()!.querySelector<HTMLButtonElement>(".s-attachment-picker-add")!;
+const liveRegion = () =>
+    Array.from(document.querySelectorAll("[role='status']")).find((element) => !picker()?.contains(element))!;
+
+describe("AttachmentPills attachment picker", () => {
+    it("has no add button without options", () => {
+        renderPicker(undefined);
+
+        expect(screen.queryByTestId("attachment-add-button")).not.toBeInTheDocument();
+    });
+
+    it("opens a dialog from the add button, which tells it opens one", async () => {
+        renderPicker(groups([widgetOption("w1", "Return vs benchmark")]));
+
+        expect(addButton()).toHaveAccessibleName("Add attachment");
+        expect(addButton()).toHaveAttribute("aria-haspopup", "dialog");
+        expect(addButton()).toHaveAttribute("aria-expanded", "false");
+
+        await userEvent.click(addButton());
+
+        expect(addButton()).toHaveAttribute("aria-expanded", "true");
+        expect(picker()).toHaveAttribute("role", "dialog");
+        expect(picker()).toHaveTextContent("Add attachments");
+    });
+
+    it("lists the dashboard, then the widgets, in groups labelled Dashboard and Widgets", async () => {
+        renderPicker(
+            groups([widgetOption("w1", "Return vs benchmark"), widgetOption("w2", "Gap by sector")]),
+        );
+        await userEvent.click(addButton());
+
+        const groupElements = picker()!.querySelectorAll("[role='group']");
+        expect(Array.from(groupElements).map((group) => group.getAttribute("aria-labelledby"))).toHaveLength(
+            2,
+        );
+        expect(groupElements[0]).toHaveTextContent("DashboardPortfolio overview");
+        expect(groupElements[1]).toHaveTextContent("WidgetsReturn vs benchmarkGap by sector");
+        expect(document.getElementById(groupElements[1].getAttribute("aria-labelledby")!)).toHaveTextContent(
+            "Widgets",
+        );
+    });
+
+    it("labels the widget group with the tab name on a dashboard with tabs", async () => {
+        renderPicker(groups([widgetOption("w1", "Return vs benchmark")], "Overview"));
+        await userEvent.click(addButton());
+
+        expect(picker()!.querySelectorAll("[role='group']")[1]).toHaveTextContent(
+            "OverviewReturn vs benchmark",
+        );
+    });
+
+    it("opens with the attachments checked and Add disabled until the selection changes", async () => {
+        renderPicker(groups([widgetOption("w1", "Return vs benchmark")]));
+        await userEvent.click(addButton());
+
+        expect(option("Portfolio overview")).toBeChecked();
+        expect(option("Return vs benchmark")).not.toBeChecked();
+        expect(pickerAdd()).toHaveAttribute("aria-disabled", "true");
+
+        await userEvent.click(option("Return vs benchmark"));
+        expect(pickerAdd()).toHaveAttribute("aria-disabled", "false");
+
+        await userEvent.click(option("Return vs benchmark"));
+        expect(pickerAdd()).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("adds and removes the objects on Add and announces the result", async () => {
+        const { onAttachmentsSelect } = renderPicker(
+            groups([widgetOption("w1", "Return vs benchmark"), widgetOption("w2", "Gap by sector")]),
+        );
+        await userEvent.click(addButton());
+        await userEvent.click(option("Return vs benchmark"));
+        await userEvent.click(option("Gap by sector"));
+        await userEvent.click(pickerAdd());
+
+        expect(onAttachmentsSelect).toHaveBeenLastCalledWith(["dashboard", "widget:w1", "widget:w2"]);
+        expect(screen.getByText(/^Attachments \(3\)$/)).toBeInTheDocument();
+        expect(liveRegion()).toHaveTextContent("2 attachments added. Attachments: 3 files");
+        expect(picker()).toBeNull();
+
+        await userEvent.click(addButton());
+        await userEvent.click(option("Portfolio overview"));
+        await userEvent.click(pickerAdd());
+
+        expect(onAttachmentsSelect).toHaveBeenLastCalledWith(["widget:w1", "widget:w2"]);
+        expect(liveRegion()).toHaveTextContent("1 attachment removed. Attachments: 2 files");
+    });
+
+    it("enables Add with nothing checked, which leaves the dialog without attachments", async () => {
+        const { onAttachmentsSelect } = renderPicker(groups([]));
+        await userEvent.click(addButton());
+        await userEvent.click(option("Portfolio overview"));
+
+        expect(pickerAdd()).toHaveAttribute("aria-disabled", "false");
+        await userEvent.click(pickerAdd());
+
+        expect(onAttachmentsSelect).toHaveBeenLastCalledWith([]);
+        expect(document.querySelector(".s-attachments-empty-warning")).toBeInTheDocument();
+    });
+
+    it("keeps the add button and its focus when the first attachments are added", async () => {
+        renderPicker(groups([widgetOption("w1", "Return vs benchmark")]), []);
+        const button = addButton();
+
+        await userEvent.click(button);
+        await userEvent.click(option("Return vs benchmark"));
+        await userEvent.click(pickerAdd());
+
+        expect(screen.getByText(/^Attachments \(1\)$/)).toBeInTheDocument();
+        expect(addButton()).toBe(button);
+        await waitFor(() => expect(button).toHaveFocus());
+    });
+
+    it("shows a widget that cannot be scheduled as disabled, focusable, with the reason", async () => {
+        renderPicker(groups([repeaterOption]));
+        await userEvent.click(addButton());
+
+        const repeater = option("Monthly repeater");
+        expect(repeater).toHaveAttribute("aria-disabled", "true");
+        expect(repeater).not.toBeDisabled();
+        expect(document.getElementById(repeater.getAttribute("aria-describedby")!)).toHaveTextContent(
+            "You cannot schedule an export for this widget.",
+        );
+
+        await userEvent.click(repeater);
+        expect(repeater).not.toBeChecked();
+        expect(pickerAdd()).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("has no search with up to seven items", async () => {
+        renderPicker(groups(Array.from({ length: 6 }, (_, i) => widgetOption(`w${i}`, `Widget ${i}`))));
+        await userEvent.click(addButton());
+
+        expect(screen.queryByTestId("attachment-picker-search")).not.toBeInTheDocument();
+    });
+
+    it("searches titles of more than seven items, hides groups with no match and keeps the checks", async () => {
+        const widgets = [
+            ...Array.from({ length: 6 }, (_, i) => widgetOption(`w${i}`, `Widget ${i}`)),
+            widgetOption("rev", "Revenue trend"),
+        ];
+        renderPicker(groups(widgets), [dashboardOption, widgets[0]]);
+        await userEvent.click(addButton());
+
+        await userEvent.type(screen.getByTestId("attachment-picker-search"), "REVENUE");
+        expect(picker()!.querySelectorAll("[role='group']")).toHaveLength(1);
+        expect(picker()).not.toHaveTextContent("Portfolio overview");
+        expect(picker()).toHaveTextContent("Revenue trend");
+        expect(picker()!.querySelector(".gd-attachment-picker__divider")).toBeNull();
+
+        await userEvent.click(option("Revenue trend"));
+        await userEvent.clear(screen.getByTestId("attachment-picker-search"));
+        await userEvent.type(screen.getByTestId("attachment-picker-search"), "nothing like this");
+        expect(picker()).toHaveTextContent("No matching dashboards or widgets.");
+
+        await userEvent.clear(screen.getByTestId("attachment-picker-search"));
+        expect(option("Portfolio overview")).toBeChecked();
+        expect(option("Widget 0")).toBeChecked();
+        expect(option("Revenue trend")).toBeChecked();
+        expect(option("Widget 1")).not.toBeChecked();
+    });
+
+    it("closes on Cancel without changing the attachments", async () => {
+        const { onAttachmentsSelect } = renderPicker(groups([widgetOption("w1", "Return vs benchmark")]));
+        await userEvent.click(addButton());
+        await userEvent.click(option("Return vs benchmark"));
+        await userEvent.click(screen.getByText("Cancel"));
+
+        expect(picker()).toBeNull();
+        expect(onAttachmentsSelect).not.toHaveBeenCalled();
+    });
+
+    it("moves the focus to the add button after the last pill is removed and links the warning to it", async () => {
+        renderPicker(groups([]));
+
+        await userEvent.click(screen.getByRole("button", { name: "Remove Portfolio overview" }));
+
+        await waitFor(() => expect(addButton()).toHaveFocus());
+        const warning = document.querySelector(".s-attachments-empty-warning")!;
+        expect(addButton()).toHaveAttribute("aria-describedby", warning.id);
+    });
+});

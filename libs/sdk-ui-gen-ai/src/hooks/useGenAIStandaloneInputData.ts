@@ -15,9 +15,15 @@ import {
 import { setSelectedAgentAction } from "../store/messages/messagesSlice.js";
 
 /**
+ * @param requiredSkills - skills an agent must all support to be listed
+ * @param anyOfSkills - skills of which an agent must support at least one to be listed; an empty list
+ * asks for none
  * @public
  */
-export function useGenAIStandaloneInputData(requiredSkills?: AgentCustomSkill[]) {
+export function useGenAIStandaloneInputData(
+    requiredSkills?: AgentCustomSkill[],
+    anyOfSkills?: AgentCustomSkill[],
+) {
     const dispatch = useDispatch();
     const agentsList = useSelector(agentsSelector);
     const currentAgentId = useSelector(selectedAgentIdSelector);
@@ -31,15 +37,16 @@ export function useGenAIStandaloneInputData(requiredSkills?: AgentCustomSkill[])
     );
 
     const agents = useMemo(() => {
-        if (requiredSkills) {
-            return agentsList?.filter((agent) => {
-                return requiredSkills.every((skill) => {
-                    return agent?.effectiveSkills?.includes(skill);
-                });
-            });
+        if (!requiredSkills && !anyOfSkills?.length) {
+            return agentsList;
         }
-        return agentsList;
-    }, [requiredSkills, agentsList]);
+        return agentsList?.filter((agent) => {
+            const hasSkill = (skill: AgentCustomSkill) => agent?.effectiveSkills?.includes(skill) === true;
+            return (
+                (requiredSkills ?? []).every(hasSkill) && (!anyOfSkills?.length || anyOfSkills.some(hasSkill))
+            );
+        });
+    }, [requiredSkills, anyOfSkills, agentsList]);
 
     const selectedAgentId = getStandaloneSelectedAgentId({ agents, selectedAgentId: currentAgentId });
 

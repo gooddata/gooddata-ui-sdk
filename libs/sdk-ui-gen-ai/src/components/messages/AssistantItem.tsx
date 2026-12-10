@@ -54,8 +54,12 @@ export function AssistantItemComponent({ message, groups, isLast }: AssistantIte
         isLast && "gd-gen-ai-chat__messages__conversation--isLast",
     );
 
-    //NOTE: For now we want to hide all tool calls
-    if (message.content.type === "toolCall" || message.content.type === "toolResult") {
+    //NOTE: For now we want to hide all tool calls and references
+    if (
+        message.content.type === "toolCall" ||
+        message.content.type === "toolResult" ||
+        message.content.type === "references"
+    ) {
         return null;
     }
     //NOTE: For now we want to hide all reasoning messages without summary

@@ -143,18 +143,5 @@ describe("tiger filter converter from AFM to model", () => {
 
             expect(convertFilter(convertFilterToBackend(filter)!)).toEqual(filter);
         });
-
-        it.each([
-            ["GDC.time.week_us", "2026-03-01", "2026-03-14"],
-            ["GDC.time.month", "2026-03-01", "2026-04-30"],
-            ["GDC.time.quarter", "2026-01-01", "2026-06-30"],
-            ["GDC.time.year", "2025-01-01", "2026-12-31"],
-        ] as const)("reads days at the %s granularity back as days", (granularity, from, to) => {
-            const filter = newAbsoluteDateFilter(dataSet, from, to, { granularity });
-
-            expect(convertFilter(convertFilterToBackend(filter)!)).toEqual(
-                newAbsoluteDateFilter(dataSet, from, to),
-            );
-        });
     });
 });

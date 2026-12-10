@@ -17,6 +17,10 @@ import { areAutomationsEqual } from "../../shared/utils/automationUtils.js";
 import { useScheduleValidation } from "../hooks/useScheduleValidation.js";
 import { isEmail } from "../utils/validate.js";
 
+import {
+    getScheduledExportDestinationFields,
+    toSavedAutomation,
+} from "./scheduledExportDestinationFields.js";
 import { type IScheduledExportDialogValidity } from "./types.js";
 
 const messages = defineMessages({
@@ -30,6 +34,7 @@ export interface IUseScheduledEmailFormValidityProps {
     scheduledExportToEdit?: IAutomationMetadataObject;
     notificationChannels: INotificationChannelIdentifier[] | INotificationChannelMetadataObject[];
     defaultRecipient: IAutomationRecipient;
+    defaultUser: IAutomationRecipient;
     maxAutomationsRecipients: number;
     isCronValid: boolean;
     isTitleValid: boolean;
@@ -47,6 +52,7 @@ export function useScheduledEmailFormValidity(
         scheduledExportToEdit,
         notificationChannels,
         defaultRecipient,
+        defaultUser,
         maxAutomationsRecipients,
         isCronValid,
         isTitleValid,
@@ -62,8 +68,12 @@ export function useScheduledEmailFormValidity(
     );
     const allowExternalRecipients = selectedNotificationChannel?.allowedRecipients === "external";
     const allowOnlyLoggedUserRecipients = selectedNotificationChannel?.allowedRecipients === "creator";
+    const fields = getScheduledExportDestinationFields(
+        notificationChannels,
+        editedAutomation.notificationChannel,
+    );
 
-    const { isValid: isParentValid } = useScheduleValidation(originalAutomation);
+    const { isValid: isParentValid } = useScheduleValidation(originalAutomation, editedAutomation);
     const validationErrorMessage = isParentValid
         ? isWidgetInsightUnavailable
             ? intl.formatMessage(messages.visualizationUnavailable)
@@ -89,22 +99,30 @@ export function useScheduledEmailFormValidity(
               )
             : true;
 
-    const isValid =
-        isCronValid &&
-        hasRecipients &&
-        respectsRecipientsLimit &&
-        hasAttachments &&
-        hasDestination &&
-        hasValidExternalRecipients &&
-        hasValidCreatorRecipient &&
-        hasNoUnknownRecipients &&
-        hasFilledEmails &&
-        isOnMessageValid &&
-        isTitleValid &&
-        isSubjectValid;
+    const areEmailFieldsValid =
+        !fields.recipients ||
+        (hasRecipients &&
+            respectsRecipientsLimit &&
+            hasValidExternalRecipients &&
+            hasValidCreatorRecipient &&
+            hasNoUnknownRecipients &&
+            hasFilledEmails &&
+            isOnMessageValid &&
+            isSubjectValid);
 
+    const isValid = isCronValid && hasAttachments && hasDestination && isTitleValid && areEmailFieldsValid;
+
+    // A hidden evaluation mode, changed while another destination was selected, is no edit the user can see.
+    const toCompared = (automation: IAutomationMetadataObjectDefinition) =>
+        toSavedAutomation(
+            fields.evaluationMode ? automation : { ...automation, evaluationMode: undefined },
+            fields,
+            defaultUser,
+        );
     const isSubmitDisabled =
-        !isValid || (scheduledExportToEdit && areAutomationsEqual(originalAutomation, editedAutomation));
+        !isValid ||
+        (scheduledExportToEdit &&
+            areAutomationsEqual(toCompared(originalAutomation), toCompared(editedAutomation)));
 
     return {
         isSubmitDisabled,

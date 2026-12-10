@@ -92,6 +92,7 @@ import { Reset } from "./icons/Reset.js";
 import { RichText } from "./icons/RichText.js";
 import { Rows } from "./icons/Rows.js";
 import { Run } from "./icons/Run.js";
+import { S3 } from "./icons/S3.js";
 import { Save } from "./icons/Save.js";
 import { Schedule } from "./icons/Schedule.js";
 import { Search } from "./icons/Search.js";
@@ -203,6 +204,7 @@ export const Icon: Record<string, FC<IIconProps>> = {
     Hash,
     Magic,
     Webhook,
+    S3,
     Schedule,
     Website,
     Widget,

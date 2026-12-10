@@ -1117,7 +1117,7 @@ export type GenAIRelativeDateFilter = {
 export type GenAISaveAsNewReason = "otherCreator" | "parentWorkspace";
 
 // @internal
-export type GenAIUserContextFilter = IGenAIUserContextAttributeFilter | IGenAIUserContextAbsoluteDateFilter | IGenAIUserContextRelativeDateFilter;
+export type GenAIUserContextFilter = IGenAIUserContextAttributeFilter | IGenAIUserContextAbsoluteDateFilter | IGenAIUserContextRelativeDateFilter | IGenAIUserContextAbsoluteGranularityDateFilter;
 
 // @internal
 export type GenAIVisualizationType = "TABLE" | "HEADLINE" | "BAR" | "LINE" | "PIE" | "COLUMN" | "SCATTER";
@@ -1268,8 +1268,6 @@ export interface IAbsoluteDateFilterBody extends IIdentifiableFilter {
     dataSet: ObjRef;
     emptyValueHandling?: EmptyValues;
     from: string;
-    // @deprecated
-    granularity?: DateAttributeGranularity;
     to: string;
 }
 
@@ -1283,8 +1281,6 @@ export interface IAbsoluteDateFilterForm extends IDateFilterOption {
 // @public
 export interface IAbsoluteDateFilterOptions {
     emptyValueHandling?: EmptyValues;
-    // @deprecated
-    granularity?: DateAttributeGranularity;
     localIdentifier?: string;
 }
 
@@ -1304,8 +1300,6 @@ export interface IAbsoluteDateFilterValues {
     emptyValueHandling?: EmptyValues;
     // (undocumented)
     from: string;
-    // @deprecated (undocumented)
-    granularity?: DateAttributeGranularity;
     // (undocumented)
     to: string;
 }
@@ -1863,6 +1857,8 @@ export interface IAutomationMetadataObjectBase {
         filters?: string[];
         visibleFilters?: IAutomationVisibleFilter[];
         visibleFiltersByTab?: Record<string, IAutomationVisibleFilter[]>;
+        selectedFilters?: FilterContextItem[];
+        selectedFiltersByTab?: Record<string, FilterContextItem[]>;
         commonDateFilter?: IAutomationCommonDateFilter;
         originalSchedule?: IAutomationSchedule;
     };
@@ -4549,6 +4545,14 @@ export interface IGenAIUserContextAbsoluteDateFilter {
 }
 
 // @internal
+export type IGenAIUserContextAbsoluteGranularityDateFilter = {
+    type: "date_filter";
+    using?: string;
+    granularity: "WEEK" | "MONTH" | "QUARTER" | "YEAR";
+    title?: string;
+} & DatePeriodRange;
+
+// @internal
 export interface IGenAIUserContextAttributeFilter {
     // (undocumented)
     state: {
@@ -4565,8 +4569,7 @@ export interface IGenAIUserContextAttributeFilter {
 export interface IGenAIUserContextRelativeDateFilter {
     // (undocumented)
     from: number;
-    // (undocumented)
-    granularity: GenAIDateGranularity | "WEEK_US";
+    granularity: Exclude<GenAIDateGranularity, "WEEK"> | "WEEK_US";
     title?: string;
     // (undocumented)
     to: number;
@@ -10168,7 +10171,7 @@ export function modifyPreviousPeriodMeasure(measure: IMeasure<IPreviousPeriodMea
 export function modifySimpleMeasure(measure: IMeasure<IMeasureDefinition>, modifications?: MeasureModifications<MeasureBuilder>): IMeasure<IMeasureDefinition>;
 
 // @alpha
-export function newAbsoluteDashboardDateFilter(from: DateString, to: DateString, dataSet?: ObjRef, localIdentifier?: string, emptyValueHandling?: EmptyValues, granularity?: DateFilterGranularity): IDashboardDateFilter;
+export function newAbsoluteDashboardDateFilter(from: DateString, to: DateString, dataSet?: ObjRef, localIdentifier?: string, emptyValueHandling?: EmptyValues): IDashboardDateFilter;
 
 // @public
 export function newAbsoluteDateFilter(dateDataSet: ObjRef | Identifier, from: string, to: string, options: IAbsoluteDateFilterOptions): IAbsoluteDateFilter;

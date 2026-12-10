@@ -6,6 +6,7 @@ import {
     type FilterContextItem,
     type IAutomationMetadataObject,
     type IAutomationVisibleFilter,
+    type IFilter,
     dashboardFilterLocalIdentifier,
     dashboardFilterObjRef,
     dashboardFilterWithObjRef,
@@ -17,6 +18,8 @@ import {
     isDashboardFilterOfAnyType,
     isDashboardMatchAttributeFilter,
     isDashboardMeasureValueFilter,
+    isExportDefinitionDashboardRequestPayload,
+    isExportDefinitionVisualizationObjectRequestPayload,
     newAllTimeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 
@@ -65,28 +68,37 @@ export function useDefaultSelectedFiltersForExistingAutomation(
         executionFilters: savedWidgetScheduleFilters,
         filterContextItems: savedWidgetScheduleFilterContextItems,
     } = getAutomationVisualizationFilters(automationToEdit);
-    const savedDashboardScheduleFilters = getAutomationDashboardFilters(automationToEdit);
+    // without a dashboard export, the metadata keeps the selection that the widget exports store only in part
+    const savedDashboardScheduleFilters =
+        getAutomationDashboardFilters(automationToEdit) ??
+        (widget ? undefined : automationToEdit?.metadata?.selectedFilters);
 
     // Convert saved filters to FilterContextItem[] with correct titles
-    const savedFilterContextItems = useMemo(() => {
-        const savedAutomationWidgetFilters = savedWidgetAlertFilters ?? savedWidgetScheduleFilters;
-        const convertedSavedWidgetFilters = savedAutomationWidgetFilters
-            ?.filter(isDashboardFilterOfAnyType)
-            .map((filter) => convertAndSanitizeFilter(filter, availableVisibleFilters))
-            .filter((item): item is FilterContextItem => item !== undefined);
-
-        return (
+    const savedFilterContextItems = useMemo(
+        () =>
             savedDashboardScheduleFilters ??
-            savedWidgetScheduleFilterContextItems ??
-            convertedSavedWidgetFilters
-        );
-    }, [
-        savedWidgetAlertFilters,
-        savedWidgetScheduleFilters,
-        savedWidgetScheduleFilterContextItems,
-        savedDashboardScheduleFilters,
-        availableVisibleFilters,
-    ]);
+            // without a widget, each widget export leaves out the filters its own widget ignores
+            (widget || !automationToEdit
+                ? savedWidgetScheduleFilterContextItems
+                : getSavedWidgetExportFilters(
+                      automationToEdit,
+                      automationToEdit.exportDefinitions ?? [],
+                      availableVisibleFilters,
+                  )) ??
+            convertSavedWidgetFilters(
+                savedWidgetAlertFilters ?? savedWidgetScheduleFilters,
+                availableVisibleFilters,
+            ),
+        [
+            widget,
+            automationToEdit,
+            savedWidgetAlertFilters,
+            savedWidgetScheduleFilters,
+            savedWidgetScheduleFilterContextItems,
+            savedDashboardScheduleFilters,
+            availableVisibleFilters,
+        ],
+    );
 
     const availableWidgetFilters = removeIgnoredWidgetFilters(availableDashboardFilters, widget);
 
@@ -188,7 +200,9 @@ export function getDefaultSelectedFiltersByTabForExistingAutomation(
     }
 
     const savedVisibleFiltersByTab = automationToEdit.metadata?.visibleFiltersByTab;
-    const savedFiltersByTab = getAutomationDashboardFiltersByTab(automationToEdit);
+    const savedFiltersByTab =
+        getAutomationDashboardFiltersByTab(automationToEdit) ??
+        automationToEdit.metadata?.selectedFiltersByTab;
 
     if (!savedFiltersByTab) {
         return undefined;
@@ -223,6 +237,120 @@ export function getDefaultSelectedFiltersByTabForExistingAutomation(
         }, {});
     }
     return undefined;
+}
+
+/**
+ * Reconstructs the filters of the tabs an automation without a dashboard export sends widgets from. Each
+ * tab takes the filters stored by its widget exports, the first export's where they overlap, matched as in
+ * {@link getDefaultSelectedFiltersByTabForExistingAutomation}. Undefined when the automation has a
+ * dashboard export or no export at all.
+ *
+ * @internal
+ */
+export function getDefaultSelectedFiltersByTabFromWidgetExports(
+    automationToEdit: IAutomationMetadataObject | undefined,
+    widgetTabMap: Record<string, string>,
+    availableDashboardFiltersByTab: Record<string, FilterContextItem[]>,
+    availableVisibleFiltersByTab: Record<string, IAutomationVisibleFilter[]>,
+    commonDateFilterId?: string,
+    isFilterRestricted: (filter: FilterContextItem, tabId: string) => boolean = () => false,
+): Record<string, FilterContextItem[]> | undefined {
+    const exportDefinitions = automationToEdit?.exportDefinitions ?? [];
+    if (
+        !automationToEdit ||
+        exportDefinitions.length === 0 ||
+        exportDefinitions.some(({ requestPayload }) =>
+            isExportDefinitionDashboardRequestPayload(requestPayload),
+        )
+    ) {
+        return undefined;
+    }
+
+    const exportDefinitionsByTab = exportDefinitions.reduce<Record<string, typeof exportDefinitions>>(
+        (acc, exportDefinition) => {
+            const { requestPayload } = exportDefinition;
+            const widgetId = isExportDefinitionVisualizationObjectRequestPayload(requestPayload)
+                ? requestPayload.content.widget
+                : undefined;
+            const tabId =
+                widgetId && Object.hasOwn(widgetTabMap, widgetId) ? widgetTabMap[widgetId] : undefined;
+            if (tabId) {
+                acc[tabId] = [...(acc[tabId] ?? []), exportDefinition];
+            }
+            return acc;
+        },
+        {},
+    );
+
+    const savedVisibleFiltersByTab = automationToEdit.metadata?.visibleFiltersByTab;
+    const savedVisibleFilters = automationToEdit.metadata?.visibleFilters ?? [];
+
+    return Object.entries(exportDefinitionsByTab).reduce<Record<string, FilterContextItem[]>>(
+        (acc, [tabId, tabExportDefinitions]) => {
+            const savedFilters = getSavedWidgetExportFilters(
+                automationToEdit,
+                tabExportDefinitions,
+                availableVisibleFiltersByTab[tabId],
+            );
+
+            acc[tabId] = withStoredRestrictedFilters(
+                getDefaultSelectedFiltersByVisibleFilters(
+                    savedVisibleFiltersByTab?.[tabId] ?? savedVisibleFilters,
+                    availableDashboardFiltersByTab[tabId] ?? [],
+                    savedFilters,
+                    commonDateFilterId,
+                ),
+                savedFilters,
+                (filter) => isFilterRestricted(filter, tabId),
+            );
+            return acc;
+        },
+        {},
+    );
+}
+
+/**
+ * The filters stored by the widget exports among the given export definitions, the first export's where
+ * they overlap. Each export is read on its own, because the formats store their filters differently.
+ */
+function getSavedWidgetExportFilters(
+    automation: IAutomationMetadataObject,
+    exportDefinitions: NonNullable<IAutomationMetadataObject["exportDefinitions"]>,
+    availableVisibleFilters: IAutomationVisibleFilter[] | undefined,
+): FilterContextItem[] | undefined {
+    const [first, ...rest] = exportDefinitions
+        .filter(({ requestPayload }) => isExportDefinitionVisualizationObjectRequestPayload(requestPayload))
+        .map((exportDefinition) => {
+            const { executionFilters, filterContextItems } = getAutomationVisualizationFilters({
+                ...automation,
+                exportDefinitions: [exportDefinition],
+            });
+            return filterContextItems ?? convertSavedWidgetFilters(executionFilters, availableVisibleFilters);
+        });
+    return rest.reduce(withMissingFilters, first);
+}
+
+function withMissingFilters(
+    filters: FilterContextItem[] | undefined,
+    otherFilters: FilterContextItem[] | undefined,
+): FilterContextItem[] | undefined {
+    const presentIds = new Set(filters?.map(dashboardFilterLocalIdentifier));
+    const missing = (otherFilters ?? []).filter((filter) => {
+        const id = dashboardFilterLocalIdentifier(filter);
+        return id !== undefined && !presentIds.has(id);
+    });
+
+    return missing.length > 0 ? [...(filters ?? []), ...missing] : filters;
+}
+
+function convertSavedWidgetFilters(
+    filters: IFilter[] | undefined,
+    availableVisibleFilters: IAutomationVisibleFilter[] | undefined,
+): FilterContextItem[] | undefined {
+    return filters
+        ?.filter(isDashboardFilterOfAnyType)
+        .map((filter) => convertAndSanitizeFilter(filter, availableVisibleFilters))
+        .filter((item): item is FilterContextItem => item !== undefined);
 }
 
 function convertAndSanitizeFilter(

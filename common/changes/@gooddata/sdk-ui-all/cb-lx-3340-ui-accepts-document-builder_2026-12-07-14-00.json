@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-tiger: A chat message asks for Publisher documents in `aac-v2` unless the caller names another format, and carries the open document only in that format. `resavePublisherDocument` records a saved draft as an `aac-v2` document unless told otherwise and sends nothing for an `aac-v1` draft. sdk-ui-gen-ai: `GenAIStandaloneInput` takes `anyOfSkills` and lists the agents that support at least one of them.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

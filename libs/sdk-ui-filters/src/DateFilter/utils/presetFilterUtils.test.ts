@@ -81,7 +81,6 @@ describe("ensureCompatibleAbsoluteGranularity", () => {
                 type: "absoluteForm",
                 name: "",
                 visible: true,
-                granularity: "GDC.time.date",
                 from: "2026-11-22",
                 to: "2026-12-05",
                 emptyValueHandling: "include",

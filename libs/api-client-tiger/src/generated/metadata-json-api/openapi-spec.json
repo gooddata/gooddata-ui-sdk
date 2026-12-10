@@ -33345,6 +33345,80 @@
                     "description": "Contains minimal permission level required to manage this object type."
                 }
             }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/catalogCollections/resolve": {
+            "get": {
+                "description": "Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.",
+                "operationId": "resolveCatalogCollection",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "workspaceId",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The object types that the surface shows.",
+                        "explode": false,
+                        "in": "query",
+                        "name": "objectTypes",
+                        "required": true,
+                        "schema": {
+                            "items": {
+                                "description": "A type of object that a catalog collection can hold.",
+                                "enum": [
+                                    "attribute",
+                                    "computedAttribute",
+                                    "fact",
+                                    "metric",
+                                    "analyticalDashboard"
+                                ],
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "uniqueItems": true
+                        },
+                        "style": "form"
+                    },
+                    {
+                        "description": "The key of the surface. It selects the default collection.",
+                        "in": "query",
+                        "name": "surface",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The ID of the collection that the user or the host picked.",
+                        "in": "query",
+                        "name": "collection",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CatalogCollectionResolution"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Resolve the catalog collection to open",
+                "tags": [
+                    "Catalog Collections",
+                    "actions"
+                ]
+            }
         }
     },
     "components": {
@@ -33667,6 +33741,48 @@
                         "$ref": "#/components/schemas/RankingFilter"
                     }
                 ]
+            },
+            "ActiveCatalogCollection": {
+                "description": "A top-level catalog collection with the items that the user can see.",
+                "nullable": true,
+                "properties": {
+                    "catchAll": {
+                        "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it.",
+                        "type": "boolean"
+                    },
+                    "id": {
+                        "description": "The ID of the collection.",
+                        "type": "string"
+                    },
+                    "items": {
+                        "description": "The folders and objects of the collection, in the order to show them.",
+                        "items": {
+                            "$ref": "#/components/schemas/CatalogCollectionNode"
+                        },
+                        "type": "array"
+                    },
+                    "orderMode": {
+                        "description": "How the items of the collection are ordered.",
+                        "enum": [
+                            "ASCENDING",
+                            "DESCENDING",
+                            "MANUAL"
+                        ],
+                        "type": "string"
+                    },
+                    "title": {
+                        "description": "The title of the collection.",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "catchAll",
+                    "id",
+                    "items",
+                    "orderMode",
+                    "title"
+                ],
+                "type": "object"
             },
             "AfmIdentifier": {
                 "type": "object",
@@ -34837,6 +34953,24 @@
                     }
                 }
             },
+            "AvailableCatalogCollection": {
+                "description": "A top-level catalog collection that the user can switch to.",
+                "properties": {
+                    "id": {
+                        "description": "The ID of the collection.",
+                        "type": "string"
+                    },
+                    "title": {
+                        "description": "The title of the collection.",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title"
+                ],
+                "type": "object"
+            },
             "AwsBedrockAccessKeyAuth": {
                 "required": [
                     "type"
@@ -35199,6 +35333,117 @@
                     ],
                     "version": "v1"
                 }
+            },
+            "CatalogCollectionFolderNode": {
+                "allOf": [
+                    {
+                        "properties": {
+                            "id": {
+                                "description": "The ID of the folder.",
+                                "type": "string"
+                            },
+                            "items": {
+                                "description": "The folders and objects of the folder, in the order to show them.",
+                                "items": {
+                                    "$ref": "#/components/schemas/CatalogCollectionNode"
+                                },
+                                "type": "array"
+                            },
+                            "orderMode": {
+                                "description": "How the items of the folder are ordered.",
+                                "enum": [
+                                    "ASCENDING",
+                                    "DESCENDING",
+                                    "MANUAL"
+                                ],
+                                "type": "string"
+                            },
+                            "title": {
+                                "description": "The title of the folder.",
+                                "type": "string"
+                            },
+                            "type": {
+                                "description": "The type of a folder.",
+                                "enum": [
+                                    "catalogCollection"
+                                ],
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ],
+                "description": "A folder of a catalog collection with the items that the user can see.",
+                "required": [
+                    "id",
+                    "items",
+                    "orderMode",
+                    "title",
+                    "type"
+                ],
+                "type": "object"
+            },
+            "CatalogCollectionNode": {
+                "description": "An item of a catalog collection: a folder or a reference to an object.",
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/CatalogCollectionFolderNode"
+                    },
+                    {
+                        "$ref": "#/components/schemas/CatalogCollectionObjectNode"
+                    }
+                ],
+                "type": "object"
+            },
+            "CatalogCollectionObjectNode": {
+                "allOf": [
+                    {
+                        "properties": {
+                            "id": {
+                                "description": "The ID of the object.",
+                                "type": "string"
+                            },
+                            "type": {
+                                "description": "A type of object that a catalog collection can hold.",
+                                "enum": [
+                                    "attribute",
+                                    "computedAttribute",
+                                    "fact",
+                                    "metric",
+                                    "analyticalDashboard"
+                                ],
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ],
+                "description": "A reference to an object that a catalog collection or a folder holds.",
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "type": "object"
+            },
+            "CatalogCollectionResolution": {
+                "description": "The catalog collection that a surface opens, and the collections that the user can switch to.",
+                "properties": {
+                    "activeCollection": {
+                        "$ref": "#/components/schemas/ActiveCatalogCollection"
+                    },
+                    "availableCollections": {
+                        "description": "The top-level collections of the workspace and of its parents that hold any requested object type. They are ordered by title.",
+                        "items": {
+                            "$ref": "#/components/schemas/AvailableCatalogCollection"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "activeCollection",
+                    "availableCollections"
+                ],
+                "type": "object"
             },
             "ColumnOverride": {
                 "required": [
@@ -37960,7 +38205,7 @@
                 "properties": {
                     "catchAll": {
                         "type": "boolean",
-                        "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true."
+                        "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection has it. When it is not set, it is true."
                     },
                     "description": {
                         "maxLength": 10000,
@@ -37973,9 +38218,16 @@
                         "description": "Catalog collection ID.",
                         "example": "sales"
                     },
+                    "items": {
+                        "type": "array",
+                        "description": "The folders and the objects that the collection or folder holds, in their order. Each folder is in the items of its top-level collection or of one of its folders.",
+                        "items": {
+                            "$ref": "#/components/schemas/DeclarativeCatalogCollectionItem"
+                        }
+                    },
                     "objectTypes": {
                         "type": "array",
-                        "description": "The object types that the collection can hold. A top-level collection has at least one, a folder has none.",
+                        "description": "The object types that the collection can hold. Only a top-level collection has it, with at least one type.",
                         "items": {
                             "type": "string",
                             "description": "A type of object that a catalog collection can hold.",
@@ -38045,6 +38297,34 @@
                     }
                 },
                 "description": "A catalog collection identifier."
+            },
+            "DeclarativeCatalogCollectionItem": {
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
+                        "type": "string",
+                        "description": "The ID of the folder or the object.",
+                        "example": "revenue"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "A type of item that a catalog collection or a folder can hold: an object type or a folder.",
+                        "enum": [
+                            "attribute",
+                            "computedAttribute",
+                            "fact",
+                            "metric",
+                            "analyticalDashboard",
+                            "catalogCollection"
+                        ]
+                    }
+                },
+                "description": "A folder or an object that a catalog collection or a folder holds."
             },
             "DeclarativeColorPalette": {
                 "required": [
@@ -47236,7 +47516,7 @@
                             },
                             "catchAll": {
                                 "type": "boolean",
-                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true."
+                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection has it. When it is not set, it is true."
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -47244,7 +47524,7 @@
                             },
                             "objectTypes": {
                                 "type": "array",
-                                "description": "The object types that the collection can hold. A top-level collection has at least one, a folder has none.",
+                                "description": "The object types that the collection can hold. Only a top-level collection has it, with at least one type.",
                                 "items": {
                                     "type": "string",
                                     "description": "A type of object that a catalog collection can hold.",
@@ -47360,7 +47640,7 @@
                             },
                             "catchAll": {
                                 "type": "boolean",
-                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true."
+                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection has it. When it is not set, it is true."
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -47368,7 +47648,7 @@
                             },
                             "objectTypes": {
                                 "type": "array",
-                                "description": "The object types that the collection can hold. A top-level collection has at least one, a folder has none.",
+                                "description": "The object types that the collection can hold. Only a top-level collection has it, with at least one type.",
                                 "items": {
                                     "type": "string",
                                     "description": "A type of object that a catalog collection can hold.",
@@ -47565,7 +47845,7 @@
                             },
                             "catchAll": {
                                 "type": "boolean",
-                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true."
+                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection has it. When it is not set, it is true."
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -47573,7 +47853,7 @@
                             },
                             "objectTypes": {
                                 "type": "array",
-                                "description": "The object types that the collection can hold. A top-level collection has at least one, a folder has none.",
+                                "description": "The object types that the collection can hold. Only a top-level collection has it, with at least one type.",
                                 "items": {
                                     "type": "string",
                                     "description": "A type of object that a catalog collection can hold.",
@@ -47669,7 +47949,7 @@
                             },
                             "catchAll": {
                                 "type": "boolean",
-                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection can set it to true."
+                                "description": "Whether the collection shows a catch-all folder with the objects that are placed nowhere in it. Only a top-level collection has it. When it is not set, it is true."
                             },
                             "description": {
                                 "maxLength": 10000,
@@ -47677,7 +47957,7 @@
                             },
                             "objectTypes": {
                                 "type": "array",
-                                "description": "The object types that the collection can hold. A top-level collection has at least one, a folder has none.",
+                                "description": "The object types that the collection can hold. Only a top-level collection has it, with at least one type.",
                                 "items": {
                                     "type": "string",
                                     "description": "A type of object that a catalog collection can hold.",

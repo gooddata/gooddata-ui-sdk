@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type IAutomationMetadataObjectDefinition, idRef } from "@gooddata/sdk-model";
 
@@ -9,11 +9,15 @@ import { type IAutomationMetadataObjectDefinition, idRef } from "@gooddata/sdk-m
 // Mocks
 // ---------------------------------------------------------------------------
 
-const widgetExistsByRefMock = vi.fn<(ref: unknown) => boolean>();
+const widgetExistsByRefMock = vi.fn<(ref: { identifier: string }) => boolean>();
+const features = vi.hoisted(() => ({ enableScheduledExportMultipleAttachments: false }));
+const widgetLocalIdToTabIdMap = vi.hoisted((): Record<string, string> => ({}));
 
 vi.mock("../../contexts/AutomationsContext.js", () => ({
     useAutomationsContext: () => ({
         widgetExistsByRef: widgetExistsByRefMock,
+        widgetLocalIdToTabIdMap,
+        features,
     }),
 }));
 
@@ -26,6 +30,7 @@ import { useScheduleValidation } from "./useScheduleValidation.js";
 function makeSchedule(
     hasDashboardExport: boolean,
     widgetLocalId?: string,
+    ...moreWidgetLocalIds: string[]
 ): IAutomationMetadataObjectDefinition {
     const exportDefinitions: IAutomationMetadataObjectDefinition["exportDefinitions"] = [];
     if (hasDashboardExport) {
@@ -38,13 +43,13 @@ function makeSchedule(
             },
         } as any);
     }
-    if (widgetLocalId) {
+    for (const localId of widgetLocalId ? [widgetLocalId, ...moreWidgetLocalIds] : []) {
         exportDefinitions.push({
             requestPayload: {
                 // The sdk-model type guard checks obj.type === "visualizationObject"
                 type: "visualizationObject",
                 format: "XLSX",
-                content: { widget: widgetLocalId, visualizationObject: idRef("viz-1"), filters: [] },
+                content: { widget: localId, visualizationObject: idRef("viz-1"), filters: [] },
             },
         } as any);
     }
@@ -94,5 +99,60 @@ describe("useScheduleValidation (context-aware)", () => {
         widgetExistsByRefMock.mockReturnValue(false);
         renderHook(() => useScheduleValidation(makeSchedule(true)));
         expect(widgetExistsByRefMock).not.toHaveBeenCalled();
+    });
+
+    describe("with multiple attachments", () => {
+        beforeEach(() => {
+            features.enableScheduledExportMultipleAttachments = true;
+        });
+        afterEach(() => {
+            features.enableScheduledExportMultipleAttachments = false;
+        });
+
+        const existsUnless =
+            (deletedId: string) =>
+            (ref: { identifier: string }): boolean =>
+                ref.identifier !== deletedId;
+
+        it("is invalid when a deleted widget is sent with the dashboard", () => {
+            widgetExistsByRefMock.mockImplementation(existsUnless("widgetA"));
+            const { result } = renderHook(() => useScheduleValidation(makeSchedule(true, "widgetA")));
+            expect(result.current.isValid).toBe(false);
+        });
+
+        it("is invalid when a widget other than the first one was deleted", () => {
+            widgetExistsByRefMock.mockImplementation(existsUnless("widgetB"));
+            const { result } = renderHook(() =>
+                useScheduleValidation(makeSchedule(false, "widgetA", "widgetB")),
+            );
+            expect(result.current.isValid).toBe(false);
+        });
+
+        it("is valid once the deleted widget is removed from the edited schedule", () => {
+            widgetExistsByRefMock.mockImplementation(existsUnless("widgetB"));
+            const { result } = renderHook(() =>
+                useScheduleValidation(
+                    makeSchedule(false, "widgetA", "widgetB"),
+                    makeSchedule(false, "widgetA"),
+                ),
+            );
+            expect(result.current.isValid).toBe(true);
+        });
+
+        it("is valid when the widget is on a tab other than the open one", () => {
+            widgetExistsByRefMock.mockReturnValue(false);
+            widgetLocalIdToTabIdMap["widgetA"] = "tab-2";
+            const { result } = renderHook(() => useScheduleValidation(makeSchedule(false, "widgetA")));
+            delete widgetLocalIdToTabIdMap["widgetA"];
+            expect(result.current.isValid).toBe(true);
+        });
+    });
+
+    it("checks only the first widget of the stored schedule without multiple attachments", () => {
+        widgetExistsByRefMock.mockImplementation((ref) => ref.identifier !== "widgetB");
+        const { result } = renderHook(() =>
+            useScheduleValidation(makeSchedule(false, "widgetA", "widgetB"), makeSchedule(false)),
+        );
+        expect(result.current.isValid).toBe(true);
     });
 });

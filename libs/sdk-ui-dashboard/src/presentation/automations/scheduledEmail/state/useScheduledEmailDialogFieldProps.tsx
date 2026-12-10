@@ -12,7 +12,10 @@ import { getInsightVisualizationMeta } from "@gooddata/sdk-ui-ext";
 import { getTimezoneDisplayLabel } from "@gooddata/sdk-ui-kit";
 
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
-import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
+import {
+    type IScheduledEmailDialogAttachmentOptionGroup,
+    useScheduledEmailDialogContext,
+} from "../../contexts/ScheduledEmailDialogContext.js";
 import {
     type IScheduledEmailDialogAttachmentsProps,
     type IScheduledEmailDialogDashboardAttachmentsProps,
@@ -26,10 +29,11 @@ import { getDefaultCronExpression } from "../utils/cron.js";
 import { getDefaultPdfPageSize } from "../utils/pdfPageSize.js";
 import { TIMEZONE_DEFAULT } from "../utils/timezone.js";
 
-import { getScheduledEmailDialogAttachments } from "./attachments.js";
+import { DASHBOARD_ATTACHMENT_ID, getScheduledEmailDialogAttachments } from "./attachments.js";
 import { useScheduledExportActions } from "./ScheduledExportActionsContext.js";
 import { useScheduledExportDraft } from "./ScheduledExportDraftContext.js";
 import { useScheduledExportFilters } from "./ScheduledExportFiltersContext.js";
+import { useScheduledEmailScopeWidget } from "./useScheduledEmailScopeWidget.js";
 import { useScheduledExportAttachments } from "./useScheduledExportAttachments.js";
 import { useScheduledExportDialogValidity } from "./useScheduledExportDialogValidity.js";
 
@@ -261,11 +265,13 @@ export function useScheduledEmailDialogAttachmentsProps(): IScheduledEmailDialog
         widgetTitle,
         insight,
         attachmentWidgets,
+        attachmentWidgetOptionGroups,
     } = useScheduledEmailDialogContext();
     const { editedAutomation } = useScheduledExportDraft();
-    const { onAttachmentChange, onAttachmentRemove } = useScheduledExportActions();
+    const { onAttachmentChange, onAttachmentRemove, onAttachmentsSelect } = useScheduledExportActions();
     const { storeFilters } = useScheduledExportFilters();
-    const storesFilters = (!!widget && !!insight) || storeFilters;
+    const { widget: scopeWidget, insight: scopeInsight } = useScheduledEmailScopeWidget();
+    const storesFilters = (!!scopeWidget && !!scopeInsight) || storeFilters;
 
     const isDataExportSupported = useCallback(
         (widgetInsight: IInsight) => getInsightVisualizationMeta(widgetInsight, settings).supportsExport,
@@ -311,12 +317,39 @@ export function useScheduledEmailDialogAttachmentsProps(): IScheduledEmailDialog
         ],
     );
 
+    const attachmentOptionGroups = useMemo(
+        (): IScheduledEmailDialogAttachmentOptionGroup[] | undefined =>
+            attachmentWidgetOptionGroups
+                ? [
+                      {
+                          type: "dashboard",
+                          options: [
+                              { id: DASHBOARD_ATTACHMENT_ID, type: "dashboard", title: dashboardTitle },
+                          ],
+                      },
+                      ...attachmentWidgetOptionGroups,
+                  ]
+                : undefined,
+        [attachmentWidgetOptionGroups, dashboardTitle],
+    );
+
+    const selectAttachments = useCallback(
+        (attachmentIds: string[]) => {
+            const offeredIds = (attachmentOptionGroups ?? []).flatMap(({ options }) =>
+                options.filter(({ disabledReason }) => !disabledReason).map(({ id }) => id),
+            );
+            onAttachmentsSelect(attachmentIds, offeredIds);
+        },
+        [attachmentOptionGroups, onAttachmentsSelect],
+    );
+
     return {
         attachments,
         onAttachmentChange,
         onAttachmentRemove,
         exportTemplates,
         isCrossFiltering,
+        ...(attachmentOptionGroups ? { attachmentOptionGroups, onAttachmentsSelect: selectAttachments } : {}),
     };
 }
 

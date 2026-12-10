@@ -5,7 +5,6 @@ import {
     type IAbsoluteDateFilterPreset,
     type IDateFilterOption,
     type IRelativeDateFilterPreset,
-    isAbsoluteDateFilterForm,
     isDatePeriodGranularity,
     isRelativeDateFilterPreset,
 } from "@gooddata/sdk-model";
@@ -36,11 +35,7 @@ export function getPeriodPresetGroup({ period }: IUiPeriodPreset): DateFilterGra
 export function getDateFilterOptionGranularity(
     dateFilterOption: DateFilterOption,
 ): DateFilterGranularity | undefined {
-    if (
-        isUiRelativeDateFilterForm(dateFilterOption) ||
-        isRelativeDateFilterPreset(dateFilterOption) ||
-        isAbsoluteDateFilterForm(dateFilterOption)
-    ) {
+    if (isUiRelativeDateFilterForm(dateFilterOption) || isRelativeDateFilterPreset(dateFilterOption)) {
         return dateFilterOption.granularity;
     }
     if (isUiAbsoluteGranularityDateFilterForm(dateFilterOption)) {

@@ -32,6 +32,7 @@ import {
     selectCatalogAttributesWithComputed,
 } from "../../../model/store/catalog/catalogSelectors.js";
 import { getFilterIdentifier } from "../../../model/store/tabs/filterContext/filterContextUtils.js";
+import { selectActiveTabLocalIdentifier } from "../../../model/store/tabs/tabsSelectors.js";
 import { uiActions } from "../../../model/store/ui/index.js";
 import { selectSelectedFilterIndex } from "../../../model/store/ui/uiSelectors.js";
 import { type DashboardFilterSelectionType } from "../filterSelectionTypes.js";
@@ -200,7 +201,24 @@ export function useFiltersWithAddedPlaceholder(
     );
 
     const [selectedDisplayForm, setSelectedDisplayForm] = useState<ObjRef | undefined>();
-    const [autoOpenFilter, setAutoOpenFilter] = useState<ObjRef | undefined>();
+    const activeTabLocalIdentifier = useDashboardSelector(selectActiveTabLocalIdentifier);
+    const [autoOpen, setAutoOpen] = useState<{ ref: ObjRef; tabLocalIdentifier: string | undefined }>();
+
+    // A dropdown left open is unmounted by a tab switch without reporting a close,
+    // so the filter must not open again when its tab becomes active again.
+    if (autoOpen && autoOpen.tabLocalIdentifier !== activeTabLocalIdentifier) {
+        setAutoOpen(undefined);
+    }
+
+    const autoOpenFilter =
+        autoOpen?.tabLocalIdentifier === activeTabLocalIdentifier ? autoOpen?.ref : undefined;
+
+    const setAutoOpenFilter = useCallback(
+        (ref: ObjRef | undefined) => {
+            setAutoOpen(ref ? { ref, tabLocalIdentifier: activeTabLocalIdentifier } : undefined);
+        },
+        [activeTabLocalIdentifier],
+    );
 
     const addedAttributeFilter: FilterBarFilterPlaceholder | undefined = useMemo(() => {
         if (selectedFilterIndex !== undefined) {
@@ -395,11 +413,12 @@ export function useFiltersWithAddedPlaceholder(
             allAttributes,
             clearAddedFilter,
             dispatch,
+            setAutoOpenFilter,
         ],
     );
 
     const onCloseAttributeFilter = useCallback(() => {
-        setAutoOpenFilter(undefined);
+        setAutoOpen(undefined);
     }, []);
     return [
         {

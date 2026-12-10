@@ -224,14 +224,6 @@ export interface IAbsoluteDateFilterOptions {
      * How to treat empty date values.
      */
     emptyValueHandling?: EmptyValues;
-
-    /**
-     * Granularity of the selected periods; day is the default and is not stored.
-     *
-     * @deprecated For whole weeks, months, quarters and years use {@link IAbsoluteGranularityDateFilter}.
-     * This field will be removed in the next major version.
-     */
-    granularity?: DateAttributeGranularity;
 }
 
 /**
@@ -240,7 +232,7 @@ export interface IAbsoluteDateFilterOptions {
  * @param dateDataSet - ref or identifier of the date data set to filter on
  * @param from - start of the interval in ISO-8601 calendar date format
  * @param to - end of the interval in ISO-8601 calendar date format
- * @param options - local identifier, empty values handling and granularity of the filter
+ * @param options - local identifier and empty values handling of the filter
  *
  * @public
  */
@@ -276,7 +268,7 @@ export function newAbsoluteDateFilter(
     localIdentifierOrOptions?: string | IAbsoluteDateFilterOptions,
     emptyValueHandlingArg?: EmptyValues,
 ): IAbsoluteDateFilter {
-    const { localIdentifier, emptyValueHandling, granularity }: IAbsoluteDateFilterOptions =
+    const { localIdentifier, emptyValueHandling }: IAbsoluteDateFilterOptions =
         localIdentifierOrOptions !== null && typeof localIdentifierOrOptions === "object"
             ? localIdentifierOrOptions
             : { localIdentifier: localIdentifierOrOptions, emptyValueHandling: emptyValueHandlingArg };
@@ -288,7 +280,6 @@ export function newAbsoluteDateFilter(
             to,
             ...(localIdentifier ? { localIdentifier } : {}),
             ...(emptyValueHandling ? { emptyValueHandling } : {}),
-            ...(granularity && granularity !== "GDC.time.date" ? { granularity } : {}),
         },
     };
 }

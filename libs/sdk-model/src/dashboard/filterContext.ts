@@ -640,9 +640,9 @@ export function newRelativeDashboardDateFilter(
  * @param dataSet - optional ref of the date data set to filter on
  * @param localIdentifier - optional local identifier of the filter
  * @param emptyValueHandling - optional handling of empty date values
- * @param granularity - granularity of the selected periods, day when omitted. Other granularities are
- *  deprecated, whole weeks, months, quarters and years are expressed by
- *  {@link IDashboardAbsoluteGranularityDateFilter}.
+ * @remarks
+ * The filter selects days. Whole weeks, months, quarters and years are expressed by
+ * {@link IDashboardAbsoluteGranularityDateFilter}.
  * @alpha
  */
 export function newAbsoluteDashboardDateFilter(
@@ -651,12 +651,11 @@ export function newAbsoluteDashboardDateFilter(
     dataSet?: ObjRef,
     localIdentifier?: string,
     emptyValueHandling?: EmptyValues,
-    granularity?: DateFilterGranularity,
 ): IDashboardDateFilter {
     return {
         dateFilter: {
             type: "absolute",
-            granularity: granularity ?? "GDC.time.date",
+            granularity: "GDC.time.date",
             from,
             to,
             dataSet,

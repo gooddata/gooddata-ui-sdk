@@ -166,6 +166,7 @@ export class ActionsApi extends MetadataBaseApi implements ActionsApiInterface {
     removeTargets(requestParameters: ActionsApiRemoveTargetsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     resolveAllEntitlements(options?: AxiosRequestConfig): AxiosPromise<ApiEntitlement[]>;
     resolveAllSettingsWithoutWorkspace(requestParameters?: ActionsApiResolveAllSettingsWithoutWorkspaceRequest, options?: AxiosRequestConfig): AxiosPromise<ResolvedSetting[]>;
+    resolveCatalogCollection(requestParameters: ActionsApiResolveCatalogCollectionRequest, options?: AxiosRequestConfig): AxiosPromise<CatalogCollectionResolution>;
     resolveRequestedEntitlements(requestParameters: ActionsApiResolveRequestedEntitlementsRequest, options?: AxiosRequestConfig): AxiosPromise<ApiEntitlement[]>;
     resolveSettingsWithoutWorkspace(requestParameters: ActionsApiResolveSettingsWithoutWorkspaceRequest, options?: AxiosRequestConfig): AxiosPromise<ResolvedSetting[]>;
     retrieveTranslations(requestParameters: ActionsApiRetrieveTranslationsRequest, options?: AxiosRequestConfig): AxiosPromise<Xliff>;
@@ -819,6 +820,7 @@ export interface ActionsApiInterface {
     removeTargets(requestParameters: ActionsApiRemoveTargetsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     resolveAllEntitlements(options?: AxiosRequestConfig): AxiosPromise<Array<ApiEntitlement>>;
     resolveAllSettingsWithoutWorkspace(requestParameters: ActionsApiResolveAllSettingsWithoutWorkspaceRequest, options?: AxiosRequestConfig): AxiosPromise<Array<ResolvedSetting>>;
+    resolveCatalogCollection(requestParameters: ActionsApiResolveCatalogCollectionRequest, options?: AxiosRequestConfig): AxiosPromise<CatalogCollectionResolution>;
     resolveRequestedEntitlements(requestParameters: ActionsApiResolveRequestedEntitlementsRequest, options?: AxiosRequestConfig): AxiosPromise<Array<ApiEntitlement>>;
     resolveSettingsWithoutWorkspace(requestParameters: ActionsApiResolveSettingsWithoutWorkspaceRequest, options?: AxiosRequestConfig): AxiosPromise<Array<ResolvedSetting>>;
     retrieveTranslations(requestParameters: ActionsApiRetrieveTranslationsRequest, options?: AxiosRequestConfig): AxiosPromise<Xliff>;
@@ -1092,6 +1094,14 @@ export interface ActionsApiRemoveTargetsRequest {
 // @public
 export interface ActionsApiResolveAllSettingsWithoutWorkspaceRequest {
     readonly excludeUserSettings?: boolean;
+}
+
+// @public
+export interface ActionsApiResolveCatalogCollectionRequest {
+    readonly collection?: string;
+    readonly objectTypes: Array<'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard'>;
+    readonly surface?: string;
+    readonly workspaceId: string;
 }
 
 // @public
@@ -1740,6 +1750,18 @@ export class ActionsUtilities {
         size: number;
     }) => Promise<T[]>;
 }
+
+// @public
+export interface ActiveCatalogCollection {
+    'catchAll': boolean;
+    'id': string;
+    'items': Array<CatalogCollectionNode>;
+    'orderMode': ActiveCatalogCollectionOrderModeEnum;
+    'title': string;
+}
+
+// @public (undocumented)
+export type ActiveCatalogCollectionOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
 
 // @public
 export interface AFM {
@@ -3749,6 +3771,22 @@ export interface AiClarifyingQuestionsPart {
 // @public (undocumented)
 export type AiClarifyingQuestionsPartTypeEnum = 'clarifyingQuestions';
 
+// @public
+export interface AiCollectedReference {
+    'id': string;
+    'title': string;
+    'type': string;
+}
+
+// @public
+export interface AiCollectedReferencesContent {
+    'references': Array<AiCollectedReference>;
+    'type'?: AiCollectedReferencesContentTypeEnum;
+}
+
+// @public (undocumented)
+export type AiCollectedReferencesContentTypeEnum = 'collectedReferences';
+
 // @public (undocumented)
 export interface AiColorDefinition {
     // (undocumented)
@@ -4358,6 +4396,8 @@ export interface AiConfigurationParameters {
 export type AiContent = ({
     type: 'clarifyingAnswers';
 } & AiClarifyingAnswersContent) | ({
+    type: 'collectedReferences';
+} & AiCollectedReferencesContent) | ({
     type: 'multipart';
 } & AiMultipartContent) | ({
     type: 'reasoning';
@@ -4474,6 +4514,8 @@ export const AiConversationMode: {
     readonly USER: 'USER';
     readonly PREVIEW: 'PREVIEW';
     readonly MCP: 'MCP';
+    readonly EVAL: 'EVAL';
+    readonly A2_A: 'A2A';
 };
 
 // @public (undocumented)
@@ -4520,11 +4562,22 @@ export interface AiConversationUpdateRequest {
 }
 
 // @public
+export const AiCreatableConversationMode: {
+    readonly USER: 'USER';
+    readonly PREVIEW: 'PREVIEW';
+    readonly MCP: 'MCP';
+    readonly EVAL: 'EVAL';
+};
+
+// @public (undocumented)
+export type AiCreatableConversationMode = typeof AiCreatableConversationMode[keyof typeof AiCreatableConversationMode];
+
+// @public
 export interface AiCreateConversationRequest {
     // (undocumented)
     'agentId'?: string | null;
     // (undocumented)
-    'mode'?: AiConversationMode | null;
+    'mode'?: AiCreatableConversationMode | null;
 }
 
 // @public (undocumented)
@@ -6421,8 +6474,6 @@ export type AiMultipartContentPartsInner = ({
 } & AiPublisherDocumentPart) | ({
     type: 'kda';
 } & AiKeyDriverAnalysisPart) | ({
-    type: 'report';
-} & AiReportPart) | ({
     type: 'searchResults';
 } & AiSearchResults) | ({
     type: 'text';
@@ -7536,38 +7587,6 @@ export const AiRenderAs: {
 
 // @public (undocumented)
 export type AiRenderAs = typeof AiRenderAs[keyof typeof AiRenderAs];
-
-// @public
-export interface AiReportIdUpdateRequest {
-    'id': string;
-}
-
-// @public
-export interface AiReportPart {
-    // (undocumented)
-    'base_report_id'?: string | null;
-    'format'?: AiReportPartFormatEnum;
-    // (undocumented)
-    'page_count'?: number | null;
-    // (undocumented)
-    'patch'?: AiDocumentPatch | null;
-    // (undocumented)
-    'refines_ref'?: string | null;
-    // (undocumented)
-    'report'?: object | null;
-    // (undocumented)
-    'report_ref'?: string | null;
-    'reworks_open_report'?: boolean;
-    // (undocumented)
-    'saved_report_id'?: string | null;
-    'type'?: AiReportPartTypeEnum;
-}
-
-// @public (undocumented)
-export type AiReportPartFormatEnum = 'aac-v1';
-
-// @public (undocumented)
-export type AiReportPartTypeEnum = 'report';
 
 // @public (undocumented)
 export interface AiRequestArgs {
@@ -8898,20 +8917,6 @@ export interface AiUserContextPublisherDocument {
     'title'?: string | null;
 }
 
-// @public
-export interface AiUserContextReport {
-    // (undocumented)
-    'definition'?: object | null;
-    // (undocumented)
-    'draftConversationId'?: string | null;
-    // (undocumented)
-    'draftRef'?: string | null;
-    // (undocumented)
-    'id'?: string | null;
-    // (undocumented)
-    'title'?: string | null;
-}
-
 // @public (undocumented)
 export interface AiUserContextRichTextWidgetDescriptor {
     // (undocumented)
@@ -8947,8 +8952,6 @@ export interface AiUserContextView {
     'dashboard'?: AiUserContextDashboard | null;
     // (undocumented)
     'document'?: AiUserContextPublisherDocument | null;
-    // (undocumented)
-    'report'?: AiUserContextReport | null;
 }
 
 // @public
@@ -14361,6 +14364,12 @@ export interface AvailableAssignees {
 }
 
 // @public
+export interface AvailableCatalogCollection {
+    'id': string;
+    'title': string;
+}
+
+// @public
 export class AvailableDriversApi extends MetadataBaseApi implements AvailableDriversApiInterface {
     getDataSourceDrivers(options?: AxiosRequestConfig): AxiosPromise<{
         [key: string]: string;
@@ -14479,6 +14488,40 @@ export type CalendarGranularityGranularityEnum = 'SECOND' | 'SECOND_OF_MINUTE' |
 export interface CalendarTableReference {
     'path': Array<string>;
     'version': string;
+}
+
+// @public
+export interface CatalogCollectionFolderNode {
+    'id': string;
+    'items': Array<CatalogCollectionNode>;
+    'orderMode': CatalogCollectionFolderNodeOrderModeEnum;
+    'title': string;
+    'type': CatalogCollectionFolderNodeTypeEnum;
+}
+
+// @public (undocumented)
+export type CatalogCollectionFolderNodeOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
+
+// @public (undocumented)
+export type CatalogCollectionFolderNodeTypeEnum = 'catalogCollection';
+
+// @public
+export type CatalogCollectionNode = CatalogCollectionFolderNode | CatalogCollectionObjectNode;
+
+// @public
+export interface CatalogCollectionObjectNode {
+    'id': string;
+    'type': CatalogCollectionObjectNodeTypeEnum;
+}
+
+// @public (undocumented)
+export type CatalogCollectionObjectNodeTypeEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
+
+// @public
+export interface CatalogCollectionResolution {
+    // (undocumented)
+    'activeCollection': ActiveCatalogCollection | null;
+    'availableCollections': Array<AvailableCatalogCollection>;
 }
 
 // @public
@@ -15009,8 +15052,6 @@ export class ConversationsAi extends AiBaseAPI implements ConversationsAiInterfa
     patchConversationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdPatch(requestParameters: ConversationsAiPatchConversationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationResponse>;
     patchDashboardApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDashboardsDashboardIdPatch(requestParameters: ConversationsAiPatchDashboardApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDashboardsDashboardIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     patchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatch(requestParameters: ConversationsAiPatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
-    // @deprecated
-    patchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(requestParameters: ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     patchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatch(requestParameters: ConversationsAiPatchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     patchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatch(requestParameters: ConversationsAiPatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     postCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(requestParameters: ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
@@ -15063,11 +15104,6 @@ export { ConversationsAi_PatchDashboardApiV1AiWorkspacesWorkspaceIdChatConversat
 function ConversationsAi_PatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatch(axios: AxiosInstance, basePath: string, requestParameters: ConversationsAiPatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatchRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<void>;
 export { ConversationsAi_PatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatch }
 export { ConversationsAi_PatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatch as GenAiApi_PatchPublisherDocument }
-
-// @public
-function ConversationsAi_PatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(axios: AxiosInstance, basePath: string, requestParameters: ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<void>;
-export { ConversationsAi_PatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch }
-export { ConversationsAi_PatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch as GenAiApi_PatchReport }
 
 // @public
 function ConversationsAi_PatchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatch(axios: AxiosInstance, basePath: string, requestParameters: ConversationsAiPatchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatchRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<void>;
@@ -15135,9 +15171,6 @@ export function ConversationsAiAxiosParamCreator_PatchDashboardApiV1AiWorkspaces
 
 // @public
 export function ConversationsAiAxiosParamCreator_PatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatch(workspaceId: string, conversationId: string, documentRef: string, aiPublisherDocumentIdUpdateRequest: AiPublisherDocumentIdUpdateRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
-
-// @public
-export function ConversationsAiAxiosParamCreator_PatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(workspaceId: string, conversationId: string, reportRef: string, aiReportIdUpdateRequest: AiReportIdUpdateRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
 
 // @public
 export function ConversationsAiAxiosParamCreator_PatchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatch(workspaceId: string, conversationId: string, responseId: string, aiResponseFeedbackRequest: AiResponseFeedbackRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
@@ -15223,8 +15256,6 @@ export interface ConversationsAiInterface {
     patchConversationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdPatch(requestParameters: ConversationsAiPatchConversationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationResponse>;
     patchDashboardApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDashboardsDashboardIdPatch(requestParameters: ConversationsAiPatchDashboardApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDashboardsDashboardIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     patchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatch(requestParameters: ConversationsAiPatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
-    // @deprecated
-    patchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatch(requestParameters: ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     patchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatch(requestParameters: ConversationsAiPatchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     patchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatch(requestParameters: ConversationsAiPatchVisualizationApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdVisualizationsVisualizationIdPatchRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     postCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPost(requestParameters: ConversationsAiPostCancelApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdCancelPostRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
@@ -15263,16 +15294,6 @@ interface ConversationsAiPatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversati
 }
 export { ConversationsAiPatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatchRequest }
 export { ConversationsAiPatchDocumentApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdDocumentsDocumentRefPatchRequest as GenAiApiPatchPublisherDocumentRequest }
-
-// @public
-interface ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest {
-    readonly aiReportIdUpdateRequest: AiReportIdUpdateRequest;
-    readonly conversationId: string;
-    readonly reportRef: string;
-    readonly workspaceId: string;
-}
-export { ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest }
-export { ConversationsAiPatchReportApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdReportsReportRefPatchRequest as GenAiApiPatchReportRequest }
 
 // @public
 interface ConversationsAiPatchResponseApiV1AiWorkspacesWorkspaceIdChatConversationsConversationIdResponsesResponseIdPatchRequest {
@@ -17864,6 +17885,7 @@ export interface DeclarativeCatalogCollection {
     'catchAll'?: boolean;
     'description'?: string;
     'id': string;
+    'items'?: Array<DeclarativeCatalogCollectionItem>;
     'objectTypes'?: Array<DeclarativeCatalogCollectionObjectTypesEnum>;
     'orderMode'?: DeclarativeCatalogCollectionOrderModeEnum;
     // (undocumented)
@@ -17880,6 +17902,15 @@ export interface DeclarativeCatalogCollectionIdentifier {
 
 // @public (undocumented)
 export type DeclarativeCatalogCollectionIdentifierTypeEnum = 'catalogCollection';
+
+// @public
+export interface DeclarativeCatalogCollectionItem {
+    'id': string;
+    'type': DeclarativeCatalogCollectionItemTypeEnum;
+}
+
+// @public (undocumented)
+export type DeclarativeCatalogCollectionItemTypeEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard' | 'catalogCollection';
 
 // @public (undocumented)
 export type DeclarativeCatalogCollectionObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';

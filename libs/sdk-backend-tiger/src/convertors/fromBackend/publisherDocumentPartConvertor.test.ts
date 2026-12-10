@@ -2,7 +2,6 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { type AiReportPart } from "@gooddata/api-client-tiger";
 import {
     type IPublisherDocumentContent,
     isPublisherHeadingSlot,
@@ -11,10 +10,13 @@ import {
 } from "@gooddata/sdk-model";
 
 import { PUBLISHER_DOCUMENT_COPILOT_SAMPLE_PART } from "./publisherDocumentCopilotSample.fixture.js";
-import { convertPublisherDocumentPart } from "./publisherDocumentPartConvertor.js";
+import {
+    type IPublisherDocumentReportPart,
+    convertPublisherDocumentPart,
+} from "./publisherDocumentPartConvertor.js";
 
 const offContractPart = (fields: Record<string, unknown>) =>
-    ({ type: "report", ...fields }) as unknown as AiReportPart;
+    ({ type: "report", ...fields }) as unknown as IPublisherDocumentReportPart;
 
 const slotsOf = (content: IPublisherDocumentContent) => content.pages.flatMap((page) => page.slots);
 
@@ -242,7 +244,11 @@ describe("convertPublisherDocumentPart", () => {
             ["is null", null],
             ["is missing", undefined],
         ])("keeps the part with no document when the document %s", (_description, publisherDocument) => {
-            const part: AiReportPart = { type: "report", report: publisherDocument, saved_report_id: null };
+            const part: IPublisherDocumentReportPart = {
+                type: "report",
+                report: publisherDocument,
+                saved_report_id: null,
+            };
 
             expect(convertPublisherDocumentPart(part)).toEqual({
                 type: "publisherDocument",

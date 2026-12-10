@@ -4,7 +4,7 @@ import { type ReactElement, type ReactNode, useRef, useState } from "react";
 
 import { FormattedMessage, useIntl } from "react-intl";
 
-import { Message } from "@gooddata/sdk-ui-kit";
+import { Message, useIdPrefixed } from "@gooddata/sdk-ui-kit";
 
 import { AUTOMATION_ATTACHMENTS_GROUP_LABEL_ID } from "../../../../../constants/automations.js";
 import {
@@ -12,13 +12,15 @@ import {
     type IScheduledEmailDialogAttachmentsProps,
 } from "../../../types.js";
 
+import { AddAttachmentButton } from "./AddAttachmentButton.js";
 import { AttachmentPill } from "./AttachmentPill.js";
 
 const countFiles = (attachments: IScheduledEmailDialogAttachmentsProps["attachments"]) =>
     attachments.reduce((count, attachment) => count + attachment.formats.length, 0);
 
 /**
- * The attachments of a scheduled export as one pill per object, labelled with the number of files.
+ * The attachments of a scheduled export as one pill per object, labelled with the number of files, and the
+ * button that adds objects when the field offers some.
  */
 export function AttachmentPills({
     attachments,
@@ -26,11 +28,16 @@ export function AttachmentPills({
     onAttachmentRemove,
     exportTemplates,
     isCrossFiltering,
+    attachmentOptionGroups,
+    onAttachmentsSelect,
 }: IScheduledEmailDialogAttachmentsProps): ReactElement {
     const intl = useIntl();
     const listRef = useRef<HTMLUListElement>(null);
     const warningRef = useRef<HTMLDivElement>(null);
     const [announcement, setAnnouncement] = useState("");
+    const addButtonId = useIdPrefixed("attachment-add");
+    const warningId = useIdPrefixed("attachment-warning");
+    const canAdd = !!attachmentOptionGroups && !!onAttachmentsSelect;
 
     const fileCount = countFiles(attachments);
     const hasDashboard = attachments.some((attachment) => attachment.type === "dashboard");
@@ -73,11 +80,47 @@ export function AttachmentPills({
                     .find((item) => item.dataset["attachmentId"] === focusTarget.id)
                     ?.querySelector("button")
                     ?.focus();
+            } else if (canAdd) {
+                document.getElementById(addButtonId)?.focus();
             } else {
                 warningRef.current?.focus();
             }
         });
     };
+
+    const handleSelect = (attachmentIds: string[]) => {
+        const offeredIds = new Set(
+            (attachmentOptionGroups ?? []).flatMap(({ options }) =>
+                options.filter(({ disabledReason }) => !disabledReason).map(({ id }) => id),
+            ),
+        );
+        const added = attachmentIds.filter(
+            (id) => offeredIds.has(id) && !attachments.some((attachment) => attachment.id === id),
+        );
+        const removed = attachments.filter(({ id }) => offeredIds.has(id) && !attachmentIds.includes(id));
+        onAttachmentsSelect?.(attachmentIds);
+        setAnnouncement(
+            intl.formatMessage(
+                { id: "scheduledEmail.attachments.announcement.selected" },
+                {
+                    added: added.length,
+                    removed: removed.length,
+                    count: fileCount - countFiles(removed) + added.length,
+                },
+            ),
+        );
+    };
+
+    const addButton =
+        attachmentOptionGroups && onAttachmentsSelect ? (
+            <AddAttachmentButton
+                id={addButtonId}
+                groups={attachmentOptionGroups}
+                attachmentIds={attachments.map(({ id }) => id)}
+                onSelect={handleSelect}
+                describedById={attachments.length === 0 ? warningId : undefined}
+            />
+        ) : null;
 
     return (
         <>
@@ -114,9 +157,12 @@ export function AttachmentPills({
                                 </li>
                             ))}
                         </ul>
-                    ) : (
+                    ) : null}
+                    {addButton}
+                    {attachments.length === 0 ? (
                         <div
                             className="gd-attachment-list-message s-attachments-empty-warning"
+                            id={warningId}
                             ref={warningRef}
                             tabIndex={-1}
                             role="alert"
@@ -128,7 +174,7 @@ export function AttachmentPills({
                                 />
                             </Message>
                         </div>
-                    )}
+                    ) : null}
                     {isCrossFiltering && hasDashboard ? (
                         <Message type="progress" className="gd-attachment-list-message">
                             <FormattedMessage

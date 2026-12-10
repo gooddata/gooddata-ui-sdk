@@ -9,9 +9,9 @@ import {
     type AiSendMessageItem,
     type AiSendMessageRequest,
     type AiUserContextPublisherDocument,
-    type AiUserContextReport,
     type AiUserContextWidgetDescriptor,
     type AiUserContextWidgetDescriptorWidgetTypeEnum,
+    type AiVisualizationFilter,
 } from "@gooddata/api-client-tiger";
 import {
     GenAiApi_DeleteConversation,
@@ -22,7 +22,6 @@ import {
     GenAiApi_PatchConversation,
     GenAiApi_PatchDashboard,
     GenAiApi_PatchPublisherDocument,
-    GenAiApi_PatchReport,
     GenAiApi_PatchVisualization,
     GenAiApi_PostCancelConversation,
     GenAiApi_PostConversationFeedback,
@@ -51,27 +50,24 @@ import {
     type AacDashboard,
     type AacDashboardFilters,
     declarativeDashboardToYaml,
-    publisherDocumentDefinitionToYaml,
     publisherDocumentDefinitionToYamlV2,
 } from "@gooddata/sdk-code-convertors";
 import {
     type GenAIChatEffort,
     type GenAIChatInteractionUserFeedback,
     type GenAIObjectType,
+    type GenAIUserContextFilter,
     type IAllowedRelationshipType,
     type IDashboardDefinition,
     type IFilterContext,
     type IFilterContextDefinition,
     type IGenAIDashboardContext,
     type IGenAIDashboardLiveFilters,
-    type IGenAIPublisherDocumentContext,
     type IGenAIPublisherDocumentContextV2,
     type IGenAIUserContext,
     type IGenAIWidgetDescriptor,
-    type IPublisherDocumentDefinition,
     type IPublisherDocumentDefinitionV2,
     type ITempFilterContext,
-    isDashboardAbsoluteGranularityDateFilter,
     isIdentifierRef,
     isTempFilterContext,
     objRefToString,
@@ -374,7 +370,10 @@ export class ConversationThread implements IChatConversationThread {
     }
 
     /**
-     * Records the saved document that a document drafted in the conversation became.
+     * Records the saved document that a document drafted in the conversation became. A draft is taken to
+     * be in "aac-v2" unless the options name another format. A draft in "aac-v1" is not recorded: the call
+     * sends nothing and resolves. Its name identifies a draft of that format only, so it is never sent as
+     * the name of an "aac-v2" document.
      */
     async resavePublisherDocument(
         documentRef: string,
@@ -386,20 +385,16 @@ export class ConversationThread implements IChatConversationThread {
             throw new Error("Conversation ID is not set");
         }
 
+        if (options?.format === "aac-v1") {
+            return;
+        }
+
         await this.authCall((client) => {
-            if (options?.format === "aac-v2") {
-                return GenAiApi_PatchPublisherDocument(client.axios, client.basePath, {
-                    workspaceId: this.workspaceId,
-                    conversationId,
-                    documentRef,
-                    aiPublisherDocumentIdUpdateRequest: { id: savedDocumentId },
-                });
-            }
-            return GenAiApi_PatchReport(client.axios, client.basePath, {
+            return GenAiApi_PatchPublisherDocument(client.axios, client.basePath, {
                 workspaceId: this.workspaceId,
                 conversationId,
-                reportRef: documentRef,
-                aiReportIdUpdateRequest: { id: savedDocumentId },
+                documentRef,
+                aiPublisherDocumentIdUpdateRequest: { id: savedDocumentId },
             });
         });
     }
@@ -417,7 +412,7 @@ export class ConversationThread implements IChatConversationThread {
             workspaceId: this.workspaceId,
             userQuestion: userMessage,
             conversationId,
-            documentFormat: "aac-v1",
+            documentFormat: "aac-v2",
         });
     }
 }
@@ -742,16 +737,14 @@ function convertUserContext(
     } as AiSendMessageRequest["userContext"];
 }
 
+// The request carries the open document only in "aac-v2": a message in another format is sent without one.
 function convertPublisherDocumentViewOfFormat(
     { view }: IGenAIUserContext,
     documentFormat: GenAIPublisherDocumentFormat,
-): { report?: AiUserContextReport; document?: AiUserContextPublisherDocument } {
-    if (documentFormat === "aac-v2") {
-        return view?.publisherDocumentV2
-            ? { document: convertPublisherDocumentViewV2(view.publisherDocumentV2) }
-            : {};
-    }
-    return view?.publisherDocument ? { report: convertPublisherDocumentView(view.publisherDocument) } : {};
+): { document?: AiUserContextPublisherDocument } {
+    return documentFormat === "aac-v2" && view?.publisherDocumentV2
+        ? { document: convertPublisherDocumentViewV2(view.publisherDocumentV2) }
+        : {};
 }
 
 // The generated API client does not know `saveAsNewReason` yet: the regeneration of the client that brings
@@ -781,31 +774,6 @@ function convertPublisherDocumentDefinitionV2(
         return { definition: publisherDocumentDefinitionToYamlV2(definition).json };
     } catch (error) {
         console.warn("Document cannot be written as code, sending the AI assistant only its id: ", error);
-        return {};
-    }
-}
-
-function convertPublisherDocumentView({
-    ref,
-    title,
-    definition,
-    draftRef,
-}: IGenAIPublisherDocumentContext): AiUserContextReport {
-    return {
-        id: ref ? objRefToString(ref) : null,
-        ...(title ? { title } : {}),
-        ...(draftRef ? { draftRef } : {}),
-        ...(definition ? convertPublisherDocumentDefinition({ ...definition, ref }) : {}),
-    };
-}
-
-function convertPublisherDocumentDefinition(
-    definition: IPublisherDocumentDefinition,
-): Pick<AiUserContextReport, "definition"> {
-    try {
-        return { definition: publisherDocumentDefinitionToYaml(definition).json };
-    } catch (error) {
-        console.warn("Report cannot be written as code, sending the AI assistant only its id: ", error);
         return {};
     }
 }
@@ -933,15 +901,24 @@ function convertDashboardView(dashboard: IGenAIDashboardContext) {
         ...(dashboard.activeTabId ? { activeTabId: dashboard.activeTabId } : {}),
         ...(dashboard.filters?.length
             ? {
-                  // Filter `title` is display-only (drives the context indicator);
-                  // the backend filter models reject unknown fields.
-                  filters: dashboard.filters.map(({ title: _title, ...filter }) => filter),
+                  filters: dashboard.filters.map(convertUserContextFilter),
               }
             : {}),
         widgets: dashboard.widgets.map(convertWidget),
         ...(definition ? { definition } : {}),
         ...(viewFilters.length ? { viewFilters } : {}),
     };
+}
+
+/**
+ * The filter as the backend reads it. The title is display-only (it drives the context indicator) and the
+ * backend filter models reject unknown fields, so it is left out.
+ */
+function convertUserContextFilter({
+    title: _title,
+    ...filter
+}: GenAIUserContextFilter): AiVisualizationFilter {
+    return filter;
 }
 
 function convertDashboardDefinitionAndViewFilters(dashboard: IGenAIDashboardContext): {
@@ -952,35 +929,11 @@ function convertDashboardDefinitionAndViewFilters(dashboard: IGenAIDashboardCont
     if (!saved) {
         return { definition: undefined, viewFilters: [] };
     }
-    if (hasAbsoluteGranularityDateFilter(saved, dashboard.liveFilters)) {
-        console.warn(
-            "The dashboard has an absolute date filter with granularity, which cannot be written as code yet. Sending the AI assistant no definition.",
-        );
-        return { definition: undefined, viewFilters: [] };
-    }
-
     const definition = convertDashboard(saved);
     const viewFilters = dashboard.liveFilters
         ? convertViewFilters(definition, convertDashboard(withLiveFilters(saved, dashboard.liveFilters)))
         : [];
     return { definition, viewFilters };
-}
-
-/**
- * Whether the saved definition or the filters on screen, tabs included, have an absolute date filter with
- * granularity, which the convertor cannot write as code.
- */
-function hasAbsoluteGranularityDateFilter(
-    definition: IDashboardDefinition,
-    live: IGenAIDashboardLiveFilters | undefined,
-): boolean {
-    const filterLists = [
-        definition.filterContext?.filters,
-        ...(definition.tabs ?? []).map((tab) => tab.filterContext?.filters),
-        live?.filters,
-        ...Object.values(live?.tabs ?? {}),
-    ];
-    return filterLists.some((filters) => filters?.some(isDashboardAbsoluteGranularityDateFilter));
 }
 
 /**
@@ -1094,9 +1047,7 @@ function convertWidget(w: IGenAIWidgetDescriptor): AiUserContextWidgetDescriptor
         ...(w.content === undefined ? {} : { content: w.content }),
         ...(w.filters?.length
             ? {
-                  // Filter `title` is display-only (drives the context indicator);
-                  // the backend filter models reject unknown fields.
-                  filters: w.filters.map(({ title: _title, ...filter }) => filter),
+                  filters: w.filters.map(convertUserContextFilter),
               }
             : {}),
     } as AiUserContextWidgetDescriptor;

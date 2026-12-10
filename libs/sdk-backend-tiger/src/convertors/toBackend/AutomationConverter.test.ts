@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { type JsonApiAutomationInAttributesRawExportsInner } from "@gooddata/api-client-tiger";
 import {
+    type FilterContextItem,
     type IAutomationAlert,
     type IAutomationMetadataObjectDefinition,
     type IExportDefinitionMetadataObjectDefinition,
@@ -12,6 +13,9 @@ import {
     newDefForItems,
     newMeasure,
 } from "@gooddata/sdk-model";
+
+import { convertAutomationMetadataFromTiger } from "../shared/automationMetadataConverter.js";
+import { convertSdkFiltersToTiger } from "../shared/storedFilterConverter.js";
 
 import { convertAlert, convertAutomation, hasRawExportWithoutExecution } from "./AutomationConverter.js";
 
@@ -94,6 +98,49 @@ describe("convertAutomation (toBackend) — state", () => {
 
     it("omits the state of a new scheduled export", () => {
         expect(convertAutomation(schedule()).attributes).not.toHaveProperty("state");
+    });
+});
+
+describe("convertAutomation (toBackend) — metadata", () => {
+    const region: FilterContextItem = {
+        attributeFilter: {
+            localIdentifier: "region",
+            displayForm: idRef("region.name", "displayForm"),
+            negativeSelection: false,
+            attributeElements: { values: ["East"] },
+        },
+    };
+    const automation: IAutomationMetadataObjectDefinition = {
+        type: "automation",
+        title: "Weekly export",
+        description: "",
+        metadata: {
+            widget: "widget-1",
+            visibleFilters: [{ localIdentifier: "region", title: "Region" }],
+            selectedFilters: [region],
+            selectedFiltersByTab: { "tab-1": [region] },
+        },
+    };
+
+    it("stores the selected filters as the filters of a dashboard export", () => {
+        const metadata = convertAutomation(automation).attributes?.metadata;
+
+        expect(metadata?.["selectedFilters"]).toEqual(convertSdkFiltersToTiger([region]));
+        expect(metadata?.["selectedFilters"]).not.toEqual([region]);
+        expect(metadata?.["selectedFiltersByTab"]).toEqual({ "tab-1": convertSdkFiltersToTiger([region]) });
+    });
+
+    it("sends the other metadata as it is", () => {
+        const metadata = convertAutomation(automation).attributes?.metadata;
+
+        expect(metadata?.widget).toBe("widget-1");
+        expect(metadata?.visibleFilters).toEqual([{ localIdentifier: "region", title: "Region" }]);
+    });
+
+    it("reads back the same selected filters", () => {
+        const metadata = convertAutomation(automation).attributes?.metadata;
+
+        expect(convertAutomationMetadataFromTiger(metadata!)).toEqual(automation.metadata);
     });
 });
 

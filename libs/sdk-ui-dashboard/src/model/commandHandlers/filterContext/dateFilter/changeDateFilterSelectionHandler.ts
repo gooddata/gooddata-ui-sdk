@@ -164,7 +164,6 @@ function dateFilterSelectionToDateFilter(dateFilterSelection: DateFilterSelectio
             undefined,
             dateFilterSelection.localIdentifier,
             dateFilterSelection.emptyValueHandling,
-            dateFilterSelection.granularity,
         );
     } else if (
         dateFilterSelection.type === "relative" &&

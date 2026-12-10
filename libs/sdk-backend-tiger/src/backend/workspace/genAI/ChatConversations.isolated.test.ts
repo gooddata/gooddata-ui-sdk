@@ -9,22 +9,18 @@ import {
     GenAiApi_SwitchAgent,
 } from "@gooddata/api-client-tiger/endpoints/genAI";
 import type { GenAIPublisherDocumentFormat, IChatConversationThreadQuery } from "@gooddata/sdk-backend-spi";
-import {
-    publisherDocumentDefinitionToYaml,
-    publisherDocumentDefinitionToYamlV2,
-} from "@gooddata/sdk-code-convertors";
+import { publisherDocumentDefinitionToYamlV2 } from "@gooddata/sdk-code-convertors";
 import {
     type FilterContextItem,
     type GenAISaveAsNewReason,
+    type GenAIUserContextFilter,
     type IDashboardDefinition,
     type IDashboardFilterGroupsConfig,
     type IFilterContext,
     type IFilterContextDefinition,
     type IGenAIDashboardLiveFilters,
     type IGenAIUserContext,
-    type IPublisherDocumentDefinition,
     type ITempFilterContext,
-    type PublisherSlot,
     idRef,
     newDashboardParameterizedDateFilter,
     newRelativeDashboardDateFilter,
@@ -44,7 +40,6 @@ vi.mock("@gooddata/api-client-tiger/endpoints/genAI", () => ({
     GenAiApi_GetConversations: vi.fn(),
     GenAiApi_PatchConversation: vi.fn(),
     GenAiApi_PostConversationFeedback: vi.fn(),
-    GenAiApi_PatchReport: vi.fn(),
     GenAiApi_PatchVisualization: vi.fn(),
     GenAiApi_PostConversations: vi.fn(),
     GenAiApi_PostGenerateConversationTitle: vi.fn(),
@@ -894,7 +889,11 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
             ),
         });
 
-        const sendDashboard = (definition: IDashboardDefinition, onScreen?: IDashboardDefinition) => {
+        const sendDashboard = (
+            definition: IDashboardDefinition,
+            onScreen?: IDashboardDefinition,
+            filters?: GenAIUserContextFilter[],
+        ) => {
             const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
                 workspaceId: "workspace",
                 conversationId: "conversation",
@@ -907,6 +906,7 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
                             widgets: [],
                             definition,
                             ...(onScreen ? { liveFilters: liveFiltersOf(onScreen) } : {}),
+                            ...(filters ? { filters } : {}),
                         },
                     },
                 },
@@ -1135,43 +1135,74 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
                 vi.restoreAllMocks();
             });
 
-            it("sends the dashboard without its definition when the saved one has the filter", () => {
+            const wholeMonthsAsCode = {
+                type: "date_filter",
+                granularity: "MONTH",
+                from: "2026-01",
+                to: "2026-03",
+            };
+
+            it("sends the definition with the filter's period literals when the saved one has the filter", () => {
                 const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
                 const dashboard = flatDashboard([wholeMonths, regionFilter([])]);
 
                 const sent = sendDashboard(dashboard, flatDashboard([wholeMonths, regionFilter(["Europe"])]));
 
-                expect(sent).toMatchObject({ id: "dashboard-1", widgets: [] });
-                expect(sent).not.toHaveProperty("definition");
-                expect(sent).not.toHaveProperty("viewFilters");
-                expect(warn).toHaveBeenCalledExactlyOnceWith(
-                    "The dashboard has an absolute date filter with granularity, which cannot be written as code yet. Sending the AI assistant no definition.",
-                );
+                expect(sent).toMatchObject({
+                    definition: { filters: { "0_dateFilter": wholeMonthsAsCode } },
+                    viewFilters: [{ key: "region_filter", filter: { state: { include: ["Europe"] } } }],
+                });
+                expect(warn).not.toHaveBeenCalled();
             });
 
-            it("sends the dashboard without its definition when only the screen has the filter", () => {
+            it("keeps the definition and sends the filter when only the screen has it", () => {
                 const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
                 const sent = sendDashboard(
                     flatDashboard([regionFilter([])]),
-                    flatDashboard([wholeMonths, regionFilter(["Europe"])]),
+                    flatDashboard([wholeMonths, regionFilter([])]),
                 );
-
-                expect(sent).toMatchObject({ id: "dashboard-1", widgets: [] });
-                expect(sent).not.toHaveProperty("definition");
-                expect(sent).not.toHaveProperty("viewFilters");
-                expect(warn).toHaveBeenCalledExactlyOnceWith(
-                    "The dashboard has an absolute date filter with granularity, which cannot be written as code yet. Sending the AI assistant no definition.",
-                );
-            });
-
-            it("does not warn about a dashboard it can write as code", () => {
-                const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-                const sent = sendDashboard(flatDashboard([regionFilter([])]));
 
                 expect(sent).toHaveProperty("definition");
+                expect(sent["viewFilters"]).toEqual([{ key: "0_dateFilter", filter: wholeMonthsAsCode }]);
                 expect(warn).not.toHaveBeenCalled();
+            });
+
+            it("sends the periods on screen when they differ from the saved ones", () => {
+                const otherMonths: FilterContextItem = {
+                    dashboardAbsoluteGranularityDateFilter: {
+                        ...wholeMonths.dashboardAbsoluteGranularityDateFilter,
+                        from: "2026-04",
+                        to: undefined,
+                    },
+                };
+
+                const sent = sendDashboard(flatDashboard([wholeMonths]), flatDashboard([otherMonths]));
+
+                expect(sent["viewFilters"]).toEqual([
+                    {
+                        key: "0_dateFilter",
+                        filter: { type: "date_filter", granularity: "MONTH", from: "2026-04" },
+                    },
+                ]);
+            });
+
+            it("sends the filter with its period literals and without its title", () => {
+                const dashboard = flatDashboard([wholeMonths, regionFilter([])]);
+
+                const sent = sendDashboard(dashboard, dashboard, [
+                    {
+                        type: "date_filter",
+                        granularity: "MONTH",
+                        from: "2026-01",
+                        to: "2026-03",
+                        title: "January 2026 – March 2026",
+                    },
+                ]);
+
+                expect(sent["filters"]).toEqual([
+                    { type: "date_filter", granularity: "MONTH", from: "2026-01", to: "2026-03" },
+                ]);
             });
         });
 
@@ -1241,30 +1272,7 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         });
     });
 
-    describe("document view", () => {
-        const publisherDocument: IPublisherDocumentDefinition = {
-            type: "report",
-            title: "Q1",
-            periodStart: "2026-01-01",
-            periodEnd: "2026-03-31",
-            content: {
-                version: "1",
-                pages: [
-                    {
-                        localIdentifier: "p1",
-                        layout: { type: "slotRef", slotId: "h" },
-                        slots: [
-                            {
-                                type: "heading",
-                                localIdentifier: "h",
-                                source: { type: "static", content: "Hi" },
-                            },
-                        ],
-                    },
-                ],
-            },
-        };
-
+    describe("document view in the v1 format", () => {
         async function sentUserContext(userContext: IGenAIUserContext) {
             const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
                 workspaceId: "workspace",
@@ -1279,94 +1287,17 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
             return vi.mocked(GenAiApi_PostMessages).mock.calls[0][2].aiSendMessageRequest.userContext;
         }
 
-        it("should send the document as AaC, identified by its ref", async () => {
-            const userContext = await sentUserContext({
-                view: {
-                    publisherDocument: {
-                        ref: idRef("q1", "report"),
-                        title: "Q1",
-                        definition: publisherDocument,
-                    },
-                },
-            });
+        it.each<[string, IGenAIUserContext["view"]]>([
+            ["a v1 document", { publisherDocument: { ref: idRef("q1", "report"), title: "Q1" } }],
+            ["a v2 document", { publisherDocumentV2: { ref: idRef("northwind_h1"), title: "Northwind H1" } }],
+            ["neither a dashboard nor a document", {}],
+        ])("should send no view for %s", async (_, view) => {
+            const userContext = await sentUserContext({ view });
 
-            expect(userContext?.view?.report).toEqual({
-                id: "q1",
-                title: "Q1",
-                definition: publisherDocumentDefinitionToYaml({
-                    ...publisherDocument,
-                    ref: idRef("q1", "report"),
-                }).json,
-            });
-            expect(userContext?.view?.report?.definition).toMatchObject({
-                id: "q1",
-                type: "report",
-                title: "Q1",
-                period: { start: "2026-01-01", end: "2026-03-31" },
-            });
+            expect(userContext).not.toHaveProperty("view");
         });
 
-        it("should send a document that is not saved yet with no id, and still its AaC document", async () => {
-            const userContext = await sentUserContext({
-                view: { publisherDocument: { title: "Q1", definition: publisherDocument } },
-            });
-
-            expect(userContext?.view?.report).toEqual({
-                id: null,
-                title: "Q1",
-                definition: publisherDocumentDefinitionToYaml(publisherDocument).json,
-            });
-            expect(userContext?.view?.report?.definition).toMatchObject({
-                type: "report",
-                title: "Q1",
-                period: { start: "2026-01-01", end: "2026-03-31" },
-            });
-        });
-
-        it("should send the document without its definition when it cannot be written as code", async () => {
-            const unsupportedSlot = { type: "unknown", localIdentifier: "h" } as unknown as PublisherSlot;
-            const [page] = publisherDocument.content.pages;
-            const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-            try {
-                const userContext = await sentUserContext({
-                    view: {
-                        publisherDocument: {
-                            ref: idRef("q1", "report"),
-                            definition: {
-                                ...publisherDocument,
-                                content: {
-                                    ...publisherDocument.content,
-                                    pages: [{ ...page, slots: [unsupportedSlot] }],
-                                },
-                            },
-                        },
-                    },
-                });
-
-                expect(userContext?.view?.report).toEqual({ id: "q1" });
-                expect(warn).toHaveBeenCalledTimes(1);
-            } finally {
-                warn.mockRestore();
-            }
-        });
-
-        it("should send the conversation draft an unsaved document is shown from", async () => {
-            const userContext = await sentUserContext({
-                view: { publisherDocument: { title: "Draft", draftRef: "report_1" } },
-            });
-
-            expect(userContext?.view?.report).toEqual({ id: null, title: "Draft", draftRef: "report_1" });
-        });
-
-        it("should send only the id for a document without a definition", async () => {
-            const userContext = await sentUserContext({
-                view: { publisherDocument: { ref: idRef("q1", "report") } },
-            });
-
-            expect(userContext?.view).toEqual({ report: { id: "q1" } });
-        });
-
-        it("should send a dashboard and a document side by side", async () => {
+        it("should send a dashboard without the document next to it", async () => {
             const userContext = await sentUserContext({
                 view: {
                     dashboard: { ref: idRef("dashboard-1", "analyticalDashboard"), widgets: [] },
@@ -1374,24 +1305,7 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
                 },
             });
 
-            expect(userContext?.view).toEqual({
-                dashboard: { id: "dashboard-1", widgets: [] },
-                report: { id: "q1" },
-            });
-        });
-
-        it("should send no view when it holds neither a dashboard nor a document", async () => {
-            const userContext = await sentUserContext({ view: {} });
-
-            expect(userContext).not.toHaveProperty("view");
-        });
-
-        it("should not send a v2 document in the v1 format", async () => {
-            const userContext = await sentUserContext({
-                view: { publisherDocumentV2: { ref: idRef("northwind_h1"), title: "Northwind H1" } },
-            });
-
-            expect(userContext).not.toHaveProperty("view");
+            expect(userContext?.view).toEqual({ dashboard: { id: "dashboard-1", widgets: [] } });
         });
     });
 
@@ -1519,8 +1433,8 @@ describe("ChatConversationThreadQuery document format", () => {
             "conversation",
         );
 
-    it("should ask for aac-v1 when the caller names no format", () => {
-        expect(sentOptions(thread().query("Summarize"))).toMatchObject({ documentFormat: "aac-v1" });
+    it("should ask for aac-v2 when the caller names no format", () => {
+        expect(sentOptions(thread().query("Summarize"))).toMatchObject({ documentFormat: "aac-v2" });
     });
 
     it.each<GenAIPublisherDocumentFormat>(["aac-v1", "aac-v2"])("should ask for %s when named", (format) => {
@@ -1532,10 +1446,10 @@ describe("ChatConversationThreadQuery document format", () => {
     it("should keep the format through later builder calls", () => {
         const query = thread()
             .query("Summarize")
-            .withPublisherDocumentFormat("aac-v2")
+            .withPublisherDocumentFormat("aac-v1")
             .withEffort("LOW")
             .withSearchLimit(5);
 
-        expect(sentOptions(query)).toMatchObject({ documentFormat: "aac-v2", reasoningEffort: "LOW" });
+        expect(sentOptions(query)).toMatchObject({ documentFormat: "aac-v1", reasoningEffort: "LOW" });
     });
 });

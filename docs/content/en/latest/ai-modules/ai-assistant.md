@@ -464,7 +464,7 @@ Example usage:
 
 ## Link clicks
 
-`onLinkClick` handles requests to open objects or copy their links. It is an event handler, not a control for rendering links. The handler receives a `LinkHandlerEvent` with these properties:
+`onLinkClick` handles requests to open GoodData objects or copy their links. It is an event handler, not a control for rendering links. The handler receives a `LinkHandlerEvent` with these properties:
 
 | Property            | Type                                      | Description                                                                                            |
 | ------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -486,7 +486,7 @@ For `action: "copy"`, return the URL that should be copied to the clipboard; if 
 
 {{% alert color="warning" title="Note" %}}
 If `allowNativeLinks` is set to `false` (default), you must implement the `onLinkClick` handler to handle
-the links in chat messages. Otherwise, the links will not be clickable and do not have any effect.
+the GoodData object links in chat messages. Otherwise, those links will not be clickable.
 {{% /alert %}}
 
 {{% alert color="warning" title="Dashboard skill" %}}
@@ -591,6 +591,36 @@ The policy is separate from other link and search controls:
 
 This client-side policy applies only to built-in answer references and search results, not settings links,
 visualization action menus, or custom replacement renderers. It does not change backend behavior.
+
+### External links in answers
+
+To make links to trusted external sites clickable in assistant answers, pass both `allowedExternalLinkPrefixes` and
+`onExternalLinkHandler` to `GenAIAssistant`. Only absolute HTTP(S) URLs that start with an allowed prefix become
+clickable. Matching uses a case-sensitive string prefix check, not a regular expression. Empty prefixes are ignored.
+If either prop is omitted or no prefix matches, the link label remains plain text.
+
+Include a slash after the hostname: `https://docs.example.com/` doesn't match `https://docs.example.com.evil/`.
+For a path prefix, `https://docs.example.com/support/` matches `/support/faq` but not `/support-tools`.
+
+When a user clicks an allowed link, `onExternalLinkHandler` receives one `ExternalLinkHandlerEvent` object with the
+complete `url`, the first matching `matchedPrefix`, the current `workspaceId`, a `newTab` flag for Meta-click, and a
+`preventDefault()` helper. The browser's default navigation proceeds unless the application calls
+`preventDefault()` in the handler. This behavior is separate from `onLinkClick` and does not depend on
+`allowNativeLinks`.
+
+For example, open links to a trusted documentation site in a new tab:
+
+```tsx
+<GenAIAssistant
+    allowedExternalLinkPrefixes={["https://docs.example.com/"]}
+    onExternalLinkHandler={({ url, newTab, preventDefault }) => {
+        if (newTab) {
+            preventDefault();
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+    }}
+/>
+```
 
 ## Key Driver Analysis component
 
@@ -782,6 +812,8 @@ for the application's responsibilities.
 | `inputPlaceholder` | `string` | Bundled localized placeholder | Overrides the chat input placeholder (`Ask here…` in English). Custom text is displayed as-is, without translation. An empty string hides the placeholder. See [Set the input placeholder](../customize-ai-assistant/#set-the-input-placeholder). |
 | `onLinkClick` | `(event: LinkHandlerEvent) => string \| undefined` | - | Handles clicks on the catalog items mentioned in the chat. Without it, the items are plain text. See [Link clicks](#link-clicks). |
 | `allowNativeLinks` | `boolean` | `false` | Renders catalog items as native `<a>` links to the GoodData web interface. `onLinkClick` fires in both cases. |
+| `allowedExternalLinkPrefixes` | `string[]` | - | URL prefixes that allow matching absolute HTTP(S) links in assistant answers to be clickable when `onExternalLinkHandler` is also provided. See [External links in answers](#external-links-in-answers). |
+| `onExternalLinkHandler` | `(event: ExternalLinkHandlerEvent) => void` | - | Receives the URL and matched prefix when the user clicks an allowed external link. See [External links in answers](#external-links-in-answers). |
 | `disableManage` | `boolean` | `false` | Turns off the manage permission for the user even if the user has it. |
 | `disableAnalyze` | `boolean` | `false` | Turns off the analyze permission for the user even if the user has it. |
 | `disableFullControl` | `boolean` | `false` | Turns off the full control permission for the user even if the user has it. |

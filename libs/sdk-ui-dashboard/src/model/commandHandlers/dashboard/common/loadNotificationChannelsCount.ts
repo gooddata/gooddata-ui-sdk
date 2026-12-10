@@ -1,8 +1,9 @@
 // (C) 2021-2026 GoodData Corporation
 
 import { NotSupported } from "@gooddata/sdk-backend-spi";
-import { type ISettings, type NotificationChannelDestinationType } from "@gooddata/sdk-model";
+import { type ISettings } from "@gooddata/sdk-model";
 
+import { getDestinationTypesToLoad } from "../../../store/notificationChannels/notificationChannelsDestinationTypes.js";
 import { type DashboardContext } from "../../../types/commonTypes.js";
 
 export async function loadNotificationChannelsCount(
@@ -15,7 +16,7 @@ export async function loadNotificationChannelsCount(
         return Promise.resolve(0);
     }
 
-    const typesToLoad: NotificationChannelDestinationType[] = ["smtp", "webhook", "inPlatform"];
+    const typesToLoad = getDestinationTypesToLoad(!!settings?.enableS3NotificationChannel);
 
     try {
         const organization = await backend.organizations().getCurrentOrganization();

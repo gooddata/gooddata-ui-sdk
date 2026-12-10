@@ -1897,6 +1897,9 @@ export function IconRows(input: IRowsIconProps): JSX.Element;
 export function IconRun(input: IIconProps): JSX.Element;
 
 // @internal (undocumented)
+export function IconS3(input: IIconProps): JSX.Element;
+
+// @internal (undocumented)
 export function IconSankey(input: IIconProps): JSX.Element;
 
 // @internal (undocumented)

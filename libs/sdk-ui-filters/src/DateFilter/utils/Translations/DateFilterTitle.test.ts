@@ -318,80 +318,6 @@ describe("getDateFilterTitleUsingTranslator", () => {
         expect(actual).toEqual(expected);
     });
 
-    describe("static period (absolute form) with a quarter granularity", () => {
-        const absoluteFormQuarterFilter = {
-            localIdentifier: "ABSOLUTE_FORM",
-            type: "absoluteForm" as const,
-            from: "2026-04-01",
-            to: "2026-04-01",
-            granularity: "GDC.time.quarter" as const,
-            name: "",
-            visible: true,
-        };
-
-        it("should render the quarter label in English by default", () => {
-            const actual = getDateFilterTitleUsingTranslator(
-                absoluteFormQuarterFilter,
-                serializingTranslator,
-                "short",
-                DEFAULT_DATE_FORMAT,
-            );
-            expect(actual).toEqual("Q2 2026");
-        });
-
-        it("should render a localized quarter label for a non-English locale", () => {
-            const actual = getDateFilterTitleUsingTranslator(
-                absoluteFormQuarterFilter,
-                { ...serializingTranslator, locale: "fr-FR" },
-                "short",
-                DEFAULT_DATE_FORMAT,
-            );
-            expect(actual).toEqual("2ème trim. 2026");
-        });
-
-        it("should fall back to the English quarter label for an unsupported locale", () => {
-            const actual = getDateFilterTitleUsingTranslator(
-                absoluteFormQuarterFilter,
-                { ...serializingTranslator, locale: "xx-XX" },
-                "short",
-                DEFAULT_DATE_FORMAT,
-            );
-            expect(actual).toEqual("Q2 2026");
-        });
-
-        it("should fall back to the English quarter label when the translator omits locale", () => {
-            const { locale: _locale, ...translatorWithoutLocale } = serializingTranslator;
-            const actual = getDateFilterTitleUsingTranslator(
-                absoluteFormQuarterFilter,
-                translatorWithoutLocale,
-                "short",
-                DEFAULT_DATE_FORMAT,
-            );
-            expect(actual).toEqual("Q2 2026");
-        });
-    });
-
-    describe("static period (absolute form) with a week granularity", () => {
-        it("should render a week range as its days", () => {
-            const actual = getDateFilterRepresentation(
-                {
-                    localIdentifier: "ABSOLUTE_FORM",
-                    type: "absoluteForm" as const,
-                    from: "2026-04-05",
-                    to: "2026-04-11",
-                    granularity: "GDC.time.week_us" as const,
-                    name: "",
-                    visible: true,
-                },
-                "en-US",
-                DEFAULT_MESSAGES[DEFAULT_LANGUAGE],
-                "short",
-                DEFAULT_DATE_FORMAT,
-            );
-            expect(actual).toEqual("04/05/2026 – 04/11/2026");
-        });
-    });
-
     describe("relative form with a fiscal month granularity", () => {
         it.each([
             [0, 0, "This period"],
@@ -537,6 +463,34 @@ describe("absolute form with whole periods", () => {
             expect(actual).toEqual(expected);
         },
     );
+
+    describe("quarter label in other locales", () => {
+        const quarter = periodsFilter("GDC.time.quarter", "2026-2", "2026-2");
+
+        it.each([
+            ["a non-English locale", "fr-FR", "2ème trim. 2026"],
+            ["an unsupported locale", "xx-XX", "Q2 2026"],
+        ])("should render the quarter label for %s", (_case, locale, expected) => {
+            const actual = getDateFilterTitleUsingTranslator(
+                quarter,
+                { ...serializingTranslator, locale },
+                "short",
+                DEFAULT_DATE_FORMAT,
+            );
+            expect(actual).toEqual(expected);
+        });
+
+        it("should fall back to the English quarter label when the translator omits locale", () => {
+            const { locale: _locale, ...translatorWithoutLocale } = serializingTranslator;
+            const actual = getDateFilterTitleUsingTranslator(
+                quarter,
+                translatorWithoutLocale,
+                "short",
+                DEFAULT_DATE_FORMAT,
+            );
+            expect(actual).toEqual("Q2 2026");
+        });
+    });
 
     it.each<DatePeriodGranularity>(["GDC.time.week", "GDC.time.month", "GDC.time.quarter", "GDC.time.year"])(
         "%s without a range has an empty title",

@@ -3,7 +3,7 @@
 import { type ReactElement } from "react";
 
 import { DefaultScheduledEmailDialogMessage } from "../DefaultScheduledEmailDialog/components/DefaultScheduledEmailDialogMessage.js";
-import { useIsInPlatformChannel } from "../state/useIsInPlatformChannel.js";
+import { useScheduledExportDestinationFields } from "../state/scheduledExportDestinationFields.js";
 import { useScheduledEmailDialogMessageProps } from "../state/useScheduledEmailDialogFieldProps.js";
 import { type IScheduledEmailDialogMessageProps } from "../types.js";
 
@@ -15,8 +15,8 @@ import { WhenScheduledEmailDialogLoaded } from "./WhenScheduledEmailDialogLoaded
  * Renders {@link DefaultScheduledEmailDialogMessage} with the props of
  * {@link useScheduledEmailDialogMessageProps}; every prop passed here replaces the hook's value for
  * that prop wholesale. Renders nothing while `useScheduledEmailDialogContext().isLoading` is true
- * and for an in-platform notification channel (which has no e-mail message), the same visibility
- * the default dialog gives the field.
+ * and for a notification channel without an e-mail message (in-platform and Amazon S3), the same
+ * visibility the default dialog gives the field.
  *
  * @beta
  */
@@ -30,8 +30,8 @@ export function ScheduledEmailDialogMessage(props: Partial<IScheduledEmailDialog
 
 function ConnectedScheduledEmailDialogMessage(overrides: Partial<IScheduledEmailDialogMessageProps>) {
     const defaultProps = useScheduledEmailDialogMessageProps();
-    const isInPlatformChannel = useIsInPlatformChannel();
-    if (isInPlatformChannel) {
+    const fields = useScheduledExportDestinationFields();
+    if (!fields.message) {
         return null;
     }
     return <DefaultScheduledEmailDialogMessage {...defaultProps} {...overrides} />;

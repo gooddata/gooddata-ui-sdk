@@ -8,11 +8,9 @@ import { UiIcon } from "@gooddata/sdk-ui-kit";
 
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
+import { type IAutomationDialogActionBarProps } from "../../shared/slots/types.js";
 import {
-    type IAutomationDialogActionBarProps,
-    type IAutomationDialogDestinationProps,
-} from "../../shared/slots/types.js";
-import {
+    type IScheduledEmailDialogDestinationProps,
     type IScheduledEmailDialogFiltersProps,
     type IScheduledEmailDialogRecipientsProps,
     type ScheduledEmailDialogHeaderDefaultProps,
@@ -24,6 +22,7 @@ import { useScheduledExportActions } from "./ScheduledExportActionsContext.js";
 import { useScheduledExportData } from "./ScheduledExportDataContext.js";
 import { useScheduledExportDraft } from "./ScheduledExportDraftContext.js";
 import { useScheduledExportFilters } from "./ScheduledExportFiltersContext.js";
+import { useScheduledEmailScopeWidget } from "./useScheduledEmailScopeWidget.js";
 import { useScheduledExportDialogValidity } from "./useScheduledExportDialogValidity.js";
 
 /**
@@ -128,7 +127,7 @@ export function useScheduledEmailDialogHeaderProps({
  * @beta
  */
 export function useScheduledEmailDialogFiltersProps(): IScheduledEmailDialogFiltersProps {
-    const { widget } = useScheduledEmailDialogContext();
+    const { widget } = useScheduledEmailScopeWidget();
     const {
         selectedFilters,
         availableFilters,
@@ -181,14 +180,15 @@ export function useScheduledEmailDialogFiltersProps(): IScheduledEmailDialogFilt
  *
  * @beta
  */
-export function useScheduledEmailDialogDestinationProps(): IAutomationDialogDestinationProps {
-    const { notificationChannels } = useScheduledEmailDialogContext();
+export function useScheduledEmailDialogDestinationProps(): IScheduledEmailDialogDestinationProps {
+    const { notificationChannels, scheduledExportToEdit } = useScheduledEmailDialogContext();
     const { editedAutomation } = useScheduledExportDraft();
     const { onDestinationChange } = useScheduledExportActions();
 
     return {
         notificationChannels,
         selectedNotificationChannelId: editedAutomation.notificationChannel,
+        isNotificationChannelDeleted: !!scheduledExportToEdit && !editedAutomation.notificationChannel,
         onChange: onDestinationChange,
     };
 }
@@ -246,7 +246,7 @@ export function useScheduledEmailDialogRecipientsProps({
  * @beta
  */
 export function useScheduledEmailDialogTimezoneProps(): ScheduledEmailDialogTimezoneDefaultProps {
-    const { widget } = useScheduledEmailDialogContext();
+    const { widget } = useScheduledEmailScopeWidget();
     const { scheduleTimezoneSelection, defaultResolvedTimezone } = useScheduledExportDraft();
     const { onScheduleTimezoneChange } = useScheduledExportActions();
 

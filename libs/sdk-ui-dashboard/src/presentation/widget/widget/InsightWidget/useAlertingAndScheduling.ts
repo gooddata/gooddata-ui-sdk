@@ -1,18 +1,14 @@
 // (C) 2024-2026 GoodData Corporation
 
 import { type IInsight, type IInsightWidget } from "@gooddata/sdk-model";
-import {
-    isInsightAlertingConfigurationEnabled,
-    isInsightScheduledExportsConfigurationEnabled,
-    isInsightSupportedForAlerts,
-    isInsightSupportedForScheduledExports,
-} from "@gooddata/sdk-ui-ext";
+import { isInsightAlertingConfigurationEnabled, isInsightSupportedForAlerts } from "@gooddata/sdk-ui-ext";
 
 import { useDashboardSelector } from "../../../../model/react/DashboardStoreProvider.js";
 import { selectIsReadOnly } from "../../../../model/store/config/configSelectors.js";
-import { selectNotificationChannelsCount } from "../../../../model/store/notificationChannels/notificationChannelsSelectors.js";
+import { selectAlertNotificationChannelsCount } from "../../../../model/store/notificationChannels/notificationChannelsSelectors.js";
 import { selectCanManageWorkspace } from "../../../../model/store/permissions/permissionsSelectors.js";
 import { isCustomWidget } from "../../../../model/types/layoutTypes.js";
+import { getScheduleExportDisabledReason } from "../../insightMenu/DefaultDashboardInsightMenu/schedulingDisabledReason.js";
 import {
     type AlertingDisabledReason,
     type SchedulingDisabledReason,
@@ -37,7 +33,7 @@ export const useAlertingAndScheduling = ({
     const isReadOnly = useDashboardSelector(selectIsReadOnly);
     const isWorkspaceManager = useDashboardSelector(selectCanManageWorkspace);
 
-    const numberOfAvailableDestinations = useDashboardSelector(selectNotificationChannelsCount);
+    const numberOfAvailableDestinations = useDashboardSelector(selectAlertNotificationChannelsCount);
     /**
      * We want to hide automations when there are no destinations unless the user is admin.
      */
@@ -66,22 +62,9 @@ export const useAlertingAndScheduling = ({
         alertingDisabledReason = "disabledOnInsight";
     }
 
-    const isInsightTypeSupportedForScheduling = isInsightSupportedForScheduledExports(insight);
-    const isInsightEnabledForScheduling = isInsightScheduledExportsConfigurationEnabled(insight);
-    const scheduleExportDisabled =
-        !isInsightTypeSupportedForScheduling ||
-        !isStandardWidget ||
-        !isInsightEnabledForScheduling ||
-        widgetHasNoLocalIdentifier;
+    const scheduleExportDisabledReason = getScheduleExportDisabledReason(widget, insight);
+    const scheduleExportDisabled = scheduleExportDisabledReason !== undefined;
     const scheduleExportManagementDisabled = !isStandardWidget;
-    let scheduleExportDisabledReason: SchedulingDisabledReason | undefined = undefined;
-    if (widgetHasNoLocalIdentifier) {
-        scheduleExportDisabledReason = "oldWidget";
-    } else if (!isStandardWidget) {
-        scheduleExportDisabledReason = "incompatibleWidget";
-    } else if (!isInsightEnabledForScheduling || !isInsightTypeSupportedForScheduling) {
-        scheduleExportDisabledReason = "disabledOnInsight";
-    }
 
     return {
         isAlertingVisible,

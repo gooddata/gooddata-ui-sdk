@@ -103,7 +103,7 @@ export function ConversationPublisherDocumentContent({
                   type: "report",
                   id: saved ?? message.id,
                   workspaceId,
-                  newTab: e.metaKey,
+                  newTab: e.metaKey || e.ctrlKey,
                   preventDefault: e.preventDefault.bind(e),
                   itemUrl,
                   action: "open",
