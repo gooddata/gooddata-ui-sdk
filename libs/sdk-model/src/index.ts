@@ -1547,8 +1547,10 @@ export {
     type CsvDelimiterValidationError,
     getCsvDelimiterValidationError,
     getCsvDelimiterPreset,
+    getCsvDelimiterPreviewSymbol,
     getCsvDelimiterValue,
     getCsvDelimiterState,
+    resolveCsvDelimiter,
 } from "./exports/csvDelimiter.js";
 
 export {

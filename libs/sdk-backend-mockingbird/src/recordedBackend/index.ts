@@ -565,6 +565,9 @@ function recordedWorkspace(
                 getLlmConfigured(): Promise<boolean> {
                     throw new NotSupported("not supported");
                 },
+                getActiveLlmProvider() {
+                    throw new NotSupported("not supported");
+                },
                 getMemoryItems: () => {
                     throw new NotSupported("not supported");
                 },

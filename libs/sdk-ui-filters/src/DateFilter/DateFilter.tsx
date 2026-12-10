@@ -569,7 +569,12 @@ export const DateFilter: NamedExoticComponent<IDateFilterProps> = memo(function 
         });
     };
 
-    const { excludeCurrentPeriod, selectedFilterOption, isExcludeCurrentPeriodEnabled } = state;
+    const {
+        excludeCurrentPeriod,
+        selectedFilterOption,
+        isExcludeCurrentPeriodEnabled,
+        initWorkingSelectedFilterOption,
+    } = state;
 
     return dateFilterMode === "hidden" ? null : (
         <DateFilterCore
@@ -590,6 +595,7 @@ export const DateFilter: NamedExoticComponent<IDateFilterProps> = memo(function 
             filterOptions={filterOptions}
             selectedFilterOption={selectedFilterOption}
             originalSelectedFilterOption={originalSelectedFilterOption}
+            workingSelectedFilterOption={initWorkingSelectedFilterOption}
             locale={locale}
             onApplyClick={handleApplyClick}
             onCancelClick={onCancelClicked}

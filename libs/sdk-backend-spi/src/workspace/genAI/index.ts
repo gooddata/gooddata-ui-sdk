@@ -40,6 +40,26 @@ import type { IFilterBaseOptions } from "../../common/filtering.js";
 import type { IPagedResource } from "../../common/paging.js";
 
 /**
+ * LLM provider active for a workspace.
+ * @internal
+ */
+export interface IGenAIActiveLlmProvider {
+    /**
+     * Provider id.
+     */
+    id: string;
+    /**
+     * Provider title.
+     */
+    title: string;
+    /**
+     * Provider type, e.g. `GOODDATA_AI` for the GoodData.AI native provider.
+     * Undefined when the backend does not report it.
+     */
+    type?: string;
+}
+
+/**
  * GenAI-powered features.
  * @beta
  */
@@ -88,6 +108,12 @@ export interface IGenAIService {
      * Get check if LLM is configured.
      */
     getLlmConfigured(): Promise<boolean>;
+
+    /**
+     * Get the LLM provider active for the workspace, or undefined when none is configured.
+     * @internal
+     */
+    getActiveLlmProvider(): Promise<IGenAIActiveLlmProvider | undefined>;
 
     /**
      * Generate an AI summary of a dashboard for the given visualizations and filter context.

@@ -24,6 +24,7 @@ export function AttachmentsList<T extends WidgetAttachmentType | DashboardAttach
     onCsvSettingsChange,
     csvRawSettings,
     onCsvRawSettingsChange,
+    inheritedCsvDelimiter,
     mode,
     exportTemplates,
     slidesTemplateIds,
@@ -39,6 +40,7 @@ export function AttachmentsList<T extends WidgetAttachmentType | DashboardAttach
     onCsvSettingsChange?: (settings: IExportDefinitionVisualizationObjectSettings) => void;
     csvRawSettings?: IExportDefinitionVisualizationObjectSettings;
     onCsvRawSettingsChange?: (settings: IExportDefinitionVisualizationObjectSettings) => void;
+    inheritedCsvDelimiter?: string;
     mode: "widget" | "dashboard";
     exportTemplates?: IExportTemplate[];
     slidesTemplateIds?: { PPTX?: string; PDF_SLIDES?: string; PDF?: string };
@@ -77,6 +79,7 @@ export function AttachmentsList<T extends WidgetAttachmentType | DashboardAttach
                             type="CSV"
                             settings={csvSettings}
                             onSettingsChange={onCsvSettingsChange}
+                            inheritedCsvDelimiter={inheritedCsvDelimiter}
                         />
                     ) : null}
                     {attachment === "CSV_RAW" && csvRawSettings && onCsvRawSettingsChange ? (
@@ -84,6 +87,7 @@ export function AttachmentsList<T extends WidgetAttachmentType | DashboardAttach
                             type="CSV_RAW"
                             settings={csvRawSettings}
                             onSettingsChange={onCsvRawSettingsChange}
+                            inheritedCsvDelimiter={inheritedCsvDelimiter}
                         />
                     ) : null}
                     {attachment === "PPTX" && exportTemplates && onSlidesTemplateIdChange ? (

@@ -16,7 +16,7 @@ import { useAutomationColumns } from "./useAutomationColumns.js";
 vi.mock("../UserContext.js", () => ({
     useUser: () => ({
         canManageAutomation: () => true,
-        isSubscribedToAutomation: () => false,
+        canUnsubscribeFromAutomation: () => false,
         canPauseAutomation: () => false,
         canResumeAutomation: () => false,
         canTriggerAutomation: () => false,

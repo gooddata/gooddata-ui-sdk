@@ -2,7 +2,13 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { type AutomationAutomationAlert, type JsonApiAutomationOutList } from "@gooddata/api-client-tiger";
+import {
+    type AutomationAutomationAlert,
+    type JsonApiAutomationOutList,
+    type JsonApiAutomationOutWithLinks,
+    type JsonApiNotificationChannelOutAttributesDestinationTypeEnum,
+    type JsonApiNotificationChannelOutWithLinks,
+} from "@gooddata/api-client-tiger";
 import { NotSupported } from "@gooddata/sdk-backend-spi";
 import {
     type IDashboardMeasureValueFilter,
@@ -16,6 +22,7 @@ import {
 
 import {
     convertAlert,
+    convertAutomation,
     convertAutomationListToAutomations,
     convertExecutionFilterToFilterContextItem,
 } from "./AutomationConverter.js";
@@ -307,6 +314,47 @@ describe("convertAutomationListToAutomations", () => {
             "invalid",
             expect.any(NotSupported),
         );
+    });
+});
+
+describe("convertAutomation — notification channel", () => {
+    const automation: JsonApiAutomationOutWithLinks = {
+        id: "schedule",
+        type: "automation",
+        attributes: { title: "Placeholder schedule" },
+        relationships: { notificationChannel: { data: { id: "linked", type: "notificationChannel" } } },
+    };
+
+    const channel = (
+        id: string,
+        destinationType: JsonApiNotificationChannelOutAttributesDestinationTypeEnum,
+    ): JsonApiNotificationChannelOutWithLinks => ({
+        id,
+        type: "notificationChannel",
+        attributes: { name: `Placeholder ${id} destination`, destinationType },
+    });
+
+    it.each([
+        ["S3", "s3"],
+        ["DEFAULT_SMTP", "smtp"],
+        ["SMTP", "smtp"],
+        ["WEBHOOK", "webhook"],
+        ["IN_PLATFORM", "inPlatform"],
+    ] as const)("reads the %s destination type of the linked channel", (backendType, destinationType) => {
+        const converted = convertAutomation(automation, [
+            channel("other", "WEBHOOK"),
+            channel("linked", backendType),
+        ]);
+
+        expect(converted.notificationChannelTitle).toBe("Placeholder linked destination");
+        expect(converted.notificationChannelDestinationType).toBe(destinationType);
+    });
+
+    it("leaves the destination type unknown when the channel is not included", () => {
+        const converted = convertAutomation(automation, []);
+
+        expect(converted.notificationChannel).toBe("linked");
+        expect(converted.notificationChannelDestinationType).toBeUndefined();
     });
 });
 

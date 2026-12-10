@@ -35,7 +35,6 @@ import { backendCapabilitiesSliceReducer } from "./backendCapabilities/index.js"
 import { catalogSliceReducer } from "./catalog/index.js";
 import { configSliceReducer } from "./config/index.js";
 import { dashboardPermissionsSliceReducer } from "./dashboardPermissions/index.js";
-import { dashboardSummaryWorkflowSliceReducer } from "./dashboardSummaryWorkflow/index.js";
 import { drillSliceReducer } from "./drill/index.js";
 import { drillTargetsReducer } from "./drillTargets/index.js";
 import { entitlementsSliceReducer } from "./entitlements/index.js";
@@ -335,7 +334,6 @@ export function createDashboardRootReducer({
         notificationChannels: notificationChannelsSliceReducer,
         automations: automationsSliceReducer,
         filterViews: filterViewsSliceReducer,
-        dashboardSummaryWorkflow: dashboardSummaryWorkflowSliceReducer,
         _queryCache: queryCache,
     });
 }

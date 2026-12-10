@@ -2000,6 +2000,7 @@ export interface ICredentialReentryOptions {
 // @internal (undocumented)
 export interface ICsvDelimiterPickerProps {
     hideInherit?: boolean;
+    inheritedDelimiter?: string;
     label?: string;
     layout?: "row" | "column";
     onChange: (value: ICsvDelimiterPickerValue) => void;

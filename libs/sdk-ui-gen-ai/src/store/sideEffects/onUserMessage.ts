@@ -31,6 +31,7 @@ import { PUBLISHER_DOCUMENT_FORMAT } from "../../publisherDocumentPart.js";
 import {
     allowedRelationshipTypesSelector,
     objectTypesSelector,
+    reasoningEffortSupportedSelector,
     settingsSelector,
     tagsSelector,
     userContextSelector,
@@ -310,6 +311,9 @@ function* evaluateUserConversationMessage(
 
     const context: ReturnType<typeof userContextSelector> = yield select(userContextSelector);
     const selectedEffort: GenAIChatEffort = yield select(conversationEffortSelector, conversation.localId);
+    // GoodData.AI native inference takes no effort, so the request omits it. The selection is not changed.
+    const reasoningEffortSupported: boolean = yield select(reasoningEffortSupportedSelector);
+    const requestEffort = reasoningEffortSupported ? selectedEffort : undefined;
 
     // Track interaction ID to assistant message mapping
     let currentUserMessage: IChatConversationLocalItem | undefined = userMessage;
@@ -326,7 +330,7 @@ function* evaluateUserConversationMessage(
     let queryBuilder = preparedChatThread
         .withSearchLimit(Number(settings?.["aiChatSearchLimit"]) || 10)
         .withObjectTypes(objectTypes)
-        .withEffort(selectedEffort)
+        .withEffort(requestEffort)
         .withPublisherDocumentFormat(PUBLISHER_DOCUMENT_FORMAT);
 
     if (excludeTags) {

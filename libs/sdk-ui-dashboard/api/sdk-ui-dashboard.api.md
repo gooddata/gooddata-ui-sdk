@@ -31,7 +31,6 @@ import { dashboardDateFilterToDateFilterByDateDataSet } from '@gooddata/sdk-mode
 import { dashboardDateFilterToDateFilterByWidget } from '@gooddata/sdk-model';
 import { DashboardFiltersApplyMode } from '@gooddata/sdk-model';
 import { DashboardParameterMode } from '@gooddata/sdk-model';
-import { DashboardSummaryWorkflowStatus } from '@gooddata/sdk-backend-spi';
 import { DashboardTextAttributeFilter } from '@gooddata/sdk-model';
 import { DataViewFacade } from '@gooddata/sdk-ui';
 import { DateAttributeGranularity } from '@gooddata/sdk-model';
@@ -1568,7 +1567,6 @@ export type DashboardState = {
     dashboardPermissions: DashboardPermissionsState;
     automations: IAutomationsState;
     notificationChannels: INotificationChannelsState;
-    dashboardSummaryWorkflow: DashboardSummaryWorkflowState;
     renderMode: IRenderModeState;
     ui: IUiState;
     executionResults: EntityState<IExecutionResultEnvelope, EntityId>;
@@ -1608,19 +1606,6 @@ export class DashboardStoreAccessorRepository {
 
 // @internal (undocumented)
 export function DashboardStoreProvider(props: IDashboardStoreProviderProps): JSX.Element | null;
-
-// @internal (undocumented)
-export type DashboardSummaryWorkflowInfo = {
-    runId?: string;
-    status?: DashboardSummaryWorkflowStatus | "AWAITING_REFRESH";
-    startedAt?: number;
-    updatedAt?: number;
-};
-
-// @internal (undocumented)
-export type DashboardSummaryWorkflowState = {
-    byDashboardId: Record<string, DashboardSummaryWorkflowInfo>;
-};
 
 // @alpha
 export function dashboardTabCreated(ctx: DashboardContext, newTabId: string, index: number, correlationId?: string): IDashboardTabCreated;
@@ -9018,6 +9003,7 @@ export interface IScheduledEmailDialogAttachmentsProps {
     attachmentOptionGroups?: IScheduledEmailDialogAttachmentOptionGroup[];
     attachments: IScheduledEmailDialogAttachment[];
     exportTemplates?: IExportTemplate[];
+    inheritedCsvDelimiter?: string;
     isCrossFiltering: boolean;
     onAttachmentChange: (attachmentId: string, change: IScheduledEmailDialogAttachmentChange) => void;
     onAttachmentRemove: (attachmentId: string) => void;
@@ -9194,6 +9180,7 @@ export interface IScheduledEmailDialogWidgetAttachmentsProps {
     csvRawSettings: IExportDefinitionVisualizationObjectSettings;
     csvSettings: IExportDefinitionVisualizationObjectSettings;
     exportTemplates?: IExportTemplate[];
+    inheritedCsvDelimiter?: string;
     isAccessibilityModeEnabled: boolean;
     isDataExportSupported?: boolean;
     isRawExportEnabled?: boolean;

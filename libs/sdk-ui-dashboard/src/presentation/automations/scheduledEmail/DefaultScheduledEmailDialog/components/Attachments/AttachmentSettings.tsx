@@ -56,6 +56,7 @@ export interface IAttachmentSettingsProps {
     type: IAttachmentSettingsType;
     settings: IExportDefinitionVisualizationObjectSettings;
     onSettingsChange: (settings: IExportDefinitionVisualizationObjectSettings) => void;
+    inheritedCsvDelimiter?: string;
 }
 
 type PageSizeMenuData = { interactive: PdfPageSize };
@@ -222,12 +223,17 @@ export function useAttachmentSettingsLabel(type: IAttachmentSettingsType): strin
 export function AttachmentSettingsFields({
     form,
     onEnterKeyPress,
+    inheritedCsvDelimiter,
 }: {
     form: IAttachmentSettingsForm;
     /**
      * Saves the form from the CSV delimiter input; undefined while it cannot be saved.
      */
     onEnterKeyPress?: () => void;
+    /**
+     * CSV delimiter shown next to the "Inherit" option of the CSV delimiter picker.
+     */
+    inheritedCsvDelimiter?: string;
 }): ReactElement {
     const intl = useIntl();
     const {
@@ -422,6 +428,7 @@ export function AttachmentSettingsFields({
                             defaultMessage: "CSV delimiter",
                         })}
                         onEnterKeyPress={onEnterKeyPress}
+                        inheritedDelimiter={inheritedCsvDelimiter}
                     />
                 </div>
             ) : (
@@ -457,7 +464,12 @@ export function AttachmentSettingsFields({
 /**
  * The settings button of one format and its settings dropdown.
  */
-export function AttachmentSettings({ type, settings, onSettingsChange }: IAttachmentSettingsProps) {
+export function AttachmentSettings({
+    type,
+    settings,
+    onSettingsChange,
+    inheritedCsvDelimiter,
+}: IAttachmentSettingsProps) {
     const intl = useIntl();
     const isCsv = type === "CSV" || type === "CSV_RAW";
     const form = useAttachmentSettingsForm(type, settings);
@@ -514,6 +526,7 @@ export function AttachmentSettings({ type, settings, onSettingsChange }: IAttach
                     <div className="gd-attachment-settings-dropdown-content">
                         <AttachmentSettingsFields
                             form={form}
+                            inheritedCsvDelimiter={inheritedCsvDelimiter}
                             onEnterKeyPress={
                                 isSaveDisabled
                                     ? undefined

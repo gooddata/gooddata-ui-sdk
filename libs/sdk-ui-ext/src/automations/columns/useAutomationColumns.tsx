@@ -51,7 +51,7 @@ export const useAutomationColumns = ({
     const intl = useIntl();
     const {
         canManageAutomation,
-        isSubscribedToAutomation,
+        canUnsubscribeFromAutomation,
         canPauseAutomation,
         canResumeAutomation,
         canTriggerAutomation,
@@ -186,7 +186,7 @@ export const useAutomationColumns = ({
                     const canPause = canPauseAutomation(item);
                     const canResume = canResumeAutomation(item);
                     const canTrigger = canTriggerAutomation(item);
-                    const isSubscribed = isSubscribedToAutomation(item);
+                    const canUnsubscribe = canUnsubscribeFromAutomation(item);
                     return (
                         <AutomationMenu
                             item={item}
@@ -199,7 +199,7 @@ export const useAutomationColumns = ({
                             setPendingAction={setPendingAction}
                             workspace={workspace!}
                             canManage={canManage}
-                            isSubscribed={isSubscribed}
+                            canUnsubscribe={canUnsubscribe}
                             canPause={canPause}
                             canResume={canResume}
                             canTrigger={canTrigger}
@@ -221,7 +221,7 @@ export const useAutomationColumns = ({
             widgetUrlBuilder,
             timezone,
             canManageAutomation,
-            isSubscribedToAutomation,
+            canUnsubscribeFromAutomation,
             editAutomation,
             deleteAutomation,
             unsubscribeFromAutomation,

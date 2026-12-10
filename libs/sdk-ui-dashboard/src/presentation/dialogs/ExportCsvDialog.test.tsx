@@ -48,6 +48,21 @@ describe("ExportCsvDialog", () => {
         expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Inherit");
     });
 
+    it("should show the inherited delimiter next to inherit", () => {
+        renderComponent({ inheritedDelimiter: "|" });
+
+        expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Inherit (|)");
+    });
+
+    it("should submit without a delimiter when inherit is selected despite an inherited delimiter", () => {
+        const onSubmit = vi.fn();
+        renderComponent({ inheritedDelimiter: "|", onSubmit });
+
+        fireEvent.click(screen.getByText("Export"));
+
+        expect(onSubmit).toHaveBeenCalledWith({ delimiter: undefined });
+    });
+
     it("should render delimiter previews separately from the label", () => {
         renderComponent();
 

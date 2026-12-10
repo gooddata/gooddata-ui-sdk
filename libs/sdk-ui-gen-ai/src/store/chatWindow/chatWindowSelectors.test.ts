@@ -16,6 +16,7 @@ import {
     interactionIntelligenceEnabledSelector,
     isKeyDriverAnalysisMountedSelector,
     isPreviewSelector,
+    reasoningEffortEnabledSelector,
     userContextSelector,
 } from "./chatWindowSelectors.js";
 import {
@@ -334,6 +335,36 @@ describe("hasPinnedContextSelector", () => {
             );
 
             expect(hasPinnedContextSelector(state)).toBe(true);
+        });
+    });
+
+    describe("reasoning effort", () => {
+        const withState = (enableGenAiReasoningEffort: boolean, llmProviderType?: string): RootState => {
+            const state = makeState();
+            return {
+                ...state,
+                [chatWindowSliceName]: {
+                    ...state[chatWindowSliceName],
+                    settings: { enableGenAiReasoningEffort } as IUserWorkspaceSettings,
+                    llmProviderType,
+                },
+            };
+        };
+
+        it("shows the setting when the flag is on and the provider supports effort", () => {
+            expect(reasoningEffortEnabledSelector(withState(true, "OPENAI"))).toBe(true);
+        });
+
+        it("shows the setting while the provider type is unknown", () => {
+            expect(reasoningEffortEnabledSelector(withState(true))).toBe(true);
+        });
+
+        it("hides the setting for the GoodData.AI native provider", () => {
+            expect(reasoningEffortEnabledSelector(withState(true, "GOODDATA_AI"))).toBe(false);
+        });
+
+        it("hides the setting when the flag is off", () => {
+            expect(reasoningEffortEnabledSelector(withState(false, "OPENAI"))).toBe(false);
         });
     });
 });

@@ -12,6 +12,7 @@ import {
     type IExportDefinitionMetadataObjectDefinition,
 } from "../exports/index.js";
 import { type IMetadataObject, type IMetadataObjectDefinition } from "../ldm/metadata/types.js";
+import { type NotificationChannelDestinationType } from "../notificationChannels/index.js";
 import { type Identifier, type ObjRef } from "../objRef/index.js";
 import { type IUnavailableReference } from "../objRef/unavailableReference.js";
 
@@ -95,6 +96,14 @@ export interface IAutomationMetadataObjectBase {
      * Title of the notification channel.
      */
     notificationChannelTitle?: string;
+
+    /**
+     * Destination type of the notification channel.
+     *
+     * @remarks
+     * Undefined when the notification channel was not loaded with the automation.
+     */
+    notificationChannelDestinationType?: NotificationChannelDestinationType;
 
     /**
      * Export definitions of the automation (attachments).
