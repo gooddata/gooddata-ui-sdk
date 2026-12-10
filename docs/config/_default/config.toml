@@ -124,8 +124,11 @@ page = [ "HTML", "MARKDOWN" ]
 # Older versions (/11.61/, ... in the versioned build) get no Markdown copies: llms.txt and agents
 # use the current docs only, and a copy per page doubles the files of every version's API
 # reference (~5.6k pages each), which the Netlify deploy pays for. A page's own `outputs` wins.
+# They are also left out of sitemap.xml, so search engines index only /latest/ (WEB-4711).
+# The pages still build and stay reachable from the version selector.
 [[cascade]]
 outputs = [ "HTML" ]
+sitemap = { disable = true }
 [cascade.target]
 path = "{/[0-9]*,/[0-9]*/**}"
 

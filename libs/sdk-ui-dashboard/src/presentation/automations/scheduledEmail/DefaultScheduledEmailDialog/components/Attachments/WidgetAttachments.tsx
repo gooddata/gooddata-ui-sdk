@@ -30,6 +30,7 @@ export function WidgetAttachments({
     onCsvSettingsChange,
     csvRawSettings,
     onCsvRawSettingsChange,
+    inheritedCsvDelimiter,
     isSlidesExportEnabled,
     isAccessibilityModeEnabled,
     isRawExportEnabled = true,
@@ -144,6 +145,7 @@ export function WidgetAttachments({
                         onCsvSettingsChange={onCsvSettingsChange}
                         csvRawSettings={csvRawSettings}
                         onCsvRawSettingsChange={onCsvRawSettingsChange}
+                        inheritedCsvDelimiter={inheritedCsvDelimiter}
                         mode="widget"
                         exportTemplates={exportTemplates}
                         slidesTemplateIds={slidesTemplateIds}

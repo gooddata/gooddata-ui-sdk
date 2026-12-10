@@ -48,6 +48,41 @@ describe("CsvDelimiterPicker", () => {
         expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Comma");
     });
 
+    it("shows the inherited delimiter next to the Inherit option", () => {
+        renderPicker({ value: getCsvDelimiterState(undefined), inheritedDelimiter: "|" });
+
+        expect(getTrigger()).toHaveTextContent("Inherit (|)");
+
+        openMenu();
+
+        expect(screen.getByRole("menuitemradio", { name: "Inherit (|)" })).toHaveTextContent("Inherit (|)");
+    });
+
+    it("names the Inherit option plainly when the inherited delimiter is unknown", () => {
+        renderPicker({ value: getCsvDelimiterState(undefined) });
+        openMenu();
+
+        expect(screen.getByRole("menuitemradio", { name: "Inherit" })).toBeInTheDocument();
+    });
+
+    it("shows the preview symbol for an inherited tab and the raw character for an inherited custom delimiter", () => {
+        const { rerender } = render(
+            <Wrapped value={getCsvDelimiterState(undefined)} onChange={vi.fn()} inheritedDelimiter={"\t"} />,
+        );
+        expect(getTrigger()).toHaveTextContent("Inherit (⇥)");
+
+        rerender(
+            <Wrapped value={getCsvDelimiterState(undefined)} onChange={vi.fn()} inheritedDelimiter="^" />,
+        );
+        expect(getTrigger()).toHaveTextContent("Inherit (^)");
+    });
+
+    it("shows plain Inherit when the inherited delimiter is unknown", () => {
+        renderPicker({ value: getCsvDelimiterState(undefined) });
+
+        expect(getTrigger()).toHaveTextContent(/^Inherit$/);
+    });
+
     it("exposes the trigger as a button controlling a menu only while open", () => {
         renderPicker();
 

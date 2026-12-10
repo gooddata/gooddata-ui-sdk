@@ -204,7 +204,7 @@ export interface IFilterOptionsContextValue {
 
 export interface IUserContextValue {
     canManageAutomation: (automation: IAutomationMetadataObject) => boolean;
-    isSubscribedToAutomation: (automation: IAutomationMetadataObject) => boolean;
+    canUnsubscribeFromAutomation: (automation: IAutomationMetadataObject) => boolean;
     isCurrentUserByLogin: (userLogin: string) => boolean;
     canPauseAutomation: (automation: IAutomationMetadataObject) => boolean;
     canResumeAutomation: (automation: IAutomationMetadataObject) => boolean;

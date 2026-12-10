@@ -13,7 +13,6 @@ import { type BackendCapabilitiesState } from "./backendCapabilities/backendCapa
 import { type CatalogState } from "./catalog/catalogState.js";
 import { type ConfigState } from "./config/configState.js";
 import { type DashboardPermissionsState } from "./dashboardPermissions/dashboardPermissionsState.js";
-import { type DashboardSummaryWorkflowState } from "./dashboardSummaryWorkflow/dashboardSummaryWorkflowState.js";
 import { type IDrillState } from "./drill/drillState.js";
 import { type IDrillTargets } from "./drillTargets/drillTargetsTypes.js";
 import { type IEntitlementsState } from "./entitlements/entitlementsState.js";
@@ -91,13 +90,6 @@ export type DashboardState = {
     automations: IAutomationsState;
     /** @alpha */
     notificationChannels: INotificationChannelsState;
-
-    /**
-     * Internal state for dashboard summary AI workflow.
-     *
-     * @internal
-     */
-    dashboardSummaryWorkflow: DashboardSummaryWorkflowState;
 
     /**
      * State controlling how exactly the dashboard is rendered.

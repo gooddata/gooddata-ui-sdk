@@ -30,6 +30,7 @@ export function AttachmentPills({
     isCrossFiltering,
     attachmentOptionGroups,
     onAttachmentsSelect,
+    inheritedCsvDelimiter,
 }: IScheduledEmailDialogAttachmentsProps): ReactElement {
     const intl = useIntl();
     const listRef = useRef<HTMLUListElement>(null);
@@ -151,6 +152,7 @@ export function AttachmentPills({
                                     <AttachmentPill
                                         attachment={attachment}
                                         exportTemplates={exportTemplates}
+                                        inheritedCsvDelimiter={inheritedCsvDelimiter}
                                         onChange={(change) => handleChange(attachment.id, change)}
                                         onRemove={() => handleRemove(attachment.id)}
                                     />

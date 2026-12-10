@@ -22,7 +22,7 @@ import {
     useValidationContextValue,
 } from "@gooddata/sdk-ui";
 import { Dropdown, type OverlayPositionType } from "@gooddata/sdk-ui-kit";
-import { _isEmpty } from "@gooddata/util";
+import { _isEmpty, _isEqual } from "@gooddata/util";
 
 import { MediaQueries } from "../constants/MediaQueries.js";
 import { type IFilterButtonCustomIcon } from "../shared/interfaces/index.js";
@@ -65,6 +65,11 @@ export interface IDateFilterCoreProps {
      * Filter option selected before the filter dialog was opened.
      */
     originalSelectedFilterOption: DateFilterOption;
+    /**
+     * Filter option the props hold as not applied yet when all filters are applied at once, the original one
+     * otherwise.
+     */
+    workingSelectedFilterOption?: DateFilterOption;
 
     excludeCurrentPeriod: boolean;
     originalExcludeCurrentPeriod: boolean;
@@ -190,6 +195,7 @@ const getInitialFocus = (
 
 export function DateFilterCore({
     originalSelectedFilterOption,
+    workingSelectedFilterOption,
     originalExcludeCurrentPeriod,
     selectedFilterOption,
     excludeCurrentPeriod,
@@ -248,8 +254,14 @@ export function DateFilterCore({
         }
     };
 
-    // A hidden option only fails the visibility check, so the button can still name it.
-    const canButtonShowSelection = _isEmpty(dropdownBodyProps.errors) || !selectedFilterOption.visible;
+    // A hidden option only fails the visibility check, so the button can still name it. A selection from the
+    // props can be one that cannot be applied, such as a static period with only a start or an end; the button
+    // still names it, only the user's own invalid edits keep the last valid one.
+    const canButtonShowSelection =
+        _isEmpty(dropdownBodyProps.errors) ||
+        !selectedFilterOption.visible ||
+        _isEqual(selectedFilterOption, workingSelectedFilterOption) ||
+        _isEqual(selectedFilterOption, originalSelectedFilterOption);
 
     const lastValidSelectedFilterOption = useLastValidValue(selectedFilterOption, canButtonShowSelection);
 

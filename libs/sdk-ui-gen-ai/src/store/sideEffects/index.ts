@@ -37,6 +37,7 @@ import {
     loadContextObjectsNextPage,
     reloadContextObjects,
 } from "./loadContextObjects.js";
+import { loadLlmProvider } from "./loadLlmProvider.js";
 import { loadSettings } from "./loadSettings.js";
 import { onChatOpenSync } from "./onChatOpenSync.js";
 import { onConversationDelete } from "./onConversationDelete.js";
@@ -88,6 +89,7 @@ export function* rootSaga() {
         [newMessageAction.type, evaluateMessageCompleteAction.type, setCurrentConversationAction.type],
         onConversationActivity,
     );
+    yield takeLatest([setOpenAction.type, loadDataAction.type], loadLlmProvider);
     yield takeLeading(setOpenAction.type, loadAgents);
     yield takeLeading(setOpenAction.type, loadCatalogItems);
     yield takeLeading(loadDataAction.type, loadAgentsInternal);

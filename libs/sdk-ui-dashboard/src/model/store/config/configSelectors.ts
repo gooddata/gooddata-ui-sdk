@@ -12,6 +12,7 @@ import {
     type ISettings,
     type PlatformEdition,
     type WeekStart,
+    resolveCsvDelimiter,
     resolveWeekStart,
 } from "@gooddata/sdk-model";
 import { type ILocale } from "@gooddata/sdk-ui";
@@ -167,6 +168,16 @@ export const selectMaxZoomLevel: DashboardSelector<number | null | undefined> = 
  */
 export const selectWeekStart: DashboardSelector<WeekStart> = createSelector(selectConfig, (state) =>
     resolveWeekStart(state.settings),
+);
+
+/**
+ * Returns the CSV delimiter an export uses when it does not set its own, resolved from
+ * the workspace and organization settings.
+ *
+ * @internal
+ */
+export const selectInheritedCsvDelimiter: DashboardSelector<string> = createSelector(selectConfig, (state) =>
+    resolveCsvDelimiter(state.settings),
 );
 
 /**

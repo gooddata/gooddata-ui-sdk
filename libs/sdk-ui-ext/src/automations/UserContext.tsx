@@ -13,6 +13,7 @@ import { useBackend, useCancelablePromise, useWorkspace } from "@gooddata/sdk-ui
 
 import { type AutomationsScope, type IUserContextValue } from "./types.js";
 import { useAutomationService } from "./useAutomationService.js";
+import { deliversToRecipients } from "./utils.js";
 
 const UserContext = createContext<IUserContextValue | null>(null);
 
@@ -110,12 +111,15 @@ export function UserProvider({ children, scope }: IUserProviderProps) {
         [canManageWorkspace, isCurrentUserByLogin, scope],
     );
 
-    const isSubscribedToAutomation = useCallback(
+    const canUnsubscribeFromAutomation = useCallback(
         (automation: IAutomationMetadataObject): boolean => {
-            return (automation.recipients ?? []).some((user) => {
-                const email = isAutomationUserGroupRecipient(user) ? null : user.email;
-                return isCurrentUserByEmail(email);
-            });
+            return (
+                deliversToRecipients(automation) &&
+                (automation.recipients ?? []).some((user) => {
+                    const email = isAutomationUserGroupRecipient(user) ? null : user.email;
+                    return isCurrentUserByEmail(email);
+                })
+            );
         },
         [isCurrentUserByEmail],
     );
@@ -144,7 +148,7 @@ export function UserProvider({ children, scope }: IUserProviderProps) {
     const contextValue: IUserContextValue = {
         canManageAutomation,
         isCurrentUserByLogin,
-        isSubscribedToAutomation,
+        canUnsubscribeFromAutomation,
         canPauseAutomation,
         canResumeAutomation,
         canTriggerAutomation,

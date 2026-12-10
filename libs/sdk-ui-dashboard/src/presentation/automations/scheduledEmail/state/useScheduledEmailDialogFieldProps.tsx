@@ -7,6 +7,7 @@ import {
     type IInsight,
     type WidgetAttachmentType,
     insightVisualizationType,
+    resolveCsvDelimiter,
 } from "@gooddata/sdk-model";
 import { getInsightVisualizationMeta } from "@gooddata/sdk-ui-ext";
 import { getTimezoneDisplayLabel } from "@gooddata/sdk-ui-kit";
@@ -199,6 +200,7 @@ export function useScheduledEmailDialogWidgetAttachmentsProps(): IScheduledEmail
         onCsvSettingsChange,
         csvRawSettings,
         onCsvRawSettingsChange,
+        inheritedCsvDelimiter: resolveCsvDelimiter(settings),
         isSlidesExportEnabled: enableSlideshowExports,
         isAccessibilityModeEnabled: settings?.enableAccessibilityMode === true,
         isRawExportEnabled: settings?.enableRawExports === true,
@@ -350,6 +352,7 @@ export function useScheduledEmailDialogAttachmentsProps(): IScheduledEmailDialog
         exportTemplates,
         isCrossFiltering,
         ...(attachmentOptionGroups ? { attachmentOptionGroups, onAttachmentsSelect: selectAttachments } : {}),
+        inheritedCsvDelimiter: resolveCsvDelimiter(settings),
     };
 }
 

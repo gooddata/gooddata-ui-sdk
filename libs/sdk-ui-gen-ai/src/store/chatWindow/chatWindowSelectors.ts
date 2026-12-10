@@ -60,9 +60,25 @@ export const contextSetupEnabledSelector: (state: RootState) => boolean = create
     (settings) => settings?.enableAiContextSetup === true,
 );
 
+// Whether the active LLM provider accepts a reasoning effort. When it does not, the chat neither
+// offers the effort setting nor sends a picked effort.
+export const llmProviderTypeSelector: (state: RootState) => string | undefined = createSelector(
+    chatWindowSliceSelector,
+    (state) => state.llmProviderType,
+);
+
+// GoodData.AI native inference takes no reasoning effort. An unknown provider type (not loaded
+// yet, or an older backend) counts as supported.
+export const reasoningEffortSupportedSelector: (state: RootState) => boolean = createSelector(
+    llmProviderTypeSelector,
+    (type) => type !== "GOODDATA_AI",
+);
+
+// Whether the effort setting (Quick / Thinking) is shown.
 export const reasoningEffortEnabledSelector: (state: RootState) => boolean = createSelector(
     settingsSelector,
-    (settings) => settings?.["enableGenAiReasoningEffort"] === true,
+    reasoningEffortSupportedSelector,
+    (settings, supported) => settings?.["enableGenAiReasoningEffort"] === true && supported,
 );
 
 // Whether the agent switcher is usable in the current chat context. It is never usable in preview

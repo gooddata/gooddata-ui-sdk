@@ -26,7 +26,7 @@ export const useAutomationBulkActions = ({
     bulkResumeAutomations,
     setPendingAction,
 }: IUseAutomationBulkActionsProps): IUiAsyncTableBulkAction[] | undefined => {
-    const { canManageAutomation, isSubscribedToAutomation, canPauseAutomation, canResumeAutomation } =
+    const { canManageAutomation, canUnsubscribeFromAutomation, canPauseAutomation, canResumeAutomation } =
         useUser();
     const intl = useIntl();
 
@@ -66,9 +66,9 @@ export const useAutomationBulkActions = ({
     ]);
 
     const bulkUnsubscribeAction = useMemo(() => {
-        const isSubscribedToAllSelected = isAnySelected && selected.every(isSubscribedToAutomation);
+        const canUnsubscribeFromAllSelected = isAnySelected && selected.every(canUnsubscribeFromAutomation);
 
-        if (!isSubscribedToAllSelected) {
+        if (!canUnsubscribeFromAllSelected) {
             return [];
         }
 
@@ -91,7 +91,7 @@ export const useAutomationBulkActions = ({
     }, [
         isAnySelected,
         selected,
-        isSubscribedToAutomation,
+        canUnsubscribeFromAutomation,
         bulkUnsubscribeFromAutomations,
         intl,
         automationsType,

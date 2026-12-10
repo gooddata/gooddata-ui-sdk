@@ -60,6 +60,11 @@ type ChatWindowSliceState = {
      */
     settings?: IUserWorkspaceSettings;
     /**
+     * Type of the workspace's active LLM provider, e.g. `GOODDATA_AI`. Undefined until loaded,
+     * or when the backend does not report it.
+     */
+    llmProviderType?: string;
+    /**
      * Key driver analysis to use for the chat UI.
      */
     keyDriverAnalysis?: IKdaDefinition;
@@ -207,6 +212,9 @@ const chatWindowSlice = createSlice({
             { payload: { settings } }: PayloadAction<{ settings?: IUserWorkspaceSettings }>,
         ) => {
             state.settings = settings;
+        },
+        setLlmProviderTypeAction: (state, { payload: { type } }: PayloadAction<{ type?: string }>) => {
+            state.llmProviderType = type;
         },
         setKeyDriverAnalysisAction: (
             state,
@@ -425,6 +433,7 @@ export const chatWindowSliceReducer: Reducer<ChatWindowSliceState> = chatWindowS
 export const {
     loadDataAction,
     setOpenAction,
+    setLlmProviderTypeAction,
     setHistoryAction,
     setColorPaletteAction,
     setSettingsAction,

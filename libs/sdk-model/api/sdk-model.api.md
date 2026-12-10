@@ -1159,6 +1159,9 @@ export const getChronologicalOrigin: (g: string | undefined) => DateAttributeGra
 export function getCsvDelimiterPreset(delimiter?: string): CsvDelimiterPreset;
 
 // @alpha
+export function getCsvDelimiterPreviewSymbol(delimiter: string): string;
+
+// @alpha
 export function getCsvDelimiterState(delimiter?: string): {
     selectedPreset: CsvDelimiterPreset;
     customDelimiter: string;
@@ -1863,6 +1866,7 @@ export interface IAutomationMetadataObjectBase {
         originalSchedule?: IAutomationSchedule;
     };
     notificationChannel?: string;
+    notificationChannelDestinationType?: NotificationChannelDestinationType;
     notificationChannelTitle?: string;
     recipients?: IAutomationRecipient[];
     schedule?: IAutomationSchedule;
@@ -5113,7 +5117,6 @@ export interface IListedDashboard extends Readonly<Required<IAuditableDates>>, R
     readonly description: string;
     readonly identifier: string;
     readonly ref: ObjRef;
-    readonly summary?: string;
     readonly tabs?: IDashboardTab[];
     readonly tags?: string[];
     readonly title: string;
@@ -10838,6 +10841,9 @@ export type RequiredSettings = Condition<Partial<IPermanentSettings | IFeatureFl
 
 // @alpha
 export type RequiredWorkspacePermissions = Condition<Partial<IPluggableApplicationWorkspacePermissions>>;
+
+// @alpha
+export function resolveCsvDelimiter(settings: ISettings | undefined): string;
 
 // @alpha
 export function resolvePublisherImageUrlV2(url: string, values: Partial<Record<PublisherTextVariableV2, string>>): string | undefined;

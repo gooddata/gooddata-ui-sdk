@@ -3,10 +3,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+    DEFAULT_CSV_DELIMITER,
     getCsvDelimiterPreset,
+    getCsvDelimiterPreviewSymbol,
     getCsvDelimiterState,
     getCsvDelimiterValidationError,
     getCsvDelimiterValue,
+    resolveCsvDelimiter,
 } from "../csvDelimiter.js";
 
 describe("getCsvDelimiterPreset", () => {
@@ -51,6 +54,32 @@ describe("getCsvDelimiterState", () => {
 
     it("maps an unrecognized character to the custom preset carrying that character", () => {
         expect(getCsvDelimiterState("#")).toEqual({ selectedPreset: "custom", customDelimiter: "#" });
+    });
+});
+
+describe("getCsvDelimiterPreviewSymbol", () => {
+    it("maps a built-in character to its preset preview symbol", () => {
+        expect(getCsvDelimiterPreviewSymbol("|")).toBe("|");
+        expect(getCsvDelimiterPreviewSymbol("\t")).toBe("⇥");
+    });
+
+    it("returns an unrecognized character as-is", () => {
+        expect(getCsvDelimiterPreviewSymbol("^")).toBe("^");
+    });
+});
+
+describe("resolveCsvDelimiter", () => {
+    it("returns the configured delimiter", () => {
+        expect(resolveCsvDelimiter({ exportCsvCustomDelimiter: ";" })).toBe(";");
+    });
+
+    it("defaults to the default delimiter when the setting or settings are missing", () => {
+        expect(resolveCsvDelimiter({})).toBe(DEFAULT_CSV_DELIMITER);
+        expect(resolveCsvDelimiter(undefined)).toBe(DEFAULT_CSV_DELIMITER);
+    });
+
+    it("defaults to the default delimiter when the setting is an empty string", () => {
+        expect(resolveCsvDelimiter({ exportCsvCustomDelimiter: "" })).toBe(DEFAULT_CSV_DELIMITER);
     });
 });
 

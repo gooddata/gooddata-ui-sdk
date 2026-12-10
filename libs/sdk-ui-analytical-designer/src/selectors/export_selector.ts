@@ -2,7 +2,10 @@
 
 import { createSelector } from "reselect";
 
+import { resolveCsvDelimiter } from "@gooddata/sdk-model";
+
 import { areBucketsEmpty } from "../store/buckets/helpers/bucket_item_predicates.js";
+import { getFeatureFlagsState } from "../store/feature_flags/feature_flags_selectors.js";
 import {
     isReportOpening as isReportOpeningState,
     isReportSaving as isReportSavingState,
@@ -55,4 +58,11 @@ export function isReportSaving(state: IAppState): boolean {
 
 export function isReportOpening(state: IAppState): boolean {
     return isReportOpeningState(state);
+}
+
+/**
+ * CSV delimiter an export uses when it does not set its own, resolved from the workspace and organization settings.
+ */
+export function getInheritedCsvDelimiter(state: IAppState): string {
+    return resolveCsvDelimiter(getFeatureFlagsState(state));
 }

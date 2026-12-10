@@ -1,6 +1,6 @@
 {
     "name": "gdc-host-ui-template-name-module",
-    "version": "11.72.0-alpha.8",
+    "version": "11.73.0-alpha.0",
     "private": true,
     "description": "{applicationTemplateTitle} host UI module",
     "license": "UNLICENSED",

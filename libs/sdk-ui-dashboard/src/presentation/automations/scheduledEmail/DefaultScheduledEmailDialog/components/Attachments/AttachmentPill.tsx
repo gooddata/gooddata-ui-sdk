@@ -37,6 +37,7 @@ const ALIGN_POINTS: IAlignPoint[] = [
 export interface IAttachmentPillProps {
     attachment: IScheduledEmailDialogAttachment;
     exportTemplates?: IExportTemplate[];
+    inheritedCsvDelimiter?: string;
     onChange: (change: IScheduledEmailDialogAttachmentChange) => void;
     onRemove: () => void;
 }
@@ -48,6 +49,7 @@ export interface IAttachmentPillProps {
 export function AttachmentPill({
     attachment,
     exportTemplates,
+    inheritedCsvDelimiter,
     onChange,
     onRemove,
 }: IAttachmentPillProps): ReactElement {
@@ -129,6 +131,7 @@ export function AttachmentPill({
                 <AttachmentFormatsPopover
                     attachment={attachment}
                     exportTemplates={exportTemplates}
+                    inheritedCsvDelimiter={inheritedCsvDelimiter}
                     idPrefix={idPrefix}
                     ariaAttributes={{ id: ariaAttributes.id }}
                     onApply={(change) => {

@@ -474,6 +474,11 @@ export interface IScheduledEmailDialogWidgetAttachmentsProps {
      */
     onCsvRawSettingsChange: (settings: IExportDefinitionVisualizationObjectSettings) => void;
     /**
+     * CSV delimiter the CSV attachments inherit when they do not set their own; shown next to the
+     * "Inherit" option of the delimiter picker.
+     */
+    inheritedCsvDelimiter?: string;
+    /**
      * Whether the slide-based formats (PPTX, PDF) are offered; when false they are excluded
      * from the add-attachment options.
      */
@@ -688,6 +693,11 @@ export interface IScheduledEmailDialogAttachmentsProps {
      * Attachments that are not offered stay as they are.
      */
     onAttachmentsSelect?: (attachmentIds: string[]) => void;
+    /**
+     * CSV delimiter the CSV attachments inherit when they do not set their own; shown next to the
+     * "Inherit" option of the delimiter picker.
+     */
+    inheritedCsvDelimiter?: string;
 }
 
 /**

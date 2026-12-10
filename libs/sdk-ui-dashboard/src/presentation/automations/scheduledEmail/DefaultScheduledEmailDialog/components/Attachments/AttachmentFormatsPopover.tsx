@@ -56,6 +56,7 @@ function getFormatSettingsKind(
 export interface IAttachmentFormatsPopoverProps {
     attachment: IScheduledEmailDialogAttachment;
     exportTemplates?: IExportTemplate[];
+    inheritedCsvDelimiter?: string;
     /**
      * Prefix of the element ids of the popover; the format checkboxes are `<idPrefix>-format-<format>`.
      */
@@ -85,6 +86,7 @@ const getSettingsButtonId = (idPrefix: string, format: ScheduledEmailDialogAttac
 export function AttachmentFormatsPopover({
     attachment,
     exportTemplates,
+    inheritedCsvDelimiter,
     idPrefix,
     ariaAttributes,
     onApply,
@@ -196,6 +198,7 @@ export function AttachmentFormatsPopover({
                         key={settingsFormat}
                         type={settingsKind.type}
                         settings={effectiveSettings(settingsKind.type)}
+                        inheritedCsvDelimiter={inheritedCsvDelimiter}
                         onCancel={() => closeSettings(settingsFormat)}
                         onSave={(settings) => {
                             setPendingSettings((current) => ({ ...current, [settingsKind.type]: settings }));
@@ -316,11 +319,13 @@ function useFocusFirstControl() {
 function FormatSettingsView({
     type,
     settings,
+    inheritedCsvDelimiter,
     onCancel,
     onSave,
 }: {
     type: IAttachmentSettingsType;
     settings: NonNullable<IScheduledEmailDialogAttachmentSettings[IAttachmentSettingsType]>;
+    inheritedCsvDelimiter?: string;
     onCancel: () => void;
     onSave: (settings: NonNullable<IScheduledEmailDialogAttachmentSettings[IAttachmentSettingsType]>) => void;
 }) {
@@ -334,6 +339,7 @@ function FormatSettingsView({
             <div className="gd-attachment-settings-dropdown-content" ref={contentRef}>
                 <AttachmentSettingsFields
                     form={form}
+                    inheritedCsvDelimiter={inheritedCsvDelimiter}
                     onEnterKeyPress={form.isSaveDisabled ? undefined : save}
                 />
             </div>

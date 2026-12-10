@@ -3,7 +3,7 @@
 import { type ComponentProps, useState } from "react";
 
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { type IExportDefinitionVisualizationObjectSettings } from "@gooddata/sdk-model";
 
@@ -71,6 +71,25 @@ describe("AttachmentSettings", () => {
         openSettings();
 
         expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Inherit");
+    });
+
+    it("should show the inherited CSV delimiter next to inherit", () => {
+        renderComponent({ inheritedCsvDelimiter: "|" });
+
+        openSettings();
+
+        expect(document.querySelector(".s-csv-delimiter-dropdown")).toHaveTextContent("Inherit (|)");
+    });
+
+    it("should save no delimiter when inherit is selected despite an inherited CSV delimiter", () => {
+        const onSettingsChange = vi.fn();
+        renderComponent({ settings: { delimiter: ";" }, inheritedCsvDelimiter: "|", onSettingsChange });
+
+        openSettings();
+        selectDelimiterOption("Inherit");
+        fireEvent.click(screen.getByText("Save"));
+
+        expect(onSettingsChange).toHaveBeenCalledWith({ delimiter: undefined });
     });
 
     it("should prefill existing custom CSV delimiter", () => {
