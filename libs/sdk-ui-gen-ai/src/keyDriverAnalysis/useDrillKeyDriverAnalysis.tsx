@@ -89,7 +89,10 @@ export function useDrillKeyDriverAnalysis({
     const catalogItems = useSelector(catalogItemsSelector);
     const openAnalysis = useOpenKeyDriverAnalysis();
     const [selection, setSelection] = useState<IDrillSelection>();
-    const drillableItems = useMemo(() => getKdaDrillableItems(insight, enabled), [insight, enabled]);
+    const drillableItems = useMemo(
+        () => getKdaDrillableItems(insight, enabled, enableSecondGranularities),
+        [insight, enabled, enableSecondGranularities],
+    );
 
     useEffect(() => {
         setSelection(undefined);

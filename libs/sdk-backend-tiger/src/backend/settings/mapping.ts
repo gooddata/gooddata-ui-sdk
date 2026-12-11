@@ -72,6 +72,7 @@ const TYPE_TO_KEY_MAP = {
     MAX_ZOOM_LEVEL: "maxZoomLevel",
     ACTIVE_CALENDARS: "activeCalendars",
     ENABLE_AI_ON_DATA: "enableAiOnData",
+    CONVERSATION_EXPLORER: "conversationExplorer",
     API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE: "apiEntitiesDefaultContentMediaType",
     EXPORT_CSV_CUSTOM_DELIMITER: "exportCsvCustomDelimiter",
     RESTRICT_BASE_UI: "restrictBaseUi",

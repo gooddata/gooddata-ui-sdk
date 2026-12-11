@@ -830,8 +830,18 @@ describe("helpers", () => {
     });
 
     describe("getChartAlignmentConfiguration", () => {
-        function getCommonChartOptionsMock(width: number, height: number) {
-            const getBoundingClientRect = vi.fn().mockReturnValue({ width, height });
+        interface IAlignedChartMock {
+            options: { chart: { type?: string } };
+            container: Pick<HTMLElement, "offsetWidth" | "offsetHeight"> & {
+                getBoundingClientRect: () => Pick<DOMRect, "width" | "height">;
+            };
+            update: Highcharts.Chart["update"];
+        }
+
+        function getCommonChartOptionsMock(width: number, height: number, drawnScale = 1): IAlignedChartMock {
+            const getBoundingClientRect = vi
+                .fn()
+                .mockReturnValue({ width: width * drawnScale, height: height * drawnScale });
             return {
                 options: {
                     chart: {
@@ -839,6 +849,8 @@ describe("helpers", () => {
                     },
                 },
                 container: {
+                    offsetWidth: width,
+                    offsetHeight: height,
                     getBoundingClientRect,
                 },
                 update: vi.fn(),
@@ -886,6 +898,23 @@ describe("helpers", () => {
                 );
             },
         );
+
+        it.each([
+            ["down", 0.5],
+            ["up", 1.25],
+        ])("sets the margin in the chart's own pixels when a transform scales the chart %s", (_, scale) => {
+            const chart = getCommonChartOptionsMock(200, 300, scale);
+
+            // alignChart reads only the container's size, options.chart.type and update.
+            alignChart(chart as Highcharts.Chart, TOP);
+
+            expect(chart.update).toHaveBeenCalledWith(
+                { chart: expect.objectContaining({ marginBottom: 100 }) },
+                false,
+                false,
+                false,
+            );
+        });
 
         it("should not update when rectangle container is horizontal", () => {
             const chart: any = {

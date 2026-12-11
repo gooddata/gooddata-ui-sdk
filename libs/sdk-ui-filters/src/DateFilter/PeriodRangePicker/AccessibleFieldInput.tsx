@@ -48,6 +48,7 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
     const onEnterCommit = accessibility?.onEnterCommit;
     const onEscapeCommit = accessibility?.onEscapeCommit;
     const ignoreEnter = accessibility?.ignoreEnter ?? false;
+    const hasTimeField = accessibility?.renderTimeField !== undefined;
     // rc-picker sets its invalid flag only on typing and keeps it after a calendar pick replaces the text,
     // so it is trusted only while the field still holds what the user typed.
     const [typedText, setTypedText] = useState<string>();
@@ -103,6 +104,14 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
             if (e.key === "Escape" && side && isCalendarOpen) {
                 onEscapeCommit?.(side);
             }
+            // With time fields, Tab follows the page order to this side's time; rc-picker would jump to the other
+            // date. Leaving the field still commits it.
+            if (e.key === "Tab" && hasTimeField) {
+                if (isCalendarOpen) {
+                    e.stopPropagation();
+                }
+                return;
+            }
             onKeyDown?.(e);
 
             if (isArrowKey(e) || e.key === "Home" || e.key === "End") {
@@ -125,7 +134,16 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
                 onRequestOpen?.();
             }
         },
-        [onKeyDown, isCalendarOpen, onRequestOpen, onEnterCommit, onEscapeCommit, ignoreEnter, side],
+        [
+            onKeyDown,
+            isCalendarOpen,
+            onRequestOpen,
+            onEnterCommit,
+            onEscapeCommit,
+            ignoreEnter,
+            side,
+            hasTimeField,
+        ],
     );
 
     return (
@@ -155,6 +173,7 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
                     }
                 />
             </span>
+            {side ? accessibility?.renderTimeField?.(side) : null}
         </>
     );
 });

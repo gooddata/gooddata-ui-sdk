@@ -18,7 +18,11 @@ import {
     type IUiRelativeDateFilterForm,
     isUiAbsoluteGranularityDateFilterForm,
 } from "../interfaces/index.js";
-import { convertPlatformDateStringToDate } from "../utils/DateConversions.js";
+import {
+    convertPlatformDateStringToDate,
+    normalizePlatformTime,
+    splitPlatformDateTime,
+} from "../utils/DateConversions.js";
 
 const validateVisibility = (filterOption: DateFilterOption): IExtendedDateFilterErrors => {
     const errors: { [key in keyof IDateFilterOptionsByType]?: object } = {};
@@ -42,27 +46,39 @@ const setError = (
     };
 };
 
+// Times of one day compare as text, like the static period form: as dates, a DST-skipped time would shift.
+const isStartAfterEnd = (from: string | undefined, to: string | undefined): boolean => {
+    // Other values (from untyped callers) compare as browser dates.
+    if (typeof from === "string" && typeof to === "string") {
+        const start = splitPlatformDateTime(from);
+        const end = splitPlatformDateTime(to);
+        const startTime = normalizePlatformTime(start.time, true);
+        const endTime = normalizePlatformTime(end.time, true);
+        if (start.date === end.date && startTime && endTime) {
+            return startTime > endTime;
+        }
+    }
+    return (convertPlatformDateStringToDate(from) ?? 0) > (convertPlatformDateStringToDate(to) ?? 0);
+};
+
 // The responsibility to show specific errors and warnings is absolute date filter form component
 // responsibility as the error states are hyper specific to the user input. Here we only check for issues that
 // prevents form submitting.
 const validateAbsoluteForm = (filterOption: IUiAbsoluteDateFilterForm): IExtendedDateFilterErrors => {
     let errors = validateVisibility(filterOption);
 
-    if (filterOption.from === undefined) {
+    // Untyped callers can pass null.
+    if (filterOption.from === undefined || filterOption.from === null) {
         errors = setError(errors, "invalidStartDate");
     }
 
-    if (filterOption.to === undefined) {
+    if (filterOption.to === undefined || filterOption.to === null) {
         errors = setError(errors, "invalidEndDate");
     }
 
     // both dates are correct, lets proceed to checks that requires both dates
-    if (errors.absoluteForm === undefined) {
-        const start = convertPlatformDateStringToDate(filterOption.from) ?? 0;
-        const end = convertPlatformDateStringToDate(filterOption.to) ?? 0;
-        if (start > end) {
-            errors = setError(errors, "startDateAfterEndDate");
-        }
+    if (errors.absoluteForm === undefined && isStartAfterEnd(filterOption.from, filterOption.to)) {
+        errors = setError(errors, "startDateAfterEndDate");
     }
 
     return errors.absoluteForm === undefined ? {} : errors;

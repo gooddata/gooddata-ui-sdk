@@ -58,6 +58,22 @@ describe("UiListbox", () => {
         expect(screen.getByText("Item 4")).toBeInTheDocument();
     });
 
+    it("should render the trailing text inside the option", () => {
+        renderListbox({
+            items: [
+                {
+                    type: "interactive",
+                    id: "en-GB",
+                    stringTitle: "English GB",
+                    trailingText: "17/10/2022, 13:10",
+                    data: "en-GB",
+                },
+            ],
+        });
+
+        expect(screen.getByRole("option")).toHaveTextContent("English GB17/10/2022, 13:10");
+    });
+
     it("should mark selected item", () => {
         renderListbox({ selectedItemId: "item2" });
 

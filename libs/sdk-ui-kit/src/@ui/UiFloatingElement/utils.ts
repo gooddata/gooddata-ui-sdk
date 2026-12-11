@@ -3,7 +3,7 @@
 import { type OffsetOptions, type Placement, type VirtualElement } from "@floating-ui/react";
 
 import { type IRegion } from "../../typings/domUtilities.js";
-import { elementRegion } from "../../utils/domUtilities.js";
+import { drawnElementRegion } from "../../utils/domUtilities.js";
 
 import { type IFloatingAnchor, type ILegacyAlignPoint } from "./types.js";
 
@@ -111,7 +111,7 @@ export function getDimensionsFromRef(ref: HTMLElement | VirtualElement | null): 
     if ("getBoundingClientRect" in ref && typeof ref.getBoundingClientRect === "function") {
         // VirtualElement from floating-ui only has getBoundingClientRect (and optionally contextElement),
         // but no DOM node properties like nodeType. HTMLElement has nodeType.
-        // We must handle VirtualElement separately because elementRegion tries to access .style
+        // We must handle VirtualElement separately because drawnElementRegion tries to access .style
         // which doesn't exist on VirtualElement.
         if (!("nodeType" in ref)) {
             const rect = ref.getBoundingClientRect();
@@ -124,7 +124,7 @@ export function getDimensionsFromRef(ref: HTMLElement | VirtualElement | null): 
                 bottom: rect.bottom,
             };
         }
-        return elementRegion(ref);
+        return drawnElementRegion(ref);
     }
     return { width: 0, height: 0, left: 0, top: 0, right: 0, bottom: 0 };
 }

@@ -6,10 +6,11 @@ import { describe, expect, it } from "vitest";
 
 import {
     DEFAULT_ABSOLUTE_DATE_FILTER_GRANULARITIES,
+    type DateFilterGranularity,
     type IDashboardDateFilterConfig,
     type IDateFilterConfig,
-    deriveAbsoluteFormGranularitiesFromRelativeForm,
     idRef,
+    resolveAbsoluteFormGranularities,
 } from "@gooddata/sdk-model";
 
 import {
@@ -23,7 +24,7 @@ import {
 } from "./dateFilterConfig.test.helpers.js";
 import { mergeDateFilterConfigs } from "./merge.js";
 
-describe("deriveAbsoluteFormGranularitiesFromRelativeForm", () => {
+describe("resolveAbsoluteFormGranularities", () => {
     it("should leave the config unchanged when disabled", () => {
         const config: IDateFilterConfig = {
             ref: idRef("shouldNotSeedWhenDisabled"),
@@ -32,7 +33,7 @@ describe("deriveAbsoluteFormGranularitiesFromRelativeForm", () => {
             selectedOption: absoluteForm.localIdentifier,
         };
 
-        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, false, true)).toEqual(config);
+        expect(resolveAbsoluteFormGranularities(config, false, true)).toEqual(config);
     });
 
     it("should leave the config unchanged when there is no absoluteForm at all, regardless of the flag", () => {
@@ -42,7 +43,7 @@ describe("deriveAbsoluteFormGranularitiesFromRelativeForm", () => {
             selectedOption: allTime.localIdentifier,
         };
 
-        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, true, true)).toEqual(config);
+        expect(resolveAbsoluteFormGranularities(config, true, true)).toEqual(config);
     });
 
     it("should seed the standard-calendar-period subset of relativeForm's granularities, in fixed order, excluding non-standard ones", () => {
@@ -76,7 +77,7 @@ describe("deriveAbsoluteFormGranularitiesFromRelativeForm", () => {
             },
         };
 
-        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, true, true)).toEqual(expected);
+        expect(resolveAbsoluteFormGranularities(config, true, true)).toEqual(expected);
     });
 
     it("should leave the week out while the week granularity is not enabled", () => {
@@ -91,8 +92,7 @@ describe("deriveAbsoluteFormGranularitiesFromRelativeForm", () => {
         };
 
         expect(
-            deriveAbsoluteFormGranularitiesFromRelativeForm(config, true, false).absoluteForm
-                ?.availableGranularities,
+            resolveAbsoluteFormGranularities(config, true, false).absoluteForm?.availableGranularities,
         ).toEqual(["GDC.time.date", "GDC.time.month"]);
     });
 
@@ -111,7 +111,52 @@ describe("deriveAbsoluteFormGranularitiesFromRelativeForm", () => {
             },
         };
 
-        expect(deriveAbsoluteFormGranularitiesFromRelativeForm(config, true, true)).toEqual(expected);
+        expect(resolveAbsoluteFormGranularities(config, true, true)).toEqual(expected);
+    });
+
+    const withListedGranularities = (listed: DateFilterGranularity[]): IDateFilterConfig => ({
+        ref: idRef("listedGranularities"),
+        absoluteForm: { ...absoluteForm, availableGranularities: listed },
+        relativeForm: {
+            ...relativeForm,
+            availableGranularities: ["GDC.time.date", "GDC.time.week_us", "GDC.time.month"],
+        },
+        selectedOption: absoluteForm.localIdentifier,
+    });
+
+    it("should offer the granularities the absolute form lists, in fixed order, instead of the relative form's", () => {
+        const config = withListedGranularities(["GDC.time.year", "GDC.time.minute", "GDC.time.quarter"]);
+
+        expect(
+            resolveAbsoluteFormGranularities(config, true, true).absoluteForm?.availableGranularities,
+        ).toEqual(["GDC.time.quarter", "GDC.time.year"]);
+    });
+
+    it("should leave the week out of the listed granularities while the week granularity is not enabled", () => {
+        const config = withListedGranularities(["GDC.time.date", "GDC.time.week_us"]);
+
+        expect(
+            resolveAbsoluteFormGranularities(config, true, false).absoluteForm?.availableGranularities,
+        ).toEqual(["GDC.time.date"]);
+    });
+
+    it("should offer no granularity, not the relative form's, when the absolute form lists only the week while it is not enabled", () => {
+        const config = withListedGranularities(["GDC.time.week_us"]);
+
+        expect(
+            resolveAbsoluteFormGranularities(config, true, false).absoluteForm?.availableGranularities,
+        ).toEqual([]);
+    });
+
+    it.each([
+        ["no granularity", []],
+        ["only granularities it cannot offer", ["GDC.time.hour", "GDC.time.fiscal_year"]],
+    ] as const)("should fall back to the relative form when the absolute form lists %s", (_case, listed) => {
+        const config = withListedGranularities([...listed]);
+
+        expect(
+            resolveAbsoluteFormGranularities(config, true, true).absoluteForm?.availableGranularities,
+        ).toEqual(["GDC.time.date", "GDC.time.week_us", "GDC.time.month"]);
     });
 });
 

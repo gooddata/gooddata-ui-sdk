@@ -30,3 +30,21 @@ export interface ICatalogFilter {
     label: string;
     group?: TabIconGroups;
 }
+
+export function getSelectedTabNames(
+    tabs: ReadonlyArray<ICatalogFilter>,
+    tabSelectionStates: ReadonlyArray<boolean>,
+): string {
+    return tabs.length
+        ? tabs
+              .reduce((result: Array<string>, tab: ICatalogFilter, index: number) => {
+                  const isTabSelected = tabSelectionStates[index];
+                  if (isTabSelected) {
+                      result.push(tab.name);
+                  }
+
+                  return result;
+              }, [])
+              .join("-")
+        : TabNames.ALL_TAB_NAME;
+}

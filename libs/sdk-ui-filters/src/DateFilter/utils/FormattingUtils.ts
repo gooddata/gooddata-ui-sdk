@@ -14,7 +14,7 @@ import {
     TIME_FORMAT_WITH_SEPARATOR,
 } from "../constants/Platform.js";
 
-import { convertPlatformDateStringToDate } from "./DateConversions.js";
+import { convertPlatformDateStringToDate, hasPlatformTime } from "./DateConversions.js";
 import { convertLocale } from "./dateFnsLocale.js";
 
 export const getLocalizedDateFormat = (locale: string): any => {
@@ -95,7 +95,7 @@ const adjustDatetime = (date: string | Date, isTimeEnabled: boolean, defaultTime
         return date;
     }
 
-    if (isTimeEnabled && date.split(" ").length === 1) {
+    if (isTimeEnabled && !hasPlatformTime(date)) {
         return `${date} ${defaultTime}`;
     }
 

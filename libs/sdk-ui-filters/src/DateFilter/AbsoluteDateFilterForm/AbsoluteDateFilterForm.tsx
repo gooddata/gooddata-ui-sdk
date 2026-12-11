@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { type ReactNode, type RefObject, useRef } from "react";
+import { type ReactNode, type RefObject, useRef, useState } from "react";
 
 import { type DayPickerProps } from "react-day-picker";
 
@@ -171,21 +171,23 @@ export function AbsoluteDateFilterForm({
         Partial<Record<DateFilterGranularity, Pick<AbsoluteFormOption, "from" | "to">>>
     >({});
 
+    // The option the form was opened with. A side emptied on its tab keeps its value when the user leaves the
+    // tab, as only Apply changes the filter.
+    const [openedOption] = useState(selectedFilterOption);
+
     const handleGranularityChange = (granularity: DateFilterGranularity): void => {
         if (granularity === selectedGranularity) {
             return;
         }
         const { from, to } = selectedFilterOption;
-        leftTabRanges.current[selectedGranularity] = { from, to };
+        const opened = getAbsoluteFormTab(openedOption) === selectedGranularity ? openedOption : undefined;
+        leftTabRanges.current[selectedGranularity] = { from: from ?? opened?.from, to: to ?? opened?.to };
         onSelectedFilterOptionChange({
             ...switchAbsoluteFormTab(selectedFilterOption, granularity),
             ...leftTabRanges.current[granularity],
         });
     };
 
-    // TODO MC-5322: time granularity is not supported in the new picker yet - the hour/minute/second can't be
-    // modified, so the selected range always spans the whole day (00:00-23:59[:59] once time is enabled).
-    // This will be added as part of MC-5322.
     const isPeriodPicker = isGranularityEnabled && (showGranularityTabs || isPeriodOption);
     const picker =
         isPeriodPicker && periodGranularity === "GDC.time.week" ? (
@@ -204,7 +206,10 @@ export function AbsoluteDateFilterForm({
             <PeriodRangePicker
                 key={selectedGranularity}
                 granularity={periodGranularity ?? "GDC.time.date"}
-                range={dateFilterValueToPeriodRange(selectedFilterOption)}
+                range={dateFilterValueToPeriodRange(
+                    selectedFilterOption,
+                    isTimeEnabled ? { isSecondsEnabled } : undefined,
+                )}
                 onRangeChange={handlePeriodRangeChange}
                 isMobile={isMobile}
                 weekStart={weekStart}
@@ -214,6 +219,8 @@ export function AbsoluteDateFilterForm({
                 customRangeHint={customRangeHint}
                 onValidityChange={onPeriodRangeValidityChange}
                 shouldOverlayDatePicker={shouldOverlayDatePicker}
+                isTimeEnabled={isTimeEnabled}
+                isSecondsEnabled={isSecondsEnabled}
             />
         ) : (
             <DateRangePicker

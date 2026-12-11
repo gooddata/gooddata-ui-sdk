@@ -113,6 +113,24 @@
         opacity: 0.7;
     }
 
+    &__item-trailing {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 50%;
+        margin-left: auto;
+        overflow: hidden;
+        font-size: 12px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--gd-palette-complementary-6);
+    }
+
+    &__item--isSelected &__item-trailing,
+    &__item--isFocused &__item-trailing {
+        color: inherit;
+        opacity: 0.7;
+    }
+
     // wrapper around the question mark icon to center it vertically
     &__item-explanation {
         display: flex;

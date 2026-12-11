@@ -3249,6 +3249,11 @@ export interface AiActiveObjectIdentification {
     'workspaceId': string;
 }
 
+// @public (undocumented)
+export interface AiAddTagRequest {
+    'tag': string;
+}
+
 // @public
 export interface AiAfmLocalIdentifier {
     // (undocumented)
@@ -5670,6 +5675,91 @@ export interface AiErrorInfo {
 }
 
 // @public (undocumented)
+export interface AiExplorerConversation {
+    'id': string;
+    'lastUpdatedAt': string;
+    'messages': number;
+    // (undocumented)
+    'name': string | null;
+    'tags': Array<string>;
+    'tokens': number;
+    'user': AiNamedRef;
+}
+
+// @public (undocumented)
+export interface AiExplorerConversationDetail {
+    'agents': Array<AiNamedRef>;
+    // (undocumented)
+    'feedback': AiExplorerConversationDetailFeedbackEnum | null;
+    'id': string;
+    'lastUpdatedAt': string;
+    'messages': number;
+    'mode': AiExplorerConversationMode;
+    // (undocumented)
+    'name': string | null;
+    'startedAt': string;
+    // (undocumented)
+    'startedOn': AiStartedOnRef | null;
+    'tags': Array<string>;
+    'tokens': number;
+    'user': AiNamedRef;
+    'workspace': AiNamedRef;
+}
+
+// @public (undocumented)
+export type AiExplorerConversationDetailFeedbackEnum = 'POSITIVE' | 'NEGATIVE' | 'MIXED';
+
+// @public (undocumented)
+export const AiExplorerConversationMode: {
+    readonly USER: 'USER';
+    readonly EVAL: 'EVAL';
+    readonly A2_A: 'A2A';
+};
+
+// @public (undocumented)
+export type AiExplorerConversationMode = typeof AiExplorerConversationMode[keyof typeof AiExplorerConversationMode];
+
+// @public (undocumented)
+export interface AiExplorerConversationPage {
+    'explorerEnabled': boolean;
+    'items': Array<AiExplorerConversation>;
+    // (undocumented)
+    'next': string | null;
+    'retentionDays': number;
+    'total': number;
+}
+
+// @public (undocumented)
+export const AiExplorerFeedback: {
+    readonly POSITIVE: 'POSITIVE';
+    readonly NEGATIVE: 'NEGATIVE';
+    readonly NONE: 'NONE';
+};
+
+// @public (undocumented)
+export type AiExplorerFeedback = typeof AiExplorerFeedback[keyof typeof AiExplorerFeedback];
+
+// @public (undocumented)
+export interface AiExplorerMetric {
+    // (undocumented)
+    'previous': number | null;
+    'series': Array<AiSeriesPoint>;
+    'value': number;
+}
+
+// @public (undocumented)
+export interface AiExplorerSummary {
+    'activeConversations': AiExplorerMetric;
+    'activeUsers': AiExplorerMetric;
+    'newUsers': AiExplorerMetric;
+}
+
+// @public (undocumented)
+export interface AiExplorerTags {
+    'tags': Array<string>;
+}
+
+// @public (undocumented)
 export interface AiFeedback {
     // (undocumented)
     'text'?: string | null;
@@ -6526,6 +6616,13 @@ export interface AiMvfCondition3 {
     'condition': AiCondition4;
     'from': number;
     'to': number;
+}
+
+// @public (undocumented)
+export interface AiNamedRef {
+    'id': string;
+    // (undocumented)
+    'name': string | null;
 }
 
 // @public (undocumented)
@@ -8040,6 +8137,12 @@ export const AiSensitivity: {
 export type AiSensitivity = typeof AiSensitivity[keyof typeof AiSensitivity];
 
 // @public (undocumented)
+export interface AiSeriesPoint {
+    'date': string;
+    'value': number;
+}
+
+// @public (undocumented)
 export const AiShapeType: {
     readonly CIRCLE: 'circle';
     readonly ICON_BY_VALUE: 'iconByValue';
@@ -8133,6 +8236,17 @@ export interface AiSkillsActivatedContent {
 
 // @public (undocumented)
 export type AiSkillsActivatedContentTypeEnum = 'skillsActivated';
+
+// @public (undocumented)
+export interface AiStartedOnRef {
+    'id': string;
+    // (undocumented)
+    'title': string | null;
+    'type': AiStartedOnRefTypeEnum;
+}
+
+// @public (undocumented)
+export type AiStartedOnRefTypeEnum = 'dashboard' | 'document';
 
 // @public (undocumented)
 export interface AiState {
@@ -8229,6 +8343,8 @@ export type AiSummarizeDashboardResponseFilterContextInner = AiDashboardAbsolute
 interface AiSummarizeRequest {
     // (undocumented)
     'dashboardId': string;
+    // (undocumented)
+    'excludeVisualizations'?: Array<string> | null;
     // (undocumented)
     'filterContext'?: Array<AiSummarizeRequestFilterContextInner> | null;
     // (undocumented)
@@ -17772,6 +17888,7 @@ export interface DeclarativeAnalyticsLayer {
     'dashboardPlugins'?: Array<DeclarativeDashboardPlugin>;
     'documents'?: Array<DeclarativePublisherDocument>;
     'documentTemplates'?: Array<DeclarativePublisherDocumentTemplate>;
+    // @deprecated
     'exportDefinitions'?: Array<DeclarativeExportDefinition>;
     'filterContexts'?: Array<DeclarativeFilterContext>;
     'memoryItems'?: Array<DeclarativeMemoryItem>;
@@ -17845,7 +17962,7 @@ export interface DeclarativeAutomation {
         [key: string]: string;
     };
     'evaluationMode'?: DeclarativeAutomationEvaluationModeEnum;
-    // (undocumented)
+    // @deprecated
     'exportDefinitions'?: Array<DeclarativeExportDefinitionIdentifier>;
     'externalRecipients'?: Array<AutomationExternalRecipient>;
     // (undocumented)
@@ -18162,7 +18279,7 @@ export interface DeclarativeDateDataset {
 // @public (undocumented)
 export type DeclarativeDateDatasetGranularitiesEnum = 'SECOND' | 'SECOND_OF_MINUTE' | 'SECOND_OF_DAY' | 'MINUTE' | 'MINUTE_OF_HOUR' | 'MINUTE_OF_DAY' | 'HOUR' | 'HOUR_OF_DAY' | 'DAY' | 'DAY_OF_WEEK' | 'DAY_OF_MONTH' | 'DAY_OF_QUARTER' | 'DAY_OF_YEAR' | 'WEEK' | 'WEEK_OF_YEAR' | 'MONTH' | 'MONTH_OF_YEAR' | 'QUARTER' | 'QUARTER_OF_YEAR' | 'YEAR' | 'FISCAL_DAY_OF_FISCAL_WEEK' | 'FISCAL_DAY_OF_FISCAL_MONTH' | 'FISCAL_DAY_OF_FISCAL_QUARTER' | 'FISCAL_DAY_OF_FISCAL_SEMESTER' | 'FISCAL_DAY_OF_FISCAL_YEAR' | 'FISCAL_WEEK' | 'FISCAL_WEEK_OF_FISCAL_MONTH' | 'FISCAL_WEEK_OF_FISCAL_QUARTER' | 'FISCAL_WEEK_OF_FISCAL_SEMESTER' | 'FISCAL_WEEK_OF_FISCAL_YEAR' | 'FISCAL_MONTH' | 'FISCAL_MONTH_OF_FISCAL_QUARTER' | 'FISCAL_MONTH_OF_FISCAL_SEMESTER' | 'FISCAL_MONTH_OF_FISCAL_YEAR' | 'FISCAL_QUARTER' | 'FISCAL_QUARTER_OF_FISCAL_SEMESTER' | 'FISCAL_QUARTER_OF_FISCAL_YEAR' | 'FISCAL_SEMESTER' | 'FISCAL_SEMESTER_OF_FISCAL_YEAR' | 'FISCAL_YEAR';
 
-// @public (undocumented)
+// @public
 export interface DeclarativeExportDefinition {
     'createdAt'?: string | null;
     // (undocumented)
@@ -18688,7 +18805,7 @@ export interface DeclarativeSetting {
 }
 
 // @public (undocumented)
-export type DeclarativeSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type DeclarativeSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 // @public (undocumented)
 export interface DeclarativeSingleWorkspacePermission {
@@ -19274,6 +19391,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     createEntityDataSources(requestParameters: EntitiesApiCreateEntityDataSourcesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDataSourceOutDocument>;
     createEntityDocuments(requestParameters: EntitiesApiCreateEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutDocument>;
     createEntityDocumentTemplates(requestParameters: EntitiesApiCreateEntityDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentTemplateOutDocument>;
+    // @deprecated
     createEntityExportDefinitions(requestParameters: EntitiesApiCreateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
     createEntityExportTemplates(requestParameters: EntitiesApiCreateEntityExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportTemplateOutDocument>;
     createEntityFilterContexts(requestParameters: EntitiesApiCreateEntityFilterContextsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFilterContextOutDocument>;
@@ -19324,6 +19442,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     deleteEntityDataSources(requestParameters: EntitiesApiDeleteEntityDataSourcesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityDocuments(requestParameters: EntitiesApiDeleteEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityDocumentTemplates(requestParameters: EntitiesApiDeleteEntityDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    // @deprecated
     deleteEntityExportDefinitions(requestParameters: EntitiesApiDeleteEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityExportTemplates(requestParameters: EntitiesApiDeleteEntityExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityFilterContexts(requestParameters: EntitiesApiDeleteEntityFilterContextsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
@@ -19380,6 +19499,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     getAllEntitiesDocuments(requestParameters: EntitiesApiGetAllEntitiesDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutList>;
     getAllEntitiesDocumentTemplates(requestParameters: EntitiesApiGetAllEntitiesDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentTemplateOutList>;
     getAllEntitiesEntitlements(requestParameters?: EntitiesApiGetAllEntitiesEntitlementsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiEntitlementOutList>;
+    // @deprecated
     getAllEntitiesExportDefinitions(requestParameters: EntitiesApiGetAllEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
     getAllEntitiesExportTemplates(requestParameters?: EntitiesApiGetAllEntitiesExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportTemplateOutList>;
     getAllEntitiesFacts(requestParameters: EntitiesApiGetAllEntitiesFactsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFactOutList>;
@@ -19445,6 +19565,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     getEntityDocuments(requestParameters: EntitiesApiGetEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutDocument>;
     getEntityDocumentTemplates(requestParameters: EntitiesApiGetEntityDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentTemplateOutDocument>;
     getEntityEntitlements(requestParameters: EntitiesApiGetEntityEntitlementsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiEntitlementOutDocument>;
+    // @deprecated
     getEntityExportDefinitions(requestParameters: EntitiesApiGetEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
     getEntityExportTemplates(requestParameters: EntitiesApiGetEntityExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportTemplateOutDocument>;
     getEntityFacts(requestParameters: EntitiesApiGetEntityFactsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFactOutDocument>;
@@ -19503,6 +19624,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     patchEntityDataSources(requestParameters: EntitiesApiPatchEntityDataSourcesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDataSourceOutDocument>;
     patchEntityDocuments(requestParameters: EntitiesApiPatchEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutDocument>;
     patchEntityDocumentTemplates(requestParameters: EntitiesApiPatchEntityDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentTemplateOutDocument>;
+    // @deprecated
     patchEntityExportDefinitions(requestParameters: EntitiesApiPatchEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
     patchEntityExportTemplates(requestParameters: EntitiesApiPatchEntityExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportTemplateOutDocument>;
     patchEntityFacts(requestParameters: EntitiesApiPatchEntityFactsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFactOutDocument>;
@@ -19548,6 +19670,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     searchEntitiesDashboardPlugins(requestParameters: EntitiesApiSearchEntitiesDashboardPluginsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDashboardPluginOutList>;
     searchEntitiesDatasets(requestParameters: EntitiesApiSearchEntitiesDatasetsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDatasetOutList>;
     searchEntitiesDocuments(requestParameters: EntitiesApiSearchEntitiesDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutList>;
+    // @deprecated
     searchEntitiesExportDefinitions(requestParameters: EntitiesApiSearchEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
     searchEntitiesFacts(requestParameters: EntitiesApiSearchEntitiesFactsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFactOutList>;
     searchEntitiesFilterContexts(requestParameters: EntitiesApiSearchEntitiesFilterContextsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFilterContextOutList>;
@@ -19580,6 +19703,7 @@ export class EntitiesApi extends MetadataBaseApi implements EntitiesApiInterface
     updateEntityDataSources(requestParameters: EntitiesApiUpdateEntityDataSourcesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDataSourceOutDocument>;
     updateEntityDocuments(requestParameters: EntitiesApiUpdateEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutDocument>;
     updateEntityDocumentTemplates(requestParameters: EntitiesApiUpdateEntityDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentTemplateOutDocument>;
+    // @deprecated
     updateEntityExportDefinitions(requestParameters: EntitiesApiUpdateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
     updateEntityExportTemplates(requestParameters: EntitiesApiUpdateEntityExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportTemplateOutDocument>;
     updateEntityFilterContexts(requestParameters: EntitiesApiUpdateEntityFilterContextsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFilterContextOutDocument>;
@@ -23033,6 +23157,7 @@ export interface EntitiesApiInterface {
     createEntityDataSources(requestParameters: EntitiesApiCreateEntityDataSourcesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDataSourceOutDocument>;
     createEntityDocuments(requestParameters: EntitiesApiCreateEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutDocument>;
     createEntityDocumentTemplates(requestParameters: EntitiesApiCreateEntityDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentTemplateOutDocument>;
+    // @deprecated
     createEntityExportDefinitions(requestParameters: EntitiesApiCreateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
     createEntityExportTemplates(requestParameters: EntitiesApiCreateEntityExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportTemplateOutDocument>;
     createEntityFilterContexts(requestParameters: EntitiesApiCreateEntityFilterContextsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFilterContextOutDocument>;
@@ -23083,6 +23208,7 @@ export interface EntitiesApiInterface {
     deleteEntityDataSources(requestParameters: EntitiesApiDeleteEntityDataSourcesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityDocuments(requestParameters: EntitiesApiDeleteEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityDocumentTemplates(requestParameters: EntitiesApiDeleteEntityDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    // @deprecated
     deleteEntityExportDefinitions(requestParameters: EntitiesApiDeleteEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityExportTemplates(requestParameters: EntitiesApiDeleteEntityExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteEntityFilterContexts(requestParameters: EntitiesApiDeleteEntityFilterContextsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
@@ -23139,6 +23265,7 @@ export interface EntitiesApiInterface {
     getAllEntitiesDocuments(requestParameters: EntitiesApiGetAllEntitiesDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutList>;
     getAllEntitiesDocumentTemplates(requestParameters: EntitiesApiGetAllEntitiesDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentTemplateOutList>;
     getAllEntitiesEntitlements(requestParameters: EntitiesApiGetAllEntitiesEntitlementsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiEntitlementOutList>;
+    // @deprecated
     getAllEntitiesExportDefinitions(requestParameters: EntitiesApiGetAllEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
     getAllEntitiesExportTemplates(requestParameters: EntitiesApiGetAllEntitiesExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportTemplateOutList>;
     getAllEntitiesFacts(requestParameters: EntitiesApiGetAllEntitiesFactsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFactOutList>;
@@ -23204,6 +23331,7 @@ export interface EntitiesApiInterface {
     getEntityDocuments(requestParameters: EntitiesApiGetEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutDocument>;
     getEntityDocumentTemplates(requestParameters: EntitiesApiGetEntityDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentTemplateOutDocument>;
     getEntityEntitlements(requestParameters: EntitiesApiGetEntityEntitlementsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiEntitlementOutDocument>;
+    // @deprecated
     getEntityExportDefinitions(requestParameters: EntitiesApiGetEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
     getEntityExportTemplates(requestParameters: EntitiesApiGetEntityExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportTemplateOutDocument>;
     getEntityFacts(requestParameters: EntitiesApiGetEntityFactsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFactOutDocument>;
@@ -23262,6 +23390,7 @@ export interface EntitiesApiInterface {
     patchEntityDataSources(requestParameters: EntitiesApiPatchEntityDataSourcesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDataSourceOutDocument>;
     patchEntityDocuments(requestParameters: EntitiesApiPatchEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutDocument>;
     patchEntityDocumentTemplates(requestParameters: EntitiesApiPatchEntityDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentTemplateOutDocument>;
+    // @deprecated
     patchEntityExportDefinitions(requestParameters: EntitiesApiPatchEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
     patchEntityExportTemplates(requestParameters: EntitiesApiPatchEntityExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportTemplateOutDocument>;
     patchEntityFacts(requestParameters: EntitiesApiPatchEntityFactsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFactOutDocument>;
@@ -23307,6 +23436,7 @@ export interface EntitiesApiInterface {
     searchEntitiesDashboardPlugins(requestParameters: EntitiesApiSearchEntitiesDashboardPluginsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDashboardPluginOutList>;
     searchEntitiesDatasets(requestParameters: EntitiesApiSearchEntitiesDatasetsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDatasetOutList>;
     searchEntitiesDocuments(requestParameters: EntitiesApiSearchEntitiesDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutList>;
+    // @deprecated
     searchEntitiesExportDefinitions(requestParameters: EntitiesApiSearchEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
     searchEntitiesFacts(requestParameters: EntitiesApiSearchEntitiesFactsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFactOutList>;
     searchEntitiesFilterContexts(requestParameters: EntitiesApiSearchEntitiesFilterContextsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFilterContextOutList>;
@@ -23339,6 +23469,7 @@ export interface EntitiesApiInterface {
     updateEntityDataSources(requestParameters: EntitiesApiUpdateEntityDataSourcesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDataSourceOutDocument>;
     updateEntityDocuments(requestParameters: EntitiesApiUpdateEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutDocument>;
     updateEntityDocumentTemplates(requestParameters: EntitiesApiUpdateEntityDocumentTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentTemplateOutDocument>;
+    // @deprecated
     updateEntityExportDefinitions(requestParameters: EntitiesApiUpdateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
     updateEntityExportTemplates(requestParameters: EntitiesApiUpdateEntityExportTemplatesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportTemplateOutDocument>;
     updateEntityFilterContexts(requestParameters: EntitiesApiUpdateEntityFilterContextsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiFilterContextOutDocument>;
@@ -24566,7 +24697,7 @@ export interface ExecutionResponse {
 
 // @public
 export interface ExecutionResult {
-    'data': Array<object>;
+    'data': Array<any>;
     'dimensionHeaders': Array<DimensionHeader>;
     // (undocumented)
     'grandTotals': Array<ExecutionResultGrandTotal>;
@@ -24586,7 +24717,7 @@ export interface ExecutionResultDataSourceMessage {
 
 // @public
 export interface ExecutionResultGrandTotal {
-    'data': Array<object>;
+    'data': Array<any>;
     'dimensionHeaders': Array<DimensionHeader>;
     'totalDimensions': Array<string>;
 }
@@ -25425,12 +25556,19 @@ export interface ExportDateValue {
 
 // @public
 export class ExportDefinitionControllerApi extends MetadataBaseApi implements ExportDefinitionControllerApiInterface {
+    // @deprecated
     createEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiCreateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     deleteEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiDeleteEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    // @deprecated
     getAllEntitiesExportDefinitions(requestParameters: ExportDefinitionControllerApiGetAllEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
+    // @deprecated
     getEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiGetEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     patchEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiPatchEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     searchEntitiesExportDefinitions(requestParameters: ExportDefinitionControllerApiSearchEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
+    // @deprecated
     updateEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiUpdateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
 }
 
@@ -25515,12 +25653,19 @@ export interface ExportDefinitionControllerApiGetEntityExportDefinitionsRequest 
 
 // @public
 export interface ExportDefinitionControllerApiInterface {
+    // @deprecated
     createEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiCreateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     deleteEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiDeleteEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    // @deprecated
     getAllEntitiesExportDefinitions(requestParameters: ExportDefinitionControllerApiGetAllEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
+    // @deprecated
     getEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiGetEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     patchEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiPatchEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     searchEntitiesExportDefinitions(requestParameters: ExportDefinitionControllerApiSearchEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
+    // @deprecated
     updateEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiUpdateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
 }
 
@@ -25552,12 +25697,19 @@ export interface ExportDefinitionControllerApiUpdateEntityExportDefinitionsReque
 
 // @public
 export class ExportDefinitionsApi extends MetadataBaseApi implements ExportDefinitionsApiInterface {
+    // @deprecated
     createEntityExportDefinitions(requestParameters: ExportDefinitionsApiCreateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     deleteEntityExportDefinitions(requestParameters: ExportDefinitionsApiDeleteEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    // @deprecated
     getAllEntitiesExportDefinitions(requestParameters: ExportDefinitionsApiGetAllEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
+    // @deprecated
     getEntityExportDefinitions(requestParameters: ExportDefinitionsApiGetEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     patchEntityExportDefinitions(requestParameters: ExportDefinitionsApiPatchEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     searchEntitiesExportDefinitions(requestParameters: ExportDefinitionsApiSearchEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
+    // @deprecated
     updateEntityExportDefinitions(requestParameters: ExportDefinitionsApiUpdateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
 }
 
@@ -25642,12 +25794,19 @@ export interface ExportDefinitionsApiGetEntityExportDefinitionsRequest {
 
 // @public
 export interface ExportDefinitionsApiInterface {
+    // @deprecated
     createEntityExportDefinitions(requestParameters: ExportDefinitionsApiCreateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     deleteEntityExportDefinitions(requestParameters: ExportDefinitionsApiDeleteEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+    // @deprecated
     getAllEntitiesExportDefinitions(requestParameters: ExportDefinitionsApiGetAllEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
+    // @deprecated
     getEntityExportDefinitions(requestParameters: ExportDefinitionsApiGetEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     patchEntityExportDefinitions(requestParameters: ExportDefinitionsApiPatchEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
+    // @deprecated
     searchEntitiesExportDefinitions(requestParameters: ExportDefinitionsApiSearchEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
+    // @deprecated
     updateEntityExportDefinitions(requestParameters: ExportDefinitionsApiUpdateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
 }
 
@@ -30974,7 +31133,7 @@ export interface JsonApiAutomationInDocument {
 export interface JsonApiAutomationInRelationships {
     // (undocumented)
     'analyticalDashboard'?: JsonApiAutomationInRelationshipsAnalyticalDashboard;
-    // (undocumented)
+    // @deprecated (undocumented)
     'exportDefinitions'?: JsonApiAutomationInRelationshipsExportDefinitions;
     // (undocumented)
     'notificationChannel'?: JsonApiAutomationInRelationshipsNotificationChannel;
@@ -31215,7 +31374,7 @@ export interface JsonApiAutomationOutRelationships {
     'computedAttributes'?: JsonApiAutomationOutRelationshipsComputedAttributes;
     // (undocumented)
     'createdBy'?: JsonApiAutomationOutRelationshipsCreatedBy;
-    // (undocumented)
+    // @deprecated (undocumented)
     'exportDefinitions'?: JsonApiAutomationOutRelationshipsExportDefinitions;
     // (undocumented)
     'facts'?: JsonApiAutomationOutRelationshipsFacts;
@@ -31471,7 +31630,7 @@ export interface JsonApiAutomationPatchDocument {
 export interface JsonApiAutomationPatchRelationships {
     // (undocumented)
     'analyticalDashboard'?: JsonApiAutomationPatchRelationshipsAnalyticalDashboard;
-    // (undocumented)
+    // @deprecated (undocumented)
     'exportDefinitions'?: JsonApiAutomationPatchRelationshipsExportDefinitions;
     // (undocumented)
     'notificationChannel'?: JsonApiAutomationPatchRelationshipsNotificationChannel;
@@ -33777,7 +33936,7 @@ export type JsonApiExportDefinitionInAttributesRequestPayload = TabularExportReq
 
 // @public (undocumented)
 export interface JsonApiExportDefinitionInDocument {
-    // (undocumented)
+    // @deprecated (undocumented)
     'data': JsonApiExportDefinitionIn;
 }
 
@@ -33848,7 +34007,7 @@ export type JsonApiExportDefinitionOutAttributesRequestPayload = TabularExportRe
 
 // @public (undocumented)
 export interface JsonApiExportDefinitionOutDocument {
-    // (undocumented)
+    // @deprecated (undocumented)
     'data': JsonApiExportDefinitionOut;
     'included'?: Array<JsonApiExportDefinitionOutIncludes>;
     // (undocumented)
@@ -33991,7 +34150,7 @@ export type JsonApiExportDefinitionPatchAttributesRequestPayload = TabularExport
 
 // @public (undocumented)
 export interface JsonApiExportDefinitionPatchDocument {
-    // (undocumented)
+    // @deprecated (undocumented)
     'data': JsonApiExportDefinitionPatch;
 }
 
@@ -34047,7 +34206,7 @@ export type JsonApiExportDefinitionPostOptionalIdAttributesRequestPayload = Tabu
 
 // @public (undocumented)
 export interface JsonApiExportDefinitionPostOptionalIdDocument {
-    // (undocumented)
+    // @deprecated (undocumented)
     'data': JsonApiExportDefinitionPostOptionalId;
 }
 
@@ -37192,7 +37351,7 @@ export interface JsonApiOrganizationSettingInAttributes {
 }
 
 // @public (undocumented)
-export type JsonApiOrganizationSettingInAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type JsonApiOrganizationSettingInAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 // @public (undocumented)
 export interface JsonApiOrganizationSettingInDocument {
@@ -37219,7 +37378,7 @@ export interface JsonApiOrganizationSettingOutAttributes {
 }
 
 // @public (undocumented)
-export type JsonApiOrganizationSettingOutAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type JsonApiOrganizationSettingOutAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 // @public (undocumented)
 export interface JsonApiOrganizationSettingOutDocument {
@@ -37259,7 +37418,7 @@ export interface JsonApiOrganizationSettingOutListMetaDefault {
 export type JsonApiOrganizationSettingOutListMetaDefaultSourceEnum = 'ENVIRONMENT' | 'DEFAULT';
 
 // @public (undocumented)
-export type JsonApiOrganizationSettingOutListMetaDefaultTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type JsonApiOrganizationSettingOutListMetaDefaultTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 // @public (undocumented)
 export type JsonApiOrganizationSettingOutTypeEnum = 'organizationSetting';
@@ -37293,7 +37452,7 @@ export interface JsonApiOrganizationSettingPatchAttributes {
 }
 
 // @public (undocumented)
-export type JsonApiOrganizationSettingPatchAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type JsonApiOrganizationSettingPatchAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 // @public (undocumented)
 export interface JsonApiOrganizationSettingPatchDocument {
@@ -40561,7 +40720,7 @@ export interface JsonApiWorkspaceAutomationOutRelationships {
     'automationResults'?: JsonApiWorkspaceAutomationOutRelationshipsAutomationResults;
     // (undocumented)
     'createdBy'?: JsonApiWorkspaceAutomationOutRelationshipsCreatedBy;
-    // (undocumented)
+    // @deprecated (undocumented)
     'exportDefinitions'?: JsonApiWorkspaceAutomationOutRelationshipsExportDefinitions;
     // (undocumented)
     'modifiedBy'?: JsonApiWorkspaceAutomationOutRelationshipsModifiedBy;
@@ -45228,8 +45387,18 @@ export interface ObjectLinksContainer {
 
 // @public
 export class ObservabilityAi extends AiBaseAPI implements ObservabilityAiInterface {
+    addOrganizationConversationTag(requestParameters: ObservabilityAiAddOrganizationConversationTagRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerTags>;
     getObservabilityOverview(options?: AxiosRequestConfig): AxiosPromise<AiObservabilityOverviewResponse>;
+    getOrganizationConversation(requestParameters: ObservabilityAiGetOrganizationConversationRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerConversationDetail>;
+    getOrganizationConversationSummary(requestParameters?: ObservabilityAiGetOrganizationConversationSummaryRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerSummary>;
+    listOrganizationConversationItems(requestParameters: ObservabilityAiListOrganizationConversationItemsRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationItemListResponse>;
+    listOrganizationConversations(requestParameters?: ObservabilityAiListOrganizationConversationsRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerConversationPage>;
+    listOrganizationConversationSteps(requestParameters: ObservabilityAiListOrganizationConversationStepsRequest, options?: AxiosRequestConfig): AxiosPromise<AiInteractionStepListResponse>;
+    removeOrganizationConversationTag(requestParameters: ObservabilityAiRemoveOrganizationConversationTagRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 }
+
+// @public
+export function ObservabilityAi_AddOrganizationConversationTag(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiAddOrganizationConversationTagRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerTags>;
 
 // @public
 function ObservabilityAi_GetObservabilityOverview(axios: AxiosInstance, basePath: string, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiObservabilityOverviewResponse>;
@@ -45237,11 +45406,117 @@ export { ObservabilityAi_GetObservabilityOverview as GenAiApi_GetObservabilityOv
 export { ObservabilityAi_GetObservabilityOverview }
 
 // @public
+export function ObservabilityAi_GetOrganizationConversation(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiGetOrganizationConversationRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerConversationDetail>;
+
+// @public
+export function ObservabilityAi_GetOrganizationConversationSummary(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiGetOrganizationConversationSummaryRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerSummary>;
+
+// @public
+export function ObservabilityAi_ListOrganizationConversationItems(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiListOrganizationConversationItemsRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiConversationItemListResponse>;
+
+// @public
+export function ObservabilityAi_ListOrganizationConversations(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiListOrganizationConversationsRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerConversationPage>;
+
+// @public
+export function ObservabilityAi_ListOrganizationConversationSteps(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiListOrganizationConversationStepsRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiInteractionStepListResponse>;
+
+// @public
+export function ObservabilityAi_RemoveOrganizationConversationTag(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiRemoveOrganizationConversationTagRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<void>;
+
+// @public
+export interface ObservabilityAiAddOrganizationConversationTagRequest {
+    readonly aiAddTagRequest: AiAddTagRequest;
+    readonly conversationId: string;
+}
+
+// @public
+export function ObservabilityAiAxiosParamCreator_AddOrganizationConversationTag(conversationId: string, aiAddTagRequest: AiAddTagRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
+
+// @public
 export function ObservabilityAiAxiosParamCreator_GetObservabilityOverview(options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
 
 // @public
+export function ObservabilityAiAxiosParamCreator_GetOrganizationConversation(conversationId: string, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
+
+// @public
+export function ObservabilityAiAxiosParamCreator_GetOrganizationConversationSummary(updatedFrom?: string, updatedTo?: string, workspaceId?: Array<string>, agentId?: Array<string>, userId?: Array<string>, feedback?: AiExplorerFeedback, startedOn?: Array<string>, tag?: Array<string>, skill?: Array<string>, mode?: Array<AiExplorerConversationMode>, search?: string, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
+
+// @public
+export function ObservabilityAiAxiosParamCreator_ListOrganizationConversationItems(conversationId: string, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
+
+// @public
+export function ObservabilityAiAxiosParamCreator_ListOrganizationConversations(updatedFrom?: string, updatedTo?: string, workspaceId?: Array<string>, agentId?: Array<string>, userId?: Array<string>, feedback?: AiExplorerFeedback, startedOn?: Array<string>, tag?: Array<string>, skill?: Array<string>, mode?: Array<AiExplorerConversationMode>, search?: string, sort?: 'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'user' | '-user' | 'messages' | '-messages' | 'tokens' | '-tokens', pageSize?: number, cursor?: string, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
+
+// @public
+export function ObservabilityAiAxiosParamCreator_ListOrganizationConversationSteps(conversationId: string, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
+
+// @public
+export function ObservabilityAiAxiosParamCreator_RemoveOrganizationConversationTag(conversationId: string, tag: string, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
+
+// @public
+export interface ObservabilityAiGetOrganizationConversationRequest {
+    readonly conversationId: string;
+}
+
+// @public
+export interface ObservabilityAiGetOrganizationConversationSummaryRequest {
+    readonly agentId?: Array<string>;
+    readonly feedback?: AiExplorerFeedback;
+    readonly mode?: Array<AiExplorerConversationMode>;
+    readonly search?: string;
+    readonly skill?: Array<string>;
+    readonly startedOn?: Array<string>;
+    readonly tag?: Array<string>;
+    readonly updatedFrom?: string;
+    readonly updatedTo?: string;
+    readonly userId?: Array<string>;
+    readonly workspaceId?: Array<string>;
+}
+
+// @public
 export interface ObservabilityAiInterface {
+    addOrganizationConversationTag(requestParameters: ObservabilityAiAddOrganizationConversationTagRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerTags>;
     getObservabilityOverview(options?: AxiosRequestConfig): AxiosPromise<AiObservabilityOverviewResponse>;
+    getOrganizationConversation(requestParameters: ObservabilityAiGetOrganizationConversationRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerConversationDetail>;
+    getOrganizationConversationSummary(requestParameters: ObservabilityAiGetOrganizationConversationSummaryRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerSummary>;
+    listOrganizationConversationItems(requestParameters: ObservabilityAiListOrganizationConversationItemsRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationItemListResponse>;
+    listOrganizationConversations(requestParameters: ObservabilityAiListOrganizationConversationsRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerConversationPage>;
+    listOrganizationConversationSteps(requestParameters: ObservabilityAiListOrganizationConversationStepsRequest, options?: AxiosRequestConfig): AxiosPromise<AiInteractionStepListResponse>;
+    removeOrganizationConversationTag(requestParameters: ObservabilityAiRemoveOrganizationConversationTagRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+}
+
+// @public
+export interface ObservabilityAiListOrganizationConversationItemsRequest {
+    readonly conversationId: string;
+}
+
+// @public
+export interface ObservabilityAiListOrganizationConversationsRequest {
+    readonly agentId?: Array<string>;
+    readonly cursor?: string;
+    readonly feedback?: AiExplorerFeedback;
+    readonly mode?: Array<AiExplorerConversationMode>;
+    readonly pageSize?: number;
+    readonly search?: string;
+    readonly skill?: Array<string>;
+    readonly sort?: 'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'user' | '-user' | 'messages' | '-messages' | 'tokens' | '-tokens';
+    readonly startedOn?: Array<string>;
+    readonly tag?: Array<string>;
+    readonly updatedFrom?: string;
+    readonly updatedTo?: string;
+    readonly userId?: Array<string>;
+    readonly workspaceId?: Array<string>;
+}
+
+// @public
+export interface ObservabilityAiListOrganizationConversationStepsRequest {
+    readonly conversationId: string;
+}
+
+// @public
+export interface ObservabilityAiRemoveOrganizationConversationTagRequest {
+    readonly conversationId: string;
+    readonly tag: string;
 }
 
 // @public
@@ -48559,7 +48834,7 @@ export interface ResolvedSetting {
 }
 
 // @public (undocumented)
-export type ResolvedSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type ResolvedSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 // @public
 export interface ResolveSettingsRequest {

@@ -21,7 +21,7 @@ import { _debounce, _isEqual } from "@gooddata/util";
 import { isClickInsideOwnSubtree } from "../@ui/hooks/useCloseOnOutsideClick.js";
 import { type Alignment, type OverlayPositionType, type SameAsTargetPosition } from "../typings/overlay.js";
 import { type IAlignPoint } from "../typings/positioning.js";
-import { elementRegion, isFixedPosition } from "../utils/domUtilities.js";
+import { drawnElementRegion, elementRegion, isFixedPosition } from "../utils/domUtilities.js";
 import { GOODSTRAP_DRAG_EVENT } from "../utils/drag.js";
 import { DEFAULT_ALIGN_POINTS, getOptimalAlignment, getOverlayStyles } from "../utils/overlay.js";
 import { GOODSTRAP_SCROLLED_EVENT } from "../utils/scroll.js";
@@ -282,8 +282,8 @@ export class Overlay<T = HTMLElement> extends Component<IOverlayProps<T>, IOverl
             return;
         }
         const isSameAsTarget = this.isSameAsTargetPosition(positionType ?? "absolute");
-        const targetRegion = elementRegion(alignTo, isSameAsTarget);
-        const selfRegion = elementRegion(overlay);
+        const targetRegion = drawnElementRegion(alignTo, isSameAsTarget);
+        const selfRegion = drawnElementRegion(overlay);
         const optimalAlign = getOptimalAlignment({
             targetRegion,
             selfRegion,

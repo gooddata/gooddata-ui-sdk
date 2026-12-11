@@ -17,6 +17,39 @@ export const convertDateToPlatformDateString = (
     return date;
 };
 
+/**
+ * Splits a platform date string, "YYYY-MM-DD" with an optional " HH:mm" or " HH:mm:ss", into its day and its time.
+ */
+export const splitPlatformDateTime = (platformDate: string): { date: string; time?: string } => {
+    const [date, time] = platformDate.split(" ");
+    return time === undefined ? { date } : { date, time };
+};
+
+/**
+ * Whether a platform date string carries a time.
+ */
+export const hasPlatformTime = (platformDate: string | undefined): boolean =>
+    !!platformDate && splitPlatformDateTime(platformDate).time !== undefined;
+
+/**
+ * A time of day as "HH:mm", or "HH:mm:ss" with seconds, whether it came with seconds or not. Undefined when it is
+ * not a time of day.
+ */
+export const normalizePlatformTime = (time: string | undefined, withSeconds: boolean): string | undefined => {
+    const parts = /^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/.exec(time ?? "");
+    if (!parts) {
+        return undefined;
+    }
+    const [hours, minutes, seconds = 0] = parts
+        .slice(1)
+        .map((part) => (part === undefined ? 0 : Number(part)));
+    if (hours > 23 || minutes > 59 || seconds > 59) {
+        return undefined;
+    }
+    const pad = (value: number) => String(value).padStart(2, "0");
+    return withSeconds ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}` : `${pad(hours)}:${pad(minutes)}`;
+};
+
 export const convertPlatformDateStringToDate = (
     platformDate: string | Date | undefined | null,
 ): Date | undefined | null => {

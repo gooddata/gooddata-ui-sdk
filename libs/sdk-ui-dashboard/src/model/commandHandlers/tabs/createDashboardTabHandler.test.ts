@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { deriveAbsoluteFormGranularitiesFromRelativeForm, idRef } from "@gooddata/sdk-model";
+import { idRef, resolveAbsoluteFormGranularities } from "@gooddata/sdk-model";
 
 import {
     absoluteForm,
@@ -42,7 +42,7 @@ describe("createDashboardTabHandler", () => {
         const effectiveDateFilterConfig = selectEffectiveDateFilterConfig(Tester!.state());
 
         expect(effectiveDateFilterConfig.absoluteForm).toEqual(
-            deriveAbsoluteFormGranularitiesFromRelativeForm(dateFilterConfig, true, false).absoluteForm,
+            resolveAbsoluteFormGranularities(dateFilterConfig, true, false).absoluteForm,
         );
     });
 });

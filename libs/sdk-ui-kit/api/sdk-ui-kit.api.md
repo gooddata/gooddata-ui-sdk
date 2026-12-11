@@ -553,6 +553,9 @@ export function DropdownTabs(input: IDropdownTagsProps): JSX.Element;
 export const EditableLabel: ForwardRefExoticComponent<IEditableLabelProps & RefAttributes<HTMLDivElement>>;
 
 // @internal
+export function elementScale(element: HTMLElement, rect?: Pick<DOMRect, "width" | "height">): IElementScale;
+
+// @internal
 export function EllipsisText(input: IEllipsisTextProps): JSX.Element;
 
 // @internal (undocumented)
@@ -1297,6 +1300,7 @@ export interface IBucketItemDescriptors {
 // @internal (undocumented)
 export interface IButtonAccessibilityConfig extends IAccessibilityConfigBase, IDropdownButtonAccessibilityConfig {
     ariaDisabled?: AriaAttributes["aria-disabled"];
+    ariaInvalid?: AriaAttributes["aria-invalid"];
 }
 
 // @internal (undocumented)
@@ -2425,6 +2429,7 @@ export interface IDropdownButtonProps {
     // (undocumented)
     accessibilityConfig?: IAccessibilityConfigBase & {
         popupType?: AriaAttributes["aria-haspopup"];
+        ariaInvalid?: AriaAttributes["aria-invalid"];
     };
     // (undocumented)
     buttonRef?: Ref<HTMLElement>;
@@ -2726,6 +2731,12 @@ export interface IEditableLabelState {
     textareaWidth: number;
     // (undocumented)
     value: string;
+}
+
+// @internal
+export interface IElementScale {
+    x: number;
+    y: number;
 }
 
 // @internal (undocumented)
@@ -6784,6 +6795,7 @@ export interface IUiConfigEditorProps {
     labels?: IUiConfigEditorLabels;
     language?: ConfigEditorLanguage;
     languages?: ConfigEditorLanguage[];
+    languageSwitcherPlacement?: "start" | "end";
     onChange: (next: string) => void;
     onLanguageChange?: (next: ConfigEditorLanguage) => void;
     // (undocumented)
@@ -6792,6 +6804,7 @@ export interface IUiConfigEditorProps {
     readOnly?: boolean;
     renderContextMenu?: (props: IUiConfigEditorContextMenuProps) => ReactNode;
     rows?: number;
+    toolbarStart?: ReactNode;
     value: string;
 }
 
@@ -7455,6 +7468,7 @@ export interface IUiListboxInteractiveItem<T> {
     stringTitle: string;
     tooltip?: string;
     tooltipContent?: ReactNode;
+    trailingText?: string;
     // (undocumented)
     type: "interactive";
 }
@@ -8636,6 +8650,24 @@ export interface IUiToastOptions {
 // @internal (undocumented)
 export interface IUiToastsContainerProps {
     dataTestId?: string;
+}
+
+// @internal (undocumented)
+export interface IUiToggleProps {
+    // (undocumented)
+    accessibilityConfig?: IAccessibilityConfigBase;
+    // (undocumented)
+    checked: boolean;
+    // (undocumented)
+    dataTestId?: string;
+    // (undocumented)
+    disabled?: boolean;
+    // (undocumented)
+    id?: string;
+    label?: ReactNode;
+    labelPosition?: UiToggleLabelPosition;
+    // (undocumented)
+    onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
 // @internal (undocumented)
@@ -10450,6 +10482,12 @@ export function UiToastProvider(input: {
 
 // @internal
 export function UiToastsContainer(input: IUiToastsContainerProps): ReactNode;
+
+// @internal
+export const UiToggle: ForwardRefExoticComponent<IUiToggleProps & RefAttributes<HTMLInputElement>>;
+
+// @internal (undocumented)
+export type UiToggleLabelPosition = "start" | "end";
 
 // @internal
 export const UiToolbar: ForwardRefExoticComponent<IUiToolbarProps & RefAttributes<HTMLDivElement>>;

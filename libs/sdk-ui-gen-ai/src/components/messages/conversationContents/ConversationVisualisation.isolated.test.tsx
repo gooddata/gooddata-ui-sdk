@@ -9,8 +9,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type IUserWorkspaceSettings } from "@gooddata/sdk-backend-spi";
 import { type IInsight, type ISeparators, idRef, newBucket, newMeasure } from "@gooddata/sdk-model";
-import { type GoodDataSdkError, NegativeValuesSdkError, NoDataSdkError } from "@gooddata/sdk-ui";
+import {
+    DataViewFacade,
+    type GoodDataSdkError,
+    type IDrillEvent,
+    type IHeaderPredicate,
+    NegativeValuesSdkError,
+    NoDataSdkError,
+} from "@gooddata/sdk-ui";
 
+import {
+    attributeDescriptor,
+    createDrillEvent,
+    measureDescriptor,
+} from "../../../keyDriverAnalysis/drilling.test.fixtures.js";
 import { IntlWrapper } from "../../../localization/IntlWrapper.js";
 import { type IChatConversationLocalItem } from "../../../model.js";
 
@@ -40,8 +52,8 @@ type RecordedProps = {
         clustering?: unknown;
     };
     filters?: unknown;
-    drillableItems?: unknown;
-    onDrill?: unknown;
+    drillableItems?: IHeaderPredicate[];
+    onDrill?: (event: IDrillEvent) => void;
     onError?: (error: GoodDataSdkError) => void;
     onLoadingChanged?: (loadingState: { isLoading: boolean }) => void;
     onExportReady?: () => void;
@@ -142,6 +154,25 @@ function renderVisualisation(
     return render(visualisationElement(visualizationUrl, props, insight));
 }
 
+function drillContext(granularity?: string) {
+    const dataView = createDrillEvent().dataView;
+    const descriptor = attributeDescriptor(granularity ? "date" : "category", granularity);
+    const headers = ["2023-01-01", "2024-01-01"].map((value) => ({
+        ...descriptor,
+        attributeHeaderItem: { uri: value, name: value, normalizedValue: value },
+    }));
+    const resultView = {
+        ...dataView,
+        result: {
+            ...dataView.result,
+            dimensions: [dataView.result.dimensions[0], { headers: [descriptor] }],
+        },
+        headerItems: [dataView.headerItems[0], [headers]],
+    } as unknown as typeof dataView;
+
+    return { dv: DataViewFacade.for(resultView) };
+}
+
 describe("ConversationVisualisation", () => {
     beforeEach(() => {
         rendered.length = 0;
@@ -231,6 +262,57 @@ describe("ConversationVisualisation", () => {
                 size: "medium",
             },
         });
+    });
+
+    it("only advertises chat chart drilling when the execution has eligible date values", () => {
+        const onDrillFired = vi.fn();
+        renderVisualisation(
+            "local:bar",
+            { enableDrilling: true, enableChangeAnalysis: true, onDrillFired },
+            {
+                buckets: [
+                    newBucket(
+                        "measures",
+                        newMeasure("revenue", (measure) => measure.localId("revenue")),
+                    ),
+                ],
+            },
+        );
+
+        const { drillableItems, onDrill } = rendered[0].props;
+        const [predicate] = drillableItems!;
+        expect(predicate(measureDescriptor, drillContext())).toBe(false);
+        expect(predicate(measureDescriptor, drillContext("YEAR"))).toBe(true);
+
+        const categoryEvent = createDrillEvent();
+        categoryEvent.drillContext.intersection = [categoryEvent.drillContext.intersection![0]];
+        act(() => onDrill?.(categoryEvent));
+        expect(onDrillFired).toHaveBeenLastCalledWith(null);
+
+        act(() => onDrill?.(createDrillEvent()));
+        expect(onDrillFired).toHaveBeenLastCalledWith(
+            expect.objectContaining({ keyDriverData: expect.any(Array), event: expect.any(Object) }),
+        );
+    });
+
+    it("passes the second-granularity setting into chat chart drillability", () => {
+        renderVisualisation(
+            "local:bar",
+            { enableDrilling: true, enableChangeAnalysis: true, enableSecondGranularities: true },
+            {
+                buckets: [
+                    newBucket(
+                        "measures",
+                        newMeasure("revenue", (measure) => measure.localId("revenue")),
+                    ),
+                ],
+            },
+        );
+
+        const [predicate] = rendered[0].props.drillableItems!;
+        expect(
+            predicate(measureDescriptor, { dv: DataViewFacade.for(createDrillEvent(1, "SECOND").dataView) }),
+        ).toBe(true);
     });
 
     it("notifies when a visualization renders successfully", () => {

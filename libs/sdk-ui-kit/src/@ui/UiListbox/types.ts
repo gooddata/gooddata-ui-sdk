@@ -35,9 +35,16 @@ export interface IUiListboxInteractiveItem<T> {
     isDisabled?: boolean;
     data: T;
     /**
-     * Text shown muted after the title, e.g. the code of a language.
+     * Text shown muted right after the title, e.g. the code of a language. It flows with the title
+     * text and is truncated together with it.
      */
     secondaryTitle?: string;
+    /**
+     * Text shown muted and aligned to the end of the item, e.g. a sample value of the option. Use
+     * it for a value that describes the option. It takes at most half of the item width and is
+     * truncated with an ellipsis.
+     */
+    trailingText?: string;
     /**
      * Explanation shown in a tooltip next to the title. Also read by screen readers.
      */

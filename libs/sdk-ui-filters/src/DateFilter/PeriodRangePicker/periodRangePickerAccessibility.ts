@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { createContext } from "react";
+import { type ReactNode, createContext } from "react";
 
 import { defineMessages } from "react-intl";
 
@@ -116,6 +116,11 @@ export interface IPeriodRangeAccessibility {
      * for Enter to stand in for.
      */
     ignoreEnter: boolean;
+    /**
+     * Renders the time field of a side right after its date field, so that it follows the date in the tab and
+     * reading order, as it does on screen.
+     */
+    renderTimeField?: (side: PeriodRangeSide) => ReactNode;
 }
 
 /**

@@ -2745,6 +2745,8 @@ export interface IOrganizationSettingsService {
     setAttachmentSizeLimit(size: number): Promise<void>;
     setColorPalette(colorPaletteId: string): Promise<void>;
     // @alpha
+    setConversationExplorer(enabled: boolean): Promise<void>;
+    // @alpha
     setConversationRetentionDays(days: number): Promise<void>;
     // @alpha
     setDashboardFiltersApplyMode(dashboardFiltersApplyMode: DashboardFiltersApplyMode): Promise<void>;
@@ -3846,6 +3848,8 @@ export interface IWorkspaceSettingsService {
     getEnableDrillToUrlByDefault(): Promise<boolean | undefined>;
     // @alpha
     getExportCsvCustomDelimiter(): Promise<string | undefined>;
+    // @alpha
+    getFormatLocale(): Promise<string | undefined>;
     getSettings(): Promise<IWorkspaceSettings>;
     getSettingsForCurrentUser(): Promise<IUserWorkspaceSettings>;
     setActiveCalendars(calendars: IActiveCalendars): Promise<void>;

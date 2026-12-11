@@ -1716,6 +1716,9 @@ export async function ActionsExportAxiosParamCreator_CreateDashboardExportReques
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -1779,6 +1782,9 @@ export async function ActionsExportAxiosParamCreator_CreateDocumentExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGdcDebug !== undefined && xGdcDebug !== null) {
         localVarHeaderParameter['X-Gdc-Debug'] = String(JSON.stringify(xGdcDebug));
     }
@@ -1846,6 +1852,9 @@ export async function ActionsExportAxiosParamCreator_CreateImageExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGdcDebug !== undefined && xGdcDebug !== null) {
         localVarHeaderParameter['X-Gdc-Debug'] = String(JSON.stringify(xGdcDebug));
     }
@@ -1913,6 +1922,9 @@ export async function ActionsExportAxiosParamCreator_CreatePdfExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGdcDebug !== undefined && xGdcDebug !== null) {
         localVarHeaderParameter['X-Gdc-Debug'] = String(JSON.stringify(xGdcDebug));
     }
@@ -1979,6 +1991,9 @@ export async function ActionsExportAxiosParamCreator_CreateRawExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -2042,6 +2057,9 @@ export async function ActionsExportAxiosParamCreator_CreateReportExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGdcDebug !== undefined && xGdcDebug !== null) {
         localVarHeaderParameter['X-Gdc-Debug'] = String(JSON.stringify(xGdcDebug));
     }
@@ -2109,6 +2127,9 @@ export async function ActionsExportAxiosParamCreator_CreateSlidesExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGdcDebug !== undefined && xGdcDebug !== null) {
         localVarHeaderParameter['X-Gdc-Debug'] = String(JSON.stringify(xGdcDebug));
     }
@@ -2175,6 +2196,9 @@ export async function ActionsExportAxiosParamCreator_CreateTabularExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -2238,6 +2262,9 @@ export async function ActionsExportAxiosParamCreator_GetDocumentExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2287,6 +2314,9 @@ export async function ActionsExportAxiosParamCreator_GetDocumentExportMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2336,6 +2366,9 @@ export async function ActionsExportAxiosParamCreator_GetExportedFile(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2385,6 +2418,9 @@ export async function ActionsExportAxiosParamCreator_GetImageExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2434,6 +2470,9 @@ export async function ActionsExportAxiosParamCreator_GetImageExportMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2483,6 +2522,9 @@ export async function ActionsExportAxiosParamCreator_GetMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2532,6 +2574,9 @@ export async function ActionsExportAxiosParamCreator_GetRawExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2581,6 +2626,9 @@ export async function ActionsExportAxiosParamCreator_GetReportExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2630,6 +2678,9 @@ export async function ActionsExportAxiosParamCreator_GetReportExportMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2679,6 +2730,9 @@ export async function ActionsExportAxiosParamCreator_GetSlidesExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2728,6 +2782,9 @@ export async function ActionsExportAxiosParamCreator_GetSlidesExportMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2777,6 +2834,9 @@ export async function ActionsExportAxiosParamCreator_GetTabularExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -4272,6 +4332,9 @@ export async function ImageExportExportAxiosParamCreator_CreateImageExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGdcDebug !== undefined && xGdcDebug !== null) {
         localVarHeaderParameter['X-Gdc-Debug'] = String(JSON.stringify(xGdcDebug));
     }
@@ -4339,6 +4402,9 @@ export async function ImageExportExportAxiosParamCreator_GetImageExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -4388,6 +4454,9 @@ export async function ImageExportExportAxiosParamCreator_GetImageExportMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -4668,6 +4737,9 @@ export async function RawExportExportAxiosParamCreator_CreateRawExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -4731,6 +4803,9 @@ export async function RawExportExportAxiosParamCreator_GetRawExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -4936,6 +5011,9 @@ export async function ReportExportExportAxiosParamCreator_CreateDocumentExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGdcDebug !== undefined && xGdcDebug !== null) {
         localVarHeaderParameter['X-Gdc-Debug'] = String(JSON.stringify(xGdcDebug));
     }
@@ -5003,6 +5081,9 @@ export async function ReportExportExportAxiosParamCreator_CreateReportExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGdcDebug !== undefined && xGdcDebug !== null) {
         localVarHeaderParameter['X-Gdc-Debug'] = String(JSON.stringify(xGdcDebug));
     }
@@ -5070,6 +5151,9 @@ export async function ReportExportExportAxiosParamCreator_GetDocumentExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -5119,6 +5203,9 @@ export async function ReportExportExportAxiosParamCreator_GetDocumentExportMetad
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -5168,6 +5255,9 @@ export async function ReportExportExportAxiosParamCreator_GetReportExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -5217,6 +5307,9 @@ export async function ReportExportExportAxiosParamCreator_GetReportExportMetadat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -5718,6 +5811,9 @@ export async function SlidesExportExportAxiosParamCreator_CreateSlidesExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGdcDebug !== undefined && xGdcDebug !== null) {
         localVarHeaderParameter['X-Gdc-Debug'] = String(JSON.stringify(xGdcDebug));
     }
@@ -5785,6 +5881,9 @@ export async function SlidesExportExportAxiosParamCreator_GetSlidesExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -5834,6 +5933,9 @@ export async function SlidesExportExportAxiosParamCreator_GetSlidesExportMetadat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -6118,6 +6220,9 @@ export async function TabularExportExportAxiosParamCreator_CreateDashboardExport
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -6180,6 +6285,9 @@ export async function TabularExportExportAxiosParamCreator_CreateTabularExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -6243,6 +6351,9 @@ export async function TabularExportExportAxiosParamCreator_GetTabularExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -6524,6 +6635,9 @@ export async function VisualExportExportAxiosParamCreator_CreatePdfExport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGdcDebug !== undefined && xGdcDebug !== null) {
         localVarHeaderParameter['X-Gdc-Debug'] = String(JSON.stringify(xGdcDebug));
     }
@@ -6591,6 +6705,9 @@ export async function VisualExportExportAxiosParamCreator_GetExportedFile(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -6640,6 +6757,9 @@ export async function VisualExportExportAxiosParamCreator_GetMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);

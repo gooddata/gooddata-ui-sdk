@@ -10,12 +10,14 @@ import {
     useRef,
 } from "react";
 
+import { ColumnAutoSizeModule, _HorizontalResizeModule } from "ag-grid-community";
 import { AllEnterpriseModule, LicenseManager, ModuleRegistry } from "ag-grid-enterprise";
 import { AgGridReact } from "ag-grid-react";
 
 import { IntlWrapper } from "@gooddata/sdk-ui";
 import { OverlayController, OverlayControllerProvider } from "@gooddata/sdk-ui-kit";
 import { ThemeContextProvider } from "@gooddata/sdk-ui-theme-provider";
+import { installScaledAgGrid } from "@gooddata/sdk-ui-vis-commons";
 
 import { AvoidResizeFlickering } from "./components/AvoidResizeFlickering.js";
 import { DrillableCellHintProvider } from "./components/Cell/DrillableCellHint.js";
@@ -44,6 +46,8 @@ import { type ICorePivotTableNextProps } from "./types/internal.js";
 import { type IPivotTableNextProps } from "./types/public.js";
 
 const pivotOverlayController = OverlayController.getInstance(OVERLAY_CONTROLLER_Z_INDEX);
+
+installScaledAgGrid([ColumnAutoSizeModule, _HorizontalResizeModule]);
 
 /**
  * PivotTableNext is the new pivot table component built on AG Grid Enterprise.

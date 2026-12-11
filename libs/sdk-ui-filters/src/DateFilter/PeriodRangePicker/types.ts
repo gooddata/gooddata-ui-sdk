@@ -19,8 +19,9 @@ export type PeriodRangePickerGranularity = "GDC.time.date" | DatePeriodGranulari
  * An absolute range of the picker's granularity.
  *
  * @remarks
- * For the "GDC.time.date" granularity, 'from' and 'to' are days. For the other granularities they are the first
- * and last period of that granularity.
+ * For the "GDC.time.date" granularity, 'from' and 'to' are days, with their time when
+ * {@link IPeriodRangePickerProps.isTimeEnabled} is set. For the other granularities they are the first and last
+ * period of that granularity.
  *
  * @alpha
  */
@@ -59,4 +60,12 @@ export interface IPeriodRangePickerProps {
      * clipping ancestor of the picker does not cut it off. Defaults to false.
      */
     shouldOverlayDatePicker?: boolean;
+    /**
+     * Adds a start and an end time to the days of the "GDC.time.date" granularity. The days in `range` then
+     * carry their time, "YYYY-MM-DD HH:mm", or "YYYY-MM-DD HH:mm:ss" with `isSecondsEnabled`. A day without a
+     * time starts at 00:00 and ends at 23:59. Ignored for the other granularities. Defaults to false.
+     */
+    isTimeEnabled?: boolean;
+    /** Adds seconds to the times of `isTimeEnabled`. Defaults to false. */
+    isSecondsEnabled?: boolean;
 }

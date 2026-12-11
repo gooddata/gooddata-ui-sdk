@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-tiger, sdk-model, sdk-ui-dashboard: The Static period tabs of dashboard date filters can be set by absoluteForm.granularities in the dateFilterConfig setting. Without it, the tabs still follow the granularities of the relative form.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

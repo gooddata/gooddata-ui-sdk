@@ -130,6 +130,7 @@ export const TigerFeatureDefinitions = {
     enableComputedAttributes: booleanFeature(false),
     enableBusinessBriefingReportsApp: booleanFeature(false),
     enableReportsSubsections: booleanFeature(false),
+    enablePublisherVisualizationScaling: booleanFeature(false),
     enableGenAiReportTakeaways: booleanFeature(false),
     enableEmbeddingWriteCommands: booleanFeature(false),
     enableEmbeddingOriginValidation: booleanFeature(false),

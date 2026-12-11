@@ -1482,6 +1482,8 @@ export interface IPeriodRangePickerProps {
     granularity: PeriodRangePickerGranularity;
     // (undocumented)
     isMobile: boolean;
+    isSecondsEnabled?: boolean;
+    isTimeEnabled?: boolean;
     // (undocumented)
     onRangeChange: (newRange: IPeriodRange) => void;
     onValidityChange?: (isValid: boolean) => void;

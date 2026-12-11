@@ -10,6 +10,11 @@
             "description": "GoodData.CN endpoint"
         }
     ],
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ],
     "tags": [
         {
             "name": "actions",
@@ -495,7 +500,11 @@
                                 "type": "string"
                             }
                         },
-                        "example": "US,CA,MX"
+                        "example": [
+                            "US",
+                            "CA",
+                            "MX"
+                        ]
                     }
                 ],
                 "responses": {
@@ -574,7 +583,11 @@
                                 "type": "string"
                             }
                         },
-                        "example": "US,CA,MX"
+                        "example": [
+                            "US",
+                            "CA",
+                            "MX"
+                        ]
                     }
                 ],
                 "responses": {
@@ -1778,6 +1791,13 @@
                     }
                 },
                 "description": "Current cache usage of the workspace."
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "An API token, or a JWT signed with a key registered as the organization's JWK. Browser sessions use the OIDC login cookie instead; it is not meant for API clients.",
+                "scheme": "bearer"
             }
         }
     }

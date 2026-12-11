@@ -1029,7 +1029,7 @@ export interface ExecutionResult {
     /**
      * A multi-dimensional array of computed results. The most common one being a 2-dimensional array. The arrays can be composed of Double or null values.
      */
-    'data': Array<object>;
+    'data': Array<any>;
     /**
      * An array containing dimension headers. The size of the array corresponds to the number of dimensions. Their order corresponds to the dimension order in the execution result spec.
      */
@@ -1068,7 +1068,7 @@ export interface ExecutionResultGrandTotal {
     /**
      * A multi-dimensional array of computed results. The most common one being a 2-dimensional array. The arrays can be composed of Double or null values.
      */
-    'data': Array<object>;
+    'data': Array<any>;
     /**
      * Contains headers for a subset of `totalDimensions` in which the totals are grand totals.
      */
@@ -2895,6 +2895,9 @@ export async function AILakeApiAxiosParamCreator_AddAiLakeDatabaseDataSource(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -2958,6 +2961,9 @@ export async function AILakeApiAxiosParamCreator_AnalyzeStatistics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (operationId !== undefined && operationId !== null) {
         localVarHeaderParameter['operation-id'] = String(operationId);
     }
@@ -3023,6 +3029,9 @@ export async function AILakeApiAxiosParamCreator_DeprovisionAiLakeDatabaseInstan
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (cascade !== undefined) {
         localVarQueryParameter['cascade'] = cascade;
     }
@@ -3076,6 +3085,9 @@ export async function AILakeApiAxiosParamCreator_GetAiLakeDatabaseInstance(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -3121,6 +3133,9 @@ export async function AILakeApiAxiosParamCreator_GetAiLakeOperation(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -3166,6 +3181,9 @@ export async function AILakeApiAxiosParamCreator_GetAiLakeServiceStatus(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -3214,6 +3232,9 @@ export async function AILakeApiAxiosParamCreator_ListAiLakeDatabaseDataSources(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -3270,6 +3291,9 @@ export async function AILakeApiAxiosParamCreator_ListAiLakeDatabaseInstances(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -3326,6 +3350,9 @@ export async function AILakeApiAxiosParamCreator_ListAiLakeObjectStorages(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -3382,6 +3409,9 @@ export async function AILakeApiAxiosParamCreator_ListAiLakeServices(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -3439,6 +3469,9 @@ export async function AILakeApiAxiosParamCreator_ProvisionAiLakeDatabaseInstance
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (operationId !== undefined && operationId !== null) {
         localVarHeaderParameter['operation-id'] = String(operationId);
     }
@@ -3507,6 +3540,9 @@ export async function AILakeApiAxiosParamCreator_RefreshAiLakeDataSource(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (operationId !== undefined && operationId !== null) {
         localVarHeaderParameter['operation-id'] = String(operationId);
     }
@@ -3560,6 +3596,9 @@ export async function AILakeApiAxiosParamCreator_RemoveAiLakeDatabaseDataSource(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -3613,6 +3652,9 @@ export async function AILakeApiAxiosParamCreator_RunAiLakeServiceCommand(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (operationId !== undefined && operationId !== null) {
         localVarHeaderParameter['operation-id'] = String(operationId);
     }
@@ -3679,6 +3721,9 @@ export async function AILakeApiAxiosParamCreator_UpdateAiLakeDatabaseDataSource(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -4843,6 +4888,9 @@ export async function AILakeDatabasesApiAxiosParamCreator_AddAiLakeDatabaseDataS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -4906,6 +4954,9 @@ export async function AILakeDatabasesApiAxiosParamCreator_AnalyzeStatistics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (operationId !== undefined && operationId !== null) {
         localVarHeaderParameter['operation-id'] = String(operationId);
     }
@@ -4971,6 +5022,9 @@ export async function AILakeDatabasesApiAxiosParamCreator_DeprovisionAiLakeDatab
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (cascade !== undefined) {
         localVarQueryParameter['cascade'] = cascade;
     }
@@ -5024,6 +5078,9 @@ export async function AILakeDatabasesApiAxiosParamCreator_GetAiLakeDatabaseInsta
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -5072,6 +5129,9 @@ export async function AILakeDatabasesApiAxiosParamCreator_ListAiLakeDatabaseData
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -5128,6 +5188,9 @@ export async function AILakeDatabasesApiAxiosParamCreator_ListAiLakeDatabaseInst
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -5184,6 +5247,9 @@ export async function AILakeDatabasesApiAxiosParamCreator_ListAiLakeObjectStorag
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -5241,6 +5307,9 @@ export async function AILakeDatabasesApiAxiosParamCreator_ProvisionAiLakeDatabas
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (operationId !== undefined && operationId !== null) {
         localVarHeaderParameter['operation-id'] = String(operationId);
     }
@@ -5309,6 +5378,9 @@ export async function AILakeDatabasesApiAxiosParamCreator_RefreshAiLakeDataSourc
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (operationId !== undefined && operationId !== null) {
         localVarHeaderParameter['operation-id'] = String(operationId);
     }
@@ -5362,6 +5434,9 @@ export async function AILakeDatabasesApiAxiosParamCreator_RemoveAiLakeDatabaseDa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -5410,6 +5485,9 @@ export async function AILakeDatabasesApiAxiosParamCreator_UpdateAiLakeDatabaseDa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -6288,6 +6366,9 @@ export async function AILakeServicesOperationsApiAxiosParamCreator_GetAiLakeOper
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -6333,6 +6414,9 @@ export async function AILakeServicesOperationsApiAxiosParamCreator_GetAiLakeServ
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -6377,6 +6461,9 @@ export async function AILakeServicesOperationsApiAxiosParamCreator_ListAiLakeSer
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -6442,6 +6529,9 @@ export async function AILakeServicesOperationsApiAxiosParamCreator_RunAiLakeServ
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (operationId !== undefined && operationId !== null) {
         localVarHeaderParameter['operation-id'] = String(operationId);
     }
@@ -6806,6 +6896,9 @@ export async function ActionsApiAxiosParamCreator_AiChat(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -6851,6 +6944,9 @@ export async function ActionsApiAxiosParamCreator_AiChatHistory(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -6896,6 +6992,9 @@ export async function ActionsApiAxiosParamCreator_AiChatStream(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -6941,6 +7040,9 @@ export async function ActionsApiAxiosParamCreator_AiChatUsage(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -6994,6 +7096,9 @@ export async function ActionsApiAxiosParamCreator_AnomalyDetection(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -7063,6 +7168,9 @@ export async function ActionsApiAxiosParamCreator_AnomalyDetectionResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -7119,6 +7227,9 @@ export async function ActionsApiAxiosParamCreator_CancelExecutions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -7181,6 +7292,9 @@ export async function ActionsApiAxiosParamCreator_CancelFlows(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -7243,6 +7357,9 @@ export async function ActionsApiAxiosParamCreator_ChangeAnalysis(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -7306,6 +7423,9 @@ export async function ActionsApiAxiosParamCreator_ChangeAnalysisResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -7359,6 +7479,9 @@ export async function ActionsApiAxiosParamCreator_Clustering(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -7428,6 +7551,9 @@ export async function ActionsApiAxiosParamCreator_ClusteringResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -7487,6 +7613,9 @@ export async function ActionsApiAxiosParamCreator_ComputeLabelElementsPost(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -7563,6 +7692,9 @@ export async function ActionsApiAxiosParamCreator_ComputeReport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -7636,6 +7768,9 @@ export async function ActionsApiAxiosParamCreator_ComputeReportForVisualizationO
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -7702,6 +7837,9 @@ export async function ActionsApiAxiosParamCreator_ComputeValidDescendants(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -7764,6 +7902,9 @@ export async function ActionsApiAxiosParamCreator_ComputeValidObjects(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -7826,6 +7967,9 @@ export async function ActionsApiAxiosParamCreator_ExecuteFlow(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -7889,6 +8033,9 @@ export async function ActionsApiAxiosParamCreator_ExplainAFM(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (explainType !== undefined) {
         localVarQueryParameter['explainType'] = explainType;
     }
@@ -7960,6 +8107,9 @@ export async function ActionsApiAxiosParamCreator_Forecast(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -8029,6 +8179,9 @@ export async function ActionsApiAxiosParamCreator_ForecastResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -8085,6 +8238,9 @@ export async function ActionsApiAxiosParamCreator_GenerateDescription(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -8147,6 +8303,9 @@ export async function ActionsApiAxiosParamCreator_GenerateTitle(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -8206,6 +8365,9 @@ export async function ActionsApiAxiosParamCreator_GetQualityIssues(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -8255,6 +8417,9 @@ export async function ActionsApiAxiosParamCreator_GetQualityIssuesCalculationSta
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -8304,6 +8469,9 @@ export async function ActionsApiAxiosParamCreator_KeyDriverAnalysis(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -8373,6 +8541,9 @@ export async function ActionsApiAxiosParamCreator_KeyDriverAnalysisResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -8426,6 +8597,9 @@ export async function ActionsApiAxiosParamCreator_ListFlowOperations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -8470,6 +8644,9 @@ export async function ActionsApiAxiosParamCreator_ListLlmProviderModels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -8529,6 +8706,9 @@ export async function ActionsApiAxiosParamCreator_ListLlmProviderModelsById(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -8574,6 +8754,9 @@ export async function ActionsApiAxiosParamCreator_MemoryCreatedByUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -8623,6 +8806,9 @@ export async function ActionsApiAxiosParamCreator_OutlierDetection(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -8692,6 +8878,9 @@ export async function ActionsApiAxiosParamCreator_OutlierDetectionResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -8745,6 +8934,9 @@ export async function ActionsApiAxiosParamCreator_ResolveLlmEndpoints(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -8794,6 +8986,9 @@ export async function ActionsApiAxiosParamCreator_RetrieveExecutionMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -8847,6 +9042,9 @@ export async function ActionsApiAxiosParamCreator_RetrieveFlowResultBinary(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (rowOffset !== undefined) {
         localVarQueryParameter['rowOffset'] = rowOffset;
     }
@@ -8912,6 +9110,9 @@ export async function ActionsApiAxiosParamCreator_RetrieveFlowResultMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -8965,6 +9166,9 @@ export async function ActionsApiAxiosParamCreator_RetrieveFlowResultTable(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (rowOffset !== undefined) {
         localVarQueryParameter['rowOffset'] = rowOffset;
     }
@@ -9034,6 +9238,9 @@ export async function ActionsApiAxiosParamCreator_RetrieveResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset) {
         localVarQueryParameter['offset'] = offset.join(COLLECTION_FORMATS.csv);
     }
@@ -9100,6 +9307,9 @@ export async function ActionsApiAxiosParamCreator_RetrieveResultBinary(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGDCCANCELTOKEN !== undefined && xGDCCANCELTOKEN !== null) {
         localVarHeaderParameter['X-GDC-CANCEL-TOKEN'] = String(xGDCCANCELTOKEN);
     }
@@ -9153,6 +9363,9 @@ export async function ActionsApiAxiosParamCreator_StreamExecutionProgress(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -9197,6 +9410,9 @@ export async function ActionsApiAxiosParamCreator_TestLlmProvider(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -9257,6 +9473,9 @@ export async function ActionsApiAxiosParamCreator_TestLlmProviderById(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -9316,6 +9535,9 @@ export async function ActionsApiAxiosParamCreator_TrendingObjects(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -9361,6 +9583,9 @@ export async function ActionsApiAxiosParamCreator_TriggerQualityIssuesCalculatio
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -9402,6 +9627,9 @@ export async function ActionsApiAxiosParamCreator_ValidateLLMEndpoint(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -9447,6 +9675,9 @@ export async function ActionsApiAxiosParamCreator_ValidateLLMEndpointById(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -12927,6 +13158,9 @@ export async function ComputationApiAxiosParamCreator_CancelExecutions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -12989,6 +13223,9 @@ export async function ComputationApiAxiosParamCreator_ChangeAnalysis(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -13052,6 +13289,9 @@ export async function ComputationApiAxiosParamCreator_ChangeAnalysisResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -13103,6 +13343,9 @@ export async function ComputationApiAxiosParamCreator_ComputeLabelElementsPost(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -13179,6 +13422,9 @@ export async function ComputationApiAxiosParamCreator_ComputeReport(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -13252,6 +13498,9 @@ export async function ComputationApiAxiosParamCreator_ComputeReportForVisualizat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -13318,6 +13567,9 @@ export async function ComputationApiAxiosParamCreator_ComputeValidDescendants(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -13380,6 +13632,9 @@ export async function ComputationApiAxiosParamCreator_ComputeValidObjects(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -13443,6 +13698,9 @@ export async function ComputationApiAxiosParamCreator_ExplainAFM(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (explainType !== undefined) {
         localVarQueryParameter['explainType'] = explainType;
     }
@@ -13510,6 +13768,9 @@ export async function ComputationApiAxiosParamCreator_KeyDriverAnalysis(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -13579,6 +13840,9 @@ export async function ComputationApiAxiosParamCreator_KeyDriverAnalysisResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -13636,6 +13900,9 @@ export async function ComputationApiAxiosParamCreator_OutlierDetection(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -13705,6 +13972,9 @@ export async function ComputationApiAxiosParamCreator_OutlierDetectionResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -13762,6 +14032,9 @@ export async function ComputationApiAxiosParamCreator_RetrieveExecutionMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -13815,6 +14088,9 @@ export async function ComputationApiAxiosParamCreator_RetrieveResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset) {
         localVarQueryParameter['offset'] = offset.join(COLLECTION_FORMATS.csv);
     }
@@ -13881,6 +14157,9 @@ export async function ComputationApiAxiosParamCreator_RetrieveResultBinary(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (xGDCCANCELTOKEN !== undefined && xGDCCANCELTOKEN !== null) {
         localVarHeaderParameter['X-GDC-CANCEL-TOKEN'] = String(xGDCCANCELTOKEN);
     }
@@ -13934,6 +14213,9 @@ export async function ComputationApiAxiosParamCreator_StreamExecutionProgress(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -15306,6 +15588,9 @@ export async function FlowApiAxiosParamCreator_CancelFlows(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -15368,6 +15653,9 @@ export async function FlowApiAxiosParamCreator_ExecuteFlow(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -15427,6 +15715,9 @@ export async function FlowApiAxiosParamCreator_ListFlowOperations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -15480,6 +15771,9 @@ export async function FlowApiAxiosParamCreator_RetrieveFlowResultBinary(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (rowOffset !== undefined) {
         localVarQueryParameter['rowOffset'] = rowOffset;
     }
@@ -15545,6 +15839,9 @@ export async function FlowApiAxiosParamCreator_RetrieveFlowResultMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -15598,6 +15895,9 @@ export async function FlowApiAxiosParamCreator_RetrieveFlowResultTable(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (rowOffset !== undefined) {
         localVarQueryParameter['rowOffset'] = rowOffset;
     }
@@ -16140,6 +16440,9 @@ export async function SmartFunctionsApiAxiosParamCreator_AiChat(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -16185,6 +16488,9 @@ export async function SmartFunctionsApiAxiosParamCreator_AiChatHistory(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -16230,6 +16536,9 @@ export async function SmartFunctionsApiAxiosParamCreator_AiChatStream(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -16275,6 +16584,9 @@ export async function SmartFunctionsApiAxiosParamCreator_AiChatUsage(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -16328,6 +16640,9 @@ export async function SmartFunctionsApiAxiosParamCreator_AnomalyDetection(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -16397,6 +16712,9 @@ export async function SmartFunctionsApiAxiosParamCreator_AnomalyDetectionResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -16458,6 +16776,9 @@ export async function SmartFunctionsApiAxiosParamCreator_Clustering(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -16527,6 +16848,9 @@ export async function SmartFunctionsApiAxiosParamCreator_ClusteringResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -16588,6 +16912,9 @@ export async function SmartFunctionsApiAxiosParamCreator_Forecast(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (skipCache !== undefined && skipCache !== null) {
         localVarHeaderParameter['skip-cache'] = String(JSON.stringify(skipCache));
     }
@@ -16657,6 +16984,9 @@ export async function SmartFunctionsApiAxiosParamCreator_ForecastResult(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (offset !== undefined) {
         localVarQueryParameter['offset'] = offset;
     }
@@ -16713,6 +17043,9 @@ export async function SmartFunctionsApiAxiosParamCreator_GenerateDescription(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -16775,6 +17108,9 @@ export async function SmartFunctionsApiAxiosParamCreator_GenerateTitle(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -16834,6 +17170,9 @@ export async function SmartFunctionsApiAxiosParamCreator_GetQualityIssues(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -16883,6 +17222,9 @@ export async function SmartFunctionsApiAxiosParamCreator_GetQualityIssuesCalcula
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -16927,6 +17269,9 @@ export async function SmartFunctionsApiAxiosParamCreator_ListLlmProviderModels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -16986,6 +17331,9 @@ export async function SmartFunctionsApiAxiosParamCreator_ListLlmProviderModelsBy
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -17031,6 +17379,9 @@ export async function SmartFunctionsApiAxiosParamCreator_MemoryCreatedByUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -17076,6 +17427,9 @@ export async function SmartFunctionsApiAxiosParamCreator_ResolveLlmEndpoints(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -17120,6 +17474,9 @@ export async function SmartFunctionsApiAxiosParamCreator_TestLlmProvider(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -17180,6 +17537,9 @@ export async function SmartFunctionsApiAxiosParamCreator_TestLlmProviderById(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -17239,6 +17599,9 @@ export async function SmartFunctionsApiAxiosParamCreator_TrendingObjects(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -17284,6 +17647,9 @@ export async function SmartFunctionsApiAxiosParamCreator_TriggerQualityIssuesCal
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -17325,6 +17691,9 @@ export async function SmartFunctionsApiAxiosParamCreator_ValidateLLMEndpoint(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -17370,6 +17739,9 @@ export async function SmartFunctionsApiAxiosParamCreator_ValidateLLMEndpointById
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);

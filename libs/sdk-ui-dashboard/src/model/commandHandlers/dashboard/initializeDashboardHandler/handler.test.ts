@@ -9,9 +9,9 @@ import {
     type FilterContextItem,
     type IDashboard,
     type IFilterContext,
-    deriveAbsoluteFormGranularitiesFromRelativeForm,
     idRef,
     newDashboardParameterizedDateFilter,
+    resolveAbsoluteFormGranularities,
 } from "@gooddata/sdk-model";
 
 import { createDefaultFilterContext } from "../../../../_staging/dashboard/defaultFilterContext.js";
@@ -528,7 +528,7 @@ describe("initialize dashboard handler", () => {
             const effectiveDateFilterConfig = selectEffectiveDateFilterConfig(Tester!.state());
 
             expect(effectiveDateFilterConfig.absoluteForm).toEqual(
-                deriveAbsoluteFormGranularitiesFromRelativeForm(dateFilterConfig, true, false).absoluteForm,
+                resolveAbsoluteFormGranularities(dateFilterConfig, true, false).absoluteForm,
             );
         });
 

@@ -27,11 +27,11 @@ import {
     shouldUnavailableItemsBeVisible,
 } from "../../store/catalog/catalog_selector.js";
 import { catalogAttribute, catalogFact, catalogMeasure } from "../../tests/catalog.test.helpers.js";
-import { type IOrganizedCatalogGroup } from "../../typings/catalog.js";
 import { withIntl } from "../../utils/with_intl.js";
 import { withRedux } from "../../utils/with_redux.js";
 
 import { Catalog } from "./Catalog.js";
+import { createCatalogGroupRows } from "./CatalogGroupRows.js";
 import { TabIconGroups, TabIcons } from "./model/catalogFilter.js";
 
 // The shape of the store-backed values the component reads; each field is served by one stubbed selector.
@@ -67,7 +67,22 @@ vi.mock("react-redux", async () => {
 
 vi.mock("./CatalogVisual", () => ({
     __esModule: true,
-    CatalogVisual: vi.fn((props) => <div className="s-catalog-visual">{JSON.stringify(props)}</div>),
+    CatalogVisual: vi.fn(({ children, ...props }) => (
+        <>
+            <div className="s-catalog-visual">{JSON.stringify(props)}</div>
+            {children}
+        </>
+    )),
+}));
+
+vi.mock("./CatalogGroupRows", () => ({
+    __esModule: true,
+    createCatalogGroupRows: vi.fn(() => []),
+}));
+
+vi.mock("./CatalogList", () => ({
+    __esModule: true,
+    CatalogList: vi.fn((props) => <div className="s-catalog-list">{JSON.stringify(props)}</div>),
 }));
 
 describe("Catalog", () => {
@@ -155,10 +170,8 @@ describe("Catalog", () => {
 
     describe("expand and collapse", () => {
         it("should pass down all groups having items collapsed by default", () => {
-            const wrapper = renderWithProviders();
-            const itemGroups: ReadonlyArray<IOrganizedCatalogGroup> = JSON.parse(
-                wrapper.container.querySelector(".s-catalog-visual").textContent,
-            ).itemGroups;
+            renderWithProviders();
+            const { itemGroups } = vi.mocked(createCatalogGroupRows).mock.lastCall[0];
             const areAllGroupsCollapsed = itemGroups.every((group) => !group.isExpanded);
 
             expect(itemGroups.length).toEqual(1);
@@ -185,8 +198,9 @@ describe("Catalog", () => {
                 items: [...defaultState.items, catalogFact],
             });
             const childProps = JSON.parse(wrapper.container.querySelector(".s-catalog-visual").textContent);
+            const { itemGroups } = vi.mocked(createCatalogGroupRows).mock.lastCall[0];
 
-            expect(childProps.itemGroups.length).toEqual(2);
+            expect(itemGroups.length).toEqual(2);
             expect(childProps.tabs).toEqual([metricTab, factTab]);
             expect(childProps.tabSelectionStates).toEqual([false, false]);
         });
@@ -196,9 +210,40 @@ describe("Catalog", () => {
         it("should have search query empty and have allItems empty", () => {
             const wrapper = renderWithProviders();
             const childProps = JSON.parse(wrapper.container.querySelector(".s-catalog-visual").textContent);
+            const { allItems } = vi.mocked(createCatalogGroupRows).mock.lastCall[0];
 
             expect(childProps.searchState.query).toEqual("");
-            expect(childProps.allItems).toEqual([]);
+            expect(allItems).toEqual([]);
+        });
+    });
+
+    describe("loading", () => {
+        it("should not pass down loading when neither groups nor items are loading", () => {
+            const wrapper = renderWithProviders();
+            const listProps = JSON.parse(wrapper.container.querySelector(".s-catalog-list").textContent);
+
+            expect(listProps.isLoading).toEqual(false);
+        });
+
+        it("should pass down loading when groups are loading", () => {
+            const wrapper = renderWithProviders({ isLoadingGroups: true });
+            const listProps = JSON.parse(wrapper.container.querySelector(".s-catalog-list").textContent);
+
+            expect(listProps.isLoading).toEqual(true);
+        });
+
+        it("should pass down loading when items are loading and there are no groups", () => {
+            const wrapper = renderWithProviders({ isLoadingItems: true, groups: [] });
+            const listProps = JSON.parse(wrapper.container.querySelector(".s-catalog-list").textContent);
+
+            expect(listProps.isLoading).toEqual(true);
+        });
+
+        it("should not pass down loading when items are loading and there are some groups", () => {
+            const wrapper = renderWithProviders({ isLoadingItems: true });
+            const listProps = JSON.parse(wrapper.container.querySelector(".s-catalog-list").textContent);
+
+            expect(listProps.isLoading).toEqual(false);
         });
     });
 

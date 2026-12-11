@@ -100,6 +100,57 @@ describe("UiConfigEditor", () => {
         expect(screen.getByRole("radio", { name: "YAML" })).not.toBeChecked();
     });
 
+    it("puts the toolbar start content first and the language switcher after Auto-format", () => {
+        render(
+            <UiConfigEditor
+                value={CANONICAL_JSON}
+                onChange={vi.fn()}
+                language="json"
+                onLanguageChange={vi.fn()}
+                toolbarStart={<button>View</button>}
+                languageSwitcherPlacement="end"
+            />,
+        );
+
+        const view = screen.getByRole("button", { name: "View" });
+        const autoFormat = screen.getByRole("button", { name: "Auto-format" });
+        const languages = screen.getByRole("radiogroup");
+        expect(view.compareDocumentPosition(autoFormat)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(autoFormat.compareDocumentPosition(languages)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it("keeps the language switcher before Auto-format by default", () => {
+        render(
+            <UiConfigEditor
+                value={CANONICAL_JSON}
+                onChange={vi.fn()}
+                language="json"
+                onLanguageChange={vi.fn()}
+                toolbarStart={<button>View</button>}
+            />,
+        );
+
+        const view = screen.getByRole("button", { name: "View" });
+        const languages = screen.getByRole("radiogroup");
+        const autoFormat = screen.getByRole("button", { name: "Auto-format" });
+        expect(view.compareDocumentPosition(languages)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(languages.compareDocumentPosition(autoFormat)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it("disables the toolbar start content with the editor", () => {
+        render(
+            <UiConfigEditor
+                value={CANONICAL_JSON}
+                onChange={vi.fn()}
+                language="json"
+                disabled
+                toolbarStart={<button>View</button>}
+            />,
+        );
+
+        expect(screen.getByRole("button", { name: "View" })).toBeDisabled();
+    });
+
     it("asks the host to change language rather than deciding for itself", async () => {
         const onLanguageChange = vi.fn();
         render(

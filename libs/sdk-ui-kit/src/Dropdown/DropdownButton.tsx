@@ -14,7 +14,14 @@ import { type IAccessibilityConfigBase } from "../typings/accessibility.js";
 export interface IDropdownButtonProps {
     id?: string;
     className?: string;
-    accessibilityConfig?: IAccessibilityConfigBase & { popupType?: AriaAttributes["aria-haspopup"] };
+    accessibilityConfig?: IAccessibilityConfigBase & {
+        popupType?: AriaAttributes["aria-haspopup"];
+        /**
+         * Marks the selected value as invalid, for example while the field shows a validation error.
+         * When it is not set, the button renders no aria-invalid attribute.
+         */
+        ariaInvalid?: AriaAttributes["aria-invalid"];
+    };
 
     value?: ReactNode;
     title?: string | ReactNode;
@@ -62,6 +69,7 @@ export function DropdownButton({
         role,
         ariaExpanded,
         ariaControls,
+        ariaInvalid,
     } = accessibilityConfig ?? {};
     const effectiveAriaExpanded = ariaExpanded ?? isOpen ?? false;
     const effectiveAriaHaspopup = ariaHaspopup ?? popupType;
@@ -92,6 +100,7 @@ export function DropdownButton({
                   role: role ?? "combobox",
                   popupType: effectiveAriaHaspopup,
                   ariaHaspopup: effectiveAriaHaspopup,
+                  ariaInvalid,
               }
             : {
                   ariaLabel,
@@ -104,6 +113,7 @@ export function DropdownButton({
                   ariaControls,
                   role: role ?? "combobox",
                   ariaHaspopup: effectiveAriaHaspopup,
+                  ariaInvalid,
               }
     ) satisfies IButtonAccessibilityConfig;
 

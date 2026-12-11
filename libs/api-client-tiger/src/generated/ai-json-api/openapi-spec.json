@@ -980,7 +980,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request cannot be summarized. In the cases below, the body carries `detail` and `code`. `NO_VISUALIZATIONS`: the dashboard has no visualization to summarize. `DASHBOARD_HAS_NO_TABS`: the request names a tab, and the dashboard has no tabs. `VISUALIZATIONS_NOT_ON_TAB`: the requested visualizations are not on the selected tab. A call context without organization or user also answers 400, with `detail` only. An organization without an LLM provider, or another LLM-endpoint failure, carries the name of the error class as `code`.",
+                        "description": "The request cannot be summarized. In the cases below, the body carries `detail` and `code`. `NO_VISUALIZATIONS`: the dashboard has no visualization to summarize, or `excludeVisualizations` left none. The body then also lists `visualizationsExcluded`. `DASHBOARD_HAS_NO_TABS`: the request names a tab, and the dashboard has no tabs. `VISUALIZATIONS_NOT_ON_TAB`: the requested visualizations are not on the selected tab. A call context without organization or user also answers 400, with `detail` only. An organization without an LLM provider, or another LLM-endpoint failure, carries the name of the error class as `code`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1097,6 +1097,9 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The file or the request body is larger than the upload limit."
+                    },
                     "422": {
                         "description": "Validation Error",
                         "content": {
@@ -1147,6 +1150,9 @@
                                 }
                             }
                         }
+                    },
+                    "413": {
+                        "description": "The file or the request body is larger than the upload limit."
                     },
                     "422": {
                         "description": "Validation Error",
@@ -1640,6 +1646,9 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The file or the request body is larger than the upload limit."
+                    },
                     "422": {
                         "description": "Validation Error",
                         "content": {
@@ -1679,6 +1688,9 @@
                                 }
                             }
                         }
+                    },
+                    "413": {
+                        "description": "The file or the request body is larger than the upload limit."
                     },
                     "422": {
                         "description": "Validation Error",
@@ -2714,6 +2726,700 @@
                     }
                 }
             }
+        },
+        "/api/v1/ai/organization/conversations": {
+            "get": {
+                "tags": [
+                    "Observability"
+                ],
+                "summary": "(EXPERIMENTAL) List the organization's conversations",
+                "description": "Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them.",
+                "operationId": "listOrganizationConversations",
+                "parameters": [
+                    {
+                        "name": "updatedFrom",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Start of the period; 30 days before `updatedTo` if omitted.",
+                            "title": "Updatedfrom"
+                        },
+                        "description": "Start of the period; 30 days before `updatedTo` if omitted."
+                    },
+                    {
+                        "name": "updatedTo",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "End of the period; now if omitted.",
+                            "title": "Updatedto"
+                        },
+                        "description": "End of the period; now if omitted."
+                    },
+                    {
+                        "name": "workspaceId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Any of these workspaces.",
+                            "title": "Workspaceid"
+                        },
+                        "description": "Any of these workspaces."
+                    },
+                    {
+                        "name": "agentId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Any of these agents.",
+                            "title": "Agentid"
+                        },
+                        "description": "Any of these agents."
+                    },
+                    {
+                        "name": "userId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Any of these owners.",
+                            "title": "Userid"
+                        },
+                        "description": "Any of these owners."
+                    },
+                    {
+                        "name": "feedback",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/ExplorerFeedback"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Feedback given on any answer.",
+                            "title": "Feedback"
+                        },
+                        "description": "Feedback given on any answer."
+                    },
+                    {
+                        "name": "startedOn",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "`dashboard:<id>` or `document:<id>`.",
+                            "title": "Startedon"
+                        },
+                        "description": "`dashboard:<id>` or `document:<id>`."
+                    },
+                    {
+                        "name": "tag",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Any of these tags.",
+                            "title": "Tag"
+                        },
+                        "description": "Any of these tags."
+                    },
+                    {
+                        "name": "skill",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Any of these skill names.",
+                            "title": "Skill"
+                        },
+                        "description": "Any of these skill names."
+                    },
+                    {
+                        "name": "mode",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/ExplorerConversationMode"
+                            },
+                            "description": "Any of these modes; USER and A2A if omitted, so evaluation runs are hidden.",
+                            "title": "Mode"
+                        },
+                        "description": "Any of these modes; USER and A2A if omitted, so evaluation runs are hidden."
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Words that must all appear in a title or in one turn.",
+                            "title": "Search"
+                        },
+                        "description": "Words that must all appear in a title or in one turn."
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "lastUpdatedAt",
+                                "-lastUpdatedAt",
+                                "name",
+                                "-name",
+                                "user",
+                                "-user",
+                                "messages",
+                                "-messages",
+                                "tokens",
+                                "-tokens"
+                            ],
+                            "type": "string",
+                            "description": "A leading `-` sorts in descending order.",
+                            "default": "-lastUpdatedAt",
+                            "title": "Sort"
+                        },
+                        "description": "A leading `-` sorts in descending order."
+                    },
+                    {
+                        "name": "pageSize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100,
+                            "minimum": 1,
+                            "default": 25,
+                            "title": "Pagesize"
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "`next` from the previous page.",
+                            "title": "Cursor"
+                        },
+                        "description": "`next` from the previous page."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExplorerConversationPage"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The conversation explorer feature is off."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/organization/conversations/summary": {
+            "get": {
+                "tags": [
+                    "Observability"
+                ],
+                "summary": "(EXPERIMENTAL) Summarize conversation activity",
+                "description": "Active conversations, active users and new users over the period the filters select, with the previous period of the same length and one value per day.",
+                "operationId": "getOrganizationConversationSummary",
+                "parameters": [
+                    {
+                        "name": "updatedFrom",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Updatedfrom"
+                        }
+                    },
+                    {
+                        "name": "updatedTo",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Updatedto"
+                        }
+                    },
+                    {
+                        "name": "workspaceId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "title": "Workspaceid"
+                        }
+                    },
+                    {
+                        "name": "agentId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "title": "Agentid"
+                        }
+                    },
+                    {
+                        "name": "userId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "title": "Userid"
+                        }
+                    },
+                    {
+                        "name": "feedback",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/ExplorerFeedback"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Feedback"
+                        }
+                    },
+                    {
+                        "name": "startedOn",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "title": "Startedon"
+                        }
+                    },
+                    {
+                        "name": "tag",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "title": "Tag"
+                        }
+                    },
+                    {
+                        "name": "skill",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "title": "Skill"
+                        }
+                    },
+                    {
+                        "name": "mode",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/ExplorerConversationMode"
+                            },
+                            "title": "Mode"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Search"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExplorerSummary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The conversation explorer feature is off."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/organization/conversations/{conversation_id}": {
+            "get": {
+                "tags": [
+                    "Observability"
+                ],
+                "summary": "(EXPERIMENTAL) Get a conversation's details",
+                "operationId": "getOrganizationConversation",
+                "parameters": [
+                    {
+                        "name": "conversation_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Conversation Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExplorerConversationDetail"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The conversation explorer feature is off, or the conversation does not exist."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/organization/conversations/{conversation_id}/items": {
+            "get": {
+                "tags": [
+                    "Observability"
+                ],
+                "summary": "(EXPERIMENTAL) List a conversation's items",
+                "description": "The items of any user's conversation, read only, in the shape the user's own conversation returns.",
+                "operationId": "listOrganizationConversationItems",
+                "parameters": [
+                    {
+                        "name": "conversation_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Conversation Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConversationItemListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The conversation explorer feature is off, or the conversation does not exist."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/organization/conversations/{conversation_id}/steps": {
+            "get": {
+                "tags": [
+                    "Observability"
+                ],
+                "summary": "(EXPERIMENTAL) List a conversation's reasoning steps",
+                "description": "The interaction steps of any user's conversation, read only.",
+                "operationId": "listOrganizationConversationSteps",
+                "parameters": [
+                    {
+                        "name": "conversation_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Conversation Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InteractionStepListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The conversation explorer feature is off, or the conversation does not exist."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/organization/conversations/{conversation_id}/tags": {
+            "post": {
+                "tags": [
+                    "Observability"
+                ],
+                "summary": "(EXPERIMENTAL) Tag a conversation",
+                "description": "Adds a tag to the conversation. Tags are visible to organization admins only.",
+                "operationId": "addOrganizationConversationTag",
+                "parameters": [
+                    {
+                        "name": "conversation_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Conversation Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddTagRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExplorerTags"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The conversation explorer feature is off, or the conversation does not exist."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/organization/conversations/{conversation_id}/tags/{tag}": {
+            "delete": {
+                "tags": [
+                    "Observability"
+                ],
+                "summary": "(EXPERIMENTAL) Remove a tag from a conversation",
+                "operationId": "removeOrganizationConversationTag",
+                "parameters": [
+                    {
+                        "name": "conversation_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Conversation Id"
+                        }
+                    },
+                    {
+                        "name": "tag",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100,
+                            "description": "Tag to remove; leading and trailing spaces are dropped.",
+                            "title": "Tag"
+                        },
+                        "description": "Tag to remove; leading and trailing spaces are dropped."
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "404": {
+                        "description": "The conversation explorer feature is off, or the conversation does not exist."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -2914,6 +3620,23 @@
                     "workspaceId"
                 ],
                 "title": "ActiveObjectIdentification"
+            },
+            "AddTagRequest": {
+                "properties": {
+                    "tag": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "title": "Tag",
+                        "description": "Tag to add; leading and trailing spaces are dropped before the length is checked."
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "tag"
+                ],
+                "title": "AddTagRequest"
             },
             "AfmLocalIdentifier": {
                 "properties": {
@@ -10303,6 +11026,324 @@
                 ],
                 "title": "ErrorInfo"
             },
+            "ExplorerConversation": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id",
+                        "description": "Conversation ID."
+                    },
+                    "lastUpdatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Lastupdatedat",
+                        "description": "Time of the last message."
+                    },
+                    "messages": {
+                        "type": "integer",
+                        "title": "Messages",
+                        "description": "Number of questions the user asked."
+                    },
+                    "name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Name",
+                        "description": "Conversation title."
+                    },
+                    "tags": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "title": "Tags",
+                        "description": "Tags organization admins added."
+                    },
+                    "tokens": {
+                        "type": "integer",
+                        "title": "Tokens",
+                        "description": "Tokens spent on the conversation's answers."
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/NamedRef",
+                        "description": "User who owns the conversation."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "user",
+                    "messages",
+                    "tokens",
+                    "tags",
+                    "lastUpdatedAt"
+                ],
+                "title": "ExplorerConversation"
+            },
+            "ExplorerConversationDetail": {
+                "properties": {
+                    "agents": {
+                        "items": {
+                            "$ref": "#/components/schemas/NamedRef"
+                        },
+                        "type": "array",
+                        "title": "Agents",
+                        "description": "Agents that answered in the conversation; empty when only the default assistant did."
+                    },
+                    "feedback": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "POSITIVE",
+                                    "NEGATIVE",
+                                    "MIXED"
+                                ]
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Feedback",
+                        "description": "Feedback across answers, or MIXED when both kinds were given; null when none was."
+                    },
+                    "id": {
+                        "type": "string",
+                        "title": "Id",
+                        "description": "Conversation ID."
+                    },
+                    "lastUpdatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Lastupdatedat",
+                        "description": "Time of the last message."
+                    },
+                    "messages": {
+                        "type": "integer",
+                        "title": "Messages",
+                        "description": "Number of questions the user asked."
+                    },
+                    "mode": {
+                        "$ref": "#/components/schemas/ExplorerConversationMode",
+                        "description": "What the conversation serves; EVAL marks an evaluation run."
+                    },
+                    "name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Name",
+                        "description": "Conversation title."
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Startedat",
+                        "description": "Time the conversation started."
+                    },
+                    "startedOn": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/StartedOnRef"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Dashboard or document open when the conversation started; null when none was."
+                    },
+                    "tags": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "title": "Tags",
+                        "description": "Tags organization admins added."
+                    },
+                    "tokens": {
+                        "type": "integer",
+                        "title": "Tokens",
+                        "description": "Tokens spent on the conversation's answers."
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/NamedRef",
+                        "description": "User who owns the conversation."
+                    },
+                    "workspace": {
+                        "$ref": "#/components/schemas/NamedRef",
+                        "description": "Workspace the conversation belongs to."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "mode",
+                    "workspace",
+                    "agents",
+                    "user",
+                    "startedOn",
+                    "feedback",
+                    "messages",
+                    "tokens",
+                    "tags",
+                    "startedAt",
+                    "lastUpdatedAt"
+                ],
+                "title": "ExplorerConversationDetail"
+            },
+            "ExplorerConversationMode": {
+                "type": "string",
+                "enum": [
+                    "USER",
+                    "EVAL",
+                    "A2A"
+                ],
+                "title": "ExplorerConversationMode"
+            },
+            "ExplorerConversationPage": {
+                "properties": {
+                    "explorerEnabled": {
+                        "type": "boolean",
+                        "title": "Explorerenabled",
+                        "description": "False while the organization's conversation explorer setting is off; `items` is empty then."
+                    },
+                    "items": {
+                        "items": {
+                            "$ref": "#/components/schemas/ExplorerConversation"
+                        },
+                        "type": "array",
+                        "title": "Items",
+                        "description": "One page of conversations, in the requested order."
+                    },
+                    "next": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Next",
+                        "description": "Cursor of the next page; null on the last page."
+                    },
+                    "retentionDays": {
+                        "type": "integer",
+                        "title": "Retentiondays",
+                        "description": "How many days conversations are kept."
+                    },
+                    "total": {
+                        "type": "integer",
+                        "title": "Total",
+                        "description": "Conversations in the organization that match the filters."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "explorerEnabled",
+                    "retentionDays",
+                    "total",
+                    "items",
+                    "next"
+                ],
+                "title": "ExplorerConversationPage"
+            },
+            "ExplorerFeedback": {
+                "type": "string",
+                "enum": [
+                    "POSITIVE",
+                    "NEGATIVE",
+                    "NONE"
+                ],
+                "title": "ExplorerFeedback"
+            },
+            "ExplorerMetric": {
+                "properties": {
+                    "previous": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Previous",
+                        "description": "Value over the previous period of the same length; null when retention no longer holds it."
+                    },
+                    "series": {
+                        "items": {
+                            "$ref": "#/components/schemas/SeriesPoint"
+                        },
+                        "type": "array",
+                        "title": "Series",
+                        "description": "One value per day of the requested period."
+                    },
+                    "value": {
+                        "type": "integer",
+                        "title": "Value",
+                        "description": "Value over the requested period."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "value",
+                    "previous",
+                    "series"
+                ],
+                "title": "ExplorerMetric"
+            },
+            "ExplorerSummary": {
+                "properties": {
+                    "activeConversations": {
+                        "$ref": "#/components/schemas/ExplorerMetric",
+                        "description": "Conversations with a message in the period."
+                    },
+                    "activeUsers": {
+                        "$ref": "#/components/schemas/ExplorerMetric",
+                        "description": "Users who sent a message in the period."
+                    },
+                    "newUsers": {
+                        "$ref": "#/components/schemas/ExplorerMetric",
+                        "description": "Users whose first kept conversation started in the period."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "activeConversations",
+                    "activeUsers",
+                    "newUsers"
+                ],
+                "title": "ExplorerSummary"
+            },
+            "ExplorerTags": {
+                "properties": {
+                    "tags": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "title": "Tags",
+                        "description": "The conversation's tags after the change."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "tags"
+                ],
+                "title": "ExplorerTags"
+            },
             "FactIdentifier": {
                 "type": "string",
                 "pattern": "^fact/(?!\\.)[.A-Za-z0-9_-]{1,255}$",
@@ -10489,7 +11530,7 @@
                             }
                         ],
                         "title": "Visualizationsexcluded",
-                        "description": "Every requested visualization, when all of them were excluded."
+                        "description": "Every visualization the summary left out, when none was left to summarize."
                     }
                 },
                 "type": "object",
@@ -12187,6 +13228,33 @@
                 ],
                 "title": "MvfCondition3"
             },
+            "NamedRef": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id",
+                        "description": "Identifier."
+                    },
+                    "name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Name",
+                        "description": "Display name; null when it is not known."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "title": "NamedRef"
+            },
             "NegativeAttributeFilter": {
                 "properties": {
                     "negativeAttributeFilter": {
@@ -12912,7 +13980,7 @@
                             }
                         ],
                         "title": "Document",
-                        "description": "The draft as an Analytics-as-Code document of Publisher content v2. It is null when the draft does not resolve or does not validate. Its `id` is the id that a save uses. That id is `saved_document_id`, else `base_document_id`, else a proposal that the client can replace."
+                        "description": "The draft as an Analytics-as-Code document in the `aac-v2` format. It is null when the draft does not resolve or does not validate. Its `id` is the id that a save uses. That id is `saved_document_id`, else `base_document_id`, else a proposal that the client can replace."
                     },
                     "document_ref": {
                         "anyOf": [
@@ -12930,7 +13998,7 @@
                         "type": "string",
                         "const": "aac-v2",
                         "title": "Format",
-                        "description": "Publisher content version of `document`: `aac-v2`.",
+                        "description": "Publisher document format of `document`: `aac-v2`. It is the Analytics-as-Code format of the document, independent of the stored content `version`.",
                         "default": "aac-v2"
                     },
                     "page_count": {
@@ -13008,7 +14076,7 @@
                 "additionalProperties": false,
                 "type": "object",
                 "title": "PublisherDocumentPart",
-                "description": "A document draft in Publisher content v2 that the assistant composed.\n\nThe service resolves it from conversation state. The service does not persist it until the\nuser saves it. Every refinement is a new version with a new ``document_ref``. An earlier card\nkeeps its version."
+                "description": "A document draft in the `aac-v2` Analytics-as-Code format that the assistant composed.\n\nThe service resolves it from conversation state. The service does not persist it until the\nuser saves it. Every refinement is a new version with a new ``document_ref``. An earlier card\nkeeps its version."
             },
             "PublisherDocumentReferences": {
                 "properties": {
@@ -16671,7 +17739,7 @@
                             }
                         ],
                         "title": "Documentformat",
-                        "description": "The Publisher document format the client reads: `aac-v2`. Without it, the turn uses `aac-v2`. `aac-v1` is deprecated: it is accepted and answered as `aac-v2`. Any other value is rejected."
+                        "description": "The Publisher document format the client reads: `aac-v2`. Without it, the turn uses `aac-v2`. It is the Analytics-as-Code format of the document, independent of the stored content `version`. `aac-v1` is deprecated: it is accepted and answered as `aac-v2`. Any other value is rejected."
                     },
                     "pinnedSkills": {
                         "anyOf": [
@@ -16858,6 +17926,27 @@
                 ],
                 "title": "Sensitivity",
                 "description": "Sensitivity level for anomaly detection."
+            },
+            "SeriesPoint": {
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Date",
+                        "description": "Day."
+                    },
+                    "value": {
+                        "type": "integer",
+                        "title": "Value",
+                        "description": "Value on that day."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "date",
+                    "value"
+                ],
+                "title": "SeriesPoint"
             },
             "ShapeType": {
                 "type": "string",
@@ -17075,6 +18164,43 @@
                 ],
                 "title": "SkillsActivatedContent",
                 "description": "Skills that became available to the agent, or came back into use, before a model call.\n\nReplay returns it with the itemId, itemIndex and createdAt it streamed with. Replay omits it\nfor a failed model call and for turns stored without skill data."
+            },
+            "StartedOnRef": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id",
+                        "description": "Object ID."
+                    },
+                    "title": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Title",
+                        "description": "Object title when the conversation started."
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "dashboard",
+                            "document"
+                        ],
+                        "title": "Type",
+                        "description": "Kind of object the conversation started on."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "type",
+                    "id",
+                    "title"
+                ],
+                "title": "StartedOnRef"
             },
             "State": {
                 "properties": {
@@ -17373,6 +18499,21 @@
                         "type": "string",
                         "minLength": 1,
                         "title": "Dashboardid"
+                    },
+                    "excludeVisualizations": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Excludevisualizations",
+                        "description": "Visualizations to leave out of the summary, for example switcher children the embedding app hides. They are not executed and not given to the model, and `visualizationsExcluded` lists each with code `EXCLUDED_BY_CALLER`. Applied after `visualizations` and `tabId` select what to summarize. An id the summary would not cover anyway is not listed. When nothing is left, the request returns 400 with code `NO_VISUALIZATIONS`."
                     },
                     "filterContext": {
                         "anyOf": [
@@ -23112,7 +24253,7 @@
                     "code": {
                         "type": "string",
                         "title": "Code",
-                        "description": "Why the visualization was left out: `NOT_FOUND` (it does not exist or is not available to AI), `REJECTED` (the execution backend rejected its request, for example for an invalid filter), `TIMED_OUT` (it did not finish in time) or `EXECUTION_FAILED` (its execution failed). More values can be added. Treat an unknown value as `EXECUTION_FAILED`."
+                        "description": "Why the visualization was left out: `NOT_FOUND` (it does not exist or is not available to AI), `REJECTED` (the execution backend rejected its request, for example for an invalid filter), `TIMED_OUT` (it did not finish in time), `EXECUTION_FAILED` (its execution failed) or `EXCLUDED_BY_CALLER` (the request listed it in `excludeVisualizations`). More values can be added. Treat an unknown value as `EXECUTION_FAILED`."
                     },
                     "reason": {
                         "type": "string",

@@ -1575,6 +1575,14 @@
         "text": "Use time format HH:MM:SS; max value is 23:59:59.",
         "crowdinContext": "Displayed as a hint below input in which user enters a time with seconds precision."
     },
+    "filters.staticPeriod.timeFormatLabel": {
+        "text": "Time format: HH:MM, max. value 23:59",
+        "crowdinContext": "Short label under the period range picker's Days tab, below the date format label, when the start and end of the range also take a time. Keep 'HH:MM' and '23:59' as they are."
+    },
+    "filters.staticPeriod.timeFormatLabelWithSeconds": {
+        "text": "Time format: HH:MM:SS, max. value 23:59:59",
+        "crowdinContext": "Short label under the period range picker's Days tab, below the date format label, when the start and end of the range also take a time with seconds. Keep 'HH:MM:SS' and '23:59:59' as they are."
+    },
     "filters.date.accessibility.label.from": {
         "text": "Select date from",
         "crowdinContext": "Accessibility label for the 'from' date input field in date range selectors. Used by screen readers to identify the start date selection."

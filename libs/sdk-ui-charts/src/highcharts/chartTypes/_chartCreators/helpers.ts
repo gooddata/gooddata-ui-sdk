@@ -3,6 +3,7 @@
 import { initial, max, maxBy, min, minBy, pick, tail, unzip, zip } from "lodash-es";
 
 import { type VisType, VisualizationTypes } from "@gooddata/sdk-ui";
+import { elementScale } from "@gooddata/sdk-ui-kit";
 import { _compact, _isEmpty } from "@gooddata/util";
 
 import { type ChartAlignTypes, type IChartConfig } from "../../../interfaces/chartConfig.js";
@@ -413,8 +414,10 @@ export function alignChart(chart: Highcharts.Chart, verticalAlign: ChartAlignTyp
         return;
     }
 
-    const { width: chartWidth, height: chartHeight } = container.getBoundingClientRect();
-    const margin: number = chartHeight - chartWidth;
+    // The margin is set in the chart's own pixels, which a CSS transform around the chart scales.
+    const rect = container.getBoundingClientRect();
+    const scale = elementScale(container, rect);
+    const margin: number = rect.height / scale.y - rect.width / scale.x;
 
     const isVerticalRectContainer: boolean = margin > 0;
 

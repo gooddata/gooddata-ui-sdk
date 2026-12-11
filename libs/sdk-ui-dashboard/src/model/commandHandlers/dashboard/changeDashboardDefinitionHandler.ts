@@ -14,7 +14,7 @@ import {
     type IDateFilterConfig,
     type IFilterContextDefinition,
     areObjRefsEqual,
-    deriveAbsoluteFormGranularitiesFromRelativeForm,
+    resolveAbsoluteFormGranularities,
 } from "@gooddata/sdk-model";
 
 import { type IChangeDashboardDefinition } from "../../commands/dashboard.js";
@@ -167,7 +167,7 @@ export function* changeDashboardDefinitionHandler(
 
     const rawDateFilterConfig: ReturnType<typeof selectDateFilterConfig> =
         yield select(selectDateFilterConfig);
-    const workspaceDateFilterConfig = deriveAbsoluteFormGranularitiesFromRelativeForm(
+    const workspaceDateFilterConfig = resolveAbsoluteFormGranularities(
         rawDateFilterConfig,
         !!settings.enableAbsoluteDateFilterGranularity,
         !!settings.enableWeekForAbsoluteDateFilterGranularity,

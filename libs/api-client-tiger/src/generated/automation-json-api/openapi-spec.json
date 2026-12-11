@@ -10,6 +10,11 @@
             "description": "GoodData.CN endpoint"
         }
     ],
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ],
     "tags": [
         {
             "name": "actions",
@@ -3785,18 +3790,15 @@
                     }
                 },
                 "description": "Custom CSS styles for the table. (PDF, HTML)",
-                "example": [
-                    {
-                        "selector": "th",
-                        "properties": [
-                            {
-                                "key": "font-size",
-                                "value": "30px"
-                            }
-                        ]
-                    }
-                ],
-                "deprecated": true
+                "example": {
+                    "selector": "th",
+                    "properties": [
+                        {
+                            "key": "font-size",
+                            "value": "30px"
+                        }
+                    ]
+                }
             },
             "PdfTableStyleProperty": {
                 "required": [
@@ -4882,7 +4884,23 @@
                     "visualizationObjectCustomFilters": {
                         "type": "array",
                         "description": "Optional custom filters (as array of IFilter objects defined in UI SDK) to be applied when visualizationObject is given. Those filters override the original filters defined in the visualization.",
-                        "example": "[{\"negativeAttributeFilter\":{\"displayForm\":{\"identifier\":{\"id\":\"products.category\",\"type\":\"label\"}},\"notIn\":{\"values\":[\"Books\"]}}}]",
+                        "example": [
+                            {
+                                "negativeAttributeFilter": {
+                                    "displayForm": {
+                                        "identifier": {
+                                            "id": "products.category",
+                                            "type": "label"
+                                        }
+                                    },
+                                    "notIn": {
+                                        "values": [
+                                            "Books"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
                         "items": {
                             "type": "object"
                         }
@@ -5026,7 +5044,7 @@
                     "metadata": {
                         "type": "object",
                         "description": "Metadata definition in free-form JSON format.",
-                        "example": "{}"
+                        "example": {}
                     },
                     "timezoneId": {
                         "type": "string",
@@ -5234,6 +5252,13 @@
                         "type": "string"
                     }
                 }
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "An API token, or a JWT signed with a key registered as the organization's JWK. Browser sessions use the OIDC login cookie instead; it is not meant for API clients.",
+                "scheme": "bearer"
             }
         }
     }

@@ -10,7 +10,7 @@ import {
     type IDateFilterConfig,
     type IFilterContextDefinition,
     type ScreenSize,
-    deriveAbsoluteFormGranularitiesFromRelativeForm,
+    resolveAbsoluteFormGranularities,
 } from "@gooddata/sdk-model";
 
 import { createDefaultFilterContext } from "../../../_staging/dashboard/defaultFilterContext.js";
@@ -100,7 +100,7 @@ export function* createDashboardTabHandler(ctx: DashboardContext, cmd: ICreateDa
     const rawDateFilterConfig: ReturnType<typeof selectDateFilterConfig> =
         yield select(selectDateFilterConfig);
     const settings: ReturnType<typeof selectSettings> = yield select(selectSettings);
-    const dateFilterConfig = deriveAbsoluteFormGranularitiesFromRelativeForm(
+    const dateFilterConfig = resolveAbsoluteFormGranularities(
         rawDateFilterConfig,
         !!settings.enableAbsoluteDateFilterGranularity,
         !!settings.enableWeekForAbsoluteDateFilterGranularity,

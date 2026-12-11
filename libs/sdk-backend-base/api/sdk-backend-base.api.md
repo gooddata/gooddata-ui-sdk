@@ -1032,6 +1032,8 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
     // (undocumented)
     getExportCsvCustomDelimiter(): Promise<string | undefined>;
     // (undocumented)
+    getFormatLocale(): Promise<string | undefined>;
+    // (undocumented)
     getSettings(): Promise<IWorkspaceSettings>;
     // (undocumented)
     getSettingsForCurrentUser(): Promise<IUserWorkspaceSettings>;

@@ -191,6 +191,16 @@ export function HeadlinePagination(input: IHeadlinePaginationProps): JSX.Element
 // @internal (undocumented)
 export const HeatmapLegend: NamedExoticComponent<IHeatmapLegendProps>;
 
+// @internal
+export interface IAgGridModule {
+    // (undocumented)
+    beans?: readonly unknown[];
+    // (undocumented)
+    dependsOn?: readonly IAgGridModule[];
+    // (undocumented)
+    moduleName?: string;
+}
+
 // @internal (undocumented)
 export interface IBuildTooltipExecutionOptions {
     slicingAttributeLocalIds?: readonly string[];
@@ -443,6 +453,9 @@ export interface ILegendProps {
     validateOverHeight(legendClient: Rect): void;
 }
 
+// @internal
+export function installScaledAgGrid(modules: readonly IAgGridModule[]): IScaledAgGridPatches;
+
 // @internal (undocumented)
 export interface IPagingProps {
     // (undocumented)
@@ -523,6 +536,12 @@ export interface IRange {
 export interface IResolvedReferenceValues {
     // (undocumented)
     [referenceKey: string]: ResolvedReference | undefined;
+}
+
+// @internal
+export interface IScaledAgGridPatches {
+    autoWidth: boolean;
+    resize: boolean;
 }
 
 // @internal (undocumented)

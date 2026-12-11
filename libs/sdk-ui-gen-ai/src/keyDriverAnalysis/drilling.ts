@@ -5,6 +5,8 @@ import {
     type IDashboardAttributeFilter,
     type IFilter,
     type IInsight,
+    getKdaSupportedStringGranularities,
+    isResultAttributeHeader,
 } from "@gooddata/sdk-model";
 import { type IDrillEvent, type IHeaderPredicate } from "@gooddata/sdk-ui";
 import {
@@ -109,15 +111,55 @@ export function getKdaDrillCombinations(
  * Creates measure drill predicates for Key Driver Analysis on a custom insight renderer.
  *
  * @remarks
- * Respects the insight's per-measure `disableKeyDriveAnalysisOn` controls. These predicates only
- * enable chart drilling; use {@link getKdaDrillCombinations} to check the clicked point's eligibility.
- * Call this only when Key Driver Analysis is enabled for your application and user.
+ * Respects the insight's per-measure `disableKeyDriveAnalysisOn` controls and only enables drilling when the
+ * execution contains at least two distinct values for a supported date granularity. Use
+ * {@link getKdaDrillCombinations} to check the clicked point's eligibility. Call this only when Key Driver Analysis
+ * is enabled for your application and user.
  *
  * @param insight - Insight rendered by the custom chart.
  * @param enabled - Whether to enable Key Driver Analysis drilling. Defaults to true.
+ * @param enableSecondGranularities - Whether to allow second-level date granularities. Defaults to false.
  * @returns Drillable measure predicates, or an empty array when disabled.
  * @internal
  */
-export function getKdaDrillableItems(insight: IInsight, enabled = true): IHeaderPredicate[] {
-    return changeAnalysisDrills({ insight: insight.insight }, enabled, enabled);
+export function getKdaDrillableItems(
+    insight: IInsight,
+    enabled = true,
+    enableSecondGranularities = false,
+): IHeaderPredicate[] {
+    const drillableItems = changeAnalysisDrills({ insight: insight.insight }, enabled, enabled);
+    const supportedGranularities = new Set(getKdaSupportedStringGranularities(enableSecondGranularities));
+    const eligibilityByDataView = new WeakMap<object, boolean>();
+
+    return drillableItems.map((predicate) => (header, context) => {
+        const dv = context.dv;
+        let hasMultipleDateValues = eligibilityByDataView.get(dv.dataView);
+        if (hasMultipleDateValues === undefined) {
+            const meta = dv.meta();
+            hasMultipleDateValues = meta.dimensions().some((_, dimensionIndex) => {
+                const descriptors = meta.attributeDescriptorsForDim(dimensionIndex);
+                const headersByAttribute = (dv.dataView.headerItems[dimensionIndex] ?? []).filter(
+                    (headerList) => isResultAttributeHeader(headerList[0]),
+                );
+
+                return descriptors.some((descriptor, descriptorIndex) => {
+                    if (!supportedGranularities.has(descriptor.attributeHeader.granularity ?? "")) {
+                        return false;
+                    }
+
+                    const normalizedDates = new Set(
+                        (headersByAttribute[descriptorIndex] ?? [])
+                            .filter(isResultAttributeHeader)
+                            .map((resultHeader) => resultHeader.attributeHeaderItem.normalizedValue)
+                            .filter((value): value is string => Boolean(value?.trim())),
+                    );
+
+                    return normalizedDates.size >= 2;
+                });
+            });
+            eligibilityByDataView.set(dv.dataView, hasMultipleDateValues);
+        }
+
+        return hasMultipleDateValues && predicate(header, context);
+    });
 }

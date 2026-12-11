@@ -10,6 +10,7 @@ import { type HighchartsOptions } from "../../../highcharts/lib/index.js";
 import { attributeHeaderItemDisplayName } from "./attributeHeaderItemDisplayName.js";
 import { type RepeaterInlineVisualizationDataPoint } from "./dataViewToRepeaterData.js";
 import { getTooltipHtml } from "./highcharts.js";
+import { positionScreenSizeTooltip } from "./screenSizeTooltipPosition.js";
 
 export function InlineLineChart(props: IInlineLineChartOptions) {
     const options = createOptions(props);
@@ -67,6 +68,7 @@ function createOptions({
             shared: true,
             outside: true,
             useHTML: true,
+            positioner: positionScreenSizeTooltip,
             style: { zIndex: tooltipZIndex },
             formatter: function () {
                 const sliceValue = attributeHeaderItemDisplayName(headerItems[this.x]);

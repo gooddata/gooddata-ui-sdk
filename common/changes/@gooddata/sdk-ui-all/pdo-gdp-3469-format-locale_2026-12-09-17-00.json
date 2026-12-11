@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-spi, sdk-backend-tiger, sdk-backend-base: Workspace settings read the format locale stored on the workspace itself, without the inherited value (`getFormatLocale`).",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

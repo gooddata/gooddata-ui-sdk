@@ -10,6 +10,11 @@
             "description": "GoodData.CN endpoint"
         }
     ],
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ],
     "tags": [
         {
             "name": "actions",
@@ -1396,6 +1401,13 @@
                     }
                 },
                 "description": "Response from data source testing."
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "An API token, or a JWT signed with a key registered as the organization's JWK. Browser sessions use the OIDC login cookie instead; it is not meant for API clients.",
+                "scheme": "bearer"
             }
         }
     }

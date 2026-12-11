@@ -268,3 +268,54 @@ describe("useApplyButtonEnabled with whole periods of a granularity", () => {
         expect(isApplicableAbsoluteGranularityRange(lastYear.filterOption)).toBe(true);
     });
 });
+
+describe("useApplyButtonEnabled with a static period of days", () => {
+    const days = (from?: string, to?: string): IDateFilterOption => ({
+        filterOption: {
+            type: "absoluteForm",
+            localIdentifier: "ABSOLUTE_FORM",
+            name: "",
+            visible: true,
+            ...(from ? { from } : {}),
+            ...(to ? { to } : {}),
+        },
+        excludeCurrentPeriod: false,
+    });
+    const isApplyEnabledAfterChange = (selected: IDateFilterOption) =>
+        renderHook(() =>
+            useApplyButtonEnabled(
+                selected,
+                allTime,
+                dateDataset,
+                dateDataset,
+                "nothing",
+                "nothing",
+                [],
+                [],
+                [],
+                [],
+                true,
+            ),
+        ).result.current;
+
+    it.each([
+        ["days", days("2026-03-02", "2026-03-10"), true],
+        ["times of one day in order", days("2026-03-08 02:30", "2026-03-08 03:15"), true],
+        ["the same start and end time", days("2026-03-08 09:00", "2026-03-08 09:00:00"), true],
+        ["times of one day reversed", days("2026-03-08 03:10", "2026-03-08 02:30"), false],
+        ["days reversed", days("2026-03-10", "2026-03-02"), false],
+        ["no end", days("2026-03-02"), false],
+    ])("checks a range of %s as the shared date filter does", (_, selected, isEnabled) => {
+        expect(isApplyEnabledAfterChange(selected)).toBe(isEnabled);
+    });
+
+    it("does not apply a range with a null start, which untyped stored data can hold", () => {
+        const nullStart = days(undefined, "2026-03-10");
+        const selected = {
+            ...nullStart,
+            filterOption: { ...nullStart.filterOption, from: null as unknown as string },
+        };
+
+        expect(isApplyEnabledAfterChange(selected as unknown as IDateFilterOption)).toBe(false);
+    });
+});

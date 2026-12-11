@@ -63,14 +63,26 @@ export class TigerSettingsService<T> {
     }
 
     public async getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined> {
+        return (await this.getOwnSettingContent("DATE_FORMAT_OVERRIDE")) as
+            | IDateFormatOverrideSetting
+            | undefined;
+    }
+
+    /**
+     * The content of the setting stored on this level, without the inherited value.
+     */
+    protected async getOwnSettingContent(type: TigerAnySettingsType): Promise<unknown> {
         try {
-            const { data } = await this.getSettingByType("DATE_FORMAT_OVERRIDE");
-            return unwrapSettingContent(data.data[0]?.attributes?.content) as
-                | IDateFormatOverrideSetting
-                | undefined;
+            const { data } = await this.getSettingByType(type);
+            return unwrapSettingContent(data.data[0]?.attributes?.content);
         } catch (error: any) {
             throw convertApiError(error);
         }
+    }
+
+    protected async getOwnLocaleSetting(type: TigerAnySettingsType): Promise<string | undefined> {
+        const locale = await this.getOwnSettingContent(type);
+        return typeof locale === "string" && locale.length > 0 ? locale : undefined;
     }
 
     protected async setSetting(type: TigerAnySettingsType, content: any): Promise<void> {

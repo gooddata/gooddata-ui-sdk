@@ -1,44 +1,33 @@
 // (C) 2019-2026 GoodData Corporation
 
-import { useCallback, useState } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 
 import classNames from "classnames";
 import { useIntl } from "react-intl";
 
 import { type ISearchState } from "@gooddata/sdk-ui-semantic-search";
 
-import { type IOrganizedCatalogGroup, type IOrganizedCatalogItem } from "../../typings/catalog.js";
-
 import { AvailableItemsStatusPure as AvailableItemsStatus } from "./blocks/AvailableItemsStatus.js";
 import { CatalogFilterTabIcons } from "./blocks/CatalogFilterTabIcons.js";
 import { CatalogSearch } from "./blocks/CatalogSearch.js";
 import { RefreshButton } from "./blocks/RefreshButton.js";
 import { UpdatedItemsCount } from "./blocks/UpdatedItemsCount.js";
-import { CatalogList } from "./CatalogList.js";
 import { useScrollableArea } from "./hooks/ScrollableAreaHook.js";
-import { type ICatalogFilter, TabNames } from "./model/catalogFilter.js";
+import { type ICatalogFilter } from "./model/catalogFilter.js";
 
 export interface ICatalogVisualStateProps {
     searchState: ISearchState;
     tabs: ReadonlyArray<ICatalogFilter>;
-    showDateItem: boolean;
-    itemGroups: ReadonlyArray<IOrganizedCatalogGroup>;
-    allItems: ReadonlyArray<IOrganizedCatalogItem>;
-    relatedItems: ReadonlyArray<IOrganizedCatalogItem>;
-    isRelatedLoading: boolean;
-    isLoadingGroups: boolean;
-    isLoadingItems: boolean;
     hiddenItemsCount: number;
     updatedItemsCount: number;
-    isWorkspaceEmpty: boolean;
-    canManageProject: boolean;
     tabSelectionStates: ReadonlyArray<boolean>;
+    selectedTabNames: string;
     isEnhancedInsightPickerEnabled: boolean;
+    children: ReactNode;
 }
 export interface ICatalogVisualDispatchProps {
     onSearchQueryChange: (query: string) => void;
     onTabChanged: (tabIndex: number, group?: string) => void;
-    onGroupClick: (groupId: string) => void;
     requestCatalogRefresh: () => void;
 }
 
@@ -50,20 +39,12 @@ export function CatalogVisual({
     tabs,
     onTabChanged,
     hiddenItemsCount,
-    allItems,
-    relatedItems,
-    itemGroups,
-    isLoadingGroups,
-    isLoadingItems,
-    isRelatedLoading,
-    showDateItem,
-    onGroupClick,
     requestCatalogRefresh,
     updatedItemsCount,
-    isWorkspaceEmpty,
-    canManageProject,
     tabSelectionStates,
+    selectedTabNames,
     isEnhancedInsightPickerEnabled,
+    children,
 }: ICatalogVisualProps) {
     const intl = useIntl();
 
@@ -76,18 +57,6 @@ export function CatalogVisual({
         setMouseOver(false);
         requestCatalogRefresh();
     }, [requestCatalogRefresh]);
-    const selectedTabNames = tabs.length
-        ? tabs
-              .reduce((result: Array<string>, tab: ICatalogFilter, index: number) => {
-                  const isTabSelected = tabSelectionStates[index];
-                  if (isTabSelected) {
-                      result.push(tab.name);
-                  }
-
-                  return result;
-              }, [])
-              .join("-")
-        : TabNames.ALL_TAB_NAME;
 
     const isSearchSettled = searchState.state === "completed" || searchState.state === "idle";
 
@@ -132,21 +101,7 @@ export function CatalogVisual({
                 onMouseEnter={onListMouseEnter}
                 onMouseLeave={onListMouseLeave}
             >
-                <CatalogList
-                    showDateItem={showDateItem}
-                    itemGroups={itemGroups}
-                    relatedItems={relatedItems}
-                    isRelatedLoading={isRelatedLoading}
-                    isLoadingGroups={isLoadingGroups}
-                    isLoadingItems={isLoadingItems}
-                    onGroupClick={onGroupClick}
-                    allItems={allItems}
-                    searchQuery={searchState.debouncedQuery}
-                    isWorkspaceEmpty={isWorkspaceEmpty}
-                    hiddenItemsCount={hiddenItemsCount}
-                    selectedTabNames={selectedTabNames}
-                    canManageProject={canManageProject}
-                />
+                {children}
                 <UpdatedItemsCount count={updatedItemsCount} />
                 <RefreshButton isVisible={isMouseOver} onClick={onRefreshButtonClick} />
             </div>

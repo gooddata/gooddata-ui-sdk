@@ -325,6 +325,17 @@ export interface IOrganizationSettingsService {
     getConversationRetentionDays(): Promise<number | undefined>;
 
     /**
+     * Sets whether organization admins may read the AI conversations of the organization's users.
+     * Turning it off hides the conversations from admins and deletes nothing.
+     *
+     * @param enabled - whether the conversation explorer is enabled.
+     *
+     * @returns promise
+     * @alpha
+     */
+    setConversationExplorer(enabled: boolean): Promise<void>;
+
+    /**
      * Returns the metadata locale set on the organization (without resolving inherited defaults).
      * Returns `undefined` when the organization has none.
      *

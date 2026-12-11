@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-kit: New `UiToggle` switch. `UiConfigEditor` takes content at the start of its toolbar and places its language switcher at the start or the end. `UiListbox` items show a trailing text, for example a sample value.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

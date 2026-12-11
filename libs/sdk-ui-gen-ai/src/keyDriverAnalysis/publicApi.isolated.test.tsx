@@ -8,7 +8,7 @@ import { Provider } from "react-redux";
 import { describe, expect, it, vi } from "vitest";
 
 import { insightSetFilters, newPositiveAttributeFilter } from "@gooddata/sdk-model";
-import { type IDrillEvent } from "@gooddata/sdk-ui";
+import { DataViewFacade, type IDrillEvent } from "@gooddata/sdk-ui";
 import { DRILL_MENU_EXPANDED_CHANGE_EVENT, DRILL_MENU_HOST_ATTRIBUTE } from "@gooddata/sdk-ui-charts";
 import { type IKdaDefinition } from "@gooddata/sdk-ui-dashboard";
 import { InsightRenderer } from "@gooddata/sdk-ui-ext";
@@ -24,7 +24,7 @@ import { messagesSliceReducer } from "../store/messages/messagesSlice.js";
 import { returnFocusToKdaTrigger } from "../utils/kdaReturnFocus.js";
 
 import { createKdaDefinitionFromDrill, getKdaDrillCombinations } from "./drilling.js";
-import { createDrillEvent, insight } from "./drilling.test.fixtures.js";
+import { createDrillEvent, insight, measureDescriptor } from "./drilling.test.fixtures.js";
 import { useOpenKeyDriverAnalysis } from "./useOpenKeyDriverAnalysis.js";
 
 // Keep the real public API and store orchestration; replace only the backend-driven UI boundaries.
@@ -229,12 +229,18 @@ describe("public Key Driver Analysis API", () => {
                 }),
             { wrapper, initialProps: { enableSecondGranularities: false } },
         );
+        const secondGranularityContext = {
+            dv: DataViewFacade.for(createDrillEvent(1, "SECOND").dataView),
+        };
+
+        expect(result.current.drillableItems[0](measureDescriptor, secondGranularityContext)).toBe(false);
 
         act(() => result.current.onDrill(createDrillEvent(1, "DAY_OF_WEEK")));
         expect(result.current.drillMenu).toBeNull();
         act(() => result.current.onDrill(createDrillEvent(1, "SECOND")));
         expect(result.current.drillMenu).toBeNull();
         rerender({ enableSecondGranularities: true });
+        expect(result.current.drillableItems[0](measureDescriptor, secondGranularityContext)).toBe(true);
         act(() => result.current.onDrill(createDrillEvent(1, "SECOND")));
         expect(result.current.drillMenu).not.toBeNull();
     });
