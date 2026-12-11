@@ -53,9 +53,9 @@ function isShortenedLabel(titleRef: RefObject<HTMLDivElement>): boolean {
         return false;
     }
 
-    const { height } = titleRef.current.getBoundingClientRect();
+    const { offsetHeight } = titleRef.current;
     const { lineHeight } = window.getComputedStyle(titleRef.current);
-    return height > parseFloat(lineHeight) * 2;
+    return offsetHeight > parseFloat(lineHeight) * 2;
 }
 
 /**

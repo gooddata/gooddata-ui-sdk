@@ -198,6 +198,37 @@ describe("validateFilterOption", () => {
             const actual = validateFilterOption(startTimeAfterEndTimeFilter);
             expect(actual).toEqual(expected);
         });
+
+        it.each([
+            ["a start time before the end time", "2019-01-30 09:00", "2019-01-30 17:30", false],
+            ["the same start and end time", "2019-01-30 09:00", "2019-01-30 09:00:00", false],
+            [
+                "a start time after the end time, with seconds",
+                "2019-01-30 09:00:15",
+                "2019-01-30 09:00",
+                true,
+            ],
+            ["unpadded times", "2019-01-30 9:05", "2019-01-30 10:00", false],
+            ["a start day before the end day", "2019-01-29 18:00", "2019-01-30 09:00", false],
+            ["a day without a time and a time of the same day", "2019-01-30", "2019-01-30 09:00", false],
+        ])("compares %s", (_case, from, to, isStartAfterEnd) => {
+            const actual = validateFilterOption({ ...startTimeAfterEndTimeFilter, from, to });
+            expect(actual).toEqual(isStartAfterEnd ? { absoluteForm: { startDateAfterEndDate: true } } : {});
+        });
+
+        it.each([
+            ["start", null, "2019-01-30 09:00", { invalidStartDate: true }],
+            ["end", "2019-01-30 09:00", null, { invalidEndDate: true }],
+            ["start and end", null, null, { invalidStartDate: true, invalidEndDate: true }],
+        ])("reports a null %s, which untyped callers can pass, as missing", (_case, from, to, expected) => {
+            const nullBounds = {
+                ...startTimeAfterEndTimeFilter,
+                from,
+                to,
+            } as unknown as IUiAbsoluteDateFilterForm;
+
+            expect(validateFilterOption(nullBounds)).toEqual({ absoluteForm: expected });
+        });
     });
 
     describe("relativeForm validation", () => {

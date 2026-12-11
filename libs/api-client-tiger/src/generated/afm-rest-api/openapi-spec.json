@@ -10,6 +10,11 @@
             "description": "GoodData.CN endpoint"
         }
     ],
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ],
     "tags": [
         {
             "name": "AI Lake",
@@ -2607,7 +2612,10 @@
                             },
                             "default": []
                         },
-                        "example": "offset=1,10"
+                        "example": [
+                            1,
+                            10
+                        ]
                     },
                     {
                         "name": "limit",
@@ -2624,7 +2632,10 @@
                             },
                             "default": []
                         },
-                        "example": "limit=1,10"
+                        "example": [
+                            1,
+                            10
+                        ]
                     },
                     {
                         "name": "excludedTotalDimensions",
@@ -2640,7 +2651,10 @@
                             },
                             "default": []
                         },
-                        "example": "excludedTotalDimensions=dim_0,dim_1"
+                        "example": [
+                            "dim_0",
+                            "dim_1"
+                        ]
                     },
                     {
                         "name": "X-GDC-CANCEL-TOKEN",
@@ -4018,7 +4032,9 @@
                     "types": {
                         "uniqueItems": true,
                         "type": "array",
-                        "example": "facts",
+                        "example": [
+                            "facts"
+                        ],
                         "items": {
                             "type": "string",
                             "example": "facts",
@@ -5147,13 +5163,7 @@
                         "type": "object"
                     }
                 },
-                "description": "Mapping from dimension items (either 'localIdentifier' from 'AttributeItem', or \"measureGroup\") to their respective values. This effectively specifies the path (location) of the data column used for sorting. Therefore values for all dimension items must be specified.",
-                "example": {
-                    "dim2": {
-                        "status": "lost",
-                        "measureGroup": "m1"
-                    }
-                }
+                "description": "Mapping from dimension items (either 'localIdentifier' from 'AttributeItem', or \"measureGroup\") to their respective values. This effectively specifies the path (location) of the data column used for sorting. Therefore values for all dimension items must be specified."
             },
             "DataColumnLocators": {
                 "type": "object",
@@ -5163,12 +5173,6 @@
                             "$ref": "#/components/schemas/DataColumnLocator"
                         },
                         "description": "Mapping from dimensions to data column locators.",
-                        "example": {
-                            "dim2": {
-                                "status": "lost",
-                                "measureGroup": "m1"
-                            }
-                        },
                         "type": "object"
                     }
                 },
@@ -5664,9 +5668,7 @@
                                 3.14
                             ]
                         ],
-                        "items": {
-                            "type": "object"
-                        }
+                        "items": {}
                     },
                     "dimensionHeaders": {
                         "type": "array",
@@ -5738,9 +5740,7 @@
                                 3.14
                             ]
                         ],
-                        "items": {
-                            "type": "object"
-                        }
+                        "items": {}
                     },
                     "dimensionHeaders": {
                         "type": "array",
@@ -9049,6 +9049,13 @@
                         "$ref": "#/components/schemas/ExecutionSettings"
                     }
                 }
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "An API token, or a JWT signed with a key registered as the organization's JWK. Browser sessions use the OIDC login cookie instead; it is not meant for API clients.",
+                "scheme": "bearer"
             }
         }
     }

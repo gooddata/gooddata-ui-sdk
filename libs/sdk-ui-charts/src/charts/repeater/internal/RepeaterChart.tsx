@@ -5,8 +5,10 @@ import { type ReactNode, useMemo, useState } from "react";
 import {
     AllCommunityModule,
     type ColDef,
+    ColumnAutoSizeModule,
     type ICellRendererParams,
     ModuleRegistry,
+    _HorizontalResizeModule,
     provideGlobalGridOptions,
 } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
@@ -36,6 +38,7 @@ import {
 } from "@gooddata/sdk-ui";
 import { IconImage } from "@gooddata/sdk-ui-kit";
 import { useTheme } from "@gooddata/sdk-ui-theme-provider";
+import { installScaledAgGrid } from "@gooddata/sdk-ui-vis-commons";
 
 import { type IChartConfig } from "../../../interfaces/chartConfig.js";
 import { useDrilling } from "../hooks/useDrilling.js";
@@ -53,6 +56,7 @@ import { useInlineChartTooltipZIndex } from "./useInlineChartTooltipZIndex.js";
 
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule]);
+installScaledAgGrid([ColumnAutoSizeModule, _HorizontalResizeModule]);
 
 // Mark all grids as using legacy themes
 provideGlobalGridOptions({ theme: "legacy" });

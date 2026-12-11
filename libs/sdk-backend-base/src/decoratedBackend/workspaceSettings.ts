@@ -190,4 +190,8 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
     async getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined> {
         return this.decorated.getDateFormatOverride();
     }
+
+    async getFormatLocale(): Promise<string | undefined> {
+        return this.decorated.getFormatLocale();
+    }
 }

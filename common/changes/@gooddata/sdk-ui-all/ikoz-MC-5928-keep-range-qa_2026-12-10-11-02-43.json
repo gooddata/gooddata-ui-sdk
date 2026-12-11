@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-filters: Opening the static or relative period of the date filter again after the other one, or after a preset, shows the range the filter was opened with instead of the default one. A static period field that is cleared keeps its value when switching granularity tabs and back.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

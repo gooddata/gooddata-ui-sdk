@@ -5,7 +5,13 @@
 // import moment from "moment";
 import { describe, expect, it, vi } from "vitest";
 
-import { convertDateToPlatformDateString, convertPlatformDateStringToDate } from "./DateConversions.js";
+import {
+    convertDateToPlatformDateString,
+    convertPlatformDateStringToDate,
+    hasPlatformTime,
+    normalizePlatformTime,
+    splitPlatformDateTime,
+} from "./DateConversions.js";
 
 describe("convertDateToPlatformDate", () => {
     it("should convert Date object to string in platform date", () => {
@@ -43,5 +49,43 @@ describe("convertPlatformDateStringToDate", () => {
 
         getTimezoneOffset.mockRestore();
         dateNow.mockRestore();
+    });
+});
+
+describe("splitPlatformDateTime", () => {
+    it.each([
+        ["2026-03-02", { date: "2026-03-02" }],
+        ["2026-03-02 09:00", { date: "2026-03-02", time: "09:00" }],
+        ["2026-03-02 09:00:15", { date: "2026-03-02", time: "09:00:15" }],
+    ])("splits %s into its day and its time", (platformDate, expected) => {
+        expect(splitPlatformDateTime(platformDate)).toEqual(expected);
+    });
+});
+
+describe("hasPlatformTime", () => {
+    it.each([
+        ["2026-03-02", false],
+        ["2026-03-02 09:00", true],
+        ["2026-03-02 09:00:15", true],
+        [undefined, false],
+    ])("tells whether %s has a time: %s", (platformDate, expected) => {
+        expect(hasPlatformTime(platformDate)).toBe(expected);
+    });
+});
+
+describe("normalizePlatformTime", () => {
+    it.each([
+        ["9:05", false, "09:05"],
+        ["09:05:07", false, "09:05"],
+        ["09:05", true, "09:05:00"],
+        ["9:5:7", true, "09:05:07"],
+        ["23:59:59", true, "23:59:59"],
+        ["09", false, undefined],
+        ["24:00", false, undefined],
+        ["09:60", false, undefined],
+        ["", false, undefined],
+        [undefined, false, undefined],
+    ])("reads %s, with seconds: %s, as %s", (time, withSeconds, expected) => {
+        expect(normalizePlatformTime(time, withSeconds)).toBe(expected);
     });
 });

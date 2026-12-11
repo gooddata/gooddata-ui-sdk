@@ -8,7 +8,14 @@ import { type CatalogItem, type GenAIObjectType } from "@gooddata/sdk-model";
 import { _isEqual } from "@gooddata/util";
 
 import { type GeoLabelType } from "../../../constants/geo.js";
-import { type ICatalogFilter, TabIconGroups, TabIcons, TabNames, TabTypes } from "../model/catalogFilter.js";
+import {
+    type ICatalogFilter,
+    TabIconGroups,
+    TabIcons,
+    TabNames,
+    TabTypes,
+    getSelectedTabNames,
+} from "../model/catalogFilter.js";
 
 export interface IOrganizedCatalogTabsHook {
     tabAvailableItems: ReadonlyArray<CatalogItem>;
@@ -17,6 +24,7 @@ export interface IOrganizedCatalogTabsHook {
     tabs: ReadonlyArray<ICatalogFilter>;
     tabShowDateItem: boolean;
     tabSelectionStates: Array<boolean>;
+    selectedTabNames: string;
     objectTypes: Array<GenAIObjectType>;
 }
 
@@ -373,13 +381,16 @@ export const useTabs = (
         }
     }, [availableItems, tabSelectionStates, tabIcons, tabIconSelectionNames, shouldDisplayTabIcons]);
 
+    const tabs = shouldDisplayTabIcons ? tabIcons : TAB_NAMES;
+
     return {
         tabAvailableItems,
         tabAllItems,
         onTabChanged,
-        tabs: shouldDisplayTabIcons ? tabIcons : TAB_NAMES,
+        tabs,
         tabShowDateItem,
         tabSelectionStates,
+        selectedTabNames: getSelectedTabNames(tabs, tabSelectionStates),
         objectTypes,
     };
 };

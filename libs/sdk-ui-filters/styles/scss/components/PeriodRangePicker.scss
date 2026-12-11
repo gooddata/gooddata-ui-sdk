@@ -112,7 +112,8 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         // Positioned over the input rather than laid out beside it, which is what makes `pointer-events: none`
         // mean "the click reaches this field": as a flex sibling the icon's area belongs to the wrapper, and a
         // mousedown outside both inputs is read as "no field clicked" and falls back to focusing the start one.
-        .gd-icon-calendar {
+        .gd-icon-calendar,
+        .gd-icon-clock {
             position: absolute;
             top: 0;
             // The wrapper's own horizontal padding, i.e. flush with the input's left edge.
@@ -123,6 +124,39 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
             color: kit-variables.$gd-palette-primary-base;
             font-size: 14px;
             pointer-events: none;
+        }
+    }
+
+    // With time, each end of the range is a row: its date field and, right after it, its time field.
+    &--with-time .rc-picker {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    &--with-time .rc-picker-input {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-auto-flow: column;
+        grid-template-rows: auto auto;
+        column-gap: 10px;
+    }
+
+    // rc-picker places the bar for fields side by side; each field box shows its own focus instead.
+    &--with-time .rc-picker-active-bar {
+        display: none;
+    }
+
+    // Its label and field box take the second column of the row, level with those of the date.
+    &__time {
+        display: contents;
+
+        .gd-period-range-picker__field > input {
+            cursor: text;
+        }
+
+        // The field's own clock icon replaces the browser's time picker button.
+        input::-webkit-calendar-picker-indicator {
+            display: none;
         }
     }
 

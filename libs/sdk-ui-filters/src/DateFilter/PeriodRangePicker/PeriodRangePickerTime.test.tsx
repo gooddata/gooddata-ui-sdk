@@ -1,0 +1,395 @@
+// (C) 2026 GoodData Corporation
+
+import { useState } from "react";
+
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { IntlDecorator } from "../DateRangePicker/IntlDecorators.js";
+
+import { PeriodRangePickerImpl } from "./PeriodRangePickerImpl.js";
+import { type IPeriodRange, type PeriodRangePickerGranularity } from "./types.js";
+
+interface IHarnessOptions {
+    granularity?: PeriodRangePickerGranularity;
+    isTimeEnabled?: boolean;
+    isSecondsEnabled?: boolean;
+    withoutApply?: boolean;
+}
+
+// Holds the range the way the static period form does, so every change comes back as the `range` prop.
+function renderTimePicker(
+    initialRange: IPeriodRange,
+    {
+        granularity = "GDC.time.date",
+        isTimeEnabled = true,
+        isSecondsEnabled,
+        withoutApply,
+    }: IHarnessOptions = {},
+) {
+    const onRangeChange = vi.fn();
+    const submitForm = vi.fn();
+
+    function Harness() {
+        const [range, setRange] = useState(initialRange);
+        return (
+            <PeriodRangePickerImpl
+                granularity={granularity}
+                range={range}
+                onRangeChange={(newRange) => {
+                    onRangeChange(newRange);
+                    setRange(newRange);
+                }}
+                isMobile={false}
+                submitForm={submitForm}
+                withoutApply={withoutApply}
+                isTimeEnabled={isTimeEnabled}
+                isSecondsEnabled={isSecondsEnabled}
+            />
+        );
+    }
+
+    render(IntlDecorator(<Harness />));
+    return { onRangeChange, submitForm };
+}
+
+const getTimeFields = () => [screen.getByLabelText("Start time"), screen.getByLabelText("End time")];
+const getTimeValues = () => getTimeFields().map((field) => (field as HTMLInputElement).value);
+const getDateFields = () =>
+    Array.from(document.querySelectorAll<HTMLInputElement>(".rc-picker input[date-range]"));
+const hintText = () => document.querySelector(".gd-period-range-picker__hint")?.textContent;
+const previewText = () => document.querySelector(".s-period-range-picker-preview")?.textContent;
+const isCalendarOpen = () => {
+    const calendar = document.querySelector(".rc-picker-dropdown");
+    return !!calendar && !calendar.classList.contains("rc-picker-dropdown-hidden");
+};
+
+describe("PeriodRangePicker with time", () => {
+    it("shows the times of the days and the time format", () => {
+        renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+
+        expect(getDateFields().map((field) => field.value)).toEqual(["2026-03-02", "2026-03-10"]);
+        expect(getTimeValues()).toEqual(["09:00", "17:30"]);
+        expect(hintText()).toContain("Time format: HH:MM, max. value 23:59");
+    });
+
+    it("puts each time right after the date of its side, in the order of the rows on screen", () => {
+        renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+
+        const labels = Array.from(
+            document.querySelectorAll<HTMLInputElement>(".gd-period-range-picker input"),
+        ).map((input) => document.querySelector(`label[for='${input.id}']`)?.textContent);
+
+        expect(labels).toEqual(["Start date", "Start time", "End date", "End time"]);
+    });
+
+    it("lets a time field take a click without opening the calendar, and closes the calendar for it", async () => {
+        renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+        const [startDate] = getDateFields();
+        const [startTime] = getTimeFields();
+
+        expect(fireEvent.mouseDown(startTime)).toBe(true);
+        fireEvent.click(startTime);
+        expect(isCalendarOpen()).toBe(false);
+
+        fireEvent.click(startDate);
+        await waitFor(() => expect(isCalendarOpen()).toBe(true));
+        fireEvent.focus(startTime);
+        await waitFor(() => expect(isCalendarOpen()).toBe(false));
+    });
+
+    it("shows seconds when they are enabled", () => {
+        renderTimePicker(
+            { from: "2026-03-02 09:00:15", to: "2026-03-10 17:30:45" },
+            { isSecondsEnabled: true },
+        );
+
+        expect(getTimeValues()).toEqual(["09:00:15", "17:30:45"]);
+        expect(hintText()).toContain("Time format: HH:MM:SS, max. value 23:59:59");
+    });
+
+    it("starts days without a time at the start and end of the day", () => {
+        renderTimePicker({ from: "2026-03-02", to: "2026-03-10" });
+
+        expect(getTimeValues()).toEqual(["00:00", "23:59"]);
+    });
+
+    it.each([
+        ["without time", { isTimeEnabled: false }],
+        ["for another granularity", { granularity: "GDC.time.month" as const }],
+    ])("shows no time fields %s", (_, options) => {
+        renderTimePicker({ from: "2026-03", to: "2026-05" }, options);
+
+        expect(screen.queryByLabelText("Start time")).not.toBeInTheDocument();
+        expect(hintText()).not.toContain("Time format");
+    });
+
+    it("reports the days with the time typed once the field is left", () => {
+        const { onRangeChange } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+        const [, endTime] = getTimeFields();
+
+        fireEvent.change(endTime, { target: { value: "18:15" } });
+        expect(onRangeChange).not.toHaveBeenCalled();
+        fireEvent.blur(endTime);
+
+        expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-03-02 09:00", to: "2026-03-10 18:15" });
+    });
+
+    it("does not check a time still being typed, as typing 18 passes through 01", () => {
+        const { onRangeChange } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-02 17:30" });
+        const [, endTime] = getTimeFields();
+
+        fireEvent.change(endTime, { target: { value: "01:30" } });
+
+        expect(screen.queryByText(/Invalid end time/)).not.toBeInTheDocument();
+        expect(endTime).not.toHaveAttribute("aria-invalid", "true");
+        expect(previewText()).toBe("Preview: 03/02/2026, 09:00 – 17:30");
+        expect(onRangeChange).not.toHaveBeenCalled();
+
+        fireEvent.change(endTime, { target: { value: "18:30" } });
+        fireEvent.blur(endTime);
+
+        expect(previewText()).toBe("Preview: 03/02/2026, 09:00 – 18:30");
+        expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-03-02 09:00", to: "2026-03-02 18:30" });
+    });
+
+    it("compares the times as times, whatever their padding", () => {
+        renderTimePicker({ from: "2026-03-02 9:00", to: "2026-03-02 17:30" });
+
+        expect(getTimeValues()).toEqual(["09:00", "17:30"]);
+        expect(screen.queryByText(/Invalid/)).not.toBeInTheDocument();
+    });
+
+    it("treats a time that is not a time of day as none", () => {
+        const { onRangeChange } = renderTimePicker({ from: "2026-03-02 09", to: "2026-03-10 17:30" });
+        const [, endTime] = getTimeFields();
+
+        fireEvent.change(endTime, { target: { value: "18:00" } });
+        fireEvent.blur(endTime);
+
+        expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-03-02 00:00", to: "2026-03-10 18:00" });
+    });
+
+    it("keeps the times when a day is changed", () => {
+        const { onRangeChange } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+        const [startDate] = getDateFields();
+
+        fireEvent.focus(startDate);
+        fireEvent.change(startDate, { target: { value: "2026-03-05" } });
+        fireEvent.blur(startDate);
+
+        expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-03-05 09:00", to: "2026-03-10 17:30" });
+    });
+
+    it("keeps the time of a side whose day is cleared and typed again", () => {
+        const { onRangeChange } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+        const [, endDate] = getDateFields();
+
+        fireEvent.focus(endDate);
+        fireEvent.change(endDate, { target: { value: "" } });
+        fireEvent.blur(endDate);
+        expect(getTimeValues()).toEqual(["09:00", "17:30"]);
+
+        fireEvent.focus(endDate);
+        fireEvent.change(endDate, { target: { value: "2026-03-12" } });
+        fireEvent.blur(endDate);
+
+        expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-03-02 09:00", to: "2026-03-12 17:30" });
+    });
+
+    it("keeps the times typed before the days", () => {
+        const { onRangeChange } = renderTimePicker({});
+        const [startTime, endTime] = getTimeFields();
+        const [startDate] = getDateFields();
+
+        fireEvent.change(startTime, { target: { value: "09:00" } });
+        fireEvent.change(endTime, { target: { value: "17:30" } });
+        fireEvent.focus(startDate);
+        fireEvent.change(startDate, { target: { value: "2026-03-02" } });
+        fireEvent.blur(startDate);
+
+        expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-03-02 09:00", to: undefined });
+        expect(getTimeValues()).toEqual(["09:00", "17:30"]);
+    });
+
+    it("fits a time kept without its day to seconds becoming available", () => {
+        const onRangeChange = vi.fn();
+        function Harness({ isSecondsEnabled }: { isSecondsEnabled: boolean }) {
+            const [range, setRange] = useState<IPeriodRange>({ to: "2026-03-10 17:30" });
+            return (
+                <PeriodRangePickerImpl
+                    granularity="GDC.time.date"
+                    range={range}
+                    onRangeChange={(newRange) => {
+                        onRangeChange(newRange);
+                        setRange(newRange);
+                    }}
+                    isMobile={false}
+                    submitForm={vi.fn()}
+                    isTimeEnabled
+                    isSecondsEnabled={isSecondsEnabled}
+                />
+            );
+        }
+        const { rerender } = render(IntlDecorator(<Harness isSecondsEnabled={false} />));
+        const [startTime] = getTimeFields();
+        const [startDate] = getDateFields();
+
+        fireEvent.change(startTime, { target: { value: "09:00" } });
+        fireEvent.blur(startTime);
+        rerender(IntlDecorator(<Harness isSecondsEnabled />));
+
+        fireEvent.focus(startDate);
+        fireEvent.change(startDate, { target: { value: "2026-03-02" } });
+        fireEvent.blur(startDate);
+
+        expect(onRangeChange).toHaveBeenLastCalledWith({
+            from: "2026-03-02 09:00:00",
+            to: "2026-03-10 17:30:00",
+        });
+    });
+
+    it("shows the previous time again when the field is left cleared", () => {
+        const { onRangeChange } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+        const [startTime] = getTimeFields();
+
+        fireEvent.change(startTime, { target: { value: "" } });
+        fireEvent.blur(startTime);
+
+        expect(getTimeValues()).toEqual(["09:00", "17:30"]);
+        expect(onRangeChange).not.toHaveBeenCalled();
+    });
+
+    it("shows the time order error on the edited time when one day ends before it starts", () => {
+        renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-02 17:30" });
+        const [, endTime] = getTimeFields();
+
+        fireEvent.change(endTime, { target: { value: "08:00" } });
+        fireEvent.blur(endTime);
+
+        expect(
+            screen.getByText("Error: Invalid end time — set a time after the start time."),
+        ).toBeInTheDocument();
+        expect(endTime).toHaveAttribute("aria-invalid", "true");
+    });
+
+    it("shows the time order error in the row of a date edit that reverses the times", () => {
+        renderTimePicker({ from: "2026-03-02 18:00", to: "2026-03-05 09:00" });
+        const [startDate] = getDateFields();
+        const [startTime, endTime] = getTimeFields();
+
+        fireEvent.focus(startDate);
+        fireEvent.change(startDate, { target: { value: "2026-03-05" } });
+        fireEvent.blur(startDate);
+
+        expect(startTime).toHaveAttribute("aria-invalid", "true");
+        expect(endTime).not.toHaveAttribute("aria-invalid", "true");
+    });
+
+    it("holds the time order error back while the date that causes it is typed", () => {
+        renderTimePicker({ from: "2026-03-01 18:00", to: "2026-03-20 09:00" });
+        const [, endDate] = getDateFields();
+        const [, endTime] = getTimeFields();
+
+        // On the way from 20 to 15, the text passes through the start day.
+        fireEvent.focus(endDate);
+        fireEvent.change(endDate, { target: { value: "2026-03-01" } });
+        expect(endTime).not.toHaveAttribute("aria-invalid", "true");
+
+        fireEvent.blur(endDate);
+        expect(endTime).toHaveAttribute("aria-invalid", "true");
+    });
+
+    it("applies nothing on Enter in a date field while the times are reversed within one day", async () => {
+        const { submitForm } = renderTimePicker({ from: "2026-03-02 18:00", to: "2026-03-02 09:00" });
+        const [, endDate] = getDateFields();
+
+        fireEvent.focus(endDate);
+        fireEvent.keyDown(endDate, { key: "Enter", code: "Enter" });
+
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        expect(submitForm).not.toHaveBeenCalled();
+    });
+
+    it("applies a complete range on Enter in a time field", async () => {
+        const { submitForm } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+
+        fireEvent.keyDown(getTimeFields()[0], { key: "Enter", code: "Enter" });
+
+        await waitFor(() => expect(submitForm).toHaveBeenCalledTimes(1));
+    });
+
+    it("shows the error of a missing date on Enter in a time field", async () => {
+        const { submitForm } = renderTimePicker({ from: "2026-03-02 09:00" });
+        const [, endDate] = getDateFields();
+        const [, endTime] = getTimeFields();
+
+        fireEvent.change(endTime, { target: { value: "17:30" } });
+        fireEvent.keyDown(endTime, { key: "Enter", code: "Enter" });
+
+        expect(endDate).toHaveAttribute("aria-invalid", "true");
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        expect(submitForm).not.toHaveBeenCalled();
+    });
+
+    it("applies nothing on Enter in a cleared time field", async () => {
+        const { submitForm } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+        const [startTime] = getTimeFields();
+
+        fireEvent.change(startTime, { target: { value: "" } });
+        fireEvent.keyDown(startTime, { key: "Enter", code: "Enter" });
+
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        expect(submitForm).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        [
+            "the times are reversed within one day",
+            { from: "2026-03-02 18:00", to: "2026-03-02 09:00" },
+            false,
+        ],
+        ["all filters apply at once", { from: "2026-03-02 09:00", to: "2026-03-10 17:30" }, true],
+    ])("applies nothing on Enter in a time field when %s", async (_, range, withoutApply) => {
+        const { submitForm } = renderTimePicker(range, { withoutApply });
+
+        fireEvent.keyDown(getTimeFields()[1], { key: "Enter", code: "Enter" });
+
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        expect(submitForm).not.toHaveBeenCalled();
+    });
+
+    describe("preview", () => {
+        it("shows the days with their times, like the filter button", () => {
+            renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+
+            expect(previewText()).toBe("Preview: 03/02/2026, 09:00 – 03/10/2026, 17:30");
+        });
+
+        it("shows the days alone for whole days", () => {
+            renderTimePicker({ from: "2026-03-02 00:00", to: "2026-03-10 23:59" });
+
+            expect(previewText()).toBe("Preview: 03/02/2026 – 03/10/2026");
+        });
+
+        it("follows a changed time", () => {
+            renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+
+            fireEvent.change(getTimeFields()[1], { target: { value: "18:15" } });
+
+            expect(previewText()).toBe("Preview: 03/02/2026, 09:00 – 03/10/2026, 18:15");
+        });
+
+        it("is hidden while the times are reversed within one day", () => {
+            renderTimePicker({ from: "2026-03-02 18:00", to: "2026-03-02 09:00" });
+
+            expect(previewText()).toBeUndefined();
+        });
+
+        it("is not shown for days without time", () => {
+            renderTimePicker({ from: "2026-03-02", to: "2026-03-10" }, { isTimeEnabled: false });
+
+            expect(previewText()).toBeUndefined();
+        });
+    });
+});

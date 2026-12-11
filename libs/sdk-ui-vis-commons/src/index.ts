@@ -108,6 +108,7 @@ export { valueWithEmptyHandling } from "./utils/valueWithEmptyHandling.js";
 
 export { shouldRenderPagination, calculateHeadlineHeightFontSize } from "./utils/calculateCustomHeight.js";
 export { getHeadlineResponsiveClassName } from "./utils/headlineResponsiveClassName.js";
+export { type IAgGridModule, type IScaledAgGridPatches, installScaledAgGrid } from "./utils/scaledAgGrid.js";
 
 export {
     getLegendDetails,

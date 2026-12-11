@@ -77,6 +77,7 @@ function createPopupFacadeStub(): IPopupFacade {
         setLngLat: () => popup,
         setHTML: () => popup,
         setMaxWidth: () => popup,
+        setOffset: () => popup,
         setAnchor: () => popup,
         addTo: () => popup,
         remove: vi.fn(),

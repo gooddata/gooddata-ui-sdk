@@ -2010,7 +2010,8 @@ export interface DeclarativeAnalyticsLayer {
      */
     'documents'?: Array<DeclarativePublisherDocument>;
     /**
-     * A list of export definitions.
+     * A list of export definitions. Deprecated. Define exports inline on the automation instead.
+     * @deprecated
      */
     'exportDefinitions'?: Array<DeclarativeExportDefinition>;
     /**
@@ -2173,6 +2174,10 @@ export interface DeclarativeAutomation {
      * Specify automation evaluation mode.
      */
     'evaluationMode'?: DeclarativeAutomationEvaluationModeEnum;
+    /**
+     * Deprecated. Define exports inline on the automation instead.
+     * @deprecated
+     */
     'exportDefinitions'?: Array<DeclarativeExportDefinitionIdentifier>;
     /**
      * External recipients of the automation action results.
@@ -2753,6 +2758,9 @@ export interface DeclarativeDateDataset {
 
 export type DeclarativeDateDatasetGranularitiesEnum = 'SECOND' | 'SECOND_OF_MINUTE' | 'SECOND_OF_DAY' | 'MINUTE' | 'MINUTE_OF_HOUR' | 'MINUTE_OF_DAY' | 'HOUR' | 'HOUR_OF_DAY' | 'DAY' | 'DAY_OF_WEEK' | 'DAY_OF_MONTH' | 'DAY_OF_QUARTER' | 'DAY_OF_YEAR' | 'WEEK' | 'WEEK_OF_YEAR' | 'MONTH' | 'MONTH_OF_YEAR' | 'QUARTER' | 'QUARTER_OF_YEAR' | 'YEAR' | 'FISCAL_DAY_OF_FISCAL_WEEK' | 'FISCAL_DAY_OF_FISCAL_MONTH' | 'FISCAL_DAY_OF_FISCAL_QUARTER' | 'FISCAL_DAY_OF_FISCAL_SEMESTER' | 'FISCAL_DAY_OF_FISCAL_YEAR' | 'FISCAL_WEEK' | 'FISCAL_WEEK_OF_FISCAL_MONTH' | 'FISCAL_WEEK_OF_FISCAL_QUARTER' | 'FISCAL_WEEK_OF_FISCAL_SEMESTER' | 'FISCAL_WEEK_OF_FISCAL_YEAR' | 'FISCAL_MONTH' | 'FISCAL_MONTH_OF_FISCAL_QUARTER' | 'FISCAL_MONTH_OF_FISCAL_SEMESTER' | 'FISCAL_MONTH_OF_FISCAL_YEAR' | 'FISCAL_QUARTER' | 'FISCAL_QUARTER_OF_FISCAL_SEMESTER' | 'FISCAL_QUARTER_OF_FISCAL_YEAR' | 'FISCAL_SEMESTER' | 'FISCAL_SEMESTER_OF_FISCAL_YEAR' | 'FISCAL_YEAR';
 
+/**
+ * Deprecated. Define exports inline on the automation instead.
+ */
 export interface DeclarativeExportDefinition {
     /**
      * Time of the entity creation.
@@ -3737,7 +3745,7 @@ export interface DeclarativeSetting {
     'type'?: DeclarativeSettingTypeEnum;
 }
 
-export type DeclarativeSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type DeclarativeSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 export interface DeclarativeSingleWorkspacePermission {
     'assignee': AssigneeIdentifier;
@@ -6340,6 +6348,9 @@ export interface JsonApiAutomationInDocument {
 
 export interface JsonApiAutomationInRelationships {
     'analyticalDashboard'?: JsonApiAutomationInRelationshipsAnalyticalDashboard;
+    /**
+     * @deprecated
+     */
     'exportDefinitions'?: JsonApiAutomationInRelationshipsExportDefinitions;
     'notificationChannel'?: JsonApiAutomationInRelationshipsNotificationChannel;
     'recipients'?: JsonApiAutomationInRelationshipsRecipients;
@@ -6583,6 +6594,9 @@ export interface JsonApiAutomationOutRelationships {
     'automationResults'?: JsonApiAutomationOutRelationshipsAutomationResults;
     'computedAttributes'?: JsonApiAutomationOutRelationshipsComputedAttributes;
     'createdBy'?: JsonApiAutomationOutRelationshipsCreatedBy;
+    /**
+     * @deprecated
+     */
     'exportDefinitions'?: JsonApiAutomationOutRelationshipsExportDefinitions;
     'facts'?: JsonApiAutomationOutRelationshipsFacts;
     'labels'?: JsonApiAutomationOutRelationshipsLabels;
@@ -6840,6 +6854,9 @@ export interface JsonApiAutomationPatchDocument {
 
 export interface JsonApiAutomationPatchRelationships {
     'analyticalDashboard'?: JsonApiAutomationPatchRelationshipsAnalyticalDashboard;
+    /**
+     * @deprecated
+     */
     'exportDefinitions'?: JsonApiAutomationPatchRelationshipsExportDefinitions;
     'notificationChannel'?: JsonApiAutomationPatchRelationshipsNotificationChannel;
     'recipients'?: JsonApiAutomationPatchRelationshipsRecipients;
@@ -9306,7 +9323,7 @@ export interface JsonApiEntitlementOutWithLinks {
 export type JsonApiEntitlementOutWithLinksTypeEnum = 'entitlement';
 
 /**
- * JSON:API representation of exportDefinition entity.
+ * Deprecated. Define exports inline on the automation instead.
  */
 export interface JsonApiExportDefinitionIn {
     'attributes'?: JsonApiExportDefinitionInAttributes;
@@ -9338,6 +9355,9 @@ export interface JsonApiExportDefinitionInAttributes {
 export type JsonApiExportDefinitionInAttributesRequestPayload = TabularExportRequest | VisualExportRequest;
 
 export interface JsonApiExportDefinitionInDocument {
+    /**
+     * @deprecated
+     */
     'data': JsonApiExportDefinitionIn;
 }
 
@@ -9365,7 +9385,7 @@ export interface JsonApiExportDefinitionLinkage {
 export type JsonApiExportDefinitionLinkageTypeEnum = 'exportDefinition';
 
 /**
- * JSON:API representation of exportDefinition entity.
+ * Deprecated. Define exports inline on the automation instead.
  */
 export interface JsonApiExportDefinitionOut {
     'attributes'?: JsonApiExportDefinitionOutAttributes;
@@ -9406,6 +9426,9 @@ export interface JsonApiExportDefinitionOutAttributes {
 export type JsonApiExportDefinitionOutAttributesRequestPayload = TabularExportRequest | VisualExportRequest;
 
 export interface JsonApiExportDefinitionOutDocument {
+    /**
+     * @deprecated
+     */
     'data': JsonApiExportDefinitionOut;
     /**
      * Included resources
@@ -9511,7 +9534,7 @@ export interface JsonApiExportDefinitionOutWithLinks {
 export type JsonApiExportDefinitionOutWithLinksTypeEnum = 'exportDefinition';
 
 /**
- * JSON:API representation of patching exportDefinition entity.
+ * Deprecated. Define exports inline on the automation instead.
  */
 export interface JsonApiExportDefinitionPatch {
     'attributes'?: JsonApiExportDefinitionPatchAttributes;
@@ -9543,6 +9566,9 @@ export interface JsonApiExportDefinitionPatchAttributes {
 export type JsonApiExportDefinitionPatchAttributesRequestPayload = TabularExportRequest | VisualExportRequest;
 
 export interface JsonApiExportDefinitionPatchDocument {
+    /**
+     * @deprecated
+     */
     'data': JsonApiExportDefinitionPatch;
 }
 
@@ -9560,7 +9586,7 @@ export interface JsonApiExportDefinitionPatchRelationshipsVisualizationObject {
 }
 
 /**
- * JSON:API representation of exportDefinition entity.
+ * Deprecated. Define exports inline on the automation instead.
  */
 export interface JsonApiExportDefinitionPostOptionalId {
     'attributes'?: JsonApiExportDefinitionPostOptionalIdAttributes;
@@ -9592,6 +9618,9 @@ export interface JsonApiExportDefinitionPostOptionalIdAttributes {
 export type JsonApiExportDefinitionPostOptionalIdAttributesRequestPayload = TabularExportRequest | VisualExportRequest;
 
 export interface JsonApiExportDefinitionPostOptionalIdDocument {
+    /**
+     * @deprecated
+     */
     'data': JsonApiExportDefinitionPostOptionalId;
 }
 
@@ -13439,7 +13468,7 @@ export interface JsonApiOrganizationSettingInAttributes {
     'type'?: JsonApiOrganizationSettingInAttributesTypeEnum;
 }
 
-export type JsonApiOrganizationSettingInAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type JsonApiOrganizationSettingInAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 export interface JsonApiOrganizationSettingInDocument {
     'data': JsonApiOrganizationSettingIn;
@@ -13470,7 +13499,7 @@ export interface JsonApiOrganizationSettingOutAttributes {
     'type'?: JsonApiOrganizationSettingOutAttributesTypeEnum;
 }
 
-export type JsonApiOrganizationSettingOutAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type JsonApiOrganizationSettingOutAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 export interface JsonApiOrganizationSettingOutDocument {
     'data': JsonApiOrganizationSettingOut;
@@ -13507,7 +13536,7 @@ export interface JsonApiOrganizationSettingOutListMetaDefault {
 }
 
 export type JsonApiOrganizationSettingOutListMetaDefaultSourceEnum = 'ENVIRONMENT' | 'DEFAULT';
-export type JsonApiOrganizationSettingOutListMetaDefaultTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type JsonApiOrganizationSettingOutListMetaDefaultTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 export interface JsonApiOrganizationSettingOutWithLinks {
     'attributes'?: JsonApiOrganizationSettingOutAttributes;
@@ -13549,7 +13578,7 @@ export interface JsonApiOrganizationSettingPatchAttributes {
     'type'?: JsonApiOrganizationSettingPatchAttributesTypeEnum;
 }
 
-export type JsonApiOrganizationSettingPatchAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type JsonApiOrganizationSettingPatchAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 export interface JsonApiOrganizationSettingPatchDocument {
     'data': JsonApiOrganizationSettingPatch;
@@ -16797,6 +16826,9 @@ export interface JsonApiWorkspaceAutomationOutRelationships {
     'analyticalDashboard'?: JsonApiWorkspaceAutomationOutRelationshipsAnalyticalDashboard;
     'automationResults'?: JsonApiWorkspaceAutomationOutRelationshipsAutomationResults;
     'createdBy'?: JsonApiWorkspaceAutomationOutRelationshipsCreatedBy;
+    /**
+     * @deprecated
+     */
     'exportDefinitions'?: JsonApiWorkspaceAutomationOutRelationshipsExportDefinitions;
     'modifiedBy'?: JsonApiWorkspaceAutomationOutRelationshipsModifiedBy;
     'notificationChannel'?: JsonApiWorkspaceAutomationOutRelationshipsNotificationChannel;
@@ -20768,7 +20800,7 @@ export interface ResolvedSetting {
     'type'?: ResolvedSettingTypeEnum;
 }
 
-export type ResolvedSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'AI_LAKE_CREDENTIAL_VENDING';
+export type ResolvedSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER';
 
 /**
  * A reference the caller may not view.
@@ -21812,6 +21844,9 @@ export async function APITokensApiAxiosParamCreator_CreateEntityApiTokens(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -21876,6 +21911,9 @@ export async function APITokensApiAxiosParamCreator_DeleteEntityApiTokens(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -21926,6 +21964,9 @@ export async function APITokensApiAxiosParamCreator_GetAllEntitiesApiTokens(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -21996,6 +22037,9 @@ export async function APITokensApiAxiosParamCreator_GetEntityApiTokens(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -22377,6 +22421,9 @@ export async function ActionsApiAxiosParamCreator_AddTargets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -22432,6 +22479,9 @@ export async function ActionsApiAxiosParamCreator_AllPlatformUsage(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -22481,6 +22531,9 @@ export async function ActionsApiAxiosParamCreator_AttributePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -22530,6 +22583,9 @@ export async function ActionsApiAxiosParamCreator_AvailableAssignees(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -22578,6 +22634,9 @@ export async function ActionsApiAxiosParamCreator_CheckEntityOverrides(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -22640,6 +22699,9 @@ export async function ActionsApiAxiosParamCreator_CleanTranslations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -22703,6 +22765,9 @@ export async function ActionsApiAxiosParamCreator_ComputedAttributePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -22748,6 +22813,9 @@ export async function ActionsApiAxiosParamCreator_CreatedBy(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -22797,6 +22865,9 @@ export async function ActionsApiAxiosParamCreator_DashboardPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -22841,6 +22912,9 @@ export async function ActionsApiAxiosParamCreator_DeleteOrganizationAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -22903,6 +22977,9 @@ export async function ActionsApiAxiosParamCreator_DeleteWorkspaceAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -22966,6 +23043,9 @@ export async function ActionsApiAxiosParamCreator_FactPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -23014,6 +23094,9 @@ export async function ActionsApiAxiosParamCreator_GenerateLogicalModel(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -23073,6 +23156,9 @@ export async function ActionsApiAxiosParamCreator_GetDependentEntitiesGraph(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -23121,6 +23207,9 @@ export async function ActionsApiAxiosParamCreator_GetDependentEntitiesGraphFromE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -23180,6 +23269,9 @@ export async function ActionsApiAxiosParamCreator_GetTranslationTags(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -23225,6 +23317,9 @@ export async function ActionsApiAxiosParamCreator_InheritedEntityConflicts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -23270,6 +23365,9 @@ export async function ActionsApiAxiosParamCreator_InheritedEntityPrefixes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -23319,6 +23417,9 @@ export async function ActionsApiAxiosParamCreator_LabelPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -23366,6 +23467,9 @@ export async function ActionsApiAxiosParamCreator_ListWorkspaceUserGroups(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -23425,6 +23529,9 @@ export async function ActionsApiAxiosParamCreator_ListWorkspaceUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -23489,6 +23596,9 @@ export async function ActionsApiAxiosParamCreator_ManageAttributePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -23555,6 +23665,9 @@ export async function ActionsApiAxiosParamCreator_ManageComputedAttributePermiss
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -23621,6 +23734,9 @@ export async function ActionsApiAxiosParamCreator_ManageDashboardPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -23683,6 +23799,9 @@ export async function ActionsApiAxiosParamCreator_ManageDataSourcePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -23749,6 +23868,9 @@ export async function ActionsApiAxiosParamCreator_ManageFactPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -23815,6 +23937,9 @@ export async function ActionsApiAxiosParamCreator_ManageLabelPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -23881,6 +24006,9 @@ export async function ActionsApiAxiosParamCreator_ManageMetricPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -23939,6 +24067,9 @@ export async function ActionsApiAxiosParamCreator_ManageOrganizationPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -24005,6 +24136,9 @@ export async function ActionsApiAxiosParamCreator_ManageVisualizationPermissions
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -24067,6 +24201,9 @@ export async function ActionsApiAxiosParamCreator_ManageWorkspacePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -24130,6 +24267,9 @@ export async function ActionsApiAxiosParamCreator_MetricPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -24180,6 +24320,9 @@ export async function ActionsApiAxiosParamCreator_OrganizationLocalizationIssueW
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (type !== undefined) {
         localVarQueryParameter['type'] = type;
     }
@@ -24241,6 +24384,9 @@ export async function ActionsApiAxiosParamCreator_OrganizationLocalizationIssues
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -24283,6 +24429,9 @@ export async function ActionsApiAxiosParamCreator_OrganizationLocalizationStatis
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (includeCoverage !== undefined) {
         localVarQueryParameter['includeCoverage'] = includeCoverage;
     }
@@ -24334,6 +24483,9 @@ export async function ActionsApiAxiosParamCreator_OrganizationLocalizationStatis
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (locale !== undefined) {
         localVarQueryParameter['locale'] = locale;
     }
@@ -24391,6 +24543,9 @@ export async function ActionsApiAxiosParamCreator_OrganizationLocalizationUsage(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -24438,6 +24593,9 @@ export async function ActionsApiAxiosParamCreator_OrganizationLocalizationUsageU
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (value !== undefined) {
         localVarQueryParameter['value'] = value;
     }
@@ -24509,6 +24667,9 @@ export async function ActionsApiAxiosParamCreator_OrganizationLocalizationUsageW
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (value !== undefined) {
         localVarQueryParameter['value'] = value;
     }
@@ -24578,6 +24739,9 @@ export async function ActionsApiAxiosParamCreator_OverriddenChildEntities(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -24622,6 +24786,9 @@ export async function ActionsApiAxiosParamCreator_ParticularPlatformUsage(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -24680,6 +24847,9 @@ export async function ActionsApiAxiosParamCreator_PauseOrganizationAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -24742,6 +24912,9 @@ export async function ActionsApiAxiosParamCreator_PauseWorkspaceAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -24800,6 +24973,9 @@ export async function ActionsApiAxiosParamCreator_ProcessInvitation(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -24859,6 +25035,9 @@ export async function ActionsApiAxiosParamCreator_RegisterUploadNotification(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -24904,6 +25083,9 @@ export async function ActionsApiAxiosParamCreator_RegisterWorkspaceUploadNotific
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -24945,6 +25127,9 @@ export async function ActionsApiAxiosParamCreator_ReloadObservabilityLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -24993,6 +25178,9 @@ export async function ActionsApiAxiosParamCreator_RemoveTargets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -25048,6 +25236,9 @@ export async function ActionsApiAxiosParamCreator_ResolveAllEntitlements(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -25090,6 +25281,9 @@ export async function ActionsApiAxiosParamCreator_ResolveAllSettingsWithoutWorks
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (excludeUserSettings !== undefined) {
         localVarQueryParameter['excludeUserSettings'] = excludeUserSettings;
     }
@@ -25144,6 +25338,9 @@ export async function ActionsApiAxiosParamCreator_ResolveCatalogCollection(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (objectTypes) {
         localVarQueryParameter['objectTypes'] = Array.from(objectTypes).join(COLLECTION_FORMATS.csv);
     }
@@ -25200,6 +25397,9 @@ export async function ActionsApiAxiosParamCreator_ResolveRequestedEntitlements(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -25259,6 +25459,9 @@ export async function ActionsApiAxiosParamCreator_ResolveSettingsWithoutWorkspac
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (excludeUserSettings !== undefined) {
         localVarQueryParameter['excludeUserSettings'] = excludeUserSettings;
     }
@@ -25325,6 +25528,9 @@ export async function ActionsApiAxiosParamCreator_RetrieveTranslations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -25387,6 +25593,9 @@ export async function ActionsApiAxiosParamCreator_SetCertification(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -25449,6 +25658,9 @@ export async function ActionsApiAxiosParamCreator_SetTranslations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -25507,6 +25719,9 @@ export async function ActionsApiAxiosParamCreator_SwitchActiveIdentityProvider(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -25562,6 +25777,9 @@ export async function ActionsApiAxiosParamCreator_SyncMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -25607,6 +25825,9 @@ export async function ActionsApiAxiosParamCreator_Tags(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -25651,6 +25872,9 @@ export async function ActionsApiAxiosParamCreator_UnpauseOrganizationAutomations
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -25713,6 +25937,9 @@ export async function ActionsApiAxiosParamCreator_UnpauseWorkspaceAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -25768,6 +25995,9 @@ export async function ActionsApiAxiosParamCreator_UnsubscribeAllAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -25817,6 +26047,9 @@ export async function ActionsApiAxiosParamCreator_UnsubscribeAutomation(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -25861,6 +26094,9 @@ export async function ActionsApiAxiosParamCreator_UnsubscribeOrganizationAutomat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -25923,6 +26159,9 @@ export async function ActionsApiAxiosParamCreator_UnsubscribeSelectedWorkspaceAu
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -25982,6 +26221,9 @@ export async function ActionsApiAxiosParamCreator_UnsubscribeWorkspaceAutomation
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -26026,6 +26268,9 @@ export async function ActionsApiAxiosParamCreator_ValidateEmbeddingOrigin(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -26089,6 +26334,9 @@ export async function ActionsApiAxiosParamCreator_VisualizationPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -26134,6 +26382,9 @@ export async function ActionsApiAxiosParamCreator_WorkspaceLocalizationIssues(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -26180,6 +26431,9 @@ export async function ActionsApiAxiosParamCreator_WorkspaceLocalizationStatistic
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (includeCoverage !== undefined) {
         localVarQueryParameter['includeCoverage'] = includeCoverage;
     }
@@ -26235,6 +26489,9 @@ export async function ActionsApiAxiosParamCreator_WorkspaceLocalizationStatistic
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (locale !== undefined) {
         localVarQueryParameter['locale'] = locale;
     }
@@ -26296,6 +26553,9 @@ export async function ActionsApiAxiosParamCreator_WorkspaceLocalizationUsage(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -26347,6 +26607,9 @@ export async function ActionsApiAxiosParamCreator_WorkspaceLocalizationUsageChil
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (value !== undefined) {
         localVarQueryParameter['value'] = value;
     }
@@ -26422,6 +26685,9 @@ export async function ActionsApiAxiosParamCreator_WorkspaceLocalizationUsageUser
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (value !== undefined) {
         localVarQueryParameter['value'] = value;
     }
@@ -26492,6 +26758,9 @@ export async function ActionsApiAxiosParamCreator_WorkspaceResolveAllSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (excludeUserSettings !== undefined) {
         localVarQueryParameter['excludeUserSettings'] = excludeUserSettings;
     }
@@ -26545,6 +26814,9 @@ export async function ActionsApiAxiosParamCreator_WorkspaceResolveSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (excludeUserSettings !== undefined) {
         localVarQueryParameter['excludeUserSettings'] = excludeUserSettings;
     }
@@ -31808,6 +32080,9 @@ export async function AgentControllerApiAxiosParamCreator_CreateEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -31872,6 +32147,9 @@ export async function AgentControllerApiAxiosParamCreator_DeleteEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -31919,6 +32197,9 @@ export async function AgentControllerApiAxiosParamCreator_GetAllEntitiesAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -31990,6 +32271,9 @@ export async function AgentControllerApiAxiosParamCreator_GetEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -32048,6 +32332,9 @@ export async function AgentControllerApiAxiosParamCreator_PatchEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -32121,6 +32408,9 @@ export async function AgentControllerApiAxiosParamCreator_UpdateEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -32677,6 +32967,9 @@ export async function AgentsApiAxiosParamCreator_CreateEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -32741,6 +33034,9 @@ export async function AgentsApiAxiosParamCreator_DeleteEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -32788,6 +33084,9 @@ export async function AgentsApiAxiosParamCreator_GetAllEntitiesAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -32859,6 +33158,9 @@ export async function AgentsApiAxiosParamCreator_GetEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -32917,6 +33219,9 @@ export async function AgentsApiAxiosParamCreator_PatchEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -32990,6 +33295,9 @@ export async function AgentsApiAxiosParamCreator_UpdateEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -33554,6 +33862,9 @@ export async function AggregatedFactControllerApiAxiosParamCreator_GetAllEntitie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -33639,6 +33950,9 @@ export async function AggregatedFactControllerApiAxiosParamCreator_GetEntityAggr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -33705,6 +34019,9 @@ export async function AggregatedFactControllerApiAxiosParamCreator_SearchEntitie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -34093,6 +34410,9 @@ export async function AnalyticalDashboardControllerApiAxiosParamCreator_CreateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -34165,6 +34485,9 @@ export async function AnalyticalDashboardControllerApiAxiosParamCreator_DeleteEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -34218,6 +34541,9 @@ export async function AnalyticalDashboardControllerApiAxiosParamCreator_GetAllEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -34303,6 +34629,9 @@ export async function AnalyticalDashboardControllerApiAxiosParamCreator_GetEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -34373,6 +34702,9 @@ export async function AnalyticalDashboardControllerApiAxiosParamCreator_PatchEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -34446,6 +34778,9 @@ export async function AnalyticalDashboardControllerApiAxiosParamCreator_SearchEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -34522,6 +34857,9 @@ export async function AnalyticalDashboardControllerApiAxiosParamCreator_UpdateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -35239,6 +35577,9 @@ export async function AnalyticsModelApiAxiosParamCreator_GetAnalyticsModel(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -35291,6 +35632,9 @@ export async function AnalyticsModelApiAxiosParamCreator_SetAnalyticsModel(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -35509,6 +35853,9 @@ export async function ApiTokenControllerApiAxiosParamCreator_CreateEntityApiToke
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -35573,6 +35920,9 @@ export async function ApiTokenControllerApiAxiosParamCreator_DeleteEntityApiToke
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -35623,6 +35973,9 @@ export async function ApiTokenControllerApiAxiosParamCreator_GetAllEntitiesApiTo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -35693,6 +36046,9 @@ export async function ApiTokenControllerApiAxiosParamCreator_GetEntityApiTokens(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -36070,6 +36426,9 @@ export async function AppearanceApiAxiosParamCreator_CreateEntityColorPalettes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -36129,6 +36488,9 @@ export async function AppearanceApiAxiosParamCreator_CreateEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -36193,6 +36555,9 @@ export async function AppearanceApiAxiosParamCreator_CreateEntityWorkspaceColorP
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -36261,6 +36626,9 @@ export async function AppearanceApiAxiosParamCreator_CreateEntityWorkspaceThemes
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -36325,6 +36693,9 @@ export async function AppearanceApiAxiosParamCreator_DeleteEntityColorPalettes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -36370,6 +36741,9 @@ export async function AppearanceApiAxiosParamCreator_DeleteEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -36419,6 +36793,9 @@ export async function AppearanceApiAxiosParamCreator_DeleteEntityWorkspaceColorP
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -36468,6 +36845,9 @@ export async function AppearanceApiAxiosParamCreator_DeleteEntityWorkspaceThemes
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -36514,6 +36894,9 @@ export async function AppearanceApiAxiosParamCreator_GetAllEntitiesColorPalettes
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -36580,6 +36963,9 @@ export async function AppearanceApiAxiosParamCreator_GetAllEntitiesThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -36652,6 +37038,9 @@ export async function AppearanceApiAxiosParamCreator_GetAllEntitiesWorkspaceColo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -36732,6 +37121,9 @@ export async function AppearanceApiAxiosParamCreator_GetAllEntitiesWorkspaceThem
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -36806,6 +37198,9 @@ export async function AppearanceApiAxiosParamCreator_GetEntityColorPalettes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -36856,6 +37251,9 @@ export async function AppearanceApiAxiosParamCreator_GetEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -36912,6 +37310,9 @@ export async function AppearanceApiAxiosParamCreator_GetEntityWorkspaceColorPale
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -36976,6 +37377,9 @@ export async function AppearanceApiAxiosParamCreator_GetEntityWorkspaceThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -37037,6 +37441,9 @@ export async function AppearanceApiAxiosParamCreator_PatchEntityColorPalettes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -37105,6 +37512,9 @@ export async function AppearanceApiAxiosParamCreator_PatchEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -37177,6 +37587,9 @@ export async function AppearanceApiAxiosParamCreator_PatchEntityWorkspaceColorPa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -37249,6 +37662,9 @@ export async function AppearanceApiAxiosParamCreator_PatchEntityWorkspaceThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -37317,6 +37733,9 @@ export async function AppearanceApiAxiosParamCreator_UpdateEntityColorPalettes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -37385,6 +37804,9 @@ export async function AppearanceApiAxiosParamCreator_UpdateEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -37457,6 +37879,9 @@ export async function AppearanceApiAxiosParamCreator_UpdateEntityWorkspaceColorP
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -37529,6 +37954,9 @@ export async function AppearanceApiAxiosParamCreator_UpdateEntityWorkspaceThemes
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -39513,6 +39941,9 @@ export async function AttributeControllerApiAxiosParamCreator_GetAllEntitiesAttr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -39598,6 +40029,9 @@ export async function AttributeControllerApiAxiosParamCreator_GetEntityAttribute
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -39668,6 +40102,9 @@ export async function AttributeControllerApiAxiosParamCreator_PatchEntityAttribu
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -39741,6 +40178,9 @@ export async function AttributeControllerApiAxiosParamCreator_SearchEntitiesAttr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -40219,6 +40659,9 @@ export async function AttributeHierarchiesApiAxiosParamCreator_CreateEntityAttri
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -40291,6 +40734,9 @@ export async function AttributeHierarchiesApiAxiosParamCreator_DeleteEntityAttri
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -40344,6 +40790,9 @@ export async function AttributeHierarchiesApiAxiosParamCreator_GetAllEntitiesAtt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -40429,6 +40878,9 @@ export async function AttributeHierarchiesApiAxiosParamCreator_GetEntityAttribut
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -40499,6 +40951,9 @@ export async function AttributeHierarchiesApiAxiosParamCreator_PatchEntityAttrib
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -40572,6 +41027,9 @@ export async function AttributeHierarchiesApiAxiosParamCreator_SearchEntitiesAtt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -40648,6 +41106,9 @@ export async function AttributeHierarchiesApiAxiosParamCreator_UpdateEntityAttri
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -41369,6 +41830,9 @@ export async function AttributeHierarchyControllerApiAxiosParamCreator_CreateEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -41441,6 +41905,9 @@ export async function AttributeHierarchyControllerApiAxiosParamCreator_DeleteEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -41494,6 +41961,9 @@ export async function AttributeHierarchyControllerApiAxiosParamCreator_GetAllEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -41579,6 +42049,9 @@ export async function AttributeHierarchyControllerApiAxiosParamCreator_GetEntity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -41649,6 +42122,9 @@ export async function AttributeHierarchyControllerApiAxiosParamCreator_PatchEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -41722,6 +42198,9 @@ export async function AttributeHierarchyControllerApiAxiosParamCreator_SearchEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -41798,6 +42277,9 @@ export async function AttributeHierarchyControllerApiAxiosParamCreator_UpdateEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -42522,6 +43004,9 @@ export async function AttributesApiAxiosParamCreator_GetAllEntitiesAttributes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -42607,6 +43092,9 @@ export async function AttributesApiAxiosParamCreator_GetEntityAttributes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -42677,6 +43165,9 @@ export async function AttributesApiAxiosParamCreator_PatchEntityAttributes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -42750,6 +43241,9 @@ export async function AttributesApiAxiosParamCreator_SearchEntitiesAttributes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -43219,6 +43713,9 @@ export async function AuthenticationApiAxiosParamCreator_GetProfile(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -43332,6 +43829,9 @@ export async function AutomationControllerApiAxiosParamCreator_CreateEntityAutom
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -43404,6 +43904,9 @@ export async function AutomationControllerApiAxiosParamCreator_DeleteEntityAutom
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -43457,6 +43960,9 @@ export async function AutomationControllerApiAxiosParamCreator_GetAllEntitiesAut
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -43542,6 +44048,9 @@ export async function AutomationControllerApiAxiosParamCreator_GetEntityAutomati
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -43612,6 +44121,9 @@ export async function AutomationControllerApiAxiosParamCreator_PatchEntityAutoma
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -43685,6 +44197,9 @@ export async function AutomationControllerApiAxiosParamCreator_SearchEntitiesAut
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -43761,6 +44276,9 @@ export async function AutomationControllerApiAxiosParamCreator_UpdateEntityAutom
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -44479,6 +44997,9 @@ export async function AutomationOrganizationViewControllerApiAxiosParamCreator_G
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -44668,6 +45189,9 @@ export async function AutomationResultControllerApiAxiosParamCreator_SearchEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -44841,6 +45365,9 @@ export async function AutomationsApiAxiosParamCreator_CreateEntityAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -44913,6 +45440,9 @@ export async function AutomationsApiAxiosParamCreator_DeleteEntityAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -44957,6 +45487,9 @@ export async function AutomationsApiAxiosParamCreator_DeleteOrganizationAutomati
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -45019,6 +45552,9 @@ export async function AutomationsApiAxiosParamCreator_DeleteWorkspaceAutomations
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -45080,6 +45616,9 @@ export async function AutomationsApiAxiosParamCreator_GetAllAutomationsWorkspace
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -45157,6 +45696,9 @@ export async function AutomationsApiAxiosParamCreator_GetAllEntitiesAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -45235,6 +45777,9 @@ export async function AutomationsApiAxiosParamCreator_GetAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -45292,6 +45837,9 @@ export async function AutomationsApiAxiosParamCreator_GetEntityAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -45362,6 +45910,9 @@ export async function AutomationsApiAxiosParamCreator_PatchEntityAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -45429,6 +45980,9 @@ export async function AutomationsApiAxiosParamCreator_PauseOrganizationAutomatio
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -45491,6 +46045,9 @@ export async function AutomationsApiAxiosParamCreator_PauseWorkspaceAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -45555,6 +46112,9 @@ export async function AutomationsApiAxiosParamCreator_SearchEntitiesAutomationRe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -45627,6 +46187,9 @@ export async function AutomationsApiAxiosParamCreator_SearchEntitiesAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -45697,6 +46260,9 @@ export async function AutomationsApiAxiosParamCreator_SetAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -45755,6 +46321,9 @@ export async function AutomationsApiAxiosParamCreator_UnpauseOrganizationAutomat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -45817,6 +46386,9 @@ export async function AutomationsApiAxiosParamCreator_UnpauseWorkspaceAutomation
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -45872,6 +46444,9 @@ export async function AutomationsApiAxiosParamCreator_UnsubscribeAllAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -45921,6 +46496,9 @@ export async function AutomationsApiAxiosParamCreator_UnsubscribeAutomation(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -45965,6 +46543,9 @@ export async function AutomationsApiAxiosParamCreator_UnsubscribeOrganizationAut
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -46027,6 +46608,9 @@ export async function AutomationsApiAxiosParamCreator_UnsubscribeSelectedWorkspa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -46086,6 +46670,9 @@ export async function AutomationsApiAxiosParamCreator_UnsubscribeWorkspaceAutoma
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -46140,6 +46727,9 @@ export async function AutomationsApiAxiosParamCreator_UpdateEntityAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -47870,6 +48460,9 @@ export async function AvailableDriversApiAxiosParamCreator_GetDataSourceDrivers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -47977,6 +48570,9 @@ export async function CSPDirectivesApiAxiosParamCreator_CreateEntityCspDirective
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -48037,6 +48633,9 @@ export async function CSPDirectivesApiAxiosParamCreator_DeleteEntityCspDirective
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -48083,6 +48682,9 @@ export async function CSPDirectivesApiAxiosParamCreator_GetAllEntitiesCspDirecti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -48149,6 +48751,9 @@ export async function CSPDirectivesApiAxiosParamCreator_GetEntityCspDirectives(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -48202,6 +48807,9 @@ export async function CSPDirectivesApiAxiosParamCreator_PatchEntityCspDirectives
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -48270,6 +48878,9 @@ export async function CSPDirectivesApiAxiosParamCreator_UpdateEntityCspDirective
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -48792,6 +49403,9 @@ export async function CatalogCollectionControllerApiAxiosParamCreator_CreateEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -48864,6 +49478,9 @@ export async function CatalogCollectionControllerApiAxiosParamCreator_DeleteEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -48917,6 +49534,9 @@ export async function CatalogCollectionControllerApiAxiosParamCreator_GetAllEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -49002,6 +49622,9 @@ export async function CatalogCollectionControllerApiAxiosParamCreator_GetEntityC
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -49072,6 +49695,9 @@ export async function CatalogCollectionControllerApiAxiosParamCreator_PatchEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -49145,6 +49771,9 @@ export async function CatalogCollectionControllerApiAxiosParamCreator_SearchEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -49221,6 +49850,9 @@ export async function CatalogCollectionControllerApiAxiosParamCreator_UpdateEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -49942,6 +50574,9 @@ export async function CatalogCollectionsApiAxiosParamCreator_CreateEntityCatalog
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -50014,6 +50649,9 @@ export async function CatalogCollectionsApiAxiosParamCreator_DeleteEntityCatalog
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -50067,6 +50705,9 @@ export async function CatalogCollectionsApiAxiosParamCreator_GetAllEntitiesCatal
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -50152,6 +50793,9 @@ export async function CatalogCollectionsApiAxiosParamCreator_GetEntityCatalogCol
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -50222,6 +50866,9 @@ export async function CatalogCollectionsApiAxiosParamCreator_PatchEntityCatalogC
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -50295,6 +50942,9 @@ export async function CatalogCollectionsApiAxiosParamCreator_ResolveCatalogColle
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (objectTypes) {
         localVarQueryParameter['objectTypes'] = Array.from(objectTypes).join(COLLECTION_FORMATS.csv);
     }
@@ -50357,6 +51007,9 @@ export async function CatalogCollectionsApiAxiosParamCreator_SearchEntitiesCatal
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -50433,6 +51086,9 @@ export async function CatalogCollectionsApiAxiosParamCreator_UpdateEntityCatalog
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -51235,6 +51891,9 @@ export async function CertificationApiAxiosParamCreator_SetCertification(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -51380,6 +52039,9 @@ export async function ColorPaletteControllerApiAxiosParamCreator_CreateEntityCol
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -51440,6 +52102,9 @@ export async function ColorPaletteControllerApiAxiosParamCreator_DeleteEntityCol
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -51486,6 +52151,9 @@ export async function ColorPaletteControllerApiAxiosParamCreator_GetAllEntitiesC
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -51552,6 +52220,9 @@ export async function ColorPaletteControllerApiAxiosParamCreator_GetEntityColorP
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -51605,6 +52276,9 @@ export async function ColorPaletteControllerApiAxiosParamCreator_PatchEntityColo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -51673,6 +52347,9 @@ export async function ColorPaletteControllerApiAxiosParamCreator_UpdateEntityCol
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -52195,6 +52872,9 @@ export async function ComputedAttributeControllerApiAxiosParamCreator_CreateEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -52267,6 +52947,9 @@ export async function ComputedAttributeControllerApiAxiosParamCreator_DeleteEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -52320,6 +53003,9 @@ export async function ComputedAttributeControllerApiAxiosParamCreator_GetAllEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -52405,6 +53091,9 @@ export async function ComputedAttributeControllerApiAxiosParamCreator_GetEntityC
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -52475,6 +53164,9 @@ export async function ComputedAttributeControllerApiAxiosParamCreator_PatchEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -52548,6 +53240,9 @@ export async function ComputedAttributeControllerApiAxiosParamCreator_SearchEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -52624,6 +53319,9 @@ export async function ComputedAttributeControllerApiAxiosParamCreator_UpdateEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -53345,6 +54043,9 @@ export async function ComputedAttributesApiAxiosParamCreator_CreateEntityCompute
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -53417,6 +54118,9 @@ export async function ComputedAttributesApiAxiosParamCreator_DeleteEntityCompute
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -53470,6 +54174,9 @@ export async function ComputedAttributesApiAxiosParamCreator_GetAllEntitiesCompu
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -53555,6 +54262,9 @@ export async function ComputedAttributesApiAxiosParamCreator_GetEntityComputedAt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -53625,6 +54335,9 @@ export async function ComputedAttributesApiAxiosParamCreator_PatchEntityComputed
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -53698,6 +54411,9 @@ export async function ComputedAttributesApiAxiosParamCreator_SearchEntitiesCompu
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -53774,6 +54490,9 @@ export async function ComputedAttributesApiAxiosParamCreator_UpdateEntityCompute
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -54491,6 +55210,9 @@ export async function CookieSecurityConfigurationApiAxiosParamCreator_GetEntityC
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -54544,6 +55266,9 @@ export async function CookieSecurityConfigurationApiAxiosParamCreator_PatchEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -54612,6 +55337,9 @@ export async function CookieSecurityConfigurationApiAxiosParamCreator_UpdateEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -54916,6 +55644,9 @@ export async function CookieSecurityConfigurationControllerApiAxiosParamCreator_
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -54969,6 +55700,9 @@ export async function CookieSecurityConfigurationControllerApiAxiosParamCreator_
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -55037,6 +55771,9 @@ export async function CookieSecurityConfigurationControllerApiAxiosParamCreator_
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -55339,6 +56076,9 @@ export async function CspDirectiveControllerApiAxiosParamCreator_CreateEntityCsp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -55399,6 +56139,9 @@ export async function CspDirectiveControllerApiAxiosParamCreator_DeleteEntityCsp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -55445,6 +56188,9 @@ export async function CspDirectiveControllerApiAxiosParamCreator_GetAllEntitiesC
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -55511,6 +56257,9 @@ export async function CspDirectiveControllerApiAxiosParamCreator_GetEntityCspDir
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -55564,6 +56313,9 @@ export async function CspDirectiveControllerApiAxiosParamCreator_PatchEntityCspD
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -55632,6 +56384,9 @@ export async function CspDirectiveControllerApiAxiosParamCreator_UpdateEntityCsp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -56153,6 +56908,9 @@ export async function CustomApplicationSettingControllerApiAxiosParamCreator_Cre
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -56221,6 +56979,9 @@ export async function CustomApplicationSettingControllerApiAxiosParamCreator_Del
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -56273,6 +57034,9 @@ export async function CustomApplicationSettingControllerApiAxiosParamCreator_Get
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -56353,6 +57117,9 @@ export async function CustomApplicationSettingControllerApiAxiosParamCreator_Get
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -56418,6 +57185,9 @@ export async function CustomApplicationSettingControllerApiAxiosParamCreator_Pat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -56487,6 +57257,9 @@ export async function CustomApplicationSettingControllerApiAxiosParamCreator_Sea
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -56562,6 +57335,9 @@ export async function CustomApplicationSettingControllerApiAxiosParamCreator_Upd
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -57238,6 +58014,9 @@ export async function CustomGeoCollectionControllerApiAxiosParamCreator_CreateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -57298,6 +58077,9 @@ export async function CustomGeoCollectionControllerApiAxiosParamCreator_DeleteEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -57344,6 +58126,9 @@ export async function CustomGeoCollectionControllerApiAxiosParamCreator_GetAllEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -57410,6 +58195,9 @@ export async function CustomGeoCollectionControllerApiAxiosParamCreator_GetEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -57463,6 +58251,9 @@ export async function CustomGeoCollectionControllerApiAxiosParamCreator_PatchEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -57531,6 +58322,9 @@ export async function CustomGeoCollectionControllerApiAxiosParamCreator_UpdateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -58051,6 +58845,9 @@ export async function CustomUserApplicationSettingControllerApiAxiosParamCreator
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -58115,6 +58912,9 @@ export async function CustomUserApplicationSettingControllerApiAxiosParamCreator
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -58165,6 +58965,9 @@ export async function CustomUserApplicationSettingControllerApiAxiosParamCreator
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -58235,6 +59038,9 @@ export async function CustomUserApplicationSettingControllerApiAxiosParamCreator
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -58292,6 +59098,9 @@ export async function CustomUserApplicationSettingControllerApiAxiosParamCreator
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -58773,6 +59582,9 @@ export async function DashboardPluginControllerApiAxiosParamCreator_CreateEntity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -58845,6 +59657,9 @@ export async function DashboardPluginControllerApiAxiosParamCreator_DeleteEntity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -58898,6 +59713,9 @@ export async function DashboardPluginControllerApiAxiosParamCreator_GetAllEntiti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -58983,6 +59801,9 @@ export async function DashboardPluginControllerApiAxiosParamCreator_GetEntityDas
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -59053,6 +59874,9 @@ export async function DashboardPluginControllerApiAxiosParamCreator_PatchEntityD
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -59126,6 +59950,9 @@ export async function DashboardPluginControllerApiAxiosParamCreator_SearchEntiti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -59202,6 +60029,9 @@ export async function DashboardPluginControllerApiAxiosParamCreator_UpdateEntity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -59923,6 +60753,9 @@ export async function DashboardsApiAxiosParamCreator_CreateEntityAnalyticalDashb
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -59995,6 +60828,9 @@ export async function DashboardsApiAxiosParamCreator_DeleteEntityAnalyticalDashb
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -60048,6 +60884,9 @@ export async function DashboardsApiAxiosParamCreator_GetAllEntitiesAnalyticalDas
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -60133,6 +60972,9 @@ export async function DashboardsApiAxiosParamCreator_GetEntityAnalyticalDashboar
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -60203,6 +61045,9 @@ export async function DashboardsApiAxiosParamCreator_PatchEntityAnalyticalDashbo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -60276,6 +61121,9 @@ export async function DashboardsApiAxiosParamCreator_SearchEntitiesAnalyticalDas
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -60352,6 +61200,9 @@ export async function DashboardsApiAxiosParamCreator_UpdateEntityAnalyticalDashb
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -61073,6 +61924,9 @@ export async function DataFiltersApiAxiosParamCreator_CreateEntityUserDataFilter
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -61146,6 +62000,9 @@ export async function DataFiltersApiAxiosParamCreator_CreateEntityWorkspaceDataF
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -61219,6 +62076,9 @@ export async function DataFiltersApiAxiosParamCreator_CreateEntityWorkspaceDataF
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -61291,6 +62151,9 @@ export async function DataFiltersApiAxiosParamCreator_DeleteEntityUserDataFilter
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -61340,6 +62203,9 @@ export async function DataFiltersApiAxiosParamCreator_DeleteEntityWorkspaceDataF
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -61389,6 +62255,9 @@ export async function DataFiltersApiAxiosParamCreator_DeleteEntityWorkspaceDataF
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -61442,6 +62311,9 @@ export async function DataFiltersApiAxiosParamCreator_GetAllEntitiesUserDataFilt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -61527,6 +62399,9 @@ export async function DataFiltersApiAxiosParamCreator_GetAllEntitiesWorkspaceDat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -61612,6 +62487,9 @@ export async function DataFiltersApiAxiosParamCreator_GetAllEntitiesWorkspaceDat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -61697,6 +62575,9 @@ export async function DataFiltersApiAxiosParamCreator_GetEntityUserDataFilters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -61766,6 +62647,9 @@ export async function DataFiltersApiAxiosParamCreator_GetEntityWorkspaceDataFilt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -61835,6 +62719,9 @@ export async function DataFiltersApiAxiosParamCreator_GetEntityWorkspaceDataFilt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -61892,6 +62779,9 @@ export async function DataFiltersApiAxiosParamCreator_GetWorkspaceDataFiltersLay
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -61946,6 +62836,9 @@ export async function DataFiltersApiAxiosParamCreator_PatchEntityUserDataFilters
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -62023,6 +62916,9 @@ export async function DataFiltersApiAxiosParamCreator_PatchEntityWorkspaceDataFi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -62100,6 +62996,9 @@ export async function DataFiltersApiAxiosParamCreator_PatchEntityWorkspaceDataFi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -62173,6 +63072,9 @@ export async function DataFiltersApiAxiosParamCreator_SearchEntitiesUserDataFilt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -62245,6 +63147,9 @@ export async function DataFiltersApiAxiosParamCreator_SearchEntitiesWorkspaceDat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -62317,6 +63222,9 @@ export async function DataFiltersApiAxiosParamCreator_SearchEntitiesWorkspaceDat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -62383,6 +63291,9 @@ export async function DataFiltersApiAxiosParamCreator_SetWorkspaceDataFiltersLay
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -62451,6 +63362,9 @@ export async function DataFiltersApiAxiosParamCreator_UpdateEntityUserDataFilter
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -62528,6 +63442,9 @@ export async function DataFiltersApiAxiosParamCreator_UpdateEntityWorkspaceDataF
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -62605,6 +63522,9 @@ export async function DataFiltersApiAxiosParamCreator_UpdateEntityWorkspaceDataF
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -64688,6 +65608,9 @@ export async function DataSourceControllerApiAxiosParamCreator_CreateEntityDataS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -64752,6 +65675,9 @@ export async function DataSourceControllerApiAxiosParamCreator_DeleteEntityDataS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -64798,6 +65724,9 @@ export async function DataSourceControllerApiAxiosParamCreator_GetAllEntitiesDat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -64865,6 +65794,9 @@ export async function DataSourceControllerApiAxiosParamCreator_GetEntityDataSour
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -64922,6 +65854,9 @@ export async function DataSourceControllerApiAxiosParamCreator_PatchEntityDataSo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -64990,6 +65925,9 @@ export async function DataSourceControllerApiAxiosParamCreator_UpdateEntityDataS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -65517,6 +66455,9 @@ export async function DataSourceDeclarativeAPIsApiAxiosParamCreator_GetDataSourc
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -65561,6 +66502,9 @@ export async function DataSourceDeclarativeAPIsApiAxiosParamCreator_PutDataSourc
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -65745,6 +66689,9 @@ export async function DataSourceEntityAPIsApiAxiosParamCreator_CreateEntityDataS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -65809,6 +66756,9 @@ export async function DataSourceEntityAPIsApiAxiosParamCreator_DeleteEntityDataS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -65855,6 +66805,9 @@ export async function DataSourceEntityAPIsApiAxiosParamCreator_GetAllEntitiesDat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -65921,6 +66874,9 @@ export async function DataSourceEntityAPIsApiAxiosParamCreator_GetAllEntitiesDat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -65988,6 +66944,9 @@ export async function DataSourceEntityAPIsApiAxiosParamCreator_GetEntityDataSour
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -66043,6 +67002,9 @@ export async function DataSourceEntityAPIsApiAxiosParamCreator_GetEntityDataSour
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -66100,6 +67062,9 @@ export async function DataSourceEntityAPIsApiAxiosParamCreator_PatchEntityDataSo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -66168,6 +67133,9 @@ export async function DataSourceEntityAPIsApiAxiosParamCreator_UpdateEntityDataS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -66866,6 +67834,9 @@ export async function DataSourceIdentifierControllerApiAxiosParamCreator_GetAllE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -66933,6 +67904,9 @@ export async function DataSourceIdentifierControllerApiAxiosParamCreator_GetEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -67170,6 +68144,9 @@ export async function DataSourceStatisticsApiAxiosParamCreator_DeleteDataSourceS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -67217,6 +68194,9 @@ export async function DataSourceStatisticsApiAxiosParamCreator_GetDataSourceStat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (schemaName !== undefined) {
         localVarQueryParameter['schemaName'] = schemaName;
     }
@@ -67273,6 +68253,9 @@ export async function DataSourceStatisticsApiAxiosParamCreator_PutDataSourceStat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -67565,6 +68548,9 @@ export async function DatasetControllerApiAxiosParamCreator_GetAllEntitiesDatase
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -67650,6 +68636,9 @@ export async function DatasetControllerApiAxiosParamCreator_GetEntityDatasets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -67720,6 +68709,9 @@ export async function DatasetControllerApiAxiosParamCreator_PatchEntityDatasets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -67793,6 +68785,9 @@ export async function DatasetControllerApiAxiosParamCreator_SearchEntitiesDatase
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -68274,6 +69269,9 @@ export async function DatasetsApiAxiosParamCreator_GetAllEntitiesDatasets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -68359,6 +69357,9 @@ export async function DatasetsApiAxiosParamCreator_GetEntityDatasets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -68429,6 +69430,9 @@ export async function DatasetsApiAxiosParamCreator_PatchEntityDatasets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -68502,6 +69506,9 @@ export async function DatasetsApiAxiosParamCreator_SearchEntitiesDatasets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -68975,6 +69982,9 @@ export async function DependencyGraphApiAxiosParamCreator_GetDependentEntitiesGr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -69023,6 +70033,9 @@ export async function DependencyGraphApiAxiosParamCreator_GetDependentEntitiesGr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -69236,6 +70249,9 @@ export async function DocumentControllerApiAxiosParamCreator_CreateEntityDocumen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -69308,6 +70324,9 @@ export async function DocumentControllerApiAxiosParamCreator_DeleteEntityDocumen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -69361,6 +70380,9 @@ export async function DocumentControllerApiAxiosParamCreator_GetAllEntitiesDocum
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -69446,6 +70468,9 @@ export async function DocumentControllerApiAxiosParamCreator_GetEntityDocuments(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -69516,6 +70541,9 @@ export async function DocumentControllerApiAxiosParamCreator_PatchEntityDocument
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -69589,6 +70617,9 @@ export async function DocumentControllerApiAxiosParamCreator_SearchEntitiesDocum
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -69665,6 +70696,9 @@ export async function DocumentControllerApiAxiosParamCreator_UpdateEntityDocumen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -70386,6 +71420,9 @@ export async function DocumentTemplateControllerApiAxiosParamCreator_CreateEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -70458,6 +71495,9 @@ export async function DocumentTemplateControllerApiAxiosParamCreator_DeleteEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -70511,6 +71551,9 @@ export async function DocumentTemplateControllerApiAxiosParamCreator_GetAllEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -70596,6 +71639,9 @@ export async function DocumentTemplateControllerApiAxiosParamCreator_GetEntityDo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -70666,6 +71712,9 @@ export async function DocumentTemplateControllerApiAxiosParamCreator_PatchEntity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -70743,6 +71792,9 @@ export async function DocumentTemplateControllerApiAxiosParamCreator_UpdateEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -71372,6 +72424,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntity(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -71417,6 +72472,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -71486,6 +72544,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityAnalyticalDashboa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -71557,6 +72618,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityApiTokens(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -71622,6 +72686,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityAttributeHierarch
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -71695,6 +72762,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -71768,6 +72838,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityCatalogCollection
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -71835,6 +72908,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityColorPalettes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -71900,6 +72976,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityComputedAttribute
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -71967,6 +73046,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityCspDirectives(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -72031,6 +73113,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityCustomApplication
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -72094,6 +73179,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityCustomGeoCollecti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -72157,6 +73245,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityCustomUserApplica
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -72222,6 +73313,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityDashboardPlugins(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -72290,6 +73384,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityDataSources(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -72359,6 +73456,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityDocumentTemplates
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -72432,6 +73532,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityDocuments(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -72474,7 +73577,7 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityDocuments(
 
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Post Export Definitions
  * @param {string} workspaceId 
  * @param {JsonApiExportDefinitionPostOptionalIdDocument} jsonApiExportDefinitionPostOptionalIdDocument 
@@ -72505,6 +73608,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityExportDefinitions
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -72572,6 +73678,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityExportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -72637,6 +73746,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityFilterContexts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -72709,6 +73821,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -72772,6 +73887,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityIdentityProviders
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -72832,6 +73950,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityIpAllowlistPolici
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -72895,6 +74016,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -72960,6 +74084,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityKnowledgeRecommen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -73027,6 +74154,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -73092,6 +74222,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -73165,6 +74298,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -73232,6 +74368,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityNotificationChann
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -73292,6 +74431,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityOrgMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -73355,6 +74497,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityOrganizationSetti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -73420,6 +74565,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityPageTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -73493,6 +74641,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -73566,6 +74717,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityReportPageLayouts
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -73639,6 +74793,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityReportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -73712,6 +74869,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -73779,6 +74939,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -73844,6 +75007,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityUserDataFilters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -73912,6 +75078,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityUserGroups(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -73979,6 +75148,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityUserSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -74039,6 +75211,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -74108,6 +75283,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityVisualizationObje
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -74180,6 +75358,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityWorkspaceColorPal
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -74249,6 +75430,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityWorkspaceDataFilt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -74322,6 +75506,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityWorkspaceDataFilt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -74394,6 +75581,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityWorkspaceExportTe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -74462,6 +75652,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityWorkspaceSettings
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -74530,6 +75723,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityWorkspaceThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -74595,6 +75791,9 @@ export async function EntitiesApiAxiosParamCreator_CreateEntityWorkspaces(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -74663,6 +75862,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntity(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -74708,6 +75910,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -74757,6 +75962,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityAnalyticalDashboa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -74806,6 +76014,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityApiTokens(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -74855,6 +76066,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityAttributeHierarch
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -74904,6 +76118,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -74953,6 +76170,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityCatalogCollection
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -74998,6 +76218,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityColorPalettes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75047,6 +76270,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityComputedAttribute
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75092,6 +76318,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityCspDirectives(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75141,6 +76370,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityCustomApplication
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75186,6 +76418,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityCustomGeoCollecti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75235,6 +76470,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityCustomUserApplica
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75284,6 +76522,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityDashboardPlugins(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75329,6 +76570,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityDataSources(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75378,6 +76622,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityDocumentTemplates
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75427,6 +76674,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityDocuments(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75446,7 +76696,7 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityDocuments(
 
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Delete an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -75476,6 +76726,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityExportDefinitions
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75521,6 +76774,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityExportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75570,6 +76826,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityFilterContexts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75619,6 +76878,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75664,6 +76926,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityIdentityProviders
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75709,6 +76974,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityIpAllowlistPolici
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75754,6 +77022,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75803,6 +77074,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityKnowledgeRecommen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75848,6 +77122,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75897,6 +77174,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75946,6 +77226,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -75991,6 +77274,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityNotificationChann
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76036,6 +77322,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityOrgMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76081,6 +77370,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityOrganizationSetti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76130,6 +77422,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityPageTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76179,6 +77474,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76228,6 +77526,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityReportPageLayouts
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76277,6 +77578,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityReportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76326,6 +77630,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76371,6 +77678,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76420,6 +77730,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityUserDataFilters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76465,6 +77778,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityUserGroups(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76514,6 +77830,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityUserSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76559,6 +77878,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76608,6 +77930,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityVisualizationObje
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76657,6 +77982,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityWorkspaceColorPal
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76706,6 +78034,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityWorkspaceDataFilt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76755,6 +78086,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityWorkspaceDataFilt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76804,6 +78138,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityWorkspaceExportTe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76853,6 +78190,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityWorkspaceSettings
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76902,6 +78242,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityWorkspaceThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76947,6 +78290,9 @@ export async function EntitiesApiAxiosParamCreator_DeleteEntityWorkspaces(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76994,6 +78340,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllAutomationsWorkspaceAut
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -77059,6 +78408,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntities(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -77106,6 +78458,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -77183,6 +78538,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesAggregatedFacts
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -77268,6 +78626,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesAnalyticalDashb
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -77350,6 +78711,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesApiTokens(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -77423,6 +78787,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesAttributeHierar
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -77508,6 +78875,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesAttributes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -77593,6 +78963,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -77678,6 +79051,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesCatalogCollecti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -77756,6 +79132,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesColorPalettes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -77829,6 +79208,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesComputedAttribu
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -77907,6 +79289,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesCspDirectives(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -77979,6 +79364,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesCustomApplicati
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -78053,6 +79441,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesCustomGeoCollec
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -78123,6 +79514,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesCustomUserAppli
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -78196,6 +79590,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesDashboardPlugin
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -78274,6 +79671,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesDataSourceIdent
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -78340,6 +79740,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesDataSources(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -78413,6 +79816,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesDatasets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -78498,6 +79904,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesDocumentTemplat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -78583,6 +79992,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesDocuments(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -78661,6 +80073,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesEntitlements(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -78700,7 +80115,7 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesEntitlements(
 
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get all Export Definitions
  * @param {string} workspaceId 
  * @param {'ALL' | 'PARENTS' | 'NATIVE'} [origin] 
@@ -78734,6 +80149,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesExportDefinitio
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -78812,6 +80230,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesExportTemplates
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -78885,6 +80306,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -78970,6 +80394,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesFilterContexts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -79055,6 +80482,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -79139,6 +80569,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesFiscalCalendars
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -79213,6 +80646,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesIdentityProvide
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -79280,6 +80716,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesIpAllowlistPoli
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -79350,6 +80789,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -79423,6 +80865,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesKnowledgeRecomm
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -79508,6 +80953,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -79586,6 +81034,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -79659,6 +81110,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -79744,6 +81198,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -79822,6 +81279,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesNotificationCha
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -79888,6 +81348,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesNotificationCha
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -79955,6 +81418,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesOrgMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -80025,6 +81491,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesOrganizationSet
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -80098,6 +81567,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesPageTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -80183,6 +81655,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -80268,6 +81743,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesReportPageLayou
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -80353,6 +81831,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesReportTemplates
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -80438,6 +81919,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -80516,6 +82000,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -80589,6 +82076,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesUserDataFilters
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -80668,6 +82158,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesUserGroups(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -80738,6 +82231,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesUserIdentifiers
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -80808,6 +82304,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesUserSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -80875,6 +82374,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -80952,6 +82454,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesVisualizationOb
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -81036,6 +82541,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesWorkspaceColorP
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -81117,6 +82625,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesWorkspaceDataFi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -81202,6 +82713,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesWorkspaceDataFi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -81286,6 +82800,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesWorkspaceExport
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -81366,6 +82883,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesWorkspaceSettin
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -81446,6 +82966,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesWorkspaceThemes
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -81521,6 +83044,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllEntitiesWorkspaces(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -81586,6 +83112,9 @@ export async function EntitiesApiAxiosParamCreator_GetAllOptions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -81627,6 +83156,9 @@ export async function EntitiesApiAxiosParamCreator_GetDataSourceDrivers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -81672,6 +83204,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntity(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -81719,6 +83254,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -81780,6 +83318,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityAggregatedFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -81849,6 +83390,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityAnalyticalDashboards
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -81915,6 +83459,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityApiTokens(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -81972,6 +83519,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityAttributeHierarchies
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82041,6 +83591,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityAttributes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82110,6 +83663,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82179,6 +83735,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityCatalogCollections(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82241,6 +83800,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityColorPalettes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82298,6 +83860,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityComputedAttributes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82360,6 +83925,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityCookieSecurityConfig
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82410,6 +83978,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityCspDirectives(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82466,6 +84037,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityCustomApplicationSet
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82524,6 +84098,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityCustomGeoCollections
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82578,6 +84155,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityCustomUserApplicatio
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82635,6 +84215,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityDashboardPlugins(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82698,6 +84281,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityDataSourceIdentifier
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82753,6 +84339,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityDataSources(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82814,6 +84403,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityDatasets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82883,6 +84475,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityDocumentTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -82952,6 +84547,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityDocuments(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83014,6 +84612,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityEntitlements(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83037,7 +84638,7 @@ export async function EntitiesApiAxiosParamCreator_GetEntityEntitlements(
 
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -83071,6 +84672,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityExportDefinitions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83133,6 +84737,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityExportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83190,6 +84797,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83259,6 +84869,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityFilterContexts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83327,6 +84940,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83390,6 +85006,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityFiscalCalendars(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83444,6 +85063,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityIdentityProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83495,6 +85117,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityIpAllowlistPolicies(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83549,6 +85174,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83606,6 +85234,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityKnowledgeRecommendat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83675,6 +85306,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83737,6 +85371,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83794,6 +85431,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83863,6 +85503,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83925,6 +85568,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityNotificationChannelI
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -83975,6 +85621,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityNotificationChannels
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84026,6 +85675,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityOrgMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84080,6 +85732,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityOrganizationSettings
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84132,6 +85787,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityOrganizations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84197,6 +85855,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityPageTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84266,6 +85927,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84335,6 +85999,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityReportPageLayouts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84404,6 +86071,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityReportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84473,6 +86143,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84535,6 +86208,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84592,6 +86268,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityUserDataFilters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84655,6 +86334,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityUserGroups(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84709,6 +86391,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityUserIdentifiers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84763,6 +86448,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityUserSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84814,6 +86502,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84875,6 +86566,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityVisualizationObjects
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -84943,6 +86637,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityWorkspaceColorPalett
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85008,6 +86705,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityWorkspaceDataFilterS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85077,6 +86777,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityWorkspaceDataFilters
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85145,6 +86848,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityWorkspaceExportTempl
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85209,6 +86915,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityWorkspaceSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85273,6 +86982,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityWorkspaceThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85333,6 +87045,9 @@ export async function EntitiesApiAxiosParamCreator_GetEntityWorkspaces(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85387,6 +87102,9 @@ export async function EntitiesApiAxiosParamCreator_GetOrganization(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -85436,6 +87154,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntity(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -85486,6 +87207,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85563,6 +87287,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityAnalyticalDashboar
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85640,6 +87367,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityAttributeHierarchi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85717,6 +87447,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityAttributes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85794,6 +87527,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85871,6 +87607,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityCatalogCollections
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -85943,6 +87682,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityColorPalettes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86016,6 +87758,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityComputedAttributes
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86088,6 +87833,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityCookieSecurityConf
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86156,6 +87904,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityCspDirectives(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86228,6 +87979,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityCustomApplicationS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86296,6 +88050,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityCustomGeoCollectio
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86369,6 +88126,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityDashboardPlugins(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86441,6 +88201,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityDataSources(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86514,6 +88277,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityDatasets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86591,6 +88357,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityDocumentTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86668,6 +88437,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityDocuments(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86710,7 +88482,7 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityDocuments(
 
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Patch an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -86745,6 +88517,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityExportDefinitions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86817,6 +88592,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityExportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86890,6 +88668,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -86967,6 +88748,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityFilterContexts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87044,6 +88828,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87116,6 +88903,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityIdentityProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87184,6 +88974,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87257,6 +89050,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityKnowledgeRecommend
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87334,6 +89130,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87406,6 +89205,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87479,6 +89281,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87556,6 +89361,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87628,6 +89436,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityNotificationChanne
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87697,6 +89508,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityOrgMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87769,6 +89583,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityOrganizationSettin
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87838,6 +89655,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityOrganizations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87915,6 +89735,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityPageTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -87992,6 +89815,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88069,6 +89895,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityReportPageLayouts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88146,6 +89975,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityReportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88223,6 +90055,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88295,6 +90130,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88368,6 +90206,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityUserDataFilters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88441,6 +90282,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityUserGroups(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88514,6 +90358,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88591,6 +90438,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityVisualizationObjec
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88667,6 +90517,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityWorkspaceColorPale
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88740,6 +90593,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityWorkspaceDataFilte
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88817,6 +90673,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityWorkspaceDataFilte
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88893,6 +90752,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityWorkspaceExportTem
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -88965,6 +90827,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityWorkspaceSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -89037,6 +90902,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityWorkspaceThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -89106,6 +90974,9 @@ export async function EntitiesApiAxiosParamCreator_PatchEntityWorkspaces(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -89179,6 +91050,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesAggregatedFacts
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -89251,6 +91125,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesAnalyticalDashb
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -89323,6 +91200,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesAttributeHierar
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -89395,6 +91275,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesAttributes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -89467,6 +91350,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesAutomationResul
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -89539,6 +91425,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -89611,6 +91500,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesCatalogCollecti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -89683,6 +91575,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesComputedAttribu
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -89755,6 +91650,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesCustomApplicati
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -89827,6 +91725,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesDashboardPlugin
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -89899,6 +91800,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesDatasets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -89971,6 +91875,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesDocuments(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90012,7 +91919,7 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesDocuments(
 
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary The search endpoint
  * @param {string} workspaceId 
  * @param {EntitySearchBody} entitySearchBody Search request body with filter, pagination, and sorting options
@@ -90043,6 +91950,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesExportDefinitio
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90115,6 +92025,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90187,6 +92100,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesFilterContexts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90259,6 +92175,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90331,6 +92250,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesKnowledgeRecomm
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90403,6 +92325,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90475,6 +92400,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90547,6 +92475,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90619,6 +92550,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90691,6 +92625,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesUserDataFilters
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90763,6 +92700,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesVisualizationOb
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90835,6 +92775,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesWorkspaceDataFi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90907,6 +92850,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesWorkspaceDataFi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -90979,6 +92925,9 @@ export async function EntitiesApiAxiosParamCreator_SearchEntitiesWorkspaceSettin
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -91046,6 +92995,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntity(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -91096,6 +93048,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityAgents(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91173,6 +93128,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityAnalyticalDashboa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91250,6 +93208,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityAttributeHierarch
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91327,6 +93288,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91404,6 +93368,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityCatalogCollection
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91476,6 +93443,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityColorPalettes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91549,6 +93519,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityComputedAttribute
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91621,6 +93594,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityCookieSecurityCon
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91689,6 +93665,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityCspDirectives(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91761,6 +93740,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityCustomApplication
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91829,6 +93811,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityCustomGeoCollecti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91901,6 +93886,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityCustomUserApplica
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -91974,6 +93962,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityDashboardPlugins(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92046,6 +94037,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityDataSources(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92119,6 +94113,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityDocumentTemplates
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92196,6 +94193,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityDocuments(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92238,7 +94238,7 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityDocuments(
 
 // EntitiesApi FP - EntitiesApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Put an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -92273,6 +94273,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityExportDefinitions
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92345,6 +94348,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityExportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92418,6 +94424,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityFilterContexts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92495,6 +94504,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92567,6 +94579,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityIdentityProviders
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92636,6 +94651,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityIpAllowlistPolici
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92708,6 +94726,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92781,6 +94802,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityKnowledgeRecommen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92853,6 +94877,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -92926,6 +94953,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93003,6 +95033,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93075,6 +95108,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityNotificationChann
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93144,6 +95180,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityOrgMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93216,6 +95255,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityOrganizationSetti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93285,6 +95327,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityOrganizations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93362,6 +95407,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityPageTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93439,6 +95487,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93516,6 +95567,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityReportPageLayouts
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93593,6 +95647,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityReportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93670,6 +95727,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93742,6 +95802,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93815,6 +95878,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityUserDataFilters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93888,6 +95954,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityUserGroups(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -93964,6 +96033,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityUserSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -94033,6 +96105,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -94110,6 +96185,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityVisualizationObje
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -94186,6 +96264,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityWorkspaceColorPal
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -94259,6 +96340,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityWorkspaceDataFilt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -94336,6 +96420,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityWorkspaceDataFilt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -94412,6 +96499,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityWorkspaceExportTe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -94484,6 +96574,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityWorkspaceSettings
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -94556,6 +96649,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityWorkspaceThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -94625,6 +96721,9 @@ export async function EntitiesApiAxiosParamCreator_UpdateEntityWorkspaces(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -95109,7 +97208,7 @@ export async function EntitiesApi_CreateEntityDocuments(
 
 // EntitiesApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Post Export Definitions
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -96383,7 +98482,7 @@ export async function EntitiesApi_DeleteEntityDocuments(
 
 // EntitiesApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Delete an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -97812,7 +99911,7 @@ export async function EntitiesApi_GetAllEntitiesEntitlements(
 
 // EntitiesApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get all Export Definitions
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -99422,7 +101521,7 @@ export async function EntitiesApi_GetEntityEntitlements(
 
 // EntitiesApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -100904,7 +103003,7 @@ export async function EntitiesApi_PatchEntityDocuments(
 
 // EntitiesApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Patch an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -102074,7 +104173,7 @@ export async function EntitiesApi_SearchEntitiesDocuments(
 
 // EntitiesApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary The search endpoint
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -102880,7 +104979,7 @@ export async function EntitiesApi_UpdateEntityDocuments(
 
 // EntitiesApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Put an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -103913,10 +106012,11 @@ export interface EntitiesApiInterface {
     createEntityDocuments(requestParameters: EntitiesApiCreateEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutDocument>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Post Export Definitions
      * @param {EntitiesApiCreateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
@@ -104404,10 +106504,11 @@ export interface EntitiesApiInterface {
     deleteEntityDocuments(requestParameters: EntitiesApiDeleteEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Delete an Export Definition
      * @param {EntitiesApiDeleteEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
@@ -104954,10 +107055,11 @@ export interface EntitiesApiInterface {
     getAllEntitiesEntitlements(requestParameters: EntitiesApiGetAllEntitiesEntitlementsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiEntitlementOutList>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get all Export Definitions
      * @param {EntitiesApiGetAllEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
@@ -105573,10 +107675,11 @@ export interface EntitiesApiInterface {
     getEntityEntitlements(requestParameters: EntitiesApiGetEntityEntitlementsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiEntitlementOutDocument>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get an Export Definition
      * @param {EntitiesApiGetEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
@@ -106144,10 +108247,11 @@ export interface EntitiesApiInterface {
     patchEntityDocuments(requestParameters: EntitiesApiPatchEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutDocument>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Patch an Export Definition
      * @param {EntitiesApiPatchEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
@@ -106594,10 +108698,11 @@ export interface EntitiesApiInterface {
     searchEntitiesDocuments(requestParameters: EntitiesApiSearchEntitiesDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutList>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary The search endpoint
      * @param {EntitiesApiSearchEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
@@ -106905,10 +109010,11 @@ export interface EntitiesApiInterface {
     updateEntityDocuments(requestParameters: EntitiesApiUpdateEntityDocumentsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiPublisherDocumentOutDocument>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Put an Export Definition
      * @param {EntitiesApiUpdateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApiInterface
      */
@@ -119971,10 +122077,11 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Post Export Definitions
      * @param {EntitiesApiCreateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
@@ -120560,10 +122667,11 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Delete an Export Definition
      * @param {EntitiesApiDeleteEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
@@ -121220,10 +123328,11 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get all Export Definitions
      * @param {EntitiesApiGetAllEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
@@ -121963,10 +124072,11 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get an Export Definition
      * @param {EntitiesApiGetEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
@@ -122648,10 +124758,11 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Patch an Export Definition
      * @param {EntitiesApiPatchEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
@@ -123188,10 +125299,11 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary The search endpoint
      * @param {EntitiesApiSearchEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
@@ -123561,10 +125673,11 @@ export class EntitiesApi extends BaseAPI implements EntitiesApiInterface {
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Put an Export Definition
      * @param {EntitiesApiUpdateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof EntitiesApi
      */
@@ -123987,6 +126100,9 @@ export async function EntitlementApiAxiosParamCreator_GetAllEntitiesEntitlements
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -124053,6 +126169,9 @@ export async function EntitlementApiAxiosParamCreator_GetEntityEntitlements(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -124098,6 +126217,9 @@ export async function EntitlementApiAxiosParamCreator_ResolveAllEntitlements(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -124142,6 +126264,9 @@ export async function EntitlementApiAxiosParamCreator_ResolveRequestedEntitlemen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -124486,6 +126611,9 @@ export async function EntitlementEntityControllerApiAxiosParamCreator_GetAllEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -124552,6 +126680,9 @@ export async function EntitlementEntityControllerApiAxiosParamCreator_GetEntityE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -124752,7 +126883,7 @@ export class EntitlementEntityControllerApi extends BaseAPI implements Entitleme
 
 // ExportDefinitionControllerApi FP - ExportDefinitionControllerApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Post Export Definitions
  * @param {string} workspaceId 
  * @param {JsonApiExportDefinitionPostOptionalIdDocument} jsonApiExportDefinitionPostOptionalIdDocument 
@@ -124783,6 +126914,9 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_CreateEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -124825,7 +126959,7 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_CreateEntit
 
 // ExportDefinitionControllerApi FP - ExportDefinitionControllerApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Delete an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -124855,6 +126989,9 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_DeleteEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -124874,7 +127011,7 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_DeleteEntit
 
 // ExportDefinitionControllerApi FP - ExportDefinitionControllerApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get all Export Definitions
  * @param {string} workspaceId 
  * @param {'ALL' | 'PARENTS' | 'NATIVE'} [origin] 
@@ -124908,6 +127045,9 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_GetAllEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -124959,7 +127099,7 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_GetAllEntit
 
 // ExportDefinitionControllerApi FP - ExportDefinitionControllerApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -124993,6 +127133,9 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_GetEntityEx
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -125028,7 +127171,7 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_GetEntityEx
 
 // ExportDefinitionControllerApi FP - ExportDefinitionControllerApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Patch an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -125063,6 +127206,9 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_PatchEntity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -125105,7 +127251,7 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_PatchEntity
 
 // ExportDefinitionControllerApi FP - ExportDefinitionControllerApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary The search endpoint
  * @param {string} workspaceId 
  * @param {EntitySearchBody} entitySearchBody Search request body with filter, pagination, and sorting options
@@ -125136,6 +127282,9 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_SearchEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -125177,7 +127326,7 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_SearchEntit
 
 // ExportDefinitionControllerApi FP - ExportDefinitionControllerApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Put an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -125212,6 +127361,9 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_UpdateEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -125255,7 +127407,7 @@ export async function ExportDefinitionControllerApiAxiosParamCreator_UpdateEntit
 
 // ExportDefinitionControllerApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Post Export Definitions
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -125281,7 +127433,7 @@ export async function ExportDefinitionControllerApi_CreateEntityExportDefinition
 
 // ExportDefinitionControllerApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Delete an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -125307,7 +127459,7 @@ export async function ExportDefinitionControllerApi_DeleteEntityExportDefinition
 
 // ExportDefinitionControllerApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get all Export Definitions
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -125333,7 +127485,7 @@ export async function ExportDefinitionControllerApi_GetAllEntitiesExportDefiniti
 
 // ExportDefinitionControllerApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -125359,7 +127511,7 @@ export async function ExportDefinitionControllerApi_GetEntityExportDefinitions(
 
 // ExportDefinitionControllerApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Patch an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -125385,7 +127537,7 @@ export async function ExportDefinitionControllerApi_PatchEntityExportDefinitions
 
 // ExportDefinitionControllerApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary The search endpoint
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -125411,7 +127563,7 @@ export async function ExportDefinitionControllerApi_SearchEntitiesExportDefiniti
 
 // ExportDefinitionControllerApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Put an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -125442,70 +127594,77 @@ export async function ExportDefinitionControllerApi_UpdateEntityExportDefinition
  */
 export interface ExportDefinitionControllerApiInterface {
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Post Export Definitions
      * @param {ExportDefinitionControllerApiCreateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApiInterface
      */
     createEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiCreateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Delete an Export Definition
      * @param {ExportDefinitionControllerApiDeleteEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApiInterface
      */
     deleteEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiDeleteEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get all Export Definitions
      * @param {ExportDefinitionControllerApiGetAllEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApiInterface
      */
     getAllEntitiesExportDefinitions(requestParameters: ExportDefinitionControllerApiGetAllEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get an Export Definition
      * @param {ExportDefinitionControllerApiGetEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApiInterface
      */
     getEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiGetEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Patch an Export Definition
      * @param {ExportDefinitionControllerApiPatchEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApiInterface
      */
     patchEntityExportDefinitions(requestParameters: ExportDefinitionControllerApiPatchEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary The search endpoint
      * @param {ExportDefinitionControllerApiSearchEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApiInterface
      */
     searchEntitiesExportDefinitions(requestParameters: ExportDefinitionControllerApiSearchEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Put an Export Definition
      * @param {ExportDefinitionControllerApiUpdateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApiInterface
      */
@@ -125815,10 +127974,11 @@ export interface ExportDefinitionControllerApiUpdateEntityExportDefinitionsReque
  */
 export class ExportDefinitionControllerApi extends BaseAPI implements ExportDefinitionControllerApiInterface {
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Post Export Definitions
      * @param {ExportDefinitionControllerApiCreateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApi
      */
@@ -125827,10 +127987,11 @@ export class ExportDefinitionControllerApi extends BaseAPI implements ExportDefi
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Delete an Export Definition
      * @param {ExportDefinitionControllerApiDeleteEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApi
      */
@@ -125839,10 +128000,11 @@ export class ExportDefinitionControllerApi extends BaseAPI implements ExportDefi
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get all Export Definitions
      * @param {ExportDefinitionControllerApiGetAllEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApi
      */
@@ -125851,10 +128013,11 @@ export class ExportDefinitionControllerApi extends BaseAPI implements ExportDefi
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get an Export Definition
      * @param {ExportDefinitionControllerApiGetEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApi
      */
@@ -125863,10 +128026,11 @@ export class ExportDefinitionControllerApi extends BaseAPI implements ExportDefi
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Patch an Export Definition
      * @param {ExportDefinitionControllerApiPatchEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApi
      */
@@ -125875,10 +128039,11 @@ export class ExportDefinitionControllerApi extends BaseAPI implements ExportDefi
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary The search endpoint
      * @param {ExportDefinitionControllerApiSearchEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApi
      */
@@ -125887,10 +128052,11 @@ export class ExportDefinitionControllerApi extends BaseAPI implements ExportDefi
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Put an Export Definition
      * @param {ExportDefinitionControllerApiUpdateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionControllerApi
      */
@@ -125902,7 +128068,7 @@ export class ExportDefinitionControllerApi extends BaseAPI implements ExportDefi
 
 // ExportDefinitionsApi FP - ExportDefinitionsApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Post Export Definitions
  * @param {string} workspaceId 
  * @param {JsonApiExportDefinitionPostOptionalIdDocument} jsonApiExportDefinitionPostOptionalIdDocument 
@@ -125933,6 +128099,9 @@ export async function ExportDefinitionsApiAxiosParamCreator_CreateEntityExportDe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -125975,7 +128144,7 @@ export async function ExportDefinitionsApiAxiosParamCreator_CreateEntityExportDe
 
 // ExportDefinitionsApi FP - ExportDefinitionsApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Delete an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -126005,6 +128174,9 @@ export async function ExportDefinitionsApiAxiosParamCreator_DeleteEntityExportDe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -126024,7 +128196,7 @@ export async function ExportDefinitionsApiAxiosParamCreator_DeleteEntityExportDe
 
 // ExportDefinitionsApi FP - ExportDefinitionsApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get all Export Definitions
  * @param {string} workspaceId 
  * @param {'ALL' | 'PARENTS' | 'NATIVE'} [origin] 
@@ -126058,6 +128230,9 @@ export async function ExportDefinitionsApiAxiosParamCreator_GetAllEntitiesExport
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -126109,7 +128284,7 @@ export async function ExportDefinitionsApiAxiosParamCreator_GetAllEntitiesExport
 
 // ExportDefinitionsApi FP - ExportDefinitionsApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -126143,6 +128318,9 @@ export async function ExportDefinitionsApiAxiosParamCreator_GetEntityExportDefin
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -126178,7 +128356,7 @@ export async function ExportDefinitionsApiAxiosParamCreator_GetEntityExportDefin
 
 // ExportDefinitionsApi FP - ExportDefinitionsApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Patch an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -126213,6 +128391,9 @@ export async function ExportDefinitionsApiAxiosParamCreator_PatchEntityExportDef
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -126255,7 +128436,7 @@ export async function ExportDefinitionsApiAxiosParamCreator_PatchEntityExportDef
 
 // ExportDefinitionsApi FP - ExportDefinitionsApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary The search endpoint
  * @param {string} workspaceId 
  * @param {EntitySearchBody} entitySearchBody Search request body with filter, pagination, and sorting options
@@ -126286,6 +128467,9 @@ export async function ExportDefinitionsApiAxiosParamCreator_SearchEntitiesExport
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -126327,7 +128511,7 @@ export async function ExportDefinitionsApiAxiosParamCreator_SearchEntitiesExport
 
 // ExportDefinitionsApi FP - ExportDefinitionsApiAxiosParamCreator
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Put an Export Definition
  * @param {string} workspaceId 
  * @param {string} objectId 
@@ -126362,6 +128546,9 @@ export async function ExportDefinitionsApiAxiosParamCreator_UpdateEntityExportDe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -126405,7 +128592,7 @@ export async function ExportDefinitionsApiAxiosParamCreator_UpdateEntityExportDe
 
 // ExportDefinitionsApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Post Export Definitions
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -126431,7 +128618,7 @@ export async function ExportDefinitionsApi_CreateEntityExportDefinitions(
 
 // ExportDefinitionsApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Delete an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -126457,7 +128644,7 @@ export async function ExportDefinitionsApi_DeleteEntityExportDefinitions(
 
 // ExportDefinitionsApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get all Export Definitions
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -126483,7 +128670,7 @@ export async function ExportDefinitionsApi_GetAllEntitiesExportDefinitions(
 
 // ExportDefinitionsApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Get an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -126509,7 +128696,7 @@ export async function ExportDefinitionsApi_GetEntityExportDefinitions(
 
 // ExportDefinitionsApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Patch an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -126535,7 +128722,7 @@ export async function ExportDefinitionsApi_PatchEntityExportDefinitions(
 
 // ExportDefinitionsApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary The search endpoint
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -126561,7 +128748,7 @@ export async function ExportDefinitionsApi_SearchEntitiesExportDefinitions(
 
 // ExportDefinitionsApi Api FP
 /**
- * 
+ * Deprecated. Define exports inline on the automation instead.
  * @summary Put an Export Definition
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -126592,70 +128779,77 @@ export async function ExportDefinitionsApi_UpdateEntityExportDefinitions(
  */
 export interface ExportDefinitionsApiInterface {
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Post Export Definitions
      * @param {ExportDefinitionsApiCreateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApiInterface
      */
     createEntityExportDefinitions(requestParameters: ExportDefinitionsApiCreateEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Delete an Export Definition
      * @param {ExportDefinitionsApiDeleteEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApiInterface
      */
     deleteEntityExportDefinitions(requestParameters: ExportDefinitionsApiDeleteEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get all Export Definitions
      * @param {ExportDefinitionsApiGetAllEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApiInterface
      */
     getAllEntitiesExportDefinitions(requestParameters: ExportDefinitionsApiGetAllEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get an Export Definition
      * @param {ExportDefinitionsApiGetEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApiInterface
      */
     getEntityExportDefinitions(requestParameters: ExportDefinitionsApiGetEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Patch an Export Definition
      * @param {ExportDefinitionsApiPatchEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApiInterface
      */
     patchEntityExportDefinitions(requestParameters: ExportDefinitionsApiPatchEntityExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutDocument>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary The search endpoint
      * @param {ExportDefinitionsApiSearchEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApiInterface
      */
     searchEntitiesExportDefinitions(requestParameters: ExportDefinitionsApiSearchEntitiesExportDefinitionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiExportDefinitionOutList>;
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Put an Export Definition
      * @param {ExportDefinitionsApiUpdateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApiInterface
      */
@@ -126965,10 +129159,11 @@ export interface ExportDefinitionsApiUpdateEntityExportDefinitionsRequest {
  */
 export class ExportDefinitionsApi extends BaseAPI implements ExportDefinitionsApiInterface {
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Post Export Definitions
      * @param {ExportDefinitionsApiCreateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApi
      */
@@ -126977,10 +129172,11 @@ export class ExportDefinitionsApi extends BaseAPI implements ExportDefinitionsAp
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Delete an Export Definition
      * @param {ExportDefinitionsApiDeleteEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApi
      */
@@ -126989,10 +129185,11 @@ export class ExportDefinitionsApi extends BaseAPI implements ExportDefinitionsAp
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get all Export Definitions
      * @param {ExportDefinitionsApiGetAllEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApi
      */
@@ -127001,10 +129198,11 @@ export class ExportDefinitionsApi extends BaseAPI implements ExportDefinitionsAp
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Get an Export Definition
      * @param {ExportDefinitionsApiGetEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApi
      */
@@ -127013,10 +129211,11 @@ export class ExportDefinitionsApi extends BaseAPI implements ExportDefinitionsAp
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Patch an Export Definition
      * @param {ExportDefinitionsApiPatchEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApi
      */
@@ -127025,10 +129224,11 @@ export class ExportDefinitionsApi extends BaseAPI implements ExportDefinitionsAp
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary The search endpoint
      * @param {ExportDefinitionsApiSearchEntitiesExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApi
      */
@@ -127037,10 +129237,11 @@ export class ExportDefinitionsApi extends BaseAPI implements ExportDefinitionsAp
     }
 
     /**
-     * 
+     * Deprecated. Define exports inline on the automation instead.
      * @summary Put an Export Definition
      * @param {ExportDefinitionsApiUpdateEntityExportDefinitionsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof ExportDefinitionsApi
      */
@@ -127077,6 +129278,9 @@ export async function ExportTemplateControllerApiAxiosParamCreator_CreateEntityE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -127137,6 +129341,9 @@ export async function ExportTemplateControllerApiAxiosParamCreator_DeleteEntityE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -127183,6 +129390,9 @@ export async function ExportTemplateControllerApiAxiosParamCreator_GetAllEntitie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -127249,6 +129459,9 @@ export async function ExportTemplateControllerApiAxiosParamCreator_GetEntityExpo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -127302,6 +129515,9 @@ export async function ExportTemplateControllerApiAxiosParamCreator_PatchEntityEx
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -127370,6 +129586,9 @@ export async function ExportTemplateControllerApiAxiosParamCreator_UpdateEntityE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -127886,6 +130105,9 @@ export async function ExportTemplatesApiAxiosParamCreator_CreateEntityExportTemp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -127950,6 +130172,9 @@ export async function ExportTemplatesApiAxiosParamCreator_CreateEntityWorkspaceE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -128014,6 +130239,9 @@ export async function ExportTemplatesApiAxiosParamCreator_DeleteEntityExportTemp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -128063,6 +130291,9 @@ export async function ExportTemplatesApiAxiosParamCreator_DeleteEntityWorkspaceE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -128109,6 +130340,9 @@ export async function ExportTemplatesApiAxiosParamCreator_GetAllEntitiesExportTe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -128181,6 +130415,9 @@ export async function ExportTemplatesApiAxiosParamCreator_GetAllEntitiesWorkspac
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -128255,6 +130492,9 @@ export async function ExportTemplatesApiAxiosParamCreator_GetEntityExportTemplat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -128311,6 +130551,9 @@ export async function ExportTemplatesApiAxiosParamCreator_GetEntityWorkspaceExpo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -128372,6 +130615,9 @@ export async function ExportTemplatesApiAxiosParamCreator_PatchEntityExportTempl
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -128444,6 +130690,9 @@ export async function ExportTemplatesApiAxiosParamCreator_PatchEntityWorkspaceEx
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -128512,6 +130761,9 @@ export async function ExportTemplatesApiAxiosParamCreator_UpdateEntityExportTemp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -128584,6 +130836,9 @@ export async function ExportTemplatesApiAxiosParamCreator_UpdateEntityWorkspaceE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -129621,6 +131876,9 @@ export async function FactControllerApiAxiosParamCreator_GetAllEntitiesFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -129706,6 +131964,9 @@ export async function FactControllerApiAxiosParamCreator_GetEntityFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -129776,6 +132037,9 @@ export async function FactControllerApiAxiosParamCreator_PatchEntityFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -129849,6 +132113,9 @@ export async function FactControllerApiAxiosParamCreator_SearchEntitiesFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -130330,6 +132597,9 @@ export async function FactsApiAxiosParamCreator_GetAllEntitiesAggregatedFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -130415,6 +132685,9 @@ export async function FactsApiAxiosParamCreator_GetAllEntitiesFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -130500,6 +132773,9 @@ export async function FactsApiAxiosParamCreator_GetEntityAggregatedFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -130569,6 +132845,9 @@ export async function FactsApiAxiosParamCreator_GetEntityFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -130639,6 +132918,9 @@ export async function FactsApiAxiosParamCreator_PatchEntityFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -130712,6 +132994,9 @@ export async function FactsApiAxiosParamCreator_SearchEntitiesAggregatedFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -130784,6 +133069,9 @@ export async function FactsApiAxiosParamCreator_SearchEntitiesFacts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -131560,6 +133848,9 @@ export async function FilterContextApiAxiosParamCreator_CreateEntityFilterContex
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -131632,6 +133923,9 @@ export async function FilterContextApiAxiosParamCreator_DeleteEntityFilterContex
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -131685,6 +133979,9 @@ export async function FilterContextApiAxiosParamCreator_GetAllEntitiesFilterCont
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -131770,6 +134067,9 @@ export async function FilterContextApiAxiosParamCreator_GetEntityFilterContexts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -131840,6 +134140,9 @@ export async function FilterContextApiAxiosParamCreator_PatchEntityFilterContext
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -131913,6 +134216,9 @@ export async function FilterContextApiAxiosParamCreator_SearchEntitiesFilterCont
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -131989,6 +134295,9 @@ export async function FilterContextApiAxiosParamCreator_UpdateEntityFilterContex
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -132710,6 +135019,9 @@ export async function FilterContextControllerApiAxiosParamCreator_CreateEntityFi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -132782,6 +135094,9 @@ export async function FilterContextControllerApiAxiosParamCreator_DeleteEntityFi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -132835,6 +135150,9 @@ export async function FilterContextControllerApiAxiosParamCreator_GetAllEntities
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -132920,6 +135238,9 @@ export async function FilterContextControllerApiAxiosParamCreator_GetEntityFilte
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -132990,6 +135311,9 @@ export async function FilterContextControllerApiAxiosParamCreator_PatchEntityFil
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -133063,6 +135387,9 @@ export async function FilterContextControllerApiAxiosParamCreator_SearchEntities
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -133139,6 +135466,9 @@ export async function FilterContextControllerApiAxiosParamCreator_UpdateEntityFi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -133859,6 +136189,9 @@ export async function FilterViewControllerApiAxiosParamCreator_CreateEntityFilte
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -133927,6 +136260,9 @@ export async function FilterViewControllerApiAxiosParamCreator_DeleteEntityFilte
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -133980,6 +136316,9 @@ export async function FilterViewControllerApiAxiosParamCreator_GetAllEntitiesFil
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -134064,6 +136403,9 @@ export async function FilterViewControllerApiAxiosParamCreator_GetEntityFilterVi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -134130,6 +136472,9 @@ export async function FilterViewControllerApiAxiosParamCreator_PatchEntityFilter
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -134203,6 +136548,9 @@ export async function FilterViewControllerApiAxiosParamCreator_SearchEntitiesFil
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -134279,6 +136627,9 @@ export async function FilterViewControllerApiAxiosParamCreator_UpdateEntityFilte
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -134985,6 +137336,9 @@ export async function FilterViewsApiAxiosParamCreator_CreateEntityFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -135053,6 +137407,9 @@ export async function FilterViewsApiAxiosParamCreator_DeleteEntityFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -135106,6 +137463,9 @@ export async function FilterViewsApiAxiosParamCreator_GetAllEntitiesFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -135190,6 +137550,9 @@ export async function FilterViewsApiAxiosParamCreator_GetEntityFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -135248,6 +137611,9 @@ export async function FilterViewsApiAxiosParamCreator_GetFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -135306,6 +137672,9 @@ export async function FilterViewsApiAxiosParamCreator_PatchEntityFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -135379,6 +137748,9 @@ export async function FilterViewsApiAxiosParamCreator_SearchEntitiesFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -135449,6 +137821,9 @@ export async function FilterViewsApiAxiosParamCreator_SetFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -135517,6 +137892,9 @@ export async function FilterViewsApiAxiosParamCreator_UpdateEntityFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -136364,6 +138742,9 @@ export async function FiscalCalendarControllerApiAxiosParamCreator_GetAllEntitie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -136443,6 +138824,9 @@ export async function FiscalCalendarControllerApiAxiosParamCreator_GetEntityFisc
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -136715,6 +139099,9 @@ export async function FiscalCalendarsApiAxiosParamCreator_GetAllEntitiesFiscalCa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -136794,6 +139181,9 @@ export async function FiscalCalendarsApiAxiosParamCreator_GetEntityFiscalCalenda
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -137062,6 +139452,9 @@ export async function GenerateLogicalDataModelApiAxiosParamCreator_GenerateLogic
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -137207,6 +139600,9 @@ export async function GeographicDataApiAxiosParamCreator_CreateEntityCustomGeoCo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -137267,6 +139663,9 @@ export async function GeographicDataApiAxiosParamCreator_DeleteEntityCustomGeoCo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -137313,6 +139712,9 @@ export async function GeographicDataApiAxiosParamCreator_GetAllEntitiesCustomGeo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -137379,6 +139781,9 @@ export async function GeographicDataApiAxiosParamCreator_GetEntityCustomGeoColle
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -137432,6 +139837,9 @@ export async function GeographicDataApiAxiosParamCreator_PatchEntityCustomGeoCol
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -137500,6 +139908,9 @@ export async function GeographicDataApiAxiosParamCreator_UpdateEntityCustomGeoCo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -138020,6 +140431,9 @@ export async function HierarchyApiAxiosParamCreator_CheckEntityOverrides(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -138079,6 +140493,9 @@ export async function HierarchyApiAxiosParamCreator_InheritedEntityConflicts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -138124,6 +140541,9 @@ export async function HierarchyApiAxiosParamCreator_InheritedEntityPrefixes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -138169,6 +140589,9 @@ export async function HierarchyApiAxiosParamCreator_OverriddenChildEntities(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -138486,6 +140909,9 @@ export async function IdentityProviderControllerApiAxiosParamCreator_CreateEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -138546,6 +140972,9 @@ export async function IdentityProviderControllerApiAxiosParamCreator_DeleteEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -138592,6 +141021,9 @@ export async function IdentityProviderControllerApiAxiosParamCreator_GetAllEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -138658,6 +141090,9 @@ export async function IdentityProviderControllerApiAxiosParamCreator_GetEntityId
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -138711,6 +141146,9 @@ export async function IdentityProviderControllerApiAxiosParamCreator_PatchEntity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -138779,6 +141217,9 @@ export async function IdentityProviderControllerApiAxiosParamCreator_UpdateEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -139295,6 +141736,9 @@ export async function IdentityProvidersApiAxiosParamCreator_CreateEntityIdentity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -139355,6 +141799,9 @@ export async function IdentityProvidersApiAxiosParamCreator_DeleteEntityIdentity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -139401,6 +141848,9 @@ export async function IdentityProvidersApiAxiosParamCreator_GetAllEntitiesIdenti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -139467,6 +141917,9 @@ export async function IdentityProvidersApiAxiosParamCreator_GetEntityIdentityPro
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -139512,6 +141965,9 @@ export async function IdentityProvidersApiAxiosParamCreator_GetIdentityProviders
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -139561,6 +142017,9 @@ export async function IdentityProvidersApiAxiosParamCreator_PatchEntityIdentityP
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -139624,6 +142083,9 @@ export async function IdentityProvidersApiAxiosParamCreator_SetIdentityProviders
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -139682,6 +142144,9 @@ export async function IdentityProvidersApiAxiosParamCreator_SwitchActiveIdentity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -139745,6 +142210,9 @@ export async function IdentityProvidersApiAxiosParamCreator_UpdateEntityIdentity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -140431,6 +142899,9 @@ export async function InvalidateCacheApiAxiosParamCreator_RegisterUploadNotifica
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -140476,6 +142947,9 @@ export async function InvalidateCacheApiAxiosParamCreator_RegisterWorkspaceUploa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -140663,6 +143137,9 @@ export async function IpAllowlistPolicyControllerApiAxiosParamCreator_CreateEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -140727,6 +143204,9 @@ export async function IpAllowlistPolicyControllerApiAxiosParamCreator_DeleteEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -140774,6 +143254,9 @@ export async function IpAllowlistPolicyControllerApiAxiosParamCreator_GetAllEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -140845,6 +143328,9 @@ export async function IpAllowlistPolicyControllerApiAxiosParamCreator_GetEntityI
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -140903,6 +143389,9 @@ export async function IpAllowlistPolicyControllerApiAxiosParamCreator_UpdateEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -141375,6 +143864,9 @@ export async function JWKSApiAxiosParamCreator_CreateEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -141435,6 +143927,9 @@ export async function JWKSApiAxiosParamCreator_DeleteEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -141481,6 +143976,9 @@ export async function JWKSApiAxiosParamCreator_GetAllEntitiesJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -141547,6 +144045,9 @@ export async function JWKSApiAxiosParamCreator_GetEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -141600,6 +144101,9 @@ export async function JWKSApiAxiosParamCreator_PatchEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -141668,6 +144172,9 @@ export async function JWKSApiAxiosParamCreator_UpdateEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -142184,6 +144691,9 @@ export async function JwkControllerApiAxiosParamCreator_CreateEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -142244,6 +144754,9 @@ export async function JwkControllerApiAxiosParamCreator_DeleteEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -142290,6 +144803,9 @@ export async function JwkControllerApiAxiosParamCreator_GetAllEntitiesJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -142356,6 +144872,9 @@ export async function JwkControllerApiAxiosParamCreator_GetEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -142409,6 +144928,9 @@ export async function JwkControllerApiAxiosParamCreator_PatchEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -142477,6 +144999,9 @@ export async function JwkControllerApiAxiosParamCreator_UpdateEntityJwks(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -142999,6 +145524,9 @@ export async function KnowledgeRecommendationControllerApiAxiosParamCreator_Crea
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -143071,6 +145599,9 @@ export async function KnowledgeRecommendationControllerApiAxiosParamCreator_Dele
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -143124,6 +145655,9 @@ export async function KnowledgeRecommendationControllerApiAxiosParamCreator_GetA
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -143209,6 +145743,9 @@ export async function KnowledgeRecommendationControllerApiAxiosParamCreator_GetE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -143279,6 +145816,9 @@ export async function KnowledgeRecommendationControllerApiAxiosParamCreator_Patc
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -143352,6 +145892,9 @@ export async function KnowledgeRecommendationControllerApiAxiosParamCreator_Sear
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -143428,6 +145971,9 @@ export async function KnowledgeRecommendationControllerApiAxiosParamCreator_Upda
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -144149,6 +146695,9 @@ export async function KnowledgeRecommendationsApiAxiosParamCreator_CreateEntityK
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -144221,6 +146770,9 @@ export async function KnowledgeRecommendationsApiAxiosParamCreator_DeleteEntityK
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -144274,6 +146826,9 @@ export async function KnowledgeRecommendationsApiAxiosParamCreator_GetAllEntitie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -144359,6 +146914,9 @@ export async function KnowledgeRecommendationsApiAxiosParamCreator_GetEntityKnow
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -144429,6 +146987,9 @@ export async function KnowledgeRecommendationsApiAxiosParamCreator_PatchEntityKn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -144502,6 +147063,9 @@ export async function KnowledgeRecommendationsApiAxiosParamCreator_SearchEntitie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -144578,6 +147142,9 @@ export async function KnowledgeRecommendationsApiAxiosParamCreator_UpdateEntityK
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -145295,6 +147862,9 @@ export async function LDMDeclarativeAPIsApiAxiosParamCreator_GetLogicalModel(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (includeParents !== undefined) {
         localVarQueryParameter['includeParents'] = includeParents;
     }
@@ -145347,6 +147917,9 @@ export async function LDMDeclarativeAPIsApiAxiosParamCreator_SetLogicalModel(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -145558,6 +148131,9 @@ export async function LLMEndpointsApiAxiosParamCreator_CreateEntity(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -145603,6 +148179,9 @@ export async function LLMEndpointsApiAxiosParamCreator_DeleteEntity(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -145644,6 +148223,9 @@ export async function LLMEndpointsApiAxiosParamCreator_GetAllEntities(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -145689,6 +148271,9 @@ export async function LLMEndpointsApiAxiosParamCreator_GetEntity(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -145734,6 +148319,9 @@ export async function LLMEndpointsApiAxiosParamCreator_PatchEntity(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -145779,6 +148367,9 @@ export async function LLMEndpointsApiAxiosParamCreator_UpdateEntity(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -146191,6 +148782,9 @@ export async function LLMProvidersApiAxiosParamCreator_CreateEntityLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -146251,6 +148845,9 @@ export async function LLMProvidersApiAxiosParamCreator_DeleteEntityLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -146297,6 +148894,9 @@ export async function LLMProvidersApiAxiosParamCreator_GetAllEntitiesLlmProvider
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -146363,6 +148963,9 @@ export async function LLMProvidersApiAxiosParamCreator_GetEntityLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -146416,6 +149019,9 @@ export async function LLMProvidersApiAxiosParamCreator_PatchEntityLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -146484,6 +149090,9 @@ export async function LLMProvidersApiAxiosParamCreator_UpdateEntityLlmProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -147009,6 +149618,9 @@ export async function LabelControllerApiAxiosParamCreator_GetAllEntitiesLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -147094,6 +149706,9 @@ export async function LabelControllerApiAxiosParamCreator_GetEntityLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -147164,6 +149779,9 @@ export async function LabelControllerApiAxiosParamCreator_PatchEntityLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -147237,6 +149855,9 @@ export async function LabelControllerApiAxiosParamCreator_SearchEntitiesLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -147718,6 +150339,9 @@ export async function LabelsApiAxiosParamCreator_GetAllEntitiesLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -147803,6 +150427,9 @@ export async function LabelsApiAxiosParamCreator_GetEntityLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -147873,6 +150500,9 @@ export async function LabelsApiAxiosParamCreator_PatchEntityLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -147946,6 +150576,9 @@ export async function LabelsApiAxiosParamCreator_SearchEntitiesLabels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -148419,6 +151052,9 @@ export async function LayoutApiAxiosParamCreator_DeleteDataSourceStatistics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -148460,6 +151096,9 @@ export async function LayoutApiAxiosParamCreator_GetAgentsLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -148506,6 +151145,9 @@ export async function LayoutApiAxiosParamCreator_GetAnalyticsModel(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -148556,6 +151198,9 @@ export async function LayoutApiAxiosParamCreator_GetAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -148601,6 +151246,9 @@ export async function LayoutApiAxiosParamCreator_GetCustomGeoCollectionsLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -148646,6 +151294,9 @@ export async function LayoutApiAxiosParamCreator_GetDataSourcePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -148693,6 +151344,9 @@ export async function LayoutApiAxiosParamCreator_GetDataSourceStatistics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (schemaName !== undefined) {
         localVarQueryParameter['schemaName'] = schemaName;
     }
@@ -148742,6 +151396,9 @@ export async function LayoutApiAxiosParamCreator_GetDataSourcesLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -148783,6 +151440,9 @@ export async function LayoutApiAxiosParamCreator_GetExportTemplatesLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -148829,6 +151489,9 @@ export async function LayoutApiAxiosParamCreator_GetFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -148874,6 +151537,9 @@ export async function LayoutApiAxiosParamCreator_GetIdentityProvidersLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -148920,6 +151586,9 @@ export async function LayoutApiAxiosParamCreator_GetLogicalModel(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (includeParents !== undefined) {
         localVarQueryParameter['includeParents'] = includeParents;
     }
@@ -148965,6 +151634,9 @@ export async function LayoutApiAxiosParamCreator_GetNotificationChannelsLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -149007,6 +151679,9 @@ export async function LayoutApiAxiosParamCreator_GetOrganizationLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -149052,6 +151727,9 @@ export async function LayoutApiAxiosParamCreator_GetOrganizationPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -149097,6 +151775,9 @@ export async function LayoutApiAxiosParamCreator_GetUserDataFilters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -149142,6 +151823,9 @@ export async function LayoutApiAxiosParamCreator_GetUserGroupPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -149183,6 +151867,9 @@ export async function LayoutApiAxiosParamCreator_GetUserGroupsLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -149228,6 +151915,9 @@ export async function LayoutApiAxiosParamCreator_GetUserPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -149269,6 +151959,9 @@ export async function LayoutApiAxiosParamCreator_GetUsersLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -149310,6 +152003,9 @@ export async function LayoutApiAxiosParamCreator_GetUsersUserGroupsLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -149351,6 +152047,9 @@ export async function LayoutApiAxiosParamCreator_GetWorkspaceDataFiltersLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -149397,6 +152096,9 @@ export async function LayoutApiAxiosParamCreator_GetWorkspaceLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -149446,6 +152148,9 @@ export async function LayoutApiAxiosParamCreator_GetWorkspacePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -149488,6 +152193,9 @@ export async function LayoutApiAxiosParamCreator_GetWorkspacesLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -149540,6 +152248,9 @@ export async function LayoutApiAxiosParamCreator_PutDataSourceStatistics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -149598,6 +152309,9 @@ export async function LayoutApiAxiosParamCreator_PutDataSourcesLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -149656,6 +152370,9 @@ export async function LayoutApiAxiosParamCreator_PutUserGroupsLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -149714,6 +152431,9 @@ export async function LayoutApiAxiosParamCreator_PutUsersLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -149772,6 +152492,9 @@ export async function LayoutApiAxiosParamCreator_PutUsersUserGroupsLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -149834,6 +152557,9 @@ export async function LayoutApiAxiosParamCreator_PutWorkspaceLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -149892,6 +152618,9 @@ export async function LayoutApiAxiosParamCreator_SetAgentsLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -149954,6 +152683,9 @@ export async function LayoutApiAxiosParamCreator_SetAnalyticsModel(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150016,6 +152748,9 @@ export async function LayoutApiAxiosParamCreator_SetAutomations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150074,6 +152809,9 @@ export async function LayoutApiAxiosParamCreator_SetCustomGeoCollections(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150136,6 +152874,9 @@ export async function LayoutApiAxiosParamCreator_SetDataSourcePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150194,6 +152935,9 @@ export async function LayoutApiAxiosParamCreator_SetExportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150256,6 +153000,9 @@ export async function LayoutApiAxiosParamCreator_SetFilterViews(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150314,6 +153061,9 @@ export async function LayoutApiAxiosParamCreator_SetIdentityProviders(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150376,6 +153126,9 @@ export async function LayoutApiAxiosParamCreator_SetLogicalModel(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150434,6 +153187,9 @@ export async function LayoutApiAxiosParamCreator_SetNotificationChannels(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150492,6 +153248,9 @@ export async function LayoutApiAxiosParamCreator_SetOrganizationLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150550,6 +153309,9 @@ export async function LayoutApiAxiosParamCreator_SetOrganizationPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150612,6 +153374,9 @@ export async function LayoutApiAxiosParamCreator_SetUserDataFilters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150674,6 +153439,9 @@ export async function LayoutApiAxiosParamCreator_SetUserGroupPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150736,6 +153504,9 @@ export async function LayoutApiAxiosParamCreator_SetUserPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150794,6 +153565,9 @@ export async function LayoutApiAxiosParamCreator_SetWorkspaceDataFiltersLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150856,6 +153630,9 @@ export async function LayoutApiAxiosParamCreator_SetWorkspacePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -150914,6 +153691,9 @@ export async function LayoutApiAxiosParamCreator_SetWorkspacesLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -153967,6 +156747,9 @@ export async function LlmProviderControllerApiAxiosParamCreator_CreateEntityLlmP
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -154027,6 +156810,9 @@ export async function LlmProviderControllerApiAxiosParamCreator_DeleteEntityLlmP
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -154073,6 +156859,9 @@ export async function LlmProviderControllerApiAxiosParamCreator_GetAllEntitiesLl
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -154139,6 +156928,9 @@ export async function LlmProviderControllerApiAxiosParamCreator_GetEntityLlmProv
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -154192,6 +156984,9 @@ export async function LlmProviderControllerApiAxiosParamCreator_PatchEntityLlmPr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -154260,6 +157055,9 @@ export async function LlmProviderControllerApiAxiosParamCreator_UpdateEntityLlmP
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -154782,6 +157580,9 @@ export async function LocalizationApiAxiosParamCreator_OrganizationLocalizationI
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (type !== undefined) {
         localVarQueryParameter['type'] = type;
     }
@@ -154843,6 +157644,9 @@ export async function LocalizationApiAxiosParamCreator_OrganizationLocalizationI
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -154885,6 +157689,9 @@ export async function LocalizationApiAxiosParamCreator_OrganizationLocalizationS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (includeCoverage !== undefined) {
         localVarQueryParameter['includeCoverage'] = includeCoverage;
     }
@@ -154936,6 +157743,9 @@ export async function LocalizationApiAxiosParamCreator_OrganizationLocalizationS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (locale !== undefined) {
         localVarQueryParameter['locale'] = locale;
     }
@@ -154993,6 +157803,9 @@ export async function LocalizationApiAxiosParamCreator_OrganizationLocalizationU
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -155040,6 +157853,9 @@ export async function LocalizationApiAxiosParamCreator_OrganizationLocalizationU
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (value !== undefined) {
         localVarQueryParameter['value'] = value;
     }
@@ -155111,6 +157927,9 @@ export async function LocalizationApiAxiosParamCreator_OrganizationLocalizationU
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (value !== undefined) {
         localVarQueryParameter['value'] = value;
     }
@@ -155180,6 +157999,9 @@ export async function LocalizationApiAxiosParamCreator_WorkspaceLocalizationIssu
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -155226,6 +158048,9 @@ export async function LocalizationApiAxiosParamCreator_WorkspaceLocalizationStat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (includeCoverage !== undefined) {
         localVarQueryParameter['includeCoverage'] = includeCoverage;
     }
@@ -155281,6 +158106,9 @@ export async function LocalizationApiAxiosParamCreator_WorkspaceLocalizationStat
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (locale !== undefined) {
         localVarQueryParameter['locale'] = locale;
     }
@@ -155342,6 +158170,9 @@ export async function LocalizationApiAxiosParamCreator_WorkspaceLocalizationUsag
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -155393,6 +158224,9 @@ export async function LocalizationApiAxiosParamCreator_WorkspaceLocalizationUsag
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (value !== undefined) {
         localVarQueryParameter['value'] = value;
     }
@@ -155468,6 +158302,9 @@ export async function LocalizationApiAxiosParamCreator_WorkspaceLocalizationUsag
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (value !== undefined) {
         localVarQueryParameter['value'] = value;
     }
@@ -156565,6 +159402,9 @@ export async function ManagePermissionsApiAxiosParamCreator_GetDataSourcePermiss
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -156613,6 +159453,9 @@ export async function ManagePermissionsApiAxiosParamCreator_ManageDataSourcePerm
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -156675,6 +159518,9 @@ export async function ManagePermissionsApiAxiosParamCreator_SetDataSourcePermiss
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -156957,6 +159803,9 @@ export async function MemoryItemControllerApiAxiosParamCreator_CreateEntityMemor
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -157029,6 +159878,9 @@ export async function MemoryItemControllerApiAxiosParamCreator_DeleteEntityMemor
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -157082,6 +159934,9 @@ export async function MemoryItemControllerApiAxiosParamCreator_GetAllEntitiesMem
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -157167,6 +160022,9 @@ export async function MemoryItemControllerApiAxiosParamCreator_GetEntityMemoryIt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -157237,6 +160095,9 @@ export async function MemoryItemControllerApiAxiosParamCreator_PatchEntityMemory
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -157310,6 +160171,9 @@ export async function MemoryItemControllerApiAxiosParamCreator_SearchEntitiesMem
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -157386,6 +160250,9 @@ export async function MemoryItemControllerApiAxiosParamCreator_UpdateEntityMemor
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -158107,6 +160974,9 @@ export async function MemoryItemsApiAxiosParamCreator_CreateEntityMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -158175,6 +161045,9 @@ export async function MemoryItemsApiAxiosParamCreator_CreateEntityOrgMemoryItems
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -158243,6 +161116,9 @@ export async function MemoryItemsApiAxiosParamCreator_DeleteEntityMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -158288,6 +161164,9 @@ export async function MemoryItemsApiAxiosParamCreator_DeleteEntityOrgMemoryItems
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -158341,6 +161220,9 @@ export async function MemoryItemsApiAxiosParamCreator_GetAllEntitiesMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -158420,6 +161302,9 @@ export async function MemoryItemsApiAxiosParamCreator_GetAllEntitiesOrgMemoryIte
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -158497,6 +161382,9 @@ export async function MemoryItemsApiAxiosParamCreator_GetEntityMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -158560,6 +161448,9 @@ export async function MemoryItemsApiAxiosParamCreator_GetEntityOrgMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -158622,6 +161513,9 @@ export async function MemoryItemsApiAxiosParamCreator_PatchEntityMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -158695,6 +161589,9 @@ export async function MemoryItemsApiAxiosParamCreator_PatchEntityOrgMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -158768,6 +161665,9 @@ export async function MemoryItemsApiAxiosParamCreator_SearchEntitiesMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -158844,6 +161744,9 @@ export async function MemoryItemsApiAxiosParamCreator_UpdateEntityMemoryItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -158917,6 +161820,9 @@ export async function MemoryItemsApiAxiosParamCreator_UpdateEntityOrgMemoryItems
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -160099,6 +163005,9 @@ export async function MetadataSynchronizationApiAxiosParamCreator_SyncMetadata(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -160212,6 +163121,9 @@ export async function MetricControllerApiAxiosParamCreator_CreateEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -160284,6 +163196,9 @@ export async function MetricControllerApiAxiosParamCreator_DeleteEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -160337,6 +163252,9 @@ export async function MetricControllerApiAxiosParamCreator_GetAllEntitiesMetrics
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -160422,6 +163340,9 @@ export async function MetricControllerApiAxiosParamCreator_GetEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -160492,6 +163413,9 @@ export async function MetricControllerApiAxiosParamCreator_PatchEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -160565,6 +163489,9 @@ export async function MetricControllerApiAxiosParamCreator_SearchEntitiesMetrics
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -160641,6 +163568,9 @@ export async function MetricControllerApiAxiosParamCreator_UpdateEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -161362,6 +164292,9 @@ export async function MetricsApiAxiosParamCreator_CreateEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -161434,6 +164367,9 @@ export async function MetricsApiAxiosParamCreator_DeleteEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -161487,6 +164423,9 @@ export async function MetricsApiAxiosParamCreator_GetAllEntitiesMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -161572,6 +164511,9 @@ export async function MetricsApiAxiosParamCreator_GetEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -161642,6 +164584,9 @@ export async function MetricsApiAxiosParamCreator_PatchEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -161715,6 +164660,9 @@ export async function MetricsApiAxiosParamCreator_SearchEntitiesMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -161791,6 +164739,9 @@ export async function MetricsApiAxiosParamCreator_UpdateEntityMetrics(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -162506,6 +165457,9 @@ export async function NotificationChannelControllerApiAxiosParamCreator_CreateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -162566,6 +165520,9 @@ export async function NotificationChannelControllerApiAxiosParamCreator_DeleteEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -162612,6 +165569,9 @@ export async function NotificationChannelControllerApiAxiosParamCreator_GetAllEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -162678,6 +165638,9 @@ export async function NotificationChannelControllerApiAxiosParamCreator_GetEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -162731,6 +165694,9 @@ export async function NotificationChannelControllerApiAxiosParamCreator_PatchEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -162799,6 +165765,9 @@ export async function NotificationChannelControllerApiAxiosParamCreator_UpdateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -163317,6 +166286,9 @@ export async function NotificationChannelIdentifierControllerApiAxiosParamCreato
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -163383,6 +166355,9 @@ export async function NotificationChannelIdentifierControllerApiAxiosParamCreato
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -163608,6 +166583,9 @@ export async function NotificationChannelsApiAxiosParamCreator_CreateEntityNotif
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -163668,6 +166646,9 @@ export async function NotificationChannelsApiAxiosParamCreator_DeleteEntityNotif
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -163714,6 +166695,9 @@ export async function NotificationChannelsApiAxiosParamCreator_GetAllEntitiesNot
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -163780,6 +166764,9 @@ export async function NotificationChannelsApiAxiosParamCreator_GetAllEntitiesNot
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -163846,6 +166833,9 @@ export async function NotificationChannelsApiAxiosParamCreator_GetEntityNotifica
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -163896,6 +166886,9 @@ export async function NotificationChannelsApiAxiosParamCreator_GetEntityNotifica
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -163941,6 +166934,9 @@ export async function NotificationChannelsApiAxiosParamCreator_GetExportTemplate
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -163982,6 +166978,9 @@ export async function NotificationChannelsApiAxiosParamCreator_GetNotificationCh
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -164031,6 +167030,9 @@ export async function NotificationChannelsApiAxiosParamCreator_PatchEntityNotifi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -164094,6 +167096,9 @@ export async function NotificationChannelsApiAxiosParamCreator_SetExportTemplate
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -164152,6 +167157,9 @@ export async function NotificationChannelsApiAxiosParamCreator_SetNotificationCh
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -164215,6 +167223,9 @@ export async function NotificationChannelsApiAxiosParamCreator_UpdateEntityNotif
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -165101,6 +168112,9 @@ export async function ObservabilityApiAxiosParamCreator_ReloadObservabilityLayou
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -165205,6 +168219,9 @@ export async function OptionsApiAxiosParamCreator_GetAllOptions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -165313,6 +168330,9 @@ export async function OrgMemoryItemControllerApiAxiosParamCreator_CreateEntityOr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -165377,6 +168397,9 @@ export async function OrgMemoryItemControllerApiAxiosParamCreator_DeleteEntityOr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -165424,6 +168447,9 @@ export async function OrgMemoryItemControllerApiAxiosParamCreator_GetAllEntities
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -165495,6 +168521,9 @@ export async function OrgMemoryItemControllerApiAxiosParamCreator_GetEntityOrgMe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -165553,6 +168582,9 @@ export async function OrgMemoryItemControllerApiAxiosParamCreator_PatchEntityOrg
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -165626,6 +168658,9 @@ export async function OrgMemoryItemControllerApiAxiosParamCreator_UpdateEntityOr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -166178,6 +169213,9 @@ export async function OrganizationDeclarativeAPIsApiAxiosParamCreator_GetAgentsL
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -166219,6 +169257,9 @@ export async function OrganizationDeclarativeAPIsApiAxiosParamCreator_GetCustomG
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -166261,6 +169302,9 @@ export async function OrganizationDeclarativeAPIsApiAxiosParamCreator_GetOrganiz
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -166309,6 +169353,9 @@ export async function OrganizationDeclarativeAPIsApiAxiosParamCreator_SetAgentsL
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -166367,6 +169414,9 @@ export async function OrganizationDeclarativeAPIsApiAxiosParamCreator_SetCustomG
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -166425,6 +169475,9 @@ export async function OrganizationDeclarativeAPIsApiAxiosParamCreator_SetOrganiz
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -166843,6 +169896,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_AddTargets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -166902,6 +169958,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_CreateEntityIpA
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -166965,6 +170024,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_CreateEntityOrg
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -167025,6 +170087,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_DeleteEntityIpA
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -167070,6 +170135,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_DeleteEntityOrg
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -167117,6 +170185,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_GetAllEntitiesI
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -167187,6 +170258,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_GetAllEntitiesO
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -167254,6 +170328,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_GetEntityIpAllo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -167308,6 +170385,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_GetEntityOrgani
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -167360,6 +170440,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_GetEntityOrgani
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -167414,6 +170497,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_GetOrganization
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -167467,6 +170553,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_PatchEntityOrga
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -167536,6 +170625,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_PatchEntityOrga
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -167607,6 +170699,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_RemoveTargets(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -167671,6 +170766,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_UpdateEntityIpA
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -167743,6 +170841,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_UpdateEntityOrg
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -167812,6 +170913,9 @@ export async function OrganizationEntityAPIsApiAxiosParamCreator_UpdateEntityOrg
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -169172,6 +172276,9 @@ export async function OrganizationEntityControllerApiAxiosParamCreator_GetEntity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -169234,6 +172341,9 @@ export async function OrganizationEntityControllerApiAxiosParamCreator_PatchEnti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -169307,6 +172417,9 @@ export async function OrganizationEntityControllerApiAxiosParamCreator_UpdateEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -169641,6 +172754,9 @@ export async function OrganizationSettingControllerApiAxiosParamCreator_CreateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -169701,6 +172817,9 @@ export async function OrganizationSettingControllerApiAxiosParamCreator_DeleteEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -169747,6 +172866,9 @@ export async function OrganizationSettingControllerApiAxiosParamCreator_GetAllEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -169813,6 +172935,9 @@ export async function OrganizationSettingControllerApiAxiosParamCreator_GetEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -169866,6 +172991,9 @@ export async function OrganizationSettingControllerApiAxiosParamCreator_PatchEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -169934,6 +173062,9 @@ export async function OrganizationSettingControllerApiAxiosParamCreator_UpdateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -170456,6 +173587,9 @@ export async function PageTemplateControllerApiAxiosParamCreator_CreateEntityPag
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -170528,6 +173662,9 @@ export async function PageTemplateControllerApiAxiosParamCreator_DeleteEntityPag
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -170581,6 +173718,9 @@ export async function PageTemplateControllerApiAxiosParamCreator_GetAllEntitiesP
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -170666,6 +173806,9 @@ export async function PageTemplateControllerApiAxiosParamCreator_GetEntityPageTe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -170736,6 +173879,9 @@ export async function PageTemplateControllerApiAxiosParamCreator_PatchEntityPage
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -170813,6 +173959,9 @@ export async function PageTemplateControllerApiAxiosParamCreator_UpdateEntityPag
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -171451,6 +174600,9 @@ export async function ParameterControllerApiAxiosParamCreator_CreateEntityParame
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -171523,6 +174675,9 @@ export async function ParameterControllerApiAxiosParamCreator_DeleteEntityParame
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -171576,6 +174731,9 @@ export async function ParameterControllerApiAxiosParamCreator_GetAllEntitiesPara
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -171661,6 +174819,9 @@ export async function ParameterControllerApiAxiosParamCreator_GetEntityParameter
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -171731,6 +174892,9 @@ export async function ParameterControllerApiAxiosParamCreator_PatchEntityParamet
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -171804,6 +174968,9 @@ export async function ParameterControllerApiAxiosParamCreator_SearchEntitiesPara
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -171880,6 +175047,9 @@ export async function ParameterControllerApiAxiosParamCreator_UpdateEntityParame
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -172601,6 +175771,9 @@ export async function ParametersApiAxiosParamCreator_CreateEntityParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -172673,6 +175846,9 @@ export async function ParametersApiAxiosParamCreator_DeleteEntityParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -172726,6 +175902,9 @@ export async function ParametersApiAxiosParamCreator_GetAllEntitiesParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -172811,6 +175990,9 @@ export async function ParametersApiAxiosParamCreator_GetEntityParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -172881,6 +176063,9 @@ export async function ParametersApiAxiosParamCreator_PatchEntityParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -172954,6 +176139,9 @@ export async function ParametersApiAxiosParamCreator_SearchEntitiesParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -173030,6 +176218,9 @@ export async function ParametersApiAxiosParamCreator_UpdateEntityParameters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -173750,6 +176941,9 @@ export async function PermissionsApiAxiosParamCreator_AttributePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -173799,6 +176993,9 @@ export async function PermissionsApiAxiosParamCreator_AvailableAssignees(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -173848,6 +177045,9 @@ export async function PermissionsApiAxiosParamCreator_ComputedAttributePermissio
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -173897,6 +177097,9 @@ export async function PermissionsApiAxiosParamCreator_DashboardPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -173946,6 +177149,9 @@ export async function PermissionsApiAxiosParamCreator_FactPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -173987,6 +177193,9 @@ export async function PermissionsApiAxiosParamCreator_GetOrganizationPermissions
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -174032,6 +177241,9 @@ export async function PermissionsApiAxiosParamCreator_GetUserGroupPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -174077,6 +177289,9 @@ export async function PermissionsApiAxiosParamCreator_GetUserPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -174122,6 +177337,9 @@ export async function PermissionsApiAxiosParamCreator_GetWorkspacePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -174171,6 +177389,9 @@ export async function PermissionsApiAxiosParamCreator_LabelPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -174223,6 +177444,9 @@ export async function PermissionsApiAxiosParamCreator_ManageAttributePermissions
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -174289,6 +177513,9 @@ export async function PermissionsApiAxiosParamCreator_ManageComputedAttributePer
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -174355,6 +177582,9 @@ export async function PermissionsApiAxiosParamCreator_ManageDashboardPermissions
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -174417,6 +177647,9 @@ export async function PermissionsApiAxiosParamCreator_ManageDataSourcePermission
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -174483,6 +177716,9 @@ export async function PermissionsApiAxiosParamCreator_ManageFactPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -174549,6 +177785,9 @@ export async function PermissionsApiAxiosParamCreator_ManageLabelPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -174615,6 +177854,9 @@ export async function PermissionsApiAxiosParamCreator_ManageMetricPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -174673,6 +177915,9 @@ export async function PermissionsApiAxiosParamCreator_ManageOrganizationPermissi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -174739,6 +177984,9 @@ export async function PermissionsApiAxiosParamCreator_ManageVisualizationPermiss
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -174801,6 +178049,9 @@ export async function PermissionsApiAxiosParamCreator_ManageWorkspacePermissions
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -174864,6 +178115,9 @@ export async function PermissionsApiAxiosParamCreator_MetricPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -174908,6 +178162,9 @@ export async function PermissionsApiAxiosParamCreator_SetOrganizationPermissions
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -174970,6 +178227,9 @@ export async function PermissionsApiAxiosParamCreator_SetUserGroupPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -175032,6 +178292,9 @@ export async function PermissionsApiAxiosParamCreator_SetUserPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -175094,6 +178357,9 @@ export async function PermissionsApiAxiosParamCreator_SetWorkspacePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -175157,6 +178423,9 @@ export async function PermissionsApiAxiosParamCreator_VisualizationPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -177009,6 +180278,9 @@ export async function PluginsApiAxiosParamCreator_CreateEntityDashboardPlugins(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -177081,6 +180353,9 @@ export async function PluginsApiAxiosParamCreator_DeleteEntityDashboardPlugins(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -177134,6 +180409,9 @@ export async function PluginsApiAxiosParamCreator_GetAllEntitiesDashboardPlugins
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -177219,6 +180497,9 @@ export async function PluginsApiAxiosParamCreator_GetEntityDashboardPlugins(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -177289,6 +180570,9 @@ export async function PluginsApiAxiosParamCreator_PatchEntityDashboardPlugins(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -177362,6 +180646,9 @@ export async function PluginsApiAxiosParamCreator_SearchEntitiesDashboardPlugins
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -177438,6 +180725,9 @@ export async function PluginsApiAxiosParamCreator_UpdateEntityDashboardPlugins(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -178159,6 +181449,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_CreateEntityDocumen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -178232,6 +181525,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_CreateEntityDocumen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -178305,6 +181601,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_CreateEntityPageTem
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -178377,6 +181676,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_DeleteEntityDocumen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -178426,6 +181728,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_DeleteEntityDocumen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -178475,6 +181780,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_DeleteEntityPageTem
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -178528,6 +181836,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_GetAllEntitiesDocum
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -178613,6 +181924,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_GetAllEntitiesDocum
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -178698,6 +182012,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_GetAllEntitiesPageT
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -178783,6 +182100,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_GetEntityDocumentTe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -178852,6 +182172,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_GetEntityDocuments(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -178921,6 +182244,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_GetEntityPageTempla
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -178991,6 +182317,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_PatchEntityDocument
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -179068,6 +182397,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_PatchEntityDocument
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -179145,6 +182477,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_PatchEntityPageTemp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -179218,6 +182553,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_SearchEntitiesDocum
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -179294,6 +182632,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_UpdateEntityDocumen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -179371,6 +182712,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_UpdateEntityDocumen
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -179448,6 +182792,9 @@ export async function PublisherDocumentsApiAxiosParamCreator_UpdateEntityPageTem
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -181263,6 +184610,9 @@ export async function ReportControllerApiAxiosParamCreator_CreateEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -181335,6 +184685,9 @@ export async function ReportControllerApiAxiosParamCreator_DeleteEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -181388,6 +184741,9 @@ export async function ReportControllerApiAxiosParamCreator_GetAllEntitiesReports
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -181473,6 +184829,9 @@ export async function ReportControllerApiAxiosParamCreator_GetEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -181543,6 +184902,9 @@ export async function ReportControllerApiAxiosParamCreator_PatchEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -181620,6 +184982,9 @@ export async function ReportControllerApiAxiosParamCreator_UpdateEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -182258,6 +185623,9 @@ export async function ReportPageLayoutControllerApiAxiosParamCreator_CreateEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -182330,6 +185698,9 @@ export async function ReportPageLayoutControllerApiAxiosParamCreator_DeleteEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -182383,6 +185754,9 @@ export async function ReportPageLayoutControllerApiAxiosParamCreator_GetAllEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -182468,6 +185842,9 @@ export async function ReportPageLayoutControllerApiAxiosParamCreator_GetEntityRe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -182538,6 +185915,9 @@ export async function ReportPageLayoutControllerApiAxiosParamCreator_PatchEntity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -182615,6 +185995,9 @@ export async function ReportPageLayoutControllerApiAxiosParamCreator_UpdateEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -183253,6 +186636,9 @@ export async function ReportTemplateControllerApiAxiosParamCreator_CreateEntityR
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -183325,6 +186711,9 @@ export async function ReportTemplateControllerApiAxiosParamCreator_DeleteEntityR
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -183378,6 +186767,9 @@ export async function ReportTemplateControllerApiAxiosParamCreator_GetAllEntitie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -183463,6 +186855,9 @@ export async function ReportTemplateControllerApiAxiosParamCreator_GetEntityRepo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -183533,6 +186928,9 @@ export async function ReportTemplateControllerApiAxiosParamCreator_PatchEntityRe
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -183610,6 +187008,9 @@ export async function ReportTemplateControllerApiAxiosParamCreator_UpdateEntityR
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -184240,6 +187641,9 @@ export async function ReportingSettingsApiAxiosParamCreator_ResolveAllSettingsWi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (excludeUserSettings !== undefined) {
         localVarQueryParameter['excludeUserSettings'] = excludeUserSettings;
     }
@@ -184289,6 +187693,9 @@ export async function ReportingSettingsApiAxiosParamCreator_ResolveSettingsWitho
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (excludeUserSettings !== undefined) {
         localVarQueryParameter['excludeUserSettings'] = excludeUserSettings;
     }
@@ -184351,6 +187758,9 @@ export async function ReportingSettingsApiAxiosParamCreator_ValidateEmbeddingOri
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -184626,6 +188036,9 @@ export async function ReportsApiAxiosParamCreator_CreateEntityReportPageLayouts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -184699,6 +188112,9 @@ export async function ReportsApiAxiosParamCreator_CreateEntityReportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -184772,6 +188188,9 @@ export async function ReportsApiAxiosParamCreator_CreateEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -184844,6 +188263,9 @@ export async function ReportsApiAxiosParamCreator_DeleteEntityReportPageLayouts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -184893,6 +188315,9 @@ export async function ReportsApiAxiosParamCreator_DeleteEntityReportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -184942,6 +188367,9 @@ export async function ReportsApiAxiosParamCreator_DeleteEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -184995,6 +188423,9 @@ export async function ReportsApiAxiosParamCreator_GetAllEntitiesReportPageLayout
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -185080,6 +188511,9 @@ export async function ReportsApiAxiosParamCreator_GetAllEntitiesReportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -185165,6 +188599,9 @@ export async function ReportsApiAxiosParamCreator_GetAllEntitiesReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -185250,6 +188687,9 @@ export async function ReportsApiAxiosParamCreator_GetEntityReportPageLayouts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -185319,6 +188759,9 @@ export async function ReportsApiAxiosParamCreator_GetEntityReportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -185388,6 +188831,9 @@ export async function ReportsApiAxiosParamCreator_GetEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -185458,6 +188904,9 @@ export async function ReportsApiAxiosParamCreator_PatchEntityReportPageLayouts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -185535,6 +188984,9 @@ export async function ReportsApiAxiosParamCreator_PatchEntityReportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -185612,6 +189064,9 @@ export async function ReportsApiAxiosParamCreator_PatchEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -185689,6 +189144,9 @@ export async function ReportsApiAxiosParamCreator_UpdateEntityReportPageLayouts(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -185766,6 +189224,9 @@ export async function ReportsApiAxiosParamCreator_UpdateEntityReportTemplates(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -185843,6 +189304,9 @@ export async function ReportsApiAxiosParamCreator_UpdateEntityReports(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -187570,6 +191034,9 @@ export async function SmartFunctionsApiAxiosParamCreator_CreatedBy(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -187615,6 +191082,9 @@ export async function SmartFunctionsApiAxiosParamCreator_Tags(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -187801,6 +191271,9 @@ export async function ThemeControllerApiAxiosParamCreator_CreateEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -187861,6 +191334,9 @@ export async function ThemeControllerApiAxiosParamCreator_DeleteEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -187907,6 +191383,9 @@ export async function ThemeControllerApiAxiosParamCreator_GetAllEntitiesThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -187973,6 +191452,9 @@ export async function ThemeControllerApiAxiosParamCreator_GetEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -188026,6 +191508,9 @@ export async function ThemeControllerApiAxiosParamCreator_PatchEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -188094,6 +191579,9 @@ export async function ThemeControllerApiAxiosParamCreator_UpdateEntityThemes(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -188614,6 +192102,9 @@ export async function TranslationsApiAxiosParamCreator_CleanTranslations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -188673,6 +192164,9 @@ export async function TranslationsApiAxiosParamCreator_GetTranslationTags(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -188721,6 +192215,9 @@ export async function TranslationsApiAxiosParamCreator_RetrieveTranslations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -188783,6 +192280,9 @@ export async function TranslationsApiAxiosParamCreator_SetTranslations(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -189125,6 +192625,9 @@ export async function UsageApiAxiosParamCreator_AllPlatformUsage(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -189169,6 +192672,9 @@ export async function UsageApiAxiosParamCreator_ParticularPlatformUsage(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -189349,6 +192855,9 @@ export async function UserAuthorizationApiAxiosParamCreator_GetProfile(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -189393,6 +192902,9 @@ export async function UserAuthorizationApiAxiosParamCreator_ProcessInvitation(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -189577,6 +193089,9 @@ export async function UserControllerApiAxiosParamCreator_CreateEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -189641,6 +193156,9 @@ export async function UserControllerApiAxiosParamCreator_DeleteEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -189688,6 +193206,9 @@ export async function UserControllerApiAxiosParamCreator_GetAllEntitiesUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -189759,6 +193280,9 @@ export async function UserControllerApiAxiosParamCreator_GetEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -189817,6 +193341,9 @@ export async function UserControllerApiAxiosParamCreator_PatchEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -189890,6 +193417,9 @@ export async function UserControllerApiAxiosParamCreator_UpdateEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -190451,6 +193981,9 @@ export async function UserDataFilterControllerApiAxiosParamCreator_CreateEntityU
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -190523,6 +194056,9 @@ export async function UserDataFilterControllerApiAxiosParamCreator_DeleteEntityU
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -190576,6 +194112,9 @@ export async function UserDataFilterControllerApiAxiosParamCreator_GetAllEntitie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -190661,6 +194200,9 @@ export async function UserDataFilterControllerApiAxiosParamCreator_GetEntityUser
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -190731,6 +194273,9 @@ export async function UserDataFilterControllerApiAxiosParamCreator_PatchEntityUs
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -190804,6 +194349,9 @@ export async function UserDataFilterControllerApiAxiosParamCreator_SearchEntitie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -190880,6 +194428,9 @@ export async function UserDataFilterControllerApiAxiosParamCreator_UpdateEntityU
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -191596,6 +195147,9 @@ export async function UserDataFiltersApiAxiosParamCreator_GetUserDataFilters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -191644,6 +195198,9 @@ export async function UserDataFiltersApiAxiosParamCreator_SetUserDataFilters(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -191852,6 +195409,9 @@ export async function UserGroupControllerApiAxiosParamCreator_CreateEntityUserGr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -191916,6 +195476,9 @@ export async function UserGroupControllerApiAxiosParamCreator_DeleteEntityUserGr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -191963,6 +195526,9 @@ export async function UserGroupControllerApiAxiosParamCreator_GetAllEntitiesUser
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -192034,6 +195600,9 @@ export async function UserGroupControllerApiAxiosParamCreator_GetEntityUserGroup
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -192092,6 +195661,9 @@ export async function UserGroupControllerApiAxiosParamCreator_PatchEntityUserGro
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -192165,6 +195737,9 @@ export async function UserGroupControllerApiAxiosParamCreator_UpdateEntityUserGr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -192717,6 +196292,9 @@ export async function UserGroupsDeclarativeAPIsApiAxiosParamCreator_GetUserGroup
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -192758,6 +196336,9 @@ export async function UserGroupsDeclarativeAPIsApiAxiosParamCreator_GetUsersUser
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -192802,6 +196383,9 @@ export async function UserGroupsDeclarativeAPIsApiAxiosParamCreator_PutUserGroup
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -192860,6 +196444,9 @@ export async function UserGroupsDeclarativeAPIsApiAxiosParamCreator_PutUsersUser
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -193151,6 +196738,9 @@ export async function UserGroupsEntityAPIsApiAxiosParamCreator_CreateEntityUserG
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -193215,6 +196805,9 @@ export async function UserGroupsEntityAPIsApiAxiosParamCreator_DeleteEntityUserG
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -193262,6 +196855,9 @@ export async function UserGroupsEntityAPIsApiAxiosParamCreator_GetAllEntitiesUse
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -193333,6 +196929,9 @@ export async function UserGroupsEntityAPIsApiAxiosParamCreator_GetEntityUserGrou
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -193391,6 +196990,9 @@ export async function UserGroupsEntityAPIsApiAxiosParamCreator_PatchEntityUserGr
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -193464,6 +197066,9 @@ export async function UserGroupsEntityAPIsApiAxiosParamCreator_UpdateEntityUserG
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -194021,6 +197626,9 @@ export async function UserIdentifierControllerApiAxiosParamCreator_GetAllEntitie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -194087,6 +197695,9 @@ export async function UserIdentifierControllerApiAxiosParamCreator_GetEntityUser
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -194314,6 +197925,9 @@ export async function UserIdentifiersApiAxiosParamCreator_GetAllEntitiesUserIden
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -194380,6 +197994,9 @@ export async function UserIdentifiersApiAxiosParamCreator_GetEntityUserIdentifie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -194608,6 +198225,9 @@ export async function UserManagementApiAxiosParamCreator_AddGroupMembers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -194665,6 +198285,9 @@ export async function UserManagementApiAxiosParamCreator_AssignPermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -194723,6 +198346,9 @@ export async function UserManagementApiAxiosParamCreator_GetGroupMembers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -194768,6 +198394,9 @@ export async function UserManagementApiAxiosParamCreator_ListPermissionsForUser(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (includeInherited !== undefined) {
         localVarQueryParameter['includeInherited'] = includeInherited;
     }
@@ -194817,6 +198446,9 @@ export async function UserManagementApiAxiosParamCreator_ListPermissionsForUserG
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (includeInherited !== undefined) {
         localVarQueryParameter['includeInherited'] = includeInherited;
     }
@@ -194866,6 +198498,9 @@ export async function UserManagementApiAxiosParamCreator_ListUserGroups(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -194932,6 +198567,9 @@ export async function UserManagementApiAxiosParamCreator_ListUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -195003,6 +198641,9 @@ export async function UserManagementApiAxiosParamCreator_ListWorkspaceUserGroups
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -195062,6 +198703,9 @@ export async function UserManagementApiAxiosParamCreator_ListWorkspaceUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (page !== undefined) {
         localVarQueryParameter['page'] = page;
     }
@@ -195121,6 +198765,9 @@ export async function UserManagementApiAxiosParamCreator_ManagePermissionsForUse
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -195182,6 +198829,9 @@ export async function UserManagementApiAxiosParamCreator_ManagePermissionsForUse
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -195243,6 +198893,9 @@ export async function UserManagementApiAxiosParamCreator_RemoveGroupMembers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -195300,6 +198953,9 @@ export async function UserManagementApiAxiosParamCreator_RemoveUsersUserGroups(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -195357,6 +199013,9 @@ export async function UserManagementApiAxiosParamCreator_RevokePermissions(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -196410,6 +200069,9 @@ export async function UserSettingControllerApiAxiosParamCreator_CreateEntityUser
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -196474,6 +200136,9 @@ export async function UserSettingControllerApiAxiosParamCreator_DeleteEntityUser
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -196524,6 +200189,9 @@ export async function UserSettingControllerApiAxiosParamCreator_GetAllEntitiesUs
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -196594,6 +200262,9 @@ export async function UserSettingControllerApiAxiosParamCreator_GetEntityUserSet
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -196651,6 +200322,9 @@ export async function UserSettingControllerApiAxiosParamCreator_UpdateEntityUser
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -197130,6 +200804,9 @@ export async function UserSettingsApiAxiosParamCreator_CreateEntityCustomUserApp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -197193,6 +200870,9 @@ export async function UserSettingsApiAxiosParamCreator_CreateEntityUserSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -197257,6 +200937,9 @@ export async function UserSettingsApiAxiosParamCreator_DeleteEntityCustomUserApp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -197306,6 +200989,9 @@ export async function UserSettingsApiAxiosParamCreator_DeleteEntityUserSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -197356,6 +201042,9 @@ export async function UserSettingsApiAxiosParamCreator_GetAllEntitiesCustomUserA
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -197426,6 +201115,9 @@ export async function UserSettingsApiAxiosParamCreator_GetAllEntitiesUserSetting
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -197496,6 +201188,9 @@ export async function UserSettingsApiAxiosParamCreator_GetEntityCustomUserApplic
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -197550,6 +201245,9 @@ export async function UserSettingsApiAxiosParamCreator_GetEntityUserSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -197607,6 +201305,9 @@ export async function UserSettingsApiAxiosParamCreator_UpdateEntityCustomUserApp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -197679,6 +201380,9 @@ export async function UserSettingsApiAxiosParamCreator_UpdateEntityUserSettings(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -198545,6 +202249,9 @@ export async function UsersDeclarativeAPIsApiAxiosParamCreator_GetUsersLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -198589,6 +202296,9 @@ export async function UsersDeclarativeAPIsApiAxiosParamCreator_PutUsersLayout(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -198773,6 +202483,9 @@ export async function UsersEntityAPIsApiAxiosParamCreator_CreateEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -198837,6 +202550,9 @@ export async function UsersEntityAPIsApiAxiosParamCreator_DeleteEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -198884,6 +202600,9 @@ export async function UsersEntityAPIsApiAxiosParamCreator_GetAllEntitiesUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -198955,6 +202674,9 @@ export async function UsersEntityAPIsApiAxiosParamCreator_GetEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -199013,6 +202735,9 @@ export async function UsersEntityAPIsApiAxiosParamCreator_PatchEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -199086,6 +202811,9 @@ export async function UsersEntityAPIsApiAxiosParamCreator_UpdateEntityUsers(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -199647,6 +203375,9 @@ export async function VisualizationObjectApiAxiosParamCreator_CreateEntityVisual
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -199719,6 +203450,9 @@ export async function VisualizationObjectApiAxiosParamCreator_DeleteEntityVisual
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -199772,6 +203506,9 @@ export async function VisualizationObjectApiAxiosParamCreator_GetAllEntitiesVisu
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -199857,6 +203594,9 @@ export async function VisualizationObjectApiAxiosParamCreator_GetEntityVisualiza
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -199927,6 +203667,9 @@ export async function VisualizationObjectApiAxiosParamCreator_PatchEntityVisuali
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -200000,6 +203743,9 @@ export async function VisualizationObjectApiAxiosParamCreator_SearchEntitiesVisu
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -200076,6 +203822,9 @@ export async function VisualizationObjectApiAxiosParamCreator_UpdateEntityVisual
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -200797,6 +204546,9 @@ export async function VisualizationObjectControllerApiAxiosParamCreator_CreateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -200869,6 +204621,9 @@ export async function VisualizationObjectControllerApiAxiosParamCreator_DeleteEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -200922,6 +204677,9 @@ export async function VisualizationObjectControllerApiAxiosParamCreator_GetAllEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -201007,6 +204765,9 @@ export async function VisualizationObjectControllerApiAxiosParamCreator_GetEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -201077,6 +204838,9 @@ export async function VisualizationObjectControllerApiAxiosParamCreator_PatchEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -201150,6 +204914,9 @@ export async function VisualizationObjectControllerApiAxiosParamCreator_SearchEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -201226,6 +204993,9 @@ export async function VisualizationObjectControllerApiAxiosParamCreator_UpdateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -201946,6 +205716,9 @@ export async function WorkspaceColorPaletteControllerApiAxiosParamCreator_Create
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -202014,6 +205787,9 @@ export async function WorkspaceColorPaletteControllerApiAxiosParamCreator_Delete
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -202066,6 +205842,9 @@ export async function WorkspaceColorPaletteControllerApiAxiosParamCreator_GetAll
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -202146,6 +205925,9 @@ export async function WorkspaceColorPaletteControllerApiAxiosParamCreator_GetEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -202211,6 +205993,9 @@ export async function WorkspaceColorPaletteControllerApiAxiosParamCreator_PatchE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -202283,6 +206068,9 @@ export async function WorkspaceColorPaletteControllerApiAxiosParamCreator_Update
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -202878,6 +206666,9 @@ export async function WorkspaceControllerApiAxiosParamCreator_CreateEntityWorksp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -202946,6 +206737,9 @@ export async function WorkspaceControllerApiAxiosParamCreator_DeleteEntityWorksp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -202993,6 +206787,9 @@ export async function WorkspaceControllerApiAxiosParamCreator_GetAllEntitiesWork
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -203065,6 +206862,9 @@ export async function WorkspaceControllerApiAxiosParamCreator_GetEntityWorkspace
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -203127,6 +206927,9 @@ export async function WorkspaceControllerApiAxiosParamCreator_PatchEntityWorkspa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -203200,6 +207003,9 @@ export async function WorkspaceControllerApiAxiosParamCreator_UpdateEntityWorksp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -203775,6 +207581,9 @@ export async function WorkspaceDataFilterControllerApiAxiosParamCreator_CreateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -203847,6 +207656,9 @@ export async function WorkspaceDataFilterControllerApiAxiosParamCreator_DeleteEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -203900,6 +207712,9 @@ export async function WorkspaceDataFilterControllerApiAxiosParamCreator_GetAllEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -203985,6 +207800,9 @@ export async function WorkspaceDataFilterControllerApiAxiosParamCreator_GetEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -204055,6 +207873,9 @@ export async function WorkspaceDataFilterControllerApiAxiosParamCreator_PatchEnt
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -204128,6 +207949,9 @@ export async function WorkspaceDataFilterControllerApiAxiosParamCreator_SearchEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -204204,6 +208028,9 @@ export async function WorkspaceDataFilterControllerApiAxiosParamCreator_UpdateEn
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -204925,6 +208752,9 @@ export async function WorkspaceDataFilterSettingControllerApiAxiosParamCreator_C
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -204997,6 +208827,9 @@ export async function WorkspaceDataFilterSettingControllerApiAxiosParamCreator_D
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -205050,6 +208883,9 @@ export async function WorkspaceDataFilterSettingControllerApiAxiosParamCreator_G
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -205135,6 +208971,9 @@ export async function WorkspaceDataFilterSettingControllerApiAxiosParamCreator_G
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -205205,6 +209044,9 @@ export async function WorkspaceDataFilterSettingControllerApiAxiosParamCreator_P
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -205278,6 +209120,9 @@ export async function WorkspaceDataFilterSettingControllerApiAxiosParamCreator_S
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -205354,6 +209199,9 @@ export async function WorkspaceDataFilterSettingControllerApiAxiosParamCreator_U
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -206074,6 +209922,9 @@ export async function WorkspaceExportTemplateControllerApiAxiosParamCreator_Crea
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -206142,6 +209993,9 @@ export async function WorkspaceExportTemplateControllerApiAxiosParamCreator_Dele
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -206194,6 +210048,9 @@ export async function WorkspaceExportTemplateControllerApiAxiosParamCreator_GetA
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -206274,6 +210131,9 @@ export async function WorkspaceExportTemplateControllerApiAxiosParamCreator_GetE
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -206339,6 +210199,9 @@ export async function WorkspaceExportTemplateControllerApiAxiosParamCreator_Patc
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -206411,6 +210274,9 @@ export async function WorkspaceExportTemplateControllerApiAxiosParamCreator_Upda
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -207009,6 +210875,9 @@ export async function WorkspaceSettingControllerApiAxiosParamCreator_CreateEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -207077,6 +210946,9 @@ export async function WorkspaceSettingControllerApiAxiosParamCreator_DeleteEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -207129,6 +211001,9 @@ export async function WorkspaceSettingControllerApiAxiosParamCreator_GetAllEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -207209,6 +211084,9 @@ export async function WorkspaceSettingControllerApiAxiosParamCreator_GetEntityWo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -207274,6 +211152,9 @@ export async function WorkspaceSettingControllerApiAxiosParamCreator_PatchEntity
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -207343,6 +211224,9 @@ export async function WorkspaceSettingControllerApiAxiosParamCreator_SearchEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -207418,6 +211302,9 @@ export async function WorkspaceSettingControllerApiAxiosParamCreator_UpdateEntit
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -208099,6 +211986,9 @@ export async function WorkspaceThemeControllerApiAxiosParamCreator_CreateEntityW
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -208167,6 +212057,9 @@ export async function WorkspaceThemeControllerApiAxiosParamCreator_DeleteEntityW
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -208219,6 +212112,9 @@ export async function WorkspaceThemeControllerApiAxiosParamCreator_GetAllEntitie
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -208299,6 +212195,9 @@ export async function WorkspaceThemeControllerApiAxiosParamCreator_GetEntityWork
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -208364,6 +212263,9 @@ export async function WorkspaceThemeControllerApiAxiosParamCreator_PatchEntityWo
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -208436,6 +212338,9 @@ export async function WorkspaceThemeControllerApiAxiosParamCreator_UpdateEntityW
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -209031,6 +212936,9 @@ export async function WorkspacesDeclarativeAPIsApiAxiosParamCreator_GetWorkspace
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -209077,6 +212985,9 @@ export async function WorkspacesDeclarativeAPIsApiAxiosParamCreator_GetWorkspace
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (exclude) {
         localVarQueryParameter['exclude'] = exclude;
     }
@@ -209129,6 +213040,9 @@ export async function WorkspacesDeclarativeAPIsApiAxiosParamCreator_PutWorkspace
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -209187,6 +213101,9 @@ export async function WorkspacesDeclarativeAPIsApiAxiosParamCreator_SetWorkspace
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -209527,6 +213444,9 @@ export async function WorkspacesEntityAPIsApiAxiosParamCreator_CreateEntityWorks
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (include) {
         localVarQueryParameter['include'] = include.join(COLLECTION_FORMATS.csv);
     }
@@ -209595,6 +213515,9 @@ export async function WorkspacesEntityAPIsApiAxiosParamCreator_DeleteEntityWorks
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -209642,6 +213565,9 @@ export async function WorkspacesEntityAPIsApiAxiosParamCreator_GetAllEntitiesWor
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -209714,6 +213640,9 @@ export async function WorkspacesEntityAPIsApiAxiosParamCreator_GetEntityWorkspac
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -209776,6 +213705,9 @@ export async function WorkspacesEntityAPIsApiAxiosParamCreator_PatchEntityWorksp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -209849,6 +213781,9 @@ export async function WorkspacesEntityAPIsApiAxiosParamCreator_UpdateEntityWorks
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -210423,6 +214358,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_CreateEntityCustomA
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -210491,6 +214429,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_CreateEntityWorkspa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (metaInclude) {
         localVarQueryParameter['metaInclude'] = Array.from(metaInclude).join(COLLECTION_FORMATS.csv);
     }
@@ -210559,6 +214500,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_DeleteEntityCustomA
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -210608,6 +214552,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_DeleteEntityWorkspa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -210660,6 +214607,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_GetAllEntitiesCusto
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -210740,6 +214690,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_GetAllEntitiesWorks
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -210820,6 +214773,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_GetEntityCustomAppl
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -210884,6 +214840,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_GetEntityWorkspaceS
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -210949,6 +214908,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_PatchEntityCustomAp
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -211021,6 +214983,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_PatchEntityWorkspac
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -211090,6 +215055,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_SearchEntitiesCusto
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -211162,6 +215130,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_SearchEntitiesWorks
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (origin !== undefined) {
         localVarQueryParameter['origin'] = origin;
     }
@@ -211237,6 +215208,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_UpdateEntityCustomA
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -211309,6 +215283,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_UpdateEntityWorkspa
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (filter !== undefined) {
         localVarQueryParameter['filter'] = filter;
     }
@@ -211374,6 +215351,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_WorkspaceResolveAll
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (excludeUserSettings !== undefined) {
         localVarQueryParameter['excludeUserSettings'] = excludeUserSettings;
     }
@@ -211427,6 +215407,9 @@ export async function WorkspacesSettingsApiAxiosParamCreator_WorkspaceResolveSet
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (excludeUserSettings !== undefined) {
         localVarQueryParameter['excludeUserSettings'] = excludeUserSettings;
     }

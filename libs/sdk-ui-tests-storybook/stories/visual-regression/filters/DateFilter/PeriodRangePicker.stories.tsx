@@ -33,13 +33,19 @@ function PeriodRangePickerExample({
     weekStart,
     customRangeHint,
     dateFormat,
+    initialRange,
+    isTimeEnabled,
+    isSecondsEnabled,
 }: {
     granularity: PeriodRangePickerGranularity;
     weekStart?: WeekStart;
     customRangeHint?: ReactNode;
     dateFormat?: string;
+    initialRange?: IPeriodRange;
+    isTimeEnabled?: boolean;
+    isSecondsEnabled?: boolean;
 }) {
-    const [range, setRange] = useState<IPeriodRange>(initialRangeByGranularity[granularity]);
+    const [range, setRange] = useState<IPeriodRange>(initialRange ?? initialRangeByGranularity[granularity]);
     return (
         <IntlWrapper locale="en-US">
             <div style={wrapperStyle} className="screenshot-target">
@@ -55,6 +61,8 @@ function PeriodRangePickerExample({
                     weekStart={weekStart}
                     customRangeHint={customRangeHint}
                     dateFormat={dateFormat}
+                    isTimeEnabled={isTimeEnabled}
+                    isSecondsEnabled={isSecondsEnabled}
                 />
             </div>
         </IntlWrapper>
@@ -196,4 +204,33 @@ export function DayWithCustomFormat() {
 DayWithCustomFormat.parameters = {
     kind: "day with custom format",
     screenshots: openedScreenshot,
+} satisfies IStoryParameters;
+
+export function DayWithTime() {
+    return (
+        <PeriodRangePickerExample
+            granularity="GDC.time.date"
+            initialRange={{ from: "2026-03-02 09:00", to: "2026-03-10 17:30" }}
+            isTimeEnabled
+        />
+    );
+}
+DayWithTime.parameters = {
+    kind: "day with time",
+    screenshots: openedScreenshot,
+} satisfies IStoryParameters;
+
+export function DayWithSeconds() {
+    return (
+        <PeriodRangePickerExample
+            granularity="GDC.time.date"
+            initialRange={{ from: "2026-03-02 09:00:00", to: "2026-03-10 17:30:45" }}
+            isTimeEnabled
+            isSecondsEnabled
+        />
+    );
+}
+DayWithSeconds.parameters = {
+    kind: "day with seconds",
+    screenshots: { closed: openedScreenshot["closed"] },
 } satisfies IStoryParameters;

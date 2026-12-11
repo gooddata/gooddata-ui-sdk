@@ -11,6 +11,10 @@ describe("settings mapping", () => {
         expect(mapTypeToKey("EXPORT_CSV_CUSTOM_DELIMITER")).toBe("exportCsvCustomDelimiter");
     });
 
+    it("should map CONVERSATION_EXPLORER to conversationExplorer", () => {
+        expect(mapTypeToKey("CONVERSATION_EXPLORER")).toBe("conversationExplorer");
+    });
+
     it("should map DATE_FORMAT_OVERRIDE to dateFormatOverride", () => {
         expect(mapTypeToKey("DATE_FORMAT_OVERRIDE")).toBe("dateFormatOverride");
     });

@@ -37,6 +37,20 @@ describe("dateRangeToDateFilterValue", () => {
 });
 
 describe("dateFilterValueToPeriodRange", () => {
+    it.each([
+        ["drops the seconds a time has when they are off", "2026-03-08 02:30:15", false, "2026-03-08 02:30"],
+        ["adds seconds to a time without them", "2026-03-08 02:30", true, "2026-03-08 02:30:00"],
+        ["pads a time", "2026-03-08 9:05", false, "2026-03-08 09:05"],
+        ["leaves out a time that is not a time of day", "2026-03-08 09", false, "2026-03-08"],
+        ["reads a loose day", "2026-3-8 09:00", false, "2026-03-08 09:00"],
+        ["reads the day of an ISO date and time", "2026-03-08T09:00:00", false, "2026-03-08"],
+    ])("%s", (_case, from, isSecondsEnabled, expected) => {
+        expect(
+            dateFilterValueToPeriodRange({ ...baseOption, from, to: "2026-03-09" }, { isSecondsEnabled })
+                .from,
+        ).toBe(expected);
+    });
+
     it("strips the time-of-day suffix the classic time-enabled picker needs but PeriodRangePicker doesn't", () => {
         expect(
             dateFilterValueToPeriodRange({ ...baseOption, from: "2026-07-31 00:00", to: "2026-08-31 23:59" }),
@@ -57,6 +71,27 @@ describe("dateFilterValueToPeriodRange", () => {
             from: undefined,
             to: undefined,
         });
+    });
+
+    it.each([
+        [false, "2026-07-31 09:15", "2026-08-31 17:30"],
+        [true, "2026-07-31 09:15:00", "2026-08-31 17:30:45"],
+    ])("keeps the time of day when the picker shows it (seconds: %s)", (isSecondsEnabled, from, to) => {
+        expect(
+            dateFilterValueToPeriodRange(
+                { ...baseOption, from: "2026-07-31 09:15", to: "2026-08-31 17:30:45" },
+                { isSecondsEnabled },
+            ),
+        ).toEqual({ from, to });
+    });
+
+    it("leaves days saved without a time to the picker when it shows the time", () => {
+        expect(
+            dateFilterValueToPeriodRange(
+                { ...baseOption, from: "2026-07-31", to: "2026-08-31" },
+                { isSecondsEnabled: false },
+            ),
+        ).toEqual({ from: "2026-07-31", to: "2026-08-31" });
     });
 });
 
@@ -92,6 +127,16 @@ describe("periodRangeToDateFilterValue", () => {
                 isSecondsForAbsoluteRangeEnabled: true,
             }),
         ).toMatchObject({ from: "2026-04-01 00:00:00", to: "2026-04-30 23:59:59" });
+    });
+
+    it("keeps the time the days already carry", () => {
+        expect(
+            periodRangeToDateFilterValue({
+                range: { from: "2026-04-01 09:15", to: "2026-04-30 17:30" },
+                localIdentifier: "ABS",
+                isTimeForAbsoluteRangeEnabled: true,
+            }),
+        ).toMatchObject({ from: "2026-04-01 09:15", to: "2026-04-30 17:30" });
     });
 
     it("leaves undefined from/to untouched", () => {

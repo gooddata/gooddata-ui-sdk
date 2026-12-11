@@ -190,12 +190,16 @@ export class OrganizationSettingsService
         return typeof days === "number" ? days : undefined;
     }
 
+    public async setConversationExplorer(enabled: boolean): Promise<void> {
+        return this.setSetting("CONVERSATION_EXPLORER", { value: enabled });
+    }
+
     public async getMetadataLocale(): Promise<string | undefined> {
-        return this.getOwnedLocale("METADATA_LOCALE");
+        return this.getOwnLocaleSetting("METADATA_LOCALE");
     }
 
     public async getDataLocale(): Promise<string | undefined> {
-        return this.getOwnedLocale("DATA_LOCALE");
+        return this.getOwnLocaleSetting("DATA_LOCALE");
     }
 
     public async getEmbeddingOrigins(): Promise<IOrganizationEmbeddingOrigins> {
@@ -215,13 +219,6 @@ export class OrganizationSettingsService
 
     public async setEmbeddingOrigins(origins: string[]): Promise<void> {
         return this.setSetting("EMBEDDING_ORIGINS", { origins });
-    }
-
-    private async getOwnedLocale(type: "METADATA_LOCALE" | "DATA_LOCALE"): Promise<string | undefined> {
-        const settings = await this.getSettingByType(type);
-        const content = settings.data.data[0]?.attributes?.content;
-        const locale = unwrapSettingContent(content);
-        return typeof locale === "string" && locale.length > 0 ? locale : undefined;
     }
 
     public async setEnableDrillToUrlByDefault(enabled: boolean): Promise<void> {

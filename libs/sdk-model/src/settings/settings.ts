@@ -488,6 +488,13 @@ export interface IPermanentSettings {
     aiRateLimit?: IAiRateLimit;
 
     /**
+     * Whether organization admins may read the AI conversations of the organization's users in AI Hub.
+     * Set only on the organization.
+     * @alpha
+     */
+    conversationExplorer?: boolean;
+
+    /**
      * Metric format override configuration.
      * @alpha
      */
@@ -1307,6 +1314,12 @@ export interface IFeatureFlags {
      * Enable the templates and page layouts screens of the Business Briefing reports application.
      */
     enableReportsSubsections?: boolean;
+
+    /**
+     * Lay out Publisher visualizations on the page's design canvas and scale them with the page, as the
+     * page's text and spacing are.
+     */
+    enablePublisherVisualizationScaling?: boolean;
 
     /**
      * Enable AI takeaways in the Business Briefing reports application: generating them and their instructions.

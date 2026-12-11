@@ -1,15 +1,17 @@
 // (C) 2026 GoodData Corporation
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
     type IAttributeDescriptor,
+    type IInsight,
     type IResultAttributeHeader,
     newAbsoluteDateFilter,
+    newMeasure,
     newNegativeAttributeFilter,
     newPositiveAttributeFilter,
 } from "@gooddata/sdk-model";
-import { type IDrillEvent } from "@gooddata/sdk-ui";
+import { DataViewFacade, type IDrillEvent } from "@gooddata/sdk-ui";
 
 import { createKdaDefinitionFromDrill, getKdaDrillCombinations, getKdaDrillableItems } from "./drilling.js";
 import {
@@ -22,6 +24,26 @@ import {
 function createDefinition(event = createDrillEvent()) {
     const [comparison] = getKdaDrillCombinations(event);
     return createKdaDefinitionFromDrill({ catalogItems: [], locale: "en-US", comparison, event });
+}
+
+function createDrillContext(granularity?: string, dateValues = ["2023-01-01", "2024-01-01"]) {
+    const dataView = createDrillEvent().dataView;
+    const dateDescriptor = attributeDescriptor(granularity ? "date" : "category", granularity);
+    const dateHeaders = dateValues.map((value) => ({
+        ...dateDescriptor,
+        attributeHeaderItem: { uri: value, name: value, normalizedValue: value },
+    }));
+    const result = {
+        ...dataView.result,
+        dimensions: [dataView.result.dimensions[0], { headers: [dateDescriptor] }],
+    };
+    const resultView = {
+        ...dataView,
+        result,
+        headerItems: [dataView.headerItems[0], [dateHeaders]],
+    } as unknown as typeof dataView;
+
+    return { dv: DataViewFacade.for(resultView) };
 }
 
 describe("getKdaDrillCombinations", () => {
@@ -170,10 +192,67 @@ describe("createKdaDefinitionFromDrill", () => {
 });
 
 describe("getKdaDrillableItems", () => {
-    it("matches the insight's measures", () => {
+    it("only matches measures when the execution has a supported date with at least two usable values", () => {
         const [predicate] = getKdaDrillableItems(insight);
-        expect(predicate(measureDescriptor, {} as never)).toBe(true);
-        expect(predicate(attributeDescriptor("region"), {} as never)).toBe(false);
+        expect(predicate(measureDescriptor, createDrillContext("YEAR"))).toBe(true);
+        expect(predicate(measureDescriptor, createDrillContext())).toBe(false);
+        expect(predicate(measureDescriptor, createDrillContext("DAY_OF_WEEK"))).toBe(false);
+        expect(predicate(measureDescriptor, createDrillContext("YEAR", ["2023-01-01"]))).toBe(false);
+        expect(predicate(measureDescriptor, createDrillContext("YEAR", ["2023-01-01", "2023-01-01"]))).toBe(
+            false,
+        );
+        expect(predicate(attributeDescriptor("region"), createDrillContext("YEAR"))).toBe(false);
+    });
+
+    it("enables second-level date granularities only when requested", () => {
+        const [predicate] = getKdaDrillableItems(insight);
+        const [secondGranularityPredicate] = getKdaDrillableItems(insight, true, true);
+
+        expect(predicate(measureDescriptor, createDrillContext("SECOND"))).toBe(false);
+        expect(secondGranularityPredicate(measureDescriptor, createDrillContext("SECOND"))).toBe(true);
+    });
+
+    it("computes date eligibility once per data view across measure predicates", () => {
+        const secondMeasure = newMeasure("orders", (measure) => measure.localId("orders"));
+        const multiMeasureInsight: IInsight = {
+            insight: {
+                ...insight.insight,
+                buckets: insight.insight.buckets.map((bucket, index) =>
+                    index === 0 ? { ...bucket, items: [...bucket.items, secondMeasure] } : bucket,
+                ),
+            },
+        };
+        const [revenuePredicate, ordersPredicate] = getKdaDrillableItems(multiMeasureInsight);
+        const ordersDescriptor = {
+            ...measureDescriptor,
+            measureHeaderItem: { ...measureDescriptor.measureHeaderItem, localIdentifier: "orders" },
+        };
+        const eligibleContext = createDrillContext("YEAR");
+        const eligibleMeta = vi.spyOn(eligibleContext.dv, "meta");
+
+        expect(revenuePredicate(measureDescriptor, eligibleContext)).toBe(true);
+        expect(ordersPredicate(ordersDescriptor, eligibleContext)).toBe(true);
+        expect(revenuePredicate(measureDescriptor, eligibleContext)).toBe(true);
+        expect(eligibleMeta).toHaveBeenCalledTimes(1);
+
+        const ineligibleContext = createDrillContext();
+        const ineligibleMeta = vi.spyOn(ineligibleContext.dv, "meta");
+
+        expect(revenuePredicate(measureDescriptor, ineligibleContext)).toBe(false);
+        expect(ordersPredicate(ordersDescriptor, ineligibleContext)).toBe(false);
+        expect(revenuePredicate(measureDescriptor, ineligibleContext)).toBe(false);
+        expect(ineligibleMeta).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps date eligibility caches independent for each granularity setting", () => {
+        const secondGranularityContext = createDrillContext("SECOND");
+        const [defaultPredicate] = getKdaDrillableItems(insight);
+        const [secondGranularityPredicate] = getKdaDrillableItems(insight, true, true);
+        const metaSpy = vi.spyOn(secondGranularityContext.dv, "meta");
+
+        expect(defaultPredicate(measureDescriptor, secondGranularityContext)).toBe(false);
+        expect(secondGranularityPredicate(measureDescriptor, secondGranularityContext)).toBe(true);
+        expect(metaSpy).toHaveBeenCalledTimes(2);
     });
 
     it("respects disabled measures and the enabled switch", () => {

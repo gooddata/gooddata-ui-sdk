@@ -9,7 +9,7 @@ import { withIntl } from "../../utils/with_intl.js";
 import { withRedux } from "../../utils/with_redux.js";
 
 import { CatalogVisual, type ICatalogVisualProps } from "./CatalogVisual.js";
-import { TabIconGroups, TabIcons } from "./model/catalogFilter.js";
+import { TabIconGroups, TabIcons, TabNames } from "./model/catalogFilter.js";
 
 vi.mock("./blocks/AvailableItemsStatus", () => ({
     __esModule: true,
@@ -36,23 +36,15 @@ describe("CatalogVisual", () => {
             state: "idle",
         },
         tabs: [],
-        showDateItem: true,
-        itemGroups: [],
-        allItems: [],
-        relatedItems: [],
-        isRelatedLoading: false,
-        isLoadingGroups: false,
-        isLoadingItems: false,
         hiddenItemsCount: 0,
         onSearchQueryChange: (v) => v,
         onTabChanged: (v) => v,
-        onGroupClick: (v) => v,
         requestCatalogRefresh: () => {},
         updatedItemsCount: 0,
-        isWorkspaceEmpty: false,
-        canManageProject: true,
         tabSelectionStates: [true, false, false],
+        selectedTabNames: TabNames.ALL_TAB_NAME,
         isEnhancedInsightPickerEnabled: false,
+        children: null,
     };
 
     const mountComponent = (props: Partial<ICatalogVisualProps> = {}) => {

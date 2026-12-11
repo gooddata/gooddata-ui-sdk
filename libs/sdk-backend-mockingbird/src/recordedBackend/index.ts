@@ -398,6 +398,9 @@ function recordedWorkspace(
                 async getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined> {
                     return Promise.resolve(undefined);
                 },
+                async getFormatLocale(): Promise<string | undefined> {
+                    return Promise.resolve(undefined);
+                },
                 async setActiveCalendars(): Promise<void> {
                     return Promise.resolve();
                 },
@@ -899,6 +902,7 @@ function recordedOrganization(organizationId: string, implConfig: RecordedBacken
                 getAiRateLimit: () => Promise.resolve(undefined),
                 setConversationRetentionDays: () => Promise.resolve(),
                 getConversationRetentionDays: () => Promise.resolve(undefined),
+                setConversationExplorer: () => Promise.resolve(),
                 getMetadataLocale: () => Promise.resolve(undefined),
                 getDataLocale: () => Promise.resolve(undefined),
                 getEmbeddingOrigins: () => Promise.resolve({}),

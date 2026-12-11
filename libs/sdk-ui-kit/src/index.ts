@@ -65,6 +65,7 @@ export {
     isTabKey,
 } from "./utils/events.js";
 export { useId, useIdPrefixed } from "./utils/useId.js";
+export { type IElementScale, elementScale } from "./utils/elementScale.js";
 export {
     findFocusableElementInSibling,
     findFocusableElementOutsideContainer,
@@ -931,6 +932,7 @@ export { UiChip } from "./@ui/UiChip/UiChip.js";
 export type { IUiChipProps, IUiChipAccessibilityConfig } from "./@ui/UiChip/types.js";
 export { UiControlButton, type IUiControlButtonProps } from "./@ui/UiControlButton/UiControlButton.js";
 export { UiCheckbox, type IUiCheckboxProps } from "./@ui/UiCheckbox/UiCheckbox.js";
+export { UiToggle, type IUiToggleProps, type UiToggleLabelPosition } from "./@ui/UiToggle/UiToggle.js";
 export { UiIcon, type IUiIconProps } from "./@ui/UiIcon/UiIcon.js";
 export type { BackgroundType, BackgroundShape } from "./@ui/@types/background.js";
 export { iconPaths } from "./@ui/UiIcon/icons.js";

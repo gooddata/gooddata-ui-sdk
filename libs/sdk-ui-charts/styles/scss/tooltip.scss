@@ -173,8 +173,16 @@
     }
 }
 
-// hide default highcharts svg tooltip when using html-based one
 .highcharts-tooltip-container {
+    // Highcharts writes an inline scale on this container, by the chart's drawn size over its layout
+    // size, with no option to turn it off. The tooltip stays at screen size instead, and its
+    // positioners place it for that size; this also drops the near-1 scale Highcharts writes on
+    // charts that are not scaled. If Highcharts moves the scale to another element or property,
+    // tooltips on scaled charts shrink again: outsideTooltipScale.test.ts fails first.
+    // stylelint-disable-next-line declaration-no-important
+    transform: none !important;
+
+    // hide default highcharts svg tooltip when using html-based one
     g.highcharts-tooltip {
         visibility: hidden;
     }

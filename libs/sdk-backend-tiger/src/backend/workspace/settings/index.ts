@@ -105,6 +105,10 @@ export class TigerWorkspaceSettings
         return this.setSetting("FORMAT_LOCALE", { value: dateFormat });
     }
 
+    public async getFormatLocale(): Promise<string | undefined> {
+        return this.getOwnLocaleSetting("FORMAT_LOCALE");
+    }
+
     public async setWeekStart(weekStart: string): Promise<void> {
         return this.setSetting("WEEK_START", { value: weekStart });
     }

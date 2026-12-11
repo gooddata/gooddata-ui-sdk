@@ -82,6 +82,14 @@ export interface IWorkspaceSettingsService {
     deleteFormatLocale(): Promise<void>;
 
     /**
+     * Gets the format locale stored on the current workspace itself, without the inherited value.
+     *
+     * @returns promise with the locale, or undefined when the current workspace has none
+     * @alpha
+     */
+    getFormatLocale(): Promise<string | undefined>;
+
+    /**
      * Set separators for the current workspace
      *
      * @param separators - separators for the current workspace

@@ -21,11 +21,11 @@ import {
     type IWidget,
     type ObjRef,
     areObjRefsEqual,
-    deriveAbsoluteFormGranularitiesFromRelativeForm,
     isDrillToInsight,
     isInsightWidget,
     isVisualizationSwitcherWidget,
     objRefToString,
+    resolveAbsoluteFormGranularities,
     serializeObjRef,
 } from "@gooddata/sdk-model";
 import { _uniqBy } from "@gooddata/util";
@@ -272,7 +272,7 @@ function* getTabsFilterConfigs(
     };
     // include default tab for case of old dashboard or turned off FeatureFlag for DashboardTabs
     const tabs = dashboard.tabs ? [...dashboard.tabs, defaultTab] : [defaultTab];
-    const dateFilterConfig = deriveAbsoluteFormGranularitiesFromRelativeForm(
+    const dateFilterConfig = resolveAbsoluteFormGranularities(
         config.dateFilterConfig,
         !!config.settings.enableAbsoluteDateFilterGranularity,
         !!config.settings.enableWeekForAbsoluteDateFilterGranularity,
@@ -537,7 +537,7 @@ function* initializeNewDashboard(
         config.settings,
     );
 
-    const dateFilterConfig = deriveAbsoluteFormGranularitiesFromRelativeForm(
+    const dateFilterConfig = resolveAbsoluteFormGranularities(
         config.dateFilterConfig,
         !!config.settings.enableAbsoluteDateFilterGranularity,
         !!config.settings.enableWeekForAbsoluteDateFilterGranularity,

@@ -144,6 +144,7 @@ export interface IPopupFacade {
     setLngLat(...args: SetLngLatArgs): IPopupFacade;
     setHTML(...args: SetHtmlArgs): IPopupFacade;
     setMaxWidth(...args: SetMaxWidthArgs): IPopupFacade;
+    setOffset(offset: number): IPopupFacade;
     setAnchor(anchor: PopupOptions["anchor"]): IPopupFacade;
     addTo(map: IMapFacade): IPopupFacade;
     remove(): void;
@@ -270,6 +271,10 @@ export function createPopupFacade(popup: Popup): IPopupFacade {
         },
         setMaxWidth: (...args: SetMaxWidthArgs) => {
             popup.setMaxWidth(...args);
+            return facade;
+        },
+        setOffset: (offset: number) => {
+            popup.setOffset(offset);
             return facade;
         },
         setAnchor: (anchor: PopupOptions["anchor"]) => {

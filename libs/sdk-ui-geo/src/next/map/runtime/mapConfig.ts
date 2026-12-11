@@ -164,6 +164,13 @@ export function isMapRotationInteractionEnabled(options: IMapInteractionOptions)
 }
 
 /**
+ * Distance of the tooltip popup from its point, in screen pixels
+ *
+ * @internal
+ */
+export const TOOLTIP_OFFSET = 10;
+
+/**
  * Default tooltip popup options
  *
  * @internal
@@ -171,5 +178,5 @@ export function isMapRotationInteractionEnabled(options: IMapInteractionOptions)
 export const DEFAULT_TOOLTIP_OPTIONS: PopupOptions = {
     closeButton: false,
     closeOnClick: false,
-    offset: 10,
+    offset: TOOLTIP_OFFSET,
 };

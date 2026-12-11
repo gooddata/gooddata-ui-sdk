@@ -1,10 +1,17 @@
 // (C) 2020-2026 GoodData Corporation
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { type IRegion } from "../typings/domUtilities.js";
 
-import { getFocusableElements, isElementTextInput, region, removeFromDom } from "./domUtilities.js";
+import {
+    drawnElementRegion,
+    elementRegion,
+    getFocusableElements,
+    isElementTextInput,
+    region,
+    removeFromDom,
+} from "./domUtilities.js";
 
 interface IConfig {
     height: number;
@@ -359,5 +366,60 @@ describe("getFocusableElements", () => {
                 ),
             ).toEqual(["outside"]);
         });
+    });
+});
+
+describe("drawnElementRegion", () => {
+    function elementDrawnAt(drawn: { left: number; top: number; width: number; height: number }) {
+        const element = document.createElement("div");
+        Object.defineProperties(element, {
+            offsetWidth: { value: 200 },
+            offsetHeight: { value: 100 },
+        });
+        vi.spyOn(element, "getBoundingClientRect").mockReturnValue(
+            new DOMRect(drawn.left, drawn.top, drawn.width, drawn.height),
+        );
+        document.body.append(element);
+        onTestFinished(() => element.remove());
+        return element;
+    }
+
+    it("is the element's region when it is drawn at its layout size", () => {
+        const element = elementDrawnAt({ left: 10, top: 20, width: 200, height: 100 });
+
+        expect(drawnElementRegion(element)).toEqual(elementRegion(element));
+    });
+
+    it("has the size the element is drawn at when a transform scales it", () => {
+        const element = elementDrawnAt({ left: 10, top: 20, width: 100, height: 50 });
+
+        expect(drawnElementRegion(element)).toEqual({
+            left: 10,
+            top: 20,
+            width: 100,
+            height: 50,
+            right: 110,
+            bottom: 70,
+        });
+    });
+
+    it("is the element's region for an SVG element, which has no layout size", () => {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        svg.append(path);
+        vi.spyOn(path, "getBoundingClientRect").mockReturnValue(new DOMRect(10, 20, 30, 40));
+        document.body.append(svg);
+        onTestFinished(() => svg.remove());
+
+        expect(drawnElementRegion("svg path")).toEqual(elementRegion("svg path"));
+        expect(drawnElementRegion("svg path")).toMatchObject({ width: 30, height: 40 });
+    });
+
+    it("reads the element's bounding rectangle once", () => {
+        const element = elementDrawnAt({ left: 10, top: 20, width: 100, height: 50 });
+
+        drawnElementRegion(element);
+
+        expect(element.getBoundingClientRect).toHaveBeenCalledTimes(1);
     });
 });

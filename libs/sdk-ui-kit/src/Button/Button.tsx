@@ -65,6 +65,7 @@ export const Button = forwardRef<HTMLElement, IButtonProps>(function Button(
         ariaPressed,
         ariaCurrent,
         ariaDisabled,
+        ariaInvalid,
     } = accessibilityConfig ?? {};
 
     const ariaDropdownProps = {
@@ -139,6 +140,7 @@ export const Button = forwardRef<HTMLElement, IButtonProps>(function Button(
             aria-describedby={ariaDescribedBy}
             aria-pressed={ariaPressed}
             aria-current={ariaCurrent}
+            aria-invalid={ariaInvalid}
             {...ariaDropdownAttributesFromConfig}
             {...(tagName === "button" ? {} : { tabIndex })}
             {...(tagName !== "button" || role !== "button" ? { role } : {})}

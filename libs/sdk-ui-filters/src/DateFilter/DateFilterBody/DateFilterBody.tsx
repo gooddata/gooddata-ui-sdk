@@ -37,6 +37,7 @@ import {
     type IUiRelativeDateFilterForm,
     isUiAbsoluteGranularityDateFilterForm,
     isUiPeriodPreset,
+    isUiRelativeDateFilterForm,
 } from "../interfaces/index.js";
 import { getDateFilterOptionGranularity } from "../utils/OptionUtils.js";
 import {
@@ -147,6 +148,8 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
         selectedFilterOption: props.selectedFilterOption,
         excludeCurrentPeriod: props.excludeCurrentPeriod,
     });
+    // The option the filter was opened with. A form opened after the other one or a preset shows it again.
+    const [openedOption] = useState(props.selectedFilterOption);
 
     // Gates Apply independently of `errors`: a garbled/emptied PeriodRangePicker field never reaches
     // `onSelectedFilterOptionChange`, so `errors` alone would stay stale and leave Apply enabled - see
@@ -212,7 +215,10 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
             const baseOption =
                 selectedFilterOption.localIdentifier === filterOptions.absoluteForm.localIdentifier
                     ? (selectedFilterOption as AbsoluteFormOption)
-                    : filterOptions.absoluteForm;
+                    : isAbsoluteDateFilterForm(openedOption) ||
+                        isUiAbsoluteGranularityDateFilterForm(openedOption)
+                      ? openedOption
+                      : filterOptions.absoluteForm;
 
             const correctedOption = ensureCompatibleAbsoluteGranularity(
                 baseOption,
@@ -223,7 +229,7 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
             if (correctedOption !== baseOption) {
                 onSelectedFilterOptionChange(correctedOption);
             } else if (selectedFilterOption.localIdentifier !== filterOptions.absoluteForm.localIdentifier) {
-                onSelectedFilterOptionChange(filterOptions.absoluteForm);
+                onSelectedFilterOptionChange(baseOption);
             }
         }
     };
@@ -240,7 +246,9 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
             const baseOption =
                 selectedFilterOption.localIdentifier === filterOptions.relativeForm.localIdentifier
                     ? (selectedFilterOption as IUiRelativeDateFilterForm)
-                    : filterOptions.relativeForm;
+                    : isUiRelativeDateFilterForm(openedOption)
+                      ? openedOption
+                      : filterOptions.relativeForm;
 
             // Ensure granularity is compatible with available granularities for current tab
             const correctedOption = ensureCompatibleGranularity(
@@ -253,7 +261,7 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
             if (correctedOption !== baseOption) {
                 onSelectedFilterOptionChange(correctedOption);
             } else if (selectedFilterOption.localIdentifier !== filterOptions.relativeForm.localIdentifier) {
-                onSelectedFilterOptionChange(filterOptions.relativeForm);
+                onSelectedFilterOptionChange(baseOption);
             }
         }
     };

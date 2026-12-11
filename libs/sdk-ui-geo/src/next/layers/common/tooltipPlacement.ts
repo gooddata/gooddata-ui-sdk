@@ -1,5 +1,9 @@
 // (C) 2025-2026 GoodData Corporation
 
+import { elementScale } from "@gooddata/sdk-ui-kit";
+
+import { TOOLTIP_OFFSET } from "../../map/runtime/mapConfig.js";
+
 import type { IMapFacade, IPopupFacade, LngLatLike, PopupOptions } from "./mapFacade.js";
 
 // Slack kept between the point and the map edge so the popup isn't flush against it (also absorbs
@@ -13,17 +17,24 @@ const CLIPPED_CLASS = "gd-viz-tooltip-content--clipped";
 interface ITooltipPlacement {
     anchor: NonNullable<PopupOptions["anchor"]>;
     maxHeight: number;
+    scale: number;
 }
 
 // A fixed anchor stops MapLibre from recomputing (and flipping) it when async content resizes the
 // popup — the cause of the hover "shake". We pick the roomier side and cap the height so it always fits.
+// Sizes are in screen pixels, which differ from the map's own when a CSS transform scales the map.
 function computeTooltipPlacement(
     map: IMapFacade,
     coordinates: LngLatLike,
     maxWidth: number,
 ): ITooltipPlacement {
-    const { x, y } = map.project(coordinates);
-    const { clientWidth, clientHeight } = map.getCanvas();
+    const canvas = map.getCanvas();
+    const scale = elementScale(canvas).x;
+    const point = map.project(coordinates);
+    const x = point.x * scale;
+    const y = point.y * scale;
+    const clientWidth = canvas.clientWidth * scale;
+    const clientHeight = canvas.clientHeight * scale;
 
     // Anchor to the roomier side and cap the height to the room within the map. Containing the popup
     // is load-bearing: overflow → page scrollbar → map offset → restarts the hover "shake". MapLibre
@@ -43,11 +54,18 @@ function computeTooltipPlacement(
         horizontal = "-right";
     }
 
-    return { anchor: `${vertical}${horizontal}`, maxHeight };
+    return { anchor: `${vertical}${horizontal}`, maxHeight, scale };
 }
 
 /**
  * Shows the reused tooltip popup with a fixed anchor and a height capped to the available space.
+ *
+ * @remarks
+ * The popup stays at screen size when a CSS transform scales the map. MapLibre lays the popup out
+ * inside the map container, in the map's pixels, and has no option for a popup at screen size, so
+ * its width and offset are converted to the map's pixels and its content and tip are zoomed back by
+ * the scale. If MapLibre changes those units or the popup's element structure,
+ * tooltipPlacement.maplibre.test.ts fails.
  *
  * @internal
  */
@@ -58,11 +76,24 @@ export function presentTooltip(
     html: string,
     maxWidth: number,
 ): void {
-    const { anchor, maxHeight } = computeTooltipPlacement(map, coordinates, maxWidth);
+    const { anchor, maxHeight, scale } = computeTooltipPlacement(map, coordinates, maxWidth);
 
-    tooltip.setAnchor(anchor).setLngLat(coordinates).setHTML(html).setMaxWidth(`${maxWidth}px`).addTo(map);
+    tooltip
+        .setAnchor(anchor)
+        .setOffset(TOOLTIP_OFFSET / scale)
+        .setLngLat(coordinates)
+        .setHTML(html)
+        .setMaxWidth(`${maxWidth / scale}px`)
+        .addTo(map);
 
-    const card = tooltip.getElement()?.querySelector<HTMLElement>(".gd-viz-tooltip-content");
+    const popup = tooltip.getElement();
+    popup
+        ?.querySelectorAll<HTMLElement>(":scope > .maplibregl-popup-content, :scope > .maplibregl-popup-tip")
+        .forEach((element) => {
+            element.style.zoom = scale === 1 ? "" : String(1 / scale);
+        });
+
+    const card = popup?.querySelector<HTMLElement>(".gd-viz-tooltip-content");
     if (!card) {
         return;
     }

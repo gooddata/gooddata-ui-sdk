@@ -3,7 +3,7 @@
 import moment from "moment";
 import { type MessageDescriptor, defineMessages, useIntl } from "react-intl";
 
-import { areObjRefsEqual } from "@gooddata/sdk-model";
+import { areObjRefsEqual, isAbsoluteDateFilterForm } from "@gooddata/sdk-model";
 import { type OverTimeComparisonType, OverTimeComparisonTypes } from "@gooddata/sdk-ui";
 import {
     DateFilterHelpers,
@@ -77,11 +77,18 @@ const isEmptyValuesIncludeInvalid = (
 
 const isEndTimeAfterOrAtStartTime = (start: string, end: string) => moment(start) <= moment(end);
 
-const isValidAbsoluteDateRange = (selectedFilter: DateFilterOption) =>
-    !isAbsoluteDateFilterOption(selectedFilter) ||
-    (selectedFilter.from !== undefined &&
-        selectedFilter.to !== undefined &&
-        isEndTimeAfterOrAtStartTime(selectedFilter.from, selectedFilter.to));
+// Days use the shared validation, so AD and KD agree; a preset needs its ends in order.
+const isValidAbsoluteDateRange = (selectedFilter: DateFilterOption) => {
+    if (isAbsoluteDateFilterForm(selectedFilter)) {
+        return _isEmpty(DateFilterHelpers.validateFilterOption(selectedFilter));
+    }
+    return (
+        !isAbsoluteDateFilterOption(selectedFilter) ||
+        (selectedFilter.from !== undefined &&
+            selectedFilter.to !== undefined &&
+            isEndTimeAfterOrAtStartTime(selectedFilter.from, selectedFilter.to))
+    );
+};
 
 /**
  * Whole weeks, months, quarters or years need both ends, in the right order, as the shared date filter

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@gooddata/sdk-ui-all",
+      "comment": "sdk-model, sdk-backend-tiger, sdk-ui-kit, sdk-ui-vis-commons, sdk-ui-pivot, sdk-ui-charts, sdk-ui-geo: Charts, tables and map tooltips work inside a parent scaled with a CSS `transform`; add the `enablePublisherVisualizationScaling` feature flag.",
+      "type": "none"
+    }
+  ],
+  "packageName": "@gooddata/sdk-ui-all"
+}

@@ -1,7 +1,7 @@
 // (C) 2007-2026 GoodData Corporation
 
 import { type PlotBarDataLabelsOptions, type PlotBubbleDataLabelsOptions } from "highcharts";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { VisualizationTypes } from "@gooddata/sdk-ui";
 import { _omit, _set } from "@gooddata/util";
@@ -11,6 +11,7 @@ import {
     type IChartOptions,
     type IPointData,
     type ISeriesDataItem,
+    type ITooltipFactory,
     type IUnsafeTooltipPositionerPointObject,
 } from "../../typings/unsafe.js";
 import {
@@ -1052,9 +1053,13 @@ describe("getCustomizedConfiguration", () => {
                     plotLeft: 0,
                     plotTop: 0,
                     container: {
+                        offsetWidth: 500,
+                        offsetHeight: 300,
                         getBoundingClientRect: vi.fn().mockReturnValue({
                             top: 10,
                             left: 20,
+                            width: 500,
+                            height: 300,
                         }),
                     },
                 },
@@ -1109,9 +1114,13 @@ describe("getCustomizedConfiguration", () => {
                     plotLeft: 0,
                     plotTop: 0,
                     container: {
+                        offsetWidth: 500,
+                        offsetHeight: 300,
                         getBoundingClientRect: vi.fn().mockReturnValue({
                             top: 0,
                             left: 0,
+                            width: 500,
+                            height: 300,
                         }),
                     },
                 },
@@ -1132,6 +1141,114 @@ describe("getCustomizedConfiguration", () => {
             expect(position).toMatchObject({
                 y: TOOLTIP_VIEWPORT_MARGIN_TOP - TOOLTIP_PADDING,
             });
+        });
+
+        it("keeps the tooltip's size and its distance from the point on screen when a transform scales the chart", () => {
+            const clientWidth = vi
+                .spyOn(document.documentElement, "clientWidth", "get")
+                .mockReturnValue(1920);
+            onTestFinished(() => clientWidth.mockRestore());
+            const chartAt = (scale: number) =>
+                ({
+                    chart: {
+                        plotLeft: 0,
+                        plotTop: 0,
+                        plotWidth: 400,
+                        container: {
+                            offsetWidth: 500,
+                            offsetHeight: 300,
+                            getBoundingClientRect: () => new DOMRect(20, 100, 500 * scale, 300 * scale),
+                        },
+                    },
+                }) as unknown as Highcharts.Tooltip;
+            const point = {
+                negative: false,
+                plotX: 200,
+                plotY: 50,
+                h: 10,
+            } as IUnsafeTooltipPositionerPointObject;
+
+            const unscaled = getTooltipPositionInViewPort.call(chartAt(1), "line", undefined, 60, 10, point);
+            const scaled = getTooltipPositionInViewPort.call(chartAt(0.5), "line", undefined, 60, 10, point);
+
+            // The point is drawn 50 px down unscaled and 25 px down scaled; the tooltip ends the same
+            // 24 px (its own offset of 14 and its height of 10) above it either way. Across, the point
+            // is drawn at 100 px and the 60 px wide tooltip is centred on it.
+            expect(unscaled.y).toBe(50 - 24 - 16);
+            expect(scaled.y).toBe(25 - 24 - 16);
+            expect(scaled.x).toBe(70);
+        });
+    });
+
+    describe("tooltip width", () => {
+        interface ITooltipPoint {
+            color: string;
+            series: { chart: { spacingBox: { width: number; height: number }; container: HTMLElement } };
+        }
+        type FormatTooltip = (this: ITooltipPoint) => string | false | null;
+
+        function viewportOfWidth(width: number) {
+            const clientWidth = vi
+                .spyOn(document.documentElement, "clientWidth", "get")
+                .mockReturnValue(width);
+            onTestFinished(() => clientWidth.mockRestore());
+        }
+
+        function chartContainer(layoutWidth: number, drawnWidth: number) {
+            const container = document.createElement("div");
+            Object.defineProperties(container, {
+                offsetWidth: { value: layoutWidth },
+                offsetHeight: { value: 300 },
+            });
+            vi.spyOn(container, "getBoundingClientRect").mockReturnValue(
+                new DOMRect(0, 0, drawnWidth, (300 * drawnWidth) / layoutWidth),
+            );
+            return container;
+        }
+
+        function formatTooltipOn(chartWidth: number, container: HTMLElement) {
+            const tooltip = vi.fn<ITooltipFactory>(() => "Revenue");
+            const result = getCustomizedConfiguration(
+                makeCtx({
+                    chartOptions: { ...chartOptions, actions: { tooltip }, data: getData([{ y: 1 }]) },
+                }),
+            );
+            // Highcharts calls the formatter with the hovered point as this; the fixture has the parts it reads.
+            const format = result.tooltip?.formatter as unknown as FormatTooltip;
+            const html = format.call({
+                color: "#14b2e2",
+                series: { chart: { spacingBox: { width: chartWidth, height: 280 }, container } },
+            });
+            return { html, contentWidth: tooltip.mock.calls[0]?.[1] };
+        }
+
+        it("fills the drawn width of a scaled chart on a narrow viewport", () => {
+            viewportOfWidth(400);
+
+            const { html, contentWidth } = formatTooltipOn(960, chartContainer(1000, 250));
+
+            expect(contentWidth).toBe(240);
+            expect(html).toContain("width: 240px;");
+            expect(html).toContain("max-width: 240px;");
+        });
+
+        it("caps the tooltip at the drawn width of a scaled chart", () => {
+            viewportOfWidth(1920);
+
+            const { html, contentWidth } = formatTooltipOn(560, chartContainer(800, 400));
+
+            expect(contentWidth).toBe(280);
+            expect(html).toContain("max-width: 280px;");
+        });
+
+        it("sizes the tooltip by the chart's width when the chart is not scaled", () => {
+            viewportOfWidth(1920);
+
+            const { contentWidth: wide } = formatTooltipOn(560, chartContainer(600, 600));
+            const { contentWidth: narrow } = formatTooltipOn(240, chartContainer(260, 260));
+
+            expect(wide).toBe(320);
+            expect(narrow).toBe(240);
         });
     });
 

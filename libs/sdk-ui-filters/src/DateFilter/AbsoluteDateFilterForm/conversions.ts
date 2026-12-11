@@ -28,6 +28,9 @@ import { type IPeriodRange } from "../PeriodRangePicker/types.js";
 import {
     convertDateToPlatformDateString,
     convertPlatformDateStringToDate,
+    hasPlatformTime,
+    normalizePlatformTime,
+    splitPlatformDateTime,
 } from "../utils/DateConversions.js";
 import { periodLiteralToFirstDay, periodLiteralToLastDay } from "../utils/periodLiterals.js";
 
@@ -59,8 +62,8 @@ export const dateFilterValueToDateRange = (
     isTimeForAbsoluteRangeEnabled = false,
     isSecondsForAbsoluteRangeEnabled = false,
 ): IDateRange => {
-    const isFromTimeDefined = value.from && value.from.split(" ").length > 1;
-    const isToTimeDefined = value.to && value.to.split(" ").length > 1;
+    const isFromTimeDefined = hasPlatformTime(value.from);
+    const isToTimeDefined = hasPlatformTime(value.to);
 
     const from = value ? (convertPlatformDateStringToDate(value.from) ?? undefined) : undefined;
     const to = value ? (convertPlatformDateStringToDate(value.to) ?? undefined) : undefined;
@@ -207,18 +210,37 @@ export const periodRangeToAbsoluteGranularityForm = (
     ...(emptyValueHandling ? { emptyValueHandling } : {}),
 });
 
-export const dateFilterValueToPeriodRange = (value: AbsoluteFormOption): IPeriodRange => {
+/**
+ * The range of the period picker. With `withTime`, days keep their time; a day without one gets the picker's
+ * start or end of the day.
+ */
+export const dateFilterValueToPeriodRange = (
+    value: AbsoluteFormOption,
+    withTime?: { isSecondsEnabled: boolean },
+): IPeriodRange => {
     if (isUiAbsoluteGranularityDateFilterForm(value)) {
         return { from: value.from, to: value.to };
     }
 
-    const from = convertPlatformDateStringToDate(value.from);
-    const to = convertPlatformDateStringToDate(value.to);
-
-    return {
-        from: convertDateToPlatformDateString(from, platformDateFormat) ?? undefined,
-        to: convertDateToPlatformDateString(to, platformDateFormat) ?? undefined,
+    // The day is read as before (it accepts "2026-3-8" too). The time stays a string, so a time missing in the
+    // browser's timezone (a DST gap) is not shifted.
+    const toPeriodEdge = (edge: DateString | undefined): DateString | undefined => {
+        if (!edge) {
+            return undefined;
+        }
+        const { date, time } = splitPlatformDateTime(edge);
+        const day = convertDateToPlatformDateString(
+            convertPlatformDateStringToDate(date),
+            platformDateFormat,
+        );
+        if (!day) {
+            return undefined;
+        }
+        const periodTime = withTime ? normalizePlatformTime(time, withTime.isSecondsEnabled) : undefined;
+        return periodTime ? `${day} ${periodTime}` : day;
     };
+
+    return { from: toPeriodEdge(value.from), to: toPeriodEdge(value.to) };
 };
 
 /**
@@ -234,7 +256,7 @@ export interface IPeriodRangeToDateFilterValueOptions {
 
 /**
  * Converts days selected in the period picker into an absolute date filter value, extending them to the
- * start/end of day when time-of-day is enabled.
+ * start/end of day when time-of-day is enabled and they carry no time of their own.
  */
 export const periodRangeToDateFilterValue = ({
     range,
@@ -243,8 +265,9 @@ export const periodRangeToDateFilterValue = ({
     emptyValueHandling,
     isSecondsForAbsoluteRangeEnabled = false,
 }: IPeriodRangeToDateFilterValueOptions): IUiAbsoluteDateFilterForm => {
+    // Days that already carry a time keep it.
     const withDayBoundaryTime = (date: DateString | undefined, time: string): DateString | undefined =>
-        isTimeForAbsoluteRangeEnabled && date ? `${date} ${time}` : date;
+        isTimeForAbsoluteRangeEnabled && date && !hasPlatformTime(date) ? `${date} ${time}` : date;
 
     return {
         from: withDayBoundaryTime(

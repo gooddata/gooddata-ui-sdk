@@ -24,6 +24,11 @@ export interface IButtonAccessibilityConfig
      * to the field that makes the action unavailable).
      */
     ariaDisabled?: AriaAttributes["aria-disabled"];
+    /**
+     * Marks the value the button stands for as invalid, for example a dropdown button whose field shows
+     * a validation error. When it is not set, the button renders no aria-invalid attribute.
+     */
+    ariaInvalid?: AriaAttributes["aria-invalid"];
 }
 
 /**

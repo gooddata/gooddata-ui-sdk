@@ -5,6 +5,7 @@ import { type IntlShape } from "react-intl";
 
 import { type ISeparators } from "@gooddata/sdk-model";
 import { type IHeaderPredicate } from "@gooddata/sdk-ui";
+import { elementScale } from "@gooddata/sdk-ui-kit";
 import { type ICustomTooltipConfig, buildTooltipLocalizedStrings } from "@gooddata/sdk-ui-vis-commons";
 import { _isEmpty } from "@gooddata/util";
 
@@ -294,7 +295,8 @@ export function createPushpinTooltipConfig(
                 properties,
             );
             const isFullScreenTooltip = isTooltipShownInFullScreen();
-            const chartWidth: number = canvas.clientWidth;
+            // clientWidth is in map pixels, but the tooltip width is in screen pixels.
+            const chartWidth: number = canvas.clientWidth * elementScale(canvas).x;
             const maxTooltipContentWidth: number = getTooltipContentWidth(
                 isFullScreenTooltip,
                 chartWidth,

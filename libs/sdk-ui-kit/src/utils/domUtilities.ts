@@ -6,6 +6,8 @@ import { CONFIRM_DIALOG_BASE_ID } from "../Dialog/elementId.js";
 import { type IRegion } from "../typings/domUtilities.js";
 import { type NavigationDirection } from "../typings/navigation.js";
 
+import { elementScale } from "./elementScale.js";
+
 /**
  * Removes the element specified from the DOM
  */
@@ -15,22 +17,19 @@ export const removeFromDom = (element: HTMLElement | null): void => {
     }
 };
 
-/**
- * Returns bounding rectangle of specified elements
- * in local (relative to offset parent of element)
- * coordinate space
- *
- * @param element - element to get the region for
- * @param ignoreScrollOffsets - whether to ignore scrollOffsets
- * @param windowObject - use for unit test only
- * @returns Bounding rectangle
- */
-export const region = (
-    element: HTMLElement,
-    ignoreScrollOffsets?: boolean,
+interface IRegionOfRectOptions {
+    element: HTMLElement;
+    boundingRect: DOMRect;
+    ignoreScrollOffsets?: boolean;
+    windowObject?: Window;
+}
+
+const regionOfRect = ({
+    element,
+    boundingRect,
+    ignoreScrollOffsets,
     windowObject = window,
-): IRegion => {
-    const boundingRect = element.getBoundingClientRect();
+}: IRegionOfRectOptions): IRegion => {
     const offsetLeft = (ignoreScrollOffsets ? 0 : windowObject.pageXOffset) + boundingRect.left;
     const offsetTop = (ignoreScrollOffsets ? 0 : windowObject.pageYOffset) + boundingRect.top;
     const width = element.offsetWidth || boundingRect.width;
@@ -45,6 +44,24 @@ export const region = (
         right: offsetLeft + width,
     };
 };
+
+/**
+ * Returns bounding rectangle of specified elements
+ * in local (relative to offset parent of element)
+ * coordinate space
+ *
+ * @param element - element to get the region for
+ * @param ignoreScrollOffsets - whether to ignore scrollOffsets
+ * @param windowObject - use for unit test only
+ * @returns Bounding rectangle
+ */
+export const region = (element: HTMLElement, ignoreScrollOffsets?: boolean, windowObject = window): IRegion =>
+    regionOfRect({
+        element,
+        boundingRect: element.getBoundingClientRect(),
+        ignoreScrollOffsets,
+        windowObject,
+    });
 
 /**
  * Returns a value indicating whether the element
@@ -130,6 +147,45 @@ export const elementRegion = (
     elem.style.visibility = originalCss.visibility;
 
     return reg;
+};
+
+/**
+ * Returns the region the element covers on screen: as {@link elementRegion}, but with the size the
+ * element is drawn at, which differs from its layout size when a CSS transform scales it.
+ */
+export const drawnElementRegion = (
+    elementOrSelector: HTMLElement | string,
+    getRegionBasedOnPosition?: boolean,
+): IRegion => {
+    const elem =
+        typeof elementOrSelector === "string"
+            ? document.querySelector<HTMLElement>(elementOrSelector)
+            : elementOrSelector;
+    if (!elem) {
+        return {} as IRegion;
+    }
+    if (!isInDom(elem)) {
+        return elementRegion(elem, getRegionBasedOnPosition);
+    }
+    const boundingRect = elem.getBoundingClientRect();
+    const layoutRegion = regionOfRect({
+        element: elem,
+        boundingRect,
+        ignoreScrollOffsets: getRegionBasedOnPosition && isFixedPosition(elem),
+    });
+    const scale = elementScale(elem, boundingRect);
+    if (scale.x === 1 && scale.y === 1) {
+        return layoutRegion;
+    }
+    const width = layoutRegion.width * scale.x;
+    const height = layoutRegion.height * scale.y;
+    return {
+        ...layoutRegion,
+        width,
+        height,
+        right: layoutRegion.left + width,
+        bottom: layoutRegion.top + height,
+    };
 };
 
 export const isElementTextInput = (element: HTMLElement | EventTarget | null | undefined): boolean => {

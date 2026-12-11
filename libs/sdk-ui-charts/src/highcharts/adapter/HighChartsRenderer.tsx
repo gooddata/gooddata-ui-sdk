@@ -20,7 +20,7 @@ import { v4 } from "uuid";
 
 import { type ITheme } from "@gooddata/sdk-model";
 import { LoadingComponent, VisualizationTypes } from "@gooddata/sdk-ui";
-import { Bubble, BubbleHoverTrigger, IconUndo } from "@gooddata/sdk-ui-kit";
+import { Bubble, BubbleHoverTrigger, IconUndo, elementScale } from "@gooddata/sdk-ui-kit";
 import {
     type ILegendDetailOptions,
     type ILegendOptions,
@@ -491,6 +491,7 @@ export const HighChartsRenderer = memo(function HighChartsRenderer({
             return loadingSeriesArr;
         }, []);
         const containerRect = container.getBoundingClientRect();
+        const scale = elementScale(container, containerRect).x;
 
         const elements: ReactNode[] = [];
         for (let i = 0; i < loadingSeries.length; i++) {
@@ -502,8 +503,9 @@ export const HighChartsRenderer = memo(function HighChartsRenderer({
                         key={i}
                         className="gd-chart-forecasting"
                         style={{
-                            width: containerRect.left + containerRect.width - (rect.left + rect.width),
-                            left: rect.left + rect.width - containerRect.left,
+                            width:
+                                (containerRect.left + containerRect.width - (rect.left + rect.width)) / scale,
+                            left: (rect.left + rect.width - containerRect.left) / scale,
                         }}
                     >
                         <div className="gd-chart-forecasting-background" />

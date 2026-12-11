@@ -1250,6 +1250,7 @@ class DummyOrganization implements IOrganization {
             getAiRateLimit: () => Promise.resolve(undefined),
             setConversationRetentionDays: () => Promise.resolve(),
             getConversationRetentionDays: () => Promise.resolve(undefined),
+            setConversationExplorer: () => Promise.resolve(),
             getMetadataLocale: () => Promise.resolve(undefined),
             getDataLocale: () => Promise.resolve(undefined),
             getEmbeddingOrigins: () => Promise.resolve({}),
@@ -1655,6 +1656,10 @@ class DummyWorkspaceSettingsService implements IWorkspaceSettingsService {
     }
 
     getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined> {
+        return Promise.resolve(undefined);
+    }
+
+    getFormatLocale(): Promise<string | undefined> {
         return Promise.resolve(undefined);
     }
 }

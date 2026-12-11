@@ -63,6 +63,13 @@ export interface AiActiveObjectIdentification {
     'workspaceId': string;
 }
 
+export interface AiAddTagRequest {
+    /**
+     * Tag to add; leading and trailing spaces are dropped before the length is checked.
+     */
+    'tag': string;
+}
+
 /**
  * Local reference: ``{\"localIdentifier\": \"...\"}``.
  */
@@ -2238,6 +2245,156 @@ export interface AiErrorInfo {
     'statusCode': number;
 }
 
+export interface AiExplorerConversation {
+    /**
+     * Conversation ID.
+     */
+    'id': string;
+    /**
+     * Time of the last message.
+     */
+    'lastUpdatedAt': string;
+    /**
+     * Number of questions the user asked.
+     */
+    'messages': number;
+    'name': string | null;
+    /**
+     * Tags organization admins added.
+     */
+    'tags': Array<string>;
+    /**
+     * Tokens spent on the conversation\'s answers.
+     */
+    'tokens': number;
+    /**
+     * User who owns the conversation.
+     */
+    'user': AiNamedRef;
+}
+
+export interface AiExplorerConversationDetail {
+    /**
+     * Agents that answered in the conversation; empty when only the default assistant did.
+     */
+    'agents': Array<AiNamedRef>;
+    'feedback': AiExplorerConversationDetailFeedbackEnum | null;
+    /**
+     * Conversation ID.
+     */
+    'id': string;
+    /**
+     * Time of the last message.
+     */
+    'lastUpdatedAt': string;
+    /**
+     * Number of questions the user asked.
+     */
+    'messages': number;
+    /**
+     * What the conversation serves; EVAL marks an evaluation run.
+     */
+    'mode': AiExplorerConversationMode;
+    'name': string | null;
+    /**
+     * Time the conversation started.
+     */
+    'startedAt': string;
+    'startedOn': AiStartedOnRef | null;
+    /**
+     * Tags organization admins added.
+     */
+    'tags': Array<string>;
+    /**
+     * Tokens spent on the conversation\'s answers.
+     */
+    'tokens': number;
+    /**
+     * User who owns the conversation.
+     */
+    'user': AiNamedRef;
+    /**
+     * Workspace the conversation belongs to.
+     */
+    'workspace': AiNamedRef;
+}
+
+export type AiExplorerConversationDetailFeedbackEnum = 'POSITIVE' | 'NEGATIVE' | 'MIXED';
+
+
+export const AiExplorerConversationMode = {
+    USER: 'USER',
+    EVAL: 'EVAL',
+    A2_A: 'A2A'
+} as const;
+
+export type AiExplorerConversationMode = typeof AiExplorerConversationMode[keyof typeof AiExplorerConversationMode];
+
+
+export interface AiExplorerConversationPage {
+    /**
+     * False while the organization\'s conversation explorer setting is off; `items` is empty then.
+     */
+    'explorerEnabled': boolean;
+    /**
+     * One page of conversations, in the requested order.
+     */
+    'items': Array<AiExplorerConversation>;
+    'next': string | null;
+    /**
+     * How many days conversations are kept.
+     */
+    'retentionDays': number;
+    /**
+     * Conversations in the organization that match the filters.
+     */
+    'total': number;
+}
+
+
+export const AiExplorerFeedback = {
+    POSITIVE: 'POSITIVE',
+    NEGATIVE: 'NEGATIVE',
+    NONE: 'NONE'
+} as const;
+
+export type AiExplorerFeedback = typeof AiExplorerFeedback[keyof typeof AiExplorerFeedback];
+
+
+export interface AiExplorerMetric {
+    'previous': number | null;
+    /**
+     * One value per day of the requested period.
+     */
+    'series': Array<AiSeriesPoint>;
+    /**
+     * Value over the requested period.
+     */
+    'value': number;
+}
+
+export interface AiExplorerSummary {
+    /**
+     * Conversations with a message in the period.
+     */
+    'activeConversations': AiExplorerMetric;
+    /**
+     * Users who sent a message in the period.
+     */
+    'activeUsers': AiExplorerMetric;
+    /**
+     * Users whose first kept conversation started in the period.
+     */
+    'newUsers': AiExplorerMetric;
+}
+
+export interface AiExplorerTags {
+    /**
+     * The conversation\'s tags after the change.
+     */
+    'tags': Array<string>;
+}
+
 export interface AiFeedback {
     'text'?: string | null;
     /**
@@ -2866,6 +3023,7 @@ export const AiLlmModelFamily = {
 export type AiLlmModelFamily = typeof AiLlmModelFamily[keyof typeof AiLlmModelFamily];
 
 
+
 export const AiLlmProviderType = {
     OPENAI: 'OPENAI',
     AZURE_FOUNDRY: 'AZURE_FOUNDRY',
@@ -3168,6 +3326,14 @@ export interface AiMvfCondition3 {
 }
 
 
+export interface AiNamedRef {
+    /**
+     * Identifier.
+     */
+    'id': string;
+    'name': string | null;
+}
+
 export interface AiNegativeAttributeFilter {
     'negativeAttributeFilter': AiNegativeAttributeFilterBody;
 }
@@ -3439,14 +3605,14 @@ export interface AiPublisherDocumentIdUpdateRequest {
 }
 
 /**
- * A document draft in Publisher content v2 that the assistant composed.  The service resolves it from conversation state. The service does not persist it until the user saves it. Every refinement is a new version with a new ``document_ref``. An earlier card keeps its version.
+ * A document draft in the `aac-v2` Analytics-as-Code format that the assistant composed.  The service resolves it from conversation state. The service does not persist it until the user saves it. Every refinement is a new version with a new ``document_ref``. An earlier card keeps its version.
  */
 export interface AiPublisherDocumentPart {
     'base_document_id'?: string | null;
     'document'?: object | null;
     'document_ref'?: string | null;
     /**
-     * Publisher content version of `document`: `aac-v2`.
+     * Publisher document format of `document`: `aac-v2`. It is the Analytics-as-Code format of the document, independent of the stored content `version`.
      */
     'format'?: AiPublisherDocumentPartFormatEnum;
     'page_count'?: number | null;
@@ -4713,6 +4879,17 @@ export const AiSensitivity = {
 export type AiSensitivity = typeof AiSensitivity[keyof typeof AiSensitivity];
 
 
+export interface AiSeriesPoint {
+    /**
+     * Day.
+     */
+    'date': string;
+    /**
+     * Value on that day.
+     */
+    'value': number;
+}
+
 
 export const AiShapeType = {
     CIRCLE: 'circle',
@@ -4847,6 +5024,20 @@ export interface AiSkillsActivatedContent {
 
 export type AiSkillsActivatedContentTypeEnum = 'skillsActivated';
 
+export interface AiStartedOnRef {
+    /**
+     * Object ID.
+     */
+    'id': string;
+    'title': string | null;
+    /**
+     * Kind of object the conversation started on.
+     */
+    'type': AiStartedOnRefTypeEnum;
+}
+
+export type AiStartedOnRefTypeEnum = 'dashboard' | 'document';
+
 export interface AiState {
     'exclude'?: Array<AiStateExcludeInner> | null;
     'include'?: Array<AiStateIncludeInner> | null;
@@ -4949,6 +5140,7 @@ export type AiSummarizeDashboardResponseFilterContextInner = AiDashboardAbsolute
 
 export interface AiSummarizeRequest {
     'dashboardId': string;
+    'excludeVisualizations'?: Array<string> | null;
     'filterContext'?: Array<AiSummarizeRequestFilterContextInner> | null;
     'formatHint'?: string | null;
     'tabId'?: string | null;
@@ -6516,7 +6708,7 @@ export interface AiVisualizationData {
 
 export interface AiVisualizationExcludedResponse {
     /**
-     * Why the visualization was left out: `NOT_FOUND` (it does not exist or is not available to AI), `REJECTED` (the execution backend rejected its request, for example for an invalid filter), `TIMED_OUT` (it did not finish in time) or `EXECUTION_FAILED` (its execution failed). More values can be added. Treat an unknown value as `EXECUTION_FAILED`.
+     * Why the visualization was left out: `NOT_FOUND` (it does not exist or is not available to AI), `REJECTED` (the execution backend rejected its request, for example for an invalid filter), `TIMED_OUT` (it did not finish in time), `EXECUTION_FAILED` (its execution failed) or `EXCLUDED_BY_CALLER` (the request listed it in `excludeVisualizations`). More values can be added. Treat an unknown value as `EXECUTION_FAILED`.
      */
     'code': string;
     /**
@@ -12248,6 +12440,71 @@ export class KnowledgeAi extends BaseAPI implements KnowledgeAiInterface {
 
 // ObservabilityAi FP - ObservabilityAiAxiosParamCreator
 /**
+ * Adds a tag to the conversation. Tags are visible to organization admins only.
+ * @summary (EXPERIMENTAL) Tag a conversation
+ * @param {string} conversationId 
+ * @param {AiAddTagRequest} aiAddTagRequest 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAiAxiosParamCreator_AddOrganizationConversationTag(
+    conversationId: string, aiAddTagRequest: AiAddTagRequest, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'conversationId' is not null or undefined
+    assertParamExists('addOrganizationConversationTag', 'conversationId', conversationId)
+    // verify required parameter 'aiAddTagRequest' is not null or undefined
+    assertParamExists('addOrganizationConversationTag', 'aiAddTagRequest', aiAddTagRequest)
+    const localVarPath = `/api/v1/ai/organization/conversations/{conversation_id}/tags`
+        .replace(`{${"conversation_id"}}`, encodeURIComponent(String(conversationId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    const consumes = [
+        'application/json'
+    ];
+    // use application/json if present, otherwise fallback to the first one
+    localVarHeaderParameter['Content-Type'] = consumes.includes('application/json')
+        ? 'application/json'
+        : consumes[0];
+
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+    const needsSerialization =
+        typeof aiAddTagRequest !== "string" ||
+        localVarRequestOptions.headers["Content-Type"] === "application/json";
+    localVarRequestOptions.data = needsSerialization
+        ? JSON.stringify(aiAddTagRequest !== undefined ? aiAddTagRequest : {})
+        : aiAddTagRequest || "";
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ObservabilityAi FP - ObservabilityAiAxiosParamCreator
+/**
  * Returns AI usage stats for the user\'s organization for the current calendar month, alongside the previous month\'s value. Backed by the ai_usage_counters table populated by the metering pipeline.
  * @summary (EXPERIMENTAL) AI observability overview
  * @param {*} [options] Override http request option.
@@ -12290,6 +12547,449 @@ export async function ObservabilityAiAxiosParamCreator_GetObservabilityOverview(
 }
 
 
+// ObservabilityAi FP - ObservabilityAiAxiosParamCreator
+/**
+ * 
+ * @summary (EXPERIMENTAL) Get a conversation\'s details
+ * @param {string} conversationId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAiAxiosParamCreator_GetOrganizationConversation(
+    conversationId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'conversationId' is not null or undefined
+    assertParamExists('getOrganizationConversation', 'conversationId', conversationId)
+    const localVarPath = `/api/v1/ai/organization/conversations/{conversation_id}`
+        .replace(`{${"conversation_id"}}`, encodeURIComponent(String(conversationId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ObservabilityAi FP - ObservabilityAiAxiosParamCreator
+/**
+ * Active conversations, active users and new users over the period the filters select, with the previous period of the same length and one value per day.
+ * @summary (EXPERIMENTAL) Summarize conversation activity
+ * @param {string} [updatedFrom] 
+ * @param {string} [updatedTo] 
+ * @param {Array<string>} [workspaceId] 
+ * @param {Array<string>} [agentId] 
+ * @param {Array<string>} [userId] 
+ * @param {AiExplorerFeedback} [feedback] 
+ * @param {Array<string>} [startedOn] 
+ * @param {Array<string>} [tag] 
+ * @param {Array<string>} [skill] 
+ * @param {Array<AiExplorerConversationMode>} [mode] 
+ * @param {string} [search] 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAiAxiosParamCreator_GetOrganizationConversationSummary(
+    updatedFrom?: string, updatedTo?: string, workspaceId?: Array<string>, agentId?: Array<string>, userId?: Array<string>, feedback?: AiExplorerFeedback, startedOn?: Array<string>, tag?: Array<string>, skill?: Array<string>, mode?: Array<AiExplorerConversationMode>, search?: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    const localVarPath = `/api/v1/ai/organization/conversations/summary`;
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+    if (updatedFrom !== undefined) {
+        localVarQueryParameter['updatedFrom'] = (updatedFrom as any instanceof Date) ?
+            (updatedFrom as any).toISOString() :
+            updatedFrom;
+    }
+
+    if (updatedTo !== undefined) {
+        localVarQueryParameter['updatedTo'] = (updatedTo as any instanceof Date) ?
+            (updatedTo as any).toISOString() :
+            updatedTo;
+    }
+
+    if (workspaceId) {
+        localVarQueryParameter['workspaceId'] = workspaceId;
+    }
+
+    if (agentId) {
+        localVarQueryParameter['agentId'] = agentId;
+    }
+
+    if (userId) {
+        localVarQueryParameter['userId'] = userId;
+    }
+
+    if (feedback !== undefined) {
+        localVarQueryParameter['feedback'] = feedback;
+    }
+
+    if (startedOn) {
+        localVarQueryParameter['startedOn'] = startedOn;
+    }
+
+    if (tag) {
+        localVarQueryParameter['tag'] = tag;
+    }
+
+    if (skill) {
+        localVarQueryParameter['skill'] = skill;
+    }
+
+    if (mode) {
+        localVarQueryParameter['mode'] = mode;
+    }
+
+    if (search !== undefined) {
+        localVarQueryParameter['search'] = search;
+    }
+
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ObservabilityAi FP - ObservabilityAiAxiosParamCreator
+/**
+ * The items of any user\'s conversation, read only, in the shape the user\'s own conversation returns.
+ * @summary (EXPERIMENTAL) List a conversation\'s items
+ * @param {string} conversationId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAiAxiosParamCreator_ListOrganizationConversationItems(
+    conversationId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'conversationId' is not null or undefined
+    assertParamExists('listOrganizationConversationItems', 'conversationId', conversationId)
+    const localVarPath = `/api/v1/ai/organization/conversations/{conversation_id}/items`
+        .replace(`{${"conversation_id"}}`, encodeURIComponent(String(conversationId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ObservabilityAi FP - ObservabilityAiAxiosParamCreator
+/**
+ * The interaction steps of any user\'s conversation, read only.
+ * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
+ * @param {string} conversationId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAiAxiosParamCreator_ListOrganizationConversationSteps(
+    conversationId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'conversationId' is not null or undefined
+    assertParamExists('listOrganizationConversationSteps', 'conversationId', conversationId)
+    const localVarPath = `/api/v1/ai/organization/conversations/{conversation_id}/steps`
+        .replace(`{${"conversation_id"}}`, encodeURIComponent(String(conversationId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ObservabilityAi FP - ObservabilityAiAxiosParamCreator
+/**
+ * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them.
+ * @summary (EXPERIMENTAL) List the organization\'s conversations
+ * @param {string} [updatedFrom] Start of the period; 30 days before &#x60;updatedTo&#x60; if omitted.
+ * @param {string} [updatedTo] End of the period; now if omitted.
+ * @param {Array<string>} [workspaceId] Any of these workspaces.
+ * @param {Array<string>} [agentId] Any of these agents.
+ * @param {Array<string>} [userId] Any of these owners.
+ * @param {AiExplorerFeedback} [feedback] Feedback given on any answer.
+ * @param {Array<string>} [startedOn] &#x60;dashboard:&lt;id&gt;&#x60; or &#x60;document:&lt;id&gt;&#x60;.
+ * @param {Array<string>} [tag] Any of these tags.
+ * @param {Array<string>} [skill] Any of these skill names.
+ * @param {Array<AiExplorerConversationMode>} [mode] Any of these modes; USER and A2A if omitted, so evaluation runs are hidden.
+ * @param {string} [search] Words that must all appear in a title or in one turn.
+ * @param {'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'user' | '-user' | 'messages' | '-messages' | 'tokens' | '-tokens'} [sort] A leading &#x60;-&#x60; sorts in descending order.
+ * @param {number} [pageSize] 
+ * @param {string} [cursor] &#x60;next&#x60; from the previous page.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAiAxiosParamCreator_ListOrganizationConversations(
+    updatedFrom?: string, updatedTo?: string, workspaceId?: Array<string>, agentId?: Array<string>, userId?: Array<string>, feedback?: AiExplorerFeedback, startedOn?: Array<string>, tag?: Array<string>, skill?: Array<string>, mode?: Array<AiExplorerConversationMode>, search?: string, sort?: 'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'user' | '-user' | 'messages' | '-messages' | 'tokens' | '-tokens', pageSize?: number, cursor?: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    const localVarPath = `/api/v1/ai/organization/conversations`;
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+    if (updatedFrom !== undefined) {
+        localVarQueryParameter['updatedFrom'] = (updatedFrom as any instanceof Date) ?
+            (updatedFrom as any).toISOString() :
+            updatedFrom;
+    }
+
+    if (updatedTo !== undefined) {
+        localVarQueryParameter['updatedTo'] = (updatedTo as any instanceof Date) ?
+            (updatedTo as any).toISOString() :
+            updatedTo;
+    }
+
+    if (workspaceId) {
+        localVarQueryParameter['workspaceId'] = workspaceId;
+    }
+
+    if (agentId) {
+        localVarQueryParameter['agentId'] = agentId;
+    }
+
+    if (userId) {
+        localVarQueryParameter['userId'] = userId;
+    }
+
+    if (feedback !== undefined) {
+        localVarQueryParameter['feedback'] = feedback;
+    }
+
+    if (startedOn) {
+        localVarQueryParameter['startedOn'] = startedOn;
+    }
+
+    if (tag) {
+        localVarQueryParameter['tag'] = tag;
+    }
+
+    if (skill) {
+        localVarQueryParameter['skill'] = skill;
+    }
+
+    if (mode) {
+        localVarQueryParameter['mode'] = mode;
+    }
+
+    if (search !== undefined) {
+        localVarQueryParameter['search'] = search;
+    }
+
+    if (sort !== undefined) {
+        localVarQueryParameter['sort'] = sort;
+    }
+
+    if (pageSize !== undefined) {
+        localVarQueryParameter['pageSize'] = pageSize;
+    }
+
+    if (cursor !== undefined) {
+        localVarQueryParameter['cursor'] = cursor;
+    }
+
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ObservabilityAi FP - ObservabilityAiAxiosParamCreator
+/**
+ * 
+ * @summary (EXPERIMENTAL) Remove a tag from a conversation
+ * @param {string} conversationId 
+ * @param {string} tag Tag to remove; leading and trailing spaces are dropped.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAiAxiosParamCreator_RemoveOrganizationConversationTag(
+    conversationId: string, tag: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'conversationId' is not null or undefined
+    assertParamExists('removeOrganizationConversationTag', 'conversationId', conversationId)
+    // verify required parameter 'tag' is not null or undefined
+    assertParamExists('removeOrganizationConversationTag', 'tag', tag)
+    const localVarPath = `/api/v1/ai/organization/conversations/{conversation_id}/tags/{tag}`
+        .replace(`{${"conversation_id"}}`, encodeURIComponent(String(conversationId)))
+        .replace(`{${"tag"}}`, encodeURIComponent(String(tag)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+
+// ObservabilityAi Api FP
+/**
+ * Adds a tag to the conversation. Tags are visible to organization admins only.
+ * @summary (EXPERIMENTAL) Tag a conversation
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ObservabilityAiAddOrganizationConversationTagRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAi_AddOrganizationConversationTag(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ObservabilityAiAddOrganizationConversationTagRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<AiExplorerTags> {
+    const localVarAxiosArgs = await ObservabilityAiAxiosParamCreator_AddOrganizationConversationTag(
+        requestParameters.conversationId, requestParameters.aiAddTagRequest, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
 
 // ObservabilityAi Api FP
 /**
@@ -12316,12 +13016,178 @@ export async function ObservabilityAi_GetObservabilityOverview(
 }
 
 
+// ObservabilityAi Api FP
+/**
+ * 
+ * @summary (EXPERIMENTAL) Get a conversation\'s details
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ObservabilityAiGetOrganizationConversationRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAi_GetOrganizationConversation(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ObservabilityAiGetOrganizationConversationRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<AiExplorerConversationDetail> {
+    const localVarAxiosArgs = await ObservabilityAiAxiosParamCreator_GetOrganizationConversation(
+        requestParameters.conversationId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ObservabilityAi Api FP
+/**
+ * Active conversations, active users and new users over the period the filters select, with the previous period of the same length and one value per day.
+ * @summary (EXPERIMENTAL) Summarize conversation activity
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ObservabilityAiGetOrganizationConversationSummaryRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAi_GetOrganizationConversationSummary(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ObservabilityAiGetOrganizationConversationSummaryRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<AiExplorerSummary> {
+    const localVarAxiosArgs = await ObservabilityAiAxiosParamCreator_GetOrganizationConversationSummary(
+        requestParameters.updatedFrom, requestParameters.updatedTo, requestParameters.workspaceId, requestParameters.agentId, requestParameters.userId, requestParameters.feedback, requestParameters.startedOn, requestParameters.tag, requestParameters.skill, requestParameters.mode, requestParameters.search, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ObservabilityAi Api FP
+/**
+ * The items of any user\'s conversation, read only, in the shape the user\'s own conversation returns.
+ * @summary (EXPERIMENTAL) List a conversation\'s items
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ObservabilityAiListOrganizationConversationItemsRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAi_ListOrganizationConversationItems(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ObservabilityAiListOrganizationConversationItemsRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<AiConversationItemListResponse> {
+    const localVarAxiosArgs = await ObservabilityAiAxiosParamCreator_ListOrganizationConversationItems(
+        requestParameters.conversationId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ObservabilityAi Api FP
+/**
+ * The interaction steps of any user\'s conversation, read only.
+ * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ObservabilityAiListOrganizationConversationStepsRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAi_ListOrganizationConversationSteps(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ObservabilityAiListOrganizationConversationStepsRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<AiInteractionStepListResponse> {
+    const localVarAxiosArgs = await ObservabilityAiAxiosParamCreator_ListOrganizationConversationSteps(
+        requestParameters.conversationId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ObservabilityAi Api FP
+/**
+ * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them.
+ * @summary (EXPERIMENTAL) List the organization\'s conversations
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ObservabilityAiListOrganizationConversationsRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAi_ListOrganizationConversations(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ObservabilityAiListOrganizationConversationsRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<AiExplorerConversationPage> {
+    const localVarAxiosArgs = await ObservabilityAiAxiosParamCreator_ListOrganizationConversations(
+        requestParameters.updatedFrom, requestParameters.updatedTo, requestParameters.workspaceId, requestParameters.agentId, requestParameters.userId, requestParameters.feedback, requestParameters.startedOn, requestParameters.tag, requestParameters.skill, requestParameters.mode, requestParameters.search, requestParameters.sort, requestParameters.pageSize, requestParameters.cursor, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ObservabilityAi Api FP
+/**
+ * 
+ * @summary (EXPERIMENTAL) Remove a tag from a conversation
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ObservabilityAiRemoveOrganizationConversationTagRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ObservabilityAi_RemoveOrganizationConversationTag(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ObservabilityAiRemoveOrganizationConversationTagRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<void> {
+    const localVarAxiosArgs = await ObservabilityAiAxiosParamCreator_RemoveOrganizationConversationTag(
+        requestParameters.conversationId, requestParameters.tag, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
 /**
  * ObservabilityAi - interface
  * @export
  * @interface ObservabilityAi
  */
 export interface ObservabilityAiInterface {
+    /**
+     * Adds a tag to the conversation. Tags are visible to organization admins only.
+     * @summary (EXPERIMENTAL) Tag a conversation
+     * @param {ObservabilityAiAddOrganizationConversationTagRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAiInterface
+     */
+    addOrganizationConversationTag(requestParameters: ObservabilityAiAddOrganizationConversationTagRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerTags>;
+
     /**
      * Returns AI usage stats for the user\'s organization for the current calendar month, alongside the previous month\'s value. Backed by the ai_usage_counters table populated by the metering pipeline.
      * @summary (EXPERIMENTAL) AI observability overview
@@ -12331,6 +13197,339 @@ export interface ObservabilityAiInterface {
      */
     getObservabilityOverview(options?: AxiosRequestConfig): AxiosPromise<AiObservabilityOverviewResponse>;
 
+    /**
+     * 
+     * @summary (EXPERIMENTAL) Get a conversation\'s details
+     * @param {ObservabilityAiGetOrganizationConversationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAiInterface
+     */
+    getOrganizationConversation(requestParameters: ObservabilityAiGetOrganizationConversationRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerConversationDetail>;
+
+    /**
+     * Active conversations, active users and new users over the period the filters select, with the previous period of the same length and one value per day.
+     * @summary (EXPERIMENTAL) Summarize conversation activity
+     * @param {ObservabilityAiGetOrganizationConversationSummaryRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAiInterface
+     */
+    getOrganizationConversationSummary(requestParameters: ObservabilityAiGetOrganizationConversationSummaryRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerSummary>;
+
+    /**
+     * The items of any user\'s conversation, read only, in the shape the user\'s own conversation returns.
+     * @summary (EXPERIMENTAL) List a conversation\'s items
+     * @param {ObservabilityAiListOrganizationConversationItemsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAiInterface
+     */
+    listOrganizationConversationItems(requestParameters: ObservabilityAiListOrganizationConversationItemsRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationItemListResponse>;
+
+    /**
+     * The interaction steps of any user\'s conversation, read only.
+     * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
+     * @param {ObservabilityAiListOrganizationConversationStepsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAiInterface
+     */
+    listOrganizationConversationSteps(requestParameters: ObservabilityAiListOrganizationConversationStepsRequest, options?: AxiosRequestConfig): AxiosPromise<AiInteractionStepListResponse>;
+
+    /**
+     * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them.
+     * @summary (EXPERIMENTAL) List the organization\'s conversations
+     * @param {ObservabilityAiListOrganizationConversationsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAiInterface
+     */
+    listOrganizationConversations(requestParameters: ObservabilityAiListOrganizationConversationsRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerConversationPage>;
+
+    /**
+     * 
+     * @summary (EXPERIMENTAL) Remove a tag from a conversation
+     * @param {ObservabilityAiRemoveOrganizationConversationTagRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAiInterface
+     */
+    removeOrganizationConversationTag(requestParameters: ObservabilityAiRemoveOrganizationConversationTagRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+
+}
+
+/**
+ * Request parameters for addOrganizationConversationTag operation in ObservabilityAi.
+ * @export
+ * @interface ObservabilityAiAddOrganizationConversationTagRequest
+ */
+export interface ObservabilityAiAddOrganizationConversationTagRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ObservabilityAiAddOrganizationConversationTag
+     */
+    readonly conversationId: string
+
+    /**
+     * 
+     * @type {AiAddTagRequest}
+     * @memberof ObservabilityAiAddOrganizationConversationTag
+     */
+    readonly aiAddTagRequest: AiAddTagRequest
+}
+
+/**
+ * Request parameters for getOrganizationConversation operation in ObservabilityAi.
+ * @export
+ * @interface ObservabilityAiGetOrganizationConversationRequest
+ */
+export interface ObservabilityAiGetOrganizationConversationRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ObservabilityAiGetOrganizationConversation
+     */
+    readonly conversationId: string
+}
+
+/**
+ * Request parameters for getOrganizationConversationSummary operation in ObservabilityAi.
+ * @export
+ * @interface ObservabilityAiGetOrganizationConversationSummaryRequest
+ */
+export interface ObservabilityAiGetOrganizationConversationSummaryRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ObservabilityAiGetOrganizationConversationSummary
+     */
+    readonly updatedFrom?: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof ObservabilityAiGetOrganizationConversationSummary
+     */
+    readonly updatedTo?: string
+
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof ObservabilityAiGetOrganizationConversationSummary
+     */
+    readonly workspaceId?: Array<string>
+
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof ObservabilityAiGetOrganizationConversationSummary
+     */
+    readonly agentId?: Array<string>
+
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof ObservabilityAiGetOrganizationConversationSummary
+     */
+    readonly userId?: Array<string>
+
+    /**
+     * 
+     * @type {AiExplorerFeedback}
+     * @memberof ObservabilityAiGetOrganizationConversationSummary
+     */
+    readonly feedback?: AiExplorerFeedback
+
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof ObservabilityAiGetOrganizationConversationSummary
+     */
+    readonly startedOn?: Array<string>
+
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof ObservabilityAiGetOrganizationConversationSummary
+     */
+    readonly tag?: Array<string>
+
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof ObservabilityAiGetOrganizationConversationSummary
+     */
+    readonly skill?: Array<string>
+
+    /**
+     * 
+     * @type {Array<AiExplorerConversationMode>}
+     * @memberof ObservabilityAiGetOrganizationConversationSummary
+     */
+    readonly mode?: Array<AiExplorerConversationMode>
+
+    /**
+     * 
+     * @type {string}
+     * @memberof ObservabilityAiGetOrganizationConversationSummary
+     */
+    readonly search?: string
+}
+
+/**
+ * Request parameters for listOrganizationConversationItems operation in ObservabilityAi.
+ * @export
+ * @interface ObservabilityAiListOrganizationConversationItemsRequest
+ */
+export interface ObservabilityAiListOrganizationConversationItemsRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ObservabilityAiListOrganizationConversationItems
+     */
+    readonly conversationId: string
+}
+
+/**
+ * Request parameters for listOrganizationConversationSteps operation in ObservabilityAi.
+ * @export
+ * @interface ObservabilityAiListOrganizationConversationStepsRequest
+ */
+export interface ObservabilityAiListOrganizationConversationStepsRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ObservabilityAiListOrganizationConversationSteps
+     */
+    readonly conversationId: string
+}
+
+/**
+ * Request parameters for listOrganizationConversations operation in ObservabilityAi.
+ * @export
+ * @interface ObservabilityAiListOrganizationConversationsRequest
+ */
+export interface ObservabilityAiListOrganizationConversationsRequest {
+    /**
+     * Start of the period; 30 days before &#x60;updatedTo&#x60; if omitted.
+     * @type {string}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly updatedFrom?: string
+
+    /**
+     * End of the period; now if omitted.
+     * @type {string}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly updatedTo?: string
+
+    /**
+     * Any of these workspaces.
+     * @type {Array<string>}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly workspaceId?: Array<string>
+
+    /**
+     * Any of these agents.
+     * @type {Array<string>}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly agentId?: Array<string>
+
+    /**
+     * Any of these owners.
+     * @type {Array<string>}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly userId?: Array<string>
+
+    /**
+     * Feedback given on any answer.
+     * @type {AiExplorerFeedback}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly feedback?: AiExplorerFeedback
+
+    /**
+     * &#x60;dashboard:&lt;id&gt;&#x60; or &#x60;document:&lt;id&gt;&#x60;.
+     * @type {Array<string>}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly startedOn?: Array<string>
+
+    /**
+     * Any of these tags.
+     * @type {Array<string>}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly tag?: Array<string>
+
+    /**
+     * Any of these skill names.
+     * @type {Array<string>}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly skill?: Array<string>
+
+    /**
+     * Any of these modes; USER and A2A if omitted, so evaluation runs are hidden.
+     * @type {Array<AiExplorerConversationMode>}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly mode?: Array<AiExplorerConversationMode>
+
+    /**
+     * Words that must all appear in a title or in one turn.
+     * @type {string}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly search?: string
+
+    /**
+     * A leading &#x60;-&#x60; sorts in descending order.
+     * @type {'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'user' | '-user' | 'messages' | '-messages' | 'tokens' | '-tokens'}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly sort?: 'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'user' | '-user' | 'messages' | '-messages' | 'tokens' | '-tokens'
+
+    /**
+     * 
+     * @type {number}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly pageSize?: number
+
+    /**
+     * &#x60;next&#x60; from the previous page.
+     * @type {string}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly cursor?: string
+}
+
+/**
+ * Request parameters for removeOrganizationConversationTag operation in ObservabilityAi.
+ * @export
+ * @interface ObservabilityAiRemoveOrganizationConversationTagRequest
+ */
+export interface ObservabilityAiRemoveOrganizationConversationTagRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ObservabilityAiRemoveOrganizationConversationTag
+     */
+    readonly conversationId: string
+
+    /**
+     * Tag to remove; leading and trailing spaces are dropped.
+     * @type {string}
+     * @memberof ObservabilityAiRemoveOrganizationConversationTag
+     */
+    readonly tag: string
 }
 
 /**
@@ -12341,6 +13540,18 @@ export interface ObservabilityAiInterface {
  */
 export class ObservabilityAi extends BaseAPI implements ObservabilityAiInterface {
     /**
+     * Adds a tag to the conversation. Tags are visible to organization admins only.
+     * @summary (EXPERIMENTAL) Tag a conversation
+     * @param {ObservabilityAiAddOrganizationConversationTagRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAi
+     */
+    public addOrganizationConversationTag(requestParameters: ObservabilityAiAddOrganizationConversationTagRequest, options?: AxiosRequestConfig) {
+        return ObservabilityAi_AddOrganizationConversationTag(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
      * Returns AI usage stats for the user\'s organization for the current calendar month, alongside the previous month\'s value. Backed by the ai_usage_counters table populated by the metering pipeline.
      * @summary (EXPERIMENTAL) AI observability overview
      * @param {*} [options] Override http request option.
@@ -12349,6 +13560,78 @@ export class ObservabilityAi extends BaseAPI implements ObservabilityAiInterface
      */
     public getObservabilityOverview(options?: AxiosRequestConfig) {
         return ObservabilityAi_GetObservabilityOverview(this.axios, this.basePath, options, this.configuration);
+    }
+
+    /**
+     * 
+     * @summary (EXPERIMENTAL) Get a conversation\'s details
+     * @param {ObservabilityAiGetOrganizationConversationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAi
+     */
+    public getOrganizationConversation(requestParameters: ObservabilityAiGetOrganizationConversationRequest, options?: AxiosRequestConfig) {
+        return ObservabilityAi_GetOrganizationConversation(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * Active conversations, active users and new users over the period the filters select, with the previous period of the same length and one value per day.
+     * @summary (EXPERIMENTAL) Summarize conversation activity
+     * @param {ObservabilityAiGetOrganizationConversationSummaryRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAi
+     */
+    public getOrganizationConversationSummary(requestParameters: ObservabilityAiGetOrganizationConversationSummaryRequest = {}, options?: AxiosRequestConfig) {
+        return ObservabilityAi_GetOrganizationConversationSummary(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * The items of any user\'s conversation, read only, in the shape the user\'s own conversation returns.
+     * @summary (EXPERIMENTAL) List a conversation\'s items
+     * @param {ObservabilityAiListOrganizationConversationItemsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAi
+     */
+    public listOrganizationConversationItems(requestParameters: ObservabilityAiListOrganizationConversationItemsRequest, options?: AxiosRequestConfig) {
+        return ObservabilityAi_ListOrganizationConversationItems(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * The interaction steps of any user\'s conversation, read only.
+     * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
+     * @param {ObservabilityAiListOrganizationConversationStepsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAi
+     */
+    public listOrganizationConversationSteps(requestParameters: ObservabilityAiListOrganizationConversationStepsRequest, options?: AxiosRequestConfig) {
+        return ObservabilityAi_ListOrganizationConversationSteps(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them.
+     * @summary (EXPERIMENTAL) List the organization\'s conversations
+     * @param {ObservabilityAiListOrganizationConversationsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAi
+     */
+    public listOrganizationConversations(requestParameters: ObservabilityAiListOrganizationConversationsRequest = {}, options?: AxiosRequestConfig) {
+        return ObservabilityAi_ListOrganizationConversations(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * 
+     * @summary (EXPERIMENTAL) Remove a tag from a conversation
+     * @param {ObservabilityAiRemoveOrganizationConversationTagRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ObservabilityAi
+     */
+    public removeOrganizationConversationTag(requestParameters: ObservabilityAiRemoveOrganizationConversationTagRequest, options?: AxiosRequestConfig) {
+        return ObservabilityAi_RemoveOrganizationConversationTag(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 }
 

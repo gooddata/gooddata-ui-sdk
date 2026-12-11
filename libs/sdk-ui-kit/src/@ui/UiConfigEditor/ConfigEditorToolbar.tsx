@@ -23,6 +23,8 @@ interface IConfigEditorToolbarProps {
     canAutoFormat: boolean;
     onAutoFormat: () => void;
     renderContextMenu?: (props: IUiConfigEditorContextMenuProps) => ReactNode;
+    toolbarStart?: ReactNode;
+    languageSwitcherPlacement: "start" | "end";
     readOnly: boolean;
     disabled: boolean;
     /** Scoped to the editor instance so several editors' radio groups do not merge. */
@@ -42,6 +44,8 @@ export function ConfigEditorToolbar({
     canAutoFormat,
     onAutoFormat,
     renderContextMenu,
+    toolbarStart,
+    languageSwitcherPlacement,
     readOnly,
     disabled,
     languageGroupName,
@@ -50,30 +54,39 @@ export function ConfigEditorToolbar({
     const languageLabel = (language: ConfigEditorLanguage) =>
         labels?.languages?.[language] ?? language.toUpperCase();
 
+    const languageSwitcher =
+        languages.length > 1 ? (
+            <div
+                className={e("languages")}
+                role="radiogroup"
+                aria-label={labels?.languageSwitcher ?? "Editor language"}
+            >
+                {languages.map((radioLanguage) => (
+                    <UiRadio
+                        key={radioLanguage}
+                        // One `name` across all of them, so they behave as one native radio
+                        // group: arrow keys move between them and only one can be chosen.
+                        name={languageGroupName}
+                        value={radioLanguage}
+                        label={languageLabel(radioLanguage)}
+                        checked={displayLanguage === radioLanguage}
+                        disabled={disabled}
+                        onChange={() => onSelectLanguage(radioLanguage)}
+                        dataTestId={`s-config-editor-language-${radioLanguage}`}
+                    />
+                ))}
+            </div>
+        ) : null;
+
     return (
         <div className={e("toolbar")}>
-            {languages.length > 1 ? (
-                <div
-                    className={e("languages")}
-                    role="radiogroup"
-                    aria-label={labels?.languageSwitcher ?? "Editor language"}
-                >
-                    {languages.map((radioLanguage) => (
-                        <UiRadio
-                            key={radioLanguage}
-                            // One `name` across all of them, so they behave as one native radio
-                            // group: arrow keys move between them and only one can be chosen.
-                            name={languageGroupName}
-                            value={radioLanguage}
-                            label={languageLabel(radioLanguage)}
-                            checked={displayLanguage === radioLanguage}
-                            disabled={disabled}
-                            onChange={() => onSelectLanguage(radioLanguage)}
-                            dataTestId={`s-config-editor-language-${radioLanguage}`}
-                        />
-                    ))}
-                </div>
+            {toolbarStart !== undefined && toolbarStart !== null && toolbarStart !== false ? (
+                // A disabled fieldset disables every form control of the caller content.
+                <fieldset className={e("toolbarStart")} disabled={disabled}>
+                    {toolbarStart}
+                </fieldset>
             ) : null}
+            {languageSwitcherPlacement === "start" ? languageSwitcher : null}
             <div className={e("actions", { withMenu: !!renderContextMenu })}>
                 <UiButton
                     size="medium"
@@ -85,6 +98,7 @@ export function ConfigEditorToolbar({
                     onClick={onAutoFormat}
                     dataTestId="s-config-editor-auto-format"
                 />
+                {languageSwitcherPlacement === "end" ? languageSwitcher : null}
                 {renderContextMenu ? (
                     <UiDropdown
                         placement="bottom-end"

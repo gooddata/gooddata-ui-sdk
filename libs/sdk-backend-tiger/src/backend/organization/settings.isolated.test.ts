@@ -202,4 +202,52 @@ describe("OrganizationSettingsService", () => {
             );
         });
     });
+
+    describe("setConversationExplorer", () => {
+        it("should create the setting when the organization has none", async () => {
+            vi.mocked(api.EntitiesApi_GetAllEntitiesOrganizationSettings).mockResolvedValue(
+                settingsResponse([]),
+            );
+
+            await service.setConversationExplorer(true);
+
+            expect(api.EntitiesApi_GetAllEntitiesOrganizationSettings).toHaveBeenCalledWith(
+                {},
+                "",
+                expect.objectContaining({ filter: "type==CONVERSATION_EXPLORER" }),
+            );
+            expect(api.EntitiesApi_CreateEntityOrganizationSettings).toHaveBeenCalledWith(
+                {},
+                "",
+                expect.objectContaining({
+                    jsonApiOrganizationSettingInDocument: {
+                        data: expect.objectContaining({
+                            attributes: { type: "CONVERSATION_EXPLORER", content: { value: true } },
+                        }),
+                    },
+                }),
+            );
+        });
+
+        it("should update the existing setting", async () => {
+            vi.mocked(api.EntitiesApi_GetAllEntitiesOrganizationSettings).mockResolvedValue(
+                settingsResponse([{ value: true }]),
+            );
+
+            await service.setConversationExplorer(false);
+
+            expect(api.EntitiesApi_UpdateEntityOrganizationSettings).toHaveBeenCalledWith(
+                {},
+                "",
+                expect.objectContaining({
+                    id: "setting-0",
+                    jsonApiOrganizationSettingInDocument: {
+                        data: expect.objectContaining({
+                            attributes: { type: "CONVERSATION_EXPLORER", content: { value: false } },
+                        }),
+                    },
+                }),
+            );
+        });
+    });
 });

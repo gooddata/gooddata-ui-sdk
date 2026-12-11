@@ -560,6 +560,9 @@ export function dashboardDateFilterToDateFilterByDateDataSet(filter: IDashboardD
 export function dashboardDateFilterToDateFilterByWidget(filter: IDashboardDateFilter, widget?: Partial<IFilterableWidget>): IDateFilter;
 
 // @alpha
+export function dashboardFilterGranularity(filter: FilterContextItem): DateFilterGranularity | DatePeriodGranularity | undefined;
+
+// @alpha
 export function dashboardFilterLocalIdentifier(filter: FilterContextItem): string | undefined;
 
 // @alpha
@@ -876,9 +879,6 @@ export function defWithPostProcessing(definition: IExecutionDefinition, postProc
 
 // @public
 export function defWithSorting(definition: IExecutionDefinition, sorts: ISortItem[]): IExecutionDefinition;
-
-// @internal
-export function deriveAbsoluteFormGranularitiesFromRelativeForm(config: IDateFilterConfig, isAbsoluteDateFilterGranularityEnabled: boolean, isWeekEnabled: boolean): IDateFilterConfig;
 
 // @public
 export function deserializeObjRef(val: string): ObjRef | ObjRefInScope;
@@ -4268,6 +4268,7 @@ export interface IFeatureFlags {
     enableParameters?: boolean;
     enablePartialDataResults?: boolean;
     enablePreAggregationDatasets?: boolean;
+    enablePublisherVisualizationScaling?: boolean;
     enableQueryTags?: boolean;
     enableRadarChart?: boolean;
     enableRankingStrictLimit?: boolean;
@@ -5997,6 +5998,8 @@ export interface IPermanentSettings {
     alertDefault?: IAlertDefault;
     allowUnsafeFlexConnectEndpoints?: boolean;
     attachmentSizeLimit?: number | null;
+    // @alpha
+    conversationExplorer?: boolean;
     // @alpha
     currencyFormatOverride?: string | null;
     // @alpha
@@ -10841,6 +10844,9 @@ export type RequiredSettings = Condition<Partial<IPermanentSettings | IFeatureFl
 
 // @alpha
 export type RequiredWorkspacePermissions = Condition<Partial<IPluggableApplicationWorkspacePermissions>>;
+
+// @internal
+export function resolveAbsoluteFormGranularities(config: IDateFilterConfig, isAbsoluteDateFilterGranularityEnabled: boolean, isWeekEnabled: boolean): IDateFilterConfig;
 
 // @alpha
 export function resolveCsvDelimiter(settings: ISettings | undefined): string;

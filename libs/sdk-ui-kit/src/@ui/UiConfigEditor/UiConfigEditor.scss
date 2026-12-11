@@ -35,6 +35,16 @@
         border-bottom: 1px solid var(--gd-palette-complementary-4);
     }
 
+    &__toolbarStart {
+        display: flex;
+        align-items: center;
+        gap: var(--gd-spacing-10px);
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
     &__languages {
         display: flex;
         align-items: center;

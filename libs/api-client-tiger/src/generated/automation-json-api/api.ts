@@ -2228,6 +2228,9 @@ export async function ActionsAutomationAxiosParamCreator_GetNotifications(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (workspaceId !== undefined) {
         localVarQueryParameter['workspaceId'] = workspaceId;
     }
@@ -2293,6 +2296,9 @@ export async function ActionsAutomationAxiosParamCreator_MarkAsReadNotification(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2335,6 +2341,9 @@ export async function ActionsAutomationAxiosParamCreator_MarkAsReadNotificationA
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (workspaceId !== undefined) {
         localVarQueryParameter['workspaceId'] = workspaceId;
     }
@@ -2385,6 +2394,9 @@ export async function ActionsAutomationAxiosParamCreator_TestExistingNotificatio
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -2443,6 +2455,9 @@ export async function ActionsAutomationAxiosParamCreator_TestNotificationChannel
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -2505,6 +2520,9 @@ export async function ActionsAutomationAxiosParamCreator_TriggerAutomation(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -2568,6 +2586,9 @@ export async function ActionsAutomationAxiosParamCreator_TriggerExistingAutomati
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -3117,6 +3138,9 @@ export async function AutomationsAutomationAxiosParamCreator_TriggerAutomation(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -3180,6 +3204,9 @@ export async function AutomationsAutomationAxiosParamCreator_TriggerExistingAuto
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -3382,6 +3409,9 @@ export async function NotificationChannelsAutomationAxiosParamCreator_GetNotific
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (workspaceId !== undefined) {
         localVarQueryParameter['workspaceId'] = workspaceId;
     }
@@ -3447,6 +3477,9 @@ export async function NotificationChannelsAutomationAxiosParamCreator_MarkAsRead
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -3489,6 +3522,9 @@ export async function NotificationChannelsAutomationAxiosParamCreator_MarkAsRead
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (workspaceId !== undefined) {
         localVarQueryParameter['workspaceId'] = workspaceId;
     }
@@ -3539,6 +3575,9 @@ export async function NotificationChannelsAutomationAxiosParamCreator_TestExisti
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -3597,6 +3636,9 @@ export async function NotificationChannelsAutomationAxiosParamCreator_TestNotifi
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [

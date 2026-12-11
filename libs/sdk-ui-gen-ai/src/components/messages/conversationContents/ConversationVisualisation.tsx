@@ -149,9 +149,10 @@ export function ConversationVisualisation({
         const items = getKdaDrillableItems(
             { insight: visualization.insight },
             enableDrilling && enableChangeAnalysis,
+            enableSecondGranularities,
         );
         return items.length ? items : undefined;
-    }, [enableChangeAnalysis, visualization, enableDrilling]);
+    }, [enableChangeAnalysis, visualization, enableDrilling, enableSecondGranularities]);
 
     const handleSdkError = useCallback(
         (error: GoodDataSdkError) => {

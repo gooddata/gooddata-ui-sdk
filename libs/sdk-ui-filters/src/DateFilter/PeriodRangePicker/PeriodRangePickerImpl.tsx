@@ -34,6 +34,7 @@ import * as rcUkUA from "@rc-component/picker/locale/uk_UA";
 import * as rcViVN from "@rc-component/picker/locale/vi_VN";
 import * as rcZhCN from "@rc-component/picker/locale/zh_CN";
 import * as rcZhTW from "@rc-component/picker/locale/zh_TW";
+import cx from "classnames";
 import { format, isValid, parse } from "date-fns";
 import { defaultImport } from "default-import";
 import { type MessageDescriptor, defineMessages, useIntl } from "react-intl";
@@ -41,7 +42,12 @@ import { type MessageDescriptor, defineMessages, useIntl } from "react-intl";
 import { type ILocale, useDebounce, useDebouncedState } from "@gooddata/sdk-ui";
 import { useIdPrefixed } from "@gooddata/sdk-ui-kit";
 
-import { DEFAULT_DATE_FORMAT, platformDateFnsFormat } from "../constants/Platform.js";
+import {
+    DEFAULT_DATE_FORMAT,
+    TIME_FORMAT_WITH_SECONDS_WITH_SEPARATOR,
+    TIME_FORMAT_WITH_SEPARATOR,
+    platformDateFnsFormat,
+} from "../constants/Platform.js";
 import { InputErrorMessage } from "../DateRangePicker/InputErrorMessage.js";
 import { formatAbsoluteDateRange } from "../utils/FormattingUtils.js";
 import { dateToPeriodLiteral, periodLiteralToFirstDate } from "../utils/periodLiterals.js";
@@ -66,12 +72,14 @@ import {
     isBlockingFieldError,
     resolveFieldErrorKind,
 } from "./periodRangePickerAccessibility.js";
+import { PeriodTimeField } from "./PeriodTimeField.js";
 import { PreviewAnnouncer } from "./PreviewAnnouncer.js";
 import {
     type IPeriodRange,
     type IPeriodRangePickerProps,
     type PeriodRangePickerGranularity,
 } from "./types.js";
+import { usePeriodRangeTimes } from "./usePeriodRangeTimes.js";
 import { YearPageAnchorContext, YearRangePanel, useYearPageAnchor } from "./YearRangePanel.js";
 
 type PickerLocale = NonNullable<ComponentProps<typeof DateFnsRangePicker>["locale"]>;
@@ -149,6 +157,12 @@ export const PREVIEW_ANNOUNCEMENT_DELAY = 1000;
 
 const messages = defineMessages({
     dateFormatLabel: { id: "filters.staticPeriod.dateFormatLabel" },
+    timeFormatLabel: { id: "filters.staticPeriod.timeFormatLabel" },
+    timeFormatLabelWithSeconds: { id: "filters.staticPeriod.timeFormatLabelWithSeconds" },
+    startTime: { id: "filters.staticPeriod.timeFrom" },
+    endTime: { id: "filters.staticPeriod.timeTo" },
+    startTimeAfterEndTime: { id: "filters.staticPeriod.errors.startTimeAfterEndTime" },
+    endTimeBeforeStartTime: { id: "filters.staticPeriod.errors.endTimeBeforeStartTime" },
 });
 
 // rc-picker's locale files carry the same ESM-`export default`-without-`"type": "module"` packaging quirk as
@@ -338,8 +352,8 @@ function isPeriodOrderReversed(
  */
 export function PeriodRangePickerImpl({
     granularity,
-    range,
-    onRangeChange,
+    range: rangeWithTime,
+    onRangeChange: onRangeWithTimeChange,
     isMobile,
     weekStart = "Sunday",
     withoutApply = false,
@@ -348,18 +362,44 @@ export function PeriodRangePickerImpl({
     customRangeHint,
     onValidityChange,
     shouldOverlayDatePicker = false,
+    isTimeEnabled = false,
+    isSecondsEnabled = false,
 }: IPeriodRangePickerProps) {
     const intl = useIntl();
     const wrapperRef = useRef<HTMLDivElement | null>(null);
     const [overlayHost, setOverlayHost] = useState<HTMLDivElement | null>(null);
     const debouncedSubmitForm = useDebounce(submitForm, 0);
 
-    const hintId = useIdPrefixed("gd-period-range-picker-hint");
-    const startErrorId = useIdPrefixed("gd-period-range-picker-start-error");
-    const endErrorId = useIdPrefixed("gd-period-range-picker-end-error");
-    const startInputId = useIdPrefixed("gd-period-range-picker-start-input");
-    const endInputId = useIdPrefixed("gd-period-range-picker-end-input");
+    const {
+        isTimeMode,
+        range,
+        onRangeChange,
+        times,
+        reportedTimes,
+        timesRef,
+        lastEditedTimeSide,
+        noteDateEdit,
+        typingTimes,
+        changeTime,
+        commitTime,
+        isTimeOrderReversed,
+    } = usePeriodRangeTimes({
+        granularity,
+        range: rangeWithTime,
+        onRangeChange: onRangeWithTimeChange,
+        isTimeEnabled,
+        isSecondsEnabled,
+    });
+
+    const idBase = useIdPrefixed("gd-period-range-picker");
+    const hintId = `${idBase}-hint`;
+    const startErrorId = `${idBase}-start-error`;
+    const endErrorId = `${idBase}-end-error`;
+    const startInputId = `${idBase}-start-input`;
+    const endInputId = `${idBase}-end-input`;
     const inputIds = useMemo(() => ({ start: startInputId, end: endInputId }), [startInputId, endInputId]);
+    const startTimeId = `${idBase}-start-time`;
+    const endTimeId = `${idBase}-end-time`;
 
     const pickerMode = GRANULARITY_TO_PICKER_MODE[granularity];
     // A new `value` makes rc-picker reload both fields from `range`; bumping this forces one while `range`
@@ -414,6 +454,7 @@ export function PeriodRangePickerImpl({
             setLiveValue(dates);
             if (info.range) {
                 setLastEditedSide(info.range);
+                noteDateEdit(info.range);
                 // A picked date reaches the field's text one render after rc-picker moves focus to the other
                 // field, so the blur of that move would otherwise still see the field blank.
                 if (dates[info.range === "start" ? 0 : 1]) {
@@ -425,7 +466,7 @@ export function PeriodRangePickerImpl({
             }
             followYearPageEdit(dates, info);
         },
-        [followYearPageEdit],
+        [followYearPageEdit, noteDateEdit],
     );
 
     // Opening the calendar is fully controlled by us, not rc-picker: rc-picker also asks to open on every
@@ -545,6 +586,9 @@ export function PeriodRangePickerImpl({
         liveValue[1] &&
         isPeriodOrderReversed(granularity, liveValue[0], liveValue[1], weekStart),
     );
+    const isTimeOrderError = isTimeOrderReversed(liveValue, times);
+    // A time is checked once it is left, as a date is: typing "18" passes through "01".
+    const isTimeBeingTyped = typingTimes[lastEditedTimeSide];
 
     // Plain render-time derivations, not state - the empty and invalid messages are gated on `checkedFields`
     // and sourced from `fieldRawState` (see handleFieldStateChange above) so they agree with the same signals
@@ -620,9 +664,9 @@ export function PeriodRangePickerImpl({
         [granularity, dayFieldFormat, weekStartLocaleKey],
     );
 
-    // Day fields already spell out exact days, so a preview there would just repeat the inputs. Every other
-    // granularity shows a period token that hides which days the filter will actually cover.
-    const showRangePreview = granularity !== "GDC.time.date";
+    // Day fields already spell out exact days, so a preview would just repeat them, unless their times are in
+    // fields of their own. Every other granularity shows a period token that hides which days it covers.
+    const showRangePreview = granularity !== "GDC.time.date" || isTimeMode;
 
     // Derived from `liveValue`, not from the committed `range` prop: after the first calendar cell click the
     // committed range is still the previous one while the field already shows the new period, so a preview
@@ -636,16 +680,47 @@ export function PeriodRangePickerImpl({
     // reversed ends are excluded for the same reason, since that range can never be applied.
     const previewRange = useMemo(() => {
         const [start, end] = liveValue;
-        if (!isRangeValid || isDateOrderError || !start || !end) {
+        // While the time being typed reverses the range, the preview keeps the times the range was reported with.
+        const previewTimes = isTimeOrderError && isTimeBeingTyped ? reportedTimes : times;
+        if (
+            !isRangeValid ||
+            isDateOrderError ||
+            isTimeOrderReversed(liveValue, previewTimes) ||
+            !start ||
+            !end
+        ) {
             return undefined;
+        }
+        // Formatted like the filter button's own title, so it falls back to the same format that does.
+        const previewDateFormat = dateFormat ?? DEFAULT_DATE_FORMAT;
+        if (isTimeMode) {
+            return formatAbsoluteDateRange(
+                `${format(start, platformDateFnsFormat)} ${previewTimes.start}`,
+                `${format(end, platformDateFnsFormat)} ${previewTimes.end}`,
+                previewDateFormat +
+                    (isSecondsEnabled ? TIME_FORMAT_WITH_SECONDS_WITH_SEPARATOR : TIME_FORMAT_WITH_SEPARATOR),
+            );
         }
         return formatAbsoluteDateRange(
             resolveSelectedBoundary(granularity, start, "start", weekStart),
             resolveSelectedBoundary(granularity, end, "end", weekStart),
-            // Formatted like the filter button's own title, so it falls back to the same format that does.
-            dateFormat ?? DEFAULT_DATE_FORMAT,
+            previewDateFormat,
         );
-    }, [isRangeValid, isDateOrderError, liveValue, granularity, weekStart, dateFormat]);
+    }, [
+        isRangeValid,
+        isDateOrderError,
+        isTimeOrderError,
+        isTimeBeingTyped,
+        isTimeOrderReversed,
+        liveValue,
+        isTimeMode,
+        times,
+        reportedTimes,
+        isSecondsEnabled,
+        granularity,
+        weekStart,
+        dateFormat,
+    ]);
 
     // Announced from its own region rather than from the preview, which changes on every keystroke and would
     // be read over the characters still being typed. Debouncing holds the announcement until typing stops.
@@ -674,7 +749,12 @@ export function PeriodRangePickerImpl({
                 start && end && isPeriodOrderReversed(granularity, start, end, weekStart)
                     ? "order"
                     : undefined;
-            if (from === undefined || to === undefined || isBlockingFieldError(orderKind)) {
+            if (
+                from === undefined ||
+                to === undefined ||
+                isBlockingFieldError(orderKind) ||
+                isTimeOrderReversed(liveValueRef.current, timesRef.current)
+            ) {
                 commitField(side);
                 return;
             }
@@ -682,8 +762,54 @@ export function PeriodRangePickerImpl({
             onRangeChange({ from, to });
             debouncedSubmitForm();
         },
-        [resolveSideValue, granularity, weekStart, commitField, onRangeChange, debouncedSubmitForm],
+        [
+            resolveSideValue,
+            granularity,
+            weekStart,
+            isTimeOrderReversed,
+            timesRef,
+            commitField,
+            onRangeChange,
+            debouncedSubmitForm,
+        ],
     );
+
+    // Enter in a time field applies a complete, valid range, as in a date field. The field reports its time just
+    // before (onCommit). A missing or unparsable date gets its error shown instead.
+    const handleTimeEnter = useCallback(() => {
+        if (withoutApply) {
+            return;
+        }
+        const from = resolveSideValue("start");
+        const to = resolveSideValue("end");
+        if (from === undefined) {
+            commitField("start");
+        }
+        if (to === undefined) {
+            commitField("end");
+        }
+        const [start, end] = liveValueRef.current;
+        if (
+            from === undefined ||
+            to === undefined ||
+            (start && end && isPeriodOrderReversed(granularity, start, end, weekStart)) ||
+            isTimeOrderReversed(liveValueRef.current, timesRef.current)
+        ) {
+            return;
+        }
+        onRangeChange({ from, to });
+        debouncedSubmitForm();
+    }, [
+        withoutApply,
+        resolveSideValue,
+        commitField,
+        granularity,
+        weekStart,
+        isTimeOrderReversed,
+        timesRef,
+        onRangeChange,
+        debouncedSubmitForm,
+    ]);
 
     // rc-picker resets every value not committed yet when Escape closes the calendar, so a valid typed value is
     // committed first, as blur would. Unparsable text is not committed, as on blur.
@@ -696,6 +822,51 @@ export function PeriodRangePickerImpl({
             }
         },
         [range, onRangeChange, resolveSideValue],
+    );
+
+    // The time order error is shown on the time edited last once it is left or Enter is pressed in it, unless that
+    // side already shows a date error. A date edited after it holds the error back the same way while it is typed.
+    const timeErrorSide =
+        isTimeOrderError &&
+        !isTimeBeingTyped &&
+        !typingFields[lastEditedTimeSide] &&
+        fieldErrorKind[lastEditedTimeSide] === undefined
+            ? lastEditedTimeSide
+            : undefined;
+
+    const closeCalendar = useCallback(() => setOpen(false), []);
+
+    const renderTimeField = useCallback(
+        (side: PeriodRangeSide) => (
+            <PeriodTimeField
+                id={side === "start" ? startTimeId : endTimeId}
+                label={intl.formatMessage(side === "start" ? messages.startTime : messages.endTime)}
+                value={times[side]}
+                withSeconds={isSecondsEnabled}
+                hintId={hintId}
+                errorId={side === "start" ? startErrorId : endErrorId}
+                hasError={timeErrorSide === side}
+                onFocus={closeCalendar}
+                onChange={(time) => changeTime(side, time)}
+                onCommit={() => commitTime(side)}
+                onEnter={handleTimeEnter}
+            />
+        ),
+        [
+            startTimeId,
+            endTimeId,
+            intl,
+            times,
+            isSecondsEnabled,
+            hintId,
+            startErrorId,
+            endErrorId,
+            timeErrorSide,
+            closeCalendar,
+            changeTime,
+            commitTime,
+            handleTimeEnter,
+        ],
     );
 
     const accessibility = useMemo<IPeriodRangeAccessibility>(
@@ -721,6 +892,7 @@ export function PeriodRangePickerImpl({
             onEnterCommit: handleEnterCommit,
             onEscapeCommit: handleEscapeCommit,
             ignoreEnter: withoutApply,
+            renderTimeField: isTimeMode ? renderTimeField : undefined,
         }),
         [
             intl,
@@ -739,6 +911,8 @@ export function PeriodRangePickerImpl({
             handleEnterCommit,
             handleEscapeCommit,
             withoutApply,
+            isTimeMode,
+            renderTimeField,
         ],
     );
 
@@ -746,7 +920,12 @@ export function PeriodRangePickerImpl({
         const kind = fieldErrorKind[side];
         switch (kind) {
             case undefined:
-                return undefined;
+                if (side !== timeErrorSide) {
+                    return undefined;
+                }
+                return intl.formatMessage(
+                    side === "start" ? messages.startTimeAfterEndTime : messages.endTimeBeforeStartTime,
+                );
             case "order":
                 return intl.formatMessage({ id: ORDER_ERROR_MESSAGE_ID });
             case "empty":
@@ -816,49 +995,59 @@ export function PeriodRangePickerImpl({
     // calendar, so a "Type or select" placeholder would mislead them.
     const placeholder = displayFormat;
 
+    const rangePicker = (
+        <PeriodRangeAccessibilityContext.Provider value={accessibility}>
+            <YearPageAnchorContext.Provider value={isYear ? yearPageAnchorYear : undefined}>
+                <DateFnsRangePicker
+                    picker={pickerMode}
+                    id={inputIds}
+                    value={value}
+                    onChange={handleChange}
+                    onCalendarChange={handleCalendarChange}
+                    onFocus={handleYearPageFocus}
+                    onBlur={handleFieldBlur}
+                    open={open}
+                    onOpenChange={handleOpenChange}
+                    onClick={openCalendar}
+                    pickerValue={isYear ? yearPickerValue : undefined}
+                    onPickerValueChange={isYear ? handleYearPickerValueChange : undefined}
+                    getPopupContainer={getPopupContainer}
+                    locale={locale}
+                    format={fieldFormats}
+                    placeholder={[placeholder, placeholder]}
+                    allowClear={false}
+                    order={false}
+                    allowEmpty={[true, true]}
+                    // Without this the picker overwrites a field's text with the
+                    // formatted committed value the moment the field goes inactive - so text that
+                    // failed to parse vanishes on blur and its "invalid format" error is replaced by
+                    // "empty".
+                    preserveInvalidOnBlur
+                    components={{ input: AccessibleFieldInput, year: YearRangePanel }}
+                />
+            </YearPageAnchorContext.Provider>
+        </PeriodRangeAccessibilityContext.Provider>
+    );
+
     return (
         <div
-            className={
-                isMobile
-                    ? "gd-period-range-picker gd-period-range-picker-mobile s-period-range-picker"
-                    : "gd-period-range-picker s-period-range-picker"
-            }
+            className={cx("gd-period-range-picker", "s-period-range-picker", {
+                "gd-period-range-picker-mobile": isMobile,
+                "gd-period-range-picker--with-time": isTimeMode,
+            })}
             ref={wrapperRef}
             onMouseDown={handleMouseDown}
         >
-            <PeriodRangeAccessibilityContext.Provider value={accessibility}>
-                <YearPageAnchorContext.Provider value={isYear ? yearPageAnchorYear : undefined}>
-                    <DateFnsRangePicker
-                        picker={pickerMode}
-                        id={inputIds}
-                        value={value}
-                        onChange={handleChange}
-                        onCalendarChange={handleCalendarChange}
-                        onFocus={handleYearPageFocus}
-                        onBlur={handleFieldBlur}
-                        open={open}
-                        onOpenChange={handleOpenChange}
-                        onClick={openCalendar}
-                        pickerValue={isYear ? yearPickerValue : undefined}
-                        onPickerValueChange={isYear ? handleYearPickerValueChange : undefined}
-                        getPopupContainer={getPopupContainer}
-                        locale={locale}
-                        format={fieldFormats}
-                        placeholder={[placeholder, placeholder]}
-                        allowClear={false}
-                        order={false}
-                        allowEmpty={[true, true]}
-                        // Without this the picker overwrites a field's text with the
-                        // formatted committed value the moment the field goes inactive - so text that
-                        // failed to parse vanishes on blur and its "invalid format" error is replaced by
-                        // "empty".
-                        preserveInvalidOnBlur
-                        components={{ input: AccessibleFieldInput, year: YearRangePanel }}
-                    />
-                </YearPageAnchorContext.Provider>
-            </PeriodRangeAccessibilityContext.Provider>
+            {rangePicker}
             <div id={hintId} className="gd-period-range-picker__hint">
                 {intl.formatMessage(messages.dateFormatLabel, { format: displayFormat })}
+                {isTimeMode ? (
+                    <div>
+                        {intl.formatMessage(
+                            isSecondsEnabled ? messages.timeFormatLabelWithSeconds : messages.timeFormatLabel,
+                        )}
+                    </div>
+                ) : null}
                 {customRangeHint}
             </div>
             <InputErrorMessage descriptionId={startErrorId} errorText={getFieldErrorMessage("start")} />

@@ -8,6 +8,7 @@ import { type IntlShape } from "react-intl";
 import { ClientFormatterFacade } from "@gooddata/number-formatter";
 import { type ITheme, isMeasureFormatInPercent } from "@gooddata/sdk-model";
 import { type ChartType, VisualizationTypes } from "@gooddata/sdk-ui";
+import { elementScale } from "@gooddata/sdk-ui-kit";
 import { buildTooltipLocalizedStrings, getLighterColor, isPatternObject } from "@gooddata/sdk-ui-vis-commons";
 import { _compact, _isEmpty, _merge } from "@gooddata/util";
 
@@ -409,20 +410,28 @@ export function getTooltipPositionInViewPort(
     labelHeight: number,
     point: IUnsafeTooltipPositionerPointObject,
 ): { x: number; y: number } {
+    const containerRect = this.chart.container.getBoundingClientRect();
+    const { top: containerTop, left: containerLeft } = containerRect;
+    // The position is worked out in the chart's own pixels, which a transform around the chart scales
+    // on screen. The tooltip and its distance from the point stay at screen size, so both are
+    // converted to the chart's pixels first. The height is passed so that labelHeight +
+    // verticalOffset, which getTooltipPositionInChartContainer subtracts from the point, comes out at
+    // screen size; this breaks if that function uses labelHeight any other way.
+    const scale = elementScale(this.chart.container, containerRect);
+    const verticalOffset = getTooltipVerticalOffset(chartType, stacking, point);
     const { x, y } = getTooltipPositionInChartContainer.call(
         this,
         chartType,
         stacking,
-        labelWidth,
-        labelHeight,
+        labelWidth / scale.x,
+        (labelHeight + verticalOffset) / scale.y - verticalOffset,
         point,
     );
-    const { top: containerTop, left: containerLeft } = this.chart.container.getBoundingClientRect();
     const leftOffset = window.scrollX + containerLeft - getHighchartTooltipLeftOffset(chartType);
     const topOffset = window.scrollY + containerTop - getHighchartTooltipTopOffset(chartType);
 
-    const posX = isTooltipShownInFullScreen() ? leftOffset : leftOffset + x;
-    const posY = topOffset + y;
+    const posX = isTooltipShownInFullScreen() ? leftOffset : leftOffset + x * scale.x;
+    const posY = topOffset + y * scale.y;
 
     const minPosY = TOOLTIP_VIEWPORT_MARGIN_TOP - TOOLTIP_PADDING + window.scrollY;
     const posYLimited = posY < minPosY ? minPosY : posY;
@@ -470,19 +479,22 @@ function formatTooltip(
 ) {
     const { chart } = this.series;
 
+    // when brushing, do not show tooltip
+    if ((chart as IExtendedChart).mouseIsDown) {
+        return false;
+    }
+
     const pointColor = getColorFromHighchartsPointColor(this.color);
 
-    const chartWidth = (chart as IExtendedChart).spacingBox?.width;
+    const { spacingBox } = chart as IExtendedChart;
+    // spacingBox is in chart pixels, but the tooltip is drawn without the chart's scaling transform,
+    // so it is sized in screen pixels.
+    const chartWidth = spacingBox && spacingBox.width * elementScale(chart.container).x;
     const isFullScreenTooltip = isTooltipShownInFullScreen();
     const maxTooltipContentWidth = isFullScreenTooltip
         ? chartWidth
         : Math.min(chartWidth!, TOOLTIP_MAX_WIDTH);
     const isDrillable = this.drilldown;
-
-    // when brushing, do not show tooltip
-    if ((chart as IExtendedChart).mouseIsDown) {
-        return false;
-    }
 
     const strokeStyle = pointColor ? `border-top-color: ${pointColor};` : "";
     const tooltipStyle = isFullScreenTooltip ? `width: ${maxTooltipContentWidth}px;` : "";

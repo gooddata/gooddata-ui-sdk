@@ -4,6 +4,8 @@ import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "
 
 import { _debounce } from "@gooddata/util";
 
+import { elementScale } from "../utils/elementScale.js";
+
 /**
  * @internal
  */
@@ -52,7 +54,11 @@ export function ResponsiveText({
 
         if (typeof currentFontSize === "number") {
             const { scrollWidth, scrollHeight } = containerRef.current;
-            const { width, height } = containerRef.current.getBoundingClientRect();
+            const rect = containerRef.current.getBoundingClientRect();
+            // The text is fitted at its layout size; a transform around it scales the fit with it.
+            const scale = elementScale(containerRef.current, rect);
+            const width = rect.width / scale.x;
+            const height = rect.height / scale.y;
 
             const widthRatio = Math.round(width) / scrollWidth;
             let ratio = widthRatio;

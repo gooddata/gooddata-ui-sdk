@@ -62,6 +62,11 @@ export function DefaultUiListboxInteractiveItemComponent<T>({
             ) : (
                 titleElement
             )}
+            {item.trailingText ? (
+                <span className={e("item-trailing")} dir="auto" title={item.trailingText}>
+                    {item.trailingText}
+                </span>
+            ) : null}
             {item.tooltip ? (
                 <>
                     <UiTooltip

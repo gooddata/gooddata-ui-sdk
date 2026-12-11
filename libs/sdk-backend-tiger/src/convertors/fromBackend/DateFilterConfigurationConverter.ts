@@ -329,7 +329,7 @@ export interface IWrappedDateFilterConfig {
     selectedOption: string;
     allTime?: IDateFilterBase;
     emptyValues?: IDateFilterBase;
-    absoluteForm?: IDateFilterBase;
+    absoluteForm?: IDateFilterAbsoluteForm;
     relativeForm?: IDateFilterRelativeForm;
     absolutePresets?: IDateFilterAbsolutePreset[];
     relativePresets?: IDateFilterRelativePreset[];
@@ -352,6 +352,10 @@ interface IDateFilterAbsolutePreset extends IDateFilterBase {
     to: DateString;
 }
 
+interface IDateFilterAbsoluteForm extends IDateFilterBase {
+    granularities?: DateFilterGranularity[];
+}
+
 interface IDateFilterRelativeForm extends IDateFilterBase {
     granularities: DateFilterGranularity[];
 }
@@ -370,10 +374,13 @@ const convertEmptyValues = (emptyValues: IDateFilterBase): IEmptyValuesDateFilte
     };
 };
 
-const convertAbsoluteForm = (absoluteForm: IDateFilterBase): IAbsoluteDateFilterForm => {
+const convertAbsoluteForm = (absoluteForm: IDateFilterAbsoluteForm): IAbsoluteDateFilterForm => {
+    const { granularities, ...other } = absoluteForm;
+
     return {
         type: "absoluteForm",
-        ...absoluteForm,
+        ...other,
+        ...(granularities ? { availableGranularities: granularities.filter(isDateFilterGranularity) } : {}),
     };
 };
 

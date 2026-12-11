@@ -64,6 +64,8 @@ export function UiConfigEditor({
     labels,
     diagnostics,
     renderContextMenu,
+    toolbarStart,
+    languageSwitcherPlacement = "start",
     label,
     placeholder,
     readOnly = false,
@@ -351,6 +353,8 @@ export function UiConfigEditor({
                 canAutoFormat={canAutoFormat}
                 onAutoFormat={handleBeautify}
                 renderContextMenu={renderContextMenu}
+                toolbarStart={toolbarStart}
+                languageSwitcherPlacement={languageSwitcherPlacement}
                 readOnly={readOnly}
                 disabled={disabled}
                 languageGroupName={languageGroupName}

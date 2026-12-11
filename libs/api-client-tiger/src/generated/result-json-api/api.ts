@@ -757,6 +757,9 @@ export async function ActionsApiAxiosParamCreator_AnalyzeCsv(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -815,6 +818,9 @@ export async function ActionsApiAxiosParamCreator_AnalyzeSav(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -870,6 +876,9 @@ export async function ActionsApiAxiosParamCreator_CollectCacheUsage(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -914,6 +923,9 @@ export async function ActionsApiAxiosParamCreator_ConvertGeoFile(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -973,6 +985,9 @@ export async function ActionsApiAxiosParamCreator_CustomGeoCollectionStagingUplo
     const localVarQueryParameter = {} as any;
     const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     if (file !== undefined) { 
         localVarFormParams.append('file', file as any);
@@ -1028,6 +1043,9 @@ export async function ActionsApiAxiosParamCreator_DeleteFiles(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -1090,6 +1108,9 @@ export async function ActionsApiAxiosParamCreator_ImportCsv(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -1152,6 +1173,9 @@ export async function ActionsApiAxiosParamCreator_ImportCustomGeoCollection(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -1214,6 +1238,9 @@ export async function ActionsApiAxiosParamCreator_ImportSav(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -1273,6 +1300,9 @@ export async function ActionsApiAxiosParamCreator_ListFiles(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -1321,6 +1351,9 @@ export async function ActionsApiAxiosParamCreator_ReadCsvFileManifests(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -1380,6 +1413,9 @@ export async function ActionsApiAxiosParamCreator_StagingUpload(
     const localVarQueryParameter = {} as any;
     const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     if (file !== undefined) { 
         localVarFormParams.append('file', file as any);
@@ -2208,6 +2244,9 @@ export async function CacheUsageApiAxiosParamCreator_CollectCacheUsage(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -2315,6 +2354,9 @@ export async function DataSourceFilesAnalysisApiAxiosParamCreator_AnalyzeCsv(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -2373,6 +2415,9 @@ export async function DataSourceFilesAnalysisApiAxiosParamCreator_AnalyzeSav(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -2577,6 +2622,9 @@ export async function DataSourceFilesDeletionApiAxiosParamCreator_DeleteFiles(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -2726,6 +2774,9 @@ export async function DataSourceFilesImportApiAxiosParamCreator_ImportCsv(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -2788,6 +2839,9 @@ export async function DataSourceFilesImportApiAxiosParamCreator_ImportSav(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -3003,6 +3057,9 @@ export async function DataSourceFilesListingApiAxiosParamCreator_ListFiles(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -3131,6 +3188,9 @@ export async function DataSourceFilesManifestReadApiAxiosParamCreator_ReadCsvFil
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     
     const consumes = [
@@ -3277,6 +3337,9 @@ export async function DataSourceStagingLocationApiAxiosParamCreator_StagingUploa
     const localVarQueryParameter = {} as any;
     const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
     if (file !== undefined) { 
         localVarFormParams.append('file', file as any);
@@ -3412,6 +3475,9 @@ export async function OGCAPIFeaturesApiAxiosParamCreator_GetCollectionItems(
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (limit !== undefined) {
         localVarQueryParameter['limit'] = limit;
     }
@@ -3472,6 +3538,9 @@ export async function OGCAPIFeaturesApiAxiosParamCreator_GetCustomCollectionItem
     const localVarHeaderParameter = {} as any;
     const localVarQueryParameter = {} as any;
 
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
     if (limit !== undefined) {
         localVarQueryParameter['limit'] = limit;
     }

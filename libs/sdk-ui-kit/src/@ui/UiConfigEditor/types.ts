@@ -147,6 +147,16 @@ export interface IUiConfigEditorProps {
      */
     renderContextMenu?: (props: IUiConfigEditorContextMenuProps) => ReactNode;
     /**
+     * Content at the start of the toolbar, for example a view switch. Use form controls only: a
+     * disabled editor disables them through a `fieldset`, which does not disable links.
+     */
+    toolbarStart?: ReactNode;
+    /**
+     * Where the language switcher sits in the toolbar: at the start, after `toolbarStart`, or at
+     * the end, after the Auto-format action. Defaults to `"start"`.
+     */
+    languageSwitcherPlacement?: "start" | "end";
+    /**
      * Accessible name for the editor, wired to its aria-label. CodeMirror has no labellable input
      * element, so a visible caption cannot be attached with `htmlFor` — pass its text here too.
      */

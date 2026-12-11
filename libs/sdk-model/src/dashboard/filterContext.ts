@@ -996,6 +996,27 @@ export function dashboardFilterObjRef(filter: FilterContextItem): ObjRef | undef
 }
 
 /**
+ * Returns granularity of the dashboard date filter.
+ *
+ * @remarks
+ * It is the granularity of a date filter and of an absolute date filter with granularity. Any other filter,
+ * including a date filter with a period parameter, has none, so `undefined` is returned.
+ *
+ * @alpha
+ */
+export function dashboardFilterGranularity(
+    filter: FilterContextItem,
+): DateFilterGranularity | DatePeriodGranularity | undefined {
+    if (isDashboardDateFilter(filter)) {
+        return filter.dateFilter.granularity;
+    }
+    if (isDashboardAbsoluteGranularityDateFilter(filter)) {
+        return filter.dashboardAbsoluteGranularityDateFilter.granularity;
+    }
+    return undefined;
+}
+
+/**
  * Returns local identifier of the dashboard filter.
  *
  * @alpha

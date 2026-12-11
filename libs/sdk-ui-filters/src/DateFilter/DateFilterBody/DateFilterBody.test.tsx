@@ -398,7 +398,7 @@ describe("ExtendedDateFilterBody", () => {
             fireEvent.click(screen.getByRole("button", { name: /Custom range/i }));
 
             const [startInput, endInput] = await waitFor(() => {
-                const elements = document.querySelectorAll<HTMLInputElement>(".rc-picker input");
+                const elements = document.querySelectorAll<HTMLInputElement>(".rc-picker input[date-range]");
                 expect(elements).toHaveLength(2);
                 return Array.from(elements);
             });
@@ -417,6 +417,30 @@ describe("ExtendedDateFilterBody", () => {
                     to: "2026-06",
                 });
             });
+        });
+
+        it("keeps the time of the days and saves a changed one on the Days tab", async () => {
+            const onSelectedFilterOptionChange = vi.fn();
+            renderDateFilterBody({
+                filterOptions: { absoluteForm },
+                selectedFilterOption: { ...absoluteForm, from: "2026-03-01 09:15", to: "2026-03-31 17:30" },
+                onSelectedFilterOptionChange,
+                isAbsoluteDateFilterGranularityEnabled: true,
+            });
+            fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
+
+            const endTime = await screen.findByLabelText("End time");
+            expect(screen.getByLabelText("Start time")).toHaveValue("09:15");
+            fireEvent.change(endTime, { target: { value: "18:00" } });
+            fireEvent.blur(endTime);
+
+            expect(onSelectedFilterOptionChange).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    type: "absoluteForm",
+                    from: "2026-03-01 09:15",
+                    to: "2026-03-31 18:00",
+                }),
+            );
         });
 
         it("should switch to the empty option of the clicked granularity tab, keeping the identity and empty value handling", () => {
@@ -459,7 +483,7 @@ describe("ExtendedDateFilterBody", () => {
                 to: "2026-05",
             };
             const getFields = () =>
-                Array.from(document.querySelectorAll<HTMLInputElement>(".rc-picker input"));
+                Array.from(document.querySelectorAll<HTMLInputElement>(".rc-picker input[date-range]"));
             const expectFieldValues = (values: string[]) =>
                 waitFor(() => expect(getFields().map((input) => input.value)).toEqual(values));
 
@@ -487,6 +511,65 @@ describe("ExtendedDateFilterBody", () => {
             await expectFieldValues(["2025", "2026"]);
         });
 
+        describe("a field emptied before the tab is left", () => {
+            const storedQuarters: IUiAbsoluteGranularityDateFilterForm = {
+                localIdentifier: "ABSOLUTE_FORM",
+                type: "absoluteGranularityForm",
+                name: "",
+                visible: true,
+                granularity: "GDC.time.quarter",
+                from: "2026-3",
+                to: "2026-3",
+            };
+            const getFields = () =>
+                Array.from(document.querySelectorAll<HTMLInputElement>(".rc-picker input"));
+            const expectFieldValues = (values: string[]) =>
+                waitFor(() => expect(getFields().map((input) => input.value)).toEqual(values));
+            const switchTab = (granularity: string) =>
+                fireEvent.click(document.querySelector<HTMLElement>(`.s-granularity-${granularity}`)!);
+
+            it("shows the value the tab had, as only Apply changes the range", async () => {
+                renderStatefulDateFilterBody({
+                    filterOptions: { absoluteForm },
+                    selectedFilterOption: storedQuarters,
+                    isAbsoluteDateFilterGranularityEnabled: true,
+                });
+                fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
+                await expectFieldValues(["Q3/2026", "Q3/2026"]);
+
+                const [start] = getFields();
+                fireEvent.focus(start);
+                fireEvent.change(start, { target: { value: "" } });
+                fireEvent.change(start, { target: { value: "Q2" } });
+                switchTab("year");
+                await expectFieldValues(["", ""]);
+                switchTab("quarter");
+
+                await expectFieldValues(["Q3/2026", "Q3/2026"]);
+            });
+
+            it("keeps a side empty that the tab never had", async () => {
+                renderStatefulDateFilterBody({
+                    filterOptions: { absoluteForm },
+                    selectedFilterOption: storedQuarters,
+                    isAbsoluteDateFilterGranularityEnabled: true,
+                });
+                fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
+                switchTab("year");
+                await expectFieldValues(["", ""]);
+                const [startYear] = getFields();
+                fireEvent.focus(startYear);
+                fireEvent.change(startYear, { target: { value: "2025" } });
+                fireEvent.blur(startYear);
+
+                switchTab("quarter");
+                await expectFieldValues(["Q3/2026", "Q3/2026"]);
+                switchTab("year");
+
+                await expectFieldValues(["2025", ""]);
+            });
+        });
+
         it("shows the days again when the user goes back to the Days tab", async () => {
             const storedDays: IUiAbsoluteDateFilterForm = {
                 ...absoluteForm,
@@ -496,9 +579,9 @@ describe("ExtendedDateFilterBody", () => {
             const expectFieldValues = (values: string[]) =>
                 waitFor(() =>
                     expect(
-                        Array.from(document.querySelectorAll<HTMLInputElement>(".rc-picker input")).map(
-                            (input) => input.value,
-                        ),
+                        Array.from(
+                            document.querySelectorAll<HTMLInputElement>(".rc-picker input[date-range]"),
+                        ).map((input) => input.value),
                     ).toEqual(values),
                 );
 
@@ -546,6 +629,76 @@ describe("ExtendedDateFilterBody", () => {
             },
         );
 
+        describe("opening a period form again after the other one", () => {
+            const relativeForm: IUiRelativeDateFilterForm = {
+                localIdentifier: "RELATIVE_FORM",
+                type: "relativeForm",
+                name: "",
+                visible: true,
+                granularity: "GDC.time.month",
+            };
+            const goBack = () =>
+                fireEvent.click(screen.getByRole("button", { name: "Back to the parent menu" }));
+            const openForm = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+
+            it("shows the static period the filter had, not the default one", async () => {
+                const storedMonths: IUiAbsoluteGranularityDateFilterForm = {
+                    localIdentifier: "ABSOLUTE_FORM",
+                    type: "absoluteGranularityForm",
+                    name: "",
+                    visible: true,
+                    granularity: "GDC.time.month",
+                    from: "2011-01",
+                    to: "2011-03",
+                };
+                const expectFieldValues = (values: string[]) =>
+                    waitFor(() =>
+                        expect(
+                            Array.from(document.querySelectorAll<HTMLInputElement>(".rc-picker input")).map(
+                                (input) => input.value,
+                            ),
+                        ).toEqual(values),
+                    );
+                renderStatefulDateFilterBody({
+                    filterOptions: { absoluteForm, relativeForm },
+                    selectedFilterOption: storedMonths,
+                    availableGranularities: ["GDC.time.date", "GDC.time.month", "GDC.time.year"],
+                    isAbsoluteDateFilterGranularityEnabled: true,
+                });
+
+                openForm(/Static period/i);
+                await expectFieldValues(["1/2011", "3/2011"]);
+                goBack();
+                openForm(/Relative period/i);
+                goBack();
+                openForm(/Static period/i);
+
+                await expectFieldValues(["1/2011", "3/2011"]);
+                expect(document.querySelector(".s-granularity-month")).toHaveClass("is-active");
+            });
+
+            it("shows the relative period the filter had, not the default one", () => {
+                const getFieldValues = () =>
+                    screen
+                        .getAllByPlaceholderText("Type or select")
+                        .map((input) => (input as HTMLInputElement).value);
+                renderStatefulDateFilterBody({
+                    filterOptions: { absoluteForm, relativeForm },
+                    selectedFilterOption: { ...relativeForm, from: -5, to: -2 },
+                    availableGranularities: ["GDC.time.date", "GDC.time.month", "GDC.time.year"],
+                });
+
+                openForm(/Relative period/i);
+                expect(getFieldValues()).toEqual(["5 months ago", "2 months ago"]);
+                goBack();
+                openForm(/Static period/i);
+                goBack();
+                openForm(/Relative period/i);
+
+                expect(getFieldValues()).toEqual(["5 months ago", "2 months ago"]);
+            });
+        });
+
         it("does not navigate back to the option list when ArrowLeft is pressed inside a PeriodRangePicker field", async () => {
             renderDateFilterBody({
                 filterOptions: { absoluteForm },
@@ -557,7 +710,7 @@ describe("ExtendedDateFilterBody", () => {
 
             // PeriodRangePicker is lazy-loaded (see PeriodRangePicker.tsx), so its <input>s mount asynchronously.
             const input = await waitFor(() => {
-                const element = document.querySelector<HTMLInputElement>(".rc-picker input");
+                const element = document.querySelector<HTMLInputElement>(".rc-picker input[date-range]");
                 expect(element).toBeInTheDocument();
                 return element as HTMLInputElement;
             });
@@ -591,7 +744,7 @@ describe("ExtendedDateFilterBody", () => {
                 fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
 
                 const startInput = await waitFor(() => {
-                    const element = document.querySelector<HTMLInputElement>(".rc-picker input");
+                    const element = document.querySelector<HTMLInputElement>(".rc-picker input[date-range]");
                     expect(element).toBeInTheDocument();
                     return element as HTMLInputElement;
                 });
@@ -618,7 +771,7 @@ describe("ExtendedDateFilterBody", () => {
                 fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
 
                 const startInput = await waitFor(() => {
-                    const element = document.querySelector<HTMLInputElement>(".rc-picker input");
+                    const element = document.querySelector<HTMLInputElement>(".rc-picker input[date-range]");
                     expect(element).toBeInTheDocument();
                     return element as HTMLInputElement;
                 });
@@ -638,7 +791,9 @@ describe("ExtendedDateFilterBody", () => {
                 // from/to on a real switch) - correctly invalid on its own terms, so Apply stays disabled for
                 // that reason, not because of the old, already-unmounted picker's stale report.
                 await waitFor(() => {
-                    const newStartInput = document.querySelector<HTMLInputElement>(".rc-picker input");
+                    const newStartInput = document.querySelector<HTMLInputElement>(
+                        ".rc-picker input[date-range]",
+                    );
                     expect(newStartInput).toBeInTheDocument();
                     expect(newStartInput!.value).toBe("");
                 });
@@ -647,7 +802,7 @@ describe("ExtendedDateFilterBody", () => {
                 // Typing a complete, valid range into the freshly mounted picker proves it - not a stale
                 // leftover "false" - is what's now driving validity, and that it reports correctly on its own.
                 const [newStartInput, newEndInput] = Array.from(
-                    document.querySelectorAll<HTMLInputElement>(".rc-picker input"),
+                    document.querySelectorAll<HTMLInputElement>(".rc-picker input[date-range]"),
                 );
                 fireEvent.focus(newStartInput);
                 fireEvent.change(newStartInput, { target: { value: "3/2026" } });

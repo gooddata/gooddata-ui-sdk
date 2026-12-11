@@ -12,6 +12,7 @@ import {
     type IDashboardFilterReference,
     type IFilterContext,
     type ITempFilterContext,
+    dashboardFilterGranularity,
     dashboardFilterLocalIdentifier,
     dashboardFilterObjRef,
     dashboardFilterReferenceObjRef,
@@ -237,6 +238,10 @@ describe("absolute date filter with granularity in the filter context", () => {
         expect(dashboardFilterLocalIdentifier(granularityDateFilter)).toBe("granularityDateFilter");
     });
 
+    it("returns its granularity", () => {
+        expect(dashboardFilterGranularity(granularityDateFilter)).toBe("GDC.time.month");
+    });
+
     it.each<[boolean, string, unknown]>([
         ...InvalidInputTestCases,
         [false, "absolute date filter with granularity and data set", granularityDateFilter],
@@ -405,5 +410,22 @@ describe("dashboardFilterWithObjRef", () => {
 
     it("keeps the attribute filter without a reference", () => {
         expect(dashboardFilterWithObjRef(dashboardAttributeFilter, undefined)).toBe(dashboardAttributeFilter);
+    });
+});
+
+describe("dashboardFilterGranularity", () => {
+    it("returns the granularity of a dashboard date filter", () => {
+        expect(
+            dashboardFilterGranularity({
+                dateFilter: { type: "relative", granularity: "GDC.time.year", from: -1, to: 0 },
+            }),
+        ).toBe("GDC.time.year");
+    });
+
+    it("returns undefined for the filters without a granularity", () => {
+        expect(dashboardFilterGranularity(dashboardAttributeFilter)).toBeUndefined();
+        expect(
+            dashboardFilterGranularity(newDashboardParameterizedDateFilter(idRef("period", "parameter"))),
+        ).toBeUndefined();
     });
 });

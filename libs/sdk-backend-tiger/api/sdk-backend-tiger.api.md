@@ -1179,6 +1179,10 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
+    readonly enablePublisherVisualizationScaling: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
     readonly enableGenAiReportTakeaways: {
         type: "BOOLEAN";
         defaultValue: boolean;

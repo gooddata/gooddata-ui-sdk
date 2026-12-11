@@ -88,3 +88,38 @@ describe("convertDateFilterConfig - relativeForm granularities", () => {
         expect(result.relativeForm?.availableGranularities).toEqual(["GDC.time.month"]);
     });
 });
+
+describe("convertDateFilterConfig - absoluteForm granularities", () => {
+    const absoluteForm = { localIdentifier: "ABSOLUTE_FORM", name: "", visible: true };
+
+    it("should map granularities from the backend config to availableGranularities", () => {
+        const result = convertDateFilterConfig({
+            ...baseConfig,
+            absoluteForm: { ...absoluteForm, granularities: ["GDC.time.date", "GDC.time.month"] },
+        });
+
+        expect(result.absoluteForm).toEqual({
+            type: "absoluteForm",
+            ...absoluteForm,
+            availableGranularities: ["GDC.time.date", "GDC.time.month"],
+        });
+    });
+
+    it("should leave availableGranularities out when the backend config omits granularities", () => {
+        const result = convertDateFilterConfig({ ...baseConfig, absoluteForm });
+
+        expect(result.absoluteForm).toEqual({ type: "absoluteForm", ...absoluteForm });
+    });
+
+    it("should filter out invalid granularity values", () => {
+        const result = convertDateFilterConfig({
+            ...baseConfig,
+            absoluteForm: {
+                ...absoluteForm,
+                granularities: ["GDC.time.year", "GDC.time.decade" as DateFilterGranularity],
+            },
+        });
+
+        expect(result.absoluteForm?.availableGranularities).toEqual(["GDC.time.year"]);
+    });
+});
