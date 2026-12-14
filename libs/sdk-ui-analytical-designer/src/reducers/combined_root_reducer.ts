@@ -25,6 +25,7 @@ import {
 import { bucketsSliceReducer } from "../store/buckets/buckets_slice.js";
 import { renamingBucketItemSliceReducer } from "../store/buckets/renaming_bucket_item_slice.js";
 import { catalogReducer } from "../store/catalog/catalog_reducer.js";
+import { catalogCollectionSliceReducer } from "../store/catalog_collection/catalog_collection_slice.js";
 import { chartSortReducer } from "../store/chart_sort/chart_sort_reducer.js";
 import { configurationPanelSliceReducer } from "../store/configuration_panel/configuration_panel_slice.js";
 import { dataSamplingSliceReducer } from "../store/data_sampling/data_sampling_slice.js";
@@ -145,6 +146,7 @@ const shortcutReducer = combineReducers({
 
 const dataReducer = combineReducers({
     catalog: catalogReducer,
+    catalogCollection: catalogCollectionSliceReducer,
     filterBar: filterBarReducer,
     attributeElements: attributeElementsReducer,
     chartSort: chartSortReducer,

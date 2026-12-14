@@ -13,6 +13,7 @@ import {
 import { asyncProcessSelector, globalErrorSelector } from "../store/messages/messagesSelectors.js";
 import { clearThreadAction, setGlobalErrorAction } from "../store/messages/messagesSlice.js";
 
+import { useConfig } from "./ConfigContext.js";
 import { GlobalError } from "./GlobalError.js";
 
 type ErrorBoundaryProps = {
@@ -21,7 +22,7 @@ type ErrorBoundaryProps = {
     globalError: Record<string, unknown> | null;
     isClearing: boolean;
     setGlobalError: (payload: { error: Error }) => void;
-    clearThread: () => void;
+    clearThread?: () => void;
 };
 
 type ErrorBoundaryState = {
@@ -43,7 +44,7 @@ class ErrorBoundaryComponent extends Component<ErrorBoundaryProps, ErrorBoundary
     }
 
     clearError() {
-        this.props.clearThread();
+        this.props.clearThread?.();
         this.setState({ ownError: null });
     }
 
@@ -59,7 +60,7 @@ class ErrorBoundaryComponent extends Component<ErrorBoundaryProps, ErrorBoundary
                         autofocus={this.props.autofocus}
                         errorDetails={error.message}
                         errorTraceId={error.traceId ?? traceId}
-                        clearError={this.clearError.bind(this)}
+                        clearError={this.props.clearThread ? this.clearError.bind(this) : undefined}
                         clearing={this.props.isClearing}
                     />
                 );
@@ -69,7 +70,7 @@ class ErrorBoundaryComponent extends Component<ErrorBoundaryProps, ErrorBoundary
                     <GlobalError
                         autofocus={this.props.autofocus}
                         errorDetails={error.message}
-                        clearError={this.clearError.bind(this)}
+                        clearError={this.props.clearThread ? this.clearError.bind(this) : undefined}
                         clearing={this.props.isClearing}
                     />
                 );
@@ -78,7 +79,7 @@ class ErrorBoundaryComponent extends Component<ErrorBoundaryProps, ErrorBoundary
                 <GlobalError
                     autofocus={this.props.autofocus}
                     errorDetails={error.message as string}
-                    clearError={this.clearError.bind(this)}
+                    clearError={this.props.clearThread ? this.clearError.bind(this) : undefined}
                     clearing={this.props.isClearing}
                 />
             );
@@ -103,6 +104,7 @@ export function ErrorBoundary({ children, autofocus }: { children: ReactNode; au
     const clearThread = useCallback(() => {
         dispatch(clearThreadAction());
     }, [dispatch]);
+    const { readOnly } = useConfig();
 
     return (
         <ErrorBoundaryComponent
@@ -110,7 +112,8 @@ export function ErrorBoundary({ children, autofocus }: { children: ReactNode; au
             globalError={globalError}
             isClearing={isClearing}
             setGlobalError={setGlobalError}
-            clearThread={clearThread}
+            // A read conversation has no chat to restart.
+            clearThread={readOnly ? undefined : clearThread}
         >
             {children}
         </ErrorBoundaryComponent>

@@ -1,0 +1,15 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-analytical-designer: Analytical Designer sends a date filter with a date range parameter in its filterContextChanged and drill events.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-embedding: VisualizationObjectDateFilter can hold IVisualizationObjectParameterizedDateFilter, which is potentially breaking, the date filter accessors read it, and IParameterizedDateFilter has an alpha mode.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

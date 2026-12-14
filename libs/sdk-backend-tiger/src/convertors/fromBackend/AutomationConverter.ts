@@ -89,7 +89,10 @@ import {
     convertVisualExportRequest,
     wrapExportDefinition,
 } from "./ExportDefinitionsConverter.js";
-import { convertJsonApiNotificationChannelOutAttributesDestinationTypeEnum } from "./NotificationChannelsConvertor.js";
+import {
+    convertDashboardLinkVisibility,
+    convertJsonApiNotificationChannelOutAttributesDestinationTypeEnum,
+} from "./NotificationChannelsConvertor.js";
 import { type IIncludedWithUserIdentifier, convertUserIdentifier } from "./UsersConverter.js";
 
 function convertRecipient(
@@ -182,6 +185,10 @@ const convertNotificationChannel = (
         notificationChannelDestinationType: attributes?.destinationType
             ? convertJsonApiNotificationChannelOutAttributesDestinationTypeEnum(attributes.destinationType)
             : undefined,
+        notificationChannelCustomDashboardUrl: attributes?.customDashboardUrl ?? undefined,
+        notificationChannelDashboardLinkVisibility: convertDashboardLinkVisibility(
+            attributes?.dashboardLinkVisibility,
+        ),
     };
 };
 
@@ -291,10 +298,12 @@ export function convertAutomation(
 
     const dashboard = convertDashboard(relationships, included);
 
-    const { notificationChannelTitle, notificationChannelDestinationType } = convertNotificationChannel(
-        relationships,
-        included,
-    );
+    const {
+        notificationChannelTitle,
+        notificationChannelDestinationType,
+        notificationChannelCustomDashboardUrl,
+        notificationChannelDashboardLinkVisibility,
+    } = convertNotificationChannel(relationships, included);
 
     const automationResult = convertAutomationResult(relationships, included);
 
@@ -338,6 +347,8 @@ export function convertAutomation(
         notificationChannel,
         notificationChannelTitle,
         notificationChannelDestinationType,
+        notificationChannelCustomDashboardUrl,
+        notificationChannelDashboardLinkVisibility,
         createdBy: convertUserIdentifier(createdBy, included as IIncludedWithUserIdentifier[]),
         updatedBy: convertUserIdentifier(modifiedBy, included as IIncludedWithUserIdentifier[]),
         lastRun: automationResult,

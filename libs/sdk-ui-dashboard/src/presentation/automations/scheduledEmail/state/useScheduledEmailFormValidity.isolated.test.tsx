@@ -136,7 +136,6 @@ const BASE_PROPS: IUseScheduledEmailFormValidityProps = {
     scheduledExportToEdit: undefined,
     notificationChannels: [nonSmtpChannel],
     defaultRecipient,
-    defaultUser,
     maxAutomationsRecipients: 10,
     isCronValid: true,
     isTitleValid: true,

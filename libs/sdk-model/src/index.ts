@@ -1225,6 +1225,12 @@ export {
     type IThemeModal,
     type IThemeModalTitle,
     type IThemeToolbar,
+    type IThemeRadius,
+    type IThemeElevation,
+    type IThemeMotion,
+    type IThemeMotionDuration,
+    type IThemeMotionEasing,
+    type IThemeMotionPressScale,
     type IThemeTooltip,
     type IThemeImages,
     type IThemeMessage,
@@ -1497,14 +1503,15 @@ export type {
     IDeclarativeGranularitiesFormatting,
 } from "./ldm/declarativeModel/index.js";
 export type { ICustomApplicationSetting } from "./customApplicationSettings/index.js";
-export type {
-    CatalogCollectionObjectType,
-    ICatalogCollectionResolution,
-    ICatalogCollectionFolder,
-    ICatalogCollectionRoot,
-    ICatalogCollectionObject,
-    CatalogCollectionNode,
-    ICatalogCollectionOption,
+export {
+    type CatalogCollectionObjectType,
+    type ICatalogCollectionResolution,
+    type ICatalogCollectionFolder,
+    type ICatalogCollectionRoot,
+    type ICatalogCollectionObject,
+    type CatalogCollectionNode,
+    type ICatalogCollectionOption,
+    isCatalogCollectionFolder,
 } from "./catalogCollection/index.js";
 
 export {
@@ -1644,6 +1651,7 @@ export type {
     IGenAIActiveObject,
     IGenAIUIContext,
     IGenAIDashboardContext,
+    IGenAIDashboardContextReferences,
     IGenAIDashboardLiveFilters,
     IGenAIPublisherDocumentContext,
     IGenAIPublisherDocumentContextV2,

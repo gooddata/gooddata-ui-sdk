@@ -12,7 +12,7 @@ import {
 import { type IAccessibilityConfigBase } from "../../typings/accessibility.js";
 import { accessibilityConfigToAttributes } from "../../typings/utilities.js";
 import { type IconType } from "../@types/icon.js";
-import { type SizeMedium, type SizeSmall } from "../@types/size.js";
+import { type SizeLarge, type SizeMedium, type SizeSmall } from "../@types/size.js";
 import { bem } from "../@utils/bem.js";
 import { UiIcon } from "../UiIcon/UiIcon.js";
 import { UiIconButton } from "../UiIconButton/UiIconButton.js";
@@ -47,10 +47,11 @@ export interface IUiTextInputProps {
     /** Optional label rendered above the input. */
     label?: string;
     /**
-     * Height of the field: `"medium"` is 32px, `"small"` is 27px with smaller text.
+     * Height of the field: `"medium"` is 32px, `"small"` is 27px with smaller text, `"large"` is 44px
+     * with larger text.
      * Defaults to `"medium"`.
      */
-    size?: SizeSmall | SizeMedium;
+    size?: SizeSmall | SizeMedium | SizeLarge;
     /** Placeholder shown when the input is empty. */
     placeholder?: string;
     /** Optional icon rendered inside the input at the start. */
@@ -67,6 +68,12 @@ export interface IUiTextInputProps {
     accessibilityConfig?: IAccessibilityConfigBase;
     /** Marks the field invalid: error-colored border plus `aria-invalid`. */
     isError?: boolean;
+    /**
+     * Message below the field. It marks the field invalid and is the accessible description of the input.
+     */
+    errorMessage?: string;
+    /** Marks the input as required for the browser and for assistive technology. */
+    isRequired?: boolean;
     disabled?: boolean;
     autoFocus?: boolean;
     /** Forwarded to the input element. Use for autocomplete / combobox patterns. */
@@ -94,8 +101,8 @@ export interface IUiTextInputProps {
 
 /**
  * Single-line text input with optional label and leading / trailing icons.
- * The kit's canonical text-field rendering: 32px height (27px when `size` is `"small"`), 1px
- * complementary-4 border, inset shadow, primary-blue focus state.
+ * The kit's canonical text-field rendering: 32px height (27px when `size` is `"small"`, 44px when
+ * it is `"large"`), 1px complementary-4 border, inset shadow, primary-blue focus state.
  *
  * @internal
  */
@@ -110,7 +117,9 @@ export function UiTextInput({
     iconAfter,
     onIconAfter,
     accessibilityConfig,
-    isError = false,
+    isError: isErrorProp = false,
+    errorMessage,
+    isRequired = false,
     disabled = false,
     autoFocus = false,
     onKeyDown,
@@ -126,7 +135,10 @@ export function UiTextInput({
     autoCorrect,
 }: IUiTextInputProps) {
     const id = useId();
-    const { ariaLabel, ...restA11y } = accessibilityConfig ?? {};
+    const errorId = `${id}-error`;
+    const isError = isErrorProp || !!errorMessage;
+    const { ariaLabel, ariaDescribedBy, ...restA11y } = accessibilityConfig ?? {};
+    const describedBy = [ariaDescribedBy, errorMessage ? errorId : undefined].filter(Boolean).join(" ");
     // When a visible <label> is present, the label provides the accessible name;
     // forwarding aria-label would override it (WCAG name-in-name mismatch).
     const inputA11y = label ? restA11y : { ...restA11y, ariaLabel };
@@ -162,8 +174,10 @@ export function UiTextInput({
                     onFocus={onFocus}
                     onBlur={onBlur}
                     onClick={onClick}
+                    required={isRequired || undefined}
                     aria-invalid={isError || undefined}
                     {...accessibilityConfigToAttributes(inputA11y)}
+                    aria-describedby={describedBy || undefined}
                 />
                 {onIconAfter ? (
                     <span className={e("icon-after")}>
@@ -183,6 +197,19 @@ export function UiTextInput({
                     </span>
                 ) : null}
             </div>
+            {errorMessage ? (
+                <p className={e("error-message")} id={errorId} role="alert">
+                    <span className={e("error-icon")}>
+                        <UiIcon
+                            type="exclamationCircle"
+                            size={16}
+                            color="error"
+                            accessibilityConfig={{ ariaHidden: true }}
+                        />
+                    </span>
+                    {errorMessage}
+                </p>
+            ) : null}
         </div>
     );
 }

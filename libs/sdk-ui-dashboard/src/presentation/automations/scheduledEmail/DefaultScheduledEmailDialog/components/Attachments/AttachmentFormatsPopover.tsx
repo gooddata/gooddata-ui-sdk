@@ -404,7 +404,7 @@ function TemplateSettingsView({
                             onSave(selection);
                         }
                     }}
-                    disabled={!selection || selection === initialSelection}
+                    disabled={!selection || selection === templateId}
                 />
             </div>
         </>

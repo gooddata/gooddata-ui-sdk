@@ -1,13 +1,15 @@
 // (C) 2026 GoodData Corporation
 
-import { fireEvent, render, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
     type DashboardDateFilterOfAnyType,
     type DateFilterGranularity,
     type DatePeriodRange,
+    type IDateRangeParameterPeriod,
     type IRelativeDateFilterPresetOfGranularity,
+    idRef,
     newDashboardParameterizedDateFilter,
     newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
@@ -35,6 +37,7 @@ import {
     type IDateFilterOptionsByType,
     type IUiAbsoluteDateFilterForm,
     type IUiAbsoluteGranularityDateFilterForm,
+    type IUiPeriodPreset,
 } from "./interfaces/index.js";
 import { matchDateFilterToDateFilterOption } from "./utils/DateFilterOptionMapping.js";
 
@@ -129,6 +132,92 @@ describe("DateFilter", () => {
         fireEvent.keyDown(relativeFormButton, { key: "Escape", code: "Escape" });
 
         expect(isDateFilterBodyVisible()).toBe(false);
+    });
+
+    describe("named period range", () => {
+        const namedPeriod = (name: string, period: IDateRangeParameterPeriod): IUiPeriodPreset => ({
+            localIdentifier: `period_${name}`,
+            type: "periodPreset",
+            name,
+            visible: true,
+            parameter: idRef(name, "parameter"),
+            period,
+        });
+        const last13Months = namedPeriod("Last 13 months", {
+            granularity: "GDC.time.month",
+            from: "2025-08",
+            to: "2026-08",
+        });
+        const unbounded = namedPeriod("Unbounded", { granularity: "GDC.time.year" });
+        // the overlay is never positioned without layout, so it stays hidden from role queries
+        const getOption = (name: string) => {
+            const option = screen.getByText(name).closest<HTMLElement>("[role='option']");
+            if (!option) {
+                throw new Error(`no option ${name}`);
+            }
+            return option;
+        };
+        const pressEscape = (element: HTMLElement) =>
+            fireEvent.keyDown(element, { key: "Escape", code: "Escape" });
+
+        it("hides the range of a focused period on Escape, and closes the filter on a second Escape", () => {
+            createDateFilter({ filterOptions: { periodPreset: [last13Months] } });
+            clickDateFilterButton();
+            const option = getOption("Last 13 months");
+            act(() => option.focus());
+            expect(screen.getByRole("tooltip", { hidden: true })).toHaveTextContent(
+                "August 2025 – August 2026",
+            );
+
+            pressEscape(option);
+
+            expect(screen.queryByRole("tooltip", { hidden: true })).not.toBeInTheDocument();
+            expect(isDateFilterBodyVisible()).toBe(true);
+
+            pressEscape(option);
+
+            expect(isDateFilterBodyVisible()).toBe(false);
+        });
+
+        it("hides the range of a hovered period on Escape while another option has focus", async () => {
+            createDateFilter({ filterOptions: { periodPreset: [last13Months, unbounded] } });
+            clickDateFilterButton();
+            // mouseenter does not bubble, and the tooltip listens on the wrapper of its anchor
+            const anchorWrapper = within(getOption("Last 13 months")).getByTestId(
+                "period-range-icon",
+            ).parentElement;
+            if (!anchorWrapper) {
+                throw new Error("no anchor wrapper");
+            }
+            fireEvent.mouseEnter(anchorWrapper);
+            await waitFor(() =>
+                expect(screen.getByRole("tooltip", { hidden: true })).toHaveTextContent(
+                    "August 2025 – August 2026",
+                ),
+            );
+            const otherOption = getOption("Unbounded");
+            act(() => otherOption.focus());
+
+            pressEscape(otherOption);
+
+            expect(screen.queryByRole("tooltip", { hidden: true })).not.toBeInTheDocument();
+            expect(isDateFilterBodyVisible()).toBe(true);
+
+            pressEscape(otherOption);
+
+            expect(isDateFilterBodyVisible()).toBe(false);
+        });
+
+        it("closes the filter on Escape on a focused period without a range", () => {
+            createDateFilter({ filterOptions: { periodPreset: [unbounded] } });
+            clickDateFilterButton();
+            const option = getOption("Unbounded");
+            act(() => option.focus());
+
+            pressEscape(option);
+
+            expect(isDateFilterBodyVisible()).toBe(false);
+        });
     });
 
     it.each([

@@ -301,6 +301,22 @@ describe("ExportDefinitionsConverter fromBackend", () => {
         expect(result.content.parametersByTab?.["tabOwning"]).toEqual([parameter]);
     });
 
+    it("falls back to widgetIds[0] for content.widget when widget slides export has no metadata.widget", () => {
+        const exportRequest = {
+            requestPayload: {
+                fileName: "Net Sales",
+                format: "PPTX",
+                dashboardId: "dashboardId",
+                widgetIds: ["widgetId"],
+                metadata: { title: "Net Sales" },
+            },
+        } as unknown as AutomationAutomationSlidesExport;
+
+        const result = convertSlidesExportRequest(exportRequest);
+
+        expect(result).toMatchObject({ type: "visualizationObject", content: { widget: "widgetId" } });
+    });
+
     it("omits content.parametersByTab when visual export metadata has none", () => {
         const exportRequest = {
             requestPayload: { fileName: "dashboard-visual", dashboardId: "dashboardId", metadata: {} },

@@ -1263,6 +1263,10 @@
         "text": "{title}, {type}, {count, plural, one {# format} other {# formats}}: {formats}. Edit formats",
         "crowdinContext": "Screen reader name of the button of one attachment (the dashboard or a widget) in a scheduled export; the button opens its formats. Example: 'Return vs benchmark, line chart, 2 formats: Snapshot (.png), Formatted data (.xlsx). Edit formats'. {type} is the object type, for example 'dashboard' or 'line chart'; {formats} is a comma-separated list of format names."
     },
+    "scheduledEmail.attachments.pill.ariaLabel.hiddenFormats": {
+        "text": "Also sends {formats}, hidden by workspace settings.",
+        "crowdinContext": "Second sentence of the screen reader name of an attachment button in a scheduled export. It names the saved formats that the workspace settings hide from the formats list, for example 'Also sends Slide Deck (.pptx), hidden by workspace settings.' {formats} is a comma-separated list of format names."
+    },
     "scheduledEmail.attachments.pill.remove": {
         "text": "Remove {title}",
         "crowdinContext": "Screen reader name of the button that removes one attachment (the dashboard or a widget) from a scheduled export. {title} is the dashboard or widget name."
@@ -1638,6 +1642,16 @@
     "visualization.error.text": {
         "text": "Contact your administrator.",
         "crowdinContext": "Instructional text shown below an error message, guiding users to contact support"
+    },
+    "visualization.ErrorMessagePreviousPeriodOpenRange": {
+        "text": "Comparison with the previous period isn't available",
+        "crowdinContext": "Error message shown in a visualization that compares a metric with its previous period when its date filter has a date range without a start or an end.",
+        "translate": false
+    },
+    "visualization.ErrorDescriptionPreviousPeriodOpenRange": {
+        "text": "It needs a date range with a start and an end.",
+        "crowdinContext": "Explanation shown below the 'Comparison with the previous period isn't available' error message: the comparison takes its length from the date range, so the range must have both a start and an end.",
+        "translate": false
     },
     "visualization.ErrorMessageResultCacheMissing": {
         "text": "Visualization needs refresh",

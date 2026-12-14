@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vitest";
 import {
     type IAutomationMetadataObject,
     type IAutomationMetadataObjectDefinition,
-    type IAutomationRecipient,
     type INotificationChannelIdentifier,
 } from "@gooddata/sdk-model";
 
@@ -23,17 +22,19 @@ const saveScheduledEmailMock = vi.fn<(a: IAutomationMetadataObject) => Promise<I
 // What the mocked draft context returns; each test sets it through renderSaveHook.
 const draftState = vi.hoisted(() => ({
     editedAutomation: undefined as unknown as IAutomationMetadataObject | IAutomationMetadataObjectDefinition,
+    widget: { identifier: "widget-a" } as { identifier: string } | undefined,
+    multipleAttachments: false,
+    attachmentWidgets: undefined as Array<{ widget: { identifier: string } }> | undefined,
 }));
 
-const { S3_CHANNEL, CURRENT_USER } = vi.hoisted(() => {
+const { S3_CHANNEL } = vi.hoisted(() => {
     const S3_CHANNEL: INotificationChannelIdentifier = {
         type: "notificationChannel",
         id: "s3-channel",
         destinationType: "s3",
         allowedRecipients: "creator",
     };
-    const CURRENT_USER: IAutomationRecipient = { type: "user", id: "current-user", email: "me@example.com" };
-    return { S3_CHANNEL, CURRENT_USER };
+    return { S3_CHANNEL };
 });
 
 vi.mock("../../contexts/ScheduledEmailDialogContext.js", () => ({
@@ -43,18 +44,19 @@ vi.mock("../../contexts/ScheduledEmailDialogContext.js", () => ({
         deleteScheduledEmail: vi.fn(),
         widgetLocalIdToTabIdMap: {},
         notificationChannels: [S3_CHANNEL],
+        widget: draftState.widget,
+        attachmentWidgets: draftState.attachmentWidgets,
+    }),
+}));
+
+vi.mock("../../contexts/AutomationsContext.js", () => ({
+    useAutomationsContext: () => ({
+        features: { enableScheduledExportMultipleAttachments: draftState.multipleAttachments },
     }),
 }));
 
 vi.mock("./ScheduledExportDraftContext.js", () => ({
     useScheduledExportDraft: () => ({ editedAutomation: draftState.editedAutomation }),
-}));
-
-vi.mock("./ScheduledExportDataContext.js", () => ({
-    useScheduledExportData: () => ({
-        defaultUser: CURRENT_USER,
-        defaultRecipient: { type: "externalUser", id: "guest@example.com", email: "guest@example.com" },
-    }),
 }));
 
 import { type IUseSaveScheduledEmailCallbacks } from "./types.js";
@@ -353,6 +355,193 @@ describe("useSaveScheduledEmailToBackend — update path", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Tests — "All values" filters of export definitions
+// ---------------------------------------------------------------------------
+
+describe("useSaveScheduledEmailToBackend — stored 'all values' filters", () => {
+    const valueFilter = {
+        attributeFilter: {
+            displayForm: { identifier: "label.x", type: "displayForm" },
+            negativeSelection: false,
+            attributeElements: { uris: ["v1"] },
+            localIdentifier: "f1",
+        },
+    };
+    const allValuesFilter = {
+        attributeFilter: {
+            displayForm: { identifier: "label.y", type: "displayForm" },
+            negativeSelection: true,
+            attributeElements: { uris: [] },
+            localIdentifier: "f2",
+        },
+    };
+    const xlsxDefinition = (widget: string) => ({
+        id: `xlsx-${widget}`,
+        type: "exportDefinition",
+        requestPayload: {
+            type: "visualizationObject",
+            fileName: widget,
+            format: "XLSX",
+            content: { widget, dashboard: "dash-1", filters: [valueFilter, allValuesFilter] },
+        },
+    });
+
+    it("strips them from the dialog's own export only and keeps the other widget's export unchanged", async () => {
+        saveScheduledEmailMock.mockResolvedValue(existingAutomation);
+        const own = xlsxDefinition("widget-a");
+        const other = xlsxDefinition("widget-b");
+        const { result } = renderSaveHook({
+            ...existingAutomation,
+            exportDefinitions: [own, other],
+        } as unknown as IAutomationMetadataObject);
+
+        await act(async () => {
+            result.current.handleSaveScheduledEmail();
+        });
+
+        const saved = saveScheduledEmailMock.mock.calls[0][0].exportDefinitions as unknown as Array<
+            ReturnType<typeof xlsxDefinition>
+        >;
+        // the dialog's own object keeps the F1-2277 cleanup
+        expect(saved[0].requestPayload.content.filters).toEqual([valueFilter]);
+        // the definition of the object the dialog does not edit passes through unchanged
+        expect(saved[1]).toEqual(other);
+    });
+
+    it("keeps widget exports unchanged when the dialog is opened for the dashboard", async () => {
+        draftState.widget = undefined;
+        try {
+            saveScheduledEmailMock.mockResolvedValue(existingAutomation);
+            const dashboardDefinition = {
+                id: "pdf-dash",
+                type: "exportDefinition",
+                requestPayload: {
+                    type: "dashboard",
+                    fileName: "dash",
+                    format: "PDF",
+                    content: {
+                        dashboard: "dash-1",
+                        filters: [
+                            {
+                                attributeFilter: {
+                                    displayForm: { identifier: "label.x", type: "displayForm" },
+                                    negativeSelection: false,
+                                    attributeElements: { uris: ["v1"] },
+                                    localIdentifier: "d1",
+                                },
+                            },
+                            {
+                                attributeFilter: {
+                                    displayForm: { identifier: "label.y", type: "displayForm" },
+                                    negativeSelection: true,
+                                    attributeElements: { uris: [] },
+                                    localIdentifier: "d2",
+                                },
+                            },
+                        ],
+                    },
+                },
+            };
+            const other = xlsxDefinition("widget-b");
+            const { result } = renderSaveHook({
+                ...existingAutomation,
+                exportDefinitions: [dashboardDefinition, other],
+            } as unknown as IAutomationMetadataObject);
+
+            await act(async () => {
+                result.current.handleSaveScheduledEmail();
+            });
+
+            const saved = saveScheduledEmailMock.mock.calls[0][0].exportDefinitions as unknown as Array<{
+                requestPayload: { content: { filters: unknown[] } };
+            }>;
+            expect(saved[0].requestPayload.content.filters).toEqual([
+                dashboardDefinition.requestPayload.content.filters[0],
+            ]);
+            expect(saved[1]).toEqual(other);
+        } finally {
+            draftState.widget = { identifier: "widget-a" };
+        }
+    });
+
+    it("cleans a widget export stored without a widget when the dialog is opened for a widget", async () => {
+        saveScheduledEmailMock.mockResolvedValue(existingAutomation);
+        const widgetless = xlsxDefinition("widget-a");
+        delete (widgetless.requestPayload.content as { widget?: string }).widget;
+        const { result } = renderSaveHook({
+            ...existingAutomation,
+            exportDefinitions: [widgetless],
+        } as unknown as IAutomationMetadataObject);
+
+        await act(async () => {
+            result.current.handleSaveScheduledEmail();
+        });
+
+        const saved = saveScheduledEmailMock.mock.calls[0][0].exportDefinitions as unknown as Array<
+            ReturnType<typeof xlsxDefinition>
+        >;
+        expect(saved[0].requestPayload.content.filters).toEqual([valueFilter]);
+    });
+
+    describe.each([
+        ["the dialog is opened for the dashboard", undefined],
+        ["the dialog is opened for a widget", { identifier: "widget-a" }],
+    ])("with multiple attachments, when %s", (_name, dialogWidget) => {
+        it("cleans the dashboard and attachment exports and keeps other widgets' exports", async () => {
+            draftState.widget = dialogWidget;
+            draftState.multipleAttachments = true;
+            draftState.attachmentWidgets = [{ widget: { identifier: "widget-b" } }];
+            try {
+                saveScheduledEmailMock.mockResolvedValue(existingAutomation);
+                const dashboardDefinition = {
+                    id: "pdf-dash",
+                    type: "exportDefinition",
+                    requestPayload: {
+                        type: "dashboard",
+                        fileName: "dash",
+                        format: "PDF",
+                        content: {
+                            dashboard: "dash-1",
+                            filters: [
+                                {
+                                    attributeFilter: {
+                                        displayForm: { identifier: "label.x", type: "displayForm" },
+                                        negativeSelection: true,
+                                        attributeElements: { uris: [] },
+                                        localIdentifier: "d1",
+                                    },
+                                },
+                            ],
+                        },
+                    },
+                };
+                const attached = xlsxDefinition("widget-b");
+                const unrelated = xlsxDefinition("widget-c");
+                const { result } = renderSaveHook({
+                    ...existingAutomation,
+                    exportDefinitions: [dashboardDefinition, attached, unrelated],
+                } as unknown as IAutomationMetadataObject);
+
+                await act(async () => {
+                    result.current.handleSaveScheduledEmail();
+                });
+
+                const saved = saveScheduledEmailMock.mock.calls[0][0].exportDefinitions as unknown as Array<
+                    ReturnType<typeof xlsxDefinition>
+                >;
+                expect(saved[0].requestPayload.content.filters).toEqual([]);
+                expect(saved[1].requestPayload.content.filters).toEqual([valueFilter]);
+                expect(saved[2]).toEqual(unrelated);
+            } finally {
+                draftState.widget = { identifier: "widget-a" };
+                draftState.multipleAttachments = false;
+                draftState.attachmentWidgets = undefined;
+            }
+        });
+    });
+});
+
+// ---------------------------------------------------------------------------
 // Tests — S3 destination
 // ---------------------------------------------------------------------------
 
@@ -367,7 +556,7 @@ describe("useSaveScheduledEmailToBackend — S3 destination", () => {
         evaluationMode: "SHARED",
     } satisfies Partial<IAutomationMetadataObjectDefinition>;
 
-    it("creates the schedule with the current user as the only recipient and no subject or message", async () => {
+    it("creates the schedule without recipients and with no subject or message", async () => {
         createScheduledEmailMock.mockResolvedValue(createdAutomation);
         const { result } = renderSaveHook({ ...newAutomation, ...leftoverEmailFields });
 
@@ -378,7 +567,7 @@ describe("useSaveScheduledEmailToBackend — S3 destination", () => {
         expect(createScheduledEmailMock).toHaveBeenCalledWith(
             expect.objectContaining({
                 notificationChannel: S3_CHANNEL.id,
-                recipients: [CURRENT_USER],
+                recipients: [],
                 details: { subject: "", message: "", widgetName: "Revenue" },
                 evaluationMode: "SHARED",
             }),
@@ -396,28 +585,8 @@ describe("useSaveScheduledEmailToBackend — S3 destination", () => {
         expect(saveScheduledEmailMock).toHaveBeenCalledWith(
             expect.objectContaining({
                 id: existingAutomation.id,
-                recipients: [CURRENT_USER],
+                recipients: [],
                 details: { subject: "", message: "", widgetName: "Revenue" },
-            }),
-        );
-    });
-
-    it("updates another user's schedule with that user as the only recipient", async () => {
-        // A workspace manager edits it. The backend runs an S3 export only for the schedule's creator.
-        saveScheduledEmailMock.mockResolvedValue(existingAutomation);
-        const { result } = renderSaveHook({
-            ...existingAutomation,
-            ...leftoverEmailFields,
-            createdBy: { ref: { identifier: "creator" }, login: "creator", email: "creator@example.com" },
-        });
-
-        await act(async () => {
-            result.current.handleSaveScheduledEmail();
-        });
-
-        expect(saveScheduledEmailMock).toHaveBeenCalledWith(
-            expect.objectContaining({
-                recipients: [{ type: "user", id: "creator", email: "creator@example.com" }],
             }),
         );
     });

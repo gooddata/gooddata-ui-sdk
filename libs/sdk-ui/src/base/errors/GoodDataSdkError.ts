@@ -30,6 +30,7 @@ export const ErrorCodes = {
     CLUSTERING_NOT_RECEIVED: "CLUSTERING_NOT_RECEIVED",
     RESULT_CACHE_MISSING: "RESULT_CACHE_MISSING",
     CONTRACT_EXPIRED: "CONTRACT_EXPIRED",
+    PREVIOUS_PERIOD_OPEN_RANGE: "PREVIOUS_PERIOD_OPEN_RANGE",
 };
 
 /**
@@ -277,6 +278,18 @@ export class ResultCacheMissingSdkError extends GoodDataSdkError {
 }
 
 /**
+ * This error means that a metric compared with its previous period is filtered by a date range
+ * without a start or an end.
+ *
+ * @alpha
+ */
+export class PreviousPeriodOpenRangeSdkError extends GoodDataSdkError {
+    constructor(message?: string, cause?: Error) {
+        super(ErrorCodes.PREVIOUS_PERIOD_OPEN_RANGE as SdkErrorType, message, cause);
+    }
+}
+
+/**
  * This error means that the organization's contract or the deployment license has expired.
  *
  * @public
@@ -467,4 +480,13 @@ export function isResultCacheMissingSdkError(obj: unknown): obj is ResultCacheMi
  */
 export function isContractExpiredSdkError(obj: unknown): obj is ContractExpiredSdkError {
     return !_isEmpty(obj) && (obj as GoodDataSdkError).seType === "CONTRACT_EXPIRED";
+}
+
+/**
+ * Typeguard checking whether input is an instance of {@link PreviousPeriodOpenRangeSdkError};
+ *
+ * @alpha
+ */
+export function isPreviousPeriodOpenRangeSdkError(obj: unknown): obj is PreviousPeriodOpenRangeSdkError {
+    return !_isEmpty(obj) && (obj as GoodDataSdkError).seType === "PREVIOUS_PERIOD_OPEN_RANGE";
 }

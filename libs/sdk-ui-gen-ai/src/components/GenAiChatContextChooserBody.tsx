@@ -35,6 +35,8 @@ const ITEM_ICON_WIDTH_AND_GAP = 26;
 const ITEM_TOOLTIP_ALIGN_POINTS: IAlignPoint[] = [
     { align: "cr cl" },
     { align: "cl cr", offset: { x: -ITEM_ICON_WIDTH_AND_GAP, y: 0 } },
+    { align: "bc tc" },
+    { align: "tc bc" },
 ];
 
 const msgs = defineMessages({

@@ -16,6 +16,7 @@ import { messagesSliceName, messagesSliceReducer } from "./messages/messagesSlic
 import { type OptionsDispatcher } from "./options.js";
 import { queueActivateConversationMiddleware } from "./queues/queue.activateConversationAction.js";
 import { queueMiddleware } from "./queues/queue.newMessage.js";
+import { type IGenAIConversationLoader } from "./sideEffects/conversationReadOnly.js";
 import { rootSaga } from "./sideEffects/index.js";
 
 // There are known compatibility issues between CommonJS (CJS) and ECMAScript modules (ESM).
@@ -37,6 +38,7 @@ export const getStore = (
     optionsDispatcher: OptionsDispatcher,
     isPreview: boolean | undefined,
     allowInteractionIntelligence: boolean | undefined,
+    conversationLoader?: IGenAIConversationLoader,
 ): GenAiStore => {
     const sagaMiddleware = createSagaMiddleware({
         context: {
@@ -45,6 +47,7 @@ export const getStore = (
             eventDispatcher,
             optionsDispatcher,
             isPreview,
+            conversationLoader,
         },
     });
     const store = configureStore({

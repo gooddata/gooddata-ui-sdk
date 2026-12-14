@@ -47,6 +47,7 @@ import { getBackend } from "../platformContext/backend.js";
 
 import { buildAppMenu } from "./appMenuItems.js";
 import {
+    getChatOpensAs,
     getUserDisplayName,
     getWorkspaceSwitchPath,
     isBrowserHandledMenuClick,
@@ -453,6 +454,7 @@ export function HostChrome({
                             search={search.element}
                             showChatItem={showChatItem}
                             isChatOpen={chatIsOpen}
+                            chatOpensAs={getChatOpensAs(enablePanel, chatMode)}
                             onChatItemClick={onChatToggle}
                             notificationsPanel={({ isMobile, closeNotificationsOverlay }) => (
                                 <AppHeaderNotifications

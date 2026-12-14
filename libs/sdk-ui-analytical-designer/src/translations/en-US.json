@@ -2231,6 +2231,16 @@
         "text": "To reduce data volume, simplify the report by using fewer datasets and metrics, or apply filters to narrow the scope.",
         "crowdinContext": ""
     },
+    "dashboard.message.previous_period_open_range.header": {
+        "text": "Comparison with the previous period isn't available",
+        "crowdinContext": "Error message header in Analytical Designer when a metric compared with its previous period is filtered by a date range without a start or an end.",
+        "translate": false
+    },
+    "dashboard.message.previous_period_open_range.description": {
+        "text": "It needs a date range with a start and an end.",
+        "crowdinContext": "Explanation below the 'Comparison with the previous period isn't available' header: the comparison takes its length from the date range, so the range must have both a start and an end.",
+        "translate": false
+    },
     "dashboard.message.execute_protected_report.header": {
         "text": "You are not authorized to see this report",
         "crowdinContext": "Error message header for insufficient permissions to access report"

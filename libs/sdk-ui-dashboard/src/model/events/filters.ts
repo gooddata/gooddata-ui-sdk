@@ -45,6 +45,8 @@ export type DashboardDateFilterSelectionChangedPayload = {
  * This event is emitted after the dashboard's date filter selection is changed.
  *
  * @remarks
+ * Not emitted when the changed filter is an absolute date filter with granularity or uses a date range parameter.
+ * {@link DashboardDateFilterOfAnyTypeSelectionChanged} is emitted for those too.
  *
  * See also {@link @gooddata/sdk-model#dashboardDateFilterToDateFilterByWidget} and {@link @gooddata/sdk-model#dashboardDateFilterToDateFilterByDateDataSet} convertors
  * – those allow you to convert the `filter` in the event payload to an {@link @gooddata/sdk-model#IDateFilter} instance you can use
@@ -105,7 +107,7 @@ export type DashboardDateFilterOfAnyTypeSelectionChangedPayload = {
  *
  * @remarks
  * {@link DashboardDateFilterSelectionChanged} is emitted too, unless the changed filter is an absolute date filter
- * with granularity.
+ * with granularity or uses a date range parameter.
  *
  * @alpha
  */

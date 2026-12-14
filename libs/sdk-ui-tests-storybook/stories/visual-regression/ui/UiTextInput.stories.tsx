@@ -43,6 +43,27 @@ function UiTextInputExample() {
                 onIconAfter={{ icon: "cross", onClick: action("clear"), ariaLabel: "Clear" }}
             />
             <UiTextInput value="cannot edit" onChange={action("ignored")} label="Disabled" disabled />
+            <UiTextInput
+                value=""
+                onChange={action("ignored")}
+                label="Large and required"
+                placeholder="jane@example.com"
+                size="large"
+                isRequired
+            />
+            <UiTextInput
+                value="jane@"
+                onChange={action("ignored")}
+                label="Large with an error message"
+                size="large"
+                errorMessage="Enter an email address in the format name@example.com."
+            />
+            <UiTextInput
+                value="jane@"
+                onChange={action("ignored")}
+                label="Medium with an error message"
+                errorMessage="Enter an email address."
+            />
         </div>
     );
 }

@@ -117,6 +117,34 @@
     // Toolbar
     --gd-toolbar-borderRadius: 4px;
 
+    // Radius
+    --gd-radius-control: 3px;
+    --gd-radius-surface: 6px;
+    --gd-radius-surfaceLarge: 16px;
+
+    // Elevation
+    --gd-elevation-level0:
+        0 0 0 1px color-mix(in srgb, var(--gd-palette-complementary-9) 10%, transparent),
+        0 1px 2px color-mix(in srgb, var(--gd-shadow-color) 0%, transparent),
+        0 6px 14px -6px color-mix(in srgb, var(--gd-shadow-color) 0%, transparent);
+    --gd-elevation-level1:
+        0 0 0 1px color-mix(in srgb, var(--gd-palette-complementary-9) 10%, transparent),
+        0 1px 2px color-mix(in srgb, var(--gd-shadow-color) 30%, transparent),
+        0 6px 14px -6px color-mix(in srgb, var(--gd-shadow-color) 50%, transparent);
+    --gd-elevation-level2:
+        0 0 0 1px color-mix(in srgb, var(--gd-palette-complementary-9) 10%, transparent),
+        0 2px 4px color-mix(in srgb, var(--gd-shadow-color) 40%, transparent),
+        0 12px 24px -8px color-mix(in srgb, var(--gd-shadow-color) 90%, transparent);
+
+    // Motion
+    --gd-motion-duration-fast: 80ms;
+    --gd-motion-duration-expand: 240ms;
+    --gd-motion-duration-step: 32ms;
+    --gd-motion-easing-out: cubic-bezier(0.32, 0.72, 0, 1);
+    --gd-motion-pressScale-control: 0.97;
+    --gd-motion-pressScale-row: 0.99;
+    --gd-motion-pressScale-card: 0.995;
+
     // Chart
     --gd-chart-axis-color: var(--gd-palette-complementary-4-from-theme, #ccd6eb);
     --gd-chart-axis-labelColor: var(--gd-palette-complementary-7);

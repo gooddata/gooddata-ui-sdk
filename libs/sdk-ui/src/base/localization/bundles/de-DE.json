@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "Fehler: Ungültiges Datum – ein Datum von {firstYear} bis {lastYear} verwenden.",
     "filters.staticPeriod.timeFormatHint": "Verwenden Sie das Zeitformat HH:MM; der maximale Wert ist 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "Verwenden Sie das Zeitformat HH:MM:SS; der maximale Wert ist 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "Zeitformat: HH:MM, Höchstwert 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "Zeitformat: HH:MM:SS, Höchstwert 23:59:59",
     "filters.date.accessibility.label.from": "Datum von auswählen",
     "filters.date.accessibility.label.to": "Datum bis auswählen",
     "filters.date.accessibility.calendar.from": "Startdatum auswählen",

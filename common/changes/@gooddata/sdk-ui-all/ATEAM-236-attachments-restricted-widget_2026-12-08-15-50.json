@@ -1,0 +1,1 @@
+{"changes":[{"packageName":"@gooddata/sdk-ui-all","comment":"sdk-ui-ext: The attachments list of a scheduled export no longer shows the name of a widget when the dashboard references identify its visualization as one the user may not see.","type":"none"}],"packageName":"@gooddata/sdk-ui-all"}

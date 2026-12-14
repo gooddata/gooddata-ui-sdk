@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { type MockInstance, afterEach, describe, expect, it, vi } from "vitest";
 
 import { IntlWrapper } from "../../../../localization/IntlWrapper.js";
 import {
@@ -120,6 +120,54 @@ const pickerAdd = () => picker()!.querySelector<HTMLButtonElement>(".s-attachmen
 const liveRegion = () =>
     Array.from(document.querySelectorAll("[role='status']")).find((element) => !picker()?.contains(element))!;
 
+// The announcement is delayed by a timer. The tests hold that one timer and release it by hand, so
+// the "region is still empty" checks do not depend on the load of the test worker.
+const ANNOUNCEMENT_DELAY = 500;
+let heldAnnouncements = new Map<number, () => void>();
+// Far above the ids of real timers, so a library that clears its own timer never hits a held one.
+const HELD_ID_BASE = 1_000_000_000;
+let heldCounter = 0;
+let setTimeoutSpy: MockInstance<typeof window.setTimeout> | undefined;
+let clearTimeoutSpy: MockInstance<typeof window.clearTimeout> | undefined;
+
+const holdAnnouncements = () => {
+    const realSetTimeout = window.setTimeout.bind(window);
+    setTimeoutSpy = vi.spyOn(window, "setTimeout").mockImplementation(((
+        callback: () => void,
+        delay?: number,
+        ...args: unknown[]
+    ) => {
+        if (delay === ANNOUNCEMENT_DELAY) {
+            heldCounter += 1;
+            heldAnnouncements.set(HELD_ID_BASE + heldCounter, callback);
+            return HELD_ID_BASE + heldCounter;
+        }
+        return realSetTimeout(callback, delay, ...args);
+    }) as typeof window.setTimeout);
+    const realClearTimeout = window.clearTimeout.bind(window);
+    clearTimeoutSpy = vi.spyOn(window, "clearTimeout").mockImplementation(((id?: number) => {
+        if (id !== undefined && heldAnnouncements.has(id)) {
+            heldAnnouncements.delete(id);
+            return;
+        }
+        realClearTimeout(id);
+    }) as typeof window.clearTimeout);
+};
+const releaseAnnouncements = () =>
+    act(() => {
+        const callbacks = [...heldAnnouncements.values()];
+        heldAnnouncements.clear();
+        callbacks.forEach((callback) => callback());
+    });
+
+afterEach(() => {
+    setTimeoutSpy?.mockRestore();
+    setTimeoutSpy = undefined;
+    clearTimeoutSpy?.mockRestore();
+    clearTimeoutSpy = undefined;
+    heldAnnouncements = new Map();
+});
+
 describe("AttachmentPills attachment picker", () => {
     it("has no add button without options", () => {
         renderPicker(undefined);
@@ -183,24 +231,29 @@ describe("AttachmentPills attachment picker", () => {
     });
 
     it("adds and removes the objects on Add and announces the result", async () => {
+        holdAnnouncements();
+        const user = userEvent.setup();
         const { onAttachmentsSelect } = renderPicker(
             groups([widgetOption("w1", "Return vs benchmark"), widgetOption("w2", "Gap by sector")]),
         );
-        await userEvent.click(addButton());
-        await userEvent.click(option("Return vs benchmark"));
-        await userEvent.click(option("Gap by sector"));
-        await userEvent.click(pickerAdd());
+        await user.click(addButton());
+        await user.click(option("Return vs benchmark"));
+        await user.click(option("Gap by sector"));
+        await user.click(pickerAdd());
 
         expect(onAttachmentsSelect).toHaveBeenLastCalledWith(["dashboard", "widget:w1", "widget:w2"]);
         expect(screen.getByText(/^Attachments \(3\)$/)).toBeInTheDocument();
+        expect(liveRegion()).toBeEmptyDOMElement();
+        releaseAnnouncements();
         expect(liveRegion()).toHaveTextContent("2 attachments added. Attachments: 3 files");
         expect(picker()).toBeNull();
 
-        await userEvent.click(addButton());
-        await userEvent.click(option("Portfolio overview"));
-        await userEvent.click(pickerAdd());
+        await user.click(addButton());
+        await user.click(option("Portfolio overview"));
+        await user.click(pickerAdd());
 
         expect(onAttachmentsSelect).toHaveBeenLastCalledWith(["widget:w1", "widget:w2"]);
+        releaseAnnouncements();
         expect(liveRegion()).toHaveTextContent("1 attachment removed. Attachments: 2 files");
     });
 

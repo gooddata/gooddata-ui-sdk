@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 import { type SagaIterator } from "redux-saga";
-import { take } from "redux-saga/effects";
+import { put, take } from "redux-saga/effects";
 import { describe, expect, it, vi } from "vitest";
 
 import { dummyBackend } from "@gooddata/sdk-backend-base";
@@ -76,5 +76,34 @@ describe("dashboard store root saga lifecycle", () => {
             dashboardStore.rootSagaTask.cancel();
         }
         expect(dashboardStore.rootSagaTask.isCancelled()).toBe(true);
+    });
+
+    it("notifies state changes only while the root saga is not cancelled", () => {
+        const onStateChange = vi.fn();
+        const dashboardStore = createDashboardStore({
+            dashboardContext: { backend: dummyBackend(), workspace: "test-workspace" },
+            eventing: { onStateChange },
+            backgroundWorkers: [
+                function* (): SagaIterator<void> {
+                    yield put({ type: "test/startup" });
+                },
+            ],
+            initialRenderMode: "view",
+        });
+
+        try {
+            expect(onStateChange).toHaveBeenCalledOnce();
+
+            dashboardStore.rootSagaTask.cancel();
+            dashboardStore.store.dispatch({ type: "test/action" });
+            expect(onStateChange).toHaveBeenCalledOnce();
+
+            dashboardStore.startRootSaga();
+            expect(onStateChange).toHaveBeenCalledTimes(2);
+            dashboardStore.store.dispatch({ type: "test/action" });
+            expect(onStateChange).toHaveBeenCalledTimes(3);
+        } finally {
+            dashboardStore.rootSagaTask.cancel();
+        }
     });
 });

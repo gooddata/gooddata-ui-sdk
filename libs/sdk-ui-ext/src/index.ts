@@ -59,6 +59,14 @@ import {
 } from "./internal/index.js";
 
 export { clearInsightViewCaches, clearInsightViewCacheForInsight } from "./dataLoaders/index.js";
+export {
+    type ILoadCatalogCollectionOptions,
+    loadCatalogCollection,
+} from "./catalogCollection/loadCatalogCollection.js";
+export {
+    type ICatalogCollectionPlacedObject,
+    buildCatalogCollectionTree,
+} from "./catalogCollection/buildCatalogCollectionTree.js";
 export { InsightView } from "./insightView/InsightView.js";
 export { InsightError, type IInsightErrorProps } from "./insightView/InsightError.js";
 export { InsightRenderer, type IInsightRendererProps } from "./insightView/InsightRenderer.js";

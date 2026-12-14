@@ -7,6 +7,7 @@ import { defineMessages, useIntl } from "react-intl";
 
 import { type IAlignPoint, ItemsWrapper, Overlay, Separator } from "@gooddata/sdk-ui-kit";
 
+import { useCloseOnEscape } from "../hooks/useCloseOnEscape.js";
 import {
     type DataSourcePermission,
     type DataSourcePermissionSubject,
@@ -80,6 +81,8 @@ export function PermissionsDropdownList({
         onDelete();
         toggleDropdown();
     }, [onDelete, toggleDropdown]);
+
+    useCloseOnEscape(isShowDropdown, toggleDropdown);
 
     if (!isShowDropdown) {
         return null;

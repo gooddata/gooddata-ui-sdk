@@ -180,7 +180,15 @@ export const isReportTooLargeSelector = createSelector(
 
 export const isInvalidConfigurationSelector = createSelector(
     getExecutionErrorStatus,
-    (status) => status === ErrorCodes.UNKNOWN_ERROR || status === ErrorCodes.BAD_REQUEST,
+    (status) =>
+        status === ErrorCodes.UNKNOWN_ERROR ||
+        status === ErrorCodes.BAD_REQUEST ||
+        status === ErrorCodes.PREVIOUS_PERIOD_OPEN_RANGE,
+);
+
+export const isPreviousPeriodOpenRangeSelector = createSelector(
+    getExecutionErrorStatus,
+    (status) => status === ErrorCodes.PREVIOUS_PERIOD_OPEN_RANGE,
 );
 
 export const hasNegativeValueSelector = createSelector(
@@ -338,6 +346,7 @@ const reportTopLayerDataSelector = createStructuredSelector({
     isReportTooLargeToCompute: isDataTooLargeToComputeSelector,
     isReportTooLargeToDisplay: isDataTooLargeToDisplaySelector,
     isInvalidConfiguration: isInvalidConfigurationSelector,
+    isPreviousPeriodOpenRange: isPreviousPeriodOpenRangeSelector,
     isReportEmpty: isReportEmptySelector,
     isReportWithFiltersEmpty: isReportWithFiltersEmptySelector,
     isReportWithoutFiltersEmpty: isReportWithoutFiltersEmptySelector,

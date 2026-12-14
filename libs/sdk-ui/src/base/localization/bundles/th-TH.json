@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "ข้อผิดพลาด: วันที่ไม่ถูกต้อง — ใช้วันที่ตั้งแต่ {firstYear} ถึง {lastYear}",
     "filters.staticPeriod.timeFormatHint": "ใช้รูปแบบเวลา HH:MM; ค่าสูงสุดคือ 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "ใช้รูปแบบเวลา HH:MM:SS; ค่าสูงสุดคือ 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "รูปแบบเวลา: HH:MM, ค่าสูงสุด 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "รูปแบบเวลา: HH:MM:SS, ค่าสูงสุด 23:59:59",
     "filters.date.accessibility.label.from": "เลือกวันที่จาก",
     "filters.date.accessibility.label.to": "เลือกวันที่ถึง",
     "filters.date.accessibility.calendar.from": "เลือกวันที่เริ่มต้น",

@@ -11,6 +11,7 @@ import {
     type PluggableApplicationRegistryItem,
 } from "@gooddata/sdk-model";
 import {
+    type AiAssistantPresentation,
     type IAiAssistantAppEvent,
     type IAiAssistantChatEvent,
     type IAppHeaderOptions,
@@ -111,6 +112,11 @@ export function HostUiContainer({ ctx, apps, pathname, routerNavigate, onError }
     const [pageTitle, setPageTitle] = useState<string | undefined>(undefined);
     // Host-owned chat open-state, sourced from HostChat and forwarded to the active pluggable app.
     const [aiAssistantOpen, setAiAssistantOpen] = useState(false);
+    const [aiAssistantOpensAs, setAiAssistantOpensAs] = useState<AiAssistantPresentation>("dialog");
+    const onAiAssistantOpenChange = useCallback((open: boolean, opensAs: AiAssistantPresentation) => {
+        setAiAssistantOpen(open);
+        setAiAssistantOpensAs(opensAs);
+    }, []);
     // Header chat-button state (visibility + open) pushed down to the host UI module so it can render
     // the header button to match the host-owned chat.
     const [chatButtonState, setChatButtonState] = useState({
@@ -437,6 +443,7 @@ export function HostUiContainer({ ctx, apps, pathname, routerNavigate, onError }
                             ctx={ctx}
                             pathname={pathname}
                             aiAssistantOpen={aiAssistantOpen}
+                            aiAssistantOpensAs={aiAssistantOpensAs}
                             onOpenAiAssistant={requestOpenAi}
                             onCloseAiAssistant={requestCloseAi}
                             onAiAssistantContext={setAiAssistantContext}
@@ -465,6 +472,7 @@ export function HostUiContainer({ ctx, apps, pathname, routerNavigate, onError }
         openPricingDialog,
         pathname,
         aiAssistantOpen,
+        aiAssistantOpensAs,
         reportError,
         requestOpenAi,
         requestCloseAi,
@@ -487,7 +495,7 @@ export function HostUiContainer({ ctx, apps, pathname, routerNavigate, onError }
                     visibility={aiVisibility}
                     context={aiContext}
                     appEvents={aiAppEvents}
-                    onOpenChange={setAiAssistantOpen}
+                    onOpenChange={onAiAssistantOpenChange}
                     onChatStateChange={onChatStateChange}
                     onAppLinkClick={onAppLinkClick}
                     onAppEventReceive={onAppEventReceive}

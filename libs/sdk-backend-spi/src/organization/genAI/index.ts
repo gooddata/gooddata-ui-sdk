@@ -53,6 +53,192 @@ export interface IOrganizationAIObservabilityService {
 }
 
 /**
+ * Sort order of the organization's AI conversations. A leading `-` sorts in descending order.
+ *
+ * @alpha
+ */
+export type OrganizationConversationsSort =
+    | "lastUpdatedAt"
+    | "-lastUpdatedAt"
+    | "name"
+    | "-name"
+    | "user"
+    | "-user"
+    | "messages"
+    | "-messages"
+    | "tokens"
+    | "-tokens";
+
+/**
+ * Filter of the organization's AI conversations, shared by the list and its summary.
+ *
+ * @alpha
+ */
+export interface IOrganizationConversationsFilter {
+    /**
+     * Start of the period, as an ISO 8601 date-time. The backend uses 30 days before `updatedTo` when omitted.
+     */
+    updatedFrom?: string;
+
+    /**
+     * End of the period, as an ISO 8601 date-time. The backend uses the current time when omitted.
+     */
+    updatedTo?: string;
+}
+
+/**
+ * Options for listing the organization's AI conversations.
+ *
+ * @alpha
+ */
+export interface IOrganizationConversationsListOptions extends IOrganizationConversationsFilter {
+    sort?: OrganizationConversationsSort;
+
+    /**
+     * Number of conversations on one page.
+     */
+    pageSize?: number;
+
+    /**
+     * Cursor of the page to load, as returned in {@link IOrganizationConversationsPage.next}.
+     */
+    cursor?: string;
+}
+
+/**
+ * An AI conversation of a user in the organization.
+ *
+ * @alpha
+ */
+export interface IOrganizationConversation {
+    id: string;
+
+    /**
+     * Conversation title; undefined when the conversation has none yet.
+     */
+    name?: string;
+
+    /**
+     * User who owns the conversation. The name is undefined when it is not known.
+     */
+    user: {
+        id: string;
+        name?: string;
+    };
+
+    /**
+     * Number of questions the user asked.
+     */
+    messages: number;
+
+    /**
+     * Tokens spent on the conversation's answers.
+     */
+    tokens: number;
+
+    /**
+     * Tags organization admins added.
+     */
+    tags: string[];
+
+    /**
+     * Time of the last message, as an ISO 8601 date-time.
+     */
+    lastUpdatedAt: string;
+}
+
+/**
+ * One page of the organization's AI conversations.
+ *
+ * @alpha
+ */
+export interface IOrganizationConversationsPage {
+    items: IOrganizationConversation[];
+
+    /**
+     * Cursor of the next page; undefined on the last page.
+     */
+    next?: string;
+
+    /**
+     * Number of conversations that match the options, across all pages.
+     */
+    total: number;
+
+    /**
+     * False while the organization's conversation explorer is off; `items` is empty then.
+     */
+    explorerEnabled: boolean;
+
+    /**
+     * How many days the organization keeps conversations.
+     */
+    retentionDays: number;
+}
+
+/**
+ * A number in the summary of the organization's AI conversations.
+ *
+ * @alpha
+ */
+export interface IOrganizationConversationsMetric {
+    /**
+     * Value over the filtered period.
+     */
+    value: number;
+
+    /**
+     * Value over the period of the same length right before it; undefined when retention no longer holds it.
+     */
+    previous?: number;
+}
+
+/**
+ * Summary of the organization's AI conversations in the filtered period.
+ *
+ * @alpha
+ */
+export interface IOrganizationConversationsSummary {
+    /**
+     * Conversations with a message in the period.
+     */
+    activeConversations: IOrganizationConversationsMetric;
+
+    /**
+     * Users who sent a message in the period.
+     */
+    activeUsers: IOrganizationConversationsMetric;
+
+    /**
+     * Users whose first kept conversation started in the period.
+     */
+    newUsers: IOrganizationConversationsMetric;
+}
+
+/**
+ * Service for reading the AI conversations of all users in the organization, for organization admins.
+ *
+ * @alpha
+ */
+export interface IOrganizationConversationsService {
+    /**
+     * Returns one page of conversations. Evaluation runs are left out.
+     *
+     * @param options - period, sort order and paging
+     * @returns promise of the page
+     */
+    list(options?: IOrganizationConversationsListOptions): Promise<IOrganizationConversationsPage>;
+
+    /**
+     * Returns the summary of the conversations that match the filter, compared with the previous period.
+     *
+     * @param filter - period
+     * @returns promise of the summary
+     */
+    getSummary(filter?: IOrganizationConversationsFilter): Promise<IOrganizationConversationsSummary>;
+}
+
+/**
  * Service to query and manage organization-level generative-AI resources.
  *
  * @alpha
@@ -72,4 +258,9 @@ export interface IOrganizationGenAIService {
      * Returns a service for querying organization-level AI observability metrics.
      */
     getObservability(): IOrganizationAIObservabilityService;
+
+    /**
+     * Returns a service for reading the AI conversations of all users in the organization.
+     */
+    getConversations(): IOrganizationConversationsService;
 }

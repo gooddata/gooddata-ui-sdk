@@ -133,3 +133,30 @@ describe("useHostChromeChat conversation selection", () => {
         });
     });
 });
+
+describe("useHostChromeChat mode", () => {
+    it("resets the mode to docked when the workspace changes", () => {
+        const { result, rerender } = renderHook(
+            ({ workspaceId }) =>
+                useHostChromeChat({
+                    features: { ...features, workspaceId },
+                    ctx,
+                    telemetry: undefined,
+                    appEvents: [],
+                }),
+            { initialProps: { workspaceId: "workspace-1" } },
+        );
+
+        act(() => {
+            chatProps(result.current).onEvent?.({
+                name: "chat.mode-changed",
+                payload: { mode: "fullscreen" },
+            } as Parameters<NonNullable<IGenAIChatProps["onEvent"]>>[0]);
+        });
+        expect(result.current.mode).toBe("fullscreen");
+
+        rerender({ workspaceId: "workspace-2" });
+
+        expect(result.current.mode).toBe("docked");
+    });
+});

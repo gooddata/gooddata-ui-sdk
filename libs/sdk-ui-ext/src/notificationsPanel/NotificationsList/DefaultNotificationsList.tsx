@@ -155,8 +155,6 @@ export function DefaultNotificationsList({
             ref={(node) => {
                 ref.current = node;
             }}
-            role="list"
-            aria-label={formatMessage(messages.notificationsListLabel)}
         >
             {isError ? <NotificationsListErrorState error={error} /> : null}
             {isEmpty ? <NotificationsListEmptyState activeView={activeView} /> : null}
@@ -168,10 +166,14 @@ export function DefaultNotificationsList({
                     itemPadding={itemPadding}
                     skeletonItemsCount={skeletonItemsCount}
                     hasNextPage={hasNextPage}
+                    hasRolelessItems
                     loadNextPage={loadNextPage}
                     isLoading={isLoading}
                     maxHeight={Math.max(maxListHeight, height, (itemHeight + itemsGap) * skeletonItemsCount)}
                     SkeletonItem={NotificationSkeletonItem}
+                    listboxProps={{
+                        "aria-label": formatMessage(messages.notificationsListLabel),
+                    }}
                 >
                     {(notification) => (
                         <Notification

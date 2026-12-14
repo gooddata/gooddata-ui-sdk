@@ -57,7 +57,7 @@ const isMac =
 function InputComponent({ autofocus = false, canManage, canAnalyze, targetRef }: InputOwnProps) {
     const intl = useIntl();
     const dispatch = useDispatch();
-    const { inputPlaceholder } = useConfig();
+    const { inputPlaceholder, inputVariant } = useConfig();
     const { isBigScreen, isSmallScreen, isFullscreen } = useFullscreenCheck();
 
     const conversationsLoaded = useSelector((state: RootState) => conversationsLoadedSelector(state));
@@ -151,6 +151,7 @@ function InputComponent({ autofocus = false, canManage, canAnalyze, targetRef }:
                 "gd-gen-ai-chat__input--small-screen": isSmallScreen,
                 "gd-gen-ai-chat__input--empty": isEmpty,
                 "gd-gen-ai-chat__input--no-agents": hasNoAgents,
+                "gd-gen-ai-chat__input--variant-prominent": inputVariant === "prominent",
             })}
         >
             <div className="gd-gen-ai-chat__input__content">

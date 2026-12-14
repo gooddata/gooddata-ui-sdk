@@ -6,6 +6,7 @@ import {
     isDataTooLargeToDisplay,
     isNegativeValues,
     isNoDataSdkError,
+    isPreviousPeriodOpenRangeSdkError,
     isProtectedReport,
     isUnknownSdkError,
 } from "@gooddata/sdk-ui";
@@ -24,6 +25,7 @@ import { combineGuards } from "@gooddata/util";
 export const isNonExportableError = combineGuards(
     isUnknownSdkError,
     isBadRequest,
+    isPreviousPeriodOpenRangeSdkError,
     isNoDataSdkError,
     isProtectedReport,
     isDataTooLargeToCompute,
@@ -46,6 +48,7 @@ export const isNonExportableErrorExceptTooLarge = combineGuards(
 export const isDataError = combineGuards(
     isUnknownSdkError,
     isBadRequest,
+    isPreviousPeriodOpenRangeSdkError,
     isNoDataSdkError,
     isDataTooLargeToCompute,
     isDataTooLargeToDisplay,

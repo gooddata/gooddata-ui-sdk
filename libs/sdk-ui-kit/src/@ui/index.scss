@@ -73,6 +73,9 @@
 @use "./UiToolbarColorSwatch/UiToolbarColorSwatch.scss";
 @use "./UiResizableSidebar/UiResizableSidebar.scss";
 @use "./UiResizableSidebar/UiResizableSidebarNavigation.scss";
+@use "./UiActionCard/UiActionCard.scss";
+@use "./UiActionRow/UiActionRow.scss";
+@use "./UiStackedDisclosure/UiStackedDisclosure.scss";
 
 // `--gd-font-family` is a `:root` variable only; there is no global `body` font
 // declaration. Apply it once to every kit root so standalone components don't

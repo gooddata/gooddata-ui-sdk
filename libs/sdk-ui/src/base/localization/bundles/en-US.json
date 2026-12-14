@@ -84,8 +84,8 @@
         "crowdinContext": "A global semantic search button label in the main menu"
     },
     "gs.header.ai": {
-        "text": "Open AI Assistant",
-        "crowdinContext": "A global open AI Assistant button label in the main menu"
+        "text": "AI Assistant",
+        "crowdinContext": "Accessible name and tooltip of the AI Assistant toggle button in the app header. It is a name, not an action: screen readers add the expanded or collapsed state."
     },
     "gs.header.ai.mobile": {
         "text": "AI Assistant",
@@ -582,6 +582,16 @@
     "visualization.ErrorDescriptionNotFound": {
         "text": "The visualization with this URL does not exist.",
         "crowdinContext": "Explanation shown when a visualization cannot be found, indicating that no visualization exists with the requested identifier."
+    },
+    "visualization.ErrorMessagePreviousPeriodOpenRange": {
+        "text": "Comparison with the previous period isn't available",
+        "crowdinContext": "Error message shown in a visualization that compares a metric with its previous period when its date filter has a date range without a start or an end.",
+        "translate": false
+    },
+    "visualization.ErrorDescriptionPreviousPeriodOpenRange": {
+        "text": "It needs a date range with a start and an end.",
+        "crowdinContext": "Explanation shown below the 'Comparison with the previous period isn't available' error message: the comparison takes its length from the date range, so the range must have both a start and an end.",
+        "translate": false
     },
     "visualization.ErrorMessageResultCacheMissing": {
         "text": "Visualization needs refresh",

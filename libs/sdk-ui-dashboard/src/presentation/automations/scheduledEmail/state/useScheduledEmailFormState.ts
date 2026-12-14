@@ -40,7 +40,10 @@ import {
     newDashboardExportDefinitionMetadataObjectDefinition,
     newWidgetExportDefinitionMetadataObjectDefinition,
 } from "./exportDefinitions.js";
-import { getDefaultNotificationChannelId } from "./scheduledExportDestinationFields.js";
+import {
+    getDefaultNotificationChannelId,
+    getScheduledExportDestinationFields,
+} from "./scheduledExportDestinationFields.js";
 import { type ISelectedFiltersToStore, withSelectedFiltersMetadata } from "./selectedFiltersMetadata.js";
 import { type IScheduledEmailFormState } from "./types.js";
 
@@ -237,12 +240,31 @@ export function useScheduledEmailFormState({
         }));
     }, []);
 
-    const onDestinationChange = useCallback((notificationChannelId: string): void => {
-        setEditedAutomation((s) => ({
-            ...s,
-            notificationChannel: notificationChannelId,
-        }));
-    }, []);
+    // A schedule saved to S3 has no recipients. Moved to a destination with recipients, it starts with
+    // one, as a new schedule does: its creator, unless the destination allows only the signed-in user.
+    const onDestinationChange = useCallback(
+        (notificationChannelId: string): void => {
+            const channel = notificationChannels.find(({ id }) => id === notificationChannelId);
+            const { recipients: hasRecipients } = getScheduledExportDestinationFields(
+                notificationChannels,
+                notificationChannelId,
+            );
+            setEditedAutomation((s) => ({
+                ...s,
+                notificationChannel: notificationChannelId,
+                ...(hasRecipients && !s.recipients?.length
+                    ? {
+                          recipients: [
+                              s.createdBy && channel?.allowedRecipients !== "creator"
+                                  ? convertUserToAutomationRecipient(s.createdBy)
+                                  : defaultRecipient,
+                          ],
+                      }
+                    : {}),
+            }));
+        },
+        [notificationChannels, defaultRecipient],
+    );
 
     const onRecipientsChange = useCallback((updatedRecipients: IAutomationRecipient[]): void => {
         setEditedAutomation((s) => ({

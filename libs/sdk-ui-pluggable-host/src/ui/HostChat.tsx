@@ -7,7 +7,11 @@ import {
     type IGenAIUserContext,
     type PluggableApplicationRegistryItem,
 } from "@gooddata/sdk-model";
-import { type IAiAssistantChatEvent, type IPlatformContext } from "@gooddata/sdk-pluggable-application-model";
+import {
+    type AiAssistantPresentation,
+    type IAiAssistantChatEvent,
+    type IPlatformContext,
+} from "@gooddata/sdk-pluggable-application-model";
 import { BackendProvider, resolveLocale } from "@gooddata/sdk-ui";
 import { GenAIAssistantMode } from "@gooddata/sdk-ui-gen-ai";
 import { type ISequencedAppEvent } from "@gooddata/sdk-ui-gen-ai/internal";
@@ -17,6 +21,7 @@ import { getHostTelemetryServices } from "../loader/pluggableApplicationsLoader.
 import { getBackend } from "../platformContext/backend.js";
 
 import { canOpenChatFromUrl, useOpenChatFromUrl } from "./aiConversationUrlParam.js";
+import { getChatOpensAs } from "./chromeHelpers.js";
 import { e } from "./hostChromeBem.js";
 import { HostIntlProvider } from "./HostIntlProvider.js";
 import "./HostChat.scss";
@@ -81,7 +86,7 @@ export interface IHostChatProps {
     /** Latest tag scope / presentation reported by the active pluggable application. */
     context?: IHostChatContext | null;
     /** Reports the chat open-state so the runtime can forward it to the active app. */
-    onOpenChange?: (open: boolean) => void;
+    onOpenChange?: (open: boolean, opensAs: AiAssistantPresentation) => void;
     /** Reports the header chat-button state (visibility + open) so the host UI can render it. */
     onChatStateChange?: (state: {
         showChatItem: boolean;
@@ -159,9 +164,11 @@ export function HostChat({
 
     // Report the chat open-state outward so the runtime can forward it to the active pluggable
     // application, keeping app-side assistant controls (and their echoed results) aligned (LX-2544).
+    const enablePanel = useGenAiRightPanel(features.settings["enableGenAiRightPanel"] as boolean);
+    const opensAs = getChatOpensAs(enablePanel, mode);
     useEffect(() => {
-        onOpenChange?.(chatIsOpen);
-    }, [chatIsOpen, onOpenChange]);
+        onOpenChange?.(chatIsOpen, opensAs);
+    }, [chatIsOpen, opensAs, onOpenChange]);
 
     // Report the header chat-button state so the host UI module can render the button to match.
     useEffect(() => {
@@ -228,7 +235,6 @@ export function HostChat({
     );
     useOpenChatFromUrl(canOpenChatFromUrl(showChatItem, ctx, context?.embedded), openConversationFromUrl);
 
-    const enablePanel = useGenAiRightPanel(features.settings["enableGenAiRightPanel"] as boolean);
     const Wrapper = useCallback(
         ({
             chatIsOpen,

@@ -743,6 +743,36 @@ describe("change filter context selection handler", () => {
                     storedClosedPeriod,
                 ]);
             });
+
+            it("should apply a period the dashboard has applied although it is not loaded", async () => {
+                await load([commonPreset, closedPreset("closed_date")]);
+                setLoadedPeriods([loadedPeriod]);
+                const appliedCommonPeriod = newDashboardParameterizedDateFilter(deletedParameter, {
+                    localIdentifier: "common_date",
+                });
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({
+                        filters: [appliedCommonPeriod],
+                        applyUnavailablePeriods: true,
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                await Tester.dispatchAndWaitFor(
+                    changeFilterContextSelectionByParams({
+                        filters: [newParameterizedDateFilter(closed, deletedParameter)],
+                    }),
+                    "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+                );
+
+                expect(selectFilterContextFilters(Tester.state())).toEqual([
+                    appliedCommonPeriod,
+                    newDashboardParameterizedDateFilter(deletedParameter, {
+                        dataSet: closed,
+                        localIdentifier: "closed_date",
+                    }),
+                ]);
+            });
         });
     });
 

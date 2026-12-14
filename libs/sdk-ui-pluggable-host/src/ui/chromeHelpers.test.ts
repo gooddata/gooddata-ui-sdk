@@ -14,6 +14,7 @@ import { type EmbeddingMode, type IPlatformContext } from "@gooddata/sdk-pluggab
 import { type IHeaderMenuItem } from "@gooddata/sdk-ui-kit";
 
 import {
+    getChatOpensAs,
     getWorkspaceSwitchPath,
     isBrowserHandledMenuClick,
     isModifiedClick,
@@ -204,5 +205,16 @@ describe("getWorkspaceSwitchPath", () => {
         );
 
         expect(path).toBe("/workspace/new-workspace");
+    });
+});
+
+describe("getChatOpensAs", () => {
+    it.each([
+        [true, "docked", "panel"],
+        [true, "fullscreen", "dialog"],
+        [false, "docked", "dialog"],
+        [false, "fullscreen", "dialog"],
+    ] as const)("enablePanel=%s mode=%s opens as %s", (enablePanel, mode, expected) => {
+        expect(getChatOpensAs(enablePanel, mode)).toBe(expected);
     });
 });

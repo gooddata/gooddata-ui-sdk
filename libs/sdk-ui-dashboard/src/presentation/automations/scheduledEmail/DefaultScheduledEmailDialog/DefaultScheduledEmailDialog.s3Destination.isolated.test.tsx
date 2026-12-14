@@ -8,6 +8,7 @@ import {
     type IAutomationMetadataObject,
     type IAutomationRecipient,
     type INotificationChannelIdentifier,
+    type IUser,
     idRef,
 } from "@gooddata/sdk-model";
 import { BackendProvider, WorkspaceProvider } from "@gooddata/sdk-ui";
@@ -82,6 +83,31 @@ const CURRENT_USER_RECIPIENT: IAutomationRecipient = {
 };
 
 const COLLEAGUE: IAutomationRecipient = { type: "user", id: "colleague", email: "colleague@example.com" };
+
+// someone other than the signed-in user, such as the colleague whose schedule a workspace manager edits;
+// a schedule's creator comes with a first and last name, not a full name
+const CREATOR: IUser = {
+    ref: idRef("pat.creator"),
+    login: "pat.creator",
+    email: "creator@example.com",
+    firstName: "Pat",
+    lastName: "Creator",
+};
+const CREATOR_RECIPIENT: IAutomationRecipient = {
+    type: "user",
+    id: "pat.creator",
+    email: "creator@example.com",
+    name: "Pat Creator",
+};
+
+const CREATOR_ONLY_EMAIL_TITLE = "Personal email";
+const CREATOR_ONLY_EMAIL_CHANNEL: INotificationChannelIdentifier = {
+    type: "notificationChannel",
+    destinationType: "smtp",
+    id: "creator-only-email-channel",
+    title: CREATOR_ONLY_EMAIL_TITLE,
+    allowedRecipients: "creator",
+};
 
 // the subject's placeholder is the dashboard title
 const DASHBOARD_TITLE = "Finance overview";
@@ -263,8 +289,9 @@ describe("DefaultScheduledEmailDialog with an S3 destination", () => {
         expect(screen.getByText(CURRENT_USER_RECIPIENT.id)).toBeInTheDocument();
     });
 
-    it("creates the schedule with the current user as the only recipient and no subject or message, even after a too long subject", async () => {
+    it("creates the schedule without recipients and with no subject or message, even after a too long subject", async () => {
         await renderDialog(dialogContextWith([EMAIL_CHANNEL, S3_CHANNEL]));
+        expect(screen.getByText(CURRENT_USER_RECIPIENT.id)).toBeInTheDocument();
         fireEvent.change(screen.getByPlaceholderText(DASHBOARD_TITLE), {
             target: { value: "A".repeat(256) },
         });
@@ -278,11 +305,11 @@ describe("DefaultScheduledEmailDialog with an S3 destination", () => {
         expect(createScheduledEmail).toHaveBeenCalledTimes(1);
         const created = createScheduledEmail.mock.calls[0][0];
         expect(created.notificationChannel).toBe(S3_CHANNEL.id);
-        expect(created.recipients).toEqual([CURRENT_USER_RECIPIENT]);
+        expect(created.recipients).toEqual([]);
         expect(created.details).toMatchObject({ subject: "", message: "" });
     });
 
-    it("opens an existing S3 schedule on its destination with the e-mail fields hidden and saves it stripped", async () => {
+    it("opens an existing S3 schedule on its destination with the e-mail fields hidden and saves it without its recipients", async () => {
         await renderDialog(dialogContextWith([EMAIL_CHANNEL, S3_CHANNEL], savedS3Schedule()));
 
         expect(destinationButton()).toHaveTextContent(S3_TITLE);
@@ -301,7 +328,7 @@ describe("DefaultScheduledEmailDialog with an S3 destination", () => {
         const saved = saveScheduledEmail.mock.calls[0][0];
         expect(saved.id).toBe("schedule-1");
         expect(saved.notificationChannel).toBe(S3_CHANNEL.id);
-        expect(saved.recipients).toEqual([CURRENT_USER_RECIPIENT]);
+        expect(saved.recipients).toEqual([]);
         expect(saved.details).toMatchObject({ subject: "", message: "" });
         expect(saved.evaluationMode).toBe("SHARED");
     });
@@ -318,6 +345,34 @@ describe("DefaultScheduledEmailDialog with an S3 destination", () => {
         await pickDestination(S3_TITLE);
 
         expect(submitButton("Save")).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("starts an S3 schedule saved without recipients with its creator as the recipient when switching to e-mail", async () => {
+        const saved = savedS3Schedule({ recipients: [], createdBy: CREATOR });
+        await renderDialog(dialogContextWith([EMAIL_CHANNEL, S3_CHANNEL], saved));
+
+        await pickDestination(EMAIL_TITLE);
+
+        expect(screen.getByText("Pat Creator")).toBeInTheDocument();
+        expect(submitButton("Save")).toHaveAttribute("aria-disabled", "false");
+        await act(async () => {
+            fireEvent.click(submitButton("Save"));
+        });
+        expect(saveScheduledEmail.mock.calls[0][0].recipients).toEqual([CREATOR_RECIPIENT]);
+    });
+
+    it("starts it with the signed-in user instead on a destination that allows only its creator", async () => {
+        const saved = savedS3Schedule({ recipients: [], createdBy: CREATOR });
+        await renderDialog(dialogContextWith([CREATOR_ONLY_EMAIL_CHANNEL, S3_CHANNEL], saved));
+
+        await pickDestination(CREATOR_ONLY_EMAIL_TITLE);
+
+        expect(screen.getByText(CURRENT_USER_RECIPIENT.id)).toBeInTheDocument();
+        expect(submitButton("Save")).toHaveAttribute("aria-disabled", "false");
+        await act(async () => {
+            fireEvent.click(submitButton("Save"));
+        });
+        expect(saveScheduledEmail.mock.calls[0][0].recipients).toEqual([CURRENT_USER_RECIPIENT]);
     });
 
     it("hides only the subject and message for the notification panel, as today", async () => {

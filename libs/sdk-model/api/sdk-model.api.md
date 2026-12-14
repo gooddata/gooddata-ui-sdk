@@ -371,7 +371,7 @@ export function canShareMetric(metricPermissions: AccessGranularPermission[] | u
 export function canShareVisualization(visualizationPermissions: AccessGranularPermission[] | undefined, workspacePermissions: IWorkspacePermissions, areVisualizationPermissionsEnabled: boolean): boolean;
 
 // @alpha
-export type CatalogCollectionNode = ICatalogCollectionFolder | ICatalogCollectionObject;
+export type CatalogCollectionNode<TObject extends ICatalogCollectionObject = ICatalogCollectionObject> = ICatalogCollectionFolder<TObject> | TObject;
 
 // @alpha
 export type CatalogCollectionObjectType = Extract<ObjectType, "attribute" | "computedAttribute" | "fact" | "measure" | "analyticalDashboard">;
@@ -1866,6 +1866,8 @@ export interface IAutomationMetadataObjectBase {
         originalSchedule?: IAutomationSchedule;
     };
     notificationChannel?: string;
+    notificationChannelCustomDashboardUrl?: string;
+    notificationChannelDashboardLinkVisibility?: NotificationChannelDashboardLinkVisibility;
     notificationChannelDestinationType?: NotificationChannelDestinationType;
     notificationChannelTitle?: string;
     recipients?: IAutomationRecipient[];
@@ -2021,9 +2023,9 @@ export interface ICatalogAttributeHierarchy {
 }
 
 // @alpha
-export interface ICatalogCollectionFolder {
+export interface ICatalogCollectionFolder<TObject extends ICatalogCollectionObject = ICatalogCollectionObject> {
     // (undocumented)
-    items: CatalogCollectionNode[];
+    items: CatalogCollectionNode<TObject>[];
     // (undocumented)
     ref: IdentifierRef;
     // (undocumented)
@@ -2833,7 +2835,6 @@ export interface IDashboardParameter {
 
 // @alpha
 export interface IDashboardParameterizedDateFilter {
-    // (undocumented)
     dashboardParameterizedDateFilter: IDashboardDateFilterBodyBase & {
         parameter: ObjRef;
     };
@@ -3283,25 +3284,19 @@ export interface IDateHierarchyTemplate extends IMetadataObjectIdentity, IMetada
 
 // @public
 export interface IDateRangeParameterDefinition {
-    // (undocumented)
     defaultValue: IDateRangeParameterPeriod;
-    // (undocumented)
     type: "DATE_RANGE";
 }
 
 // @alpha
 export interface IDateRangeParameterMetadataObject extends IParameterMetadataObject {
-    // (undocumented)
     definition: IDateRangeParameterDefinition;
 }
 
 // @public
 export interface IDateRangeParameterPeriod {
-    // (undocumented)
     from?: string;
-    // (undocumented)
     granularity: DateRangeParameterGranularity;
-    // (undocumented)
     to?: string;
 }
 
@@ -4450,8 +4445,17 @@ export interface IGenAIDashboardContext {
     isNew?: boolean;
     liveFilters?: IGenAIDashboardLiveFilters;
     ref: ObjRef;
+    references?: IGenAIDashboardContextReferences;
     title?: string;
     widgets: IGenAIWidgetDescriptor[];
+}
+
+// @internal
+export interface IGenAIDashboardContextReferences {
+    attributes?: ICatalogAttribute[];
+    datasets?: IDataSetMetadataObject[];
+    dateDatasets?: ICatalogDateDataset[];
+    visualizations?: IInsight[];
 }
 
 // @internal
@@ -5952,7 +5956,6 @@ export type IParameterDefinition = INumberParameterDefinition | IStringParameter
 
 // @public
 export interface IParameterizedDateFilter {
-    // (undocumented)
     parameterizedDateFilter: IParameterizedDateFilterBody;
 }
 
@@ -6000,6 +6003,8 @@ export interface IPermanentSettings {
     attachmentSizeLimit?: number | null;
     // @alpha
     conversationExplorer?: boolean;
+    // @alpha
+    conversationRetentionDays?: number;
     // @alpha
     currencyFormatOverride?: string | null;
     // @alpha
@@ -7652,6 +7657,9 @@ export function isCatalogAttribute(obj: unknown): obj is ICatalogAttribute;
 // @public
 export function isCatalogAttributeHierarchy(obj: unknown): obj is ICatalogAttributeHierarchy;
 
+// @alpha
+export function isCatalogCollectionFolder<TObject extends ICatalogCollectionObject>(node: CatalogCollectionNode<TObject>): node is ICatalogCollectionFolder<TObject>;
+
 // @public
 export function isCatalogComputedAttribute(obj: unknown): obj is ICatalogComputedAttribute;
 
@@ -8807,12 +8815,18 @@ export interface ITheme {
     // @alpha
     documents?: IThemeDocuments;
     // @alpha
+    elevation?: IThemeElevation;
+    // @alpha
     header?: IThemeHeader;
     images?: IThemeImages;
     kpi?: IThemeKpi;
     message?: IThemeMessage;
     modal?: IThemeModal;
+    // @alpha
+    motion?: IThemeMotion;
     palette?: IThemePalette;
+    // @alpha
+    radius?: IThemeRadius;
     // @alpha
     reports?: IThemePublisher;
     table?: IThemeTable;
@@ -9241,6 +9255,13 @@ export interface IThemeDocumentsTypography {
     fonts?: IThemeDocumentsFontFace[];
 }
 
+// @alpha
+export interface IThemeElevation {
+    level0?: string;
+    level1?: string;
+    level2?: string;
+}
+
 // @beta
 export type IThemeFontsDef = {
     font: ThemeFontUri;
@@ -9317,6 +9338,35 @@ export interface IThemeModal {
 export interface IThemeModalTitle {
     color?: ThemeColor;
     lineColor?: ThemeColor;
+}
+
+// @alpha
+export interface IThemeMotion {
+    // (undocumented)
+    duration?: IThemeMotionDuration;
+    // (undocumented)
+    easing?: IThemeMotionEasing;
+    // (undocumented)
+    pressScale?: IThemeMotionPressScale;
+}
+
+// @alpha
+export interface IThemeMotionDuration {
+    expand?: string;
+    fast?: string;
+    step?: string;
+}
+
+// @alpha
+export interface IThemeMotionEasing {
+    out?: string;
+}
+
+// @alpha
+export interface IThemeMotionPressScale {
+    card?: string;
+    control?: string;
+    row?: string;
 }
 
 // @beta
@@ -9422,6 +9472,13 @@ export interface IThemePublisherTypography {
     fontFamily?: string;
     // (undocumented)
     fonts?: IThemePublisherFontFace[];
+}
+
+// @alpha
+export interface IThemeRadius {
+    control?: string;
+    surface?: string;
+    surfaceLarge?: string;
 }
 
 // @beta

@@ -449,8 +449,16 @@ $dataset_color: #952f8e;
     }
 }
 
-.gd-gen-ai-chat__messages__content .gd-hyperlink {
+.gd-gen-ai-chat__conversation__item__content .gd-hyperlink,
+.gd-gen-ai-chat__conversation__visualization__followUp .gd-hyperlink {
     display: inline;
+}
+
+.gd-gen-ai-chat__conversation__item__content .gd-hyperlink,
+.gd-gen-ai-chat__conversation__item__content .gd-hyperlink-text,
+.gd-gen-ai-chat__conversation__visualization__followUp .gd-hyperlink,
+.gd-gen-ai-chat__conversation__visualization__followUp .gd-hyperlink-text {
+    white-space: normal;
 }
 
 .gd-gen-ai-chat__conversation__visualization__drill-header {
@@ -981,12 +989,6 @@ $dataset_color: #952f8e;
     display: flex;
     flex-direction: column;
     padding: 4.5px 0;
-
-    // UI kit links have white-space nowrap, which is not desired in the chat
-    & .gd-hyperlink,
-    & .gd-hyperlink-text {
-        white-space: normal;
-    }
 
     // List contents should be styled same as a pargraph
     & li {

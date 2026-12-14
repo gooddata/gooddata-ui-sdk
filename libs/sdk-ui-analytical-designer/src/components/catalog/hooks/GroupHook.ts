@@ -50,8 +50,6 @@ export interface IGroupsExpandState {
 export type SetGroupsExpandState = (groupsExpandState: IGroupsExpandState) => void;
 
 export interface IOrganizedCatalogExpandCollapseHook {
-    flatItems: ReadonlyArray<IOrganizedCatalogItem>;
-    allFlatItems: ReadonlyArray<IOrganizedCatalogItem>;
     itemGroups: ReadonlyArray<IOrganizedCatalogGroup>;
     onGroupClick: (groupId: string) => void;
 }
@@ -394,7 +392,7 @@ const useOnGroupClickCallback = (
     );
 };
 
-const useFlatItems = (
+export const useFlatItems = (
     items: ReadonlyArray<CatalogItem>,
     isLocationIconEnabled: boolean,
     geoLabelType: GeoLabelType | undefined,
@@ -438,12 +436,8 @@ export const useGroups = (
         geoLabelType,
         intl,
     );
-    const flatItems = useFlatItems(items, isLocationIconEnabled, geoLabelType);
-    const allFlatItems = useFlatItems(allItems, isLocationIconEnabled, geoLabelType, items);
 
     return {
-        flatItems,
-        allFlatItems,
         itemGroups,
         onGroupClick,
     };

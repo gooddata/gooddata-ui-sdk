@@ -7,6 +7,7 @@ api_symbols:
   - "@gooddata/sdk-model:newPositiveAttributeFilter"
   - "@gooddata/sdk-model:newNegativeAttributeFilter"
   - "@gooddata/sdk-model:newAbsoluteGranularityDateFilter"
+  - "@gooddata/sdk-model:newParameterizedDateFilter"
 source_files:
   - src/execution/filter/factory.ts
 related_pages:
@@ -129,6 +130,32 @@ Set at least one of `from` and `to`. Write each period in the format of the gran
 Weeks use the ISO-8601 week number and the ISO-8601 week-numbering year. Week 53 is valid only in the years that have
 it. When weeks start on Monday, a week is the ISO-8601 week from Monday to Sunday. When weeks start on Sunday, the same
 week starts one day earlier and runs from Sunday to Saturday.
+
+### Date filter with a date range parameter
+
+A **date range parameter** is a workspace parameter that holds one date range, for example the months from `2026-01` to
+`2026-06`. A **date filter with a date range parameter** shows data from that date range. The filter holds only a
+reference to the parameter, and the GoodData analytics engine resolves the date range at every execution, so the
+visualization follows changes of the parameter's value. Only GoodData Cloud and GoodData.CN support it.
+
+{{% alert color="warning" title="Alpha API" %}}
+`newParameterizedDateFilter` is `@alpha` and can change in any release. See
+[API maturity](../../integrations/platform/api-maturity/).
+{{% /alert %}}
+
+Use the `newParameterizedDateFilter` factory function to create a new date filter with a date range parameter:
+
+```ts
+newParameterizedDateFilter(dateDataSet, parameter, options);
+```
+
+where:
+
+-  `dateDataSet` is the identifier of the date dataset to filter by.
+-  `parameter` is the identifier of the date range parameter.
+-  `options` is optional: `localIdentifier` of the filter and `emptyValueHandling` for empty date values.
+
+The factory returns an `IParameterizedDateFilter`.
 
 ### Relative date filter
 

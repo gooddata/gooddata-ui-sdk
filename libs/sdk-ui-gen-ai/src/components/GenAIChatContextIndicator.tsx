@@ -51,6 +51,9 @@ const msgs = defineMessages({
     },
 });
 
+// The chip of the open dashboard or document; its eye button gets `${AMBIENT_CHIP_TEST_ID}-action-button`.
+const AMBIENT_CHIP_TEST_ID = "gen-ai-ambient-context-chip";
+
 type GenAIChatContextIndicatorOwnProps = {
     onUpdate?: () => void;
 };
@@ -164,6 +167,7 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
 
                             return (
                                 <UiChip
+                                    dataTestId={AMBIENT_CHIP_TEST_ID}
                                     isActionable
                                     isExpandable
                                     isActive={isOpen}
@@ -237,6 +241,7 @@ export function GenAIChatContextIndicator({ onUpdate }: GenAIChatContextIndicato
                     />
                 ) : selectedContext?.publisherDocument ? (
                     <UiChip
+                        dataTestId={AMBIENT_CHIP_TEST_ID}
                         isActionable
                         isExpandable={false}
                         label={selectedContext.publisherDocument.title || emptyReferenceLabel}

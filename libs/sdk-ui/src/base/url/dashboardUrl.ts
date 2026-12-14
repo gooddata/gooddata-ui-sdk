@@ -1,5 +1,9 @@
 // (C) 2025-2026 GoodData Corporation
 
+import { type NotificationChannelDashboardLinkVisibility } from "@gooddata/sdk-model";
+
+import { resolveDashboardUrlTemplate } from "./dashboardUrlTemplate.js";
+
 /**
  * @internal
  */
@@ -7,9 +11,21 @@ export type IDashboardUrlBuilder = (params: {
     workspaceId?: string;
     dashboardId?: string;
     tabId?: string;
+    automationId?: string;
     isEmbedded?: boolean;
     queryParams?: IDashboardUrlQueryParams;
+    notificationChannel?: IDashboardUrlNotificationChannel;
 }) => string | undefined;
+
+/**
+ * Dashboard link settings of the notification channel that an automation sends through.
+ *
+ * @internal
+ */
+export interface IDashboardUrlNotificationChannel {
+    customDashboardUrl?: string;
+    dashboardLinkVisibility?: NotificationChannelDashboardLinkVisibility;
+}
 
 /**
  * @internal
@@ -19,8 +35,10 @@ export type IWidgetUrlBuilder = (params: {
     dashboardId?: string;
     widgetId?: string;
     tabId?: string;
+    automationId?: string;
     isEmbedded?: boolean;
     queryParams?: IWidgetUrlQueryParams;
+    notificationChannel?: IDashboardUrlNotificationChannel;
 }) => string | undefined;
 
 /**
@@ -150,8 +168,36 @@ const appendEmbedQueryParams = (url: string, isEmbedded: boolean | undefined): s
 };
 
 /**
+ * Whether the automation's notification channel leaves this reader without a dashboard link, the same
+ * rule its emails follow.
+ *
+ * @remarks
+ * A list opened with `?recipient=<email>` shows the automations of that one external person, so its links
+ * are read by an external recipient whether or not the dashboard is embedded. `internalOnly` hides the
+ * link from them, `hidden` from everyone.
+ */
+function hidesDashboardLink(
+    visibility: NotificationChannelDashboardLinkVisibility | undefined,
+    isEmbedded: boolean | undefined,
+    queryParams: IDashboardUrlQueryParams | undefined,
+): boolean {
+    const readsAsExternalRecipient = !!queryParams?.recipient;
+
+    if (visibility === "hidden") {
+        return !!isEmbedded || readsAsExternalRecipient;
+    }
+    return visibility === "internalOnly" && readsAsExternalRecipient;
+}
+
+/**
  * @remarks
  * In embedded mode, the allowlisted embed params of the current route (e.g. hideControl) are carried over.
+ * In embedded mode, the notification channel's custom dashboard URL wins, the same link as in its emails,
+ * and a channel with a hidden dashboard link gets no link. `automationId` fills that template's
+ * \{automationId\} placeholder and changes nothing about the platform URL.
+ *
+ * A `recipient` query param means the list belongs to that external recipient, so a channel whose
+ * dashboard link is `internalOnly` or `hidden` gives no link at all, embedded or not.
  *
  * @internal
  */
@@ -159,11 +205,25 @@ export const buildDashboardUrl: IDashboardUrlBuilder = ({
     workspaceId,
     dashboardId,
     tabId,
+    automationId,
     isEmbedded,
     queryParams,
+    notificationChannel,
 }) => {
     if (!workspaceId || !dashboardId) {
         return undefined;
+    }
+
+    if (hidesDashboardLink(notificationChannel?.dashboardLinkVisibility, isEmbedded, queryParams)) {
+        return undefined;
+    }
+    if (isEmbedded && notificationChannel?.customDashboardUrl) {
+        return resolveDashboardUrlTemplate(
+            notificationChannel.customDashboardUrl,
+            workspaceId,
+            dashboardId,
+            automationId,
+        );
     }
 
     const route = tabId ? `/dashboard/${dashboardId}/tab/${tabId}` : `/dashboard/${dashboardId}`;
@@ -182,8 +242,10 @@ export const buildWidgetUrl: IWidgetUrlBuilder = ({
     dashboardId,
     widgetId,
     tabId,
+    automationId,
     isEmbedded,
     queryParams,
+    notificationChannel,
 }) => {
     if (!widgetId) {
         return undefined;
@@ -193,7 +255,9 @@ export const buildWidgetUrl: IWidgetUrlBuilder = ({
         workspaceId,
         dashboardId,
         tabId,
+        automationId,
         isEmbedded,
+        notificationChannel,
         queryParams: {
             ...queryParams,
             widgetId,

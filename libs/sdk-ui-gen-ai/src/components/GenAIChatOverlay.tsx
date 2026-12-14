@@ -117,9 +117,14 @@ export function GenAIChatOverlay({
 
     if (isInline) {
         return (
-            <div className="gd-gen-ai-chat__inline" id={HEADER_CHAT_PANEL_ID} ref={inlineRef}>
+            <aside
+                className="gd-gen-ai-chat__inline"
+                id={HEADER_CHAT_PANEL_ID}
+                ref={inlineRef}
+                aria-label={intl.formatMessage({ id: "gd.gen-ai.dialog.label" })}
+            >
                 {content}
-            </div>
+            </aside>
         );
     }
 

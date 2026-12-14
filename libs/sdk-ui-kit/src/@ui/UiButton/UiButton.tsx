@@ -11,7 +11,7 @@ import { uiButtonMessages } from "../../locales.js";
 import { type IAccessibilityConfigBase } from "../../typings/accessibility.js";
 import { accessibilityConfigToAttributes } from "../../typings/utilities.js";
 import { type IconType } from "../@types/icon.js";
-import { type SizeLarge, type SizeMedium, type SizeSmall } from "../@types/size.js";
+import { type SizeLarge, type SizeMedium, type SizeSmall, type SizeXLarge } from "../@types/size.js";
 import {
     type VariantDanger,
     type VariantDropdownInline,
@@ -38,7 +38,7 @@ export interface IUiButtonAccessibilityConfig extends IAccessibilityConfigBase {
  */
 export interface IUiButtonProps {
     id?: string;
-    size?: SizeSmall | SizeMedium | SizeLarge;
+    size?: SizeSmall | SizeMedium | SizeLarge | SizeXLarge;
     variant?:
         | VariantPrimary
         | VariantSecondary

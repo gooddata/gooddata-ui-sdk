@@ -130,7 +130,7 @@ const convertAbsoluteGranularityDateFilter = (
     };
 };
 
-const convertParameterizedDateFilter = (
+export const convertParameterizedDateFilter = (
     filter: IParameterizedDateFilter,
 ): IVisualizationObjectParameterizedDateFilter => {
     const { localIdentifier, dataSet, parameter, emptyValueHandling } = filter.parameterizedDateFilter;

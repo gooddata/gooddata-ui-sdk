@@ -316,15 +316,6 @@ export interface IOrganizationSettingsService {
     setConversationRetentionDays(days: number): Promise<void>;
 
     /**
-     * Returns the conversation retention period in days owned by the organization (without resolving
-     * inherited defaults). Returns `undefined` when the organization has no override.
-     *
-     * @returns promise
-     * @alpha
-     */
-    getConversationRetentionDays(): Promise<number | undefined>;
-
-    /**
      * Sets whether organization admins may read the AI conversations of the organization's users.
      * Turning it off hides the conversations from admins and deletes nothing.
      *

@@ -3,6 +3,9 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
+import { PreviousPeriodOpenRangeError } from "@gooddata/sdk-backend-spi";
+import { PreviousPeriodOpenRangeSdkError } from "@gooddata/sdk-ui";
+
 import { extractErrorResponseData, parseRawDataToTextareaContent } from "./reportUtils.js";
 
 describe("reportUtils", () => {
@@ -125,6 +128,19 @@ describe("reportUtils", () => {
             expect(extractErrorResponseData({})).toBeNull();
             expect(extractErrorResponseData(null)).toBeNull();
             expect(extractErrorResponseData({ cause: null })).toBeNull();
+        });
+
+        it("should read the trace ID of a previous period over an open date range", () => {
+            const error = new PreviousPeriodOpenRangeSdkError(
+                undefined,
+                new PreviousPeriodOpenRangeError("open date range", undefined, { status: 400 }, "trace_id"),
+            );
+
+            expect(extractErrorResponseData(error)).toEqual({
+                traceId: "trace_id",
+                httpStatus: undefined,
+                rawData: { status: 400 },
+            });
         });
 
         it("should return error response data with response body is string", () => {

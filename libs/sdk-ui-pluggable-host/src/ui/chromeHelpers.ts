@@ -3,10 +3,22 @@
 import { type KeyboardEvent, type MouseEvent } from "react";
 
 import { type IUser, type PluggableApplicationRegistryItem } from "@gooddata/sdk-model";
-import { type IPlatformContext } from "@gooddata/sdk-pluggable-application-model";
+import {
+    type AiAssistantPresentation,
+    type IPlatformContext,
+} from "@gooddata/sdk-pluggable-application-model";
+import { type GenAIAssistantMode } from "@gooddata/sdk-ui-gen-ai";
 import { type IHeaderMenuItem } from "@gooddata/sdk-ui-kit";
 
 import { getActiveInternalApplication, getApplicationHref } from "../loader/routing.js";
+
+/**
+ * How the AI assistant is shown: as a side panel next to the page, or as a modal dialog (small screens,
+ * fullscreen, or the right panel disabled).
+ */
+export function getChatOpensAs(enablePanel: boolean, mode: GenAIAssistantMode): AiAssistantPresentation {
+    return enablePanel && mode !== "fullscreen" ? "panel" : "dialog";
+}
 
 export function isHeaderHidden({
     embeddingMode,

@@ -34,6 +34,11 @@ export interface IUiPagedVirtualListSkeletonItemProps {
     itemHeight: number;
 }
 
+const EDITABLE = "textarea, [contenteditable]:not([contenteditable=false])";
+// Controls that the browser activates with Enter (links, buttons, text entry) or with Space (buttons, checkboxes, ...).
+const ENTER_OWNED_SELECTOR = `button, a[href], summary, input:not([type=checkbox]):not([type=radio]), ${EDITABLE}`;
+const SPACE_OWNED_SELECTOR = `button, summary, input, select, ${EDITABLE}`;
+
 /**
  * @internal
  */
@@ -47,6 +52,13 @@ export interface IUiPagedVirtualListProps<T> {
     itemPadding: number;
     skeletonItemsCount: number;
     hasNextPage?: boolean;
+    /**
+     * When true and `representAs` is not set, the item wrappers render without a role.
+     * Use it when the item content renders its own `listitem` role.
+     * Skeleton rows still render as `listitem`, but only while the list element keeps the `list` role
+     * (that is, `listboxProps.role` is not overridden).
+     */
+    hasRolelessItems?: boolean;
     loadNextPage?: () => void;
     customKeyboardNavigationHandler?: (event: KeyboardEvent<Element>) => void;
     onKeyDownSelect?: (item: T) => void;
@@ -70,6 +82,10 @@ export interface IUiPagedVirtualListProps<T> {
     children: (item: T, focusedIndex?: number) => ReactNode;
     scrollbarHoverEffect?: boolean;
     SkeletonItem?: ComponentType<IUiPagedVirtualListSkeletonItemProps>;
+    /**
+     * With `grid`, the list container gets `role="grid"`, so the children must render `role="row"`
+     * elements with `gridcell`s to form a complete pattern.
+     */
     representAs?: "grid" | "listbox" | "list";
     listboxProps?: Record<string, any>;
     // keyboard and focus management
@@ -113,7 +129,9 @@ function UiPagedVirtualListNotWrapped<T>(
         customKeyboardNavigationHandler,
         children,
         scrollbarHoverEffect,
-        representAs = "grid",
+        representAs,
+        hasNextPage,
+        hasRolelessItems,
         focusedItem,
         focusedAction,
         listboxProps,
@@ -165,8 +183,36 @@ function UiPagedVirtualListNotWrapped<T>(
         closeDropdown,
         handleFocusIndexChange,
     );
-    const ListElement = representAs === "grid" ? "div" : "ul";
-    const ItemElement = representAs === "grid" ? "div" : "li";
+    // Enter/Space on a natively activatable, tabbable control inside a row belong to that control.
+    // Visual-only indicators (tabIndex -1) and plain row wrappers stay list-handled.
+    const onListKeyDown = useCallback(
+        (event: KeyboardEvent<Element>) => {
+            const target = event.target as Element;
+            const ownedSelector =
+                event.code === "Enter"
+                    ? ENTER_OWNED_SELECTOR
+                    : event.code === "Space"
+                      ? SPACE_OWNED_SELECTOR
+                      : null;
+            if (
+                ownedSelector &&
+                event.target !== event.currentTarget &&
+                target.matches(ownedSelector) &&
+                (target as HTMLElement).tabIndex >= 0
+            ) {
+                return;
+            }
+            onKeyboardNavigation(event);
+            // A navigation key pressed in a nested control moves the active row, so focus follows it to the list.
+            if (event.target !== event.currentTarget && event.defaultPrevented) {
+                (event.currentTarget as HTMLElement).focus();
+            }
+        },
+        [onKeyboardNavigation],
+    );
+    const isNativeList = representAs === "list" || representAs === "listbox";
+    const ListElement = isNativeList ? "ul" : "div";
+    const ItemElement = isNativeList ? "li" : "div";
     const isParentManagedGrid = representAs === "grid" && tabIndex < 0;
     const isListFocusable = representAs !== "list" && !isParentManagedGrid;
     const makeId = ScopedIdStore.useContextStoreOptional((ctx) => ctx.makeId);
@@ -215,7 +261,9 @@ function UiPagedVirtualListNotWrapped<T>(
             <div
                 {...(isParentManagedGrid ? listboxProps : undefined)}
                 ref={scrollContainerRef}
-                className={e("scroll-container", { hover: scrollbarHoverEffect ?? false })}
+                className={e("scroll-container", {
+                    hover: scrollbarHoverEffect ?? false,
+                })}
                 style={{ height, paddingTop: itemsGap + containerPadding }}
                 onScroll={onScroll}
                 role={isParentManagedGrid ? "rowgroup" : undefined}
@@ -233,15 +281,15 @@ function UiPagedVirtualListNotWrapped<T>(
                     onFocus={isListFocusable ? onFocus : undefined}
                     onKeyDown={
                         isListFocusable && tabIndex >= 0
-                            ? (customKeyboardNavigationHandler ?? onKeyboardNavigation)
+                            ? (customKeyboardNavigationHandler ?? onListKeyDown)
                             : undefined
                     }
                     role={
                         isParentManagedGrid
                             ? "presentation"
                             : representAs === "grid"
-                              ? "rowgroup"
-                              : representAs
+                              ? "grid"
+                              : (representAs ?? "list")
                     }
                     aria-activedescendant={activeDescendantId}
                     {...(isParentManagedGrid ? undefined : listboxProps)}
@@ -262,6 +310,7 @@ function UiPagedVirtualListNotWrapped<T>(
                             paddingLeft: itemPadding,
                         };
 
+                        const ariaSetSize = hasNextPage ? -1 : (items?.length ?? 0);
                         const itemProps =
                             representAs === "listbox"
                                 ? {
@@ -271,17 +320,30 @@ function UiPagedVirtualListNotWrapped<T>(
                                       "aria-disabled":
                                           getIsItemDisabled && item ? getIsItemDisabled(item) : undefined,
                                       "aria-posinset": virtualRow.index + 1,
-                                      "aria-setsize": items?.length ?? 0,
+                                      "aria-setsize": ariaSetSize,
                                       tabIndex:
                                           focusedItem === item && focusedAction === SELECT_ITEM_ACTION
                                               ? 0
                                               : -1,
                                       id: item
-                                          ? makeId?.({ item, specifier: SELECT_ITEM_ACTION })
+                                          ? makeId?.({
+                                                item,
+                                                specifier: SELECT_ITEM_ACTION,
+                                            })
                                           : undefined,
                                   }
-                                : representAs === "list"
-                                  ? { role: "listitem" }
+                                : representAs === "list" ||
+                                    (representAs === undefined &&
+                                        (!hasRolelessItems || (isSkeletonItem && !listboxProps?.["role"])))
+                                  ? {
+                                        role: "listitem",
+                                        ...(isSkeletonItem
+                                            ? {}
+                                            : {
+                                                  "aria-posinset": virtualRow.index + 1,
+                                                  "aria-setsize": ariaSetSize,
+                                              }),
+                                    }
                                   : {};
 
                         return (

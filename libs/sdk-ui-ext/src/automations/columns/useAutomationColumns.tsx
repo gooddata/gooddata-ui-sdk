@@ -1,6 +1,6 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { type RefObject, useMemo } from "react";
+import { type RefObject, useCallback, useMemo } from "react";
 
 import { useIntl } from "react-intl";
 
@@ -16,7 +16,10 @@ import { messages } from "../messages.js";
 import { type AutomationsColumnName, type IUseAutomationColumnsProps } from "../types.js";
 import { useUser } from "../UserContext.js";
 import {
+    deliversToRecipients,
+    getDashboardLinkTarget,
     getNextRunFromCron,
+    getNotificationChannelLink,
     getWidgetId,
     getWidgetName,
     getWorkspaceId,
@@ -59,6 +62,31 @@ export const useAutomationColumns = ({
     const isSmall = tableVariant === "small";
     const loadDashboardLayout = useAttachmentsDashboardLayoutLoader();
 
+    const getDashboardHref = useCallback(
+        (item: IAutomationMetadataObject) =>
+            dashboardUrlBuilder({
+                workspaceId: getWorkspaceId(item, workspace),
+                dashboardId: item.dashboard?.id,
+                tabId: item.metadata?.targetTabIdentifier,
+                automationId: item.id,
+                notificationChannel: getNotificationChannelLink(item),
+            }),
+        [dashboardUrlBuilder, workspace],
+    );
+
+    const getWidgetHref = useCallback(
+        (item: IAutomationMetadataObject) =>
+            widgetUrlBuilder({
+                workspaceId: getWorkspaceId(item, workspace),
+                dashboardId: item.dashboard?.id,
+                widgetId: getWidgetId(item, type),
+                tabId: item.metadata?.targetTabIdentifier,
+                automationId: item.id,
+                notificationChannel: getNotificationChannelLink(item),
+            }),
+        [widgetUrlBuilder, workspace, type],
+    );
+
     const allColumns = useMemo(
         (): Partial<Record<AutomationsColumnName, IUiAsyncTableColumn<IAutomationMetadataObject>>> => ({
             ["id"]: {
@@ -87,12 +115,9 @@ export const useAutomationColumns = ({
                 key: "dashboard",
                 label: intl.formatMessage(messages.columnDashboard),
                 getTextContent: (item) => formatCellValue(item.dashboard?.title),
-                getTextHref: (item) =>
-                    dashboardUrlBuilder({
-                        workspaceId: getWorkspaceId(item, workspace),
-                        dashboardId: item.dashboard?.id,
-                        tabId: item.metadata?.targetTabIdentifier,
-                    }),
+                getTextHref: getDashboardHref,
+                getTextHrefTarget: (item) =>
+                    getDashboardLinkTarget(getDashboardHref(item), item, getWorkspaceId(item, workspace)),
                 width: DEFAULT_COLUMN_WIDTHS.DASHBOARD,
             },
             ["workspace"]: {
@@ -103,17 +128,11 @@ export const useAutomationColumns = ({
             ["widget"]: {
                 label: intl.formatMessage(messages.columnWidget),
                 getTextContent: (item) => formatCellValue(getWidgetName(item, type)),
-                getTextHref: (item) => {
-                    if (isAutomationRestricted(item)) {
-                        return undefined;
-                    }
-                    return widgetUrlBuilder({
-                        workspaceId: getWorkspaceId(item, workspace),
-                        dashboardId: item.dashboard?.id,
-                        widgetId: getWidgetId(item, type),
-                        tabId: item.metadata?.targetTabIdentifier,
-                    });
-                },
+                getTextHref: (item) => (isAutomationRestricted(item) ? undefined : getWidgetHref(item)),
+                getTextHrefTarget: (item) =>
+                    isAutomationRestricted(item)
+                        ? undefined
+                        : getDashboardLinkTarget(getWidgetHref(item), item, getWorkspaceId(item, workspace)),
                 width: DEFAULT_COLUMN_WIDTHS.WIDGET,
             },
             ["attachments"]: {
@@ -132,7 +151,11 @@ export const useAutomationColumns = ({
             ["recipients"]: {
                 key: "recipients",
                 label: intl.formatMessage(messages.columnRecipients),
-                getTextContent: (item) => formatCellValue(item.recipients?.length, "number"),
+                getTextContent: (item) =>
+                    formatCellValue(
+                        deliversToRecipients(item) ? item.recipients?.length : undefined,
+                        "number",
+                    ),
                 width: DEFAULT_COLUMN_WIDTHS.RECIPIENTS,
             },
             ["lastRun"]: {
@@ -216,9 +239,9 @@ export const useAutomationColumns = ({
         [
             intl,
             type,
-            dashboardUrlBuilder,
+            getDashboardHref,
+            getWidgetHref,
             workspace,
-            widgetUrlBuilder,
             timezone,
             canManageAutomation,
             canUnsubscribeFromAutomation,

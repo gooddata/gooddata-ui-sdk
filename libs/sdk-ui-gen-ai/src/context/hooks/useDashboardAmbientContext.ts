@@ -14,11 +14,14 @@ import {
     selectAllFiltersForWidgetByRefAcrossTabs,
     selectAllTabsWidgetContexts,
     selectAttributeFilterDisplayFormsMap,
+    selectCatalogAttributesWithComputed,
+    selectCatalogDateDatasets,
     selectDashboardAiDefinition,
     selectDashboardAiLiveFilters,
     selectDashboardId,
     selectDashboardTitle,
     selectFilterContextFilters,
+    selectInsightsMap,
     selectIsNewDashboard,
     selectVisualizationSwitcherActiveVisualizations,
     selectWeekStart,
@@ -29,7 +32,12 @@ import { _isEqual } from "@gooddata/util";
 import { contextSetupEnabledSelector } from "../../store/chatWindow/chatWindowSelectors.js";
 import { setAmbientUserContextAction } from "../../store/chatWindow/chatWindowSlice.js";
 import { mergeContexts } from "../build.js";
-import { buildDashboardContext, buildFiltersContext, buildWidgetsContext } from "../dashboard.js";
+import {
+    buildDashboardContext,
+    buildDashboardReferences,
+    buildFiltersContext,
+    buildWidgetsContext,
+} from "../dashboard.js";
 
 const selectExecutionResultEntities: DashboardSelector<DashboardState["executionResults"]["entities"]> = (
     state,
@@ -121,6 +129,9 @@ function buildFromDashboard(dashboardSelector: DashboardSelectorEvaluator) {
     }
 
     const activeTab = selectWithOptional(dashboardSelector, selectActiveTab);
+    const insightsMap = selectWithOptional(dashboardSelector, selectInsightsMap);
+    const catalogAttributes = selectWithDefault(dashboardSelector, selectCatalogAttributesWithComputed, []);
+    const dateDatasets = selectWithDefault(dashboardSelector, selectCatalogDateDatasets, []);
     const aiDefinition = selectWithOptional(dashboardSelector, selectDashboardAiDefinition);
     const liveFilters = selectWithOptional(dashboardSelector, selectDashboardAiLiveFilters);
     const visualizationSwitcherActiveVisualizations = selectWithDefault(
@@ -140,9 +151,10 @@ function buildFromDashboard(dashboardSelector: DashboardSelectorEvaluator) {
         widgetsMap,
         results,
         visualizationSwitcherActiveVisualizations,
-        undefined,
+        insightsMap,
         widgetFiltersMap,
     );
+    const references = buildDashboardReferences(widgets, insightsMap, catalogAttributes, dateDatasets);
 
     return mergeContexts(
         buildDashboardContext(
@@ -152,6 +164,7 @@ function buildFromDashboard(dashboardSelector: DashboardSelectorEvaluator) {
                 title: dashboardTitle,
                 widgets,
                 filters,
+                ...(references ? { references } : {}),
                 ...(activeTab ? { activeTabId: activeTab.localIdentifier } : {}),
             },
             aiDefinition,

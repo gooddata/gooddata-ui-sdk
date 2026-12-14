@@ -133,6 +133,9 @@ export interface IDropdownProps {
 
     alignPoints?: IAlignPoint[];
 
+    /** Keeps the overlay inside the viewport. */
+    ensureVisibility?: boolean;
+
     closeOnMouseDrag?: boolean;
     closeOnOutsideClick?: boolean;
     closeOnParentScroll?: boolean;
@@ -177,6 +180,7 @@ export function Dropdown({
     onToggle,
 
     className,
+    ensureVisibility,
 
     openOnInit,
     closeOnParentScroll,
@@ -388,6 +392,7 @@ export function Dropdown({
                 alignTo={`#${dropdownButtonId}`}
                 positionType={overlayPositionType}
                 alignPoints={alignPoints}
+                ensureVisibility={ensureVisibility}
                 closeOnOutsideClick={closeOnOutsideClick}
                 closeOnMouseDrag={closeOnMouseDrag}
                 closeOnParentScroll={closeOnParentScroll}

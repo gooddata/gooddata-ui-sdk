@@ -175,12 +175,18 @@ export const useGenAIStore = (
         }
     }, [visualizations, optionsDispatcher, store]);
 
+    // A new store starts docked. This effect must run before the effect that applies the mode prop.
+    useEffect(() => {
+        optionsDispatcher.setMode(undefined);
+    }, [optionsDispatcher, store]);
+
     useEffect(() => {
         if (mode && mode !== optionsDispatcher.getMode()) {
             optionsDispatcher.setMode(mode);
             store.dispatch(setFullscreenAction({ isFullscreen: mode === "fullscreen" }));
         }
-    }, [eventHandlers, eventDispatcher, optionsDispatcher, store, mode]);
+        // The options also hold a mode that the assistant changed. Only a new mode prop applies again.
+    }, [optionsDispatcher, store, mode]);
 
     useEffect(() => {
         if (eventHandlers) {

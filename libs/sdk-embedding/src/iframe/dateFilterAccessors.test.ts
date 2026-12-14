@@ -10,7 +10,11 @@ import {
     dateFilterLocalIdentifier,
     dateFilterTo,
 } from "./dateFilterAccessors.js";
-import { type DateFilterItem, type IAbsoluteGranularityDateFilter } from "./EmbeddedGdc.js";
+import {
+    type DateFilterItem,
+    type IAbsoluteGranularityDateFilter,
+    type IParameterizedDateFilter,
+} from "./EmbeddedGdc.js";
 import { type VisualizationObjectDateFilter } from "./legacyTypes.js";
 
 const dataSet = { identifier: "closed" };
@@ -120,6 +124,58 @@ describe("date filter accessors", () => {
         ["absolute filter of a visualization", absoluteOfVisualization, undefined],
         ["filter with granularity of a visualization", granularityOfVisualization, "exclude"],
         ["filter with granularity of a visualization that does not say", openOfVisualization, undefined],
+    ])("dateFilterEmptyValueHandling reads the empty values of the %s", (_desc, filter, expected) => {
+        expect(dateFilterEmptyValueHandling(filter)).toBe(expected);
+    });
+});
+
+describe("date filter accessors of a date filter with a period", () => {
+    const parameter = { identifier: "fiscalYear", type: "parameter" } as const;
+    const periodItem: IParameterizedDateFilter = {
+        parameterizedDateFilter: { dataSet, parameter, emptyValueHandling: "include" },
+        localIdentifier: "period",
+    };
+    const commonPeriodItem: IParameterizedDateFilter = {
+        parameterizedDateFilter: { parameter },
+    };
+    const periodOfVisualization: VisualizationObjectDateFilter = {
+        parameterizedDateFilter: {
+            dataSet,
+            parameter,
+            emptyValueHandling: "exclude",
+            localIdentifier: "period",
+        },
+    };
+
+    it.each([
+        ["filter item", periodItem, dataSet],
+        ["common filter item of a dashboard", commonPeriodItem, undefined],
+        ["filter of a visualization", periodOfVisualization, dataSet],
+    ])("dateFilterDataSet reads the date data set of the %s", (_desc, filter, expected) => {
+        expect(dateFilterDataSet(filter)).toEqual(expected);
+    });
+
+    it.each([
+        ["filter item", periodItem],
+        ["filter of a visualization", periodOfVisualization],
+    ])("has no range or granularity of its own in the %s", (_desc, filter) => {
+        expect(dateFilterFrom(filter)).toBeUndefined();
+        expect(dateFilterTo(filter)).toBeUndefined();
+        expect(dateFilterGranularity(filter)).toBeUndefined();
+    });
+
+    it.each([
+        ["filter item, next to its body", periodItem, "period"],
+        ["filter item without one", commonPeriodItem, undefined],
+        ["filter of a visualization, in its body", periodOfVisualization, "period"],
+    ])("dateFilterLocalIdentifier reads the local identifier of the %s", (_desc, filter, expected) => {
+        expect(dateFilterLocalIdentifier(filter)).toBe(expected);
+    });
+
+    it.each([
+        ["filter item", periodItem, "include"],
+        ["filter item that does not say", commonPeriodItem, undefined],
+        ["filter of a visualization", periodOfVisualization, "exclude"],
     ])("dateFilterEmptyValueHandling reads the empty values of the %s", (_desc, filter, expected) => {
         expect(dateFilterEmptyValueHandling(filter)).toBe(expected);
     });

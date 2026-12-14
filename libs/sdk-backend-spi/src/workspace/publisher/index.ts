@@ -154,7 +154,9 @@ export interface IWorkspacePublisherService {
      * Export a document to PDF.
      *
      * @remarks
-     * The backend renders the document as it is saved, so unsaved changes are not part of the export.
+     * The Tiger backend rejects this call with `NotSupported`.
+     *
+     * @deprecated Use {@link IWorkspacePublisherServiceV2.exportDocumentToPdf} instead.
      */
     exportDocumentToPdf(ref: ObjRef, options?: IPublisherDocumentExportPdfOptions): Promise<IExportResult>;
 }

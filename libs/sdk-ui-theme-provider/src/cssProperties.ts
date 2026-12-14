@@ -188,6 +188,9 @@ const customParserFunctions: ParserFunction[] = [
         fn: (value: boolean) => (value ? DEFAULT_WIDGET_SHADOW : "none"),
     },
     { key: "--gd-modal-borderRadius", fn: handleUnits },
+    { key: "--gd-radius-control", fn: handleUnits },
+    { key: "--gd-radius-surface", fn: handleUnits },
+    { key: "--gd-radius-surfaceLarge", fn: handleUnits },
     { key: "--gd-modal-borderWidth", fn: handleUnits },
     { key: "--gd-modal-dropShadow", fn: (value: boolean) => (value ? "var(--gd-shadow-default)" : "none") },
     // Toast message border width

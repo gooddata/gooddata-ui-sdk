@@ -410,21 +410,30 @@ export function createDashboardStore(config: IDashboardStoreConfig): IReduxedDas
 
     const { eventing = {} } = config;
 
+    let rootSagaTask: Task | undefined;
+
     if (eventing.onStateChange) {
-        store.subscribe(() => eventing.onStateChange?.(store.getState(), store.dispatch));
+        store.subscribe(() => {
+            if (!rootSagaTask?.isCancelled()) {
+                eventing.onStateChange?.(store.getState(), store.dispatch);
+            }
+        });
     }
 
     const rootEventEmitter = createRootEventEmitter(eventing.initialEventHandlers, store.dispatch);
     eventing.onEventingInitialized?.(rootEventEmitter.registerHandler, rootEventEmitter.unregisterHandler);
 
-    const runRootSaga = () =>
-        sagaMiddleware.run(
+    const runRootSaga = () => {
+        rootSagaTask = undefined;
+        rootSagaTask = sagaMiddleware.run(
             rootSaga,
             rootEventEmitter.eventEmitterSaga,
             rootCommandHandler,
             queryProcessing.rootQueryProcessor,
             config.backgroundWorkers,
         );
+        return rootSagaTask;
+    };
 
     const dashboardStore: IReduxedDashboardStore = {
         store,

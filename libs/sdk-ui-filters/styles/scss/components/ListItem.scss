@@ -36,8 +36,7 @@
             line-height: 1;
 
             // the label clipping of list item spans would cut the glyph
-            .gd-list-item-tooltip-trigger,
-            .gd-list-item-tooltip-icon {
+            span {
                 overflow: visible;
             }
         }

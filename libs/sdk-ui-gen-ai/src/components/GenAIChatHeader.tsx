@@ -10,6 +10,7 @@ import { setFullscreenAction, setHistoryAction } from "../store/chatWindow/chatW
 import { hasMessagesSelector } from "../store/messages/messagesSelectors.js";
 import { clearThreadAction, startNewConversationAction } from "../store/messages/messagesSlice.js";
 
+import { HISTORY_BUTTON_ID } from "./constants.js";
 import { HeaderIcon } from "./HeaderIcon.js";
 import { useFullscreenCheck } from "./hooks/useFullscreenCheck.js";
 
@@ -50,6 +51,7 @@ export function GenAIChatHeader({ onClose }: IGenAIChatHeaderProps) {
         <div className="gd-gen-ai-chat__window__header">
             {settings?.enableAiAgenticMultiConversations ? (
                 <HeaderIcon
+                    id={HISTORY_BUTTON_ID}
                     icon="history2"
                     tooltip={intl.formatMessage({ id: "gd.gen-ai.header.conversations-tooltip" })}
                     onClick={() => setHistory({ isHistory: true })}

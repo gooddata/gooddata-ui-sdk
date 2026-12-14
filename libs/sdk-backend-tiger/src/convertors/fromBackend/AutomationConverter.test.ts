@@ -355,6 +355,26 @@ describe("convertAutomation — notification channel", () => {
 
         expect(converted.notificationChannel).toBe("linked");
         expect(converted.notificationChannelDestinationType).toBeUndefined();
+        expect(converted.notificationChannelCustomDashboardUrl).toBeUndefined();
+        expect(converted.notificationChannelDashboardLinkVisibility).toBeUndefined();
+    });
+
+    it("reads the custom dashboard URL and link visibility of the linked channel", () => {
+        const linked: JsonApiNotificationChannelOutWithLinks = {
+            ...channel("linked", "SMTP"),
+            attributes: {
+                ...channel("linked", "SMTP").attributes,
+                customDashboardUrl: "https://host.example.com/dashboards/{dashboardId}",
+                dashboardLinkVisibility: "HIDDEN",
+            },
+        };
+
+        const converted = convertAutomation(automation, [channel("other", "WEBHOOK"), linked]);
+
+        expect(converted.notificationChannelCustomDashboardUrl).toBe(
+            "https://host.example.com/dashboards/{dashboardId}",
+        );
+        expect(converted.notificationChannelDashboardLinkVisibility).toBe("hidden");
     });
 });
 

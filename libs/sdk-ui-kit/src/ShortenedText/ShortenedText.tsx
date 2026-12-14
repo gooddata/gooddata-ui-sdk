@@ -5,8 +5,9 @@ import { type ElementType, forwardRef, useImperativeHandle, useLayoutEffect, use
 import cx from "classnames";
 
 import { Bubble } from "../Bubble/Bubble.js";
-import { BubbleHoverTrigger } from "../Bubble/BubbleHoverTrigger.js";
 import { type IAlignPoint } from "../typings/positioning.js";
+
+import { useShortenedTextTooltip } from "./useShortenedTextTooltip.js";
 
 // ShortenText adds ellipsis (…) in the middle of the string.
 // SIDE_SCALE_RATIO is a constant which tells the percentage of
@@ -100,7 +101,6 @@ export const ShortenedText = forwardRef<IShortenedTextHandle, IShortenedTextProp
         className = "",
         tagName = "span",
         tooltipAlignPoints = [{ align: "cr cl" }],
-        tooltipVisibleOnMouseOver = false,
         getElement = (context) => {
             // Necessary for testing width in JSDOM env.
             return context.textRef.current;
@@ -113,10 +113,17 @@ export const ShortenedText = forwardRef<IShortenedTextHandle, IShortenedTextProp
 ) {
     const textRef = useRef<HTMLElement>(null);
     const naturalScrollWidth = useRef<number | null>(null);
+    const triggerRef = useRef<HTMLSpanElement>(null);
     const isFirstCommit = useRef(true);
 
     const [title, setTitle] = useState(children);
     const [customTitle, setCustomTitle] = useState(false);
+
+    // the tooltip is always hoverable (WCAG 1.4.13), so tooltipVisibleOnMouseOver is kept only for compatibility
+    const { isOpen, close, triggerProps, bubbleProps } = useShortenedTextTooltip(
+        textRef,
+        customTitle && displayTooltip,
+    );
 
     const checkTitle = () => {
         const element = getElement({ textRef });
@@ -227,10 +234,22 @@ export const ShortenedText = forwardRef<IShortenedTextHandle, IShortenedTextProp
 
     const renderTextWithBubble = () => {
         return (
-            <BubbleHoverTrigger showDelay={0} hideDelay={0} eventsOnBubble={tooltipVisibleOnMouseOver}>
-                <Bubble alignPoints={tooltipAlignPoints}>{customTitle ? children : ""}</Bubble>
-                {renderText()}
-            </BubbleHoverTrigger>
+            <>
+                <span className="gd-bubble-trigger" ref={triggerRef} {...triggerProps}>
+                    {renderText()}
+                </span>
+                {isOpen ? (
+                    <Bubble
+                        alignTo={triggerRef.current}
+                        alignPoints={tooltipAlignPoints}
+                        onClose={close}
+                        onMouseEnter={bubbleProps.onMouseEnter}
+                        onMouseLeave={bubbleProps.onMouseLeave}
+                    >
+                        {children}
+                    </Bubble>
+                ) : null}
+            </>
         );
     };
 

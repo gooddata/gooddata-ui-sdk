@@ -48,6 +48,26 @@ describe("cssProperties", () => {
             ]);
         });
 
+        it("should name the variables of the shared scales after their theme path", () => {
+            const theme: ITheme = {
+                radius: { surfaceLarge: "16px" },
+                elevation: { level1: "0 1px 2px #000" },
+                motion: {
+                    duration: { fast: "80ms" },
+                    easing: { out: "ease-out" },
+                    pressScale: { control: "0.97" },
+                },
+            };
+
+            expect(parseThemeToCssProperties(theme)).toEqual([
+                { key: "--gd-radius-surfaceLarge", value: "16px" },
+                { key: "--gd-elevation-level1", value: "0 1px 2px #000" },
+                { key: "--gd-motion-duration-fast", value: "80ms" },
+                { key: "--gd-motion-easing-out", value: "ease-out" },
+                { key: "--gd-motion-pressScale-control", value: "0.97" },
+            ]);
+        });
+
         it("should return css property parsed with custom parser", () => {
             const theme: ITheme = {
                 palette: {

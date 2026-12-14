@@ -20,11 +20,10 @@ import {
     EntitiesApi_UpdateEntityReportTemplates,
     EntitiesApi_UpdateEntityReports,
 } from "@gooddata/api-client-tiger/endpoints/entitiesObjects";
-import { ExportApi_CreateReportExport } from "@gooddata/api-client-tiger/endpoints/export";
 import {
     type IExportResult,
-    type IPublisherDocumentExportPdfOptions,
     type IWorkspacePublisherService,
+    NotSupported,
     UnexpectedError,
 } from "@gooddata/sdk-backend-spi";
 import {
@@ -52,7 +51,6 @@ import {
 } from "../../convertors/toBackend/PublisherConverter.js";
 import { type TigerAuthenticatedCallGuard } from "../../types/index.js";
 import { objRefToIdentifier } from "../../utils/api.js";
-import { handleExportResultPolling } from "../../utils/exportPolling.js";
 
 const auditInclude = ["createdBy" as const, "modifiedBy" as const];
 
@@ -335,31 +333,8 @@ export class TigerWorkspacePublisherService implements IWorkspacePublisherServic
         );
     };
 
-    public exportDocumentToPdf = async (
-        ref: ObjRef,
-        options?: IPublisherDocumentExportPdfOptions,
-    ): Promise<IExportResult> => {
-        const documentId = objRefToIdentifier(ref, this.authCall);
-        return this.authCall(async (client) => {
-            const documentExport = await ExportApi_CreateReportExport(client.axios, client.basePath, {
-                workspaceId: this.workspace,
-                exportReportExportRequest: {
-                    format: "PDF",
-                    reportId: documentId,
-                    fileName: options?.filename ?? "",
-                },
-            });
-
-            return handleExportResultPolling(
-                client,
-                {
-                    workspaceId: this.workspace,
-                    exportId: documentExport.data.exportResult,
-                },
-                "getReportExport",
-                options?.timeout,
-            );
-        });
+    public exportDocumentToPdf = async (): Promise<IExportResult> => {
+        throw new NotSupported("Publisher v1 documents cannot be exported. Use the v2 publisher service.");
     };
 
     private newObjectId(ref: ObjRef | undefined, what: string): string {

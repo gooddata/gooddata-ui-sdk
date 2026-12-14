@@ -32,6 +32,7 @@ import {
     isDashboardDateFilterWithDimension,
     isDashboardDateFilterWithDimensionOfAnyType,
     isDashboardMeasureValueFilter,
+    isDashboardParameterizedDateFilter,
     isDashboardTextAttributeFilter,
     isObjRef,
 } from "@gooddata/sdk-model";
@@ -166,6 +167,21 @@ export const selectOriginalFilterContextFiltersByTab = createSelector(
             {},
         );
     },
+);
+
+/**
+ * Returns the periods the date filters of the dashboard are set to, stored or applied, on any tab.
+ *
+ * @internal
+ */
+export const selectPeriodRefsHeldByDashboard: DashboardSelector<readonly ObjRef[]> = createSelector(
+    selectFiltersByTab,
+    selectOriginalFilterContextFiltersByTab,
+    (filtersByTab, originalFiltersByTab) =>
+        [...Object.values(filtersByTab), ...Object.values(originalFiltersByTab)]
+            .flat()
+            .filter(isDashboardParameterizedDateFilter)
+            .map((filter) => filter.dashboardParameterizedDateFilter.parameter),
 );
 
 /**
@@ -511,6 +527,9 @@ export const selectWorkingFilterContextAttributeFilterItems: DashboardSelector<
  * This selector returns dashboard's applied filter context date filter.
  *
  * @remarks
+ * Returns `undefined` when the common date filter is an absolute date filter with granularity or uses a
+ * date range parameter. {@link selectFilterContextDateFilterOfAnyType} returns those too.
+ *
  * It is expected that the selector is called only after the filter context state is correctly initialized.
  * Invocations before initialization lead to invariant errors.
  *
@@ -525,6 +544,9 @@ export const selectFilterContextDateFilter: DashboardSelector<IDashboardDateFilt
  * This selector returns dashboard's working filter context date filter.
  *
  * @remarks
+ * Returns `undefined` when the common date filter is an absolute date filter with granularity or uses a
+ * date range parameter. {@link selectWorkingFilterContextDateFilterOfAnyType} returns those too.
+ *
  * It is expected that the selector is called only after the filter context state is correctly initialized.
  * Invocations before initialization lead to invariant errors.
  *
@@ -539,8 +561,8 @@ export const selectWorkingFilterContextDateFilter: DashboardSelector<IDashboardD
  * This selector returns dashboard's applied filter context common date filter of any type.
  *
  * @remarks
- * Unlike {@link selectFilterContextDateFilter}, it also returns the common date filter that selects whole
- * weeks, months, quarters or years.
+ * Unlike {@link selectFilterContextDateFilter}, it also returns the common date filter that is an absolute
+ * date filter with granularity or uses a date range parameter.
  *
  * It is expected that the selector is called only after the filter context state is correctly initialized.
  * Invocations before initialization lead to invariant errors.
@@ -557,8 +579,8 @@ export const selectFilterContextDateFilterOfAnyType: DashboardSelector<
  * This selector returns dashboard's working filter context common date filter of any type.
  *
  * @remarks
- * Unlike {@link selectWorkingFilterContextDateFilter}, it also returns the common date filter that selects
- * whole weeks, months, quarters or years.
+ * Unlike {@link selectWorkingFilterContextDateFilter}, it also returns the common date filter that is an
+ * absolute date filter with granularity or uses a date range parameter.
  *
  * It is expected that the selector is called only after the filter context state is correctly initialized.
  * Invocations before initialization lead to invariant errors.

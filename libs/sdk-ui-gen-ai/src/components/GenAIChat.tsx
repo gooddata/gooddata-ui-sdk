@@ -12,6 +12,7 @@ import { usePermissions } from "../permissions/usePermissions.js";
 import {
     ConfigProvider,
     type ExternalLinkHandlerEvent,
+    type GenAIAssistantInputVariant,
     type GenAIAssistantMode,
     type LinkHandlerEvent,
 } from "./ConfigContext.js";
@@ -20,6 +21,7 @@ import { type IGenAIAssistantSlots } from "./customized/types.js";
 import { GenAIChatWrapper } from "./GenAIChatWrapper.js";
 import { GenAiStore, type GenAiStoreProps } from "./GenAiStore.js";
 import { useDataLoad } from "./hooks/useDataLoad.js";
+import { useEventHandlersWithModeChange } from "./hooks/useEventHandlersWithModeChange.js";
 
 /**
  * Properties for the GenAIAssistant component.
@@ -106,6 +108,11 @@ export type GenAIAssistantProps = Omit<GenAiStoreProps, "children"> & {
      * so that the embedding application can keep its own chrome in sync.
      */
     onModeChange?: (mode: GenAIAssistantMode) => void;
+
+    /**
+     * Appearance of the chat input. Defaults to `default`.
+     */
+    inputVariant?: GenAIAssistantInputVariant;
 };
 
 /**
@@ -139,11 +146,13 @@ export function GenAIAssistant(props: GenAIAssistantProps) {
         onDispatcher,
         onLinkClick,
         mode,
+        onModeChange,
         allowNativeLinks,
         isLinkEnabled,
     } = props;
     const effectiveBackend = useBackendStrict(backend);
     const effectiveWorkspace = useWorkspaceStrict(workspace);
+    const effectiveEventHandlers = useEventHandlersWithModeChange(eventHandlers, onModeChange);
 
     return (
         <IntlWrapper locale={locale}>
@@ -153,7 +162,7 @@ export function GenAIAssistant(props: GenAIAssistantProps) {
                 onDispatcher={onDispatcher}
                 colorPalette={colorPalette}
                 mode={mode}
-                eventHandlers={eventHandlers}
+                eventHandlers={effectiveEventHandlers}
                 allowNativeLinks={allowNativeLinks}
                 isLinkEnabled={isLinkEnabled}
                 onLinkClick={onLinkClick}
@@ -200,6 +209,7 @@ function GenAIContent(props: GenAIChatProps) {
         <ConfigProvider
             catalogItems={catalogItems}
             inputPlaceholder={props.inputPlaceholder}
+            inputVariant={props.inputVariant}
             canFullControl={props.disableFullControl ? false : (permissions.canManageProject ?? false)}
             canManage={canManage}
             canAnalyze={props.disableAnalyze ? false : (permissions.canAnalyzeWorkspace ?? false)}

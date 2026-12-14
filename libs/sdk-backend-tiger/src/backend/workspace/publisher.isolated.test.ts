@@ -2,6 +2,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { type IWorkspacePublisherService, NotSupported } from "@gooddata/sdk-backend-spi";
 import { DefaultPublisherPageTemplatesV1, idRef } from "@gooddata/sdk-model";
 
 import { TigerWorkspacePublisherService } from "./publisher.js";
@@ -166,5 +167,13 @@ describe("TigerWorkspacePublisherService hasDocuments", () => {
 
     it("is false when the workspace has no document", async () => {
         await expect(newService().hasDocuments()).resolves.toBe(false);
+    });
+});
+
+describe("TigerWorkspacePublisherService exportDocumentToPdf", () => {
+    it("is not supported", async () => {
+        const service: IWorkspacePublisherService = newService();
+
+        await expect(service.exportDocumentToPdf(idRef("doc1"))).rejects.toBeInstanceOf(NotSupported);
     });
 });

@@ -21,6 +21,7 @@ import {
     type GoodDataSdkError,
     NoDataSdkError,
     NotFoundSdkError,
+    PreviousPeriodOpenRangeSdkError,
     ProtectedReportSdkError,
     ResultCacheMissingSdkError,
     UnauthorizedSdkError,
@@ -97,6 +98,11 @@ export function newErrorMapping(intl: IntlShape): IErrorDescriptors {
             message: intl.formatMessage({ id: "visualization.ErrorMessageContractExpired" }),
             description: intl.formatMessage({ id: "visualization.ErrorDescriptionContractExpired" }),
         },
+        [ErrorCodes.PREVIOUS_PERIOD_OPEN_RANGE]: {
+            icon: "gd-icon-filter",
+            message: intl.formatMessage({ id: "visualization.ErrorMessagePreviousPeriodOpenRange" }),
+            description: intl.formatMessage({ id: "visualization.ErrorDescriptionPreviousPeriodOpenRange" }),
+        },
         [ErrorCodes.BAD_REQUEST]: genericDescriptor,
         [ErrorCodes.UNKNOWN_ERROR]: genericDescriptor,
         [ErrorCodes.VISUALIZATION_CLASS_UNKNOWN]: {
@@ -143,6 +149,8 @@ export function convertError(error: unknown): GoodDataSdkError {
                 return new DataTooLargeToComputeSdkError(ErrorCodes.DATA_TOO_LARGE_TO_COMPUTE, error);
             case AnalyticalBackendErrorTypes.PROTECTED_DATA:
                 return new ProtectedReportSdkError(ErrorCodes.PROTECTED_REPORT, error);
+            case AnalyticalBackendErrorTypes.PREVIOUS_PERIOD_OPEN_RANGE:
+                return new PreviousPeriodOpenRangeSdkError(ErrorCodes.PREVIOUS_PERIOD_OPEN_RANGE, error);
             case AnalyticalBackendErrorTypes.CONTRACT_EXPIRED:
                 return new ContractExpiredSdkError(ErrorCodes.CONTRACT_EXPIRED, error, error.message);
             case AnalyticalBackendErrorTypes.NOT_AUTHENTICATED: {

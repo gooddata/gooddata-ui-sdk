@@ -274,6 +274,7 @@ export const AnalyticalBackendErrorTypes: {
     TIMEOUT_ERROR: string;
     ABORT: string;
     PUBLISHER_CONTENT_NOT_SUPPORTED: string;
+    PREVIOUS_PERIOD_OPEN_RANGE: string;
 };
 
 // @public
@@ -2591,6 +2592,64 @@ export interface IOrganizationAutomationsQuery {
 export type IOrganizationAutomationsQueryResult = IPagedResource<IAutomationMetadataObject>;
 
 // @alpha
+export interface IOrganizationConversation {
+    // (undocumented)
+    id: string;
+    lastUpdatedAt: string;
+    messages: number;
+    name?: string;
+    tags: string[];
+    tokens: number;
+    user: {
+        id: string;
+        name?: string;
+    };
+}
+
+// @alpha
+export interface IOrganizationConversationsFilter {
+    updatedFrom?: string;
+    updatedTo?: string;
+}
+
+// @alpha
+export interface IOrganizationConversationsListOptions extends IOrganizationConversationsFilter {
+    cursor?: string;
+    pageSize?: number;
+    // (undocumented)
+    sort?: OrganizationConversationsSort;
+}
+
+// @alpha
+export interface IOrganizationConversationsMetric {
+    previous?: number;
+    value: number;
+}
+
+// @alpha
+export interface IOrganizationConversationsPage {
+    explorerEnabled: boolean;
+    // (undocumented)
+    items: IOrganizationConversation[];
+    next?: string;
+    retentionDays: number;
+    total: number;
+}
+
+// @alpha
+export interface IOrganizationConversationsService {
+    getSummary(filter?: IOrganizationConversationsFilter): Promise<IOrganizationConversationsSummary>;
+    list(options?: IOrganizationConversationsListOptions): Promise<IOrganizationConversationsPage>;
+}
+
+// @alpha
+export interface IOrganizationConversationsSummary {
+    activeConversations: IOrganizationConversationsMetric;
+    activeUsers: IOrganizationConversationsMetric;
+    newUsers: IOrganizationConversationsMetric;
+}
+
+// @alpha
 export interface IOrganizationCspDirectivesService {
     create(directive: ICspDirective): Promise<ICspDirective>;
     delete(id: string): Promise<void>;
@@ -2616,6 +2675,7 @@ export interface IOrganizationExportTemplatesService {
 
 // @alpha
 export interface IOrganizationGenAIService {
+    getConversations(): IOrganizationConversationsService;
     getKnowledgeDocuments(): IKnowledgeDocumentsService;
     getMemoryItems(): IMemoryItemsService;
     getObservability(): IOrganizationAIObservabilityService;
@@ -2725,8 +2785,6 @@ export interface IOrganizationSettingsService {
     deleteTheme(): Promise<void>;
     // @alpha
     getAiRateLimit(): Promise<IAiRateLimit | undefined>;
-    // @alpha
-    getConversationRetentionDays(): Promise<number | undefined>;
     // @alpha
     getDataLocale(): Promise<string | undefined>;
     // @alpha
@@ -3220,6 +3278,9 @@ export function isNotSupported(obj: unknown): obj is NotSupported;
 
 // @alpha
 export function isPermissionEscalationRefused(obj: unknown): obj is PermissionEscalationRefused;
+
+// @alpha
+export function isPreviousPeriodOpenRangeError(obj: unknown): obj is PreviousPeriodOpenRangeError;
 
 // @public
 export function isProtectedDataError(obj: unknown): obj is ProtectedDataError;
@@ -3770,6 +3831,7 @@ export interface IWorkspacePublisherService {
     deleteDocument(ref: ObjRef): Promise<void>;
     deleteDocumentTemplate(ref: ObjRef): Promise<void>;
     deletePageTemplate(ref: ObjRef): Promise<void>;
+    // @deprecated
     exportDocumentToPdf(ref: ObjRef, options?: IPublisherDocumentExportPdfOptions): Promise<IExportResult>;
     getDocument(ref: ObjRef): Promise<IPublisherDocumentV1>;
     getDocuments(): Promise<IPublisherDocumentV1[]>;
@@ -3828,6 +3890,8 @@ export interface IWorkspaceSettingsService {
     deleteAiRateLimit(): Promise<void>;
     deleteColorPalette(): Promise<void>;
     // @alpha
+    deleteConversationRetentionDays(): Promise<void>;
+    // @alpha
     deleteDashboardFiltersApplyMode(): Promise<void>;
     // @alpha
     deleteDateFormatOverride(): Promise<void>;
@@ -3842,6 +3906,8 @@ export interface IWorkspaceSettingsService {
     deleteTheme(): Promise<void>;
     // @alpha
     getAiRateLimit(): Promise<IAiRateLimit | undefined>;
+    // @alpha
+    getConversationRetentionDays(): Promise<number | undefined>;
     // @alpha
     getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined>;
     // @alpha
@@ -3859,6 +3925,8 @@ export interface IWorkspaceSettingsService {
     setAiRateLimit(value: IAiRateLimit): Promise<void>;
     setAlertDefault(value: IAlertDefault): Promise<void>;
     setColorPalette(colorPaletteId: string): Promise<void>;
+    // @alpha
+    setConversationRetentionDays(days: number): Promise<void>;
     // @alpha
     setDashboardFiltersApplyMode(dashboardFiltersApplyMode: DashboardFiltersApplyMode): Promise<void>;
     setDateFormat(dateFormat: string): Promise<void>;
@@ -4048,12 +4116,24 @@ export class NotSupported extends AnalyticalBackendError {
 }
 
 // @alpha
+export type OrganizationConversationsSort = "lastUpdatedAt" | "-lastUpdatedAt" | "name" | "-name" | "user" | "-user" | "messages" | "-messages" | "tokens" | "-tokens";
+
+// @alpha
 export class PermissionEscalationRefused extends AnalyticalBackendError {
     constructor(message: string, cause?: Error);
 }
 
 // @public
 export function prepareExecution(backend: IAnalyticalBackend, definition: IExecutionDefinition, options?: IPreparedExecutionOptions): IPreparedExecution;
+
+// @alpha
+export class PreviousPeriodOpenRangeError extends AnalyticalBackendError {
+    constructor(message: string, cause?: Error,
+    responseBody?: unknown,
+    traceId?: string | undefined);
+    readonly responseBody?: unknown;
+    readonly traceId?: string | undefined;
+}
 
 // @public
 export class ProtectedDataError extends AnalyticalBackendError {

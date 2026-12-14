@@ -1274,6 +1274,14 @@ export interface IHostNavigationRequest {
 }
 
 /**
+ * How the host shows the AI assistant: `"panel"` is the side panel next to the page and `"dialog"` is the
+ * modal dialog.
+ *
+ * @alpha
+ */
+export type AiAssistantPresentation = "dialog" | "panel";
+
+/**
  * Handle returned from mount for lifecycle management and host -\> module interaction.
  *
  * @remarks
@@ -1324,9 +1332,13 @@ export interface IPluggableApplicationMountHandle {
      * assistant controls (e.g. an embedded AI button, or the `toggleAIAssistant` postMessage command
      * whose result is echoed to an embedding client) needs to know the real open-state to keep those
      * controls and their reported results aligned with what the user sees. The host calls this
-     * whenever its chat opens or closes. Applications without such controls may omit it.
+     * whenever its chat opens or closes, or changes how it is shown. Applications without such controls
+     * may omit it.
+     *
+     * `opensAs` says how the host shows the assistant: `"panel"` is the side panel next to the page and
+     * `"dialog"` is the modal dialog. When it is undefined (an older host), assume `"dialog"`.
      */
-    setAiAssistantOpen?: (open: boolean) => void;
+    setAiAssistantOpen?: (open: boolean, opensAs?: AiAssistantPresentation) => void;
 
     /**
      * Delegates an AI-assistant link click to the application so it can handle navigation in-app.

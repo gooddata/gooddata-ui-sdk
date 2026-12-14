@@ -73,6 +73,11 @@ export interface IAppHeaderProps {
      * aria-expanded and aria-controls in sync with the panel.
      */
     isChatOpen?: boolean;
+    /**
+     * How the assistant opens: as a modal dialog (default) or as a side panel. Decides whether the chat
+     * button announces a dialog (aria-haspopup) or acts as a plain disclosure button.
+     */
+    chatOpensAs?: "dialog" | "panel";
     onChatItemClick?: (e: MouseEvent) => void;
 }
 

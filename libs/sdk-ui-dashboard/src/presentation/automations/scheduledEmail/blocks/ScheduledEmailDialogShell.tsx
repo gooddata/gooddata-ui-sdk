@@ -180,6 +180,10 @@ function LoadedScheduledEmailDialogShell({
     const errorMessage = savingErrorMessage ?? validationErrorMessage ?? missingAttachmentsErrorMessage;
 
     const titleElementId = useIdPrefixed("title");
+    const generalTabId = useIdPrefixed("tab-general");
+    const generalPanelId = useIdPrefixed("panel-general");
+    const filtersTabId = useIdPrefixed("tab-filters");
+    const filtersPanelId = useIdPrefixed("panel-filters");
 
     const submitOnEnter = useScheduledEmailSubmitOnEnter({ onSubmit, isSaving });
 
@@ -201,13 +205,17 @@ function LoadedScheduledEmailDialogShell({
             {
                 id: "general",
                 label: intl.formatMessage({ id: "dialogs.schedule.email.tabs.general" }),
+                tabId: generalTabId,
+                panelId: selectedTabId === "general" ? generalPanelId : undefined,
             },
             {
                 id: "filters",
                 label: intl.formatMessage({ id: "dialogs.schedule.email.tabs.filters" }),
+                tabId: filtersTabId,
+                panelId: selectedTabId === "filters" ? filtersPanelId : undefined,
             },
         ],
-        [intl],
+        [intl, selectedTabId, generalTabId, generalPanelId, filtersTabId, filtersPanelId],
     );
 
     const handleTabSelect = useCallback((tab: IUiTab) => {
@@ -329,6 +337,9 @@ function LoadedScheduledEmailDialogShell({
                                 <div className="gd-divider-with-margin" />
                                 {selectedTabId === "filters" ? (
                                     <div
+                                        role="tabpanel"
+                                        id={filtersPanelId}
+                                        aria-labelledby={filtersTabId}
                                         className="gd-schedule-dialog-tab-content"
                                         style={
                                             tabContentHeight
@@ -341,6 +352,9 @@ function LoadedScheduledEmailDialogShell({
                                 ) : (
                                     <div
                                         ref={generalTabContentRef}
+                                        role="tabpanel"
+                                        id={generalPanelId}
+                                        aria-labelledby={generalTabId}
                                         className="gd-schedule-dialog-tab-content"
                                     >
                                         {!widget && tabIds.length > 1 ? (

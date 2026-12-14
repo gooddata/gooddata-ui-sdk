@@ -40,12 +40,16 @@ const layoutWithTabs: IAttachmentsDashboardLayout = {
     ],
     widgetVisualizationTypes: {},
     visualizationTypes: {},
+    restrictedWidgetIds: [],
+    restrictedInsightIds: [],
 };
 
 const layoutWithoutTabs: IAttachmentsDashboardLayout = {
     tabs: [{ id: "", title: "", widgetIds: ["w1", "w2"] }],
     widgetVisualizationTypes: {},
     visualizationTypes: {},
+    restrictedWidgetIds: [],
+    restrictedInsightIds: [],
 };
 
 const FORMAT_NAMES = "Snapshot (.png), Formatted data (.xlsx)";
@@ -102,6 +106,19 @@ describe("AutomationAttachments", () => {
         expect(itemsOf(dialog, "Widgets")).toEqual(["Return vs benchmark(2)", "Gap by sector(2)"]);
         expect(within(dialog).getAllByRole("button", { name: TWO_FORMATS })).toHaveLength(2);
         expect(loadDashboardLayout).toHaveBeenCalledExactlyOnceWith("workspace", "dash");
+    });
+
+    it("names a line with no stored title and no file name as untitled", async () => {
+        const stored = widgetExport("w1", "x", "PNG");
+        const item = automation([
+            { ...stored, title: "", requestPayload: { ...stored.requestPayload, fileName: "" } },
+        ]);
+        const { user } = renderAttachments(item);
+
+        await user.click(screen.getByRole("button", { name: "1 attachment. Show attachments" }));
+
+        const dialog = await screen.findByRole("dialog", { name: "Attachments (1)" });
+        await waitFor(() => expect(itemsOf(dialog, "Widgets")).toEqual(["Untitled(.png)"]));
     });
 
     it("shows the format names when the number of formats gets keyboard focus", async () => {

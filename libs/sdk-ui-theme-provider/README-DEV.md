@@ -41,6 +41,10 @@ Types of CSS variables in specification:
     - Directly configurable through the theme object
     - Defined in `@gooddata/sdk-model` ITheme interface
     - Example: `--gd-palette-primary-base`
+    - The semantic scales `radius`, `elevation` and `motion` are theme variables that many
+      components share. A scoped `ThemeProvider` can set them to restyle the kit components of one
+      page. Component variables such as `--gd-button-borderRadius` keep precedence for their own
+      component.
 
 2. **Derived Variables** (`type: "derived"`)
     - Automatically calculated from theme variables

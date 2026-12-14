@@ -391,4 +391,32 @@ describe("ScheduledEmailDialogShell", () => {
             ),
         ).toThrow();
     });
+
+    describe("tab panel", () => {
+        it("links the General tab to a tabpanel named General", async () => {
+            const { baseElement, getByTestId } = renderShell();
+            const tab = await within(baseElement).findByRole("tab", { name: /general/i });
+            const panel = within(baseElement).getByRole("tabpanel", { name: "General" });
+
+            expect(tab.getAttribute("aria-controls")).toBe(panel.id);
+            expect(panel.getAttribute("aria-labelledby")).toBe(tab.id);
+            expect(panel).toContainElement(getByTestId("child"));
+        });
+
+        it("switches the tabpanel to Filters and leaves no dangling aria-controls", async () => {
+            const { baseElement } = renderShell({ filtersTabContent: <div data-testid="filters-tab" /> });
+            await selectTab(baseElement, /filters/i);
+
+            const tab = within(baseElement).getByRole("tab", { name: /filters/i });
+            const panel = within(baseElement).getByRole("tabpanel", { name: "Filters" });
+
+            expect(tab.getAttribute("aria-controls")).toBe(panel.id);
+            expect(panel).toContainElement(within(baseElement).getByTestId("filters-tab"));
+            const controlled = within(baseElement)
+                .getAllByRole("tab")
+                .map((t) => t.getAttribute("aria-controls"))
+                .filter((id): id is string => !!id);
+            expect(controlled.map((id) => document.getElementById(id) !== null)).not.toContain(false);
+        });
+    });
 });

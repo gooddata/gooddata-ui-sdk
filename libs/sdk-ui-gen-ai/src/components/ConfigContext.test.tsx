@@ -129,3 +129,37 @@ describe("ConfigProvider object-link policy", () => {
         expect(screen.getByRole("status")).toHaveTextContent("unset");
     });
 });
+
+describe("ConfigProvider input variant", () => {
+    it("leaves the variant unset without a provider value", () => {
+        const { result } = renderHook(useConfig, {
+            wrapper: ({ children }) => <ConfigProvider>{children}</ConfigProvider>,
+        });
+
+        expect(result.current.inputVariant).toBeUndefined();
+    });
+
+    it("inherits the variant from the parent provider", () => {
+        const { result } = renderHook(useConfig, {
+            wrapper: ({ children }) => (
+                <ConfigProvider inputVariant="prominent">
+                    <ConfigProvider>{children}</ConfigProvider>
+                </ConfigProvider>
+            ),
+        });
+
+        expect(result.current.inputVariant).toBe("prominent");
+    });
+
+    it("prefers the variant of the nearest provider", () => {
+        const { result } = renderHook(useConfig, {
+            wrapper: ({ children }) => (
+                <ConfigProvider inputVariant="prominent">
+                    <ConfigProvider inputVariant="default">{children}</ConfigProvider>
+                </ConfigProvider>
+            ),
+        });
+
+        expect(result.current.inputVariant).toBe("default");
+    });
+});

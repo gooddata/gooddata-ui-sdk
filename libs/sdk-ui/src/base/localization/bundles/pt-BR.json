@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "Erro: Data inválida — use uma data de {firstYear} a {lastYear}.",
     "filters.staticPeriod.timeFormatHint": "Use o formato de hora HH:MM; O valor máximo é 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "Use o formato de hora HH:MM:SS; o valor máximo é 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "Formato de hora: HH:MM, valor máx. 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "Formato de hora: HH:MM:SS, valor máx. 23:59:59",
     "filters.date.accessibility.label.from": "Selecione a data de",
     "filters.date.accessibility.label.to": "Selecione a data para",
     "filters.date.accessibility.calendar.from": "Escolha a data de início",

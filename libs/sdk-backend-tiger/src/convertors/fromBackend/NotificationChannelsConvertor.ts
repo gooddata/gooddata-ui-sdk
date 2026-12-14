@@ -20,6 +20,7 @@ import {
     type ISmtpNotificationChannelMetadataObject,
     type IWebhookNotificationChannelMetadataObject,
     type NotificationChannelAllowedRecipients,
+    type NotificationChannelDashboardLinkVisibility,
     type NotificationChannelDestinationType,
     assertNever,
 } from "@gooddata/sdk-model";
@@ -260,9 +261,9 @@ function convertAllowedRecipientsFromBackend(
     }
 }
 
-function convertDashboardLinkVisibility(
+export function convertDashboardLinkVisibility(
     type?: JsonApiNotificationChannelOutAttributesDashboardLinkVisibilityEnum,
-) {
+): NotificationChannelDashboardLinkVisibility | undefined {
     switch (type) {
         case "HIDDEN":
             return "hidden";

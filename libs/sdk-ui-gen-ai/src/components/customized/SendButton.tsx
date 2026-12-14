@@ -4,6 +4,8 @@ import { defineMessages, useIntl } from "react-intl";
 
 import { UiIconButton, UiTooltip } from "@gooddata/sdk-ui-kit";
 
+import { useConfig } from "../ConfigContext.js";
+
 import { type IGenAIAssistantSendButtonProps } from "./types.js";
 
 const msgs = defineMessages({
@@ -19,6 +21,7 @@ const msgs = defineMessages({
 export function DefaultSendButton({ isDisabled, onClick }: IGenAIAssistantSendButtonProps) {
     const intl = useIntl();
     const sendLabel = intl.formatMessage(msgs.send);
+    const isProminent = useConfig().inputVariant === "prominent";
 
     return (
         <UiTooltip
@@ -27,8 +30,8 @@ export function DefaultSendButton({ isDisabled, onClick }: IGenAIAssistantSendBu
             anchor={
                 <UiIconButton
                     icon="arrowUp"
-                    variant="primary"
-                    size="small"
+                    variant={isProminent ? "elevated" : "primary"}
+                    size={isProminent ? "large" : "small"}
                     dataTestId="send_message"
                     isDisabled={isDisabled}
                     onClick={isDisabled ? undefined : onClick}

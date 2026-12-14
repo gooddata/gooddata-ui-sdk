@@ -12,6 +12,7 @@ import { removeFilter } from "../sagas/filter_bar/filter_bar_ui_actions.js";
 import { enableEnhancedInsightPicker } from "../selectors/feature_flag_selector.js";
 import { canCreateMetric } from "../selectors/metric_permissions_selector.js";
 import { isCatalogEmptyNoData } from "../store/catalog/catalog_selector.js";
+import { getActiveCatalogCollection } from "../store/catalog_collection/catalog_collection_selectors.js";
 import { type FilterType } from "../store/filter_bar/filter_bar_types.js";
 import { type AppDispatch } from "../store/types.js";
 import { type IRawBucketItem } from "../typings/buckets.js";
@@ -24,6 +25,7 @@ import {
 import { CreateMetricButton } from "./catalog/blocks/CreateMetricButton.js";
 import { Trash } from "./catalog/blocks/Trash.js";
 import { Catalog } from "./catalog/Catalog.js";
+import { CollectionCatalog } from "./catalog/CollectionCatalog.js";
 import { CatalogSidebarHeader } from "./catalogSidebar/CatalogSidebarToggle.js";
 
 interface ICatalogPanelStateProps {
@@ -65,6 +67,7 @@ export function CatalogPanelBase({
     noData,
     isEnhancedInsightPickerEnabled,
 }: ICatalogPanelProps) {
+    const activeCollection = useSelector(getActiveCatalogCollection);
     const [{ canDrop, isOver: isOverDrop }, dropRef] = useDrop(
         () => ({
             accept: [BUCKET_ITEM, FILTER_ITEM],
@@ -106,7 +109,7 @@ export function CatalogPanelBase({
         <div className="adi-catalog-section" ref={dropRef as unknown as Ref<HTMLDivElement>}>
             <CatalogSidebarHeader />
             <div className={catalogPanelClasses}>
-                <Catalog />
+                {activeCollection ? <CollectionCatalog collection={activeCollection} /> : <Catalog />}
                 {canUserCreateMetric ? <CreateMetricButton disabled={noData} /> : null}
             </div>
             <div className={trashPanelClasses}>

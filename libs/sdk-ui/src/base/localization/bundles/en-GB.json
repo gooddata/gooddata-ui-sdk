@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "Error: Invalid date — use a date from {firstYear} to {lastYear}.",
     "filters.staticPeriod.timeFormatHint": "Use time format HH:MM; max value is 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "Use time format HH:MM:SS; max value is 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "Time format: HH:MM, max. value 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "Time format: HH:MM:SS, max. value 23:59:59",
     "filters.date.accessibility.label.from": "Select date from",
     "filters.date.accessibility.label.to": "Select date to",
     "filters.date.accessibility.calendar.from": "Choose start date",

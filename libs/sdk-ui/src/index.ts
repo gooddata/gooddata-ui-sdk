@@ -46,6 +46,7 @@ export {
     DynamicScriptLoadSdkError,
     ResultCacheMissingSdkError,
     ContractExpiredSdkError,
+    PreviousPeriodOpenRangeSdkError,
     isGoodDataSdkError,
     isBadRequest,
     isCancelledSdkError,
@@ -65,6 +66,7 @@ export {
     isDynamicScriptLoadSdkError,
     isResultCacheMissingSdkError,
     isContractExpiredSdkError,
+    isPreviousPeriodOpenRangeSdkError,
 } from "./base/errors/GoodDataSdkError.js";
 export {
     type IErrorDescriptors,
@@ -526,6 +528,7 @@ export {
 export {
     type IDashboardUrlBuilder,
     type IDashboardUrlQueryParams,
+    type IDashboardUrlNotificationChannel,
     type IWidgetUrlQueryParams,
     type IWidgetUrlBuilder,
     type IAutomationUrlQueryParams,
@@ -534,6 +537,7 @@ export {
     buildWidgetUrl,
     buildAutomationUrl,
 } from "./base/url/dashboardUrl.js";
+export { resolveDashboardUrlTemplate } from "./base/url/dashboardUrlTemplate.js";
 export { navigate } from "./base/url/navigate.js";
 export { compressForUrl, decompressFromUrl } from "./base/url/compression.js";
 

@@ -16,7 +16,11 @@ import {
     setFullscreenAction,
     setSettingsAction,
 } from "../store/chatWindow/chatWindowSlice.js";
-import { messagesSliceReducer } from "../store/messages/messagesSlice.js";
+import {
+    loadConversationSuccessAction,
+    loadConversationsSuccessAction,
+    messagesSliceReducer,
+} from "../store/messages/messagesSlice.js";
 
 import { CustomizationProvider } from "./CustomizationProvider.js";
 import { GenAIChatOverlay } from "./GenAIChatOverlay.js";
@@ -326,5 +330,144 @@ describe("GenAIChatOverlay", () => {
         const recentConversations = await screen.findByRole("button", { name: "Recent conversations" });
 
         await waitFor(() => expect(document.activeElement).toBe(recentConversations));
+    });
+
+    it("exposes the inline side panel as a landmark named like the dialog that the trigger controls", () => {
+        renderOverlay({ displayMode: "inline" });
+
+        const panel = screen.getByRole("complementary", { name: "AI assistant conversation" });
+        expect(panel).toHaveAttribute("id", "gd-header-chat-panel");
+        expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("keeps the modal presentation a named dialog", () => {
+        renderOverlay({ displayMode: "modal" });
+
+        // The accessible name is read from the attribute: happy-dom computes an empty name for this dialog.
+        expect(screen.getByRole("dialog", { hidden: true })).toHaveAttribute(
+            "aria-label",
+            "AI assistant conversation",
+        );
+        expect(screen.queryByRole("complementary")).toBeNull();
+    });
+
+    it("turns the side panel into a modal dialog in fullscreen and back", () => {
+        const { store } = renderOverlay({ displayMode: "inline" });
+
+        act(() => store.dispatch(setFullscreenAction({ isFullscreen: true })));
+        expect(screen.queryByRole("complementary")).toBeNull();
+        const dialog = screen.getByRole("dialog", { hidden: true });
+        expect(dialog).toHaveAttribute("aria-modal", "true");
+        expect(dialog).toHaveAttribute("id", "gd-header-chat-panel");
+
+        act(() => store.dispatch(setFullscreenAction({ isFullscreen: false })));
+        expect(screen.getByRole("complementary", { name: "AI assistant conversation" })).toBeInTheDocument();
+    });
+});
+
+describe("GenAIChatOverlay Recent conversations focus", () => {
+    const conversations = Array.from({ length: 3 }, (_, index) => ({
+        id: `c${index}`,
+        localId: `c${index}`,
+        title: `Conversation ${index}`,
+        createdAt: "2026-01-01T00:00:00Z",
+        updatedAt: "2026-01-01T00:00:00Z",
+    }));
+
+    // A mouse click in Safari (and a programmatic click) opens the list without focusing the button.
+    async function openHistory(displayMode: "inline") {
+        const view = renderOverlay({ displayMode }, true);
+        act(() => {
+            view.store.dispatch(loadConversationSuccessAction({ currentConversation: conversations[0] }));
+            view.store.dispatch(loadConversationsSuccessAction({ conversations }));
+        });
+        const history = screen.getByRole("button", { name: "Recent conversations" });
+        // Focus is on the header's "AI Assistant" button, where the user last was.
+        screen.getByRole("button", { name: "Close assistant" }).focus();
+        fireEvent.click(history);
+        const closeHistory = await screen.findByRole("button", { name: "Close conversations" });
+        return { ...view, history, closeHistory };
+    }
+
+    it("returns focus to the Recent conversations button after Close", async () => {
+        {
+            const { history, closeHistory } = await openHistory("inline");
+
+            fireEvent.click(closeHistory);
+
+            await waitFor(() =>
+                expect(screen.queryByRole("button", { name: "Close conversations" })).not.toBeInTheDocument(),
+            );
+            await waitFor(() => expect(history).toHaveFocus());
+            expect(document.activeElement).not.toBe(document.body);
+        }
+    });
+
+    it("closes only Recent conversations on Escape pressed in the list", async () => {
+        const { history, onClose } = await openHistory("inline");
+        const item = screen.getAllByRole("menuitem")[0];
+        item.focus();
+
+        fireEvent.keyDown(item, { key: "Escape", code: "Escape" });
+
+        await waitFor(() =>
+            expect(screen.queryByRole("button", { name: "Close conversations" })).not.toBeInTheDocument(),
+        );
+        expect(onClose).not.toHaveBeenCalled();
+        await waitFor(() => expect(history).toHaveFocus());
+        expect(document.activeElement).not.toBe(document.body);
+    });
+
+    it("moves focus to the message input after a conversation is selected with the keyboard", async () => {
+        await openHistory("inline");
+        const item = screen.getAllByRole("menuitem")[1];
+        item.focus();
+
+        fireEvent.keyDown(item, { key: "Enter", code: "Enter" });
+
+        await waitFor(() =>
+            expect(screen.queryByRole("button", { name: "Close conversations" })).not.toBeInTheDocument(),
+        );
+        await waitFor(() => expect(screen.getByRole("textbox")).toHaveFocus());
+        expect(document.activeElement).not.toBe(document.body);
+    });
+
+    it("returns focus to the conversation's menu button when Escape closes its action menu", async () => {
+        const { onClose } = await openHistory("inline");
+        const menuButton = screen.getAllByRole("button", { name: "More options" })[0];
+        menuButton.focus();
+        fireEvent.click(menuButton);
+        const rename = await screen.findByRole("menuitem", { name: "Rename" });
+        rename.focus();
+
+        fireEvent.keyDown(rename, { key: "Escape", code: "Escape" });
+
+        await waitFor(() =>
+            expect(screen.queryByRole("menuitem", { name: "Rename" })).not.toBeInTheDocument(),
+        );
+        expect(screen.getByRole("button", { name: "Close conversations" })).toBeInTheDocument();
+        expect(onClose).not.toHaveBeenCalled();
+        // the list re-renders its rows while closing the menu, so look the button up again
+        await waitFor(() => expect(document.getElementById(menuButton.id)).toHaveFocus());
+    });
+
+    it("does not move focus to the conversation's menu button when Rename is selected", async () => {
+        await openHistory("inline");
+        const menuButton = screen.getAllByRole("button", { name: "More options" })[0];
+        menuButton.focus();
+        fireEvent.click(menuButton);
+        const rename = await screen.findByRole("menuitem", { name: "Rename" });
+        rename.focus();
+
+        fireEvent.keyDown(rename, { key: "Enter", code: "Enter" });
+
+        await waitFor(() =>
+            expect(screen.queryByRole("menuitem", { name: "Rename" })).not.toBeInTheDocument(),
+        );
+        // let the two animation frames of the focus restore pass
+        await act(async () => {
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        expect(document.activeElement).not.toBe(document.getElementById(menuButton.id));
     });
 });

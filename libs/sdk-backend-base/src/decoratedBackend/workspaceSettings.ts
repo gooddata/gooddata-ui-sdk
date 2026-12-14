@@ -119,6 +119,18 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
         return this.decorated.getAiRateLimit();
     }
 
+    async setConversationRetentionDays(days: number): Promise<void> {
+        return this.decorated.setConversationRetentionDays(days);
+    }
+
+    async deleteConversationRetentionDays(): Promise<void> {
+        return this.decorated.deleteConversationRetentionDays();
+    }
+
+    async getConversationRetentionDays(): Promise<number | undefined> {
+        return this.decorated.getConversationRetentionDays();
+    }
+
     async getEnableDrillToUrlByDefault(): Promise<boolean | undefined> {
         return this.decorated.getEnableDrillToUrlByDefault();
     }

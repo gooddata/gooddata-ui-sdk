@@ -227,7 +227,8 @@ describe("TigerWorkspacePublisherServiceV2 endpoints", () => {
 
     it("mocks the report endpoints, so a call to one of them would be seen", () => {
         expect(endpoint("EntitiesApi_GetAllEntitiesReports")).toBeDefined();
-        expect(endpoint("ExportApi_CreateReportExport")).toBeDefined();
+        expect(endpoint("EntitiesApi_GetAllEntitiesReportTemplates")).toBeDefined();
+        expect(endpoint("EntitiesApi_GetAllEntitiesReportPageLayouts")).toBeDefined();
     });
 
     it.each(Object.entries(methodCases))(

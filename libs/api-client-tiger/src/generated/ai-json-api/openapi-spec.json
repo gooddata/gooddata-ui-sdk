@@ -993,7 +993,7 @@
                         "description": "`DATA_SHARING_DISABLED`: sharing data with the LLM is disabled for this organization."
                     },
                     "404": {
-                        "description": "`DASHBOARD_NOT_FOUND`: the dashboard does not exist or is not available to the user. `TAB_NOT_FOUND`: the requested dashboard tab does not exist. `VISUALIZATIONS_NOT_FOUND`: a requested visualization does not exist or is not available to AI. It answers when every requested visualization was excluded, and the body also lists `visualizationsExcluded`. A missing visualization wins over a rejected request, a rejected request over a timeout, and a timeout over a failed execution.",
+                        "description": "`DASHBOARD_NOT_FOUND`: the dashboard does not exist or is not available to the user. `TAB_NOT_FOUND`: the requested dashboard tab does not exist. `VISUALIZATIONS_NOT_FOUND`: a requested visualization does not exist or is not available to AI. It answers when every requested visualization was excluded, and the body also lists `visualizationsExcluded`. A missing visualization wins over a rejected request, a rejected request over a timeout, and a timeout over a failed execution. `AGENT_NOT_FOUND`: the agent named in `agentId` does not exist or is not available to the user.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2627,7 +2627,7 @@
                         "description": "`DATA_SHARING_DISABLED`: sharing data with the LLM is disabled for this organization."
                     },
                     "404": {
-                        "description": "The feature is not enabled for this organization, or the agent does not exist or is not available to the user. `VISUALIZATIONS_NOT_FOUND`: a visualization does not exist or is not available to AI.",
+                        "description": "The feature is not enabled for this organization. `AGENT_NOT_FOUND`: the agent does not exist or is not available to the user. `VISUALIZATIONS_NOT_FOUND`: a visualization does not exist or is not available to AI.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -18411,6 +18411,30 @@
             },
             "SummarizeDashboardResponse": {
                 "properties": {
+                    "agentId": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Agentid",
+                        "description": "The AI Hub agent that the summary is written as. Omitted without one."
+                    },
+                    "contextOmitted": {
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "memory",
+                                "knowledge"
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Contextomitted",
+                        "description": "The context parts of the agent that did not fully load because a lookup failed or timed out, wholly or partly. The summary uses what did load. Empty without an agent."
+                    },
                     "filterContext": {
                         "items": {
                             "oneOf": [
@@ -18489,12 +18513,26 @@
                     "filterContext",
                     "visualizationsIncluded",
                     "visualizationsExcluded",
-                    "generatedAt"
+                    "generatedAt",
+                    "contextOmitted"
                 ],
                 "title": "SummarizeDashboardResponse"
             },
             "SummarizeRequest": {
                 "properties": {
+                    "agentId": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Agentid",
+                        "description": "The AI Hub agent that writes the summary, with its personality, AI Memory and AI Knowledge. Omit it to write the summary with no agent. An agent that does not exist or that the user may not use returns 404."
+                    },
                     "dashboardId": {
                         "type": "string",
                         "minLength": 1,
@@ -19818,6 +19856,17 @@
                         "title": "Id",
                         "description": "Id of the saved dashboard open in the client. Leave it out or send null while the dashboard is not saved yet. The assistant then gives the dashboard a new id. It returns that id with the dashboard in its reply."
                     },
+                    "references": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/UserContextDashboardReferences"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Definitions of the visualizations that are not saved, or have unsaved changes. Optional."
+                    },
                     "title": {
                         "anyOf": [
                             {
@@ -19854,6 +19903,22 @@
                 },
                 "type": "object",
                 "title": "UserContextDashboard"
+            },
+            "UserContextDashboardReferences": {
+                "properties": {
+                    "visualizations": {
+                        "items": {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        "type": "array",
+                        "title": "Visualizations",
+                        "description": "Full AAC bodies of the visualizations on the widgets that are unsaved or have unsaved changes. Each body carries its `id`. A widget's `visualizationId` or a switcher's `activeVisualizationId` or visualization `visualizationId` names that id. The assistant describes such a visualization from its body. It reads its data only by the widget's `resultId`, never by its id. Send only unsaved or changed visualizations: every id listed here is treated as unsaved. Do not echo the `references` of a `dashboard` answer part, which also lists saved visualizations. Each body has the AAC visualization shape. A body that is not a visualization, or is too large, is ignored. Optional."
+                    }
+                },
+                "type": "object",
+                "title": "UserContextDashboardReferences",
+                "description": "Visualizations whose definition on the client differs from the workspace's."
             },
             "UserContextInsightWidgetDescriptor": {
                 "properties": {

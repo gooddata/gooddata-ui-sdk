@@ -1,6 +1,6 @@
-// (C) 2023-2025 GoodData Corporation
+// (C) 2023-2026 GoodData Corporation
 
-import { type ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 import cx from "classnames";
 import { useIntl } from "react-intl";
@@ -22,6 +22,7 @@ export interface IViewDialogProps {
     editButtonText: string;
     editButtonIconClassName: string;
     onEdit: () => void;
+    focusEditButtonOnOpen?: boolean;
 }
 
 export function ViewDialog({
@@ -36,8 +37,10 @@ export function ViewDialog({
     deleteLinkDisabledTooltipTextId,
     onOpenDeleteDialog,
     onClose,
+    focusEditButtonOnOpen,
 }: IViewDialogProps) {
     const intl = useIntl();
+    const editButtonRef = useRef<HTMLElement>(null);
     const titleElementId = useId();
 
     return (
@@ -45,6 +48,8 @@ export function ViewDialog({
             className="gd-share-dialog gd-share-dialog-add-users gd-user-management-dialog-view s-user-management-view-mode"
             displayCloseButton
             onClose={onClose}
+            shouldCloseOnEscape
+            initialFocus={focusEditButtonOnOpen ? editButtonRef : undefined}
             accessibilityConfig={{ titleElementId }}
         >
             <div className="gd-dialog-header-wrapper">
@@ -66,6 +71,7 @@ export function ViewDialog({
                 <div className="gd-user-management-dialog-buttons">
                     <div className="gd-user-management-dialog-buttons-left">
                         <Button
+                            ref={editButtonRef}
                             className="gd-button gd-button-secondary s-user-management-edit-button"
                             iconLeft={cx(editButtonIconClassName, "gd-user-management-dialog-edit-mode-icon")}
                             value={editButtonText}

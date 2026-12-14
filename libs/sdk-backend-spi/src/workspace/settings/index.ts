@@ -251,6 +251,35 @@ export interface IWorkspaceSettingsService {
     getAiRateLimit(): Promise<IAiRateLimit | undefined>;
 
     /**
+     * Sets how many days AI Assistant conversations are retained for the workspace and the child workspaces that
+     * inherit from it.
+     *
+     * @param days - retention period in days.
+     *
+     * @returns promise
+     * @alpha
+     */
+    setConversationRetentionDays(days: number): Promise<void>;
+
+    /**
+     * Deletes the conversation retention of the current workspace, so it inherits the value of its parent
+     * workspace or the organization.
+     *
+     * @returns promise
+     * @alpha
+     */
+    deleteConversationRetentionDays(): Promise<void>;
+
+    /**
+     * Returns the conversation retention set on the workspace itself, without resolving inherited values.
+     * Returns `undefined` when the workspace inherits it.
+     *
+     * @returns promise
+     * @alpha
+     */
+    getConversationRetentionDays(): Promise<number | undefined>;
+
+    /**
      * Gets enable drill to URL by default setting value for workspace.
      *
      * @remarks

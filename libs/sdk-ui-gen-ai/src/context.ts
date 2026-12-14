@@ -5,6 +5,7 @@
 import { mergeContexts } from "./context/build.js";
 import {
     buildDashboardContext,
+    buildDashboardReferences,
     buildFiltersContext,
     buildWidgetContext,
     buildWidgetsContext,
@@ -14,6 +15,7 @@ import { buildReferenceContext, buildReferencedContext } from "./context/referen
 export {
     mergeContexts,
     buildDashboardContext,
+    buildDashboardReferences,
     buildWidgetContext,
     buildWidgetsContext,
     buildReferencedContext,

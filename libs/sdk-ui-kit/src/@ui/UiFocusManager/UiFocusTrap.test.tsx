@@ -1,11 +1,12 @@
 // (C) 2026 GoodData Corporation
 
 import { FloatingPortal } from "@floating-ui/react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createPortal } from "react-dom";
 import { describe, expect, it } from "vitest";
 
 import { UiModalDialog } from "../UiModalDialog/UiModalDialog.js";
+import { UiPopover } from "../UiPopover/UiPopover.js";
 
 import { UiFocusTrap } from "./UiFocusTrap.js";
 import { defaultFocusCheckFn } from "./utils.js";
@@ -82,5 +83,226 @@ describe("UiFocusTrap", () => {
 
         expect(notPrevented).toBe(false);
         expect(screen.getByText("trapped")).toHaveFocus();
+    });
+
+    it("lets Tab move through the content of a popover opened from the trapped content", async () => {
+        render(
+            <UiFocusTrap>
+                <button>trapped</button>
+                <UiPopover
+                    isOpen
+                    anchor={<button>open popover</button>}
+                    content={() => (
+                        <>
+                            <button>item 1</button>
+                            <button>item 2</button>
+                        </>
+                    )}
+                />
+            </UiFocusTrap>,
+        );
+        const item1 = await screen.findByText("item 1");
+        item1.focus();
+
+        const notPrevented = fireEvent.keyDown(item1, { key: "Tab", code: "Tab" });
+
+        // the trap must neither take over Tab nor pull focus back to its own content
+        expect(notPrevented).toBe(true);
+        expect(screen.getByText("trapped")).not.toHaveFocus();
+    });
+
+    describe("with an uncontrolled popover", () => {
+        const renderTrap = async () => {
+            render(
+                <UiFocusTrap>
+                    <button>trapped</button>
+                    <UiPopover
+                        anchor={<button>open popover</button>}
+                        content={() => (
+                            <>
+                                <button>item 1</button>
+                                <button>item 2</button>
+                            </>
+                        )}
+                    />
+                    <button>after</button>
+                </UiFocusTrap>,
+            );
+            fireEvent.click(screen.getByText("open popover"));
+            await screen.findByText("item 2");
+        };
+
+        it("returns Tab from the last item of a popover to the trapped content after its anchor", async () => {
+            await renderTrap();
+            const item2 = screen.getByText("item 2");
+            item2.focus();
+
+            const notPrevented = fireEvent.keyDown(item2, { key: "Tab", code: "Tab" });
+
+            expect(notPrevented).toBe(false);
+            expect(screen.getByText("after")).toHaveFocus();
+            await waitFor(() => expect(screen.queryByText("item 2")).not.toBeInTheDocument());
+        });
+
+        it("returns Shift+Tab from the first item of a popover to the trapped content before its anchor", async () => {
+            await renderTrap();
+            const item1 = screen.getByText("item 1");
+            item1.focus();
+
+            const notPrevented = fireEvent.keyDown(item1, { key: "Tab", code: "Tab", shiftKey: true });
+
+            expect(notPrevented).toBe(false);
+            expect(screen.getByText("trapped")).toHaveFocus();
+        });
+
+        it("keeps the trap open after Escape in a popover and returns focus to its anchor", async () => {
+            await renderTrap();
+            const item1 = screen.getByText("item 1");
+            item1.focus();
+
+            fireEvent.keyDown(item1, { key: "Escape", code: "Escape" });
+
+            await waitFor(() => expect(screen.queryByText("item 1")).not.toBeInTheDocument());
+            expect(screen.getByText("open popover")).toHaveFocus();
+
+            const after = screen.getByText("after");
+            after.focus();
+            fireEvent.keyDown(after, { key: "Tab", code: "Tab" });
+            expect(screen.getByText("trapped")).toHaveFocus();
+        });
+    });
+
+    describe("with a popover whose Tab could leave the trap", () => {
+        it("pulls focus back when the browser moves Tab out of a radio group at the popover end", async () => {
+            render(
+                <>
+                    <UiFocusTrap>
+                        <button>trapped</button>
+                        <UiPopover
+                            isOpen
+                            anchor={<button>open popover</button>}
+                            content={() => (
+                                <>
+                                    <input type="radio" name="g" aria-label="r1" defaultChecked />
+                                    <input type="radio" name="g" aria-label="r2" />
+                                    <input type="radio" name="g" aria-label="r3" />
+                                </>
+                            )}
+                        />
+                    </UiFocusTrap>
+                    <button>outside</button>
+                </>,
+            );
+            const r1 = await screen.findByLabelText("r1");
+            r1.focus();
+
+            const notPrevented = fireEvent.keyDown(r1, { key: "Tab", code: "Tab" });
+            // happy-dom does not run the browser's default Tab move: the browser skips r2 and r3
+            expect(notPrevented).toBe(true);
+            screen.getByText("outside").focus();
+
+            expect(screen.getByText("trapped")).toHaveFocus();
+        });
+
+        it("pulls focus back when the browser moves Tab out of the document at the popover end", async () => {
+            render(
+                <UiFocusTrap>
+                    <button>trapped</button>
+                    <UiPopover
+                        isOpen
+                        anchor={<button>open popover</button>}
+                        content={() => (
+                            <>
+                                <input type="radio" name="g2" aria-label="q1" defaultChecked />
+                                <input type="radio" name="g2" aria-label="q2" />
+                            </>
+                        )}
+                    />
+                </UiFocusTrap>,
+            );
+            const q1 = await screen.findByLabelText("q1");
+            q1.focus();
+
+            fireEvent.keyDown(q1, { key: "Tab", code: "Tab" });
+            // the browser moves focus to its own UI: no focusin fires, nothing in the page has focus
+            (document.activeElement as HTMLElement).blur();
+
+            await waitFor(() => expect(screen.getByText("trapped")).toHaveFocus());
+        });
+
+        it("keeps focus in the trap on Tab from a tabindex=-1 item after the last tabbable", async () => {
+            render(
+                <UiFocusTrap>
+                    <button>trapped</button>
+                    <UiPopover
+                        isOpen
+                        anchor={<button>open popover</button>}
+                        content={() => (
+                            <>
+                                <button>item 1</button>
+                                <button tabIndex={-1}>item 2</button>
+                            </>
+                        )}
+                    />
+                </UiFocusTrap>,
+            );
+            const item2 = await screen.findByText("item 2");
+            item2.focus();
+
+            const notPrevented = fireEvent.keyDown(item2, { key: "Tab", code: "Tab" });
+
+            expect(notPrevented).toBe(false);
+            expect(screen.getByText("trapped")).toHaveFocus();
+        });
+
+        it("keeps focus in the trap on an edge Tab of a controlled popover that stays open", async () => {
+            render(
+                <UiFocusTrap>
+                    <button>trapped</button>
+                    <UiPopover
+                        isOpen
+                        anchor={<button>open popover</button>}
+                        content={() => (
+                            <>
+                                <button>item 1</button>
+                                <button>item 2</button>
+                            </>
+                        )}
+                    />
+                </UiFocusTrap>,
+            );
+            const item2 = await screen.findByText("item 2");
+            item2.focus();
+
+            const notPrevented = fireEvent.keyDown(item2, { key: "Tab", code: "Tab" });
+
+            expect(notPrevented).toBe(false);
+            expect(screen.getByText("trapped")).toHaveFocus();
+        });
+
+        it("keeps focus in the trap on Tab from content portaled out of the popover", async () => {
+            render(
+                <UiFocusTrap>
+                    <button>trapped</button>
+                    <UiPopover
+                        isOpen
+                        anchor={<button>open popover</button>}
+                        content={() => (
+                            <>
+                                <button>item 1</button>
+                                {createPortal(<button>nested</button>, document.body)}
+                            </>
+                        )}
+                    />
+                </UiFocusTrap>,
+            );
+            const nested = await screen.findByText("nested");
+            nested.focus();
+
+            const notPrevented = fireEvent.keyDown(nested, { key: "Tab", code: "Tab" });
+
+            expect(notPrevented).toBe(false);
+            expect(screen.getByText("trapped")).toHaveFocus();
+        });
     });
 });

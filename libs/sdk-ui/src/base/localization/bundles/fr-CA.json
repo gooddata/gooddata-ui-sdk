@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "Erreur : Date non valide — utilisez une date comprise entre {firstYear} et {lastYear}.",
     "filters.staticPeriod.timeFormatHint": "Utiliser le format de l'heure HH:MM ; la valeur maximale est 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "Utiliser le format de l’heure HH:MM:SS ; la valeur maximale est 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "Format de l’heure : HH:MM, valeur max. 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "Format de l’heure : HH:MM:SS, valeur max. 23:59:59",
     "filters.date.accessibility.label.from": "Sélectionnez la date à partir de",
     "filters.date.accessibility.label.to": "Sélectionnez la date à",
     "filters.date.accessibility.calendar.from": "Choisir la date de début",

@@ -10,6 +10,7 @@ import { type IChatConversationLocalItem } from "../../model.js";
 import { interactionIntelligenceEnabledSelector } from "../../store/chatWindow/chatWindowSelectors.js";
 import { isClarificationQuestionsItem } from "../../utils.js";
 import { useToolsReferences } from "../completion/useToolsReferences.js";
+import { useConfig } from "../ConfigContext.js";
 import { useCustomization } from "../CustomizationContext.js";
 import { useInteractionIntelligenceTotals } from "../intelligence/data/useInteractionIntelligenceTotals.js";
 import { GenAiInteractionIntelligence } from "../intelligence/GenAiInteractionIntelligence.js";
@@ -35,6 +36,7 @@ export function AssistantItemComponent({ message, groups, isLast }: AssistantIte
     const messageState = getItemState(message);
     const references = useToolsReferences(groups);
     const { FeedbackComponent } = useCustomization();
+    const { readOnly } = useConfig();
     const [isInteractionIntelligenceOpen, setIsInteractionIntelligenceOpen] = useState(false);
     const interactionIntelligenceEnabled = useSelector(interactionIntelligenceEnabledSelector);
     const showInteractionIntelligence =
@@ -95,11 +97,12 @@ export function AssistantItemComponent({ message, groups, isLast }: AssistantIte
             <AssistantItemSuggestions
                 type="followUp"
                 message={message}
-                showSuggestions
+                showSuggestions={!readOnly}
                 references={references}
             />
             <div className="gd-gen-ai-chat__conversation__item__actions">
-                {group.type === "assistant" &&
+                {!readOnly &&
+                group.type === "assistant" &&
                 message.content.type !== "reasoning" &&
                 message.content.type !== "skillsActivated" &&
                 !isFilledClarificationQuestion ? (
@@ -125,7 +128,11 @@ export function AssistantItemComponent({ message, groups, isLast }: AssistantIte
                     onClose={() => setIsInteractionIntelligenceOpen(false)}
                 />
             ) : null}
-            <AssistantItemSuggestions type="actions" message={message} showSuggestions={isLast} />
+            <AssistantItemSuggestions
+                type="actions"
+                message={message}
+                showSuggestions={isLast && !readOnly}
+            />
         </div>
     );
 }

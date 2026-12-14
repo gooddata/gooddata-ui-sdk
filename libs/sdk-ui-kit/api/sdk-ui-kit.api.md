@@ -1028,6 +1028,7 @@ export interface IAppHeaderProps {
     activeColor?: string;
     // (undocumented)
     badges?: ReactNode;
+    chatOpensAs?: "dialog" | "panel";
     // (undocumented)
     className?: string;
     // (undocumented)
@@ -2640,6 +2641,7 @@ export interface IDropdownProps {
     enableAutoToggle?: boolean;
     // (undocumented)
     enableEventPropagation?: boolean;
+    ensureVisibility?: boolean;
     fullscreenOnMobile?: boolean;
     // (undocumented)
     ignoreClicksOnByClass?: string[];
@@ -6050,6 +6052,57 @@ export interface ITypographyProps {
 }
 
 // @internal (undocumented)
+export interface IUiActionCardProps {
+    // (undocumented)
+    accessibilityConfig?: IAccessibilityConfigBase;
+    assistiveText?: string;
+    // (undocumented)
+    dataTestId?: string;
+    // (undocumented)
+    description?: string;
+    href?: string;
+    iconAfter?: IconType;
+    iconBefore?: IconType;
+    isLoading?: boolean;
+    media?: ReactNode;
+    // (undocumented)
+    onClick?: (event: MouseEvent_2<HTMLElement>) => void;
+    // (undocumented)
+    tabIndex?: number;
+    // (undocumented)
+    target?: "_blank" | "_self";
+    // (undocumented)
+    title: string;
+    titleLevel?: UiActionCardTitleLevel;
+    variant?: UiActionCardVariant;
+}
+
+// @internal (undocumented)
+export interface IUiActionRowProps {
+    // (undocumented)
+    accessibilityConfig?: IAccessibilityConfigBase;
+    // (undocumented)
+    dataTestId?: string;
+    description?: string;
+    href?: string;
+    iconAfter?: IconType;
+    iconBefore?: IconType;
+    isLoading?: boolean;
+    layout?: UiActionRowLayout;
+    meta?: string;
+    // (undocumented)
+    onClick?: (event: MouseEvent_2<HTMLElement>) => void;
+    surface?: UiActionRowSurface;
+    // (undocumented)
+    tabIndex?: number;
+    // (undocumented)
+    target?: "_blank" | "_self";
+    // (undocumented)
+    title: string;
+    trailingLabel?: string;
+}
+
+// @internal (undocumented)
 export interface IUiAddGranteeDialogCardProps {
     dataTestId?: string;
     disabledLevels?: ReadonlyArray<PermissionMenuLevel>;
@@ -6112,6 +6165,7 @@ export interface IUiAsyncTableColumn<T> {
     getTextContent?: (item: T) => string | ReactNode;
     // (undocumented)
     getTextHref?: (item: T) => string | undefined;
+    getTextHrefTarget?: (item: T) => "_blank" | undefined;
     // (undocumented)
     getTextTitle?: (item: T) => string;
     headerTooltip?: string;
@@ -6457,7 +6511,7 @@ export interface IUiButtonProps {
     // (undocumented)
     onKeyDown?: (e: KeyboardEvent_2<HTMLButtonElement>) => void;
     // (undocumented)
-    size?: SizeSmall | SizeMedium | SizeLarge;
+    size?: SizeSmall | SizeMedium | SizeLarge | SizeXLarge;
     // (undocumented)
     tabIndex?: number;
     // (undocumented)
@@ -6571,6 +6625,7 @@ export interface IUiChipProps {
     isDisabled?: boolean;
     // (undocumented)
     isExpandable?: boolean;
+    isFixedWidth?: boolean;
     // (undocumented)
     isLocked?: boolean;
     // (undocumented)
@@ -7282,7 +7337,7 @@ export interface IUiIconButtonPublicProps {
     // (undocumented)
     tabIndex?: number;
     // (undocumented)
-    variant?: VariantPrimary | VariantSecondary | VariantTertiary | VariantPopOut | VariantDanger | VariantTable | VariantBare;
+    variant?: VariantPrimary | VariantSecondary | VariantTertiary | VariantPopOut | VariantDanger | VariantTable | VariantBare | VariantElevated;
 }
 
 // @internal (undocumented)
@@ -7945,6 +8000,7 @@ export interface IUiPagedVirtualListProps<T> {
     handleFocusIndexChange?: boolean;
     // (undocumented)
     hasNextPage?: boolean;
+    hasRolelessItems?: boolean;
     // (undocumented)
     isLoading?: boolean;
     // (undocumented)
@@ -7973,7 +8029,6 @@ export interface IUiPagedVirtualListProps<T> {
     onKeyDownSelect?: (item: T) => void;
     // (undocumented)
     onScroll?: () => void;
-    // (undocumented)
     representAs?: "grid" | "listbox" | "list";
     // (undocumented)
     scrollbarHoverEffect?: boolean;
@@ -8352,6 +8407,34 @@ export interface IUiSkeletonProps {
 }
 
 // @internal (undocumented)
+export interface IUiStackedDisclosureAccessibilityConfig extends IAccessibilityConfigBase {
+    collapseAriaLabel?: string;
+    expandAriaLabel?: string;
+}
+
+// @internal (undocumented)
+export interface IUiStackedDisclosureProps {
+    // (undocumented)
+    accessibilityConfig?: IUiStackedDisclosureAccessibilityConfig;
+    // (undocumented)
+    children: ReactNode;
+    // (undocumented)
+    collapseLabel: string;
+    // (undocumented)
+    dataTestId?: string;
+    // (undocumented)
+    defaultExpanded?: boolean;
+    // (undocumented)
+    expandLabel: string;
+    isDocked?: boolean;
+    isExpanded?: boolean;
+    isLoading?: boolean;
+    // (undocumented)
+    onExpandedChange?: (isExpanded: boolean) => void;
+    visibleCount?: number;
+}
+
+// @internal (undocumented)
 export interface IUiStaticTreeViewProps<Level> extends IUiTreeViewProps<unknown[], Level> {
     // (undocumented)
     ItemComponent?: ComponentType<IUiTreeviewItemProps<Level>>;
@@ -8576,11 +8659,13 @@ export interface IUiTextInputProps {
     dataTestId?: string;
     // (undocumented)
     disabled?: boolean;
+    errorMessage?: string;
     iconAfter?: IconType;
     iconBefore?: IconType;
     // (undocumented)
     inputRef?: Ref<HTMLInputElement>;
     isError?: boolean;
+    isRequired?: boolean;
     label?: string;
     // (undocumented)
     name?: string;
@@ -8591,7 +8676,7 @@ export interface IUiTextInputProps {
     onIconAfter?: IUiTextInputIconAfterButton;
     onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
     placeholder?: string;
-    size?: SizeSmall | SizeMedium;
+    size?: SizeSmall | SizeMedium | SizeLarge;
     type?: "text" | "search" | "email" | "url";
     value: string;
     wrapperRef?: Ref<HTMLDivElement>;
@@ -10034,6 +10119,24 @@ export type TypographyTagName = "h1" | "h2" | "h3" | "p";
 // @internal
 export const UI_RESIZABLE_SIDEBAR_RAIL_WIDTH = 48;
 
+// @internal (undocumented)
+export const UiActionCard: ForwardRefExoticComponent<IUiActionCardProps & RefAttributes<HTMLAnchorElement | HTMLButtonElement>>;
+
+// @internal (undocumented)
+export type UiActionCardTitleLevel = "h2" | "h3" | "h4" | "h5" | "h6";
+
+// @internal (undocumented)
+export type UiActionCardVariant = "raised" | "flat";
+
+// @internal (undocumented)
+export const UiActionRow: ForwardRefExoticComponent<IUiActionRowProps & RefAttributes<HTMLAnchorElement | HTMLButtonElement>>;
+
+// @internal (undocumented)
+export type UiActionRowLayout = "stacked" | "inline";
+
+// @internal (undocumented)
+export type UiActionRowSurface = "plain" | "outlined";
+
 // @internal
 export function UiAddGranteeDialog(input: IUiAddGranteeDialogProps): JSX.Element;
 
@@ -10408,6 +10511,9 @@ export function UiSectionHeading(input: IUiSectionHeadingProps): JSX.Element;
 
 // @internal (undocumented)
 export function UiSkeleton(input: IUiSkeletonProps): JSX.Element;
+
+// @internal (undocumented)
+export function UiStackedDisclosure(input: IUiStackedDisclosureProps): JSX.Element;
 
 // @internal (undocumented)
 export type UiStateTreeItem = {
@@ -10847,6 +10953,9 @@ export type VariantDanger = "danger";
 
 // @internal
 export type VariantDropdownInline = "dropdownInline";
+
+// @internal
+export type VariantElevated = "elevated";
 
 // @internal (undocumented)
 export type VariantLink = "link";

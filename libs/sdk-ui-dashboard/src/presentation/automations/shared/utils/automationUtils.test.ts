@@ -26,4 +26,9 @@ describe("convertUserToAutomationRecipient", () => {
             type: "user",
         });
     });
+
+    it("names a user without a full name by the first and last name", () => {
+        const user: IUser = { ...currentUser, fullName: undefined };
+        expect(convertUserToAutomationRecipient(user).name).toBe("John Doe");
+    });
 });

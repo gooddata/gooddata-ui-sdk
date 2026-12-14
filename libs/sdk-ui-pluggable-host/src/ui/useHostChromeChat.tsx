@@ -124,6 +124,13 @@ export function useHostChromeChat({
     const [replaceUserContext, setReplaceUserContext] = useState(false);
     const [effort, setEffort] = useState<GenAIChatEffort | undefined>(undefined);
     const [mode, setMode] = useState<GenAIAssistantMode>("docked");
+    // A new workspace builds a new chat store that starts docked and emits no mode event,
+    // so the mode known here is reset with it instead of going stale.
+    const [modeWorkspaceId, setModeWorkspaceId] = useState(features.workspaceId);
+    if (modeWorkspaceId !== features.workspaceId) {
+        setModeWorkspaceId(features.workspaceId);
+        setMode("docked");
+    }
     // Bumped on every ask so the chat re-seeds (clears the thread + sends the message) even when the
     // same prompt is asked again — e.g. "Summarize" clicked twice, or repeated after a close (the
     // seeding effect is otherwise keyed on the question text, which does not change on a repeat).

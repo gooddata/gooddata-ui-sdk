@@ -12,6 +12,7 @@ import { isFocusLost } from "../utils/domUtilities.js";
 type HeaderChatButtonProps = {
     title?: string;
     isOpen?: boolean;
+    opensAs?: "dialog" | "panel";
     onClick: (e: MouseEvent) => void;
 };
 
@@ -21,18 +22,26 @@ type HeaderChatButtonProps = {
 export const HEADER_CHAT_BUTTON_ID = "gd-header-chat-button";
 
 /**
- * Id of the assistant panel this button opens. Set on the chat dialog so the button can reference it
+ * Id of the assistant panel this button opens. Set on the chat dialog or side panel so the button can reference it
  * through aria-controls.
  *
  * @internal
  */
 export const HEADER_CHAT_PANEL_ID = "gd-header-chat-panel";
 
+// Fixed, because the generated test id would follow the accessible name, which no longer says "open".
+const HEADER_CHAT_BUTTON_TEST_ID = "open_ai_assistant";
+
 const HEADER_CHAT_TOOLTIP_DELAY = 400;
 // Keeps the button stretched to the header height inside the tooltip anchor wrapper.
 const TOOLTIP_ANCHOR_STYLES: CSSProperties = { display: "flex", height: "100%" };
 
-export function HeaderChatButton({ title, isOpen = false, onClick }: HeaderChatButtonProps) {
+export function HeaderChatButton({
+    title,
+    isOpen = false,
+    opensAs = "dialog",
+    onClick,
+}: HeaderChatButtonProps) {
     const buttonRef = useRef<HTMLElement>(null);
     const wasOpenRef = useRef(isOpen);
 
@@ -61,11 +70,12 @@ export function HeaderChatButton({ title, isOpen = false, onClick }: HeaderChatB
                 <Button
                     ref={buttonRef}
                     id={HEADER_CHAT_BUTTON_ID}
+                    dataTestId={HEADER_CHAT_BUTTON_TEST_ID}
                     className={classNames}
                     onClick={onClick}
                     accessibilityConfig={{
                         ariaLabel: title,
-                        ariaHaspopup: "dialog",
+                        ariaHaspopup: opensAs === "dialog" ? "dialog" : undefined,
                         ariaExpanded: isOpen,
                         // The panel is mounted only while open, so reference it only then.
                         ariaControls: isOpen ? HEADER_CHAT_PANEL_ID : undefined,

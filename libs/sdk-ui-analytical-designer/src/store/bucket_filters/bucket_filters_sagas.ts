@@ -5,15 +5,15 @@ import { call, put, select, takeEvery } from "redux-saga/effects";
 
 import {
     type AttributeFilterItem,
-    type DateFilterItem,
+    type DateFilterItemOfAnyType,
     type FilterItem,
-    type IAbsoluteGranularityDateFilter,
     type IRankingFilter as IRankingFilterEmbed,
 } from "@gooddata/sdk-embedding";
 import { filterConverters } from "@gooddata/sdk-embedding/internal";
 import {
     type IAttributeFilterConfig,
     areObjRefsEqual,
+    isIdentifierRef,
     localIdRef,
     toDatePeriodRange,
 } from "@gooddata/sdk-model";
@@ -331,17 +331,34 @@ export function mapAttributeFilterToExternalAttributeFilter(
 }
 
 /**
- * The date filter the embedding application is told about. A filter with a period has no shape in the
- * embedding contract, so it is left out rather than told as a relative filter without bounds.
+ * The date filter the embedding application is told about, in the shape the setFilterContext command takes.
  */
 export function mapDateFilterIdToExternalDateFilter({
     dateDatasetRef,
     filterConfig,
     localIdentifier,
     emptyDateValuesFilter,
-}: IUpdateDateFilterActionPayload): DateFilterItem | IAbsoluteGranularityDateFilter | undefined {
+}: IUpdateDateFilterActionPayload): DateFilterItemOfAnyType | undefined {
     if (isParameterizedDateFilterConfig(filterConfig)) {
-        return undefined;
+        const { parameterRef } = filterConfig;
+        if (!isIdentifierRef(parameterRef)) {
+            console.warn(
+                "Skipping a date filter with a date range parameter not referenced by an identifier.",
+                filterConfig,
+            );
+            return undefined;
+        }
+        return {
+            parameterizedDateFilter: {
+                dataSet: dateDatasetRef,
+                parameter: {
+                    identifier: parameterRef.identifier,
+                    ...(parameterRef.type ? { type: parameterRef.type } : {}),
+                },
+                ...(emptyDateValuesFilter ? { emptyValueHandling: emptyDateValuesFilter } : {}),
+            },
+            localIdentifier,
+        };
     }
     if (isAbsoluteGranularityDateFilterConfig(filterConfig)) {
         const { granularity, from, to } = filterConfig;

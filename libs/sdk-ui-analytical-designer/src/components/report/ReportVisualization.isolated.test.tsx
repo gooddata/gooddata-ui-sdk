@@ -25,6 +25,7 @@ import {
     type IExportFunction,
     type ILoadingState,
     type IPushData,
+    PreviousPeriodOpenRangeSdkError,
     UnexpectedSdkError,
 } from "@gooddata/sdk-ui";
 import {
@@ -366,21 +367,23 @@ describe("ReportVisualization", () => {
         });
     });
 
-    it.each([[new UnexpectedSdkError()], [new GeoLocationMissingSdkError()], [new GeoAreaMissingSdkError()]])(
-        "should dispatch reportExecutionFailed with %s",
-        (onErrorMock: GoodDataSdkError) => {
-            const { dispatched } = renderComponent({}, { onErrorMock });
+    it.each([
+        [new UnexpectedSdkError()],
+        [new GeoLocationMissingSdkError()],
+        [new GeoAreaMissingSdkError()],
+        [new PreviousPeriodOpenRangeSdkError()],
+    ])("should dispatch reportExecutionFailed with %s", (onErrorMock: GoodDataSdkError) => {
+        const { dispatched } = renderComponent({}, { onErrorMock });
 
-            fireEvent.click(screen.getByText("error"));
+        fireEvent.click(screen.getByText("error"));
 
-            const failed = actionsOfType(dispatched(), reportExecutionFailed.type);
-            expect(failed).toHaveLength(1);
-            expect(failed[0].payload).toEqual({
-                responseData: null,
-                status: onErrorMock.seType,
-            });
-        },
-    );
+        const failed = actionsOfType(dispatched(), reportExecutionFailed.type);
+        expect(failed).toHaveLength(1);
+        expect(failed[0].payload).toEqual({
+            responseData: null,
+            status: onErrorMock.seType,
+        });
+    });
 
     it("should propagate feature flags into VisualizationGeneric instance", () => {
         const expectedFeatureFlags = {

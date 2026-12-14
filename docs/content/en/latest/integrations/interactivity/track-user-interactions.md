@@ -225,19 +225,38 @@ Create `src/analytics/useDashboardAnalytics.ts`:
 
 ```ts
 import { useMemo } from "react";
-import { objRefToString } from "@gooddata/sdk-model";
+import {
+    isAllTimeDashboardDateFilter,
+    isDashboardAbsoluteGranularityDateFilter,
+    isDashboardParameterizedDateFilter,
+    objRefToString,
+    type DashboardDateFilterOfAnyType,
+} from "@gooddata/sdk-model";
 import {
     isDashboardAttributeFilterSelectionChanged,
-    isDashboardDateFilterSelectionChanged,
+    isDashboardDateFilterOfAnyTypeSelectionChanged,
     isDashboardInitialized,
     isDashboardRenderResolved,
     type DashboardAttributeFilterSelectionChanged,
-    type DashboardDateFilterSelectionChanged,
+    type DashboardDateFilterOfAnyTypeSelectionChanged,
     type DashboardEventHandler,
     type DashboardInitialized,
     type DashboardRenderResolved,
 } from "@gooddata/sdk-ui-dashboard";
 import { useTrack } from "./AnalyticsProvider";
+
+function dateFilterGranularity(filter: DashboardDateFilterOfAnyType | undefined) {
+    if (!filter || isAllTimeDashboardDateFilter(filter)) {
+        return "allTime";
+    }
+    if (isDashboardParameterizedDateFilter(filter)) {
+        return "dateRangeParameter";
+    }
+    if (isDashboardAbsoluteGranularityDateFilter(filter)) {
+        return filter.dashboardAbsoluteGranularityDateFilter.granularity;
+    }
+    return filter.dateFilter.granularity;
+}
 
 export function useDashboardAnalytics(dashboardId: string): DashboardEventHandler[] {
     const track = useTrack();
@@ -266,10 +285,10 @@ export function useDashboardAnalytics(dashboardId: string): DashboardEventHandle
             },
         };
 
-        const dateFilterChanged: DashboardEventHandler<DashboardDateFilterSelectionChanged> = {
-            eval: isDashboardDateFilterSelectionChanged,
+        const dateFilterChanged: DashboardEventHandler<DashboardDateFilterOfAnyTypeSelectionChanged> = {
+            eval: isDashboardDateFilterOfAnyTypeSelectionChanged,
             handler: (event) => {
-                const granularity = event.payload.filter?.dateFilter.granularity ?? "allTime";
+                const granularity = dateFilterGranularity(event.payload.filter);
                 track({ name: "filter_changed", properties: { dashboardId, filterType: "date", granularity } });
             },
         };
@@ -279,8 +298,10 @@ export function useDashboardAnalytics(dashboardId: string): DashboardEventHandle
 }
 ```
 
+The date filter handler listens to `isDashboardDateFilterOfAnyTypeSelectionChanged`, which fires when a viewer changes one date filter, whatever its type. `isDashboardDateFilterSelectionChanged` doesn't fire when the changed date filter uses a date range parameter or is an absolute date filter with granularity, so a handler built on it misses those changes. Neither event fires when filters change in bulk, for example when a viewer resets the filters or applies a filter view. To record those changes too, listen to `isDashboardFilterContextChanged`.
+
 {{% alert color="info" title="Check the API maturity of the events you track" %}}
-Some events are marked as `@alpha` or `@beta`. Their payloads can change in a minor release. See [API maturity](../../platform/api-maturity/).
+Some events are marked as `@alpha` or `@beta`. Their payloads can change in a minor release. `isDashboardDateFilterOfAnyTypeSelectionChanged` and the date filter guards in the example are `@alpha`. See [API maturity](../../platform/api-maturity/).
 {{% /alert %}}
 
 The `Dashboard` component compares its `eventHandlers` prop by reference. When it gets a new array, it throws away its state and loads the dashboard again, which cancels anything in progress, such as a running export. So make sure you memoize the handlers together with everything they depend on, including the `track` function.

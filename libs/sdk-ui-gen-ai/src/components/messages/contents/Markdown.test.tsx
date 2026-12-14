@@ -283,6 +283,33 @@ describe("MarkdownComponent", () => {
         expect(container.textContent).toContain("Help Center");
     });
 
+    it("keeps external citation links inline with surrounding text and punctuation", () => {
+        const href = "https://example.com/citation";
+        const { container } = render(
+            withStoreAndIntl(
+                <WorkspaceProvider workspace="workspace_1">
+                    <ConfigProvider
+                        canManage
+                        allowNativeLinks
+                        allowedExternalLinkPrefixes={["https://example.com/"]}
+                        onExternalLinkHandler={vi.fn()}
+                    >
+                        <MarkdownComponent allowMarkdown>
+                            {`Read more here: [1](${href}). Related: [Metric](gooddata://metric?ws=workspace&id=amount_id).`}
+                        </MarkdownComponent>
+                    </ConfigProvider>
+                </WorkspaceProvider>,
+            ),
+        );
+
+        const externalLink = screen.getByRole("link", { name: "1" });
+        const objectLink = screen.getByRole("link", { name: "Metric" });
+
+        expect(container.textContent).toBe("Read more here: 1. Related: Metric.");
+        expect(externalLink).toHaveClass("gd-hyperlink");
+        expect(objectLink).toHaveClass("gd-hyperlink");
+    });
+
     it("keeps external links unmatched by literal URL prefixes as text", () => {
         const onExternalLinkHandler = vi.fn();
         const href = "https://exampleXcom/help";

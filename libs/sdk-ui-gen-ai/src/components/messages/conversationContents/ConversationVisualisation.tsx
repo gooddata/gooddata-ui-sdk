@@ -19,6 +19,7 @@ import {
 import { InsightRenderer, convertInsightToTableDefinition } from "@gooddata/sdk-ui-ext";
 import { useAgGridToken } from "@gooddata/sdk-ui-pivot/next";
 import { ScopedThemeProvider, useTheme } from "@gooddata/sdk-ui-theme-provider";
+import { _isEqual } from "@gooddata/util";
 
 import { mapVisualizationAnomalyDetectionToChartConfig } from "../../../anomalyDetection/anomalyDetectionMapping.js";
 import { mapVisualizationClusteringToChartConfig } from "../../../clustering/clusteringMapping.js";
@@ -252,7 +253,8 @@ export function ConversationVisualisation({
 
     const locale = isLocale(intl.locale) ? intl.locale : DefaultLocale;
     const currentError = renderError?.insight === insight ? renderError.error : undefined;
-    const isLoading = loadingState?.insight !== insight || loadingState.isLoading;
+    const isLoading =
+        !loadingState || !isSameRenderedInsight(loadingState.insight, insight) || loadingState.isLoading;
     const showLoading = isLoading && !currentError && insight.insight.visualizationUrl !== "local:table";
 
     if (currentError && !isViewableError(currentError)) {
@@ -283,6 +285,11 @@ export function ConversationVisualisation({
             </div>
         </ScopedThemeProvider>
     );
+}
+
+function isSameRenderedInsight(prev: IInsight, next: IInsight) {
+    const { identifier, title } = next.insight;
+    return prev === next || _isEqual({ ...prev.insight, identifier, title }, next.insight);
 }
 
 function useKpiTheme() {

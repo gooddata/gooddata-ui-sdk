@@ -171,3 +171,72 @@ export const refocusSelector: (state: RootState) => number = createSelector(
     messagesSliceSelector,
     (state) => state.refocus,
 );
+
+/**
+ * State of the answer to the last question of the current conversation.
+ *
+ * @alpha
+ */
+export type GenAiConversationAnswerStatus =
+    | "idle"
+    | "answering"
+    | "loading"
+    | "pending"
+    | "ready"
+    | "stopped"
+    | "error";
+
+/**
+ * Last question of the current conversation and the state of its answer.
+ *
+ * @alpha
+ */
+export type GenAiConversationStatus = {
+    /**
+     * Text of the last text message of the user. Undefined when the conversation has no text question.
+     * An answer to a clarifying question is not a question: the text question before it stays the
+     * last question, and the clarifying turn counts among its answers.
+     */
+    lastQuestion: string | undefined;
+    /**
+     * `idle` when there is no question, `answering` while the assistant responds,
+     * `loading` while the conversation loads, restores or clears,
+     * `stopped` when the user cancelled the last answer, `error` when the answer failed,
+     * `ready` when a complete answer is available, `pending` when the question has no
+     * complete answer and none of the other states applies.
+     */
+    status: GenAiConversationAnswerStatus;
+};
+
+function getQuestionText(item: IChatConversationLocalItem): string | undefined {
+    return item.role === "user" && item.content.type === "text" ? item.content.text : undefined;
+}
+
+export const conversationStatusSelector: (state: RootState) => GenAiConversationStatus = createSelector(
+    conversationMessagesSelector,
+    asyncProcessSelector,
+    (items, asyncProcess) => {
+        const lastQuestionIndex = items.reduce(
+            (found, item, index) => (getQuestionText(item) === undefined ? found : index),
+            -1,
+        );
+        if (lastQuestionIndex < 0) {
+            return { lastQuestion: undefined, status: "idle" };
+        }
+        const lastQuestion = getQuestionText(items[lastQuestionIndex]);
+        if (asyncProcess === "evaluating") {
+            return { lastQuestion, status: "answering" };
+        }
+        if (asyncProcess) {
+            return { lastQuestion, status: "loading" };
+        }
+        const answers = items.slice(lastQuestionIndex + 1).filter((item) => item.role === "assistant");
+        if (answers.some((item) => item.cancelled)) {
+            return { lastQuestion, status: "stopped" };
+        }
+        if (answers.some((item) => item.content.type === "error")) {
+            return { lastQuestion, status: "error" };
+        }
+        return { lastQuestion, status: answers.some((item) => item.complete) ? "ready" : "pending" };
+    },
+);

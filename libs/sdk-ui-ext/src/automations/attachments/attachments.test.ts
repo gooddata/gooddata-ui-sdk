@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+    type IAutomationMetadataObject,
     type IDashboardLayout,
     type IDashboardLayoutWidget,
     type IDashboardTab,
@@ -133,6 +134,52 @@ describe("automation attachments", () => {
             ]);
         });
 
+        it("names a widget export stored with an empty title by its file name", () => {
+            const stored = widgetExport("w1", "Return vs benchmark", "PNG");
+            const item = automation([{ ...stored, title: "" }]);
+
+            expect(getAutomationAttachments(item)[0].title).toBe("Return vs benchmark");
+        });
+
+        it("names a widget export stored with a blank title by its file name", () => {
+            const stored = widgetExport("w1", "Return vs benchmark", "PNG");
+            const item = automation([{ ...stored, title: "   " }]);
+
+            expect(getAutomationAttachments(item)[0].title).toBe("Return vs benchmark");
+        });
+
+        it("leaves the title blank when the stored title and the file name are blank", () => {
+            const stored = widgetExport("w1", "Return vs benchmark", "PNG");
+            const item = automation([
+                { ...stored, title: "", requestPayload: { ...stored.requestPayload, fileName: "" } },
+            ]);
+
+            expect(getAutomationAttachments(item)[0].title).toBe("");
+        });
+
+        it("leaves a dashboard title blank when every stored title and the file name are blank", () => {
+            const stored = dashboardExport("PDF");
+            const item = automation(
+                [{ ...stored, title: "", requestPayload: { ...stored.requestPayload, fileName: "" } }],
+                { dashboard: { id: "dash", title: "" } as IAutomationMetadataObject["dashboard"] },
+            );
+
+            expect(getAutomationAttachments(item)[0].title).toBe("");
+        });
+
+        it("names a dashboard export by its file name when the dashboard and the export have empty titles", () => {
+            const stored = dashboardExport("PDF");
+            const item = automation([{ ...stored, title: "" }], { dashboard: { id: "dash", title: "" } });
+
+            expect(getAutomationAttachments(item)[0].title).toBe("Portfolio overview");
+        });
+
+        it("prefers the stored export title when the dashboard title is empty", () => {
+            const item = automation([dashboardExport("PDF")], { dashboard: { id: "dash", title: "" } });
+
+            expect(getAutomationAttachments(item)[0].title).toBe("Stored dashboard title");
+        });
+
         it("keeps widgets apart when they show the same visualization", () => {
             const item = automation([
                 widgetExport("w1", "Net Sales", "PNG"),
@@ -196,7 +243,34 @@ describe("automation attachments", () => {
                 ],
                 widgetVisualizationTypes: { w1: "line" },
                 visualizationTypes: { "insight-w1": "line" },
+                restrictedWidgetIds: [],
+                restrictedInsightIds: [],
+                widgetTitles: { w1: "w1", w2: "w2", w3: "w3" },
             });
+        });
+
+        it("marks widgets whose visualization the user may not read", () => {
+            const result = getAttachmentsDashboardLayout(
+                { tabs: [tab("t1", "Overview", insightWidget("w1"), insightWidget("w2"))] },
+                [insight("insight-w1", "line")],
+                [
+                    { ref: idRef("insight-w2", "insight"), type: "insight", reason: "forbidden" },
+                    { ref: idRef("insight-gone", "insight"), type: "insight", reason: "notFound" },
+                ],
+            );
+
+            expect(result.restrictedWidgetIds).toEqual(["w2"]);
+            expect(result.restrictedInsightIds).toEqual(["insight-w2"]);
+        });
+
+        it("marks nothing without unavailable references", () => {
+            const result = getAttachmentsDashboardLayout(
+                { tabs: [tab("t1", "Overview", insightWidget("w1"))] },
+                [],
+            );
+
+            expect(result.restrictedWidgetIds).toEqual([]);
+            expect(result.restrictedInsightIds).toEqual([]);
         });
 
         it("treats a dashboard without tabs as one tab", () => {
@@ -239,6 +313,8 @@ describe("automation attachments", () => {
             tabs: [{ id: "", title: "", widgetIds: ["w1", "w2", "w3"] }],
             widgetVisualizationTypes: { w2: "bar" },
             visualizationTypes: { "insight-w2": "bar", "insight-w5": "line" },
+            restrictedWidgetIds: [],
+            restrictedInsightIds: [],
         };
         const withTabs: IAttachmentsDashboardLayout = {
             tabs: [
@@ -248,7 +324,31 @@ describe("automation attachments", () => {
             ],
             widgetVisualizationTypes: {},
             visualizationTypes: {},
+            restrictedWidgetIds: [],
+            restrictedInsightIds: [],
         };
+
+        it("names a widget by its title in the layout when the export stores no name", () => {
+            const layoutWithTitles = { ...noTabs, widgetTitles: { w1: "Net Sales" } };
+
+            const [group] = groupAutomationAttachments([widgetAttachment("w1", "")], layoutWithTitles);
+
+            expect(group.items[0].title).toBe("Net Sales");
+        });
+
+        it("keeps a stored title over the title in the layout", () => {
+            const layoutWithTitles = { ...noTabs, widgetTitles: { w1: "Net Sales" } };
+
+            const [group] = groupAutomationAttachments([widgetAttachment("w1", "Stored")], layoutWithTitles);
+
+            expect(group.items[0].title).toBe("Stored");
+        });
+
+        it("keeps the title blank without a layout", () => {
+            const [group] = groupAutomationAttachments([widgetAttachment("w1", "")], undefined);
+
+            expect(group.items[0].title).toBe("");
+        });
 
         it("lists only the dashboard for a dashboard schedule", () => {
             expect(describeGroups([dashboardAttachment], undefined)).toEqual(["dashboard: dash"]);
@@ -303,6 +403,40 @@ describe("automation attachments", () => {
             const [group] = groupAutomationAttachments([widgetAttachment("deleted")], noTabs);
 
             expect(group.items[0].visualizationType).toBeUndefined();
+        });
+
+        it("marks a widget whose visualization the user may not read and keeps its place", () => {
+            const restricted = { ...noTabs, restrictedWidgetIds: ["w3"], restrictedInsightIds: [] };
+
+            const [group] = groupAutomationAttachments(
+                [widgetAttachment("w1"), widgetAttachment("w3", "Secret")],
+                restricted,
+            );
+
+            expect(group.items.map((item) => item.id)).toEqual(["w1", "w3"]);
+            expect(group.items.map((item) => item.isRestricted)).toEqual([false, true]);
+        });
+
+        it("marks a CSV export by its visualization", () => {
+            const restricted = { ...noTabs, restrictedWidgetIds: [], restrictedInsightIds: ["insight-x"] };
+
+            const [group] = groupAutomationAttachments(
+                [{ ...widgetAttachment("w5"), insightId: "insight-x" }],
+                restricted,
+            );
+
+            expect(group.items[0].isRestricted).toBe(true);
+        });
+
+        it("puts unplaced restricted widgets after the named ones", () => {
+            const restricted = { ...noTabs, restrictedWidgetIds: ["a-secret"], restrictedInsightIds: [] };
+
+            const [group] = groupAutomationAttachments(
+                [widgetAttachment("a-secret", "Alpha"), widgetAttachment("zz", "Zulu")],
+                restricted,
+            );
+
+            expect(group.items.map((item) => item.id)).toEqual(["zz", "a-secret"]);
         });
     });
 

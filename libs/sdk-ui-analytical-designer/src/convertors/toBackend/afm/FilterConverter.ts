@@ -23,6 +23,7 @@ import {
     isMeasureValueFilter,
     isNegativeAttributeFilter,
     isObjRef,
+    isParameterizedDateFilter,
     isRankingFilter,
     isRelativeBoundedDateFilter,
     isRelativeDateFilter,
@@ -37,6 +38,7 @@ import {
     type IMeasureValueFilter as IBearMeasureValueFilter,
     type IRankingFilter as IBearRankingFilter,
 } from "../../../typings/bear/bearTypes.js";
+import { convertParameterizedDateFilter } from "../FilterConverter.js";
 import { toBearRef, toScopedBearRef } from "../ObjRefConverter.js";
 import { assertNoNulls } from "../utils.js";
 
@@ -249,9 +251,14 @@ export function convertMeasureFilter(filter: IMeasureFilter): FilterItem | null 
         return convertRelativeDateFilter(filter);
     } else if (isAbsoluteGranularityDateFilter(filter)) {
         return convertAbsoluteGranularityDateFilter(filter);
+    } else if (isParameterizedDateFilter(filter)) {
+        return convertParameterizedDateFilter(filter);
+    } else if (isArbitraryAttributeFilter(filter) || isMatchAttributeFilter(filter)) {
+        // not supported in the Bear AFM execution format
+        return null;
     }
-    // New text-based attribute filter types (arbitrary, match) are handled in convertFilter() above
-    // before convertMeasureFilter() is called, so they will not reach this fallthrough.
+    const unknownFilter: never = filter;
+    console.warn("Skipping a filter of an unknown type.", unknownFilter);
     return null;
 }
 

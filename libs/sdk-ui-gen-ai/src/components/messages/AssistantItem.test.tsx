@@ -12,6 +12,7 @@ import { DEFAULT_MESSAGES } from "../../localization/translations.js";
 import type { IChatConversationLocalItem } from "../../model.js";
 import { chatWindowSliceName, chatWindowSliceReducer } from "../../store/chatWindow/chatWindowSlice.js";
 import { messagesSliceName, messagesSliceReducer } from "../../store/messages/messagesSlice.js";
+import { ConfigProvider } from "../ConfigContext.js";
 import { CustomizationProvider } from "../CustomizationProvider.js";
 import { groupMessages } from "../utils/groupUtility.js";
 
@@ -29,7 +30,7 @@ const ANSWER: IChatConversationLocalItem = {
     complete: true,
 };
 
-function renderAnswer(message: IChatConversationLocalItem) {
+function renderAnswer(message: IChatConversationLocalItem, { readOnly = false } = {}) {
     const groups = groupMessages([message]);
     const store = configureStore({
         reducer: {
@@ -42,11 +43,13 @@ function renderAnswer(message: IChatConversationLocalItem) {
         <Provider store={store}>
             <IntlProvider locale="en-US" messages={DEFAULT_MESSAGES["en-US"]}>
                 <WorkspaceProvider workspace="ws-1">
-                    <CustomizationProvider>
-                        <ItemsGroup group={groups[0]}>
-                            <AssistantItemComponent message={message} groups={groups} isLast />
-                        </ItemsGroup>
-                    </CustomizationProvider>
+                    <ConfigProvider readOnly={readOnly}>
+                        <CustomizationProvider>
+                            <ItemsGroup group={groups[0]}>
+                                <AssistantItemComponent message={message} groups={groups} isLast />
+                            </ItemsGroup>
+                        </CustomizationProvider>
+                    </ConfigProvider>
                 </WorkspaceProvider>
             </IntlProvider>
         </Provider>,
@@ -118,5 +121,14 @@ describe("AssistantItemComponent", () => {
         const notPrevented = fireEvent.mouseDown(screen.getByRole("dialog"));
 
         expect(notPrevented).toBe(true);
+    });
+
+    it("asks for no feedback in a conversation that is only read", () => {
+        renderAnswer(ANSWER, { readOnly: true });
+
+        expect(screen.getByTestId("gen-ai-conversation-assistant-message")).toHaveTextContent(
+            "Revenue was $1.2M.",
+        );
+        expect(screen.queryByRole("button", { name: "Mark this message as not helpful" })).toBeNull();
     });
 });

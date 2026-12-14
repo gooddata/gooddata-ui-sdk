@@ -1,0 +1,152 @@
+// (C) 2026 GoodData Corporation
+
+@use "../@utils/actionSkeleton";
+
+.gd-ui-kit-action-row {
+    $root: &;
+
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    // A truncated title must not set the minimum width of a flex or grid parent.
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: var(--gd-palette-complementary-9);
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color var(--gd-motion-duration-fast) var(--gd-motion-easing-out),
+        scale var(--gd-motion-duration-fast) var(--gd-motion-easing-out);
+
+    &:focus-visible {
+        outline: 2px solid var(--gd-palette-primary-focus);
+        outline-offset: -2px;
+        background-color: var(--gd-palette-complementary-2);
+    }
+
+    &:active:not(#{$root}--isLoading) {
+        scale: var(--gd-motion-pressScale-row);
+    }
+
+    &__content {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        min-width: 0;
+        gap: 12px;
+    }
+
+    &__icon {
+        flex: none;
+    }
+
+    &__text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__title,
+    &__description {
+        display: block;
+    }
+
+    &__description,
+    &__meta {
+        color: var(--gd-palette-complementary-7);
+    }
+
+    &__meta {
+        flex: none;
+    }
+
+    &__trailing {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 4px;
+    }
+
+    &__icon-after {
+        display: inline-flex;
+        transition: translate var(--gd-motion-duration-fast) var(--gd-motion-easing-out);
+    }
+
+    &--layout-stacked {
+        min-height: 64px;
+        padding: 12px;
+        border-radius: var(--gd-radius-control);
+
+        #{$root}__title,
+        #{$root}__description {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &--layout-inline {
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: var(--gd-radius-surface);
+
+        #{$root}__title {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+    }
+
+    &--surface-outlined {
+        background-color: var(--gd-palette-complementary-0);
+        box-shadow: var(--gd-elevation-level0);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(#{$root}--isLoading) {
+            background-color: var(--gd-palette-complementary-2);
+        }
+    }
+
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        &:hover:not(#{$root}--isLoading) #{$root}__icon-after {
+            translate: 2px 0;
+        }
+    }
+
+    &--isLoading {
+        cursor: default;
+
+        #{$root}__skeleton-text {
+            @include actionSkeleton.skeleton-text;
+        }
+
+        #{$root}__title {
+            text-overflow: clip;
+        }
+
+        #{$root}__meta,
+        #{$root}__trailing {
+            visibility: hidden;
+        }
+
+        #{$root}__icon {
+            @include actionSkeleton.skeleton-pulse;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &:active:not(#{$root}--isLoading) {
+            scale: 1;
+        }
+    }
+
+    @media (forced-colors: active) {
+        &--surface-outlined {
+            outline: 1px solid CanvasText;
+        }
+    }
+}

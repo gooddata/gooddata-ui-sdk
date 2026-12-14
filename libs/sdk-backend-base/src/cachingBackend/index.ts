@@ -984,6 +984,16 @@ class WithWorkspaceSettingsCaching extends DecoratedWorkspaceSettingsService {
         this.invalidateCache();
     }
 
+    public override async setConversationRetentionDays(days: number): Promise<void> {
+        await super.setConversationRetentionDays(days);
+        this.invalidateCache();
+    }
+
+    public override async deleteConversationRetentionDays(): Promise<void> {
+        await super.deleteConversationRetentionDays();
+        this.invalidateCache();
+    }
+
     public override async setFiscalCalendar(fiscalYear: IFiscalYear): Promise<void> {
         await super.setFiscalCalendar(fiscalYear);
         this.invalidateCache();

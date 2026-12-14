@@ -6,8 +6,12 @@ import {
     type FilterContextItem,
     type GenAIUserContextFilter,
     type IAttributeDisplayFormMetadataObject,
+    type ICatalogAttribute,
+    type ICatalogDateDataset,
     type IDashboardDefinition,
+    type IDataSetMetadataObject,
     type IGenAIDashboardContext,
+    type IGenAIDashboardContextReferences,
     type IGenAIDashboardLiveFilters,
     type IGenAIObjectReference,
     type IGenAIUserContext,
@@ -18,6 +22,7 @@ import {
     type IWidget,
     type ObjRef,
     type WeekStart,
+    insightAttributes,
     insightVisualizationUrl,
     isAttributeElementsByRef,
     isComputedAttributeRef,
@@ -53,6 +58,69 @@ export function buildDashboardContext(
             },
         },
     });
+}
+
+/**
+ * Builds AAC conversion references for draft visualizations used by dashboard widgets.
+ * @internal
+ */
+export function buildDashboardReferences(
+    widgets: IGenAIWidgetDescriptor[],
+    insightsMap: Pick<Map<ObjRef, IInsight>, "get"> | undefined,
+    catalogAttributes: ICatalogAttribute[] = [],
+    dateDatasets: ICatalogDateDataset[] = [],
+): IGenAIDashboardContextReferences | undefined {
+    if (!insightsMap) {
+        return undefined;
+    }
+
+    const visualizations = new Map<string, IInsight>();
+    const addDraftVisualization = (ref: ObjRef | undefined) => {
+        if (!ref) {
+            return;
+        }
+        const key = serializeObjRef(ref);
+        const insight = insightsMap.get(ref);
+        if (insight?.insight.isDraft) {
+            visualizations.set(key, insight);
+        }
+    };
+
+    for (const widget of widgets) {
+        addDraftVisualization(widget.insightRef);
+        widget.visualizations?.forEach((visualization) => addDraftVisualization(visualization.insightRef));
+    }
+
+    if (visualizations.size === 0) {
+        return undefined;
+    }
+
+    const datasets = new Map<string, IDataSetMetadataObject>();
+    const referencedDisplayForms = new Set(
+        [...visualizations.values()].flatMap((insight) =>
+            insightAttributes(insight).map((attribute) => serializeObjRef(attribute.attribute.displayForm)),
+        ),
+    );
+    const attributes = catalogAttributes.filter((attribute) =>
+        attribute.displayForms.some((displayForm) =>
+            referencedDisplayForms.has(serializeObjRef(displayForm.ref)),
+        ),
+    );
+    for (const attribute of attributes) {
+        if (attribute.dataSet) {
+            datasets.set(serializeObjRef(attribute.dataSet.ref), attribute.dataSet);
+        }
+    }
+    for (const dateDataset of dateDatasets) {
+        datasets.set(serializeObjRef(dateDataset.dataSet.ref), dateDataset.dataSet);
+    }
+
+    return {
+        visualizations: [...visualizations.values()],
+        ...(datasets.size > 0 ? { datasets: [...datasets.values()] } : {}),
+        ...(attributes.length > 0 ? { attributes } : {}),
+        ...(dateDatasets.length > 0 ? { dateDatasets } : {}),
+    };
 }
 
 /**

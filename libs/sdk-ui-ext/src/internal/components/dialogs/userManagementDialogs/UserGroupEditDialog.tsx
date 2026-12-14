@@ -23,6 +23,7 @@ import {
     useUsers,
 } from "./dialogHooks.js";
 import { ErrorDialog } from "./ErrorDialog.js";
+import { useFocusEntryOrigin } from "./hooks/useFocusEntryOrigin.js";
 import { usePermissions } from "./hooks/usePermissions.js";
 import { messages, userGroupDialogTabsMessages } from "./locales.js";
 import { OrganizationIdProvider } from "./OrganizationIdContext.js";
@@ -160,9 +161,21 @@ function UserGroupEditDialogComponent({
         onWorkspacesChanged();
     };
 
-    const handleWorkspaceCancel = () => {
-        setWorkspaceToEdit(undefined);
+    const { onFocus: onFocusEntry } = useFocusEntryOrigin();
+    const [hasLeftView, setHasLeftView] = useState(false);
+    const backToView = () => {
+        setHasLeftView(true);
         setDialogMode("VIEW");
+    };
+    const handleWorkspaceCancel = () => {
+        // A workspace row cannot take focus, so after editing one the view keeps its default focus
+        // instead of jumping to the edit button at the bottom.
+        if (workspaceToEdit) {
+            setWorkspaceToEdit(undefined);
+            setDialogMode("VIEW");
+            return;
+        }
+        backToView();
     };
 
     const isLoading = error
@@ -187,7 +200,7 @@ function UserGroupEditDialogComponent({
                 className={dialogOverlayClassNames}
                 resizeObserverThreshold={0.2}
             >
-                <div className={dialogWrapperClassNames}>
+                <div className={dialogWrapperClassNames} onFocus={onFocusEntry}>
                     {isLoading ? (
                         <>
                             <LoadingComponent className="gd-user-management-dialog-loading" />
@@ -210,6 +223,7 @@ function UserGroupEditDialogComponent({
                         <>
                             {dialogMode === "VIEW" && (
                                 <ViewDialog
+                                    focusEditButtonOnOpen={hasLeftView}
                                     dialogTitle={extractUserGroupName(userGroup)}
                                     isAdmin={isAdmin}
                                     isDeleteLinkEnabled={
@@ -298,7 +312,7 @@ function UserGroupEditDialogComponent({
                                     grantedUsers={grantedUsers}
                                     enableBackButton={!isOpenedInEditMode}
                                     onSubmit={onUsersChanged}
-                                    onCancel={isOpenedInEditMode ? onClose : () => setDialogMode("VIEW")}
+                                    onCancel={isOpenedInEditMode ? onClose : backToView}
                                     onClose={onClose}
                                 />
                             )}
@@ -309,7 +323,7 @@ function UserGroupEditDialogComponent({
                                     grantedDataSources={grantedDataSources}
                                     enableBackButton={!isOpenedInEditMode}
                                     onSubmit={onDataSourcesChanged}
-                                    onCancel={isOpenedInEditMode ? onClose : () => setDialogMode("VIEW")}
+                                    onCancel={isOpenedInEditMode ? onClose : backToView}
                                     onClose={onClose}
                                     renderDataSourceIcon={renderDataSourceIcon}
                                 />
@@ -319,7 +333,7 @@ function UserGroupEditDialogComponent({
                                     userGroup={userGroup}
                                     enableBackButton={!isOpenedInEditMode}
                                     onSubmit={onUserGroupDetailsChanged}
-                                    onCancel={isOpenedInEditMode ? onClose : () => setDialogMode("VIEW")}
+                                    onCancel={isOpenedInEditMode ? onClose : backToView}
                                     onClose={onClose}
                                 />
                             )}

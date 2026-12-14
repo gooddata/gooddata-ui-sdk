@@ -1,0 +1,1 @@
+{"changes": [{"packageName": "@gooddata/sdk-ui-all", "comment": "sdk-ui-dashboard: Applying a measure value filter now returns keyboard focus to the filter button.", "type": "none"}], "packageName": "@gooddata/sdk-ui-all"}

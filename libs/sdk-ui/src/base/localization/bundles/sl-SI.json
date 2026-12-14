@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "Napaka: Neveljaven datum — uporabite datum od {firstYear} do {lastYear}.",
     "filters.staticPeriod.timeFormatHint": "Uporabite format časa HH:MM; največja vrednost je 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "Uporabite format časa HH:MM:SS; največja vrednost je 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "Oblika časa: HH:MM, največja vrednost 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "Oblika časa: HH:MM:SS, največja vrednost 23:59:59",
     "filters.date.accessibility.label.from": "Izberite začetni datum",
     "filters.date.accessibility.label.to": "Izberite končni datum",
     "filters.date.accessibility.calendar.from": "Izberite začetni datum",

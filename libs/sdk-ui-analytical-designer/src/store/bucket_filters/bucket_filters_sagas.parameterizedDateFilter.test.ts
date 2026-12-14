@@ -1,10 +1,11 @@
 // (C) 2026 GoodData Corporation
 
 import { expectSaga } from "redux-saga-test-plan";
+import * as matchers from "redux-saga-test-plan/matchers";
 import { select } from "redux-saga/effects";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { idRef } from "@gooddata/sdk-model";
+import { idRef, uriRef } from "@gooddata/sdk-model";
 
 import { getIsEmbedded } from "../../selectors/meta_selector.js";
 import { activityDateDataset, setupAppStateWithDateDatasets } from "../../tests/constants.test.helpers.js";
@@ -25,15 +26,52 @@ describe("a date filter with a period in embedded Analytical Designer", () => {
         emptyDateValuesFilter: "exclude",
     };
 
-    it("has no external shape, so it is not told as a relative filter without bounds", () => {
-        expect(mapDateFilterIdToExternalDateFilter(payload)).toBeUndefined();
+    const externalFilter = {
+        parameterizedDateFilter: {
+            dataSet: activityDateDataset.ref,
+            parameter: { identifier: "lastQuarter", type: "parameter" },
+            emptyValueHandling: "exclude",
+        },
+        localIdentifier: "period-filter",
+    };
+
+    it("is told in the filter context change as the setFilterContext command takes it", () => {
+        expect(mapDateFilterIdToExternalDateFilter(payload)).toEqual(externalFilter);
     });
 
-    it("stores the filter without posting the filter context change", async () => {
+    it("is told without empty date values when it does not say", () => {
+        const { emptyDateValuesFilter: _omitted, ...withoutEmptyValues } = payload;
+
+        expect(mapDateFilterIdToExternalDateFilter(withoutEmptyValues)).toEqual({
+            parameterizedDateFilter: {
+                dataSet: activityDateDataset.ref,
+                parameter: { identifier: "lastQuarter", type: "parameter" },
+            },
+            localIdentifier: "period-filter",
+        });
+    });
+
+    it("is left out with a warning when the period is not referenced by an identifier", () => {
+        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+        expect(
+            mapDateFilterIdToExternalDateFilter({
+                ...payload,
+                filterConfig: { type: "parameterized", parameterRef: uriRef("/parameters/lastQuarter") },
+            }),
+        ).toBeUndefined();
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        warnSpy.mockRestore();
+    });
+
+    it("posts the filter context change and stores the filter", async () => {
         await expectSaga(updateDateFilter, payload)
             .withState(setupAppStateWithDateDatasets(getInitializedState()))
-            .provide([[select(getIsEmbedded), true]])
-            .not.call.fn(postFilterContextChangedWithAvailableCommands)
+            .provide([
+                [select(getIsEmbedded), true],
+                [matchers.call.fn(postFilterContextChangedWithAvailableCommands), undefined],
+            ])
+            .call(postFilterContextChangedWithAvailableCommands, externalFilter)
             .put(storeUpdateDateFilter(payload))
             .run();
     });

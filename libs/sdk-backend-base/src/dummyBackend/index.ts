@@ -1249,7 +1249,6 @@ class DummyOrganization implements IOrganization {
             deleteAiRateLimit: () => Promise.resolve(),
             getAiRateLimit: () => Promise.resolve(undefined),
             setConversationRetentionDays: () => Promise.resolve(),
-            getConversationRetentionDays: () => Promise.resolve(undefined),
             setConversationExplorer: () => Promise.resolve(),
             getMetadataLocale: () => Promise.resolve(undefined),
             getDataLocale: () => Promise.resolve(undefined),
@@ -1426,6 +1425,9 @@ class DummyOrganization implements IOrganization {
             getObservability: () => {
                 throw new NotSupported("not supported");
             },
+            getConversations: () => {
+                throw new NotSupported("not supported");
+            },
         };
     }
 
@@ -1584,6 +1586,18 @@ class DummyWorkspaceSettingsService implements IWorkspaceSettingsService {
     }
 
     getAiRateLimit(): Promise<IAiRateLimit | undefined> {
+        return Promise.resolve(undefined);
+    }
+
+    setConversationRetentionDays(_days: number): Promise<void> {
+        return Promise.resolve();
+    }
+
+    deleteConversationRetentionDays(): Promise<void> {
+        return Promise.resolve();
+    }
+
+    getConversationRetentionDays(): Promise<number | undefined> {
         return Promise.resolve(undefined);
     }
 

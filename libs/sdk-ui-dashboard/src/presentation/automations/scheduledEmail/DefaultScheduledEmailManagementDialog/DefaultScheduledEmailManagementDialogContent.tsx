@@ -95,14 +95,16 @@ export function DefaultScheduledEmailManagementDialogContent({
         : defineMessage({ id: "dialogs.schedule.email.footer.title" }).id;
 
     const dashboardUrlBuilder: IDashboardUrlBuilder = useCallback(
-        ({ workspaceId, dashboardId, tabId }) =>
+        ({ workspaceId, dashboardId, tabId, automationId, notificationChannel }) =>
             customDashboardUrlBuilder && workspaceId && dashboardId
                 ? customDashboardUrlBuilder({ workspaceId, dashboardId, tabId })
                 : buildDashboardUrl({
                       workspaceId,
                       dashboardId,
                       tabId,
+                      automationId,
                       isEmbedded,
+                      notificationChannel,
                       queryParams: externalRecipientOverride
                           ? { recipient: externalRecipientOverride }
                           : undefined,

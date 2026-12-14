@@ -315,6 +315,7 @@ const useRenderCellContent = <T extends { id: string } | { ref: ObjRef }>({
             multiLineTextContent: string[] | undefined,
             getTextTitle: ((item: T) => string) | undefined,
             getTextHref: ((item: T) => string | undefined) | undefined,
+            getTextHrefTarget: ((item: T) => "_blank" | undefined) | undefined,
             renderSuffixIcon: ((item: T) => ReactNode) | undefined,
             textColor: IUiAsyncTableColumn<T>["textColor"],
             isLocked: IUiAsyncTableColumn<T>["isLocked"],
@@ -338,7 +339,7 @@ const useRenderCellContent = <T extends { id: string } | { ref: ObjRef }>({
 
             const isActive = !!getTextHref;
             return (
-                <WithConditionalAnchor href={getTextHref?.(item)}>
+                <WithConditionalAnchor href={getTextHref?.(item)} target={getTextHrefTarget?.(item)}>
                     <div
                         id={typeof textContent === "string" ? labelId : undefined}
                         title={title}
@@ -371,6 +372,7 @@ const useRenderCellContent = <T extends { id: string } | { ref: ObjRef }>({
                 getTextContent,
                 getTextTitle,
                 getTextHref,
+                getTextHrefTarget,
                 getAccessibilityConfig,
                 textColor,
                 isLocked,
@@ -410,6 +412,7 @@ const useRenderCellContent = <T extends { id: string } | { ref: ObjRef }>({
                         multiLineTextContent,
                         getTextTitle,
                         getTextHref,
+                        getTextHrefTarget,
                         renderSuffixIcon,
                         textColor,
                         isLocked,

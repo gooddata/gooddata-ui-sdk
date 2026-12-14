@@ -1,0 +1,32 @@
+// (C) 2026 GoodData Corporation
+
+// Skeleton of UiActionCard and UiActionRow. The placeholder is the real text made transparent,
+// so it has the wrapped size of that text. UiSkeleton draws blocks of a given size and cannot do that.
+
+@mixin skeleton-pulse {
+    animation: gd-ui-kit-action-skeleton 1200ms var(--gd-motion-easing-out) infinite alternate;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@mixin skeleton-text {
+    border-radius: var(--gd-radius-control);
+    background-color: var(--gd-palette-complementary-2);
+    color: transparent;
+    user-select: none;
+    box-decoration-break: clone;
+
+    @include skeleton-pulse;
+}
+
+@keyframes gd-ui-kit-action-skeleton {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0.55;
+    }
+}

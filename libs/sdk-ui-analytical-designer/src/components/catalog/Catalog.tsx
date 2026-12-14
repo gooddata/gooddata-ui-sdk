@@ -20,7 +20,7 @@ export function Catalog() {
     const intl = useIntl();
 
     const catalogSearch = useCatalogSearch();
-    const { flatItems, allFlatItems, itemGroups, onGroupClick } = useGroups(
+    const { itemGroups, onGroupClick } = useGroups(
         groups,
         defaultExpandedState,
         catalogSearch.tabAvailableItems,
@@ -34,8 +34,6 @@ export function Catalog() {
     );
     const { searchItemGroups, visibleItems, visualProps, listProps } = useCatalogSearchResults(
         catalogSearch,
-        flatItems,
-        allFlatItems,
         itemGroups,
     );
 

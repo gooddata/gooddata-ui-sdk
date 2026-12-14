@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "Помилка: Неприпустима дата — використовуйте дату від {firstYear} до {lastYear}.",
     "filters.staticPeriod.timeFormatHint": "Використовуйте формат часу HH:MM; максимальне значення — 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "Використовуйте формат часу HH:MM:SS; максимальне значення — 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "Формат часу: HH:MM, макс. значення — 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "Формат часу: HH:MM:SS, макс. значення — 23:59:59",
     "filters.date.accessibility.label.from": "Виберіть початкову дату",
     "filters.date.accessibility.label.to": "Виберіть кінцеву дату",
     "filters.date.accessibility.calendar.from": "Виберіть дату початку",

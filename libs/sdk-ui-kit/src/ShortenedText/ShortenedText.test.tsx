@@ -4,7 +4,7 @@ import { type RefObject, createRef } from "react";
 
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
     type IShortenedTextHandle,
@@ -289,6 +289,193 @@ describe("ShortenedText", () => {
         await userEvent.hover(screen.getByText("…", { exact: false }));
         // Full text exists only in the sr-only a11y span; no bubble was added on hover.
         expect(screen.getAllByText(longText)).toHaveLength(1);
+    });
+
+    describe("tooltip accessibility (ATEAM-197)", () => {
+        const renderInButton = (width = 100, scrollWidth = 200) =>
+            render(
+                <div>
+                    <div role="button" tabIndex={0} aria-label="first">
+                        <ShortenedText
+                            tagName="div"
+                            getElement={() => createElement(width, scrollWidth)}
+                            displayTooltip
+                        >
+                            {longText}
+                        </ShortenedText>
+                    </div>
+                    <div role="button" tabIndex={0} aria-label="second" />
+                </div>,
+            );
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it("should show the tooltip when the focusable parent gets keyboard focus and hide it on blur", async () => {
+            renderInButton();
+            expect(screen.getAllByText(longText)).toHaveLength(1);
+
+            await userEvent.tab();
+            expect(screen.getByRole("button", { name: "first" })).toHaveFocus();
+            await waitFor(() => {
+                expect(screen.getAllByText(longText)).toHaveLength(2);
+            });
+
+            await userEvent.tab();
+            expect(screen.getByRole("button", { name: "second" })).toHaveFocus();
+            await waitFor(() => {
+                expect(screen.getAllByText(longText)).toHaveLength(1);
+            });
+        });
+
+        it("should keep the tooltip open when the pointer moves from the text onto the tooltip", async () => {
+            renderInButton();
+            const text = screen.getByText("…", { exact: false });
+            await userEvent.hover(text);
+            await waitFor(() => {
+                expect(screen.getAllByText(longText)).toHaveLength(2);
+            });
+
+            const bubble = document.querySelector(".gd-bubble") as HTMLElement;
+            await userEvent.unhover(text);
+            await userEvent.hover(bubble);
+            await new Promise((resolve) => setTimeout(resolve, 400));
+
+            expect(screen.getAllByText(longText)).toHaveLength(2);
+        });
+
+        it("should close the tooltip when the bubble asks to close, e.g. on parent scroll", async () => {
+            renderInButton();
+            await userEvent.tab();
+            await waitFor(() => {
+                expect(screen.getAllByText(longText)).toHaveLength(2);
+            });
+
+            act(() => {
+                document.body.dispatchEvent(new CustomEvent("goodstrap.scrolled", { bubbles: true }));
+            });
+            await waitFor(() => {
+                expect(screen.getAllByText(longText)).toHaveLength(1);
+            });
+        });
+
+        it("should keep the tooltip open after the pointer leaves while the parent stays focused", async () => {
+            renderInButton();
+            await userEvent.tab();
+            const text = screen.getByText("…", { exact: false });
+            await userEvent.hover(text);
+            await userEvent.unhover(text);
+            await new Promise((resolve) => setTimeout(resolve, 400));
+
+            expect(screen.getByRole("button", { name: "first" })).toHaveFocus();
+            expect(screen.getAllByText(longText)).toHaveLength(2);
+        });
+
+        it("should close the tooltip on Esc without moving focus or reaching parent listeners", async () => {
+            const parentKeydown = vi.fn();
+            window.addEventListener("keydown", parentKeydown);
+            try {
+                renderInButton();
+                await userEvent.tab();
+                await userEvent.hover(screen.getByText("…", { exact: false }));
+                await waitFor(() => {
+                    expect(screen.getAllByText(longText)).toHaveLength(2);
+                });
+
+                parentKeydown.mockClear(); // drop the Tab keydown of the focus step
+
+                await userEvent.keyboard("{Escape}");
+
+                expect(screen.getAllByText(longText)).toHaveLength(1);
+                expect(screen.getByRole("button", { name: "first" })).toHaveFocus();
+                expect(parentKeydown).not.toHaveBeenCalled();
+            } finally {
+                window.removeEventListener("keydown", parentKeydown);
+            }
+        });
+
+        it("should not show a tooltip on focus when the text is not truncated", async () => {
+            renderInButton(100, 50);
+            await userEvent.tab();
+            expect(screen.getByRole("button", { name: "first" })).toHaveFocus();
+            expect(screen.getAllByText(longText)).toHaveLength(1);
+        });
+
+        it("should hide the tooltip after the pointer leaves both the text and the tooltip", async () => {
+            renderInButton();
+            const text = screen.getByText("…", { exact: false });
+            await userEvent.hover(text);
+            await waitFor(() => {
+                expect(screen.getAllByText(longText)).toHaveLength(2);
+            });
+            await userEvent.unhover(text);
+            await waitFor(() => {
+                expect(screen.getAllByText(longText)).toHaveLength(1);
+            });
+        });
+
+        it("should let Esc reach parent listeners when no tooltip is open", async () => {
+            const parentKeydown = vi.fn();
+            window.addEventListener("keydown", parentKeydown);
+            try {
+                renderInButton(100, 50);
+                await userEvent.tab();
+                parentKeydown.mockClear();
+                await userEvent.keyboard("{Escape}");
+                expect(parentKeydown).toHaveBeenCalledTimes(1);
+            } finally {
+                window.removeEventListener("keydown", parentKeydown);
+            }
+        });
+
+        it("should close a hover-opened tooltip on Esc while focus is elsewhere", async () => {
+            const parentKeydown = vi.fn();
+            window.addEventListener("keydown", parentKeydown);
+            try {
+                renderInButton();
+                screen.getByRole("button", { name: "second" }).focus();
+                await userEvent.hover(screen.getByText("…", { exact: false }));
+                await waitFor(() => {
+                    expect(screen.getAllByText(longText)).toHaveLength(2);
+                });
+                parentKeydown.mockClear();
+                await userEvent.keyboard("{Escape}");
+                expect(screen.getAllByText(longText)).toHaveLength(1);
+                expect(screen.getByRole("button", { name: "second" })).toHaveFocus();
+                expect(parentKeydown).not.toHaveBeenCalled();
+            } finally {
+                window.removeEventListener("keydown", parentKeydown);
+            }
+        });
+
+        it("should keep the full text for screen readers and not link the tooltip as a description", async () => {
+            const { container } = renderInButton();
+            await userEvent.tab();
+            await waitFor(() => {
+                expect(screen.getAllByText(longText)).toHaveLength(2);
+            });
+            expect(container.querySelector("[aria-hidden='true']")).toHaveTextContent("…");
+            expect(container.querySelector(".sr-only")).toHaveTextContent(longText);
+            expect(document.querySelector(".gd-bubble")).not.toHaveAttribute("role");
+            expect(document.querySelector("[aria-describedby]")).toBeNull();
+        });
+
+        it("should not show the tooltip on focus when displayTooltip is false", async () => {
+            render(
+                <div role="button" tabIndex={0} aria-label="first">
+                    <ShortenedText
+                        tagName="div"
+                        getElement={() => createElement(100, 200)}
+                        displayTooltip={false}
+                    >
+                        {longText}
+                    </ShortenedText>
+                </div>,
+            );
+            await userEvent.tab();
+            expect(screen.getAllByText(longText)).toHaveLength(1);
+        });
     });
 
     describe("getShortenedTitle", () => {

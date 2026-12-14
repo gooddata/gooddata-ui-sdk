@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "Ошибка: Некорректная дата — используйте дату с {firstYear} по {lastYear}.",
     "filters.staticPeriod.timeFormatHint": "Используйте формат времени ЧЧ:ММ; максимальное значение — 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "Используйте формат времени ЧЧ:ММ:СС; максимальное значение — 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "Формат времени: HH:MM, макс. значение — 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "Формат времени: HH:MM:SS, макс. значение — 23:59:59",
     "filters.date.accessibility.label.from": "Выбор даты начала",
     "filters.date.accessibility.label.to": "Выбор даты окончания",
     "filters.date.accessibility.calendar.from": "Выберите дату начала",

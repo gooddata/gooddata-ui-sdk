@@ -5115,6 +5115,11 @@ export interface AiSummarizeDashboard422Response {
 }
 
 export interface AiSummarizeDashboardResponse {
+    'agentId'?: string | null;
+    /**
+     * The context parts of the agent that did not fully load because a lookup failed or timed out, wholly or partly. The summary uses what did load. Empty without an agent.
+     */
+    'contextOmitted': Array<AiSummarizeDashboardResponseContextOmittedEnum>;
     /**
      * The dashboard filters the summary applied: the request\'s `filterContext`, or the saved filters.
      */
@@ -5133,12 +5138,15 @@ export interface AiSummarizeDashboardResponse {
     'visualizationsIncluded': Array<AiVisualizationIncludedResponse>;
 }
 
+export type AiSummarizeDashboardResponseContextOmittedEnum = 'memory' | 'knowledge';
+
 /**
  * @type AiSummarizeDashboardResponseFilterContextInner
  */
 export type AiSummarizeDashboardResponseFilterContextInner = AiDashboardAbsoluteGranularityDateFilterItem | AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
 
 export interface AiSummarizeRequest {
+    'agentId'?: string | null;
     'dashboardId': string;
     'excludeVisualizations'?: Array<string> | null;
     'filterContext'?: Array<AiSummarizeRequestFilterContextInner> | null;
@@ -5783,9 +5791,20 @@ export interface AiUserContextDashboard {
     'definition'?: AiDashboardInput | null;
     'filters'?: Array<AiVisualizationFilter> | null;
     'id'?: string | null;
+    'references'?: AiUserContextDashboardReferences | null;
     'title'?: string | null;
     'viewFilters'?: Array<AiUserContextViewFilter> | null;
     'widgets'?: Array<AiUserContextWidgetDescriptor>;
+}
+
+/**
+ * Visualizations whose definition on the client differs from the workspace\'s.
+ */
+export interface AiUserContextDashboardReferences {
+    /**
+     * Full AAC bodies of the visualizations on the widgets that are unsaved or have unsaved changes. Each body carries its `id`. A widget\'s `visualizationId` or a switcher\'s `activeVisualizationId` or visualization `visualizationId` names that id. The assistant describes such a visualization from its body. It reads its data only by the widget\'s `resultId`, never by its id. Send only unsaved or changed visualizations: every id listed here is treated as unsaved. Do not echo the `references` of a `dashboard` answer part, which also lists saved visualizations. Each body has the AAC visualization shape. A body that is not a visualization, or is too large, is ignored. Optional.
+     */
+    'visualizations'?: Array<object>;
 }
 
 export interface AiUserContextInsightWidgetDescriptor {

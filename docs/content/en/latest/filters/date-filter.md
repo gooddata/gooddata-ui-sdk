@@ -94,7 +94,14 @@ export const DateFilterExample = () => {
 };
 ```
 
-To turn the selected option into a filter for a visualization, call `DateFilterHelpers.mapOptionToAfm(option, dateDataSetRef, excludeCurrentPeriod)`. It returns an `IDateFilter`, or `null` for **All time**.
+To turn the selected option into a filter for a visualization, call `DateFilterHelpers.mapOptionToAfm(option, dateDataSetRef, excludeCurrentPeriod)`. It returns `IDateFilter | IAbsoluteGranularityDateFilter | IParameterizedDateFilter | null`:
+
+- `IDateFilter` for a relative or absolute date range.
+- `IAbsoluteGranularityDateFilter` for a static period of whole weeks, months, quarters, or years.
+- `IParameterizedDateFilter` for a [date range parameter](../filter-visual-components/#date-filter-with-a-date-range-parameter), an `IUiPeriodPreset` that you list in `filterOptions.periodPreset`. The filter holds only a reference to the parameter, and the GoodData analytics engine resolves its date range at every execution.
+- `null` when the option selects no range: **All time**, empty values, or a static period with granularity and no bounds.
+
+Narrow the result with `isDateFilter`, `isAbsoluteGranularityDateFilter`, and `isParameterizedDateFilter` from `@gooddata/sdk-model` before you read its body. The last two are `@alpha`.
 
 ## Granularities
 

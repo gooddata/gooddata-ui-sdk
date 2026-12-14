@@ -52,6 +52,16 @@
             }
         }
 
+        &--size-large {
+            height: 44px;
+            padding: 0 10px;
+
+            #{$root}__input {
+                font-size: 16px;
+                line-height: 24px;
+            }
+        }
+
         &--disabled {
             background-color: var(--gd-palette-complementary-2);
             cursor: not-allowed;
@@ -62,6 +72,22 @@
             border-color: var(--gd-palette-error-base);
             outline-color: var(--gd-palette-error-base);
         }
+    }
+
+    &__error-message {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 0;
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--gd-palette-complementary-9);
+    }
+
+    &__error-icon {
+        display: inline-flex;
+        flex: none;
+        margin-top: 2px;
     }
 
     &__icon-before {
