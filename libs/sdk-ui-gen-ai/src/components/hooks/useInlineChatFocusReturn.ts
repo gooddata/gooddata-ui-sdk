@@ -13,7 +13,7 @@ import {
 import { isChatWindowCovered } from "../chatOverlayEscapeGuard.js";
 
 export function useInlineChatFocusReturn(returnFocusTo?: RefObject<HTMLElement | null> | string) {
-    const panelRef = useRef<HTMLDivElement | null>(null);
+    const panelRef = useRef<HTMLElement | null>(null);
     const [opener] = useState(() => {
         const element = document.activeElement as HTMLElement | null;
         // A menu item may disappear on open, so remember its persistent trigger as well.
@@ -21,7 +21,7 @@ export function useInlineChatFocusReturn(returnFocusTo?: RefObject<HTMLElement |
         const menuTrigger = menuLabel ? document.getElementById(menuLabel) : null;
         return { element, menuTrigger };
     });
-    const connectors = useUiReturnFocusOnUnmountConnectors<HTMLDivElement>({
+    const connectors = useUiReturnFocusOnUnmountConnectors<HTMLElement>({
         returnFocusTo: () =>
             [
                 opener.element,
@@ -33,7 +33,7 @@ export function useInlineChatFocusReturn(returnFocusTo?: RefObject<HTMLElement |
     const returnFocusRef = useCombineRefs(connectors.ref, panelRef);
 
     const ref = useCallback(
-        (element: HTMLDivElement | null) => {
+        (element: HTMLElement | null) => {
             if (element || panelRef.current?.contains(document.activeElement)) {
                 returnFocusRef(element);
             }

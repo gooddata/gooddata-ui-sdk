@@ -1,6 +1,6 @@
 // (C) 2024-2026 GoodData Corporation
 
-import { call, fork, takeEvery, takeLatest, takeLeading } from "redux-saga/effects";
+import { call, fork, getContext, takeEvery, takeLatest, takeLeading } from "redux-saga/effects";
 
 import {
     initContextObjectsAction,
@@ -28,6 +28,7 @@ import {
     setVerboseAction,
 } from "../messages/messagesSlice.js";
 
+import { type IGenAIConversationLoader, onReadOnlyThreadLoad } from "./conversationReadOnly.js";
 import { onConversationActivity } from "./conversationSession.js";
 import { loadAgents, loadAgentsInternal } from "./loadAgents.js";
 import { loadCatalogItems, loadCatalogItemsInternal } from "./loadCatalogItems.js";
@@ -61,7 +62,9 @@ import { watchConversationEvaluations } from "./watchConversationEvaluations.js"
  * @internal
  */
 export function* rootSaga() {
-    yield takeLatest(loadThreadAction.type, onThreadLoad);
+    const conversationLoader: IGenAIConversationLoader | undefined = yield getContext("conversationLoader");
+    // A read-only conversation comes from its loader, not from the user's own conversations.
+    yield takeLatest(loadThreadAction.type, conversationLoader ? onReadOnlyThreadLoad : onThreadLoad);
     yield takeLatest(clearThreadAction.type, onThreadClear);
     // Re-sync the active conversation with the backend when the chat is (re)opened so that
     // a conversation started/switched on another host micro-frontend is reflected without reload.

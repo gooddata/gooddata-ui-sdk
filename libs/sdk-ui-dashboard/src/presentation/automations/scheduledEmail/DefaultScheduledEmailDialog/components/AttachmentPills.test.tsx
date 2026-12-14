@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { type MockInstance, afterEach, describe, expect, it, vi } from "vitest";
 
 import { idRef } from "@gooddata/sdk-model";
 
@@ -94,7 +94,77 @@ const radio = (value: string) =>
 const settingsButton = (format: string) =>
     popover().querySelector<HTMLElement>(`[data-testid='attachment-format-settings-${format}']`)!;
 
+// The announcement is delayed by a timer. The tests hold that one timer and release it by hand, so
+// the "region is still empty" checks do not depend on the load of the test worker.
+const ANNOUNCEMENT_DELAY = 500;
+let heldAnnouncements = new Map<number, () => void>();
+// Far above the ids of real timers, so a library that clears its own timer never hits a held one.
+const HELD_ID_BASE = 1_000_000_000;
+let heldCounter = 0;
+let setTimeoutSpy: MockInstance<typeof window.setTimeout> | undefined;
+let clearTimeoutSpy: MockInstance<typeof window.clearTimeout> | undefined;
+
+const holdAnnouncements = () => {
+    const realSetTimeout = window.setTimeout.bind(window);
+    setTimeoutSpy = vi.spyOn(window, "setTimeout").mockImplementation(((
+        callback: () => void,
+        delay?: number,
+        ...args: unknown[]
+    ) => {
+        if (delay === ANNOUNCEMENT_DELAY) {
+            heldCounter += 1;
+            heldAnnouncements.set(HELD_ID_BASE + heldCounter, callback);
+            return HELD_ID_BASE + heldCounter;
+        }
+        return realSetTimeout(callback, delay, ...args);
+    }) as typeof window.setTimeout);
+    const realClearTimeout = window.clearTimeout.bind(window);
+    clearTimeoutSpy = vi.spyOn(window, "clearTimeout").mockImplementation(((id?: number) => {
+        if (id !== undefined && heldAnnouncements.has(id)) {
+            heldAnnouncements.delete(id);
+            return;
+        }
+        realClearTimeout(id);
+    }) as typeof window.clearTimeout);
+};
+const releaseAnnouncements = () =>
+    act(() => {
+        const callbacks = [...heldAnnouncements.values()];
+        heldAnnouncements.clear();
+        callbacks.forEach((callback) => callback());
+    });
+
+afterEach(() => {
+    setTimeoutSpy?.mockRestore();
+    setTimeoutSpy = undefined;
+    clearTimeoutSpy?.mockRestore();
+    clearTimeoutSpy = undefined;
+    heldAnnouncements = new Map();
+});
+
 describe("AttachmentPills", () => {
+    it("names a hidden saved format in the accessible name of the pill", () => {
+        renderPills();
+
+        expect(pill("Portfolio overview")).toHaveTextContent("Portfolio overview(.pdf)");
+        expect(pill("Portfolio overview")).toHaveAccessibleName(
+            "Portfolio overview, dashboard, 1 format: Snapshot (.pdf). Edit formats. Also sends Slide Deck (.pptx), hidden by workspace settings.",
+        );
+    });
+
+    it("keeps the visible format count in the accessible name and names the hidden format apart", () => {
+        renderPills({
+            attachments: [
+                { ...dashboard, formats: ["PDF", "XLSX", "PPTX"], visibleFormats: ["PDF", "XLSX"] },
+            ],
+        });
+
+        expect(pill("Portfolio overview")).toHaveTextContent("Portfolio overview(2)");
+        expect(pill("Portfolio overview")).toHaveAccessibleName(
+            "Portfolio overview, dashboard, 2 formats: Snapshot (.pdf), Data (.xlsx). Edit formats. Also sends Slide Deck (.pptx), hidden by workspace settings.",
+        );
+    });
+
     it("labels the list with the number of files, hidden formats included, and names each pill", () => {
         renderPills();
 
@@ -119,6 +189,7 @@ describe("AttachmentPills", () => {
     });
 
     it("enables Add only after a format changes and warns when no format is checked", async () => {
+        holdAnnouncements();
         const user = userEvent.setup();
         const { onAttachmentChange } = renderPills();
 
@@ -142,6 +213,8 @@ describe("AttachmentPills", () => {
             settings: undefined,
             slidesTemplateIds: undefined,
         });
+        expect(screen.getByRole("status")).toBeEmptyDOMElement();
+        releaseAnnouncements();
         expect(screen.getByRole("status")).toHaveTextContent(
             "Formats of Return vs benchmark changed. Attachments: 4 files",
         );
@@ -184,7 +257,7 @@ describe("AttachmentPills", () => {
         });
     });
 
-    it("enables Save of the slide template only after another template is picked", async () => {
+    it("saves another slide template when no template is stored", async () => {
         const user = userEvent.setup();
         const { onAttachmentChange } = renderPills({
             attachments: [
@@ -204,7 +277,7 @@ describe("AttachmentPills", () => {
         await user.click(pill("Portfolio overview"));
         await user.click(settingsButton("PPTX"));
         expect(radio("template-1")).toBeChecked();
-        expect(button("Save")).toHaveAttribute("aria-disabled", "true");
+        expect(button("Save")).not.toHaveAttribute("aria-disabled", "true");
 
         await user.click(radio("template-2"));
         await user.click(button("Save"));
@@ -217,17 +290,116 @@ describe("AttachmentPills", () => {
         });
     });
 
+    it("saves the first slide template when no template is stored", async () => {
+        const user = userEvent.setup();
+        const { onAttachmentChange } = renderPills({
+            attachments: [
+                {
+                    ...dashboard,
+                    formats: ["PPTX"],
+                    visibleFormats: ["PPTX"],
+                    selectableFormats: ["PDF", "PPTX", "XLSX"],
+                },
+            ],
+            exportTemplates: [
+                { name: "Corporate", ref: idRef("template-1") },
+                { name: "Minimal", ref: idRef("template-2") },
+            ],
+        });
+
+        await user.click(pill("Portfolio overview"));
+        await user.click(settingsButton("PPTX"));
+        expect(radio("template-1")).toBeChecked();
+        expect(button("Save")).not.toHaveAttribute("aria-disabled", "true");
+
+        await user.click(radio("template-2"));
+        await user.click(radio("template-1"));
+        expect(button("Save")).not.toHaveAttribute("aria-disabled", "true");
+
+        await user.click(button("Save"));
+        await user.click(button("Add"));
+
+        expect(onAttachmentChange).toHaveBeenCalledWith("dashboard", {
+            formats: ["PPTX"],
+            settings: undefined,
+            slidesTemplateIds: { PPTX: "template-1" },
+        });
+    });
+
+    it("enables Save of the slide template only when the selection differs from the stored template", async () => {
+        const user = userEvent.setup();
+        renderPills({
+            attachments: [
+                {
+                    ...dashboard,
+                    formats: ["PPTX"],
+                    visibleFormats: ["PPTX"],
+                    selectableFormats: ["PDF", "PPTX", "XLSX"],
+                    slidesTemplateIds: { PPTX: "template-1" },
+                },
+            ],
+            exportTemplates: [
+                { name: "Corporate", ref: idRef("template-1") },
+                { name: "Minimal", ref: idRef("template-2") },
+            ],
+        });
+
+        await user.click(pill("Portfolio overview"));
+        await user.click(settingsButton("PPTX"));
+        expect(radio("template-1")).toBeChecked();
+        expect(button("Save")).toHaveAttribute("aria-disabled", "true");
+
+        await user.click(radio("template-2"));
+        expect(button("Save")).not.toHaveAttribute("aria-disabled", "true");
+
+        await user.click(radio("template-1"));
+        expect(button("Save")).toHaveAttribute("aria-disabled", "true");
+    });
+
     it("removes an attachment, announces the new count and focuses the next pill", async () => {
+        holdAnnouncements();
         const user = userEvent.setup();
         const { onAttachmentRemove } = renderPills();
 
         await user.click(screen.getByRole("button", { name: "Remove Return vs benchmark" }));
 
         expect(onAttachmentRemove).toHaveBeenCalledWith("widget:w1");
+        await waitFor(() => expect(pill("Gap by sector")).toHaveFocus());
+        releaseAnnouncements();
         expect(screen.getByRole("status")).toHaveTextContent(
             "Return vs benchmark removed. Attachments: 3 files",
         );
+    });
+
+    it("announces the removal only after focus has moved to the next pill", async () => {
+        holdAnnouncements();
+        const user = userEvent.setup();
+        renderPills();
+
+        await user.click(screen.getByRole("button", { name: "Remove Return vs benchmark" }));
         await waitFor(() => expect(pill("Gap by sector")).toHaveFocus());
+
+        // A screen reader drops a polite message that changes in the same frame as a focus move,
+        // so the live region must still be empty when focus lands on the next pill.
+        expect(screen.getByRole("status")).toBeEmptyDOMElement();
+
+        releaseAnnouncements();
+        expect(screen.getByRole("status")).toHaveTextContent(
+            "Return vs benchmark removed. Attachments: 3 files",
+        );
+    });
+
+    it("announces only the latest change when two are pending", async () => {
+        holdAnnouncements();
+        const user = userEvent.setup();
+        renderPills();
+
+        await user.click(screen.getByRole("button", { name: "Remove Return vs benchmark" }));
+        await user.click(screen.getByRole("button", { name: "Remove Gap by sector" }));
+
+        releaseAnnouncements();
+        expect(screen.getByRole("status")).toHaveTextContent("Gap by sector removed.");
+        expect(screen.getByRole("status")).not.toHaveTextContent("Return vs benchmark removed.");
     });
 
     it("focuses the previous pill after removing the last one, and the warning with none left", async () => {

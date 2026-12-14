@@ -16,7 +16,3 @@ declare module "*.json" {
     const value: any;
     export default value;
 }
-
-declare module "custom-event" {
-    export default CustomEvent;
-}

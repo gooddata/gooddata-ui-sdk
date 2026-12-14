@@ -57,3 +57,5 @@ export const AUTOMATION_ATTACHMENTS_DIALOG_TITLE_ID = "automation-attachments-di
 export const AUTOMATION_ATTACHMENT_SETTINGS_DIALOG_TITLE_ID = "automation-attachment-settings-dialog-title";
 
 export const AUTOMATION_ATTACHMENTS_GROUP_LABEL_ID = "automation-attachments-group-label";
+
+export const ALERTS_AND_EXPORTS_SETTINGS_URL = "/organization/settings/configuration/alerts-and-exports";

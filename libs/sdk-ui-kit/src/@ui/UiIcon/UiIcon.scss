@@ -56,6 +56,10 @@
         &-circle {
             border-radius: 50%;
         }
+
+        &-square {
+            border-radius: var(--gd-radius-control);
+        }
     }
 
     &--color {

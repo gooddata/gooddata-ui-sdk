@@ -241,6 +241,42 @@
             }
         }
 
+        &-elevated {
+            --gd-icon-fill-color: var(--gd-palette-complementary-0);
+            border-color: transparent;
+            border-radius: var(--gd-radius-surface);
+            background-color: var(--gd-palette-primary-base);
+            box-shadow: var(--gd-elevation-level1);
+            transition:
+                background-color var(--gd-motion-duration-fast) var(--gd-motion-easing-out),
+                box-shadow var(--gd-motion-duration-fast) var(--gd-motion-easing-out),
+                scale var(--gd-motion-duration-fast) var(--gd-motion-easing-out);
+
+            &:not(&:disabled) {
+                &:focus-visible,
+                &:hover {
+                    background-color: var(--gd-palette-primary-base-d06);
+                    box-shadow: var(--gd-elevation-level2);
+                }
+
+                &:active {
+                    background-color: var(--gd-palette-primary-base-d12);
+                    scale: var(--gd-motion-pressScale-control);
+                }
+            }
+
+            &:disabled {
+                background-color: var(--gd-palette-primary-disabled);
+                box-shadow: none;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                &:not(&:disabled):active {
+                    scale: 1;
+                }
+            }
+        }
+
         &-bare {
             --gd-icon-fill-color: var(--gd-palette-complementary-6); // same as text
             background-color: transparent;
@@ -280,7 +316,8 @@
     &--active {
         --gd-icon-fill-color: var(--gd-palette-primary-base);
 
-        &#{$root}--variant-primary {
+        &#{$root}--variant-primary,
+        &#{$root}--variant-elevated {
             --gd-icon-fill-color: var(--gd-palette-complementary-0);
         }
 

@@ -6,6 +6,8 @@
 
 import { AccessGranularPermission } from '@gooddata/sdk-model';
 import { AutomationType } from '@gooddata/sdk-backend-spi';
+import { CatalogCollectionNode } from '@gooddata/sdk-model';
+import { CatalogCollectionObjectType } from '@gooddata/sdk-model';
 import { ChartInlineVisualizationType } from '@gooddata/sdk-ui-charts';
 import { ComponentType } from 'react';
 import { ConditionalFormattingTarget } from '@gooddata/sdk-ui-pivot/next';
@@ -26,6 +28,9 @@ import { IAttributeWithReferences } from '@gooddata/sdk-backend-spi';
 import { IAutomationMetadataObject } from '@gooddata/sdk-model';
 import { ICatalogAttribute } from '@gooddata/sdk-model';
 import { ICatalogAttributeHierarchy } from '@gooddata/sdk-model';
+import { ICatalogCollectionObject } from '@gooddata/sdk-model';
+import { ICatalogCollectionResolution } from '@gooddata/sdk-model';
+import { ICatalogCollectionRoot } from '@gooddata/sdk-model';
 import { IChartConfig } from '@gooddata/sdk-ui-charts';
 import { IColorPalette } from '@gooddata/sdk-model';
 import { IConditionalFormatting } from '@gooddata/sdk-model';
@@ -171,6 +176,11 @@ export type AutomationsScope = "workspace" | "organization";
 
 // @internal (undocumented)
 export type AutomationsType = Extract<AutomationType, "alert" | "schedule">;
+
+// @internal
+export function buildCatalogCollectionTree<TItem extends {
+    ref: ObjRef;
+}>(root: ICatalogCollectionRoot, items: ReadonlyArray<TItem>): CatalogCollectionNode<ICatalogCollectionPlacedObject<TItem>>[];
 
 // @internal
 export function canConvertToTable(insightType?: string): boolean;
@@ -523,6 +533,12 @@ export interface IAutomationsProps {
     widgetUrlBuilder?: IWidgetUrlBuilder;
     // (undocumented)
     workspace?: string;
+}
+
+// @internal
+export interface ICatalogCollectionPlacedObject<TItem> extends ICatalogCollectionObject {
+    // (undocumented)
+    item: TItem;
 }
 
 // @internal
@@ -894,6 +910,20 @@ export interface ILayerTableDefinition {
 export interface ILayoutDescriptor {
     // (undocumented)
     type: LayoutType;
+}
+
+// @internal
+export interface ILoadCatalogCollectionOptions {
+    // (undocumented)
+    backend: IAnalyticalBackend;
+    // (undocumented)
+    settings: ISettings;
+    // (undocumented)
+    surface: string;
+    // (undocumented)
+    types: CatalogCollectionObjectType[];
+    // (undocumented)
+    workspace: string;
 }
 
 // @public
@@ -1379,6 +1409,9 @@ export const KPI_WIDGET_SIZE_INFO_DEFAULT: IVisualizationDefaultSizeInfo;
 
 // @alpha (undocumented)
 export type LayoutType = "fluid";
+
+// @internal
+export function loadCatalogCollection(input: ILoadCatalogCollectionOptions): Promise<ICatalogCollectionResolution | null>;
 
 // @internal (undocumented)
 export const MIN_VISUALIZATION_WIDTH = 2;

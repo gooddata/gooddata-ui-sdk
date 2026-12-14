@@ -85,6 +85,30 @@ export interface IVisualizationObjectAbsoluteGranularityDateFilter {
 }
 
 /**
+ * Date filter of a visualization, or of its measure, that references a period, a date range parameter.
+ * The backend resolves the range of the period at every execution.
+ *
+ * @public
+ */
+export interface IVisualizationObjectParameterizedDateFilter {
+    parameterizedDateFilter: {
+        dataSet: ObjQualifier;
+        /**
+         * The date range parameter that holds the period, referenced by its identifier.
+         */
+        parameter: IObjIdentifierQualifier;
+        /**
+         * How the filter treats empty date values. Present only when the filter says so.
+         */
+        emptyValueHandling?: EmptyValues;
+        /**
+         * Local identifier of the filter. Present only when the filter has one.
+         */
+        localIdentifier?: string;
+    };
+}
+
+/**
  * @public
  */
 export interface IVisualizationObjectPositiveAttributeFilter {
@@ -117,7 +141,8 @@ export type VisualizationObjectAttributeFilter =
 export type VisualizationObjectDateFilter =
     | IVisualizationObjectRelativeDateFilter
     | IVisualizationObjectAbsoluteDateFilter
-    | IVisualizationObjectAbsoluteGranularityDateFilter;
+    | IVisualizationObjectAbsoluteGranularityDateFilter
+    | IVisualizationObjectParameterizedDateFilter;
 
 /**
  * @public

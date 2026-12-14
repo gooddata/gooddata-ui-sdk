@@ -1,31 +1,41 @@
 // (C) 2019-2026 GoodData Corporation
 
 import { createMockTask } from "@redux-saga/testing-utils";
+import { type UnknownAction } from "redux";
 import { expectSaga, testSaga } from "redux-saga-test-plan";
 import * as matchers from "redux-saga-test-plan/matchers";
 import { dynamic, throwError } from "redux-saga-test-plan/providers";
-import { call, fork, put, select } from "redux-saga/effects";
+import { type PutEffect, call, fork, put, select } from "redux-saga/effects";
 import { describe, expect, it, vi } from "vitest";
 
 import { type IWorkspaceCatalogFactoryOptions } from "@gooddata/sdk-backend-spi";
 import {
     type CatalogItem,
     type ICatalogAttributeHierarchy,
+    type ICatalogCollectionResolution,
     type IDateRangeParameterMetadataObject,
     type IInsightDefinition,
     type IParameterMetadataObject,
     type IScalarParameterMetadataObject,
+    type ISettings,
     idRef,
     newInsightDefinition,
     newMeasure,
     uriRef,
 } from "@gooddata/sdk-model";
+import { type ILoadCatalogCollectionOptions, loadCatalogCollection } from "@gooddata/sdk-ui-ext";
+import { _isEqual } from "@gooddata/util";
 
 import { dataSourceError } from "../../actions/messages_actions.js";
+import { backend } from "../../backend.js";
 import { MEASURES } from "../../constants/bucket.js";
 import { LOCAL_BAR } from "../../constants/visualization_types.js";
 import { getProjectId } from "../../selectors/bootstrap_selector.js";
-import { enableDateRangeParameters, enableParameters } from "../../selectors/feature_flag_selector.js";
+import {
+    enableComputedAttributes,
+    enableDateRangeParameters,
+    enableParameters,
+} from "../../selectors/feature_flag_selector.js";
 import { getInsightWithBucketsViaMd } from "../../selectors/insight_selectors.js";
 import { getIntlMessagesForLocale, getLocale } from "../../selectors/intl_selector.js";
 import { getTagsConfiguration, isTagsConfigurationChanged } from "../../selectors/route_selector.js";
@@ -44,7 +54,11 @@ import {
     setCatalogParameters,
     setItemTooltipDetails,
     setLoadingAvailability,
+    setLoadingGroups,
+    setLoadingItems,
 } from "../../store/catalog/catalog_store_actions.js";
+import { setCatalogCollectionResolution } from "../../store/catalog_collection/catalog_collection_actions.js";
+import { getFeatureFlagsState } from "../../store/feature_flags/feature_flags_selectors.js";
 import { routeParamsChanged } from "../../store/router/router_actions.js";
 import { getCatalogMeasure } from "../../tests/catalog.test.helpers.js";
 import { buildAttributeHierarchyMock } from "../../tests/catalog_attribute_hierarchy.test.helpers.js";
@@ -63,6 +77,7 @@ import {
     handleDeleteCatalogAttributeHierarchy,
     handleUpdateCatalogAttributeHierarchy,
     loadCatalog,
+    loadCatalogCollectionResolution,
     loadCatalogItemsAndGroups,
     loadCatalogItemsAvailability,
     loadIsWorkspaceEmpty,
@@ -198,10 +213,12 @@ describe("Catalog sagas", () => {
                         },
                     ],
                     [call(loadCatalogItemsAndGroups), undefined],
+                    [call(loadCatalogCollectionResolution), undefined],
                     [call(loadDateDatasetsWithAllDates), undefined],
                     [call(loadParameters), undefined],
                 ])
                 .call(loadCatalogItemsAndGroups)
+                .call(loadCatalogCollectionResolution)
                 .call(loadDateDatasetsWithAllDates)
                 .call(loadParameters)
                 .put(setCatalogLoadFailed(false))
@@ -223,6 +240,7 @@ describe("Catalog sagas", () => {
                         },
                     ],
                     [call(loadCatalogItemsAndGroups), throwError(new Error("error"))],
+                    [call(loadCatalogCollectionResolution), undefined],
                     [call(loadDateDatasetsWithAllDates), undefined],
                     [call(loadParameters), undefined],
                 ])
@@ -245,12 +263,97 @@ describe("Catalog sagas", () => {
                         },
                     ],
                     [call(loadCatalogItemsAndGroups), undefined],
+                    [call(loadCatalogCollectionResolution), undefined],
                     [call(loadDateDatasetsWithAllDates), undefined],
                     [call(loadParameters), throwError(new Error("parameters boom"))],
                 ])
                 .put(dataSourceError(new Error("parameters boom")))
                 .silentRun(0);
         });
+
+        it("clears the loading flags only after the collection resolution is stored", async () => {
+            const resolution: ICatalogCollectionResolution = { availableCollections: [] };
+            const collection = deferred<ICatalogCollectionResolution>();
+            const loadItemsAndGroups = vi.fn();
+
+            const run = expectSaga(loadCatalog)
+                .provide([
+                    [select(getProjectId), projectId],
+                    [select(getFeatureFlagsState), {}],
+                    [select(enableComputedAttributes), false],
+                    [call(loadCatalogItemsAndGroups), dynamic(loadItemsAndGroups)],
+                    [matchers.call.fn(loadCatalogCollection), dynamic(() => collection.promise)],
+                    [call(loadDateDatasetsWithAllDates), undefined],
+                    [call(loadParameters), undefined],
+                ])
+                .run();
+
+            await vi.waitFor(() => expect(loadItemsAndGroups).toHaveBeenCalled());
+            collection.resolve(resolution);
+            const { effects } = await run;
+
+            const collectionPut = indexOfPut(effects.put, setCatalogCollectionResolution(resolution));
+            expect(collectionPut).toBeGreaterThan(-1);
+            expect(indexOfPut(effects.put, setLoadingItems(false))).toBeGreaterThan(collectionPut);
+            expect(indexOfPut(effects.put, setLoadingGroups(false))).toBeGreaterThan(collectionPut);
+        });
+    });
+
+    describe("loadCatalogCollectionResolution", () => {
+        const projectId = "projectID";
+        const settings: ISettings = { enableCatalogCollections: true };
+        const resolution: ICatalogCollectionResolution = {
+            activeCollection: { ref: idRef("collection"), title: "Collection", items: [], catchAll: false },
+            availableCollections: [{ ref: idRef("collection"), title: "Collection" }],
+        };
+
+        it.each([
+            { isComputedAttributesEnabled: false, types: ["attribute", "fact", "measure"] },
+            {
+                isComputedAttributesEnabled: true,
+                types: ["attribute", "computedAttribute", "fact", "measure"],
+            },
+        ])(
+            "asks for types $types when enableComputedAttributes is $isComputedAttributesEnabled",
+            async ({ isComputedAttributesEnabled, types }) => {
+                const loadCollection = vi.fn((_options: ILoadCatalogCollectionOptions) => resolution);
+
+                await loadResolutionWith(loadCollection, isComputedAttributesEnabled).run();
+
+                const [{ backend: usedBackend, ...options }] = loadCollection.mock.calls[0];
+                expect(usedBackend).toBe(backend);
+                expect(options).toEqual({ workspace: projectId, surface: "adContextPanel", types, settings });
+            },
+        );
+
+        it("stores the resolution with one put and no reset before it", async () => {
+            const { effects } = await loadResolutionWith(() => resolution).run();
+
+            expect(effects.put).toEqual([put(setCatalogCollectionResolution(resolution))]);
+        });
+
+        it("stores null when the loader gives no collection", async () => {
+            await loadResolutionWith(() => null)
+                .put(setCatalogCollectionResolution(null))
+                .run();
+        });
+
+        function loadResolutionWith(
+            loadCollection: (options: ILoadCatalogCollectionOptions) => ICatalogCollectionResolution | null,
+            isComputedAttributesEnabled = false,
+        ) {
+            return expectSaga(loadCatalogCollectionResolution).provide([
+                [select(getProjectId), projectId],
+                [select(getFeatureFlagsState), settings],
+                [select(enableComputedAttributes), isComputedAttributesEnabled],
+                [
+                    matchers.call.fn(loadCatalogCollection),
+                    dynamic(({ args: [options] }: { args: [ILoadCatalogCollectionOptions] }) =>
+                        loadCollection(options),
+                    ),
+                ],
+            ]);
+        }
     });
 
     describe("loadParameters", () => {
@@ -678,3 +781,15 @@ describe("Catalog sagas", () => {
         });
     });
 });
+
+function indexOfPut(puts: PutEffect[], action: UnknownAction): number {
+    return puts.findIndex((effect) => _isEqual(effect, put(action)));
+}
+
+function deferred<T>() {
+    let resolve: (value: T) => void = () => {};
+    const promise = new Promise<T>((resolvePromise) => {
+        resolve = resolvePromise;
+    });
+    return { promise, resolve };
+}

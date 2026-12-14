@@ -22,6 +22,7 @@ import {
 
 import { ChatSkeleton } from "./ChatSkeleton.js";
 import { parseReferences } from "./completion/references.js";
+import { useConfig } from "./ConfigContext.js";
 import { useCustomization } from "./CustomizationContext.js";
 import { useFullscreenCheck } from "./hooks/useFullscreenCheck.js";
 import { ItemsGroup } from "./messages/ItemsGroup.js";
@@ -44,6 +45,7 @@ export function Messages({ initializing }: MessagesComponentProps) {
 
     const { scrollerRef } = useMessageScroller(conversationMessages);
     const { LandingScreenComponent } = useCustomization();
+    const { readOnly } = useConfig();
     const { isBigScreen, isSmallScreen, isFullscreen } = useFullscreenCheck();
     const intl = useIntl();
 
@@ -74,7 +76,7 @@ export function Messages({ initializing }: MessagesComponentProps) {
                 aria-relevant={isEmpty || isLoading ? undefined : "additions"}
                 aria-label={intl.formatMessage({ id: "gd.gen-ai.messages.label" })}
             >
-                {isEmpty ? <LandingScreenComponent /> : null}
+                {isEmpty && !readOnly ? <LandingScreenComponent /> : null}
                 {isLoading ? <ChatSkeleton /> : null}
                 {isLoading ? null : (
                     <ConversationMessages

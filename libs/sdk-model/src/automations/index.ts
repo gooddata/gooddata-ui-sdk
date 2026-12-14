@@ -12,7 +12,10 @@ import {
     type IExportDefinitionMetadataObjectDefinition,
 } from "../exports/index.js";
 import { type IMetadataObject, type IMetadataObjectDefinition } from "../ldm/metadata/types.js";
-import { type NotificationChannelDestinationType } from "../notificationChannels/index.js";
+import {
+    type NotificationChannelDashboardLinkVisibility,
+    type NotificationChannelDestinationType,
+} from "../notificationChannels/index.js";
 import { type Identifier, type ObjRef } from "../objRef/index.js";
 import { type IUnavailableReference } from "../objRef/unavailableReference.js";
 
@@ -104,6 +107,23 @@ export interface IAutomationMetadataObjectBase {
      * Undefined when the notification channel was not loaded with the automation.
      */
     notificationChannelDestinationType?: NotificationChannelDestinationType;
+
+    /**
+     * Custom dashboard URL of the notification channel, with the \{workspaceId\} and \{dashboardId\}
+     * placeholders.
+     *
+     * @remarks
+     * Undefined when the channel has none, or when it was not loaded with the automation.
+     */
+    notificationChannelCustomDashboardUrl?: string;
+
+    /**
+     * Dashboard link visibility of the notification channel.
+     *
+     * @remarks
+     * Undefined when the notification channel was not loaded with the automation.
+     */
+    notificationChannelDashboardLinkVisibility?: NotificationChannelDashboardLinkVisibility;
 
     /**
      * Export definitions of the automation (attachments).

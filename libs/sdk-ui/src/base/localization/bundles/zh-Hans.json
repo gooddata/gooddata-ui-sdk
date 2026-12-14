@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "错误：日期无效 — 请输入 {firstYear} 至 {lastYear} 年之间的日期。",
     "filters.staticPeriod.timeFormatHint": "使用时间格式 HH:MM；最大值为 23:59。",
     "filters.staticPeriod.timeFormatHintWithSeconds": "使用时间格式 HH:MM:SS；最大值为 23:59:59。",
+    "filters.staticPeriod.timeFormatLabel": "时间格式：HH:MM，最大值 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "时间格式：HH:MM:SS，最大值 23:59:59",
     "filters.date.accessibility.label.from": "选择日期自",
     "filters.date.accessibility.label.to": "选择日期至",
     "filters.date.accessibility.calendar.from": "选择开始日期",

@@ -9,6 +9,7 @@ import {
     type IChatConversationLocalItem,
     makeUserItem,
 } from "../../model.js";
+import { setFullscreenAction } from "../chatWindow/chatWindowSlice.js";
 import { type ChatEvent } from "../events.js";
 import {
     evaluateMessageCompleteAction,
@@ -25,6 +26,7 @@ import {
     onEvaluateMessageComplete,
     onEvaluateMessageStreaming,
     onEvent,
+    onFullscreenChanged,
     onNewConversationStarted,
     onNewMessage,
     onSaveVisualizationError,
@@ -187,6 +189,60 @@ describe("new conversation events", () => {
             threadId: undefined,
             conversation: fresh,
         });
+    });
+});
+
+describe("mode change events", () => {
+    function setup(modeProp?: "docked" | "fullscreen") {
+        const dispatch = vi.fn<(event: ChatEvent) => void>();
+        let mode = modeProp;
+        const optionsDispatcher = {
+            getMode: () => mode,
+            setMode: (next: "docked" | "fullscreen") => {
+                mode = next;
+            },
+        };
+        const setFullscreen = (isFullscreen: boolean) =>
+            runSaga(
+                {
+                    context: { eventDispatcher: { dispatch }, optionsDispatcher },
+                    getState: (): TestState => ({ messages: [], threadId: "thread-id" }),
+                },
+                onFullscreenChanged,
+                setFullscreenAction({ isFullscreen }),
+            ).toPromise();
+        const modes = () =>
+            dispatch.mock.calls.map(([event]) => (event.type === "onModeChange" ? event.mode : event.type));
+
+        return { setFullscreen, modes, applyModeProp: optionsDispatcher.setMode };
+    }
+
+    it("reports each change once", async () => {
+        const { setFullscreen, modes } = setup();
+
+        await setFullscreen(true);
+        await setFullscreen(true);
+        await setFullscreen(false);
+
+        expect(modes()).toEqual(["fullscreen", "docked"]);
+    });
+
+    it("does not report a change that follows the mode prop", async () => {
+        const { setFullscreen, modes, applyModeProp } = setup("docked");
+
+        applyModeProp("fullscreen");
+        await setFullscreen(true);
+
+        expect(modes()).toEqual([]);
+    });
+
+    it("reports a change back to the mode of an unchanged mode prop", async () => {
+        const { setFullscreen, modes } = setup("docked");
+
+        await setFullscreen(true);
+        await setFullscreen(false);
+
+        expect(modes()).toEqual(["fullscreen", "docked"]);
     });
 });
 

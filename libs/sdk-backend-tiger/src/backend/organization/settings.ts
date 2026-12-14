@@ -183,13 +183,6 @@ export class OrganizationSettingsService
         return this.setSetting("CONVERSATION_RETENTION_DAYS", { value: days });
     }
 
-    public async getConversationRetentionDays(): Promise<number | undefined> {
-        const settings = await this.getSettingByType("CONVERSATION_RETENTION_DAYS");
-        const content = settings.data.data[0]?.attributes?.content;
-        const days = unwrapSettingContent(content);
-        return typeof days === "number" ? days : undefined;
-    }
-
     public async setConversationExplorer(enabled: boolean): Promise<void> {
         return this.setSetting("CONVERSATION_EXPLORER", { value: enabled });
     }

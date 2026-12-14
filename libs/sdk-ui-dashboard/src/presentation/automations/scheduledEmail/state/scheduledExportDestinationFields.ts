@@ -2,14 +2,12 @@
 
 import {
     type IAutomationMetadataObjectDefinition,
-    type IAutomationRecipient,
     type INotificationChannelIdentifier,
     type INotificationChannelMetadataObject,
     type NotificationChannelDestinationType,
 } from "@gooddata/sdk-model";
 
 import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
-import { convertUserToAutomationRecipient } from "../../shared/utils/automationUtils.js";
 
 import { useScheduledExportDraft } from "./ScheduledExportDraftContext.js";
 
@@ -18,8 +16,8 @@ import { useScheduledExportDraft } from "./ScheduledExportDraftContext.js";
  */
 export interface IScheduledExportDestinationFields {
     /**
-     * A destination without recipients saves the schedule with its creator as the only recipient
-     * and with an empty subject and message, whatever the hidden fields hold.
+     * A destination without recipients saves the schedule with no recipients and with an empty
+     * subject and message, whatever the hidden fields hold. The backend runs it for its creator.
      */
     recipients: boolean;
     subject: boolean;
@@ -81,24 +79,17 @@ export function useScheduledExportDestinationFields(): IScheduledExportDestinati
 
 /**
  * The automation as it is saved to the given destination.
- *
- * @remarks
- * The creator of a stored automation stays its only recipient when someone else, such as a workspace
- * manager, saves it: the backend runs such a destination only for the creator.
  */
 export function toSavedAutomation<T extends IAutomationMetadataObjectDefinition>(
     automation: T,
     fields: IScheduledExportDestinationFields,
-    signedInUser: IAutomationRecipient,
 ): T {
     if (fields.recipients) {
         return automation;
     }
     return {
         ...automation,
-        recipients: [
-            automation.createdBy ? convertUserToAutomationRecipient(automation.createdBy) : signedInUser,
-        ],
+        recipients: [],
         details: { ...automation.details, subject: "", message: "" },
     };
 }

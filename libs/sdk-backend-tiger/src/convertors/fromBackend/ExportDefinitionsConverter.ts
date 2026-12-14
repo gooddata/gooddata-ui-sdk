@@ -279,7 +279,7 @@ export const convertSlidesExportRequest = (
             content: {
                 visualizationObject: widgetIds?.[0] ?? "",
                 dashboard: dashboardId,
-                widget: tigerMetadata?.widget,
+                widget: tigerMetadata?.widget ?? widgetIds[0],
                 filters: convertTigerToSdkFilters(tigerMetadata?.filters),
                 ...(tigerMetadata?.parametersByTab ? { parametersByTab: tigerMetadata.parametersByTab } : {}),
             },

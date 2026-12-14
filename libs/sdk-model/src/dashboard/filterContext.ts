@@ -440,7 +440,7 @@ export interface IDashboardAbsoluteGranularityDateFilter {
 }
 
 /**
- * Date filter of the filter context whose period comes from a date range parameter.
+ * Date filter of the filter context whose date range comes from a date range parameter.
  *
  * @remarks
  * The date data set is optional, as in {@link IDashboardDateFilter}.
@@ -448,9 +448,12 @@ export interface IDashboardAbsoluteGranularityDateFilter {
  * @alpha
  */
 export interface IDashboardParameterizedDateFilter {
+    /**
+     * Body of the filter: the optional date data set and the date range parameter.
+     */
     dashboardParameterizedDateFilter: IDashboardDateFilterBodyBase & {
         /**
-         * Date range parameter that holds the period
+         * Date range parameter whose date range the filter uses
          */
         parameter: ObjRef;
     };
@@ -678,9 +681,9 @@ export interface IDashboardParameterizedDateFilterOptions extends IParameterized
 }
 
 /**
- * Creates a new dashboard date filter that takes its period from a date range parameter.
+ * Creates a new dashboard date filter that takes its date range from a date range parameter.
  *
- * @param parameter - ref or identifier of the date range parameter that holds the period
+ * @param parameter - ref or identifier of the date range parameter
  * @param options - date data set, local identifier and empty values handling of the filter
  * @alpha
  */

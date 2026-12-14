@@ -298,15 +298,18 @@ export type IAbsoluteGranularityDateFilterBody = IIdentifiableFilter & {
 } & DatePeriodRange;
 
 /**
- * Filters results to the period held by a date range parameter.
+ * Filters results to the date range held by a date range parameter.
  *
  * @remarks
  * The filter holds only a reference to the parameter. The backend resolves the parameter's current
- * period at every execution, so the filter follows changes of the parameter value.
+ * date range at every execution, so the filter follows changes of the parameter value.
  *
  * @public
  */
 export interface IParameterizedDateFilter {
+    /**
+     * Body of the filter: the date data set and the date range parameter.
+     */
     parameterizedDateFilter: IParameterizedDateFilterBody;
 }
 
@@ -322,7 +325,7 @@ export interface IParameterizedDateFilterBody extends IIdentifiableFilter {
     dataSet: ObjRef;
 
     /**
-     * Date range parameter that holds the period
+     * Date range parameter whose date range the filter uses
      */
     parameter: ObjRef;
 

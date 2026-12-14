@@ -3,6 +3,7 @@
 import { type IconType, type TooltipArrowPlacement, UiIconButton, UiTooltip } from "@gooddata/sdk-ui-kit";
 
 type HeaderIconProps = {
+    id?: string;
     icon: IconType;
     tooltip?: string;
     onClick?: () => void;
@@ -10,7 +11,7 @@ type HeaderIconProps = {
     arrowPlacement?: TooltipArrowPlacement;
 };
 
-export function HeaderIcon({ tooltip, icon, onClick, disabled, arrowPlacement }: HeaderIconProps) {
+export function HeaderIcon({ id, tooltip, icon, onClick, disabled, arrowPlacement }: HeaderIconProps) {
     return (
         <div>
             <UiTooltip
@@ -20,6 +21,7 @@ export function HeaderIcon({ tooltip, icon, onClick, disabled, arrowPlacement }:
                 triggerBy={["focus", "hover"]}
                 anchor={
                     <UiIconButton
+                        id={id}
                         icon={icon}
                         size="medium"
                         isDisabled={disabled}

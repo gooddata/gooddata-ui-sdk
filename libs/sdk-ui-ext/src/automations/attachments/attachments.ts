@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { layoutWidgets } from "@gooddata/sdk-backend-spi";
+import { type IUnavailableDashboardReference, layoutWidgets } from "@gooddata/sdk-backend-spi";
 import {
     type DashboardAttachmentType,
     type IAutomationMetadataObject,
@@ -15,6 +15,7 @@ import {
     insightVisualizationType,
     isExportDefinitionDashboardRequestPayload,
     isExportDefinitionVisualizationObjectRequestPayload,
+    isIdentifierRef,
     isInsightWidget,
     isVisualizationSwitcherWidget,
     objRefToString,
@@ -39,6 +40,10 @@ export interface IAutomationAttachment {
 
 export interface IAutomationAttachmentItem extends IAutomationAttachment {
     visualizationType?: string;
+    /**
+     * The user may not read the visualization of this widget, so the list must not name it.
+     */
+    isRestricted: boolean;
 }
 
 export interface IAutomationAttachmentGroup {
@@ -67,6 +72,18 @@ export interface IAttachmentsDashboardLayout {
      * Chart types by insight id, for an export that is stored without its widget.
      */
     visualizationTypes: Record<string, string>;
+    /**
+     * Widgets whose visualization the current user may not read.
+     */
+    restrictedWidgetIds: string[];
+    /**
+     * Identifiers of the visualizations the current user may not read, for an export that is stored without its widget.
+     */
+    restrictedInsightIds: string[];
+    /**
+     * Widget titles by widget id, for an export that is stored without a title and a file name.
+     */
+    widgetTitles?: Record<string, string>;
 }
 
 const FORMAT_ORDER: Record<AutomationAttachmentKind, AutomationAttachmentFormat[]> = {
@@ -107,6 +124,8 @@ const sortFormats = (
     return [...formats].sort((a, b) => rank(a) - rank(b));
 };
 
+const nonBlank = (value: string | undefined): string | undefined => (value?.trim() ? value : undefined);
+
 export const getAutomationAttachments = (automation: IAutomationMetadataObject): IAutomationAttachment[] => {
     const attachments = new Map<string, IAutomationAttachment>();
 
@@ -128,9 +147,10 @@ export const getAutomationAttachments = (automation: IAutomationMetadataObject):
         if (isExportDefinitionDashboardRequestPayload(payload)) {
             const id = payload.content.dashboard;
             const title =
-                (automation.dashboard?.id === id ? automation.dashboard.title : undefined) ??
-                definition.title ??
-                payload.fileName;
+                nonBlank(automation.dashboard?.id === id ? automation.dashboard.title : undefined) ??
+                nonBlank(definition.title) ??
+                nonBlank(payload.fileName) ??
+                "";
             add(getExportDefinitionObjectKey(definition), { kind: "dashboard", id, title }, payload.format);
         } else if (isExportDefinitionVisualizationObjectRequestPayload(payload)) {
             const { widget, visualizationObject } = payload.content;
@@ -139,7 +159,7 @@ export const getAutomationAttachments = (automation: IAutomationMetadataObject):
                 {
                     kind: "widget",
                     id: widget || visualizationObject || definition.id,
-                    title: definition.title ?? payload.fileName,
+                    title: nonBlank(definition.title) ?? nonBlank(payload.fileName) ?? "",
                     insightId: visualizationObject,
                 },
                 payload.format,
@@ -155,11 +175,13 @@ export const getAutomationAttachments = (automation: IAutomationMetadataObject):
 
 interface ILayoutWidget {
     id: string;
+    title?: string;
     insight?: ObjRef;
 }
 
 const toLayoutWidget = (widget: IInsightWidget): ILayoutWidget => ({
     id: widget.identifier,
+    title: widget.title,
     insight: widget.insight,
 });
 
@@ -169,7 +191,10 @@ const collectWidgets = (layout: IDashboardLayout | undefined): ILayoutWidget[] =
     }
     return layoutWidgets(layout).flatMap((widget) => {
         if (isVisualizationSwitcherWidget(widget)) {
-            return [{ id: widget.identifier }, ...widget.visualizations.map(toLayoutWidget)];
+            return [
+                { id: widget.identifier, title: widget.title },
+                ...widget.visualizations.map(toLayoutWidget),
+            ];
         }
         return isInsightWidget(widget) ? [toLayoutWidget(widget)] : [];
     });
@@ -178,6 +203,7 @@ const collectWidgets = (layout: IDashboardLayout | undefined): ILayoutWidget[] =
 export const getAttachmentsDashboardLayout = (
     dashboard: Pick<IDashboard, "tabs" | "layout">,
     insights: IInsight[],
+    unavailable: IUnavailableDashboardReference[] = [],
 ): IAttachmentsDashboardLayout => {
     const tabWidgets = dashboard.tabs?.length
         ? dashboard.tabs.map((tab) => ({
@@ -211,7 +237,34 @@ export const getAttachmentsDashboardLayout = (
         });
     });
 
-    return { tabs, widgetVisualizationTypes, visualizationTypes };
+    const widgetTitles: Record<string, string> = {};
+    tabWidgets.forEach(({ widgets }) => {
+        widgets.forEach(({ id, title }) => {
+            if (nonBlank(title)) {
+                widgetTitles[id] = title!;
+            }
+        });
+    });
+
+    const forbidden = unavailable.filter((entry) => entry.type === "insight" && entry.reason === "forbidden");
+    const forbiddenRefs = new Set(forbidden.map((entry) => objRefToString(entry.ref)));
+    const restrictedInsightIds = forbidden.flatMap((entry) =>
+        isIdentifierRef(entry.ref) ? [entry.ref.identifier] : [],
+    );
+    const restrictedWidgetIds = tabWidgets.flatMap(({ widgets }) =>
+        widgets
+            .filter(({ insight }) => insight && forbiddenRefs.has(objRefToString(insight)))
+            .map(({ id }) => id),
+    );
+
+    return {
+        tabs,
+        widgetVisualizationTypes,
+        visualizationTypes,
+        restrictedWidgetIds,
+        restrictedInsightIds,
+        widgetTitles,
+    };
 };
 
 // Only CSV exports store the insight; the other formats store the widget id in its place.
@@ -222,7 +275,8 @@ const getVisualizationType = (
     layout?.widgetVisualizationTypes[attachment.id] ??
     (attachment.insightId ? layout?.visualizationTypes[attachment.insightId] : undefined);
 
-const byTitle = (a: IAutomationAttachment, b: IAutomationAttachment) => a.title.localeCompare(b.title);
+const byTitle = (a: IAutomationAttachmentItem, b: IAutomationAttachmentItem) =>
+    a.title.localeCompare(b.title);
 
 /**
  * Groups attachments the way the attachment picker lists them: the dashboard first, then the widgets of
@@ -236,14 +290,23 @@ export const groupAutomationAttachments = (
 
     const dashboards = attachments.filter((attachment) => attachment.kind === "dashboard");
     if (dashboards.length > 0) {
-        groups.push({ kind: "dashboard", id: "dashboard", items: dashboards });
+        groups.push({
+            kind: "dashboard",
+            id: "dashboard",
+            items: dashboards.map((d) => ({ ...d, isRestricted: false })),
+        });
     }
 
     const widgets: IAutomationAttachmentItem[] = attachments
         .filter((attachment) => attachment.kind === "widget")
         .map((attachment) => ({
             ...attachment,
+            title: nonBlank(attachment.title) ?? layout?.widgetTitles?.[attachment.id] ?? attachment.title,
             visualizationType: getVisualizationType(attachment, layout),
+            isRestricted:
+                !!layout &&
+                (layout.restrictedWidgetIds.includes(attachment.id) ||
+                    (!!attachment.insightId && layout.restrictedInsightIds.includes(attachment.insightId))),
         }));
     if (widgets.length === 0) {
         return groups;
@@ -262,7 +325,9 @@ export const groupAutomationAttachments = (
         });
         return { tab, items };
     });
-    const unplaced = widgets.filter((widget) => !placedIds.has(widget.id)).sort(byTitle);
+    const unplaced = widgets
+        .filter((widget) => !placedIds.has(widget.id))
+        .sort((a, b) => Number(a.isRestricted) - Number(b.isRestricted) || byTitle(a, b));
 
     const hasTabs = (layout?.tabs.length ?? 0) > 1;
     if (hasTabs) {

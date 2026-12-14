@@ -55,6 +55,12 @@ export type VariantBare = "bare";
 
 /**
  * @internal
+ * Icon button variant for the main action of a raised surface. It has the primary color and a shadow.
+ */
+export type VariantElevated = "elevated";
+
+/**
+ * @internal
  * Button variant for inline dropdown triggers — no underline, text truncation, non-shrinking icon
  */
 export type VariantDropdownInline = "dropdownInline";

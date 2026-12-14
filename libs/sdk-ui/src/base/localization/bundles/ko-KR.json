@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "오류: 잘못된 날짜 — {firstYear}년부터 {lastYear}년 사이의 날짜를 사용하세요.",
     "filters.staticPeriod.timeFormatHint": "시간 형식 HH:MM 사용; 최대 값은 23:59",
     "filters.staticPeriod.timeFormatHintWithSeconds": "시간 형식 HH:MM:SS 사용; 최대값은 23:59:59입니다.",
+    "filters.staticPeriod.timeFormatLabel": "시간 형식: HH:MM, 최댓값 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "시간 형식: HH:MM:SS, 최댓값 23:59:59",
     "filters.date.accessibility.label.from": "날짜 선택",
     "filters.date.accessibility.label.to": "날짜 선택 대상",
     "filters.date.accessibility.calendar.from": "시작 날짜 선택",

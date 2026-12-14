@@ -1,0 +1,40 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-spi: PreviousPeriodOpenRangeError reports a metric compared with its previous period over a date range without a start or an end. It can carry the response body and the trace ID.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-tiger: The OPEN_ENDED_RANGE_IN_POP_MEASURE execution error becomes PreviousPeriodOpenRangeError with the response body and the trace ID.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui: Visualizations explain that a comparison with the previous period needs a date range with a start and an end.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-charts: Repeater shows the message of the error its execution fails with instead of the generic one.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-pivot: PivotTableNext shows the message of the error its execution fails with instead of the generic one.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: Widgets explain that a comparison with the previous period needs a date range with a start and an end.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-analytical-designer: Analytical Designer explains that a comparison with the previous period needs a date range with a start and an end, and shows the trace ID of the request.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

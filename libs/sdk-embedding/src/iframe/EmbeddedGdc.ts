@@ -140,15 +140,23 @@ export interface IAbsoluteGranularityDateFilter {
  * period at every execution.
  *
  * @remarks
- * Analytical Designer accepts it in the `setFilterContext` command. Dashboards do not accept it yet and
- * reject it with an error.
+ * Dashboards and Analytical Designer accept it in the `setFilterContext` command and send it in the
+ * `filterContextChanged` event. In the filters of `drillToUrlResolved`, a dashboard sends the days the
+ * period covers instead, and sends this filter only when it does not know them.
+ *
+ * A dashboard rejects a command that sets a period it does not hold when the workspace does not have the
+ * period, when its date filter does not list the period (a granularity the dashboard hides, or a period
+ * shorter than a day), and, with the `enableDateRangeParameters` setting off, for any period. With the
+ * setting on, it applies any period when it could not load the periods of the workspace. An event has the
+ * period whenever the dashboard or the insight has it, also with the setting off.
  *
  * @public
  */
 export interface IParameterizedDateFilter {
     parameterizedDateFilter: {
         /**
-         * Date data set of the filter. Analytical Designer requires it.
+         * Date data set of the filter. Without it, the filter is the common date filter of a dashboard.
+         * Analytical Designer requires it.
          */
         dataSet?: ObjQualifier;
         /**
@@ -161,6 +169,12 @@ export interface IParameterizedDateFilter {
          */
         emptyValueHandling?: EmptyValues;
     };
+    /**
+     * Configures the visibility mode of the date filter.
+     *
+     * @alpha
+     */
+    mode?: DashboardDateFilterConfigMode;
     /**
      * Local identifier of the date filter.
      *

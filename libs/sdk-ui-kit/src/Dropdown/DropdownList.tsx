@@ -176,8 +176,12 @@ function DefaultNoDataComponent({ hasNoMatchingData }: { hasNoMatchingData: bool
     return (
         <NoData
             hasNoMatchingData={hasNoMatchingData}
-            notFoundLabel={intl.formatMessage({ id: "gs.noData.noMatchingData" })}
-            noDataLabel={intl.formatMessage({ id: "gs.noData.noDataAvailable" })}
+            notFoundLabel={intl.formatMessage({
+                id: "gs.noData.noMatchingData",
+            })}
+            noDataLabel={intl.formatMessage({
+                id: "gs.noData.noDataAvailable",
+            })}
         />
     );
 }
@@ -282,6 +286,10 @@ export function DropdownList<T>({
     };
 
     const hasOptionIds = accessibilityConfig?.role === "listbox" && !!getItemKey;
+    const isListRole =
+        !accessibilityConfig?.role ||
+        accessibilityConfig.role === "listbox" ||
+        accessibilityConfig.role === "list";
     const isCombobox = !!showSearch && hasOptionIds;
     const isListShown = !isLoading && itemsCount > 0;
     const listboxId = useIdPrefixed("dropdown-listbox");
@@ -485,15 +493,16 @@ export function DropdownList<T>({
                                           : undefined
                                 }
                                 listboxProps={
-                                    accessibilityConfig?.role === "listbox" ||
-                                    accessibilityConfig?.role === "list"
+                                    isListRole
                                         ? {
                                               id: isCombobox ? listboxId : undefined,
                                               "aria-label": accessibilityConfig?.ariaLabel,
                                               "aria-labelledby": accessibilityConfig?.ariaLabelledBy,
                                           }
-                                        : undefined
+                                        : // the wrapper owns another role (e.g. menu): keep the list layers presentational
+                                          { role: "presentation" }
                                 }
+                                hasRolelessItems={!isListRole}
                             >
                                 {(item) => {
                                     const rowIndex = items.indexOf(item);
@@ -518,24 +527,9 @@ export function DropdownList<T>({
                                 id={id}
                                 style={{ width: listWidth }}
                                 className={listClassNames}
-                                role={
-                                    accessibilityConfig?.role === "listbox" ||
-                                    accessibilityConfig?.role === "list"
-                                        ? undefined
-                                        : accessibilityConfig?.role
-                                }
-                                aria-label={
-                                    accessibilityConfig?.role === "listbox" ||
-                                    accessibilityConfig?.role === "list"
-                                        ? undefined
-                                        : accessibilityConfig?.ariaLabel
-                                }
-                                aria-labelledby={
-                                    accessibilityConfig?.role === "listbox" ||
-                                    accessibilityConfig?.role === "list"
-                                        ? undefined
-                                        : accessibilityConfig?.ariaLabelledBy
-                                }
+                                role={isListRole ? undefined : accessibilityConfig?.role}
+                                aria-label={isListRole ? undefined : accessibilityConfig?.ariaLabel}
+                                aria-labelledby={isListRole ? undefined : accessibilityConfig?.ariaLabelledBy}
                             >
                                 {hasOptionIds ? (
                                     <ScopedIdStore value={scopedIdStoreValue}>{list}</ScopedIdStore>

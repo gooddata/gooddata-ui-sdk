@@ -28,12 +28,15 @@ export interface IScalarParameterMetadataObject extends IParameterMetadataObject
 }
 
 /**
- * Parameter metadata object whose definition is a {@link IDateRangeParameterDefinition}: a named period
- * that date filters reference.
+ * Parameter metadata object whose definition is a {@link IDateRangeParameterDefinition}: a date range
+ * parameter that date filters reference.
  *
  * @alpha
  */
 export interface IDateRangeParameterMetadataObject extends IParameterMetadataObject {
+    /**
+     * Definition of the parameter, with the date range it holds.
+     */
     definition: IDateRangeParameterDefinition;
 }
 
@@ -63,7 +66,7 @@ export type IParameterDefinition =
  *
  * @remarks
  * A {@link IDateRangeParameterDefinition} is not scalar: date filters reference it, and the backend
- * resolves its period during execution.
+ * resolves its date range during execution.
  *
  * @alpha
  */
@@ -145,7 +148,7 @@ export interface IStringParameterConstraints {
 }
 
 /**
- * Granularity of the period held by a {@link IDateRangeParameterDefinition}.
+ * Granularity of the date range held by a {@link IDateRangeParameterDefinition}.
  *
  * @remarks
  * The calendar granularities that date filters use (see {@link DateFilterGranularity}), except that a
@@ -167,31 +170,49 @@ export type DateRangeParameterGranularity = Extract<
 >;
 
 /**
- * Period held by a {@link IDateRangeParameterDefinition}.
+ * Date range held by a {@link IDateRangeParameterDefinition}.
  *
  * @remarks
  * `from` and `to` are inclusive backend period literals in the format of the granularity: `"2025"` for
  * `GDC.time.year`, `"2025-3"` for `GDC.time.quarter`, `"2025-08"` for `GDC.time.month`, `"2025-33"` for
  * `GDC.time.week` (the ISO-8601 week number), `"2025-08-14"` for `GDC.time.date`, `"2025-08-14 09"` for
  * `GDC.time.hour`, `"2025-08-14 09:30"` for `GDC.time.minute` and `"2025-08-14 09:30:15"` for
- * `GDC.time.second`. A missing end leaves the period unbounded on that side. The backend does not
+ * `GDC.time.second`. A missing end leaves the date range unbounded on that side. The backend does not
  * guarantee that at least one end is set.
  *
  * @public
  */
 export interface IDateRangeParameterPeriod {
+    /**
+     * Granularity of the date range. `from` and `to` are written in its format.
+     */
     granularity: DateRangeParameterGranularity;
+
+    /**
+     * First period of the range, included. Missing when the range is open at the start.
+     */
     from?: string;
+
+    /**
+     * Last period of the range, included. Missing when the range is open at the end.
+     */
     to?: string;
 }
 
 /**
- * Date range parameter definition. It holds one named period that date filters reference.
+ * Date range parameter definition. It holds one date range that date filters reference.
  *
  * @public
  */
 export interface IDateRangeParameterDefinition {
+    /**
+     * Type of the parameter.
+     */
     type: "DATE_RANGE";
+
+    /**
+     * Date range the parameter holds.
+     */
     defaultValue: IDateRangeParameterPeriod;
 }
 

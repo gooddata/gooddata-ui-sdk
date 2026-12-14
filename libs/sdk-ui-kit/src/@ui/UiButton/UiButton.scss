@@ -99,6 +99,20 @@
                 padding-right: var(--gd-spacing-15px);
             }
         }
+
+        &-xlarge {
+            height: var(--gd-button-XL);
+            padding: 0 24px;
+            font-size: 16px;
+
+            &#{$root}--hasIconBefore {
+                padding-left: var(--gd-spacing-20px);
+            }
+
+            &#{$root}--hasIconAfter {
+                padding-right: var(--gd-spacing-20px);
+            }
+        }
     }
 
     /**
@@ -324,7 +338,6 @@
         &-tooltip {
             --gd-icon-fill-color: var(--gd-palette-complementary-0);
             color: var(--gd-palette-complementary-0);
-            opacity: 0.8;
 
             padding: 0;
             text-decoration: underline;
@@ -337,7 +350,7 @@
                 &:active,
                 &#{$root}--isSelected {
                     --gd-icon-fill-color: var(--gd-palette-complementary-0);
-                    opacity: 1;
+                    text-decoration-thickness: 2px;
 
                     color: var(--gd-palette-complementary-0);
                 }

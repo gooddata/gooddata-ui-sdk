@@ -8,7 +8,7 @@ import { wrapWithTheme } from "../themeWrapper.js";
 
 const propCombination = propCombinationsFor({ label: "Apply" } as IUiButtonProps);
 
-const allSizes = propCombination("size", ["small", "medium", "large"]);
+const allSizes = propCombination("size", ["small", "medium", "large", "xlarge"]);
 const allVariants = propCombination("variant", [
     "primary",
     "secondary",
@@ -25,7 +25,7 @@ const allIconRight = propCombination("iconAfter", ["check", "plus", "sync"]);
 const disabled = propCombination("isDisabled", [true]);
 
 const pendingPropCombination = propCombinationsFor({ label: "Apply", isPending: true } as IUiButtonProps);
-const allPendingSizes = pendingPropCombination("size", ["small", "medium", "large"]);
+const allPendingSizes = pendingPropCombination("size", ["small", "medium", "large", "xlarge"]);
 const allPendingIconLeft = pendingPropCombination("iconBefore", ["check"]);
 const allPendingIconRight = pendingPropCombination("iconAfter", ["check"]);
 

@@ -16,6 +16,7 @@ import {
     type IAbsoluteGranularityDateFilter,
     type IDashboardAttributeFilter,
     type IFilterContextContent,
+    type IParameterizedDateFilter,
     type IRemoveFilterContextContent,
     type IResolvedFilterValues,
 } from "./EmbeddedGdc.js";
@@ -1079,16 +1080,24 @@ export type KdFilterContextChangedData = IGdcKdMessageEnvelope<
  *
  * @remarks
  * A date filter on whole weeks, months, quarters or years comes as {@link IAbsoluteGranularityDateFilter},
- * without a date data set, as the other date filters here. Its 'from' and 'to' are periods of the
- * granularity, not days, so it is not a {@link DashboardDateFilter}; tell it by
+ * without a date data set, as the absolute and relative date filters here. Its 'from' and 'to' are periods
+ * of the granularity, not days, so it is not a {@link DashboardDateFilter}; tell it by
  * {@link isAbsoluteGranularityDateFilter}. It is sent whenever the dashboard has it, also where the
  * `enableAbsoluteDateFilterGranularity` setting that allows creating it is off.
+ *
+ * A date filter set to a period comes as the days the period covers, as the dashboard loaded the period,
+ * an absolute date filter like any other. When the dashboard does not know these days (the period is not
+ * available, its range is not valid, is open on one side or is shorter than a day), it comes as
+ * {@link IParameterizedDateFilter}: the reference to the period and the date data set it filters the
+ * drilled widget by, also when it is the common date filter of the dashboard. Tell it by its
+ * `parameterizedDateFilter` key.
  *
  * @public
  */
 export type KdDrillToUrlFilters = Array<
     | DashboardDateFilter
     | IAbsoluteGranularityDateFilter
+    | IParameterizedDateFilter
     | IDashboardAttributeFilter
     | DashboardTextAttributeFilter
 >;
@@ -1113,6 +1122,7 @@ export interface IKdDrillToUrlResolvedDataBody {
      * Note: You can use the type guards defined in EmbeddedGdc.js to test the type of the filter.
      * For instance, you can call data.filters.find(isDashboardDateFilter) to get the date filter. A date
      * filter on whole weeks, months, quarters or years is found by isAbsoluteGranularityDateFilter instead.
+     * A date filter set to a period whose days are not known has the parameterizedDateFilter key.
      */
     filters: KdDrillToUrlFilters;
     resolvedFilterValues?: IResolvedFilterValues;

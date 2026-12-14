@@ -202,6 +202,13 @@ export function useArbitraryValuesInput({
 
     const handleKeyDown = useCallback(
         (event: KeyboardEvent) => {
+            if (shouldShowAutocompleteDropdown && isEscapeKey(event)) {
+                event.preventDefault();
+                event.stopPropagation();
+                setAutocompleteDismissed(true);
+                setActiveAutocompleteIndex(null);
+                return;
+            }
             if (isAutocompleteOpen) {
                 if (isArrowDownKey(event)) {
                     event.preventDefault();
@@ -217,12 +224,6 @@ export function useArbitraryValuesInput({
                     );
                     return;
                 }
-                if (isEscapeKey(event)) {
-                    event.preventDefault();
-                    setAutocompleteDismissed(true);
-                    setActiveAutocompleteIndex(null);
-                    return;
-                }
             }
             if (isEnterKey(event) && inputValue.trim()) {
                 event.preventDefault();
@@ -235,6 +236,7 @@ export function useArbitraryValuesInput({
             }
         },
         [
+            shouldShowAutocompleteDropdown,
             isAutocompleteOpen,
             filteredSuggestions,
             inputValue,

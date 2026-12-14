@@ -18,3 +18,8 @@ export {
 export { type ISequencedAppEvent } from "./components/hooks/useAppEventSync.js";
 export { clearThreadAction, newMessageAction, setSelectedAgentAction };
 export { GenAIStandaloneInput, type GenAIStandaloneInputProps } from "./components/GenAIStandaloneInput.js";
+export {
+    GenAIReadOnlyConversation,
+    type IGenAIReadOnlyConversationProps,
+} from "./components/GenAIReadOnlyConversation.js";
+export { type IGenAIConversationLoader } from "./store/sideEffects/conversationReadOnly.js";

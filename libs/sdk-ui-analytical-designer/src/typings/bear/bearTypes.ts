@@ -853,7 +853,11 @@ export interface IRankingFilter {
     };
 }
 
-export type DateFilterItem = IAbsoluteDateFilter | IRelativeDateFilter | IAbsoluteGranularityDateFilter;
+export type DateFilterItem =
+    | IAbsoluteDateFilter
+    | IRelativeDateFilter
+    | IAbsoluteGranularityDateFilter
+    | IVisualizationObjectParameterizedDateFilter;
 
 export type AttributeFilterItem = IPositiveAttributeFilter | INegativeAttributeFilter;
 

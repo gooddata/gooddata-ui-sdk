@@ -38,7 +38,7 @@ import { type ICatalogListProps } from "../CatalogList.js";
 import { type ICatalogVisualProps } from "../CatalogVisual.js";
 import { isCatalogItemRef } from "../utils/equals.js";
 
-import { createOrganizedCatalogItem } from "./GroupHook.js";
+import { createOrganizedCatalogItem, useFlatItems } from "./GroupHook.js";
 import { useTabs } from "./TabsHook.js";
 
 const matcher = customMatcher(["name", "title"]);
@@ -73,6 +73,8 @@ export function useCatalogSearch() {
         selectedTabNames,
         objectTypes,
     } = useTabs(items, allItems, true, isLocationIconEnabled, geoLabelType);
+    const flatItems = useFlatItems(tabAvailableItems, isLocationIconEnabled, geoLabelType);
+    const allFlatItems = useFlatItems(tabAllItems, isLocationIconEnabled, geoLabelType, tabAvailableItems);
 
     const itemBuilder = useCallback<HybridSearchItemBuilder<IOrganizedCatalogItem>>(
         (_, { ref }) => {
@@ -110,6 +112,8 @@ export function useCatalogSearch() {
         requestCatalogRefresh,
         tabAvailableItems,
         tabAllItems,
+        flatItems,
+        allFlatItems,
         onTabChanged,
         tabs,
         tabShowDateItem,
@@ -123,11 +127,9 @@ export function useCatalogSearch() {
 
 export function useCatalogSearchResults(
     catalogSearch: ReturnType<typeof useCatalogSearch>,
-    flatItems: ReadonlyArray<IOrganizedCatalogItem>,
-    allFlatItems: ReadonlyArray<IOrganizedCatalogItem>,
-    itemGroups: ReadonlyArray<IOrganizedCatalogGroup>,
+    itemGroups?: ReadonlyArray<IOrganizedCatalogGroup>,
 ) {
-    const { search, searchState } = catalogSearch;
+    const { search, searchState, flatItems, allFlatItems } = catalogSearch;
     const intl = useIntl();
 
     const {
@@ -142,7 +144,7 @@ export function useCatalogSearchResults(
             search({
                 items: flatItems,
                 allItems: allFlatItems,
-                itemGroups: itemGroups,
+                itemGroups,
                 keywords: [intl.formatMessage({ id: "date" })],
             }),
         [allFlatItems, flatItems, intl, itemGroups, search],

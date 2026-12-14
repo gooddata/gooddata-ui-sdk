@@ -6,10 +6,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import { type IInsightWidget, idRef } from "@gooddata/sdk-model";
 import {
+    BadRequestSdkError,
     DataTooLargeToComputeSdkError,
     DataTooLargeToDisplaySdkError,
     type GoodDataSdkError,
     NoDataSdkError,
+    PreviousPeriodOpenRangeSdkError,
     ProtectedReportSdkError,
     UnexpectedSdkError,
 } from "@gooddata/sdk-ui";
@@ -18,6 +20,7 @@ import { CustomError } from "./CustomError.js";
 import { DataTooLargeError } from "./DataTooLargeError.js";
 import { NoDataError } from "./NoDataError.js";
 import { OtherError } from "./OtherError.js";
+import { PreviousPeriodOpenRangeError } from "./PreviousPeriodOpenRangeError.js";
 
 function HostPlaceholder() {
     return <div>Host restricted placeholder</div>;
@@ -45,6 +48,8 @@ const messages = {
     "visualization.empty.headline": "Empty Headline",
     "visualization.error.headline": "Other Error Headline",
     "visualization.error.text": "Other Error Text",
+    "visualization.ErrorMessagePreviousPeriodOpenRange": "Previous Period Open Range Headline",
+    "visualization.ErrorDescriptionPreviousPeriodOpenRange": "Previous Period Open Range Text",
 };
 
 describe("CustomError", () => {
@@ -75,9 +80,25 @@ describe("CustomError", () => {
         ],
         [NoDataSdkError.name, NoDataError, new NoDataSdkError(), "Empty Headline", "", false],
         [
+            PreviousPeriodOpenRangeSdkError.name,
+            PreviousPeriodOpenRangeError,
+            new PreviousPeriodOpenRangeSdkError(),
+            "Previous Period Open Range Headline",
+            "Previous Period Open Range Text",
+            true,
+        ],
+        [
             UnexpectedSdkError.name,
             OtherError,
             new UnexpectedSdkError(),
+            "Other Error Headline",
+            "Other Error Text",
+            true,
+        ],
+        [
+            BadRequestSdkError.name,
+            OtherError,
+            new BadRequestSdkError(),
             "Other Error Headline",
             "Other Error Text",
             true,

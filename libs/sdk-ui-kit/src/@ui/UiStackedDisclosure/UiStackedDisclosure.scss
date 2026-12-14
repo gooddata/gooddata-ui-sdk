@@ -1,0 +1,252 @@
+// (C) 2026 GoodData Corporation
+
+.gd-ui-kit-stacked-disclosure {
+    $root: &;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    isolation: isolate;
+    text-align: left;
+
+    // Room for the control and the stack layers, which hang below the surface.
+    &--hasHiddenItems {
+        padding-bottom: 28px;
+    }
+
+    &--hasHiddenItems #{$root}__face {
+        padding-bottom: 16px;
+    }
+
+    &__face {
+        grid-area: 1 / 1 / 2 / -1;
+        min-width: 0;
+        padding: 8px;
+        border-radius: var(--gd-radius-surface);
+        background-color: var(--gd-palette-complementary-0);
+        box-shadow: var(--gd-elevation-level0);
+        transition: background-color var(--gd-motion-duration-fast) var(--gd-motion-easing-out);
+    }
+
+    &--isDocked #{$root}__face {
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
+
+    &__visible,
+    &__list {
+        display: grid;
+        gap: 4px;
+    }
+
+    &__more {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows var(--gd-motion-duration-expand) var(--gd-motion-easing-out);
+    }
+
+    &__more-clip {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    &__list {
+        padding-block: 4px 8px;
+    }
+
+    &__item {
+        opacity: 0;
+        translate: 0 8px;
+        transition:
+            opacity var(--gd-motion-duration-fast) var(--gd-motion-easing-out),
+            translate var(--gd-motion-duration-fast) var(--gd-motion-easing-out);
+    }
+
+    &__layers {
+        position: absolute;
+        z-index: -1;
+        // The layers start at the lower edge of the surface. The root has padding below that edge.
+        bottom: 8px;
+        inset-inline: 12px;
+        height: 20px;
+        pointer-events: none;
+        transition: opacity var(--gd-motion-duration-expand) var(--gd-motion-easing-out);
+    }
+
+    &__layer {
+        position: absolute;
+        top: -12px;
+        inset-inline: 0;
+        height: 20px;
+        border-radius: 0 0 var(--gd-radius-surface) var(--gd-radius-surface);
+        background-color: color-mix(
+            in srgb,
+            var(--gd-palette-complementary-2) 85%,
+            var(--gd-palette-complementary-0)
+        );
+        box-shadow: var(--gd-elevation-level0);
+        transition: transform var(--gd-motion-duration-fast) var(--gd-motion-easing-out);
+
+        & + & {
+            z-index: -1;
+            top: -4px;
+            inset-inline: 12px;
+            background-color: color-mix(
+                in srgb,
+                var(--gd-palette-complementary-2) 70%,
+                var(--gd-palette-complementary-0)
+            );
+        }
+    }
+
+    &__toggle {
+        z-index: 1;
+        display: grid;
+        grid-area: 1 / 2;
+        align-self: end;
+        place-items: start center;
+        // The control is 44px high in both states. It starts 16px above the lower edge of the surface.
+        height: 44px;
+        margin: 0 0 -28px;
+        padding: 0;
+        border: 0;
+        border-radius: 16px;
+        background: none;
+        color: var(--gd-palette-complementary-7);
+        font-size: 14px;
+        line-height: 20px;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: none;
+        }
+
+        &:focus-visible #{$root}__pill {
+            outline: 2px solid var(--gd-palette-primary-focus);
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            cursor: default;
+        }
+    }
+
+    &__pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 32px;
+        gap: 6px;
+        padding-inline: 12px 10px;
+        border-radius: 16px;
+        background-color: var(--gd-palette-complementary-0);
+        box-shadow: var(--gd-elevation-level0);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        translate: 0 8px;
+        transition:
+            background-color var(--gd-motion-duration-fast) var(--gd-motion-easing-out),
+            color var(--gd-motion-duration-fast) var(--gd-motion-easing-out),
+            scale var(--gd-motion-duration-fast) var(--gd-motion-easing-out),
+            translate var(--gd-motion-duration-expand) var(--gd-motion-easing-out);
+    }
+
+    &__pill-icon {
+        display: inline-flex;
+        transition: rotate var(--gd-motion-duration-expand) var(--gd-motion-easing-out);
+    }
+
+    &__toggle:active:not(:disabled) #{$root}__pill {
+        scale: var(--gd-motion-pressScale-control);
+    }
+
+    &--isExpanded {
+        #{$root}__more {
+            grid-template-rows: 1fr;
+        }
+
+        #{$root}__more-clip {
+            overflow: clip;
+            overflow-clip-margin: 4px;
+        }
+
+        #{$root}__item {
+            opacity: 1;
+            translate: 0 0;
+            transition:
+                opacity var(--gd-motion-duration-expand) var(--gd-motion-easing-out)
+                    calc((var(--item-index) + 1) * var(--gd-motion-duration-step)),
+                translate var(--gd-motion-duration-expand) var(--gd-motion-easing-out)
+                    calc((var(--item-index) + 1) * var(--gd-motion-duration-step));
+        }
+
+        #{$root}__layers {
+            opacity: 0;
+        }
+
+        #{$root}__pill {
+            translate: 0 0;
+        }
+
+        #{$root}__pill-icon {
+            rotate: 180deg;
+        }
+    }
+
+    // A hidden label would take the accessible name from the disabled control.
+    &--isLoading #{$root}__pill > * {
+        opacity: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &__toggle:hover:not(:disabled) #{$root}__pill {
+            background-color: var(--gd-palette-complementary-2);
+            color: var(--gd-palette-complementary-9);
+        }
+
+        // One highlight for the whole surface while it shows a single item.
+        &:not(#{$root}--isExpanded):has(#{$root}__visible > :only-child:hover) #{$root}__face {
+            background-color: var(--gd-palette-complementary-2);
+        }
+    }
+
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        &:not(#{$root}--isExpanded):has(#{$root}__toggle:hover):not(:active) {
+            #{$root}__layer {
+                transform: translateY(2px);
+            }
+
+            #{$root}__layer + #{$root}__layer {
+                transform: translateY(4px);
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__more,
+        &__layers,
+        &__layer,
+        &__pill,
+        &__pill-icon {
+            transition: none;
+        }
+
+        &__item,
+        &--isExpanded #{$root}__item {
+            translate: 0 0;
+            transition: opacity 150ms var(--gd-motion-easing-out);
+        }
+
+        &__toggle:active:not(:disabled) #{$root}__pill {
+            scale: 1;
+        }
+    }
+
+    @media (forced-colors: active) {
+        &__face,
+        &__pill {
+            outline: 1px solid CanvasText;
+        }
+    }
+}

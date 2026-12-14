@@ -14,7 +14,14 @@ import {
     type IExportDefinitionMetadataObject,
     isExportDefinitionVisualizationObjectRequestPayload,
 } from "@gooddata/sdk-model";
-import { ErrorCodes, buildAutomationUrl, convertError, navigate } from "@gooddata/sdk-ui";
+import {
+    ErrorCodes,
+    type IDashboardUrlNotificationChannel,
+    buildAutomationUrl,
+    convertError,
+    navigate,
+    resolveDashboardUrlTemplate,
+} from "@gooddata/sdk-ui";
 
 import { ARITHMETIC_OPERATORS, COMPARISON_OPERATORS, RELATIVE_OPERATORS } from "./constants.js";
 import { messages } from "./messages.js";
@@ -25,6 +32,44 @@ export const getWorkspaceId = (
     fallbackWorkspaceId: string | undefined,
 ) => {
     return automation.workspace?.id ?? fallbackWorkspaceId;
+};
+
+export const getNotificationChannelLink = (
+    automation: IAutomationMetadataObject,
+): IDashboardUrlNotificationChannel => ({
+    customDashboardUrl: automation.notificationChannelCustomDashboardUrl,
+    dashboardLinkVisibility: automation.notificationChannelDashboardLinkVisibility,
+});
+
+/**
+ * Target for a row's dashboard link.
+ *
+ * @remarks
+ * Only the link built from the notification channel's custom dashboard URL leaves this application, so
+ * only it opens in a new tab. A GoodData link stays in place, and so does a link that a host application
+ * builds with its own `dashboardUrlBuilder`, which it may well want to handle itself.
+ *
+ * The href is compared against the template's result instead of being flagged at the source, because the
+ * builder returns a bare string and is a public extension point; the comparison keeps the knowledge here,
+ * where the channel and the ids already are.
+ *
+ * @internal
+ */
+export const getDashboardLinkTarget = (
+    href: string | undefined,
+    automation: IAutomationMetadataObject,
+    workspaceId: string | undefined,
+): "_blank" | undefined => {
+    const template = automation.notificationChannelCustomDashboardUrl;
+    const dashboardId = automation.dashboard?.id;
+
+    if (!href || !template || !workspaceId || !dashboardId) {
+        return undefined;
+    }
+
+    return href === resolveDashboardUrlTemplate(template, workspaceId, dashboardId, automation.id)
+        ? "_blank"
+        : undefined;
 };
 
 /**

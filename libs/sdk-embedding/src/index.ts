@@ -333,6 +333,7 @@ export {
     type IVisualizationObjectRelativeDateFilter,
     type IVisualizationObjectAbsoluteDateFilter,
     type IVisualizationObjectAbsoluteGranularityDateFilter,
+    type IVisualizationObjectParameterizedDateFilter,
     type IVisualizationObjectPositiveAttributeFilter,
     type IVisualizationObjectNegativeAttributeFilter,
     type VisualizationObjectAttributeFilter,

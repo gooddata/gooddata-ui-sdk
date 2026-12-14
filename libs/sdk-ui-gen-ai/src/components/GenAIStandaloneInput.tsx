@@ -17,6 +17,7 @@ import { type GenAIAgent } from "../model.js";
 import { selectedEffortSelector } from "../store/messages/messagesSelectors.js";
 
 import { useCompletion } from "./completion/useCompletion.js";
+import { ConfigProvider, type GenAIAssistantInputVariant } from "./ConfigContext.js";
 import { REPLY_BOX_CLASS_NAME } from "./constants.js";
 import { CustomizationProvider } from "./CustomizationProvider.js";
 import type { IGenAIAssistantSlots } from "./customized/types.js";
@@ -83,6 +84,10 @@ export type GenAIStandaloneInputProps = Omit<GenAiStoreProps, "children"> & {
      */
     slots?: IGenAIAssistantSlots;
     /**
+     * Appearance of the input. Defaults to `default`.
+     */
+    inputVariant?: GenAIAssistantInputVariant;
+    /**
      * Skills an agent must support to be listed in the input.
      */
     requiredSkills?: AgentCustomSkill[];
@@ -102,6 +107,7 @@ function StandaloneInputContent({
     inputPlaceholder,
     placeholder,
     autofocus = true,
+    inputVariant,
     requiredSkills,
     anyOfSkills,
 }: Omit<GenAIStandaloneInputProps, keyof GenAiStoreProps>) {
@@ -164,6 +170,8 @@ function StandaloneInputContent({
                 "gd-gen-ai-chat__input--fullscreen": isFullscreen,
                 "gd-gen-ai-chat__input--big-screen": isBigScreen,
                 "gd-gen-ai-chat__input--small-screen": isSmallScreen,
+                "gd-gen-ai-chat__input--variant-prominent gd-gen-ai-chat__input--landing":
+                    inputVariant === "prominent",
             })}
         >
             <div className="gd-gen-ai-chat__input__content">
@@ -210,7 +218,9 @@ export function GenAIStandaloneInput(props: GenAIStandaloneInputProps) {
         <IntlWrapper locale={locale}>
             <GenAiStore {...props} backend={effectiveBackend} workspace={effectiveWorkspace}>
                 <CustomizationProvider slots={slots}>
-                    <StandaloneInputContent {...rest} />
+                    <ConfigProvider inputVariant={rest.inputVariant}>
+                        <StandaloneInputContent {...rest} />
+                    </ConfigProvider>
                 </CustomizationProvider>
             </GenAiStore>
         </IntlWrapper>

@@ -21,6 +21,7 @@ import {
 } from "@gooddata/sdk-ui-kit";
 
 import { getNotificationChannelTitle } from "../../../../../../model/store/notificationChannels/notificationChannelTitle.js";
+import { ALERTS_AND_EXPORTS_SETTINGS_URL } from "../../../../../constants/automations.js";
 import { DEFAULT_DROPDOWN_ALIGN_POINTS } from "../../constants.js";
 
 const DROPDOWN_WIDTH = 199;
@@ -124,7 +125,7 @@ export function DestinationSelect({
                     </span>
                     <Hyperlink
                         text={intl.formatMessage({ id: "dialogs.schedule.email.destination.help" })}
-                        href="/settings"
+                        href={ALERTS_AND_EXPORTS_SETTINGS_URL}
                     />
                 </div>
             ) : (

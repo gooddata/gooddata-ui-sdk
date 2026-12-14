@@ -15,6 +15,10 @@ describe("settings mapping", () => {
         expect(mapTypeToKey("CONVERSATION_EXPLORER")).toBe("conversationExplorer");
     });
 
+    it("should map CONVERSATION_RETENTION_DAYS to conversationRetentionDays", () => {
+        expect(mapTypeToKey("CONVERSATION_RETENTION_DAYS")).toBe("conversationRetentionDays");
+    });
+
     it("should map DATE_FORMAT_OVERRIDE to dateFormatOverride", () => {
         expect(mapTypeToKey("DATE_FORMAT_OVERRIDE")).toBe("dateFormatOverride");
     });

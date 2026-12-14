@@ -77,6 +77,9 @@ export function aiAssistantDashboardSaved(payload: IAiAssistantDashboardSavedApp
 export function aiAssistantEventSent(event: IAiAssistantAppEvent): IAiAssistantEventSentEvent;
 
 // @alpha
+export type AiAssistantPresentation = "dialog" | "panel";
+
+// @alpha
 export function aiAssistantPublisherDocumentSaved(payload: IAiAssistantPublisherDocumentSavedAppEvent["payload"]): IAiAssistantEventSentEvent;
 
 // @alpha
@@ -540,7 +543,7 @@ export interface IPluggableApplicationMountHandle {
     }) => boolean;
     onHostNavigationRequested?: (request: IHostNavigationRequest) => boolean;
     onModuleMessage?: (message: IModuleMessage, sender: IModuleMessageSender) => void;
-    setAiAssistantOpen?: (open: boolean) => void;
+    setAiAssistantOpen?: (open: boolean, opensAs?: AiAssistantPresentation) => void;
     unmount(): void;
     updateContext?: (ctx: IPlatformContext) => void;
 }

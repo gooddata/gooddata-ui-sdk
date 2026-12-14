@@ -14,7 +14,7 @@ import { type NavigationDirection } from "../../typings/navigation.js";
 import { getFocusableElements } from "../../utils/domUtilities.js";
 import { makeKeyboardNavigation } from "../@utils/keyboardNavigation.js";
 
-import { isModalOwnedEvent } from "./modalOwnedEvents.js";
+import { getPopoverOwnedEventRoot, isModalOwnedEvent } from "./modalOwnedEvents.js";
 import { type IUiFocusHelperConnectors } from "./types.js";
 import { focusAndEnsureReachableElement, getNextFocusableElement } from "./utils.js";
 
@@ -27,16 +27,21 @@ export const useUiFocusTrapConnectors = <T extends HTMLElement = HTMLElement>(
     const [element, setElement] = useState<null | HTMLElement>(null);
 
     const handleMoveFocus = useCallback(
-        (direction: NavigationDirection) => () => {
-            const { focusableElements } = getFocusableElements(element);
+        (direction: NavigationDirection, fromOutside = false) =>
+            () => {
+                const { focusableElements } = getFocusableElements(element);
 
-            focusAndEnsureReachableElement(
-                getNextFocusableElement(document.activeElement as HTMLElement, focusableElements, direction),
-                focusableElements,
-                direction,
-                focusCheckFn,
-            );
-        },
+                focusAndEnsureReachableElement(
+                    getNextFocusableElement(
+                        fromOutside ? undefined : (document.activeElement as HTMLElement),
+                        focusableElements,
+                        direction,
+                    ),
+                    focusableElements,
+                    direction,
+                    focusCheckFn,
+                );
+            },
         [element, focusCheckFn],
     );
 
@@ -56,9 +61,34 @@ export const useUiFocusTrapConnectors = <T extends HTMLElement = HTMLElement>(
             if (isModalOwnedEvent(event.nativeEvent)) {
                 return;
             }
+            const popoverRoot = getPopoverOwnedEventRoot(event.nativeEvent);
+            if (popoverRoot && !element?.contains(document.activeElement)) {
+                // The browser moves focus now. Its tab order can differ from the DOM order the popover
+                // uses to find its edges (radio groups, positive tabindex), so pull focus back if it
+                // lands outside both the popover and the trap.
+                const direction = event.shiftKey ? "backward" : "forward";
+                const isOutside = (target: Node | null) =>
+                    !target || !(popoverRoot.contains(target) || element?.contains(target));
+                const onFocusIn = (focusEvent: FocusEvent) => {
+                    if (isOutside(focusEvent.target as Node | null)) {
+                        handleMoveFocus(direction, true)();
+                    }
+                };
+                document.addEventListener("focusin", onFocusIn, { once: true });
+                setTimeout(() => {
+                    document.removeEventListener("focusin", onFocusIn);
+                    // No focusin fires when the browser moves focus to its own UI (address bar),
+                    // so check where focus ended up.
+                    const active = document.activeElement;
+                    if (!active || active === document.body || isOutside(active)) {
+                        handleMoveFocus(direction, true)();
+                    }
+                }, 0);
+                return;
+            }
             handleTab(event);
         };
-    }, [handleMoveFocus]);
+    }, [handleMoveFocus, element]);
 
     return useMemo(() => ({ ref: setElement, onKeyDown: handleKeyDown }), [handleKeyDown]);
 };

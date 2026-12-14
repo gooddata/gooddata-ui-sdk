@@ -83,6 +83,7 @@ import {
     selectFiltersForTab,
     selectOriginalFilterContextFilters,
     selectOriginalFilterContextFiltersByTab,
+    selectPeriodRefsHeldByDashboard,
 } from "../../store/tabs/filterContext/filterContextSelectors.js";
 import { tabsActions } from "../../store/tabs/index.js";
 import { selectTabs } from "../../store/tabs/tabsSelectors.js";
@@ -336,17 +337,10 @@ function* selectUnavailablePeriodFilters(
     const loadedPeriods: ReturnType<typeof selectCatalogDateRangeParameters> = yield select(
         selectCatalogDateRangeParameters,
     );
-    const filtersByTab: ReturnType<typeof selectFiltersByTab> = yield select(selectFiltersByTab);
-    const originalFiltersByTab: ReturnType<typeof selectOriginalFilterContextFiltersByTab> = yield select(
-        selectOriginalFilterContextFiltersByTab,
+    const heldPeriods: ReturnType<typeof selectPeriodRefsHeldByDashboard> = yield select(
+        selectPeriodRefsHeldByDashboard,
     );
-    const availableParameters = [
-        ...loadedPeriods.map((parameter) => parameter.ref),
-        ...[...Object.values(filtersByTab), ...Object.values(originalFiltersByTab)]
-            .flat()
-            .filter(isDashboardParameterizedDateFilter)
-            .map((filter) => filter.dashboardParameterizedDateFilter.parameter),
-    ];
+    const availableParameters = [...loadedPeriods.map((parameter) => parameter.ref), ...heldPeriods];
 
     return new Set(
         periodFilters.filter(

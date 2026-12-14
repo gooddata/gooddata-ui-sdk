@@ -6,6 +6,10 @@ import type { FilterContextItem } from "../dashboard/filterContext.js";
 import type { IAttribute } from "../execution/attribute/index.js";
 import type { IFilter } from "../execution/filter/index.js";
 import type { IMeasure } from "../execution/measure/index.js";
+import type { IInsight } from "../insight/index.js";
+import type { ICatalogAttribute } from "../ldm/catalog/attribute/index.js";
+import type { ICatalogDateDataset } from "../ldm/catalog/dateDataset/index.js";
+import type { IDataSetMetadataObject } from "../ldm/metadata/dataSet/index.js";
 import type { ObjRef } from "../objRef/index.js";
 import type { IPublisherDocumentDefinitionV1 } from "../publisher/v1/document.js";
 import type { IPublisherDocumentDefinitionV2 } from "../publisher/v2/document.js";
@@ -261,6 +265,10 @@ export interface IGenAIDashboardContext {
      */
     widgets: IGenAIWidgetDescriptor[];
     /**
+     * Definitions and catalog metadata for unsaved visualizations on the dashboard.
+     */
+    references?: IGenAIDashboardContextReferences;
+    /**
      * Dashboard filter bar as currently applied in the UI (live state).
      */
     filters?: GenAIUserContextFilter[];
@@ -281,6 +289,21 @@ export interface IGenAIDashboardContext {
      * @internal
      */
     liveFilters?: IGenAIDashboardLiveFilters;
+}
+
+/**
+ * Model references needed to convert draft dashboard visualizations to AAC.
+ * @internal
+ */
+export interface IGenAIDashboardContextReferences {
+    /** Unsaved visualizations referenced by dashboard widgets. */
+    visualizations?: IInsight[];
+    /** Catalog datasets available to the visualization converter. */
+    datasets?: IDataSetMetadataObject[];
+    /** Catalog attributes used to reconstruct dataset fields for visualization conversion. */
+    attributes?: ICatalogAttribute[];
+    /** Catalog date datasets available to the visualization converter. */
+    dateDatasets?: ICatalogDateDataset[];
 }
 
 /**

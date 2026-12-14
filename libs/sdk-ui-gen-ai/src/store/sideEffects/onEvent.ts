@@ -4,6 +4,7 @@ import { call, getContext, select, takeEvery } from "redux-saga/effects";
 
 import { type GenAIChatRoutingUseCase } from "@gooddata/sdk-model";
 
+import { type GenAIAssistantMode } from "../../components/ConfigContext.js";
 import {
     type GenAIAgent,
     type IChatConversationErrorContent,
@@ -58,6 +59,7 @@ import {
     startNewConversationAction,
     visualizationErrorAction,
 } from "../messages/messagesSlice.js";
+import { type OptionsDispatcher } from "../options.js";
 
 import { convertToChatClarificationAnswers } from "./converters/toChatClarificationAnswers.js";
 import { convertToChatClarificationQuestions } from "./converters/toChatClarificationQuestions.js";
@@ -262,14 +264,22 @@ function* onSetOpen({ payload: { isOpen } }: ReturnType<typeof setOpenAction>) {
     });
 }
 
-function* onFullscreenChanged({ payload: { isFullscreen } }: ReturnType<typeof setFullscreenAction>) {
+export function* onFullscreenChanged({ payload: { isFullscreen } }: ReturnType<typeof setFullscreenAction>) {
     const eventDispatcher: EventDispatcher = yield getContext("eventDispatcher");
+    const options: OptionsDispatcher = yield getContext("optionsDispatcher");
     const threadId: string | undefined = yield selectRightThreadId();
+    const mode: GenAIAssistantMode = isFullscreen ? "fullscreen" : "docked";
+
+    // The store hook sets the mode prop in the options before it dispatches. That change is not reported.
+    if (options.getMode() === mode) {
+        return;
+    }
+    options.setMode(mode);
 
     eventDispatcher.dispatch({
         type: "onModeChange",
         threadId,
-        mode: isFullscreen ? "fullscreen" : "docked",
+        mode,
     });
 }
 

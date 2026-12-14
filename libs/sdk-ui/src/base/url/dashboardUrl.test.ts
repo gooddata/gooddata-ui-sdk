@@ -77,3 +77,131 @@ describe("dashboardUrl embed params", () => {
         ).toBe("/embedded/workspace/ws/dashboards/#/dashboard/d/tab/t?widgetId=w&hideControl=[topBar]");
     });
 });
+
+describe("dashboardUrl notification channel link", () => {
+    const channel = { customDashboardUrl: "https://host.example.com/dashboards/{dashboardId}" };
+
+    it("uses the channel's custom dashboard URL when embedded", () => {
+        expect(
+            buildDashboardUrl({
+                workspaceId: "ws",
+                dashboardId: "d",
+                isEmbedded: true,
+                notificationChannel: channel,
+            }),
+        ).toBe("https://host.example.com/dashboards/d");
+    });
+
+    it("keeps the platform URL when not embedded", () => {
+        expect(
+            buildDashboardUrl({
+                workspaceId: "ws",
+                dashboardId: "d",
+                isEmbedded: false,
+                notificationChannel: channel,
+            }),
+        ).toBe("/workspace/ws/dashboards/#/dashboard/d");
+    });
+
+    it("gives no link for a channel with a hidden dashboard link when embedded", () => {
+        expect(
+            buildDashboardUrl({
+                workspaceId: "ws",
+                dashboardId: "d",
+                isEmbedded: true,
+                notificationChannel: { ...channel, dashboardLinkVisibility: "hidden" },
+            }),
+        ).toBeUndefined();
+    });
+
+    it("gives no link for a template that is not an http(s) URL", () => {
+        expect(
+            buildDashboardUrl({
+                workspaceId: "ws",
+                dashboardId: "d",
+                isEmbedded: true,
+                notificationChannel: { customDashboardUrl: "javascript:alert({dashboardId})" },
+            }),
+        ).toBeUndefined();
+    });
+
+    it("fills the automation placeholder and blanks the as-of date of the channel's URL", () => {
+        expect(
+            buildDashboardUrl({
+                workspaceId: "ws",
+                dashboardId: "d",
+                automationId: "a",
+                isEmbedded: true,
+                notificationChannel: {
+                    customDashboardUrl:
+                        "https://host.example.com/dashboards/{dashboardId}?automation={automationId}&asOf={asOfDate}",
+                },
+            }),
+        ).toBe("https://host.example.com/dashboards/d?automation=a&asOf=");
+    });
+
+    it.each([[true], [false]])(
+        "gives an external recipient no link for an internal-only channel, embedded %s",
+        (isEmbedded) => {
+            expect(
+                buildDashboardUrl({
+                    workspaceId: "ws",
+                    dashboardId: "d",
+                    isEmbedded,
+                    notificationChannel: { ...channel, dashboardLinkVisibility: "internalOnly" },
+                    queryParams: { recipient: "someone@example.com" },
+                }),
+            ).toBeUndefined();
+        },
+    );
+
+    it.each([[true], [false]])(
+        "gives an external recipient no link for a hidden channel, embedded %s",
+        (isEmbedded) => {
+            expect(
+                buildDashboardUrl({
+                    workspaceId: "ws",
+                    dashboardId: "d",
+                    isEmbedded,
+                    notificationChannel: { ...channel, dashboardLinkVisibility: "hidden" },
+                    queryParams: { recipient: "someone@example.com" },
+                }),
+            ).toBeUndefined();
+        },
+    );
+
+    it("gives an external recipient the link of a visible channel", () => {
+        expect(
+            buildDashboardUrl({
+                workspaceId: "ws",
+                dashboardId: "d",
+                isEmbedded: true,
+                notificationChannel: { ...channel, dashboardLinkVisibility: "visible" },
+                queryParams: { recipient: "someone@example.com" },
+            }),
+        ).toBe("https://host.example.com/dashboards/d");
+    });
+
+    it("keeps the link of an internal-only channel when no recipient reads the list", () => {
+        expect(
+            buildDashboardUrl({
+                workspaceId: "ws",
+                dashboardId: "d",
+                isEmbedded: true,
+                notificationChannel: { ...channel, dashboardLinkVisibility: "internalOnly" },
+            }),
+        ).toBe("https://host.example.com/dashboards/d");
+    });
+
+    it("buildWidgetUrl links the widget's dashboard through the channel's URL", () => {
+        expect(
+            buildWidgetUrl({
+                workspaceId: "ws",
+                dashboardId: "d",
+                widgetId: "w",
+                isEmbedded: true,
+                notificationChannel: channel,
+            }),
+        ).toBe("https://host.example.com/dashboards/d");
+    });
+});

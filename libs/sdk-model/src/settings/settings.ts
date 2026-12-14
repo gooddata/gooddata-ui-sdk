@@ -495,6 +495,12 @@ export interface IPermanentSettings {
     conversationExplorer?: boolean;
 
     /**
+     * How many days AI conversations are kept after their last activity. 0 means conversations are not kept.
+     * @alpha
+     */
+    conversationRetentionDays?: number;
+
+    /**
      * Metric format override configuration.
      * @alpha
      */

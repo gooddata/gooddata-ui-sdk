@@ -30,6 +30,7 @@ const variants = propCombination("variant", [
     "danger",
     "table",
     "bare",
+    "elevated",
 ]);
 const disabled = propCombination("isDisabled", [true]);
 const active = propCombination("isActive", [true]);

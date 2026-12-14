@@ -18,6 +18,7 @@ import { type IBucketsMetaState } from "./buckets/buckets_meta_state.js";
 import { type IBucketsState } from "./buckets/buckets_state.js";
 import { type IPluggableVisualizationState } from "./buckets/pluggable_visualization_state.js";
 import { type ICatalogState } from "./catalog/catalog_types.js";
+import { type ICatalogCollectionState } from "./catalog_collection/catalog_collection_state.js";
 import { type IChartSortState } from "./chart_sort/chart_sort_state.js";
 import { type IConfigurationPanelState } from "./configuration_panel/configuration_panel_state.js";
 import { type IDataSamplingState } from "./data_sampling/data_sampling_state.js";
@@ -118,6 +119,7 @@ export interface IAppState {
         buckets: IBucketsState;
         bucketsMeta: IBucketsMetaState;
         catalog: ICatalogState;
+        catalogCollection: ICatalogCollectionState;
         chartSort: IChartSortState;
         configurationPanel: IConfigurationPanelState;
         dateDatasets: IDateDatasetsState;

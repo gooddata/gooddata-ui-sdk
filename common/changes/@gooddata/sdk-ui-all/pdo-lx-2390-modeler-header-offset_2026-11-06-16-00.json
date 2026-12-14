@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui, sdk-ui-kit, sdk-ui-charts, sdk-ui-ext, sdk-ui-geo, sdk-ui-pivot, catalog-export: Remove the unused `custom-event` module declarations.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

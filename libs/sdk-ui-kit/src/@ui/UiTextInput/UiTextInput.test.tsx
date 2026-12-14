@@ -98,4 +98,38 @@ describe("UiTextInput", () => {
         );
         expect(screen.getByTestId("input")).toHaveAttribute("aria-label", "Search users");
     });
+
+    it("shows the error message, marks the field invalid and describes the input with the message", () => {
+        render(<UiTextInput value="" onChange={() => {}} label="Email" errorMessage="Enter an email." />);
+
+        const input = screen.getByRole("textbox", { name: "Email" });
+        expect(input).toHaveAttribute("aria-invalid", "true");
+        expect(input).toHaveAccessibleDescription("Enter an email.");
+        expect(screen.getByRole("alert")).toHaveTextContent("Enter an email.");
+    });
+
+    it("keeps a description from the accessibility config next to the error message", () => {
+        render(
+            <>
+                <span id="hint">Business address only.</span>
+                <UiTextInput
+                    value=""
+                    onChange={() => {}}
+                    label="Email"
+                    errorMessage="Enter an email."
+                    accessibilityConfig={{ ariaDescribedBy: "hint" }}
+                />
+            </>,
+        );
+
+        expect(screen.getByRole("textbox")).toHaveAccessibleDescription(
+            "Business address only. Enter an email.",
+        );
+    });
+
+    it("marks the input required when isRequired is true", () => {
+        render(<UiTextInput value="" onChange={() => {}} label="Name" isRequired />);
+
+        expect(screen.getByRole("textbox", { name: "Name" })).toBeRequired();
+    });
 });

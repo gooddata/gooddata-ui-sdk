@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "Virhe: Virheellinen päivämäärä — käytä päivämäärää väliltä {firstYear}–{lastYear}.",
     "filters.staticPeriod.timeFormatHint": "Käytä aikamuotoa TT:MM; maksimiarvo on 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "Käytä aikamuotoa TT:MM:SS; maksimiarvo on 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "Aikamuoto: HH:MM, enimmäisarvo 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "Aikamuoto: HH:MM:SS, enimmäisarvo 23:59:59",
     "filters.date.accessibility.label.from": "Valitse päivämäärä alkaen",
     "filters.date.accessibility.label.to": "Valitse päivämäärä",
     "filters.date.accessibility.calendar.from": "Valitse aloituspäivä",

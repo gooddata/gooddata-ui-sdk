@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "Hata: Geçersiz tarih — {firstYear} ile {lastYear} arasında bir tarih kullanın.",
     "filters.staticPeriod.timeFormatHint": "Zaman formatı SS:DD kullanın; maksimum değer 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "Zaman formatı olarak HH:MM:SS kullanın; maksimum değer 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "Zaman biçimi: HH:MM, maks. değer 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "Zaman biçimi: HH:MM:SS, maks. değer 23:59:59",
     "filters.date.accessibility.label.from": "Tarihi seç",
     "filters.date.accessibility.label.to": "Tarih seçin için",
     "filters.date.accessibility.calendar.from": "Başlangıç tarihini seçin",

@@ -4,14 +4,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
     type FilterContextItem,
+    type ICatalogDateDataset,
     type IDashboardDefinition,
+    type IInsight,
     idRef,
+    newInsightDefinition,
     objRefToString,
     serializeObjRef,
 } from "@gooddata/sdk-model";
 
 import {
     buildDashboardContext,
+    buildDashboardReferences,
     buildFiltersContext,
     buildWidgetContext,
     buildWidgetsContext,
@@ -38,6 +42,85 @@ describe("buildDashboardContext", () => {
 
         expect(result.view?.dashboard?.definition).toBe(definition);
         expect(result.view?.dashboard?.liveFilters).toBe(liveFilters);
+    });
+});
+
+describe("buildDashboardReferences", () => {
+    const createInsight = (identifier: string, isDraft: boolean): IInsight => {
+        const definition = newInsightDefinition("local:bar", (builder) => builder.title(identifier));
+        return {
+            ...definition,
+            insight: {
+                ...definition.insight,
+                identifier,
+                uri: `/gdc/md/workspace/obj/${identifier}`,
+                ref: idRef(identifier, "insight"),
+                isDraft,
+            },
+        };
+    };
+
+    it("includes only draft visualizations referenced by widgets and carries date metadata", () => {
+        const draft = createInsight("draft", true);
+        const saved = createInsight("saved", false);
+        const draftRef = idRef("draft", "insight");
+        const savedRef = idRef("saved", "insight");
+        const dateDataset = {
+            dataSet: { ref: idRef("date-dataset", "dataSet") },
+            dateAttributes: [],
+        } as unknown as ICatalogDateDataset;
+        const widgets = [
+            buildWidgetContext("Draft", idRef("draft-widget"), "insight", { insightRef: draftRef }),
+            buildWidgetContext("Saved", idRef("saved-widget"), "insight", { insightRef: savedRef }),
+        ];
+
+        const references = buildDashboardReferences(
+            widgets,
+            new Map([
+                [draftRef, draft],
+                [savedRef, saved],
+            ]),
+            [],
+            [dateDataset],
+        );
+
+        expect(references?.visualizations).toEqual([draft]);
+        expect(references?.datasets).toEqual([dateDataset.dataSet]);
+        expect(references?.dateDatasets).toEqual([dateDataset]);
+    });
+
+    it("omits references when widgets use only saved visualizations", () => {
+        const saved = createInsight("saved", false);
+        const savedRef = idRef("saved", "insight");
+        const widgets = [
+            buildWidgetContext("Saved", idRef("saved-widget"), "insight", { insightRef: savedRef }),
+        ];
+
+        expect(buildDashboardReferences(widgets, new Map([[savedRef, saved]]))).toBeUndefined();
+    });
+
+    it("includes draft children of visualization switchers", () => {
+        const draft = createInsight("draft", true);
+        const saved = createInsight("saved", false);
+        const draftRef = idRef("draft", "insight");
+        const savedRef = idRef("saved", "insight");
+        const switcher = buildWidgetContext("Switcher", idRef("switcher-widget"), "visualizationSwitcher", {
+            insightRef: savedRef,
+            visualizations: [
+                buildWidgetContext("Draft", idRef("draft-child"), "insight", { insightRef: draftRef }),
+                buildWidgetContext("Saved", idRef("saved-child"), "insight", { insightRef: savedRef }),
+            ],
+        });
+
+        const references = buildDashboardReferences(
+            [switcher],
+            new Map([
+                [draftRef, draft],
+                [savedRef, saved],
+            ]),
+        );
+
+        expect(references?.visualizations).toEqual([draft]);
     });
 });
 

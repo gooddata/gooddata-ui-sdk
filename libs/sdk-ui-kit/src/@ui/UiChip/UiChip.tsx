@@ -40,6 +40,7 @@ export function UiChip({
     buttonRef,
     iconAction,
     variant = "normal",
+    isFixedWidth = true,
     renderChipContent,
     renderActionButton,
 }: IUiChipProps) {
@@ -48,13 +49,17 @@ export function UiChip({
     const effectiveButtonRef = buttonRef || defaultButtonRef;
 
     useLayoutEffect(() => {
+        if (!isFixedWidth) {
+            setStyleObj(undefined);
+            return;
+        }
         if (effectiveButtonRef.current) {
             // Reset width to auto to calculate the width of the label and tag
             effectiveButtonRef.current.style.width = "auto";
             const width = effectiveButtonRef.current.getBoundingClientRect().width;
             setStyleObj(width > 0 ? { width } : undefined);
         }
-    }, [label, tag, effectiveButtonRef]);
+    }, [label, tag, effectiveButtonRef, isFixedWidth]);
 
     const { deleteAriaLabel, deleteAriaDescribedBy, actionAriaLabel, actionAriaDescribedBy } =
         accessibilityConfig ?? {};

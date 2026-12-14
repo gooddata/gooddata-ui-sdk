@@ -24,7 +24,6 @@ type UnmappedTypes =
     | "CERTIFY_PARENT_OBJECTS"
     | "HLL_TYPE"
     | "REPORTS_BRAND_KIT"
-    | "CONVERSATION_RETENTION_DAYS"
     | "ENABLE_AI_DATA_OBFUSCATION"
     | "ENABLE_AI_TRACE_OBFUSCATION"
     | "ENABLE_AI_PERSISTENCE_OBFUSCATION"
@@ -73,6 +72,7 @@ const TYPE_TO_KEY_MAP = {
     ACTIVE_CALENDARS: "activeCalendars",
     ENABLE_AI_ON_DATA: "enableAiOnData",
     CONVERSATION_EXPLORER: "conversationExplorer",
+    CONVERSATION_RETENTION_DAYS: "conversationRetentionDays",
     API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE: "apiEntitiesDefaultContentMediaType",
     EXPORT_CSV_CUSTOM_DELIMITER: "exportCsvCustomDelimiter",
     RESTRICT_BASE_UI: "restrictBaseUi",

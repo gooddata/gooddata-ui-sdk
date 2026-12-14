@@ -67,7 +67,7 @@ export const TigerFeatureDefinitions = {
     productionFeatures: jsonFeature<IProductionFeaturesConfig>(),
     enablePreAggregationDatasets: booleanFeature(false),
     enableNewPivotTable: booleanFeature(true),
-    enableDonutDataLabels: booleanFeature(false),
+    enableDonutDataLabels: booleanFeature(true),
     enableConditionalFormatting: booleanFeature(true),
     enableSemanticConditionalFormatting: booleanFeature(false),
     enableNewGeoPushpin: booleanFeature(true),

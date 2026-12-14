@@ -54,6 +54,14 @@ describe("DestinationSelect", () => {
             expect(document.querySelector(".gd-icon-warning")).toHaveAttribute("aria-hidden", "true");
         });
 
+        it("should link Create destination to Alerts & exports settings in a new tab", () => {
+            renderComponent([]);
+
+            const link = screen.getByRole("link", { name: "Create destination" });
+            expect(link).toHaveAttribute("href", "/organization/settings/configuration/alerts-and-exports");
+            expect(link).toHaveAttribute("target", "_blank");
+        });
+
         it("should describe the disabled submit button with the warning", async () => {
             renderComponent([]);
 

@@ -41,6 +41,7 @@ export {
     type IAiAssistantContextChangedEvent,
     type IHostNavigationRequest,
     type IPluggableApp,
+    type AiAssistantPresentation,
     type IPluggableApplicationMountHandle,
     type IPluggableApplicationMountOptions,
     type IPluggableAppEvent,

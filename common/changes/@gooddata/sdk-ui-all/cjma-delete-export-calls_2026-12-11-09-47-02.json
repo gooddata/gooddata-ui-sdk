@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "api-client-tiger, sdk-backend-tiger, sdk-backend-spi: Stop re-exporting the report export calls from `endpoints/export`; the v1 Publisher service's `exportDocumentToPdf` is deprecated and throws `NotSupported` on Tiger.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

@@ -36,7 +36,7 @@ export const useAttachmentsDashboardLayoutLoader = (): AttachmentsDashboardLayou
                     "insight",
                 ])
                 .then(({ dashboard, references }) =>
-                    getAttachmentsDashboardLayout(dashboard, references.insights),
+                    getAttachmentsDashboardLayout(dashboard, references.insights, references.unavailable),
                 );
             cache.current.set(key, request);
             request.catch(() => cache.current.delete(key));

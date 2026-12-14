@@ -78,7 +78,8 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
         }
     }
 
-    &:has(#{$root}__delete:hover) {
+    &:has(#{$root}__delete:hover),
+    &:has(#{$root}__delete:focus-visible) {
         border-color: $delete-border-color;
         background-color: $delete-background-color;
 
@@ -121,6 +122,7 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
     }
 
     &:has(#{$root}__delete:hover),
+    &:has(#{$root}__delete:focus-visible),
     &:has(#{$root}__action:hover) {
         &::after {
             content: "";
@@ -308,7 +310,8 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
         margin-left: 5px;
 
         #{$root}:hover &,
-        #{$root}:active & {
+        #{$root}:active &,
+        #{$root}:has(#{$root}__trigger:focus-visible) & {
             display: flex;
         }
 

@@ -16,6 +16,11 @@ export type ConfigContext = {
     onExternalLinkHandler?: (event: ExternalLinkHandlerEvent) => void;
     catalogItems?: CatalogItem[];
     inputPlaceholder?: string;
+    inputVariant?: GenAIAssistantInputVariant;
+    /**
+     * A stored conversation is only read: nothing that would continue or change it is offered.
+     */
+    readOnly?: boolean;
 };
 
 /**
@@ -166,6 +171,12 @@ export type GenAIAssistantMode = "docked" | "fullscreen";
  */
 export type GenAIAssistantDisplayMode = "inline" | "modal";
 
+/**
+ * Appearance of the Gen AI assistant input.
+ * @public
+ */
+export type GenAIAssistantInputVariant = "default" | "prominent";
+
 const configContext = createContext<ConfigContext>({});
 
 export function ConfigProvider({
@@ -181,6 +192,8 @@ export function ConfigProvider({
     allowedExternalLinkPrefixes,
     onExternalLinkHandler,
     inputPlaceholder,
+    inputVariant,
+    readOnly,
 }: PropsWithChildren<ConfigContext>) {
     const parentConfig = useConfig();
 
@@ -204,6 +217,8 @@ export function ConfigProvider({
                 allowedExternalLinkPrefixes ?? parentConfig.allowedExternalLinkPrefixes,
             onExternalLinkHandler: onExternalLinkHandler ?? parentConfig.onExternalLinkHandler,
             inputPlaceholder: inputPlaceholder ?? parentConfig.inputPlaceholder,
+            inputVariant: inputVariant ?? parentConfig.inputVariant,
+            readOnly: readOnly ?? parentConfig.readOnly,
         }),
         [
             allowNativeLinks,
@@ -218,6 +233,8 @@ export function ConfigProvider({
             allowedExternalLinkPrefixes,
             onExternalLinkHandler,
             inputPlaceholder,
+            inputVariant,
+            readOnly,
         ],
     );
 

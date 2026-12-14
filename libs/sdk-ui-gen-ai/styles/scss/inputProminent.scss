@@ -1,0 +1,135 @@
+// (C) 2026 GoodData Corporation
+// stylelint-disable max-nesting-depth
+
+@use "@gooddata/sdk-ui-kit/styles/scss/variables" as kit-variables;
+
+$control-radius: 8px;
+$field-max-height: 144px;
+$landing-field-min-height: 112px;
+
+.gd-gen-ai-chat__input.gd-gen-ai-chat__input--variant-prominent {
+    $root: ".gd-gen-ai-chat__input";
+
+    #{$root}__container {
+        padding: 12px;
+        border-color: transparent;
+        border-radius: var(--gd-radius-surfaceLarge);
+        background: var(--gd-palette-complementary-0);
+        box-shadow: var(--gd-elevation-level1);
+        transition: box-shadow var(--gd-motion-duration-fast) var(--gd-motion-easing-out);
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                border-color: transparent;
+                box-shadow: var(--gd-elevation-level2);
+            }
+        }
+    }
+
+    &:focus-within #{$root}__container {
+        border-color: transparent;
+        box-shadow: var(--gd-elevation-level2);
+        outline: 2px solid var(--gd-palette-primary-base);
+    }
+
+    &#{$root}--no-agents #{$root}__container,
+    &#{$root}--no-agents:focus-within #{$root}__container {
+        border-color: kit-variables.$gd-input-text-border-error;
+        outline: none;
+    }
+
+    #{$root}__mc {
+        .cm-editor {
+            padding: 4px 12px;
+            font-size: 16px;
+            line-height: 24px;
+            color: var(--gd-palette-complementary-9);
+        }
+
+        .cm-scroller {
+            max-height: $field-max-height;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            line-height: 24px;
+        }
+
+        .cm-content {
+            min-height: 24px;
+            padding: 8px 0;
+        }
+
+        .cm-placeholder {
+            color: var(--gd-palette-complementary-7);
+            opacity: 1;
+        }
+    }
+
+    #{$root}__context {
+        min-width: 0;
+    }
+
+    #{$root}__actions {
+        gap: 8px;
+        padding: 0;
+    }
+
+    #{$root}__no-agent {
+        border-radius: $control-radius;
+    }
+
+    &#{$root}--small-screen {
+        #{$root}__container {
+            padding: 8px;
+        }
+
+        #{$root}__actions {
+            flex-wrap: wrap;
+            row-gap: 4px;
+        }
+
+        #{$root}__agent-dropdown {
+            flex-shrink: 1;
+        }
+    }
+
+    &#{$root}--fullscreen#{$root}--big-screen#{$root}--empty #{$root}__container {
+        padding: 12px;
+    }
+
+    &#{$root}--landing {
+        margin: 0;
+
+        #{$root}__content {
+            max-width: none;
+        }
+
+        #{$root}__mc {
+            .cm-editor {
+                font-size: 20px;
+                line-height: 28px;
+            }
+
+            .cm-scroller {
+                min-height: $landing-field-min-height;
+                line-height: 28px;
+            }
+
+            .cm-placeholder {
+                color: var(--gd-palette-complementary-8);
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #{$root}__container,
+        #{$root}__actions .gd-ui-kit-icon-button--variant-primary {
+            transition: none;
+        }
+    }
+
+    @media (forced-colors: active) {
+        #{$root}__container {
+            outline: 1px solid CanvasText;
+        }
+    }
+}

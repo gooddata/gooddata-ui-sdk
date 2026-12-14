@@ -20,6 +20,7 @@ import { type ThemeColor } from "../@types/themeColors.js";
 import {
     type VariantBare,
     type VariantDanger,
+    type VariantElevated,
     type VariantPopOut,
     type VariantPrimary,
     type VariantSecondary,
@@ -48,7 +49,8 @@ export interface IUiIconButtonPublicProps {
         | VariantPopOut
         | VariantDanger
         | VariantTable
-        | VariantBare;
+        | VariantBare
+        | VariantElevated;
     /**
      * When `true` and `variant="tertiary"` or `variant="bare"`, icon hover color uses the error palette color.
      */

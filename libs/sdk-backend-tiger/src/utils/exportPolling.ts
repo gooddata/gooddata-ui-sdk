@@ -8,7 +8,6 @@ import {
     ExportApi_GetExportedFile,
     ExportApi_GetImageExport,
     ExportApi_GetRawExport,
-    ExportApi_GetReportExport,
     ExportApi_GetSlidesExport,
     ExportApi_GetTabularExport,
 } from "@gooddata/api-client-tiger/endpoints/export";
@@ -31,6 +30,12 @@ export interface IPayloadBase {
     exportId: string;
 }
 
+type ExportGetterFn = (
+    client: ITigerClientBase,
+    payload: IPayloadBase,
+    options?: AxiosRequestConfig,
+) => AxiosPromise<File>;
+
 /*
 This might seem unnecessary: why not make the handleExportResultPolling accept something like
 `client.export.getExportedFile`?
@@ -40,10 +45,7 @@ So it was either mandating passing things like `client.export.getExportedFile.bi
 because the type system does not guard against it, or doing this more explicit "call table".
 This approach ensures the correct `this` is bound and the whole thing is much safer for the callers.
  */
-const EXPORT_GETTERS: Record<
-    string,
-    (client: ITigerClientBase, payload: IPayloadBase, options?: AxiosRequestConfig) => AxiosPromise<File>
-> = {
+const EXPORT_GETTERS = {
     getDocumentExport: (client, payload, options) =>
         ExportApi_GetDocumentExport(client.axios, client.basePath, payload, options),
     getExportedFile: (client, payload, options) =>
@@ -52,13 +54,11 @@ const EXPORT_GETTERS: Record<
         ExportApi_GetImageExport(client.axios, client.basePath, payload, options),
     getRawExport: (client, payload, options) =>
         ExportApi_GetRawExport(client.axios, client.basePath, payload, options),
-    getReportExport: (client, payload, options) =>
-        ExportApi_GetReportExport(client.axios, client.basePath, payload, options),
     getSlidesExport: (client, payload, options) =>
         ExportApi_GetSlidesExport(client.axios, client.basePath, payload, options),
     getTabularExport: (client, payload, options) =>
         ExportApi_GetTabularExport(client.axios, client.basePath, payload, options),
-};
+} satisfies Record<string, ExportGetterFn>;
 
 type ExportGetter = keyof typeof EXPORT_GETTERS;
 

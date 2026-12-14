@@ -131,6 +131,11 @@ export interface IUiAsyncTableColumn<T> {
     getTextContent?: (item: T) => string | ReactNode;
     getTextTitle?: (item: T) => string;
     getTextHref?: (item: T) => string | undefined;
+    /**
+     * Target of the link from `getTextHref`. Return `_blank` for a link that leaves the application,
+     * which then also gets `rel="noopener noreferrer"`. Without it the link opens in the current tab.
+     */
+    getTextHrefTarget?: (item: T) => "_blank" | undefined;
     //only affects getTextContent
     textColor?: ThemeColor;
     bold?: boolean;

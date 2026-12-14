@@ -7,6 +7,7 @@ import { type IGenAiClarifyingQuestion } from "@gooddata/sdk-model";
 import { UiButton, UiIcon, bemFactory, getFocusableElements, useIdPrefixed } from "@gooddata/sdk-ui-kit";
 
 import { type IChatConversationLocalItem, type TextContentObject } from "../../../model.js";
+import { useConfig } from "../../ConfigContext.js";
 import { MarkdownComponent } from "../contents/Markdown.js";
 
 import { SKIP_BUTTON_ID, useConversationClarifyingQuestions } from "./useConversationClarifyingQuestions.js";
@@ -25,6 +26,7 @@ export function ConversationClarifyingQuestionsContent(props: ConversationClarif
     const { questions, message, objects = [], useMarkdown = false, isLast } = props;
     const intl = useIntl();
     const labelId = useIdPrefixed("clarifyingQuestion");
+    const { readOnly } = useConfig();
 
     const { question, index, ref, onSelectOption, keyboardHandler, currentStep, totalSteps } =
         useConversationClarifyingQuestions({
@@ -34,8 +36,8 @@ export function ConversationClarifyingQuestionsContent(props: ConversationClarif
             isLast,
         });
 
-    // Message clarifying questions are filled.
-    if (message.filled) {
+    // Answered questions show as the user's answers; a read conversation can't answer the rest.
+    if (message.filled || readOnly) {
         return null;
     }
 

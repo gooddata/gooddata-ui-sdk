@@ -346,6 +346,18 @@ describe("ConversationVisualisation", () => {
         expect(screen.getByRole("status")).toBeInTheDocument();
     });
 
+    it("keeps the chart visible when saving changes the insight title and identifier", () => {
+        const { rerender } = renderVisualisation("local:bar");
+        act(() => rendered[0].props.onLoadingChanged?.({ isLoading: false }));
+
+        rerender(visualisationElement("local:bar", {}, { title: "Saved title" }));
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+        rerender(visualisationElement("local:bar", {}, { title: "Saved title", identifier: "saved-vis-1" }));
+
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
     it.each([false, true])("leaves table loading to the table renderer (table toggle: %s)", (isTable) => {
         renderVisualisation(isTable ? "local:bar" : "local:table", { isTable });
 

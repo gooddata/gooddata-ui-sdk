@@ -9,6 +9,7 @@ import { _compact } from "@gooddata/util";
 
 import { type IExecutionResultEnvelope } from "../../../../model/store/executionResults/types.js";
 import { SCHEDULING_DISABLED_REASON_MESSAGES } from "../../../automations/shared/utils/schedulingDisabledReasonMessages.js";
+import { ALERTS_AND_EXPORTS_SETTINGS_URL } from "../../../constants/automations.js";
 import { InsightAlerts } from "../../insight/configuration/InsightAlerts.js";
 import { type IInsightMenuItem } from "../types.js";
 
@@ -264,7 +265,7 @@ export function getDefaultInsightMenuItems(
         { id: "insightAlert.noDestination.tooltip" },
         {
             a: (chunk: ReactNode) => (
-                <a href="/settings" rel="noopener noreferrer" target="_blank">
+                <a href={ALERTS_AND_EXPORTS_SETTINGS_URL} rel="noopener noreferrer" target="_blank">
                     {chunk}
                 </a>
             ),

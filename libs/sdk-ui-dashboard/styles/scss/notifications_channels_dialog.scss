@@ -273,6 +273,20 @@ $min-content-height: 110px;
             margin: -1px 0;
             padding: 0 8px 0 4px;
         }
+
+        // Reserve the chevron's room at rest, so hover or focus never changes the pill width
+        // (a wider pill could wrap to the next row and flicker under the pointer).
+        .gd-ui-kit-chip__icon-chevron {
+            display: flex;
+            visibility: hidden;
+        }
+
+        .gd-ui-kit-chip:hover .gd-ui-kit-chip__icon-chevron,
+        .gd-ui-kit-chip:active .gd-ui-kit-chip__icon-chevron,
+        .gd-ui-kit-chip:has(.gd-ui-kit-chip__trigger:focus-visible) .gd-ui-kit-chip__icon-chevron,
+        .gd-ui-kit-chip__icon-chevron--isActive {
+            visibility: visible;
+        }
     }
 
     .gd-attachment-list-old {
@@ -1193,8 +1207,26 @@ $min-content-height: 110px;
     min-width: unset;
 }
 
+.overlay-wrapper .dropdown-body:has(> .gd-attachment-formats-popover) {
+    height: 100%;
+}
+
 .gd-attachment-formats-popover {
+    // Fills the height that Overlay pins with ensureVisibility, so only the content scrolls
+    // and the header, close button and footer stay on screen.
+    display: flex;
+    flex-direction: column;
     width: 300px;
+    height: 100%;
+    max-height: 100vh;
+
+    .gd-attachment-types-content,
+    .gd-attachment-settings-dropdown-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
 
     .gd-attachment-formats-popover__header {
         display: flex;

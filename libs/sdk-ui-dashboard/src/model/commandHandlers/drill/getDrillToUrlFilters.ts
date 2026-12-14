@@ -10,10 +10,12 @@ import {
     isDashboardFilterOfAnyType,
     isDateFilterOfAnyType,
     isMeasureValueFilter,
+    isParameterizedDateFilter,
 } from "@gooddata/sdk-model";
 
 import { queryWidgetFilters } from "../../queries/widgets.js";
 import { query } from "../../store/_infra/queryCall.js";
+import { selectCatalogDateRangeParameters } from "../../store/catalog/catalogSelectors.js";
 import {
     selectEnableFilterValuesResolutionInDrillEvents,
     selectWeekStart,
@@ -21,6 +23,7 @@ import {
 import { type DashboardContext, type FiltersInfo, type ResolvableFilter } from "../../types/commonTypes.js";
 
 import { resolveFilterValues } from "./common/filterValuesResolver.js";
+import { toPeriodDaysFilter, toPeriodRangeFilter } from "./common/periodFilterValues.js";
 
 export function* getDrillToUrlFiltersWithResolvedValues(
     ctx: DashboardContext,
@@ -33,19 +36,27 @@ export function* getDrillToUrlFiltersWithResolvedValues(
     // know about attribute and date filters and throw on anything else.
     // TODO INE: revisit when MVFs become part of the drill payload in
     // https://gooddata.atlassian.net/browse/CQ-2286.
-    const filters = effectiveFilters
+    const widgetFilters = effectiveFilters
         .filter(isDashboardFilterOfAnyType)
         .filter((f) => !isMeasureValueFilter(f));
+    const periods: SagaReturnType<typeof selectCatalogDateRangeParameters> = widgetFilters.some(
+        isParameterizedDateFilter,
+    )
+        ? yield select(selectCatalogDateRangeParameters)
+        : [];
+    const weekStart: SagaReturnType<typeof selectWeekStart> = yield select(selectWeekStart);
+    const filters = widgetFilters.map((f) =>
+        isParameterizedDateFilter(f) ? toPeriodDaysFilter(f, periods, weekStart) : f,
+    );
 
     const enableFilterValuesResolutionInDrillEvents: SagaReturnType<
         typeof selectEnableFilterValuesResolutionInDrillEvents
     > = yield select(selectEnableFilterValuesResolutionInDrillEvents);
 
     if (enableFilterValuesResolutionInDrillEvents) {
-        const resolvableFilters: ResolvableFilter[] = filters.filter(
-            (f): f is ResolvableFilter => isAttributeFilter(f) || isDateFilterOfAnyType(f),
-        );
-        const weekStart: SagaReturnType<typeof selectWeekStart> = yield select(selectWeekStart);
+        const resolvableFilters: ResolvableFilter[] = filters
+            .filter((f): f is ResolvableFilter => isAttributeFilter(f) || isDateFilterOfAnyType(f))
+            .map((f) => (isParameterizedDateFilter(f) ? toPeriodRangeFilter(f, periods) : f));
         try {
             const resolvedFilterValues: SagaReturnType<typeof resolveFilterValues> = yield call(
                 resolveFilterValues,

@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { type ReactElement, type ReactNode, useRef, useState } from "react";
+import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { FormattedMessage, useIntl } from "react-intl";
 
@@ -14,6 +14,9 @@ import {
 
 import { AddAttachmentButton } from "./AddAttachmentButton.js";
 import { AttachmentPill } from "./AttachmentPill.js";
+
+// A screen reader drops a polite message that changes while focus moves, so announce after the focus move.
+const ANNOUNCEMENT_DELAY = 500;
 
 const countFiles = (attachments: IScheduledEmailDialogAttachmentsProps["attachments"]) =>
     attachments.reduce((count, attachment) => count + attachment.formats.length, 0);
@@ -36,6 +39,7 @@ export function AttachmentPills({
     const listRef = useRef<HTMLUListElement>(null);
     const warningRef = useRef<HTMLDivElement>(null);
     const [announcement, setAnnouncement] = useState("");
+    const announcementTimeoutRef = useRef<number | undefined>(undefined);
     const addButtonId = useIdPrefixed("attachment-add");
     const warningId = useIdPrefixed("attachment-warning");
     const canAdd = !!attachmentOptionGroups && !!onAttachmentsSelect;
@@ -43,13 +47,24 @@ export function AttachmentPills({
     const fileCount = countFiles(attachments);
     const hasDashboard = attachments.some((attachment) => attachment.type === "dashboard");
 
+    useEffect(() => () => window.clearTimeout(announcementTimeoutRef.current), []);
+
+    const announce = (message: string) => {
+        window.clearTimeout(announcementTimeoutRef.current);
+        setAnnouncement("");
+        announcementTimeoutRef.current = window.setTimeout(
+            () => setAnnouncement(message),
+            ANNOUNCEMENT_DELAY,
+        );
+    };
+
     const handleChange = (attachmentId: string, change: IScheduledEmailDialogAttachmentChange) => {
         const attachment = attachments.find(({ id }) => id === attachmentId);
         if (!attachment) {
             return;
         }
         onAttachmentChange(attachmentId, change);
-        setAnnouncement(
+        announce(
             intl.formatMessage(
                 { id: "scheduledEmail.attachments.announcement.changed" },
                 {
@@ -68,7 +83,7 @@ export function AttachmentPills({
         const attachment = attachments[index];
         const focusTarget = attachments[index + 1] ?? attachments[index - 1];
         onAttachmentRemove(attachmentId);
-        setAnnouncement(
+        announce(
             intl.formatMessage(
                 { id: "scheduledEmail.attachments.announcement.removed" },
                 { title: attachment.title, count: fileCount - attachment.formats.length },
@@ -100,7 +115,7 @@ export function AttachmentPills({
         );
         const removed = attachments.filter(({ id }) => offeredIds.has(id) && !attachmentIds.includes(id));
         onAttachmentsSelect?.(attachmentIds);
-        setAnnouncement(
+        announce(
             intl.formatMessage(
                 { id: "scheduledEmail.attachments.announcement.selected" },
                 {

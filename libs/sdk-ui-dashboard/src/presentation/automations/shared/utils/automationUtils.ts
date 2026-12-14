@@ -120,7 +120,8 @@ export const convertUserToAutomationRecipient = (user: IUser): IAutomationRecipi
     return {
         id: user.login,
         email: user.email,
-        name: user.fullName,
+        // a schedule's creator comes with a first and last name only
+        name: user.fullName ?? ([user.firstName, user.lastName].filter(Boolean).join(" ") || undefined),
         type: "user",
     };
 };

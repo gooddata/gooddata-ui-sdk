@@ -83,6 +83,7 @@ export function AppHeader({
     helpRedirectUrl,
     showChatItem,
     isChatOpen,
+    chatOpensAs,
     onChatItemClick,
     onLogoClick,
     onMenuItemClick,
@@ -586,6 +587,7 @@ export function AppHeader({
                     <HeaderChatButton
                         title={intl.formatMessage(messages.aiChat)}
                         isOpen={isChatOpen}
+                        opensAs={chatOpensAs}
                         onClick={onChatItemClick ?? (() => {})}
                     />
                 ) : null}

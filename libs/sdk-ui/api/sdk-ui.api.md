@@ -79,6 +79,7 @@ import { LOCALES } from '@gooddata/sdk-model';
 import { MemoExoticComponent } from 'react';
 import { MessageDescriptor } from 'react-intl';
 import { MutableRefObject } from 'react';
+import { NotificationChannelDashboardLinkVisibility } from '@gooddata/sdk-model';
 import { ObjectType } from '@gooddata/sdk-model';
 import { ObjRef } from '@gooddata/sdk-model';
 import { PropsWithoutRef } from 'react';
@@ -492,6 +493,7 @@ export const ErrorCodes: {
     CLUSTERING_NOT_RECEIVED: string;
     RESULT_CACHE_MISSING: string;
     CONTRACT_EXPIRED: string;
+    PREVIOUS_PERIOD_OPEN_RANGE: string;
 };
 
 // @public
@@ -861,9 +863,19 @@ export type IDashboardUrlBuilder = (params: {
     workspaceId?: string;
     dashboardId?: string;
     tabId?: string;
+    automationId?: string;
     isEmbedded?: boolean;
     queryParams?: IDashboardUrlQueryParams;
+    notificationChannel?: IDashboardUrlNotificationChannel;
 }) => string | undefined;
+
+// @internal
+export interface IDashboardUrlNotificationChannel {
+    // (undocumented)
+    customDashboardUrl?: string;
+    // (undocumented)
+    dashboardLinkVisibility?: NotificationChannelDashboardLinkVisibility;
+}
 
 // @internal
 export interface IDashboardUrlQueryParams {
@@ -1668,6 +1680,9 @@ export function isNotFound(obj: unknown): obj is NotFoundSdkError;
 // @public
 export function isPlaceholder<T>(obj: unknown): obj is IPlaceholder<T>;
 
+// @alpha
+export function isPreviousPeriodOpenRangeSdkError(obj: unknown): obj is PreviousPeriodOpenRangeSdkError;
+
 // @public
 export function isProtectedReport(obj: unknown): obj is ProtectedReportSdkError;
 
@@ -2182,8 +2197,10 @@ export type IWidgetUrlBuilder = (params: {
     dashboardId?: string;
     widgetId?: string;
     tabId?: string;
+    automationId?: string;
     isEmbedded?: boolean;
     queryParams?: IWidgetUrlQueryParams;
+    notificationChannel?: IDashboardUrlNotificationChannel;
 }) => string | undefined;
 
 // @internal
@@ -2350,6 +2367,11 @@ export function prepareGeoInsightForDataExport(insight: IInsightDefinition, opti
 // @internal
 export function prepareGeoLayerInsightsForDataExport(insight: IInsightDefinition, options: IGeoDataExportPreparationOptions): IGeoLayerExportInsight[] | undefined;
 
+// @alpha
+export class PreviousPeriodOpenRangeSdkError extends GoodDataSdkError {
+    constructor(message?: string, cause?: Error);
+}
+
 // @public
 export class ProtectedReportSdkError extends GoodDataSdkError {
     constructor(message?: string, cause?: Error);
@@ -2360,6 +2382,9 @@ export type PushDataCallback = (data: IPushData) => void;
 
 // @public
 export const RawExecute: ComponentType<IRawExecuteProps>;
+
+// @internal
+export function resolveDashboardUrlTemplate(template: string, workspaceId: string, dashboardId: string, automationId?: string): string | undefined;
 
 // @alpha
 export function ResolvedClientWorkspaceProvider(props: IClientWorkspaceIdentifiers): JSX.Element;

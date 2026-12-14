@@ -81,7 +81,7 @@ describe("Automations columns", () => {
     });
 });
 
-describe("Automations unsubscribe", () => {
+describe("Automations by destination", () => {
     afterEach(() => {
         listed.automations = [];
     });
@@ -134,6 +134,24 @@ describe("Automations unsubscribe", () => {
             .getAllByRole("menuitem")
             .map((item) => item.textContent);
     };
+
+    const recipientsCell = (title: string) => {
+        const column = headers().indexOf("Recipients");
+        return within(screen.getByRole("row", { name: title })).getAllByRole("gridcell")[column].textContent;
+    };
+
+    it("leaves the recipient count of schedules to an Amazon S3 destination empty", async () => {
+        // a new S3 schedule is saved without recipients, an older one has its creator as the only one
+        const newS3Schedule = { ...schedule("New bucket schedule", "s3"), recipients: [] };
+        listed.automations = [newS3Schedule, s3Schedule, emailSchedule];
+        const { loadSettings } = await renderList();
+        loadSettings({});
+        await screen.findByText(emailSchedule.title);
+
+        expect(recipientsCell(newS3Schedule.title)).toBe("");
+        expect(recipientsCell(s3Schedule.title)).toBe("");
+        expect(recipientsCell(emailSchedule.title)).toBe("1");
+    });
 
     it("offers no Unsubscribe in the row menu of a schedule to an Amazon S3 destination", async () => {
         await renderSchedules();

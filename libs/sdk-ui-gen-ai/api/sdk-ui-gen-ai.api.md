@@ -496,6 +496,9 @@ export function GenAIAssistant(props: GenAIAssistantProps): JSX.Element;
 export type GenAIAssistantDisplayMode = "inline" | "modal";
 
 // @public
+export type GenAIAssistantInputVariant = "default" | "prominent";
+
+// @public
 export type GenAIAssistantMode = "docked" | "fullscreen";
 
 // @public
@@ -514,6 +517,7 @@ export type GenAIAssistantProps = Omit<GenAiStoreProps, "children"> & {
     className?: string;
     mode?: GenAIAssistantMode;
     onModeChange?: (mode: GenAIAssistantMode) => void;
+    inputVariant?: GenAIAssistantInputVariant;
 };
 
 // @public @deprecated
@@ -521,6 +525,9 @@ export const GenAIChat: typeof GenAIAssistant;
 
 // @public @deprecated
 export type GenAIChatProps = GenAIAssistantProps;
+
+// @alpha
+export type GenAiConversationAnswerStatus = "idle" | "answering" | "loading" | "pending" | "ready" | "stopped" | "error";
 
 // @public
 export function GenAIConversations(props: GenAIConversationsProps): JSX.Element;
@@ -531,6 +538,12 @@ export type GenAIConversationsProps = Omit<GenAiStoreProps, "children"> & {
     onConversationSelect?: (conversation: IChatConversationLocal) => void;
     className?: string;
     slots?: IGenAIAssistantSlots;
+};
+
+// @alpha
+export type GenAiConversationStatus = {
+    lastQuestion: string | undefined;
+    status: GenAiConversationAnswerStatus;
 };
 
 // @public
@@ -1327,6 +1340,9 @@ export function useGenAiConversations(): IChatConversationLocal[] | undefined;
 
 // @alpha
 export function useGenAiConversationsLoaded(): boolean;
+
+// @alpha
+export function useGenAiConversationStatus(): GenAiConversationStatus;
 
 // @alpha
 export function useGenAiCurrentConversation(): IChatConversationLocal | undefined;

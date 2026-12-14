@@ -12809,6 +12809,9 @@ export const selectEffectiveDateFilterOptions: DashboardSelector<IDateFilterOpti
 // @internal
 export const selectEffectiveDateFilterOptionsForTab: (tabLocalIdentifier: string) => DashboardSelector<IDateFilterOptionsByType | undefined>;
 
+// @internal
+export const selectEffectiveDateFilterOptionsWithPeriods: DashboardSelector<IDateFilterOptionsByType>;
+
 // @alpha
 export const selectEffectiveDateFiltersModeMap: DashboardSelector<Map<string, DashboardDateFilterConfigMode>>;
 
@@ -13659,6 +13662,9 @@ export const selectParameterValuesByTab: DashboardSelector<Record<string, IInsig
 
 // @internal
 export const selectPdfExportVisible: DashboardSelector<boolean>;
+
+// @internal
+export const selectPeriodRefsHeldByDashboard: DashboardSelector<readonly ObjRef[]>;
 
 // @public
 export const selectPermissions: DashboardSelector<IWorkspacePermissions>;

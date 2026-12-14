@@ -510,6 +510,125 @@ export interface IThemeToolbar {
 }
 
 /**
+ * Corner radius scale that the components share.
+ *
+ * @remarks
+ * A value without a unit is in px. A component property such as `button.borderRadius` has precedence
+ * for its own component.
+ *
+ * @alpha
+ */
+export interface IThemeRadius {
+    /**
+     * Radius of small controls and of tiles inside a surface
+     */
+    control?: string;
+
+    /**
+     * Radius of surfaces such as cards and rows
+     */
+    surface?: string;
+
+    /**
+     * Radius of large surfaces such as a prominent input
+     */
+    surfaceLarge?: string;
+}
+
+/**
+ * Elevation scale that the components share. Each value is a CSS `box-shadow` value.
+ *
+ * @remarks
+ * Give all levels the same number of shadow layers. A transition between two levels then interpolates.
+ *
+ * @alpha
+ */
+export interface IThemeElevation {
+    /**
+     * Surface that lies flat on the page
+     */
+    level0?: string;
+
+    /**
+     * Raised surface at rest
+     */
+    level1?: string;
+
+    /**
+     * Raised surface under the pointer or with the focus
+     */
+    level2?: string;
+}
+
+/**
+ * Durations of the transitions that the components share. Each value is a CSS time.
+ *
+ * @alpha
+ */
+export interface IThemeMotionDuration {
+    /**
+     * Feedback to the pointer, such as a hover or a press
+     */
+    fast?: string;
+
+    /**
+     * A section that opens or closes
+     */
+    expand?: string;
+
+    /**
+     * Delay between two items that appear one after the other
+     */
+    step?: string;
+}
+
+/**
+ * Easing functions of the transitions that the components share. Each value is a CSS easing function.
+ *
+ * @alpha
+ */
+export interface IThemeMotionEasing {
+    /**
+     * Easing of a transition that starts fast and settles
+     */
+    out?: string;
+}
+
+/**
+ * Scale of a component while the user presses it. Each value is a CSS `scale` value; `1` turns the
+ * effect off.
+ *
+ * @alpha
+ */
+export interface IThemeMotionPressScale {
+    /**
+     * Buttons and other small controls
+     */
+    control?: string;
+
+    /**
+     * Rows
+     */
+    row?: string;
+
+    /**
+     * Cards
+     */
+    card?: string;
+}
+
+/**
+ * Motion properties that the components share.
+ *
+ * @alpha
+ */
+export interface IThemeMotion {
+    duration?: IThemeMotionDuration;
+    easing?: IThemeMotionEasing;
+    pressScale?: IThemeMotionPressScale;
+}
+
+/**
  * Tooltip customizable UI properties
  *
  * @beta
@@ -1688,6 +1807,27 @@ export interface ITheme {
      * @alpha
      */
     toolbar?: IThemeToolbar;
+
+    /**
+     * Corner radius scale that the components share
+     *
+     * @alpha
+     */
+    radius?: IThemeRadius;
+
+    /**
+     * Elevation scale that the components share
+     *
+     * @alpha
+     */
+    elevation?: IThemeElevation;
+
+    /**
+     * Motion properties that the components share
+     *
+     * @alpha
+     */
+    motion?: IThemeMotion;
 
     /**
      * Application header (top bar) specific properties

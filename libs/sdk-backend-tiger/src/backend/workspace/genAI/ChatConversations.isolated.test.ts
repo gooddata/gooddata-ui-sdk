@@ -14,15 +14,20 @@ import {
     type FilterContextItem,
     type GenAISaveAsNewReason,
     type GenAIUserContextFilter,
+    type ICatalogDateDataset,
     type IDashboardDefinition,
     type IDashboardFilterGroupsConfig,
+    type IDataSetMetadataObject,
     type IFilterContext,
     type IFilterContextDefinition,
     type IGenAIDashboardLiveFilters,
     type IGenAIUserContext,
+    type IInsight,
     type ITempFilterContext,
     idRef,
+    newAbsoluteDateFilter,
     newDashboardParameterizedDateFilter,
+    newInsightDefinition,
     newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 
@@ -446,6 +451,78 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         expect(request.aiSendMessageRequest.userContext?.view?.dashboard).toEqual({
             id: "dashboard-1",
             widgets: [],
+        });
+    });
+
+    it("converts draft dashboard visualizations to AAC references", async () => {
+        const insightRef = idRef("draft-insight", "insight");
+        const insightDefinition = newInsightDefinition("local:bar", (builder) =>
+            builder
+                .title("Draft visualization")
+                .filters([
+                    newAbsoluteDateFilter(idRef("date-dataset", "dataSet"), "2025-01-01", "2025-12-31"),
+                ]),
+        );
+        const draftInsight = {
+            ...insightDefinition,
+            insight: {
+                ...insightDefinition.insight,
+                identifier: "draft-insight",
+                uri: "/gdc/md/workspace/obj/draft-insight",
+                ref: insightRef,
+                isDraft: true,
+            },
+        } as IInsight;
+        const savedInsight = {
+            ...draftInsight,
+            insight: {
+                ...draftInsight.insight,
+                identifier: "saved-insight",
+                uri: "/gdc/md/workspace/obj/saved-insight",
+                ref: idRef("saved-insight", "insight"),
+                isDraft: false,
+            },
+        };
+        const dataSet = {
+            id: "date-dataset",
+            ref: idRef("date-dataset", "dataSet"),
+        } as IDataSetMetadataObject;
+        const dateDataset = {
+            type: "dateDataset",
+            relevance: 1,
+            dateAttributes: [],
+            dataSet,
+        } as ICatalogDateDataset;
+        const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
+            workspaceId: "workspace",
+            conversationId: "conversation",
+            documentFormat: "aac-v1",
+            userQuestion: "Summarize",
+            userContext: {
+                view: {
+                    dashboard: {
+                        ref: idRef("dashboard-1", "analyticalDashboard"),
+                        widgets: [],
+                        references: {
+                            visualizations: [savedInsight, draftInsight],
+                            datasets: [dataSet],
+                            dateDatasets: [dateDataset],
+                        },
+                    },
+                },
+            },
+        });
+
+        query.stream([]);
+
+        const dashboard =
+            vi.mocked(GenAiApi_PostMessages).mock.calls[0][2].aiSendMessageRequest.userContext?.view
+                ?.dashboard;
+        expect(dashboard?.references?.visualizations).toHaveLength(1);
+        expect(dashboard?.references?.visualizations?.[0]).toMatchObject({
+            id: "draft-insight",
+            title: "Draft visualization",
+            query: { filter_by: expect.any(Object) },
         });
     });
 

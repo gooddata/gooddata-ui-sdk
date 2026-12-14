@@ -129,6 +129,8 @@ function renderer(options: {
     onOpenPricingDialog?: () => void;
     aiEventReceiveRef?: ComponentProps<typeof PluggableApplicationRenderer>["aiEventReceiveRef"];
     broker?: ModuleMessageBroker;
+    aiAssistantOpen?: boolean;
+    aiAssistantOpensAs?: ComponentProps<typeof PluggableApplicationRenderer>["aiAssistantOpensAs"];
 }): ReactElement {
     const { broker } = options;
     return (
@@ -143,6 +145,8 @@ function renderer(options: {
                 onAiAssistantAppEvent={options.onAiAssistantAppEvent}
                 onOpenPricingDialog={options.onOpenPricingDialog}
                 aiEventReceiveRef={options.aiEventReceiveRef}
+                aiAssistantOpen={options.aiAssistantOpen}
+                aiAssistantOpensAs={options.aiAssistantOpensAs}
                 getModuleMessageBroker={broker ? () => broker : undefined}
             />
         </HostIntlProvider>
@@ -326,6 +330,28 @@ describe("PluggableApplicationRenderer", () => {
 
         emitted.onEvent?.(aiAssistantContextChanged({ embedded: true }));
         expect(onAiAssistantContext).toHaveBeenLastCalledWith({ embedded: true });
+    });
+
+    it("forwards the open state and how the assistant opens to the mounted application", async () => {
+        const setAiAssistantOpen =
+            vi.fn<NonNullable<IPluggableApplicationMountHandle["setAiAssistantOpen"]>>();
+        mocks.loadPluggableApplication.mockResolvedValue({
+            mount: (): IPluggableApplicationMountHandle => ({
+                unmount: vi.fn(),
+                onHostNavigationRequested,
+                setAiAssistantOpen,
+            }),
+        });
+        const props = { pathname: WS1_PATHNAME, ctx: context(), navigationRequestRef, aiAssistantOpen: true };
+        const { rerender } = render(renderer({ ...props, aiAssistantOpensAs: "dialog" }));
+        await flushMount();
+        expect(setAiAssistantOpen).toHaveBeenLastCalledWith(true, "dialog");
+        setAiAssistantOpen.mockClear();
+
+        // only the presentation changes, e.g. the window crosses the breakpoint
+        rerender(renderer({ ...props, aiAssistantOpensAs: "panel" }));
+
+        expect(setAiAssistantOpen).toHaveBeenCalledExactlyOnceWith(true, "panel");
     });
 
     describe("chat events during application startup", () => {

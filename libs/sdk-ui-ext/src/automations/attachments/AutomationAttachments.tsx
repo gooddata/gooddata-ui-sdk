@@ -241,15 +241,27 @@ function AttachmentsGroup({ group, hasDivider }: { group: IAutomationAttachmentG
                 {title}
             </div>
             <ul className={e("items")} aria-labelledby={titleId}>
-                {group.items.map((item) => (
-                    <li className={e("item")} key={`${item.kind}:${item.id}`}>
-                        <UiIcon type={getItemIcon(item)} size={14} color="complementary-6" layout="block" />
-                        <span className={e("item-title")} title={item.title}>
-                            {item.title}
-                        </span>
-                        <AttachmentFormats attachment={item} />
-                    </li>
-                ))}
+                {group.items.map((item) => {
+                    const itemTitle = item.isRestricted
+                        ? intl.formatMessage(messages.attachmentsRestrictedWidget)
+                        : item.title.trim()
+                          ? item.title
+                          : intl.formatMessage(messages.attachmentsUntitled);
+                    return (
+                        <li className={e("item")} key={`${item.kind}:${item.id}`}>
+                            <UiIcon
+                                type={getItemIcon(item)}
+                                size={14}
+                                color="complementary-6"
+                                layout="block"
+                            />
+                            <span className={e("item-title")} title={itemTitle}>
+                                {itemTitle}
+                            </span>
+                            <AttachmentFormats attachment={item} />
+                        </li>
+                    );
+                })}
             </ul>
         </div>
     );

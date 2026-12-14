@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "Fout: Ongeldige datum — gebruik een datum van {firstYear} tot {lastYear}.",
     "filters.staticPeriod.timeFormatHint": "Gebruik het tijdformaat HH:MM; de maximale waarde is 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "Gebruik het tijdformaat HH:MM:SS; de maximale waarde is 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "Tijdnotatie: HH:MM, max. waarde 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "Tijdnotatie: HH:MM:SS, max. waarde 23:59:59",
     "filters.date.accessibility.label.from": "Selecteer een datum uit",
     "filters.date.accessibility.label.to": "Selecteer een datum om",
     "filters.date.accessibility.calendar.from": "Begindatum kiezen",

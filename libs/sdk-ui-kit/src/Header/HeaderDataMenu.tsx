@@ -55,6 +55,7 @@ export function HeaderDataMenu({ onMenuItemClick, dataMenuItems, className }: IH
                             className={classNames}
                             value={intl.formatMessage({ id: `${key}` })}
                             disabled={isDisable}
+                            accessibilityConfig={{ ariaPressed: !!isActive }}
                             iconLeft={item.iconName}
                         />
                         {tooltipText && isDisable ? (

@@ -34,7 +34,6 @@ export interface IUseScheduledEmailFormValidityProps {
     scheduledExportToEdit?: IAutomationMetadataObject;
     notificationChannels: INotificationChannelIdentifier[] | INotificationChannelMetadataObject[];
     defaultRecipient: IAutomationRecipient;
-    defaultUser: IAutomationRecipient;
     maxAutomationsRecipients: number;
     isCronValid: boolean;
     isTitleValid: boolean;
@@ -52,7 +51,6 @@ export function useScheduledEmailFormValidity(
         scheduledExportToEdit,
         notificationChannels,
         defaultRecipient,
-        defaultUser,
         maxAutomationsRecipients,
         isCronValid,
         isTitleValid,
@@ -117,7 +115,6 @@ export function useScheduledEmailFormValidity(
         toSavedAutomation(
             fields.evaluationMode ? automation : { ...automation, evaluationMode: undefined },
             fields,
-            defaultUser,
         );
     const isSubmitDisabled =
         !isValid ||

@@ -6,6 +6,7 @@ import {
     ContractExpired,
     UnexpectedResponseError,
     isPermissionEscalationRefused,
+    isPreviousPeriodOpenRangeError,
     isProtectedDataError,
 } from "@gooddata/sdk-backend-spi";
 
@@ -17,6 +18,17 @@ function forbiddenError(data: Record<string, unknown>) {
         name: "API Error",
         response: {
             status: 403,
+            data,
+        },
+    };
+}
+
+function badRequestError(data: Record<string, unknown>) {
+    return {
+        message: "Bad Request",
+        name: "API Error",
+        response: {
+            status: 400,
             data,
         },
     };
@@ -62,6 +74,39 @@ describe("errorHandling", () => {
             } as Parameters<typeof convertApiError>[0]);
 
             expect(isPermissionEscalationRefused(error)).toBe(false);
+            expect(error instanceof UnexpectedResponseError).toBeTruthy();
+        });
+
+        it("converts a previous period over an open date range into PreviousPeriodOpenRangeError", () => {
+            const data = {
+                type: "about:blank",
+                title: "Bad Request",
+                status: 400,
+                detail: "An open-ended range in AbsoluteGranularityDateFilter cannot be used for period-over-period (PoP) measure",
+                errorCode: "OPEN_ENDED_RANGE_IN_POP_MEASURE",
+                traceId: "trace-1",
+            };
+            const apiError = {
+                ...badRequestError(data),
+                isAxiosError: true,
+                response: { status: 400, data, headers: { "x-gdc-trace-id": "trace-1" } },
+            };
+
+            const error = convertApiError(apiError);
+
+            expect(isPreviousPeriodOpenRangeError(error)).toBe(true);
+            expect(error).toMatchObject({ responseBody: data, traceId: "trace-1" });
+        });
+
+        it("leaves the open date range 400 without the error code as an UnexpectedResponseError", () => {
+            const error = convertApiError(
+                badRequestError({
+                    status: 400,
+                    detail: "An open-ended range in AbsoluteGranularityDateFilter cannot be used for period-over-period (PoP) measure",
+                }),
+            );
+
+            expect(isPreviousPeriodOpenRangeError(error)).toBe(false);
             expect(error instanceof UnexpectedResponseError).toBeTruthy();
         });
 

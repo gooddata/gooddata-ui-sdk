@@ -353,6 +353,15 @@ function recordedWorkspace(
                 async getAiRateLimit(): Promise<undefined> {
                     return Promise.resolve(undefined);
                 },
+                async setConversationRetentionDays(): Promise<void> {
+                    return Promise.resolve();
+                },
+                async deleteConversationRetentionDays(): Promise<void> {
+                    return Promise.resolve();
+                },
+                async getConversationRetentionDays(): Promise<undefined> {
+                    return Promise.resolve(undefined);
+                },
                 async getEnableDrillToUrlByDefault(): Promise<boolean | undefined> {
                     return Promise.resolve(undefined);
                 },
@@ -901,7 +910,6 @@ function recordedOrganization(organizationId: string, implConfig: RecordedBacken
                 deleteAiRateLimit: () => Promise.resolve(),
                 getAiRateLimit: () => Promise.resolve(undefined),
                 setConversationRetentionDays: () => Promise.resolve(),
-                getConversationRetentionDays: () => Promise.resolve(undefined),
                 setConversationExplorer: () => Promise.resolve(),
                 getMetadataLocale: () => Promise.resolve(undefined),
                 getDataLocale: () => Promise.resolve(undefined),
@@ -1070,6 +1078,9 @@ function recordedOrganization(organizationId: string, implConfig: RecordedBacken
                     throw new NotSupported("not supported");
                 },
                 getObservability: () => {
+                    throw new NotSupported("not supported");
+                },
+                getConversations: () => {
                     throw new NotSupported("not supported");
                 },
             };

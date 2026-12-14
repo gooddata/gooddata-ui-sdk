@@ -909,6 +909,7 @@ export type {
     VariantLink,
     VariantLinkDimmed,
     VariantBare,
+    VariantElevated,
     VariantDropdownInline,
 } from "./@ui/@types/variant.js";
 export type { ThemeColor } from "./@ui/@types/themeColors.js";
@@ -1540,3 +1541,20 @@ export {
     UiResizableSidebarExpandTrigger,
     type IUiResizableSidebarExpandTriggerProps,
 } from "./@ui/UiResizableSidebar/UiResizableSidebarExpandTrigger.js";
+export {
+    UiActionCard,
+    type IUiActionCardProps,
+    type UiActionCardTitleLevel,
+    type UiActionCardVariant,
+} from "./@ui/UiActionCard/UiActionCard.js";
+export {
+    UiActionRow,
+    type IUiActionRowProps,
+    type UiActionRowLayout,
+    type UiActionRowSurface,
+} from "./@ui/UiActionRow/UiActionRow.js";
+export {
+    UiStackedDisclosure,
+    type IUiStackedDisclosureProps,
+    type IUiStackedDisclosureAccessibilityConfig,
+} from "./@ui/UiStackedDisclosure/UiStackedDisclosure.js";

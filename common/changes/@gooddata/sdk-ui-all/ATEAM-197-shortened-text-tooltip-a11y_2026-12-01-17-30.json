@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-kit: The full-text tooltip of a truncated label now also opens when its focusable parent gets keyboard focus, stays open while the pointer is over it, and closes with Escape.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

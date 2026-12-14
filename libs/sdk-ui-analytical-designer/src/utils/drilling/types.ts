@@ -175,7 +175,11 @@ export type ExtendedFilter = FilterItem | IMeasureValueFilter | IRankingFilter;
 export type CompatibilityFilter = IExpressionFilter | ExtendedFilter;
 export type FilterItem = DateFilterItem | AttributeFilterItem;
 export type AttributeFilterItem = IPositiveAttributeFilter | INegativeAttributeFilter;
-export type DateFilterItem = IAbsoluteDateFilter | IRelativeDateFilter | IAbsoluteGranularityDateFilter;
+export type DateFilterItem =
+    | IAbsoluteDateFilter
+    | IRelativeDateFilter
+    | IAbsoluteGranularityDateFilter
+    | IParameterizedDateFilter;
 
 export interface IPositiveAttributeFilter {
     positiveAttributeFilter: {
@@ -222,6 +226,19 @@ export interface IAbsoluteGranularityDateFilter {
         granularity: DatePeriodGranularity;
         from?: DatePeriodLiteral;
         to?: DatePeriodLiteral;
+        emptyValueHandling?: EmptyValues;
+        localIdentifier?: string;
+    };
+}
+
+/**
+ * A date filter set to a period in the execution of the `drill` event. `emptyValueHandling` and
+ * `localIdentifier` are there only when the filter has them.
+ */
+export interface IParameterizedDateFilter {
+    parameterizedDateFilter: {
+        dataSet: ObjQualifier;
+        parameter: ObjQualifier;
         emptyValueHandling?: EmptyValues;
         localIdentifier?: string;
     };
@@ -363,15 +380,6 @@ export function isPreviousPeriodMeasureDefinition(
     return (
         !_isEmpty(definition) &&
         (definition as IPreviousPeriodMeasureDefinition).previousPeriodMeasure !== undefined
-    );
-}
-
-export function isDateFilter(filter: CompatibilityFilter): filter is DateFilterItem {
-    return (
-        !_isEmpty(filter) &&
-        (isRelativeDateFilter(filter) ||
-            isAbsoluteDateFilter(filter) ||
-            isAbsoluteGranularityDateFilter(filter))
     );
 }
 

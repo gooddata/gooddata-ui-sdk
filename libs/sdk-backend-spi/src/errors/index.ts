@@ -34,6 +34,7 @@ export const AnalyticalBackendErrorTypes = {
     TIMEOUT_ERROR: "TE",
     ABORT: "AB",
     PUBLISHER_CONTENT_NOT_SUPPORTED: "PCNS",
+    PREVIOUS_PERIOD_OPEN_RANGE: "PPOR",
 };
 
 /**
@@ -346,6 +347,29 @@ export class PermissionEscalationRefused extends AnalyticalBackendError {
 }
 
 /**
+ * This exception is thrown when a metric compared with its previous period is filtered by a date range
+ * without a start or an end. The previous period takes its length from the range, so it cannot be computed.
+ *
+ * @alpha
+ */
+export class PreviousPeriodOpenRangeError extends AnalyticalBackendError {
+    constructor(
+        message: string,
+        cause?: Error,
+        /**
+         * Body of the backend response.
+         */
+        public readonly responseBody?: unknown,
+        /**
+         * Trace ID of the backend request.
+         */
+        public readonly traceId?: string,
+    ) {
+        super(message, AnalyticalBackendErrorTypes.PREVIOUS_PERIOD_OPEN_RANGE, cause);
+    }
+}
+
+/**
  * Error converter
  *
  * @public
@@ -469,6 +493,18 @@ export function isPermissionEscalationRefused(obj: unknown): obj is PermissionEs
     return (
         isAnalyticalBackendError(obj) &&
         obj.abeType === AnalyticalBackendErrorTypes.PERMISSION_ESCALATION_REFUSED
+    );
+}
+
+/**
+ * Type guard checking whether input is an instance of {@link PreviousPeriodOpenRangeError}
+ *
+ * @alpha
+ */
+export function isPreviousPeriodOpenRangeError(obj: unknown): obj is PreviousPeriodOpenRangeError {
+    return (
+        isAnalyticalBackendError(obj) &&
+        obj.abeType === AnalyticalBackendErrorTypes.PREVIOUS_PERIOD_OPEN_RANGE
     );
 }
 

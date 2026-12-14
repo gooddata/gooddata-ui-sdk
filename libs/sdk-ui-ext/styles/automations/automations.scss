@@ -8,6 +8,7 @@
     gap: 10px;
     padding: 8px 5px;
     width: 220px;
+    overflow-wrap: anywhere;
     $root: &;
     -webkit-font-smoothing: antialiased;
     border-radius: 3px;

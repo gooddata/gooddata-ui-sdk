@@ -51,6 +51,7 @@ import { collectReferences, replaceReferences } from "./completion/references.js
 import { useCustomization } from "./CustomizationContext.js";
 import { useFullscreenCheck } from "./hooks/useFullscreenCheck.js";
 import { useHistoryCheck } from "./hooks/useHistoryCheck.js";
+import { useConversationsReturnFocus } from "./useConversationsReturnFocus.js";
 import { ConversationDateGroup, groupConversationsByDate } from "./utils/conversationGrouper.js";
 
 type GenAIChatConversationsProps = {
@@ -64,8 +65,12 @@ type ConversationDropZone = "pin" | "unpin" | "body";
 const PINNED_CONVERSATIONS_LIST_ID = "gd-gen-ai-conversations-pinned";
 const REST_CONVERSATIONS_LIST_ID = "gd-gen-ai-conversations-rest";
 
+const getMenuButtonId = (localId: string) => `gd-gen-ai-chat-conversation-menu-button-${localId}`;
+
 export function GenAIChatConversations({ onClose, onSelect, wrapper }: GenAIChatConversationsProps) {
     const menuRef = useRef<HTMLElement>(undefined);
+    const skipMenuButtonFocusRef = useRef(false);
+    const { returnFocusTo, markSelected } = useConversationsReturnFocus();
     const intl = useIntl();
     const dispatch = useDispatch();
     const { ConversationDeleteDialogComponent, ConversationRenameDialogComponent } = useCustomization();
@@ -122,6 +127,7 @@ export function GenAIChatConversations({ onClose, onSelect, wrapper }: GenAIChat
                                     accessibilityConfig,
                                 }) => (
                                     <UiIconButton
+                                        id={getMenuButtonId(conversation.localId)}
                                         ref={(element) => {
                                             buttonRef.current = element;
                                         }}
@@ -205,6 +211,10 @@ export function GenAIChatConversations({ onClose, onSelect, wrapper }: GenAIChat
                                                 item.data as IChatConversationLocal & {
                                                     action?: "delete" | "rename";
                                                 };
+                                            // Rename and Delete open a dialog that must keep focus.
+                                            skipMenuButtonFocusRef.current =
+                                                selectedConversation.action === "delete" ||
+                                                selectedConversation.action === "rename";
                                             if (selectedConversation.action === "delete") {
                                                 setConversationToDelete(conversation);
                                             } else if (selectedConversation.action === "rename") {
@@ -221,7 +231,23 @@ export function GenAIChatConversations({ onClose, onSelect, wrapper }: GenAIChat
                                             event.stopPropagation();
                                         }}
                                         size="medium"
-                                        onClose={closeDropdown}
+                                        onClose={() => {
+                                            closeDropdown();
+                                            if (skipMenuButtonFocusRef.current) {
+                                                skipMenuButtonFocusRef.current = false;
+                                                return;
+                                            }
+                                            // The "..." button has tabIndex -1, so the dropdown cannot restore focus to it.
+                                            // The list remounts as the menu closes and the drawer autofocus runs in
+                                            // the next frame, so wait it out.
+                                            requestAnimationFrame(() =>
+                                                requestAnimationFrame(() =>
+                                                    document
+                                                        .getElementById(getMenuButtonId(conversation.localId))
+                                                        ?.focus(),
+                                                ),
+                                            );
+                                        }}
                                         ariaAttributes={ariaAttributes}
                                     />
                                 )}
@@ -261,10 +287,11 @@ export function GenAIChatConversations({ onClose, onSelect, wrapper }: GenAIChat
 
     const handleSelect = useCallback(
         (conversation: IChatConversationLocal) => {
+            markSelected();
             onSelect(conversation);
             onClose?.();
         },
-        [onSelect, onClose],
+        [onSelect, onClose, markSelected],
     );
 
     const handleDeleteSubmit = useCallback(() => {
@@ -366,7 +393,7 @@ export function GenAIChatConversations({ onClose, onSelect, wrapper }: GenAIChat
         [],
     );
 
-    const Component = wrapper ?? <DrawerComponent onClose={onClose} />;
+    const Component = wrapper ?? <DrawerComponent onClose={onClose} returnFocusTo={returnFocusTo} />;
 
     return (
         <>
@@ -388,6 +415,7 @@ export function GenAIChatConversations({ onClose, onSelect, wrapper }: GenAIChat
                         menuItems={menuItems}
                         conversations={conversations ?? []}
                         handleSelect={handleSelect}
+                        onClose={onClose}
                         draggedConversation={draggedConversation}
                         activeDropZone={activeDropZone}
                         onDragStart={handleDragStart}
@@ -419,10 +447,11 @@ export function GenAIChatConversations({ onClose, onSelect, wrapper }: GenAIChat
 
 interface IDrawerComponentProps {
     onClose?: () => void;
+    returnFocusTo?: () => HTMLElement | null;
     children?: ReactNode;
 }
 
-function DrawerComponent({ onClose, children }: IDrawerComponentProps) {
+function DrawerComponent({ onClose, returnFocusTo, children }: IDrawerComponentProps) {
     const ref = useRef<HTMLElement>(undefined);
     const { isHistory } = useHistoryCheck();
     const intl = useIntl();
@@ -438,6 +467,7 @@ function DrawerComponent({ onClose, children }: IDrawerComponentProps) {
                 open={isHistory}
                 node={ref.current}
                 showBackdrop={false}
+                returnFocusTo={returnFocusTo}
                 header={
                     <ConversationDrawerHeaderComponent
                         title={intl.formatMessage({ id: "gd.gen-ai.conversations.title" })}
@@ -463,6 +493,7 @@ interface IDrawerContentProps {
     conversations: IChatConversationLocal[];
     menuItems: IUiMenuItem[];
     handleSelect: (conversation: IChatConversationLocal) => void;
+    onClose?: () => void;
     draggedConversation: IChatConversationLocal | undefined;
     activeDropZone: ConversationDropZone | undefined;
     onDragStart: (conversationId: string, event: DragEvent<HTMLDivElement>) => void;
@@ -481,6 +512,7 @@ function DrawerContent({
     conversations,
     menuItems,
     handleSelect,
+    onClose,
     draggedConversation,
     conversationLoaded,
     activeDropZone,
@@ -566,6 +598,7 @@ function DrawerContent({
                             onDragEnd={onDragEnd}
                             onMenuUnhandledKeyDown={onMenuUnhandledKeyDown}
                             handleSelect={handleSelect}
+                            onClose={onClose}
                         />
                         <ConversationFooterComponent
                             id={PINNED_CONVERSATIONS_LIST_ID}
@@ -600,6 +633,7 @@ function DrawerContent({
                             onDragEnd={onDragEnd}
                             onMenuUnhandledKeyDown={onMenuUnhandledKeyDown}
                             handleSelect={handleSelect}
+                            onClose={onClose}
                         />
                         <ConversationFooterComponent id={REST_CONVERSATIONS_LIST_ID} listItems={restItems} />
                     </div>
@@ -625,6 +659,7 @@ interface IConversationListProps {
     onDragEnd: () => void;
     onMenuUnhandledKeyDown: (event: KeyboardEvent, context: { focusedItem?: IUiMenuItem }) => void;
     handleSelect: (conversation: IChatConversationLocal) => void;
+    onClose?: () => void;
 }
 
 function ConversationsList({
@@ -633,6 +668,7 @@ function ConversationsList({
     openedId,
     listItems,
     handleSelect,
+    onClose,
     onDragStart,
     onDragEnd,
     onMenuUnhandledKeyDown,
@@ -643,6 +679,7 @@ function ConversationsList({
     return useMemo(() => {
         return (
             <UiMenu
+                onClose={onClose}
                 onUnhandledKeyDown={onMenuUnhandledKeyDown}
                 GroupItem={(props) => <ConversationDateGroupingComponent menuGroupItemProps={props} />}
                 InteractiveItemWrapper={(props) => (
@@ -679,6 +716,7 @@ function ConversationsList({
     }, [
         id,
         handleSelect,
+        onClose,
         intl,
         listItems,
         onDragEnd,

@@ -10,6 +10,7 @@ import {
     type PluggableApplicationRegistryItem,
 } from "@gooddata/sdk-model";
 import {
+    type AiAssistantPresentation,
     type IAiAssistantAppEvent,
     type IAiAssistantChatEvent,
     type IAppHeaderOptions,
@@ -79,6 +80,7 @@ export interface IPluggableApplicationRendererProps {
     pathname: string;
     /** Host-owned AI assistant chat open-state, forwarded to the mounted app's handle. */
     aiAssistantOpen?: boolean;
+    aiAssistantOpensAs?: AiAssistantPresentation;
     /** Open/ask the host-owned chat, requested by the active app via an open-assistant event. */
     onOpenAiAssistant?: (
         question?: string,
@@ -140,6 +142,7 @@ export function PluggableApplicationRenderer({
     ctx,
     pathname,
     aiAssistantOpen,
+    aiAssistantOpensAs,
     onOpenAiAssistant,
     onCloseAiAssistant,
     onAiAssistantContext,
@@ -466,8 +469,8 @@ export function PluggableApplicationRenderer({
         if (viewState.state !== "ready" || aiAssistantOpen === undefined) {
             return;
         }
-        mountHandleRef.current?.setAiAssistantOpen?.(aiAssistantOpen);
-    }, [aiAssistantOpen, viewState.state]);
+        mountHandleRef.current?.setAiAssistantOpen?.(aiAssistantOpen, aiAssistantOpensAs);
+    }, [aiAssistantOpen, aiAssistantOpensAs, viewState.state]);
 
     // Expose a host-chat link-click delegate that defers to the active app's mount handle, so an
     // embedded app can handle clicks in-app (e.g. open a visualization overlay) rather than navigating.

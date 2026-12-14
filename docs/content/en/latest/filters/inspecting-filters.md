@@ -5,6 +5,9 @@ diataxis_type: howto
 api_symbols:
   - "@gooddata/sdk-model:IFilter"
   - "@gooddata/sdk-model:isAttributeFilter"
+  - "@gooddata/sdk-model:isDateFilterOfAnyType"
+  - "@gooddata/sdk-model:isAbsoluteGranularityDateFilter"
+  - "@gooddata/sdk-model:isParameterizedDateFilter"
   - "@gooddata/sdk-model:filterObjRef"
   - "@gooddata/sdk-model:filterAttributeElements"
   - "@gooddata/sdk-model:filterIsEmpty"
@@ -32,17 +35,24 @@ Filters reach your code as `IFilter[]` from `useWidgetFilters`, `insightFilters`
 Pass the type guards straight to `filter`, `find`, or `some`. TypeScript narrows the result for you.
 
 ```ts
-import { isAttributeFilter, isDateFilter, type IFilter } from "@gooddata/sdk-model";
+import { isAttributeFilter, isDateFilterOfAnyType, type IFilter } from "@gooddata/sdk-model";
 
 function splitFilters(filters: IFilter[]) {
     return {
         attributeFilters: filters.filter(isAttributeFilter),
-        dateFilters: filters.filter(isDateFilter),
+        dateFilters: filters.filter(isDateFilterOfAnyType),
     };
 }
 ```
 
-For a finer split, use `isAbsoluteDateFilter`, `isRelativeDateFilter`, `isAllTimeDateFilter`, `isMeasureValueFilter`, and `isRankingFilter`.
+`isDateFilterOfAnyType` matches every date filter, including an absolute date filter with granularity (`IAbsoluteGranularityDateFilter`) and a date filter with a date range parameter (`IParameterizedDateFilter`). `isDateFilter` matches only relative and absolute date filters, so it misses the other two.
+
+For a finer split, use `isAbsoluteDateFilter`, `isRelativeDateFilter`, `isAllTimeDateFilter`, `isAbsoluteGranularityDateFilter`, `isParameterizedDateFilter`, `isMeasureValueFilter`, and `isRankingFilter`.
+
+{{% alert color="warning" title="Alpha API" %}}
+`isDateFilterOfAnyType`, `isAbsoluteGranularityDateFilter`, and `isParameterizedDateFilter` are `@alpha` and can change in any release. See
+[API maturity](../../integrations/platform/api-maturity/).
+{{% /alert %}}
 
 ## Find the filter for a display form
 

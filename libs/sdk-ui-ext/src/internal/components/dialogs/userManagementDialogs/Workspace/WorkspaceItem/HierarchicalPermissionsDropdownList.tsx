@@ -6,6 +6,8 @@ import { defineMessages } from "react-intl";
 
 import { type IAlignPoint, ItemsWrapper, Overlay } from "@gooddata/sdk-ui-kit";
 
+import { useCloseOnEscape } from "../../hooks/useCloseOnEscape.js";
+
 import { HierarchicalPermissionDropdownItem } from "./HierarchicalPermissionDropdownItem.js";
 
 const messages = defineMessages({
@@ -37,6 +39,8 @@ export function PermissionsDropdownList({
         },
         [onSelect, toggleDropdown],
     );
+
+    useCloseOnEscape(isShowDropdown, toggleDropdown);
 
     if (!isShowDropdown) {
         return null;

@@ -14,3 +14,17 @@ export function markModalOwnedEvent(event: Event): void {
 export function isModalOwnedEvent(event: Event): boolean {
     return modalOwnedEvents.has(event);
 }
+
+/**
+ * Key events of a popover that a focus trap around its opener leaves to the browser while focus
+ * is inside the popover. The value is the popover content the event came from.
+ */
+const popoverOwnedEvents = new WeakMap<Event, HTMLElement>();
+
+export function markPopoverOwnedEvent(event: Event, popoverRoot: HTMLElement): void {
+    popoverOwnedEvents.set(event, popoverRoot);
+}
+
+export function getPopoverOwnedEventRoot(event: Event): HTMLElement | undefined {
+    return popoverOwnedEvents.get(event);
+}

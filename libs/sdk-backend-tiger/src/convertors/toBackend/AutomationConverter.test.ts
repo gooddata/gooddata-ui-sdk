@@ -2,7 +2,10 @@
 
 import { describe, expect, it } from "vitest";
 
-import { type JsonApiAutomationInAttributesRawExportsInner } from "@gooddata/api-client-tiger";
+import {
+    type AutomationAutomationSlidesExport,
+    type JsonApiAutomationInAttributesRawExportsInner,
+} from "@gooddata/api-client-tiger";
 import {
     type FilterContextItem,
     type IAutomationAlert,
@@ -14,6 +17,7 @@ import {
     newMeasure,
 } from "@gooddata/sdk-model";
 
+import { convertSlidesExportRequest } from "../fromBackend/ExportDefinitionsConverter.js";
 import { convertAutomationMetadataFromTiger } from "../shared/automationMetadataConverter.js";
 import { convertSdkFiltersToTiger } from "../shared/storedFilterConverter.js";
 
@@ -370,5 +374,34 @@ describe("convertAutomation (toBackend) — raw exports", () => {
         );
         expect(hasRawExportWithoutExecution(schedule(rawExport("w1")))).toBe(true);
         expect(hasRawExportWithoutExecution(schedule())).toBe(false);
+    });
+});
+
+describe("convertAutomation (toBackend) — slides exports", () => {
+    it("saves a widget slides export that was stored without metadata.widget", () => {
+        const stored = {
+            requestPayload: {
+                fileName: "Net Sales",
+                format: "PPTX",
+                dashboardId: "dashboardId",
+                widgetIds: ["widgetId"],
+                metadata: { title: "Net Sales" },
+            },
+        } as unknown as AutomationAutomationSlidesExport;
+        const requestPayload = convertSlidesExportRequest(stored);
+        const automation: IAutomationMetadataObjectDefinition = {
+            type: "automation",
+            title: "Weekly export",
+            description: "",
+            schedule: { cron: "0 0 * * * *", timezone: "UTC" },
+            exportDefinitions: [
+                { type: "exportDefinition", title: "Net Sales", requestPayload },
+            ] as IExportDefinitionMetadataObjectDefinition[],
+        } as IAutomationMetadataObjectDefinition;
+
+        const [slide] = convertAutomation(automation).attributes?.slidesExports ?? [];
+
+        expect(slide.requestPayload.widgetIds).toEqual(["widgetId"]);
+        expect(slide.requestPayload.metadata).toMatchObject({ widget: "widgetId" });
     });
 });

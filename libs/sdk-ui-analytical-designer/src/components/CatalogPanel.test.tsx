@@ -4,13 +4,22 @@ import { type ReactElement } from "react";
 
 import { type ConnectDropTarget, type DropTargetMonitor } from "@evil-internetmann/react-dnd";
 import { render } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { type UnknownAction } from "redux";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { newCatalogMeasure } from "@gooddata/sdk-backend-base";
 import { dummyBackend } from "@gooddata/sdk-backend-mockingbird";
+import { type ICatalogCollectionResolution, idRef } from "@gooddata/sdk-model";
 import { BackendProvider, WorkspaceProvider } from "@gooddata/sdk-ui";
 
+import { dateDatasetsUpdated } from "../actions/data_actions.js";
 import { DATE } from "../constants/bucket.js";
 import { FILTER_ITEM } from "../constants/drag_item_types.js";
+import { combinedRootReducer } from "../reducers/combined_root_reducer.js";
+import { setCatalogGroups, setCatalogItems } from "../store/catalog/catalog_store_actions.js";
+import { setCatalogCollectionResolution } from "../store/catalog_collection/catalog_collection_actions.js";
+import { type IAppState } from "../store/types.js";
+import { activityDateDataset } from "../tests/constants.test.helpers.js";
 import { type IDragFilterItem } from "../typings/drag_and_drop.js";
 import { withDragDrop } from "../utils/with_drag_drop_context.js";
 import { withIntl } from "../utils/with_intl.js";
@@ -133,4 +142,77 @@ describe("Catalog Panel", () => {
             expect(container.querySelector(".adi-catalog-create_metric_button")).not.toBeInTheDocument();
         });
     });
+
+    describe("catalog collection", () => {
+        const revenue = newCatalogMeasure((catalogMeasure) =>
+            catalogMeasure
+                .measure(idRef("revenue", "measure"), (measure) =>
+                    measure.id("revenue").uri("uri/revenue").title("Revenue").expression("").format(""),
+                )
+                .groups([idRef("marketing", "tag")]),
+        );
+        const resolution: ICatalogCollectionResolution = {
+            activeCollection: {
+                ref: idRef("sales", "catalogCollection"),
+                title: "Sales",
+                catchAll: false,
+                items: [
+                    {
+                        ref: idRef("finance", "catalogCollection"),
+                        title: "Finance",
+                        items: [{ ref: { identifier: "revenue", type: "measure" } }],
+                    },
+                ],
+            },
+            availableCollections: [{ ref: idRef("sales", "catalogCollection"), title: "Sales" }],
+        };
+        const loadedCatalog: UnknownAction[] = [
+            dateDatasetsUpdated({ available: [activityDateDataset], unavailable: 0 }),
+            setCatalogItems([revenue]),
+            setCatalogGroups([{ title: "Marketing", tag: idRef("marketing", "tag") }]),
+        ];
+
+        beforeEach(() => {
+            // AutoSizer reads the parent width. vitest.setup.ts gives only a height.
+            vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(300);
+        });
+
+        it("should render the collection folders instead of the tag groups with an active collection", () => {
+            const { container } = renderWithActions([
+                ...loadedCatalog,
+                setCatalogCollectionResolution(resolution),
+            ]);
+
+            expect(container.querySelector(".s-catalog-group-finance")).toBeInTheDocument();
+            expect(container.querySelector(".s-catalog-group-marketing")).not.toBeInTheDocument();
+        });
+
+        it("should render the tag groups without an active collection", () => {
+            const { container } = renderWithActions(loadedCatalog);
+
+            expect(container.querySelector(".s-catalog-group-marketing")).toBeInTheDocument();
+            expect(container.querySelector(".s-catalog-group-finance")).not.toBeInTheDocument();
+        });
+
+        function renderWithActions(actions: UnknownAction[]) {
+            const Wrapped = withDragDrop(
+                withRedux(withIntl(CatalogPanelBase), (state) => applyActions(state, actions)),
+            );
+            return render(
+                <BackendProvider backend={backend}>
+                    <WorkspaceProvider workspace={workspace}>
+                        <Wrapped {...defaultProps} />
+                    </WorkspaceProvider>
+                </BackendProvider>,
+            );
+        }
+    });
 });
+
+function applyActions(state: IAppState, actions: UnknownAction[]): IAppState {
+    let result = state;
+    for (const action of actions) {
+        result = combinedRootReducer(result, action);
+    }
+    return result;
+}

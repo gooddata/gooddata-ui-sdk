@@ -161,15 +161,11 @@ export function CoreRepeaterImpl(props: ICoreRepeaterChartProps) {
     }, [pushData, result]);
 
     if (error) {
-        const convertedError = convertError(error);
-        const errorMessage = convertedError.getMessage();
+        const errorCode = convertError(error).getErrorCode();
         const errorMap = newErrorMapping(intl);
-        const errorProps =
-            errorMap[
-                Object.prototype.hasOwnProperty.call(errorMap, error) ? error : ErrorCodes.UNKNOWN_ERROR
-            ];
+        const errorProps = errorMap[errorCode] ?? errorMap[ErrorCodes.UNKNOWN_ERROR];
 
-        return <ErrorComponent code={errorMessage} {...errorProps} />;
+        return <ErrorComponent code={errorCode} {...errorProps} />;
     }
 
     if (!result) {

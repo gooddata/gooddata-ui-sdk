@@ -6,6 +6,7 @@ import {
     isDataTooLargeToCompute,
     isDataTooLargeToDisplay,
     isNoDataSdkError,
+    isPreviousPeriodOpenRangeSdkError,
     isProtectedReport,
     isResultCacheMissingSdkError,
 } from "@gooddata/sdk-ui";
@@ -15,6 +16,7 @@ import { useDashboardComponentsContext } from "../../../../dashboardContexts/Das
 import { DataTooLargeError } from "./DataTooLargeError.js";
 import { NoDataError } from "./NoDataError.js";
 import { OtherError } from "./OtherError.js";
+import { PreviousPeriodOpenRangeError } from "./PreviousPeriodOpenRangeError.js";
 import { ResultCacheMissingError } from "./ResultCacheMissingError.js";
 import { shouldRenderFullContent } from "./sizingUtils.js";
 
@@ -39,6 +41,8 @@ export function CustomError({ error, widget, height, width, forceFullContent }: 
         return <NoDataError fullContent={fullContent} />;
     } else if (isResultCacheMissingSdkError(error)) {
         return <ResultCacheMissingError fullContent={fullContent} />;
+    } else if (isPreviousPeriodOpenRangeSdkError(error)) {
+        return <PreviousPeriodOpenRangeError fullContent={fullContent} />;
     } else if (error) {
         return <OtherError fullContent={fullContent} />;
     }

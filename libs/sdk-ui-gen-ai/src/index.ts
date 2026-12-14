@@ -157,6 +157,7 @@ export {
     isDashboardProposalOpenEvent,
     type GenAIAssistantMode,
     type GenAIAssistantDisplayMode,
+    type GenAIAssistantInputVariant,
 } from "./components/ConfigContext.js";
 export { type IChatMessagesGroup } from "./components/utils/groupUtility.js";
 export { useGenAiChatAvailability } from "./hooks/useGenAiChatAvailability.js";
@@ -166,6 +167,11 @@ export {
     useGenAiCurrentConversation,
     useGenAiConversationsLoaded,
 } from "./hooks/useGenAiSelectors.js";
+export { useGenAiConversationStatus } from "./hooks/useGenAiConversationStatus.js";
+export {
+    type GenAiConversationStatus,
+    type GenAiConversationAnswerStatus,
+} from "./store/messages/messagesSelectors.js";
 
 //interaction intelligence
 

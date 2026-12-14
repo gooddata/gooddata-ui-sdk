@@ -25,11 +25,14 @@ import { analyticalDesignerThemeVariables } from "./theme/analytical-designer.js
 import { buttonThemeVariables } from "./theme/button.js";
 import { chartThemeVariables } from "./theme/chart.js";
 import { dashboardThemeVariables } from "./theme/dashboard.js";
+import { elevationThemeVariables } from "./theme/elevation.js";
 import { kpiThemeVariables } from "./theme/kpi.js";
 import { messageThemeVariables } from "./theme/message.js";
 import { modalThemeVariables } from "./theme/modal.js";
+import { motionThemeVariables } from "./theme/motion.js";
 import { paletteBaseThemeVariables } from "./theme/palette-base.js";
 import { paletteComplementaryThemeVariables } from "./theme/palette-complementary.js";
+import { radiusThemeVariables } from "./theme/radius.js";
 import { tableThemeVariables } from "./theme/table.js";
 import { toastMessageThemeVariables } from "./theme/toast-message.js";
 import { toolbarThemeVariables } from "./theme/toolbar.js";
@@ -59,6 +62,9 @@ export const themeDefinedCssVariables: ThemeDefinedCssVariable[] = [
     ...toastMessageThemeVariables,
     ...modalThemeVariables,
     ...toolbarThemeVariables,
+    ...radiusThemeVariables,
+    ...elevationThemeVariables,
+    ...motionThemeVariables,
     // Charts
     ...chartThemeVariables,
     ...chartThemeDeprecatedVariables,

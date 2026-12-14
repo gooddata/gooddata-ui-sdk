@@ -1,4 +1,4 @@
-// (C) 2025 GoodData Corporation
+// (C) 2025-2026 GoodData Corporation
 
 import { isNoDataError, isUnexpectedResponseError } from "@gooddata/sdk-backend-spi";
 import {
@@ -47,7 +47,12 @@ export const useInitExecutionResult = () => {
         {
             promise: async (signal) => {
                 // Execute the query - if this fails, error propagates (no drill targets available)
-                const initialExecutionResult = await execution.withSignal(signal).execute();
+                const initialExecutionResult = await execution
+                    .withSignal(signal)
+                    .execute()
+                    .catch((error: unknown) => {
+                        throw convertError(error);
+                    });
 
                 // Load data - if this fails, we may still extract drill targets from the execution result
                 try {

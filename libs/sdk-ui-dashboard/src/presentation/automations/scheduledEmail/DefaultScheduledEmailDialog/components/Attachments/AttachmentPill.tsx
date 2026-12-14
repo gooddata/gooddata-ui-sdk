@@ -59,7 +59,10 @@ export function AttachmentPill({
     const formatLabels = visibleFormats.map((format) =>
         getAttachmentFormatLabel(intl, attachment.type, format),
     );
-    const pillLabel = intl.formatMessage(
+    const hiddenFormatLabels = formats
+        .filter((format) => !visibleFormats.includes(format))
+        .map((format) => getAttachmentFormatLabel(intl, attachment.type, format));
+    const visibleLabel = intl.formatMessage(
         { id: "scheduledEmail.attachments.pill.ariaLabel" },
         {
             title,
@@ -68,6 +71,12 @@ export function AttachmentPill({
             formats: formatLabels.join(", "),
         },
     );
+    const pillLabel = hiddenFormatLabels.length
+        ? `${visibleLabel}. ${intl.formatMessage(
+              { id: "scheduledEmail.attachments.pill.ariaLabel.hiddenFormats" },
+              { formats: hiddenFormatLabels.join(", ") },
+          )}`
+        : visibleLabel;
     const firstCheckedFormat =
         selectableFormats.find((format) => formats.includes(format)) ?? selectableFormats[0];
     const testId = `attachment-pill-${attachment.type}`;
@@ -79,6 +88,7 @@ export function AttachmentPill({
             autofocusOnOpen
             initialFocus={firstCheckedFormat ? getFormatCheckboxId(idPrefix, firstCheckedFormat) : undefined}
             alignPoints={ALIGN_POINTS}
+            ensureVisibility
             accessibilityConfig={{ popupRole: "dialog" }}
             renderButton={({ isOpen, toggleDropdown, accessibilityConfig }) => (
                 <UiChip
@@ -88,6 +98,7 @@ export function AttachmentPill({
                     iconColor="complementary-6"
                     isActive={isOpen}
                     isDeletable
+                    isFixedWidth={false}
                     maxWidth={PILL_MAX_WIDTH}
                     onClick={() => toggleDropdown()}
                     onDelete={onRemove}

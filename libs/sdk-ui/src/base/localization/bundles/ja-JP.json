@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "エラー：無効な日付です — {firstYear}～{lastYear}の日付を使用してください。",
     "filters.staticPeriod.timeFormatHint": "最大値は23:59。",
     "filters.staticPeriod.timeFormatHintWithSeconds": "時刻形式 HH:MM:SS を使用してください。最大値は 23:59:59 です。",
+    "filters.staticPeriod.timeFormatLabel": "時刻形式：HH:MM、最大値 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "時刻形式：HH:MM:SS、最大値 23:59:59",
     "filters.date.accessibility.label.from": "日付から選択",
     "filters.date.accessibility.label.to": "日付を選択",
     "filters.date.accessibility.calendar.from": "開始日を選択",

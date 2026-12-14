@@ -5675,7 +5675,7 @@ export interface AiErrorInfo {
 }
 
 // @public (undocumented)
-export interface AiExplorerConversation {
+interface AiExplorerConversation {
     'id': string;
     'lastUpdatedAt': string;
     'messages': number;
@@ -5685,6 +5685,8 @@ export interface AiExplorerConversation {
     'tokens': number;
     'user': AiNamedRef;
 }
+export { AiExplorerConversation }
+export { AiExplorerConversation as GenAiApiExplorerConversation }
 
 // @public (undocumented)
 export interface AiExplorerConversationDetail {
@@ -5720,7 +5722,7 @@ export const AiExplorerConversationMode: {
 export type AiExplorerConversationMode = typeof AiExplorerConversationMode[keyof typeof AiExplorerConversationMode];
 
 // @public (undocumented)
-export interface AiExplorerConversationPage {
+interface AiExplorerConversationPage {
     'explorerEnabled': boolean;
     'items': Array<AiExplorerConversation>;
     // (undocumented)
@@ -5728,6 +5730,8 @@ export interface AiExplorerConversationPage {
     'retentionDays': number;
     'total': number;
 }
+export { AiExplorerConversationPage }
+export { AiExplorerConversationPage as GenAiApiExplorerConversationPage }
 
 // @public (undocumented)
 export const AiExplorerFeedback: {
@@ -5740,19 +5744,23 @@ export const AiExplorerFeedback: {
 export type AiExplorerFeedback = typeof AiExplorerFeedback[keyof typeof AiExplorerFeedback];
 
 // @public (undocumented)
-export interface AiExplorerMetric {
+interface AiExplorerMetric {
     // (undocumented)
     'previous': number | null;
     'series': Array<AiSeriesPoint>;
     'value': number;
 }
+export { AiExplorerMetric }
+export { AiExplorerMetric as GenAiApiExplorerMetric }
 
 // @public (undocumented)
-export interface AiExplorerSummary {
+interface AiExplorerSummary {
     'activeConversations': AiExplorerMetric;
     'activeUsers': AiExplorerMetric;
     'newUsers': AiExplorerMetric;
 }
+export { AiExplorerSummary }
+export { AiExplorerSummary as GenAiApiExplorerSummary }
 
 // @public (undocumented)
 export interface AiExplorerTags {
@@ -8321,6 +8329,9 @@ export interface AiSummarizeDashboard422Response {
 
 // @public (undocumented)
 interface AiSummarizeDashboardResponse {
+    // (undocumented)
+    'agentId'?: string | null;
+    'contextOmitted': Array<AiSummarizeDashboardResponseContextOmittedEnum>;
     'filterContext': Array<AiSummarizeDashboardResponseFilterContextInner>;
     // (undocumented)
     'generatedAt': string;
@@ -8336,11 +8347,16 @@ interface AiSummarizeDashboardResponse {
 export { AiSummarizeDashboardResponse }
 export { AiSummarizeDashboardResponse as GenAiApiSummarizeDashboardResponse }
 
+// @public (undocumented)
+export type AiSummarizeDashboardResponseContextOmittedEnum = 'memory' | 'knowledge';
+
 // @public
 export type AiSummarizeDashboardResponseFilterContextInner = AiDashboardAbsoluteGranularityDateFilterItem | AiDashboardArbitraryAttributeFilterItem | AiDashboardAttributeFilterItem | AiDashboardDateFilterItem | AiDashboardMatchAttributeFilterItem | AiDashboardMeasureValueFilterItem | AiDashboardParameterizedDateFilterItem;
 
 // @public (undocumented)
 interface AiSummarizeRequest {
+    // (undocumented)
+    'agentId'?: string | null;
     // (undocumented)
     'dashboardId': string;
     // (undocumented)
@@ -8988,11 +9004,18 @@ export interface AiUserContextDashboard {
     // (undocumented)
     'id'?: string | null;
     // (undocumented)
+    'references'?: AiUserContextDashboardReferences | null;
+    // (undocumented)
     'title'?: string | null;
     // (undocumented)
     'viewFilters'?: Array<AiUserContextViewFilter> | null;
     // (undocumented)
     'widgets'?: Array<AiUserContextWidgetDescriptor>;
+}
+
+// @public
+export interface AiUserContextDashboardReferences {
+    'visualizations'?: Array<object>;
 }
 
 // @public (undocumented)
@@ -45409,13 +45432,17 @@ export { ObservabilityAi_GetObservabilityOverview }
 export function ObservabilityAi_GetOrganizationConversation(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiGetOrganizationConversationRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerConversationDetail>;
 
 // @public
-export function ObservabilityAi_GetOrganizationConversationSummary(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiGetOrganizationConversationSummaryRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerSummary>;
+function ObservabilityAi_GetOrganizationConversationSummary(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiGetOrganizationConversationSummaryRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerSummary>;
+export { ObservabilityAi_GetOrganizationConversationSummary as GenAiApi_GetOrganizationConversationSummary }
+export { ObservabilityAi_GetOrganizationConversationSummary }
 
 // @public
 export function ObservabilityAi_ListOrganizationConversationItems(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiListOrganizationConversationItemsRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiConversationItemListResponse>;
 
 // @public
-export function ObservabilityAi_ListOrganizationConversations(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiListOrganizationConversationsRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerConversationPage>;
+function ObservabilityAi_ListOrganizationConversations(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiListOrganizationConversationsRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerConversationPage>;
+export { ObservabilityAi_ListOrganizationConversations as GenAiApi_ListOrganizationConversations }
+export { ObservabilityAi_ListOrganizationConversations }
 
 // @public
 export function ObservabilityAi_ListOrganizationConversationSteps(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiListOrganizationConversationStepsRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiInteractionStepListResponse>;
@@ -45459,7 +45486,7 @@ export interface ObservabilityAiGetOrganizationConversationRequest {
 }
 
 // @public
-export interface ObservabilityAiGetOrganizationConversationSummaryRequest {
+interface ObservabilityAiGetOrganizationConversationSummaryRequest {
     readonly agentId?: Array<string>;
     readonly feedback?: AiExplorerFeedback;
     readonly mode?: Array<AiExplorerConversationMode>;
@@ -45472,6 +45499,8 @@ export interface ObservabilityAiGetOrganizationConversationSummaryRequest {
     readonly userId?: Array<string>;
     readonly workspaceId?: Array<string>;
 }
+export { ObservabilityAiGetOrganizationConversationSummaryRequest as GenAiApiGetOrganizationConversationSummaryRequest }
+export { ObservabilityAiGetOrganizationConversationSummaryRequest }
 
 // @public
 export interface ObservabilityAiInterface {
@@ -45491,7 +45520,7 @@ export interface ObservabilityAiListOrganizationConversationItemsRequest {
 }
 
 // @public
-export interface ObservabilityAiListOrganizationConversationsRequest {
+interface ObservabilityAiListOrganizationConversationsRequest {
     readonly agentId?: Array<string>;
     readonly cursor?: string;
     readonly feedback?: AiExplorerFeedback;
@@ -45507,6 +45536,8 @@ export interface ObservabilityAiListOrganizationConversationsRequest {
     readonly userId?: Array<string>;
     readonly workspaceId?: Array<string>;
 }
+export { ObservabilityAiListOrganizationConversationsRequest as GenAiApiListOrganizationConversationsRequest }
+export { ObservabilityAiListOrganizationConversationsRequest }
 
 // @public
 export interface ObservabilityAiListOrganizationConversationStepsRequest {

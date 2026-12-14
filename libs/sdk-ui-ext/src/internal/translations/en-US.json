@@ -1995,6 +1995,14 @@
         "text": "Loading attachments…",
         "crowdinContext": "Screen reader announcement while the list of attachments of a scheduled export loads"
     },
+    "automations.attachments.restrictedWidget": {
+        "text": "You don't have access",
+        "crowdinContext": "Shown instead of the name of a widget in the list of attachments of a scheduled export when the user is not permitted to see its visualization. Never names the object."
+    },
+    "automations.attachments.untitled": {
+        "text": "Untitled",
+        "crowdinContext": "Shown instead of the name of an object in the list of attachments of a scheduled export when the export stores no title and no file name."
+    },
     "automations.attachments.format.dashboard.pdf": {
         "text": "Snapshot (.pdf)",
         "crowdinContext": "Name of a file format of a dashboard attachment in a scheduled export"

@@ -8,6 +8,7 @@ import {
     type AiInteractionStepResponse,
     type AiSendMessageItem,
     type AiSendMessageRequest,
+    type AiUserContextDashboardReferences,
     type AiUserContextPublisherDocument,
     type AiUserContextWidgetDescriptor,
     type AiUserContextWidgetDescriptorWidgetTypeEnum,
@@ -49,7 +50,11 @@ import {
 import {
     type AacDashboard,
     type AacDashboardFilters,
+    type EntityData,
+    type FromEntities,
     declarativeDashboardToYaml,
+    declarativeVisualisationToYaml,
+    parseGranularity,
     publisherDocumentDefinitionToYamlV2,
 } from "@gooddata/sdk-code-convertors";
 import {
@@ -59,9 +64,11 @@ import {
     type GenAIUserContextFilter,
     type IAllowedRelationshipType,
     type IDashboardDefinition,
+    type IDataSetMetadataObject,
     type IFilterContext,
     type IFilterContextDefinition,
     type IGenAIDashboardContext,
+    type IGenAIDashboardContextReferences,
     type IGenAIDashboardLiveFilters,
     type IGenAIPublisherDocumentContextV2,
     type IGenAIUserContext,
@@ -87,6 +94,7 @@ import {
     convertAnalyticalDashboard,
     convertFilterContextToBackend,
 } from "../../../convertors/toBackend/AnalyticalDashboardConverter.js";
+import { convertInsight } from "../../../convertors/toBackend/InsightConverter.js";
 import type { TigerAuthenticatedCallGuard } from "../../../types/index.js";
 
 /**
@@ -895,6 +903,7 @@ function convertReferencedObjects(userContext: IGenAIUserContext) {
 
 function convertDashboardView(dashboard: IGenAIDashboardContext) {
     const { definition, viewFilters } = convertDashboardDefinitionAndViewFilters(dashboard);
+    const references = convertDashboardReferences(dashboard.references);
     return {
         ...(dashboard.isNew ? {} : { id: objRefToString(dashboard.ref) }),
         ...(dashboard.title ? { title: dashboard.title } : {}),
@@ -907,7 +916,104 @@ function convertDashboardView(dashboard: IGenAIDashboardContext) {
         widgets: dashboard.widgets.map(convertWidget),
         ...(definition ? { definition } : {}),
         ...(viewFilters.length ? { viewFilters } : {}),
+        ...(references ? { references } : {}),
     };
+}
+
+function convertDashboardReferences(
+    references: IGenAIDashboardContextReferences | undefined,
+): AiUserContextDashboardReferences | undefined {
+    if (!references) {
+        return undefined;
+    }
+
+    const draftVisualizations = references.visualizations?.filter((insight) => insight.insight.isDraft);
+    if (!draftVisualizations?.length) {
+        return undefined;
+    }
+
+    const entities = buildDashboardReferenceEntities(references);
+    const visualizations: object[] = [];
+    for (const insight of draftVisualizations) {
+        try {
+            const { json } = declarativeVisualisationToYaml(entities, {
+                id: objRefToString(insight.insight.ref),
+                title: insight.insight.title,
+                content: convertInsight(insight),
+            });
+            if (json) {
+                visualizations.push(json);
+            }
+        } catch (error) {
+            console.warn(
+                "Failed to convert a draft dashboard visualization to AAC",
+                insight.insight.identifier,
+                error,
+            );
+        }
+    }
+
+    return visualizations.length > 0 ? { visualizations } : undefined;
+}
+
+function buildDashboardReferenceEntities(references: IGenAIDashboardContextReferences): FromEntities {
+    const datasetFields = new Map<string, Record<string, unknown>>();
+    for (const attribute of references.attributes ?? []) {
+        if (!attribute.dataSet) {
+            continue;
+        }
+
+        const datasetId = objRefToString(attribute.dataSet.ref);
+        const fields = datasetFields.get(datasetId) ?? {};
+        const labels = Object.fromEntries(
+            attribute.displayForms.flatMap((displayForm) => {
+                switch (displayForm.displayFormType) {
+                    case "GDC.geo.pin_latitude":
+                        return [[objRefToString(displayForm.ref), { value_type: "GEO_LATITUDE" }]];
+                    case "GDC.geo.pin_longitude":
+                        return [[objRefToString(displayForm.ref), { value_type: "GEO_LONGITUDE" }]];
+                    default:
+                        return [];
+                }
+            }),
+        );
+        fields[attribute.attribute.id] = { type: "attribute", labels };
+        datasetFields.set(datasetId, fields);
+    }
+
+    const datasets = (references.datasets ?? []).map((dataset: IDataSetMetadataObject) => {
+        const id = objRefToString(dataset.ref);
+        return {
+            id,
+            type: "dataset" as const,
+            path: "",
+            data: {
+                id,
+                type: "dataset",
+                fields: datasetFields.get(id) ?? {},
+            } as EntityData,
+        };
+    });
+    const dateDatasets = (references.dateDatasets ?? []).map((dateDataset) => {
+        const id = objRefToString(dateDataset.dataSet.ref);
+        const granularities = new Set(
+            dateDataset.dateAttributes
+                .map(({ granularity }) => parseGranularity(granularity))
+                .filter((value): value is NonNullable<typeof value> => value !== null),
+        );
+        return {
+            id,
+            type: "date" as const,
+            path: "",
+            data: {
+                id,
+                type: "date",
+                granularities: [...granularities],
+            } as EntityData,
+        };
+    });
+
+    return [...datasets, ...dateDatasets];
 }
 
 /**

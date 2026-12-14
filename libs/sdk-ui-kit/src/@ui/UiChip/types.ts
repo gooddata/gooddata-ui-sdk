@@ -38,6 +38,10 @@ export interface IUiChipProps {
     isLocked?: boolean;
     isExpandable?: boolean;
     isDisabled?: boolean;
+    /**
+     * When true (default), the chip keeps the width measured at rest, so the chevron does not resize it.
+     */
+    isFixedWidth?: boolean;
     maxWidth?: number;
     iconAction?: IconType;
     iconBefore?: IconType;

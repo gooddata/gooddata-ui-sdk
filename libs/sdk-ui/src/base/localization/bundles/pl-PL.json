@@ -393,6 +393,8 @@
     "filters.staticPeriod.weekList.errors.dateOutOfRange": "Błąd: Nieprawidłowa data — użyj daty od {firstYear} do {lastYear}.",
     "filters.staticPeriod.timeFormatHint": "Użyj formatu czasu GG:MM; maksymalna wartość to 23:59.",
     "filters.staticPeriod.timeFormatHintWithSeconds": "Użyj formatu czasu GG:MM:SS; maksymalna wartość to 23:59:59.",
+    "filters.staticPeriod.timeFormatLabel": "Format czasu: HH:MM, maks. wartość 23:59",
+    "filters.staticPeriod.timeFormatLabelWithSeconds": "Format czasu: HH:MM:SS, maks. wartość 23:59:59",
     "filters.date.accessibility.label.from": "Wybierz datę z",
     "filters.date.accessibility.label.to": "Wybierz datę do",
     "filters.date.accessibility.calendar.from": "Wybierz datę początkową",

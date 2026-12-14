@@ -17,4 +17,22 @@ describe("UiChip", () => {
         expect(screen.getByRole("button").style.width).not.toBe("0px");
         measure.mockRestore();
     });
+
+    it("does not fix the trigger width when isFixedWidth is false", () => {
+        const measure = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect");
+        measure.mockReturnValue({ width: 150 } as DOMRect);
+        render(<UiChip label="Table A" isFixedWidth={false} />);
+
+        expect(screen.getByRole("button").style.width).toBe("");
+        measure.mockRestore();
+    });
+
+    it("fixes the trigger width by default", () => {
+        const measure = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect");
+        measure.mockReturnValue({ width: 150 } as DOMRect);
+        render(<UiChip label="Table A" />);
+
+        expect(screen.getByRole("button").style.width).toBe("150px");
+        measure.mockRestore();
+    });
 });

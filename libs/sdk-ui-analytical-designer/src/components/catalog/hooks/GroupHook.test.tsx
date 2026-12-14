@@ -16,7 +16,7 @@ import { type IOrganizedCatalogGroup, type IOrganizedCatalogItem } from "../../.
 import { type ICacheItemDisplayForm } from "../../../typings/state_objects.js";
 import { mockIntlProp } from "../../../utils/with_intl.js";
 
-import { useGroups } from "./GroupHook.js";
+import { useFlatItems, useGroups } from "./GroupHook.js";
 
 const intl = mockIntlProp();
 
@@ -342,31 +342,36 @@ describe("useGroups", () => {
         const { result } = renderHook(() =>
             useGroups(groups, false, items, allItems, "", false, true, "location", intl),
         );
+        const { result: flatResult } = renderHook(() => useFlatItems(items, true, "location"));
+        const { result: allFlatResult } = renderHook(() => useFlatItems(allItems, true, "location", items));
         expect(result.current.itemGroups[2].items[0].isLocationIconVisible).toEqual(true);
-        expect(result.current.flatItems[0].isLocationIconVisible).toEqual(true);
-        expect(result.current.allFlatItems[0].isLocationIconVisible).toEqual(true);
+        expect(flatResult.current[0].isLocationIconVisible).toEqual(true);
+        expect(allFlatResult.current[0].isLocationIconVisible).toEqual(true);
     });
 
     it("should enable location icon for lat/long attributes", () => {
         const { result } = renderHook(() =>
             useGroups(groups, false, items, allItems, "", false, true, "location", intl),
         );
+        const { result: flatResult } = renderHook(() => useFlatItems(items, true, "location"));
+        const { result: allFlatResult } = renderHook(() => useFlatItems(allItems, true, "location", items));
         expect(result.current.itemGroups[2].items[1].isLocationIconVisible).toEqual(true);
-        expect(result.current.flatItems[4].isLocationIconVisible).toEqual(true);
-        expect(result.current.allFlatItems[4].isLocationIconVisible).toEqual(true);
+        expect(flatResult.current[4].isLocationIconVisible).toEqual(true);
+        expect(allFlatResult.current[4].isLocationIconVisible).toEqual(true);
     });
 
     it("should disable location icon", () => {
         const { result } = renderHook(() =>
             useGroups(groups, false, items, allItems, "", false, false, undefined, intl),
         );
+        const { result: flatResult } = renderHook(() => useFlatItems(items, false, undefined));
+        const { result: allFlatResult } = renderHook(() => useFlatItems(allItems, false, undefined, items));
         expect(result.current.itemGroups[2].items[0].isLocationIconVisible).toEqual(undefined);
-        expect(result.current.flatItems[0].isLocationIconVisible).toEqual(undefined);
-        expect(result.current.allFlatItems[0].isLocationIconVisible).toEqual(undefined);
+        expect(flatResult.current[0].isLocationIconVisible).toEqual(undefined);
+        expect(allFlatResult.current[0].isLocationIconVisible).toEqual(undefined);
     });
 
     it("should set isHiddenInKda for measures", () => {
-        const emptyGroups: ReadonlyArray<ICatalogGroup> = [];
         const measuresWithHidden: CatalogItem[] = [
             {
                 ...getCatalogMeasure(1),
@@ -376,29 +381,15 @@ describe("useGroups", () => {
                 },
             },
         ];
-        const { result } = renderHook(() =>
-            useGroups(
-                emptyGroups,
-                false,
-                measuresWithHidden,
-                measuresWithHidden,
-                "",
-                false,
-                false,
-                undefined,
-                intl,
-            ),
-        );
-        expect(result.current.flatItems[0].hiddenFromKda).toEqual(true);
+        const { result } = renderHook(() => useFlatItems(measuresWithHidden, false, undefined));
+        expect(result.current[0].hiddenFromKda).toEqual(true);
     });
 
     it("should return flat items arrays from provided items", () => {
-        const emptyGroups: ReadonlyArray<ICatalogGroup> = [];
-        const { result } = renderHook(() =>
-            useGroups(emptyGroups, false, items, allItems, EMPTY_SEARCH_QUERY, false, false, undefined, intl),
-        );
-        expect(result.current.flatItems).toEqual(flatItems);
-        expect(result.current.allFlatItems).toEqual(allFlatItems);
+        const { result: flatResult } = renderHook(() => useFlatItems(items, false, undefined));
+        const { result: allFlatResult } = renderHook(() => useFlatItems(allItems, false, undefined, items));
+        expect(flatResult.current).toEqual(flatItems);
+        expect(allFlatResult.current).toEqual(allFlatItems);
     });
 
     it("should create itemGroups with items", () => {

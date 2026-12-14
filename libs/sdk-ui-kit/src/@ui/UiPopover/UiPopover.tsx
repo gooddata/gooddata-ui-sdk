@@ -2,6 +2,7 @@
 
 import {
     type AriaAttributes,
+    type KeyboardEvent,
     type MutableRefObject,
     type ReactElement,
     type ReactNode,
@@ -14,9 +15,11 @@ import {
 } from "react";
 
 import { type IAccessibilityConfigBase } from "../../typings/accessibility.js";
+import { getFocusableElements } from "../../utils/domUtilities.js";
 import { useIdPrefixed } from "../../utils/useId.js";
 import { bem } from "../@utils/bem.js";
 import { UiButton } from "../UiButton/UiButton.js";
+import { markPopoverOwnedEvent } from "../UiFocusManager/modalOwnedEvents.js";
 import { UiFocusManager } from "../UiFocusManager/UiFocusManager.js";
 import { defaultFocusCheckFn, resolveRef } from "../UiFocusManager/utils.js";
 import { type IUiTooltipProps } from "../UiTooltip/types.js";
@@ -114,6 +117,29 @@ export interface IUiPopoverProps {
 }
 
 /**
+ * A Tab is the popover's to move (not the focus trap's around its opener) only when it starts on a
+ * tabbable element of the popover's own DOM and not at the edge it leaves. Anything else (a nested
+ * portal, an element outside the tab order, an edge) is left to the surrounding focus trap, so focus
+ * stays in it.
+ */
+function isTabInsidePopover(event: KeyboardEvent<HTMLElement>): boolean {
+    if (
+        event.key !== "Tab" ||
+        !(event.target instanceof Node) ||
+        !event.currentTarget.contains(event.target)
+    ) {
+        return false;
+    }
+    const { focusableElements, firstElement, lastElement } = getFocusableElements(event.currentTarget);
+    const active = document.activeElement as HTMLElement | null;
+    return (
+        !!active &&
+        focusableElements.includes(active) &&
+        active !== (event.shiftKey ? firstElement : lastElement)
+    );
+}
+
+/**
  * @internal
  */
 export function UiPopover({
@@ -204,6 +230,9 @@ export function UiPopover({
                             // A portalled popover's keydown still bubbles through the React tree.
                             // Stop it here, so a parent dialog or drawer does not also close on Escape.
                             onKeyDown={(event) => {
+                                if (isTabInsidePopover(event)) {
+                                    markPopoverOwnedEvent(event.nativeEvent, event.currentTarget);
+                                }
                                 if (event.key !== "Escape") {
                                     return;
                                 }

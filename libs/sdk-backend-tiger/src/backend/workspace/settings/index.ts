@@ -160,6 +160,23 @@ export class TigerWorkspaceSettings
         return unwrapSettingContent(content) as IAiRateLimit | undefined;
     }
 
+    public async setConversationRetentionDays(days: number): Promise<void> {
+        return this.setSetting("CONVERSATION_RETENTION_DAYS", { value: days });
+    }
+
+    public async deleteConversationRetentionDays(): Promise<void> {
+        return this.deleteSettingByType("CONVERSATION_RETENTION_DAYS");
+    }
+
+    public async getConversationRetentionDays(): Promise<number | undefined> {
+        const settings = await this.getSettingByType("CONVERSATION_RETENTION_DAYS");
+        if (settings.data.data.length === 0) {
+            return undefined;
+        }
+        const content = settings.data.data[0].attributes?.content;
+        return unwrapSettingContent(content) as number | undefined;
+    }
+
     public async getEnableDrillToUrlByDefault(): Promise<boolean | undefined> {
         const settings = await this.getSettingByType("ENABLE_DRILL_TO_URL_BY_DEFAULT");
         if (settings.data.data.length === 0) {

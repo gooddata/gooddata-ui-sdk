@@ -50,6 +50,7 @@ import {
     isDataTooLargeToComputeSelector,
     isDataTooLargeToDisplaySelector,
     isInvalidConfigurationSelector,
+    isPreviousPeriodOpenRangeSelector,
     isProtectedReportSelector,
     isReportEmptySelector,
     isReportExecutableSelector,
@@ -351,6 +352,27 @@ describe("reportSelector", () => {
             });
 
             expect(isInvalidConfigurationSelector(updatedState)).toEqual(true);
+        });
+
+        it("should be true if the previous period has an open date range", () => {
+            const updatedState = withReport(getInitializedState(), {
+                execution: withExecutionError(getInitializedState().report.execution, {
+                    status: ErrorCodes.PREVIOUS_PERIOD_OPEN_RANGE,
+                }),
+            });
+
+            expect(isInvalidConfigurationSelector(updatedState)).toEqual(true);
+            expect(isPreviousPeriodOpenRangeSelector(updatedState)).toEqual(true);
+        });
+
+        it("should not take a bad request for a previous period with an open date range", () => {
+            const updatedState = withReport(getInitializedState(), {
+                execution: withExecutionError(getInitializedState().report.execution, {
+                    status: ErrorCodes.BAD_REQUEST,
+                }),
+            });
+
+            expect(isPreviousPeriodOpenRangeSelector(updatedState)).toEqual(false);
         });
     });
 

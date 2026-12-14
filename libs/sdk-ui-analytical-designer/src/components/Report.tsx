@@ -26,6 +26,7 @@ import { ReportMissingColumns } from "./report/ReportMissingColumns.js";
 import { ReportMissingLocation } from "./report/ReportMissingLocation.js";
 import { ReportMissingMetric } from "./report/ReportMissingMetric.js";
 import { ReportNotFound } from "./report/ReportNotFound.js";
+import { ReportPreviousPeriodOpenRange } from "./report/ReportPreviousPeriodOpenRange.js";
 import { ReportTooLargeToCompute } from "./report/ReportTooLargeToCompute/ReportTooLargeToCompute.js";
 import { ReportTooLargeToDisplay } from "./report/ReportTooLargeToDisplay.js";
 import { ReportUnsupportedConfiguration } from "./report/ReportUnsupportedConfiguration.js";
@@ -41,6 +42,7 @@ export interface IReportProps {
     isReportTooLargeToCompute?: boolean;
     isReportTooLargeToDisplay?: boolean;
     isInvalidConfiguration?: boolean;
+    isPreviousPeriodOpenRange?: boolean;
     isReportWithFiltersEmpty?: boolean;
     isReportWithoutFiltersEmpty?: boolean;
     isBadRequest?: boolean;
@@ -75,6 +77,7 @@ export const ReportBase = memo(function Report({
     isReportTooLargeToCompute = false,
     isReportTooLargeToDisplay = false,
     isInvalidConfiguration = false,
+    isPreviousPeriodOpenRange = false,
     isReportWithFiltersEmpty = false,
     isReportWithoutFiltersEmpty = false,
     isBadRequest = false,
@@ -115,6 +118,8 @@ export const ReportBase = memo(function Report({
             return ReportMissingColumns;
         } else if (hasNegativeValue) {
             return ReportHasNegativeValues;
+        } else if (isPreviousPeriodOpenRange) {
+            return ReportPreviousPeriodOpenRange;
         } else if (isInvalidConfiguration || isBadRequest) {
             return ReportInvalidConfiguration;
         } else if (isReportTooLargeToCompute) {

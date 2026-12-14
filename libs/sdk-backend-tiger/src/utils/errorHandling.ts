@@ -1,6 +1,6 @@
 // (C) 2019-2026 GoodData Corporation
 
-import { type AxiosError, type AxiosResponse, isCancel } from "axios";
+import { type AxiosError, type AxiosResponse, isAxiosError, isCancel } from "axios";
 
 import {
     AbortError,
@@ -10,12 +10,15 @@ import {
     LimitReached,
     NotAuthenticated,
     PermissionEscalationRefused,
+    PreviousPeriodOpenRangeError,
     ProtectedDataError,
     UnexpectedError,
     UnexpectedResponseError,
     isAnalyticalBackendError,
     isDataTooLargeError,
 } from "@gooddata/sdk-backend-spi";
+
+import { getApiProblemErrorCode } from "./apiProblemDetail.js";
 
 export function convertApiError(error: Error): AnalyticalBackendError {
     if (isAnalyticalBackendError(error)) {
@@ -50,6 +53,11 @@ export function convertApiError(error: Error): AnalyticalBackendError {
     const permissionEscalation = createPermissionEscalationRefusedError(error);
     if (permissionEscalation) {
         return permissionEscalation;
+    }
+
+    const previousPeriodOpenRange = createPreviousPeriodOpenRangeError(error);
+    if (previousPeriodOpenRange) {
+        return previousPeriodOpenRange;
     }
 
     const unexpectedResponseError = createUnexpectedResponseError(error);
@@ -114,6 +122,22 @@ function createPermissionEscalationRefusedError(error: Error): PermissionEscalat
     return new PermissionEscalationRefused(
         "The change would grant a permission level the caller does not hold.",
         error,
+    );
+}
+
+const PREVIOUS_PERIOD_OPEN_RANGE_ERROR_CODE = "OPEN_ENDED_RANGE_IN_POP_MEASURE";
+
+function createPreviousPeriodOpenRangeError(error: Error) {
+    if (getApiProblemErrorCode(error) !== PREVIOUS_PERIOD_OPEN_RANGE_ERROR_CODE) {
+        return;
+    }
+
+    const response = isAxiosError(error) ? error.response : undefined;
+    return new PreviousPeriodOpenRangeError(
+        "The previous period cannot be computed for a date range without a start or an end.",
+        error,
+        response?.data,
+        response ? getTraceId(response) : undefined,
     );
 }
 

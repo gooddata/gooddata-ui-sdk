@@ -222,6 +222,18 @@ describe("Report", () => {
         });
     });
 
+    it("should show the previous period message instead of invalid configuration", () => {
+        const { container } = createComponent({
+            isPreviousPeriodOpenRange: true,
+            isInvalidConfiguration: true,
+        });
+
+        return delay().then(() => {
+            expect(container.querySelectorAll(".s-error-previous-period-open-range").length).toEqual(1);
+            expect(container.querySelectorAll(".s-error-invalid-configuration").length).toEqual(0);
+        });
+    });
+
     it("should show unsupported configuration message", () => {
         const { container } = createComponent({ unsupportedConfiguration: true });
 

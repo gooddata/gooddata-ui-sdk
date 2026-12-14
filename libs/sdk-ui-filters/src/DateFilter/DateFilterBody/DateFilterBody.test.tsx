@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { describe, expect, it, vi } from "vitest";
 
@@ -1173,15 +1173,105 @@ describe("ExtendedDateFilterBody", () => {
             expect(screen.queryByText("Shift")).not.toBeInTheDocument();
         });
 
+        const rangeTooltip = () => screen.queryByRole("tooltip", { hidden: true });
+        const hoverRangeIcon = (option: HTMLElement) => {
+            // mouseenter does not bubble, and the tooltip listens on the wrapper of its anchor
+            const anchorWrapper = within(option).getByTestId("period-range-icon").parentElement;
+            if (!anchorWrapper) {
+                throw new Error("no anchor wrapper");
+            }
+            fireEvent.mouseEnter(anchorWrapper);
+        };
+
         it("shows the range of a period on hover of its question mark", async () => {
             renderDateFilterBody({ filterOptions });
             const option = screen.getByRole("option", { name: "Last 13 months" });
-            // the description copy is always there, the bubble adds a second one
-            expect(screen.getAllByText("August 2025 – August 2026")).toHaveLength(1);
+            expect(rangeTooltip()).not.toBeInTheDocument();
 
-            fireEvent.mouseEnter(within(option).getByTestId("list-item-tooltip-icon"));
+            hoverRangeIcon(option);
 
-            await waitFor(() => expect(screen.getAllByText("August 2025 – August 2026")).toHaveLength(2));
+            await waitFor(() => expect(rangeTooltip()).toHaveTextContent("August 2025 – August 2026"));
+        });
+
+        it("hides a range opened by hover once keyboard focus leaves the period", async () => {
+            renderDateFilterBody({ filterOptions });
+            const option = screen.getByRole("option", { name: "Last 13 months" });
+            hoverRangeIcon(option);
+            await waitFor(() => expect(rangeTooltip()).toBeInTheDocument());
+
+            act(() => option.focus());
+            act(() => option.blur());
+
+            expect(rangeTooltip()).not.toBeInTheDocument();
+        });
+
+        it("shows the range of a period while it has keyboard focus", () => {
+            renderDateFilterBody({ filterOptions });
+            const option = screen.getByRole("option", { name: "Last 13 months" });
+
+            act(() => option.focus());
+            expect(rangeTooltip()).toHaveTextContent("August 2025 – August 2026");
+
+            act(() => option.blur());
+            expect(rangeTooltip()).not.toBeInTheDocument();
+        });
+
+        it("keeps the range of a period with keyboard focus shown when Enter selects it", () => {
+            const onSelectedFilterOptionChange =
+                vi.fn<IDateFilterBodyProps["onSelectedFilterOptionChange"]>();
+            renderDateFilterBody({ filterOptions, onSelectedFilterOptionChange });
+            const option = screen.getByRole("option", { name: "Last 13 months" });
+            act(() => option.focus());
+
+            // nothing prevents Enter, so the browser clicks the button
+            expect(fireEvent.keyDown(option, { key: "Enter", code: "Enter" })).toBe(true);
+            fireEvent.click(option);
+
+            expect(onSelectedFilterOptionChange).toHaveBeenCalledWith(last13Months);
+            expect(rangeTooltip()).toHaveTextContent("August 2025 – August 2026");
+        });
+
+        it("shows the range of a period after a tap on it, and hides it on a tap elsewhere", () => {
+            const onSelectedFilterOptionChange =
+                vi.fn<IDateFilterBodyProps["onSelectedFilterOptionChange"]>();
+            renderDateFilterBody({ filterOptions, onSelectedFilterOptionChange });
+            const option = screen.getByRole("option", { name: "Last 13 months" });
+
+            fireEvent.pointerDown(option, { pointerType: "touch" });
+            fireEvent.click(option);
+            expect(onSelectedFilterOptionChange).toHaveBeenCalledWith(last13Months);
+            expect(rangeTooltip()).toHaveTextContent("August 2025 – August 2026");
+
+            fireEvent.click(document.body);
+            expect(rangeTooltip()).not.toBeInTheDocument();
+        });
+
+        it("does not show the range of a period on a mouse click", () => {
+            renderDateFilterBody({ filterOptions });
+            const option = screen.getByRole("option", { name: "Last 13 months" });
+            // a mouse click focuses the button without :focus-visible, which happy-dom does not tell apart
+            const matches = option.matches.bind(option);
+            vi.spyOn(option, "matches").mockImplementation(
+                (selector) => selector !== ":focus-visible" && matches(selector),
+            );
+
+            fireEvent.pointerDown(option, { pointerType: "mouse" });
+            act(() => option.focus());
+            expect(rangeTooltip()).not.toBeInTheDocument();
+
+            fireEvent.click(option);
+            expect(rangeTooltip()).not.toBeInTheDocument();
+        });
+
+        it("keeps the name and the description of a period while its range is shown", () => {
+            renderDateFilterBody({ filterOptions });
+            const option = screen.getByRole("option", { name: "Last 13 months" });
+
+            act(() => option.focus());
+
+            expect(rangeTooltip()).toBeInTheDocument();
+            expect(option).toHaveAccessibleName("Last 13 months");
+            expect(option).toHaveAccessibleDescription("August 2025 – August 2026");
         });
 
         it("describes a period by its range for keyboard and screen reader users", () => {
@@ -1197,7 +1287,7 @@ describe("ExtendedDateFilterBody", () => {
             renderDateFilterBody({ filterOptions: { ...filterOptions, periodPreset: [unbounded] } });
 
             const option = screen.getByRole("option", { name: "Unbounded" });
-            expect(within(option).queryByTestId("list-item-tooltip-icon")).toBeNull();
+            expect(within(option).queryByTestId("period-range-icon")).toBeNull();
             expect(option).not.toHaveAttribute("aria-describedby");
         });
 

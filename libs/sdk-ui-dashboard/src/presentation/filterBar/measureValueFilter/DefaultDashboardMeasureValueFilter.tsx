@@ -1,6 +1,15 @@
 // (C) 2026 GoodData Corporation
 
-import { type ComponentProps, type ReactElement, useCallback, useMemo, useRef, useState } from "react";
+import {
+    type ComponentProps,
+    type ReactElement,
+    createContext,
+    useCallback,
+    useContext,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 
 import cx from "classnames";
 import { useIntl } from "react-intl";
@@ -96,6 +105,80 @@ function MeasureValueFilterVisibilityIcon({
             </BubbleHoverTrigger>
         </div>
     );
+}
+
+interface IDashboardMvfButtonContext {
+    conditionLabel: string | undefined;
+    isMissingMetric: boolean;
+    visibilityIcon: IFilterButtonCustomIcon | undefined;
+    readonly: boolean | undefined;
+    isEditMode: boolean;
+}
+
+/**
+ * Carries the changing button values, so that the dropdown button component keeps its identity
+ * (and the focused button is not re-mounted) when they change.
+ */
+const DashboardMvfButtonContext = createContext<IDashboardMvfButtonContext | null>(null);
+
+function DashboardMeasureValueFilterDropdownButton({
+    isActive,
+    buttonTitle,
+    buttonSubtitle,
+    buttonTitleExtension,
+    disabled,
+    onClick,
+    dropdownId,
+}: IMeasureValueFilterDropdownButtonProps) {
+    const intl = useIntl();
+    const { conditionLabel, isMissingMetric, visibilityIcon, readonly, isEditMode } =
+        useContext(DashboardMvfButtonContext)!;
+    const button = (
+        <UiControlButton
+            title={buttonTitle}
+            titleClassName="s-mvf-button-title"
+            dropdownId={dropdownId}
+            subtitleClassName="gd-measure-value-filter-dropdown-button-selected-items__next s-mvf-button-subtitle"
+            icon={isMissingMetric ? <i className="gd-icon gd-icon-circle-cross" /> : undefined}
+            subtitle={
+                <span className="gd-measure-value-filter-dropdown-button-selected-items__next s-mvf-button-subtitle">
+                    {buttonSubtitle ?? conditionLabel}
+                </span>
+            }
+            titleExtension={
+                buttonTitleExtension ?? (
+                    <MeasureValueFilterVisibilityIcon visibilityIcon={visibilityIcon} disabled={readonly} />
+                )
+            }
+            isOpen={isActive}
+            isDraggable={isEditMode}
+            isError={isMissingMetric}
+            disabled={disabled ?? readonly}
+            disabledTooltip={
+                readonly ? intl.formatMessage({ id: "filters.locked.filter.tooltip" }) : undefined
+            }
+            onClick={onClick}
+            className={cx("gd-mvf-dashboard-filter-button__next", "s-dashboard-mvf-button", {
+                "gd-is-active": isActive,
+                "gd-is-draggable": isEditMode,
+                disabled: readonly,
+                "s-mvf-missing-metric": isMissingMetric,
+            })}
+        />
+    );
+
+    if (isMissingMetric && !isActive) {
+        return (
+            <BubbleHoverTrigger tagName="div" showDelay={200} hideDelay={0}>
+                {button}
+                <Bubble className="bubble-negative" alignPoints={[{ align: "bc tc" }]}>
+                    {intl.formatMessage({ id: "filters.mvf.missingMetric.tooltip" })}
+                </Bubble>
+            </BubbleHoverTrigger>
+        );
+    }
+
+    return button;
 }
 
 /**
@@ -324,92 +407,37 @@ export function DefaultDashboardMeasureValueFilter(
 
     const BodyComponent = isConfigurationOpen ? ConfigurationBodyComponent : undefined;
 
-    const DropdownButtonComponent = useMemo(() => {
-        function DashboardMeasureValueFilterDropdownButton({
-            isActive,
-            buttonTitle,
-            buttonSubtitle,
-            buttonTitleExtension,
-            disabled,
-            onClick,
-            dropdownId,
-        }: IMeasureValueFilterDropdownButtonProps) {
-            const button = (
-                <UiControlButton
-                    title={buttonTitle}
-                    titleClassName="s-mvf-button-title"
-                    dropdownId={dropdownId}
-                    subtitleClassName="gd-measure-value-filter-dropdown-button-selected-items__next s-mvf-button-subtitle"
-                    icon={isMissingMetric ? <i className="gd-icon gd-icon-circle-cross" /> : undefined}
-                    subtitle={
-                        <span className="gd-measure-value-filter-dropdown-button-selected-items__next s-mvf-button-subtitle">
-                            {buttonSubtitle ?? conditionLabel}
-                        </span>
-                    }
-                    titleExtension={
-                        buttonTitleExtension ?? (
-                            <MeasureValueFilterVisibilityIcon
-                                visibilityIcon={visibilityIcon}
-                                disabled={readonly}
-                            />
-                        )
-                    }
-                    isOpen={isActive}
-                    isDraggable={isEditMode}
-                    isError={isMissingMetric}
-                    disabled={disabled ?? readonly}
-                    disabledTooltip={
-                        readonly ? intl.formatMessage({ id: "filters.locked.filter.tooltip" }) : undefined
-                    }
-                    onClick={onClick}
-                    className={cx("gd-mvf-dashboard-filter-button__next", "s-dashboard-mvf-button", {
-                        "gd-is-active": isActive,
-                        "gd-is-draggable": isEditMode,
-                        disabled: readonly,
-                        "s-mvf-missing-metric": isMissingMetric,
-                    })}
-                />
-            );
-
-            if (isMissingMetric && !isActive) {
-                return (
-                    <BubbleHoverTrigger tagName="div" showDelay={200} hideDelay={0}>
-                        {button}
-                        <Bubble className="bubble-negative" alignPoints={[{ align: "bc tc" }]}>
-                            {intl.formatMessage({ id: "filters.mvf.missingMetric.tooltip" })}
-                        </Bubble>
-                    </BubbleHoverTrigger>
-                );
-            }
-
-            return button;
-        }
-
-        return DashboardMeasureValueFilterDropdownButton;
-    }, [conditionLabel, intl, isEditMode, isMissingMetric, readonly, visibilityIcon]);
+    const buttonContextValue = useMemo(
+        () => ({ conditionLabel, isMissingMetric, visibilityIcon, readonly, isEditMode }),
+        [conditionLabel, isMissingMetric, visibilityIcon, readonly, isEditMode],
+    );
 
     const MeasureValueFilterComponent = CustomMeasureValueFilterComponent ?? MeasureValueFilter;
 
     return (
-        <MeasureValueFilterComponent
-            {...getSharedDashboardMvfProps(mvfData)}
-            onApply={handleApply}
-            buttonSubtitle={conditionLabel}
-            loadMetricDetails={isEditMode ? loadMetricDetails : undefined}
-            isHeaderEnabled={!isConfigurationOpen}
-            buttonTitleExtension={
-                <MeasureValueFilterVisibilityIcon visibilityIcon={visibilityIcon} disabled={readonly} />
-            }
-            buttonDisabled={readonly}
-            onChange={isApplyAllAtOnceEnabledAndSet ? handleChange : undefined}
-            withoutApply={isApplyAllAtOnceEnabledAndSet}
-            BodyComponent={BodyComponent}
-            DropdownActionsComponent={DropdownActionsComponent}
-            DropdownButtonComponent={passDropdownButton ? DropdownButtonComponent : undefined}
-            onCancel={handleClose}
-            autoOpen={autoOpen}
-            fullscreenOnMobile
-            isViewMode={!isEditMode}
-        />
+        <DashboardMvfButtonContext.Provider value={buttonContextValue}>
+            <MeasureValueFilterComponent
+                {...getSharedDashboardMvfProps(mvfData)}
+                onApply={handleApply}
+                buttonSubtitle={conditionLabel}
+                loadMetricDetails={isEditMode ? loadMetricDetails : undefined}
+                isHeaderEnabled={!isConfigurationOpen}
+                buttonTitleExtension={
+                    <MeasureValueFilterVisibilityIcon visibilityIcon={visibilityIcon} disabled={readonly} />
+                }
+                buttonDisabled={readonly}
+                onChange={isApplyAllAtOnceEnabledAndSet ? handleChange : undefined}
+                withoutApply={isApplyAllAtOnceEnabledAndSet}
+                BodyComponent={BodyComponent}
+                DropdownActionsComponent={DropdownActionsComponent}
+                DropdownButtonComponent={
+                    passDropdownButton ? DashboardMeasureValueFilterDropdownButton : undefined
+                }
+                onCancel={handleClose}
+                autoOpen={autoOpen}
+                fullscreenOnMobile
+                isViewMode={!isEditMode}
+            />
+        </DashboardMvfButtonContext.Provider>
     );
 }

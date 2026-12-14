@@ -14,18 +14,40 @@ vi.mock("@gooddata/sdk-ui-ext", async (importOriginal) => ({
     Automations: ({
         dashboardUrlBuilder,
     }: {
-        dashboardUrlBuilder: (params: { workspaceId: string; dashboardId: string; tabId?: string }) => string;
+        dashboardUrlBuilder: (params: {
+            workspaceId: string;
+            dashboardId: string;
+            tabId?: string;
+            automationId?: string;
+            notificationChannel?: { customDashboardUrl?: string };
+        }) => string;
     }) => (
-        <a
-            data-testid="dashboard-link"
-            href={dashboardUrlBuilder({
-                workspaceId: "workspace-id",
-                dashboardId: "other-dashboard",
-                tabId: "defaultTabId",
-            })}
-        >
-            Other dashboard
-        </a>
+        <>
+            <a
+                data-testid="dashboard-link"
+                href={dashboardUrlBuilder({
+                    workspaceId: "workspace-id",
+                    dashboardId: "other-dashboard",
+                    tabId: "defaultTabId",
+                })}
+            >
+                Other dashboard
+            </a>
+            <a
+                data-testid="channel-link"
+                href={dashboardUrlBuilder({
+                    workspaceId: "workspace-id",
+                    dashboardId: "other-dashboard",
+                    automationId: "alert-1",
+                    notificationChannel: {
+                        customDashboardUrl:
+                            "https://host.example.com/d/{dashboardId}?automation={automationId}&asOf={asOfDate}",
+                    },
+                })}
+            >
+                Other dashboard through the channel
+            </a>
+        </>
     ),
 }));
 
@@ -62,7 +84,7 @@ const BASE_CONTEXT: IAlertingManagementDialogContextValue = {
     resumeAlert: vi.fn(),
 };
 
-function getDashboardLinkUrl(isEmbedded: boolean): URL {
+function renderDialog(isEmbedded: boolean) {
     render(
         <IntlWrapper locale="en-US">
             <AlertingManagementDialogContextProvider value={{ ...BASE_CONTEXT, isEmbedded }}>
@@ -70,6 +92,10 @@ function getDashboardLinkUrl(isEmbedded: boolean): URL {
             </AlertingManagementDialogContextProvider>
         </IntlWrapper>,
     );
+}
+
+function getDashboardLinkUrl(isEmbedded: boolean): URL {
+    renderDialog(isEmbedded);
     const href = screen.getByTestId("dashboard-link").getAttribute("href");
     return new URL(href!, "https://example.com");
 }
@@ -95,5 +121,13 @@ describe("DefaultAlertingManagementDialogContent dashboard link", () => {
         window.location.hash = "#/dashboard/current?hideControl=[shareButton]";
 
         expect(getDashboardLinkUrl(false).href).not.toContain("hideControl");
+    });
+
+    it("fills the alert's id into the channel's custom dashboard URL", () => {
+        renderDialog(true);
+
+        expect(screen.getByTestId("channel-link").getAttribute("href")).toBe(
+            "https://host.example.com/d/other-dashboard?automation=alert-1&asOf=",
+        );
     });
 });

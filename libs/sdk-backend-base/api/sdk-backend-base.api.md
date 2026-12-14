@@ -1008,6 +1008,8 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
     // (undocumented)
     deleteColorPalette(): Promise<void>;
     // (undocumented)
+    deleteConversationRetentionDays(): Promise<void>;
+    // (undocumented)
     deleteDashboardFiltersApplyMode(): Promise<void>;
     // (undocumented)
     deleteDateFormatOverride(): Promise<void>;
@@ -1025,6 +1027,8 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
     deleteTheme(): Promise<void>;
     // (undocumented)
     getAiRateLimit(): Promise<IAiRateLimit | undefined>;
+    // (undocumented)
+    getConversationRetentionDays(): Promise<number | undefined>;
     // (undocumented)
     getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined>;
     // (undocumented)
@@ -1049,6 +1053,8 @@ export abstract class DecoratedWorkspaceSettingsService implements IWorkspaceSet
     setAlertDefault(value: IAlertDefault): Promise<void>;
     // (undocumented)
     setColorPalette(colorPaletteId: string): Promise<void>;
+    // (undocumented)
+    setConversationRetentionDays(days: number): Promise<void>;
     // (undocumented)
     setDashboardFiltersApplyMode(dashboardFiltersApplyMode: DashboardFiltersApplyMode): Promise<void>;
     // (undocumented)

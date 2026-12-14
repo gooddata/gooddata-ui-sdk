@@ -119,6 +119,12 @@ export const messages = defineMessages({
     attachmentsLoading: {
         id: "automations.attachments.loading",
     },
+    attachmentsRestrictedWidget: {
+        id: "automations.attachments.restrictedWidget",
+    },
+    attachmentsUntitled: {
+        id: "automations.attachments.untitled",
+    },
     attachmentFormatDashboardPdf: {
         id: "automations.attachments.format.dashboard.pdf",
     },
