@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "Nie udało się sprawdzić, gdzie ten obiekt jest używany.",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "Spróbuj ponownie",
     "analyticsCatalog.asCode.dialog.autoFormat": "Automatyczne formatowanie",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "Błąd składni YAML w wierszu {line}, kolumnie {column}: {reason}",
     "analyticsCatalog.metric.create.defaultTitle": "Moja metryka",
     "analyticsCatalog.metric.create.success": "Metryka utworzona.",
     "analyticsCatalog.metric.update.success": "Metryka zapisana.",

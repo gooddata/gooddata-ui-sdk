@@ -113,16 +113,16 @@ function GenAiChatAgentSwitchingCore({
         selectedAgentId,
     });
 
-    const buttonDisabled = disabled || (agentSwitchingActive && hasNoAgents);
     const isBusy = agentSwitchingActive && (hasNoAgents || isSelectionLoading);
+    const buttonDisabled = disabled || isBusy;
 
     const handleSubmitHandler = useCallback(() => {
-        if (buttonDisabled || isBusy) {
+        if (buttonDisabled) {
             return;
         }
 
         handleSubmit();
-    }, [buttonDisabled, handleSubmit, isBusy]);
+    }, [buttonDisabled, handleSubmit]);
 
     const handleSelectAgent = useCallback(
         (agentId: string | undefined, options?: { showChangeEvent?: boolean }) => {

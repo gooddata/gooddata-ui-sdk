@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "Es konnte nicht überprüft werden, wo dieses Objekt verwendet wird.",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "Erneut versuchen",
     "analyticsCatalog.asCode.dialog.autoFormat": "Autom. Format",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "YAML-Syntaxfehler in Zeile {line}, Spalte {column}: {reason}",
     "analyticsCatalog.metric.create.defaultTitle": "Meine Metrik",
     "analyticsCatalog.metric.create.success": "Metrik erstellt.",
     "analyticsCatalog.metric.update.success": "Metrik gespeichert.",

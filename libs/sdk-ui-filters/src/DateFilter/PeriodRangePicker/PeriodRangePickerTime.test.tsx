@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { IntlDecorator } from "../DateRangePicker/IntlDecorators.js";
@@ -29,9 +29,12 @@ function renderTimePicker(
 ) {
     const onRangeChange = vi.fn();
     const submitForm = vi.fn();
+    const onValidityChange = vi.fn();
+    let setParentRange: (range: IPeriodRange) => void = () => {};
 
     function Harness() {
         const [range, setRange] = useState(initialRange);
+        setParentRange = setRange;
         return (
             <PeriodRangePickerImpl
                 granularity={granularity}
@@ -45,12 +48,19 @@ function renderTimePicker(
                 ignoreEnter={ignoreEnter}
                 isTimeEnabled={isTimeEnabled}
                 isSecondsEnabled={isSecondsEnabled}
+                onValidityChange={onValidityChange}
             />
         );
     }
 
     render(IntlDecorator(<Harness />));
-    return { onRangeChange, submitForm };
+    return {
+        onRangeChange,
+        submitForm,
+        onValidityChange,
+        /** Hands a range down from outside, as the parent can. */
+        replaceRange: (range: IPeriodRange) => act(() => setParentRange(range)),
+    };
 }
 
 const getTimeFields = () => [screen.getByLabelText("Start time"), screen.getByLabelText("End time")];
@@ -249,15 +259,138 @@ describe("PeriodRangePicker with time", () => {
         });
     });
 
-    it("shows the previous time again when the field is left cleared", () => {
-        const { onRangeChange } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
-        const [startTime] = getTimeFields();
+    describe("a time left cleared or half-typed", () => {
+        const startTimeError = "Error: Invalid start time — use HH:MM format.";
+        const clearStartTime = () => {
+            const [startTime] = getTimeFields();
+            fireEvent.change(startTime, { target: { value: "" } });
+            return startTime;
+        };
 
-        fireEvent.change(startTime, { target: { value: "" } });
-        fireEvent.blur(startTime);
+        it("stays empty with an error once the field is left, and reports nothing", () => {
+            const { onRangeChange, onValidityChange } = renderTimePicker({
+                from: "2026-03-02 09:00",
+                to: "2026-03-10 17:30",
+            });
 
-        expect(getTimeValues()).toEqual(["09:00", "17:30"]);
-        expect(onRangeChange).not.toHaveBeenCalled();
+            fireEvent.blur(clearStartTime());
+
+            expect(getTimeValues()).toEqual(["", "17:30"]);
+            expect(screen.getByText(startTimeError)).toBeInTheDocument();
+            expect(getTimeFields()[0]).toHaveAttribute("aria-invalid", "true");
+            expect(onRangeChange).not.toHaveBeenCalled();
+            expect(onValidityChange).toHaveBeenLastCalledWith(false);
+            expect(previewText()).toBeUndefined();
+        });
+
+        it("shows no error while the field is still being typed", () => {
+            const { onValidityChange } = renderTimePicker({
+                from: "2026-03-02 09:00",
+                to: "2026-03-10 17:30",
+            });
+
+            clearStartTime();
+
+            expect(screen.queryByText(startTimeError)).not.toBeInTheDocument();
+            expect(onValidityChange).toHaveBeenLastCalledWith(false);
+        });
+
+        it("shows its error on Enter and applies nothing", async () => {
+            const { submitForm } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+
+            fireEvent.keyDown(clearStartTime(), { key: "Enter", code: "Enter" });
+
+            expect(screen.getByText(startTimeError)).toBeInTheDocument();
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            expect(submitForm).not.toHaveBeenCalled();
+        });
+
+        it("names the format with seconds when they are enabled", () => {
+            renderTimePicker(
+                { from: "2026-03-02 09:00:00", to: "2026-03-10 17:30:00" },
+                { isSecondsEnabled: true },
+            );
+
+            fireEvent.blur(clearStartTime());
+
+            expect(screen.getByText("Error: Invalid start time — use HH:MM:SS format.")).toBeInTheDocument();
+        });
+
+        it("goes away with the error once a full time is typed", () => {
+            const { onRangeChange, onValidityChange } = renderTimePicker({
+                from: "2026-03-02 09:00",
+                to: "2026-03-10 17:30",
+            });
+            const startTime = clearStartTime();
+            fireEvent.blur(startTime);
+
+            fireEvent.change(startTime, { target: { value: "10:15" } });
+            fireEvent.blur(startTime);
+
+            expect(screen.queryByText(startTimeError)).not.toBeInTheDocument();
+            expect(onRangeChange).toHaveBeenLastCalledWith({
+                from: "2026-03-02 10:15",
+                to: "2026-03-10 17:30",
+            });
+            expect(onValidityChange).toHaveBeenLastCalledWith(true);
+        });
+
+        it.each([
+            ["the other time field", () => getTimeFields()[1]],
+            ["a date field", () => getDateFields()[1]],
+        ])("keeps Enter in %s from applying the range", async (_, field) => {
+            const { submitForm } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+            fireEvent.blur(clearStartTime());
+
+            fireEvent.focus(field());
+            fireEvent.keyDown(field(), { key: "Enter", code: "Enter" });
+
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            expect(submitForm).not.toHaveBeenCalled();
+        });
+
+        it("waits with its error while the date of its row shows one", () => {
+            renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+            const [startDate] = getDateFields();
+            fireEvent.focus(startDate);
+            fireEvent.change(startDate, { target: { value: "" } });
+            fireEvent.blur(startDate);
+
+            fireEvent.blur(clearStartTime());
+
+            expect(
+                screen.getByText("Error: Start date is empty — enter a valid date to continue."),
+            ).toBeInTheDocument();
+            expect(screen.queryByText(startTimeError)).not.toBeInTheDocument();
+            expect(getTimeFields()[0]).not.toHaveAttribute("aria-invalid", "true");
+        });
+
+        it("takes the time of a range handed down with another time", () => {
+            const { replaceRange } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+            fireEvent.blur(clearStartTime());
+
+            replaceRange({ from: "2026-03-02 11:00", to: "2026-03-10 17:30" });
+
+            expect(getTimeValues()).toEqual(["11:00", "17:30"]);
+            expect(screen.queryByText(startTimeError)).not.toBeInTheDocument();
+        });
+
+        it("stays empty when a date is changed, which keeps the time the range has", () => {
+            const { onRangeChange } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+            fireEvent.blur(clearStartTime());
+            const [, endDate] = getDateFields();
+
+            fireEvent.focus(endDate);
+            fireEvent.change(endDate, { target: { value: "2026-03-12" } });
+            fireEvent.blur(endDate);
+
+            expect(onRangeChange).toHaveBeenLastCalledWith({
+                from: "2026-03-02 09:00",
+                to: "2026-03-12 17:30",
+            });
+            expect(getTimeValues()).toEqual(["", "17:30"]);
+            expect(screen.getByText(startTimeError)).toBeInTheDocument();
+        });
     });
 
     it("shows the time order error on the edited time when one day ends before it starts", () => {

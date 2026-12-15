@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "Не удалось проверить, где используется этот объект.",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "Повторить попытку",
     "analyticsCatalog.asCode.dialog.autoFormat": "Автоформат",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "Синтаксическая ошибка YAML в строке {line}, столбце {column}: {reason}",
     "analyticsCatalog.metric.create.defaultTitle": "Моя метрика",
     "analyticsCatalog.metric.create.success": "Метрика создана.",
     "analyticsCatalog.metric.update.success": "Метрика сохранена.",

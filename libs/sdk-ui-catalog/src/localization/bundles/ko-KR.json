@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "이 객체가 사용된 위치를 확인할 수 없습니다.",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "다시 시도",
     "analyticsCatalog.asCode.dialog.autoFormat": "자동 서식",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "YAML 구문 오류 - 줄 {line}, 열 {column}: {reason}",
     "analyticsCatalog.metric.create.defaultTitle": "내 메트릭",
     "analyticsCatalog.metric.create.success": "메트릭이 생성되었습니다.",
     "analyticsCatalog.metric.update.success": "메트릭이 저장되었습니다.",

@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "Không thể kiểm tra nơi đối tượng này được dùng.",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "Thử lại",
     "analyticsCatalog.asCode.dialog.autoFormat": "Tự động định dạng",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "Lỗi cú pháp YAML tại dòng {line}, cột {column}: {reason}",
     "analyticsCatalog.metric.create.defaultTitle": "Thước đo của tôi",
     "analyticsCatalog.metric.create.success": "Đã tạo thước đo.",
     "analyticsCatalog.metric.update.success": "Đã lưu thước đo.",

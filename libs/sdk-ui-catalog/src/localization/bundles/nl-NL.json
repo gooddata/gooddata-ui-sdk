@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "Kan niet controleren waar dit object wordt gebruikt.",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "Opnieuw proberen",
     "analyticsCatalog.asCode.dialog.autoFormat": "Automatische indeling",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "YAML-syntaxisfout op regel {line}, kolom {column}: {reason}",
     "analyticsCatalog.metric.create.defaultTitle": "Mijn metriek",
     "analyticsCatalog.metric.create.success": "Metriek gemaakt.",
     "analyticsCatalog.metric.update.success": "Metriek opgeslagen.",

@@ -122,6 +122,33 @@ const CustomSendButton: NonNullable<IGenAIAssistantSlots["SendButton"]> = ({ def
 );
 
 describe("user message submission", () => {
+    it.each(["default", "custom"])("keeps the %s send button disabled until agents load", (buttonType) => {
+        const store = makeStore(false);
+        store.dispatch(setAgentsAction({ agents: undefined }));
+        renderInput(store, buttonType === "custom" ? { SendButton: CustomSendButton } : undefined);
+
+        const input = screen.getByRole("textbox");
+        fireEvent.change(input, { target: { value: "Show revenue" } });
+        const button = screen.getByRole("button", { name: buttonType === "custom" ? "Custom send" : "Send" });
+        expect(button).toBeDisabled();
+
+        fireEvent.click(button);
+        expect(conversationMessagesSelector(store.getState())).toHaveLength(0);
+        expect(input).toHaveValue("Show revenue");
+
+        act(() => store.dispatch(setAgentsAction({ agents: [{ id: "agent-1", title: "Agent" }] })));
+        expect(button).toBeEnabled();
+        fireEvent.click(button);
+
+        expect(conversationMessagesSelector(store.getState())).toEqual([
+            expect.objectContaining({
+                role: "user",
+                content: expect.objectContaining({ text: "Show revenue" }),
+            }),
+        ]);
+        expect(input).toHaveValue("");
+    });
+
     it.each(
         [".", "#", "+", "-", "(", ")", "[", "]", "\\", "\\#"].flatMap((character) =>
             ["button", "keyboard"].map((method) => ({ text: `test${character}`, method })),

@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-filters: The calendar of the static period follows the design: the values of the shown page are bold and its title is not, the picked ends are square and the end under the pointer is shown as picked. A focused field has a single border.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

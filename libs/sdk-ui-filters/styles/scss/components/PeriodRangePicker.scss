@@ -141,11 +141,6 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         column-gap: 10px;
     }
 
-    // rc-picker places the bar for fields side by side; each field box shows its own focus instead.
-    &--with-time .rc-picker-active-bar {
-        display: none;
-    }
-
     // Its label and field box take the second column of the row, level with those of the date.
     &__time {
         display: contents;
@@ -167,19 +162,10 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         display: none;
     }
 
-    // rc-picker positions the bar under the active input via inline left/width styles.
+    // rc-picker underlines the active field with a bar of its own. Each field box already shows its focus
+    // with its border, as the other inputs of the product do, so the bar would draw a second one.
     .rc-picker-active-bar {
-        position: absolute;
-        bottom: -1px;
-        height: 2px;
-        background: kit-variables.$gd-palette-primary-base;
-        opacity: 0;
-        transition: all 0.3s;
-        pointer-events: none;
-    }
-
-    .rc-picker-focused .rc-picker-active-bar {
-        opacity: 1;
+        display: none;
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -266,11 +252,12 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
             }
         }
 
+        // The period the panel shows is a plain title; the values below it carry the weight.
         &-view {
             flex: auto;
             min-height: 24px;
             text-align: center;
-            font-weight: 700;
+            font-weight: 400;
             line-height: 24px;
 
             > button {
@@ -279,7 +266,6 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
                 background: transparent;
                 color: inherit;
                 font: inherit;
-                font-weight: 700;
                 cursor: pointer;
 
                 &:hover {
@@ -307,14 +293,17 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         }
     }
 
+    // The values of the page the panel shows are bold; those of the neighbouring pages, such as the days of
+    // the previous and next month, are plain and dimmed.
     .rc-picker-cell {
         padding: 2px 0;
-        color: kit-variables.$gd-color-disabled;
+        color: kit-variables.$gd-medium-gray;
         text-align: center;
         cursor: pointer;
 
         &-in-view {
             color: kit-variables.$gd-color-text;
+            font-weight: 700;
         }
 
         &-inner {
@@ -332,7 +321,18 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
             transition: background 0.2s;
         }
 
-        &:hover > .rc-picker-cell-inner {
+        // Only a cell outside the range gets the hover fill. A picked cell, the end the pointer is choosing
+        // and the cells between keep their own, which the hover rule would otherwise outrank.
+        &:hover:not(
+                .rc-picker-cell-selected,
+                .rc-picker-cell-range-start,
+                .rc-picker-cell-range-end,
+                .rc-picker-cell-in-range,
+                .rc-picker-cell-range-hover,
+                .rc-picker-cell-range-hover-start,
+                .rc-picker-cell-range-hover-end
+            )
+            > .rc-picker-cell-inner {
             background: kit-variables.$is-focused-background;
         }
 
@@ -349,22 +349,13 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
             background: kit-variables.$gd-palette-primary-dimmed;
         }
 
+        // The two ends are square, like the fill between them.
         &-selected > .rc-picker-cell-inner,
         &-range-start > .rc-picker-cell-inner,
         &-range-end > .rc-picker-cell-inner {
-            border-radius: $period-picker-radius;
+            border-radius: 0;
             background: kit-variables.$gd-palette-primary-base;
             color: kit-variables.$gd-color-text-light;
-        }
-
-        &-range-start:not(.rc-picker-cell-range-end) > .rc-picker-cell-inner {
-            border-start-end-radius: 0;
-            border-end-end-radius: 0;
-        }
-
-        &-range-end:not(.rc-picker-cell-range-start) > .rc-picker-cell-inner {
-            border-start-start-radius: 0;
-            border-end-start-radius: 0;
         }
 
         &-disabled {
@@ -483,6 +474,14 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         color: kit-variables.$gd-medium-gray;
         font-size: 12px;
         padding-top: 10px;
+    }
+
+    // The error message is shared with the classic picker, which sizes it to one input column. Here it
+    // spans both fields, like the hint. The zero width keeps a long message from widening the popup,
+    // which sizes itself to its content; min-width then stretches it to the width the fields set.
+    .gd-date-range-picker-input__description {
+        width: 0;
+        min-width: 100%;
     }
 
     // The day-level range the picked periods resolve to. The top rule is this element's own; the matching

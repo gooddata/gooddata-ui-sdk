@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "Bu nesnenin nerede kullanıldığı kontrol edilemedi.",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "Yeniden deneyin",
     "analyticsCatalog.asCode.dialog.autoFormat": "Otomatik biçimlendir",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "YAML söz dizimi hatası, {line}. satır, {column}. sütun: {reason}",
     "analyticsCatalog.metric.create.defaultTitle": "Metriğim",
     "analyticsCatalog.metric.create.success": "Metrik oluşturuldu.",
     "analyticsCatalog.metric.update.success": "Metrik kaydedildi.",

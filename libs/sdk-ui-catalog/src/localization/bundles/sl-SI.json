@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "Ni bilo mogoče preveriti, kje se ta objekt uporablja.",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "Poskusite znova",
     "analyticsCatalog.asCode.dialog.autoFormat": "Samodejno oblikovanje",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "Napaka v sintaksi YAML v vrstici {line}, stolpcu {column}: {reason}",
     "analyticsCatalog.metric.create.defaultTitle": "Moja metrika",
     "analyticsCatalog.metric.create.success": "Metrika je ustvarjena.",
     "analyticsCatalog.metric.update.success": "Metrika je shranjena.",
