@@ -1,0 +1,1 @@
+{"changes": [{"packageName": "@gooddata/sdk-ui-all", "comment": "sdk-ui-dashboard: An embedded dashboard with many tabs now fits a container narrower than the browser window, and its header buttons and the All tabs button stay visible.", "type": "none"}], "packageName": "@gooddata/sdk-ui-all"}

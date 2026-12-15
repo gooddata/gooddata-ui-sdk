@@ -18,6 +18,7 @@ import {
 import { ConditionalScopedThemeProvider, useIsScopeThemed, useTheme } from "@gooddata/sdk-ui-theme-provider";
 
 import { bem } from "../@utils/bem.js";
+import { getClosestPortalRoot } from "../@utils/portalRoot.js";
 import { useCloseOnEscape } from "../hooks/useCloseOnEscape.js";
 import {
     FLOATING_ELEMENT_DATA_ATTR,
@@ -65,6 +66,7 @@ export function UiTooltip({
     component = "div",
     inlineAnchor = false,
     anchorWrapperStyles,
+    anchorRole,
     closeOnAnchorClick = false,
     delayGroup = false,
 }: IUiTooltipProps) {
@@ -231,13 +233,30 @@ export function UiTooltip({
         anchorPressDismiss,
     ]);
 
+    // A popover renders in the closest portal root of its anchor, or in the body if there is none.
+    // Screen readers then do not announce that container again when focus goes back to it.
+    // Null makes the portal wait for the anchor.
+    const [popoverAnchor, setPopoverAnchor] = useState<HTMLElement | null>(null);
+    const isPopover = behaviour === "popover";
+    const setReference = useCallback(
+        (node: HTMLElement | null) => {
+            refs.setReference(node);
+            if (isPopover) {
+                setPopoverAnchor(node);
+            }
+        },
+        [refs, isPopover],
+    );
+    const portalRoot = isPopover ? (popoverAnchor ? getClosestPortalRoot(popoverAnchor) : null) : undefined;
+
     const Component = component === "div" ? "div" : "span";
 
     return (
         <>
             <Component
                 className={e("anchor", { inline: inlineAnchor })}
-                ref={refs.setReference}
+                ref={setReference}
+                role={anchorRole}
                 style={anchorWrapperStyles}
                 {...getReferenceProps({ onKeyDown: handleAnchorKeyDown })}
             >
@@ -256,7 +275,7 @@ export function UiTooltip({
             )}
 
             {isOpen ? (
-                <FloatingPortal>
+                <FloatingPortal root={portalRoot}>
                     <ConditionalScopedThemeProvider>
                         <div
                             className={b({

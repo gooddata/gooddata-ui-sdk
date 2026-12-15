@@ -17,6 +17,10 @@ import { _isEmpty } from "@gooddata/util";
 
 import { AbsoluteDateFilterForm } from "../AbsoluteDateFilterForm/AbsoluteDateFilterForm.js";
 import {
+    type AbsoluteFormOption,
+    getInitialAbsoluteFormOption,
+} from "../AbsoluteDateFilterForm/conversions.js";
+import {
     createGranularityTabsKeyboardHandler,
     submitRelativeDateFilterForm,
 } from "../accessibility/keyboardNavigation.js";
@@ -26,6 +30,7 @@ import {
     type DateFilterOption,
     type IDateFilterOptionsByType,
     type IExtendedDateFilterErrors,
+    type IUiAbsoluteDateFilterForm,
     type IUiRelativeDateFilterForm,
     isUiAbsoluteGranularityDateFilterForm,
 } from "../interfaces/index.js";
@@ -33,6 +38,27 @@ import { RelativeDateFilterForm } from "../RelativeDateFilterForm/RelativeDateFi
 
 import { DateFilterFormNavigationWrapper } from "./DateFilterFormNavigationWrapper.js";
 import { type DateFilterRoute } from "./types.js";
+
+function getAbsoluteSelectedFilterOption({
+    selectedFilterOption,
+    absoluteForm,
+    granularityTabsShown,
+}: {
+    selectedFilterOption: DateFilterOption;
+    absoluteForm: IUiAbsoluteDateFilterForm | undefined;
+    granularityTabsShown: boolean;
+}): AbsoluteFormOption | undefined {
+    if (!absoluteForm) {
+        return undefined;
+    }
+    if (
+        isAbsoluteDateFilterForm(selectedFilterOption) ||
+        isUiAbsoluteGranularityDateFilterForm(selectedFilterOption)
+    ) {
+        return selectedFilterOption;
+    }
+    return getInitialAbsoluteFormOption({ absoluteForm, granularityTabsShown });
+}
 
 export interface IDateFilterFormContentProps {
     filterOptions: IDateFilterOptionsByType;
@@ -93,12 +119,11 @@ export function DateFilterFormContent({
     const showRelativeForm =
         activeForm === "relativeForm" && filterOptions.relativeForm && availableGranularities.length > 0;
 
-    const absoluteSelectedFilterOption =
-        filterOptions.absoluteForm &&
-        (isAbsoluteDateFilterForm(selectedFilterOption) ||
-            isUiAbsoluteGranularityDateFilterForm(selectedFilterOption))
-            ? selectedFilterOption
-            : filterOptions.absoluteForm;
+    const absoluteSelectedFilterOption = getAbsoluteSelectedFilterOption({
+        selectedFilterOption,
+        absoluteForm: filterOptions.absoluteForm,
+        granularityTabsShown: absoluteAvailableGranularities.length > 0,
+    });
 
     const relativeSelectedFilterOption =
         filterOptions.relativeForm && isRelativeDateFilterForm(selectedFilterOption)

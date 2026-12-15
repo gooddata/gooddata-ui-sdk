@@ -514,10 +514,9 @@ function withDashboardVisibleFiltersByTab(
 }
 
 /**
- * The widget, insight and filters of a new export of a widget other than the dialog's own. Only a
- * widget on the open tab qualifies, because its filters and raw-export execution are resolved there.
- * The filters are the selection for the widget's tab without the filters the widget ignores. Without
- * stored filters, the export stores none.
+ * The widget, insight and filters of a new export of a widget other than the dialog's own, on any tab
+ * of the dashboard. The filters are the selection for the widget's tab without the filters the widget
+ * ignores. Without stored filters, the export stores none.
  */
 function resolveOtherAttachmentWidget(
     attachmentId: string,
@@ -525,8 +524,7 @@ function resolveOtherAttachmentWidget(
     selection: IAttachmentFilterSelection,
 ) {
     const attachmentWidget = attachmentWidgets?.find(
-        ({ widget, isOnActiveTab }) =>
-            isOnActiveTab && getWidgetAttachmentId(widget.identifier) === attachmentId,
+        ({ widget }) => getWidgetAttachmentId(widget.identifier) === attachmentId,
     );
     const insight = attachmentWidget?.insight;
     if (!attachmentWidget || !insight) {

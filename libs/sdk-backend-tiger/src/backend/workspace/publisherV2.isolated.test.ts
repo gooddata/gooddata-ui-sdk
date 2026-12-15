@@ -392,6 +392,45 @@ describe("TigerWorkspacePublisherServiceV2 requests", () => {
         expect(item.document.createdBy?.login).toBe("alice");
         expect(item.document.isLocked).toBe(true);
     });
+
+    it("asks the backend only for the documents a filter keeps", async () => {
+        endpoint("EntitiesApi_GetAllEntitiesDocuments").mockResolvedValue({ data: { data: [] } });
+
+        await newService().getDocuments({ filter: { tags: ["acme", "globex"], excludeTags: ["archived"] } });
+
+        expect(endpoint("EntitiesApi_GetAllEntitiesDocuments")).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.anything(),
+            expect.objectContaining({
+                filter: 'tags=in=("acme","globex");tags=out=("archived")',
+                ...originAndAudit,
+                ...byLastChange,
+            }),
+        );
+    });
+
+    it.each<[string, Parameters<IWorkspacePublisherServiceV2["getDocuments"]>[0]]>([
+        ["no options", undefined],
+        ["no filter", {}],
+        ["an empty filter", { filter: { tags: [], excludeTags: [] } }],
+        ["a filter that keeps every document", { filter: { isHidden: false, certification: false } }],
+    ])("asks for every document with %s", async (_, options) => {
+        endpoint("EntitiesApi_GetAllEntitiesDocuments").mockResolvedValue({ data: { data: [] } });
+
+        await newService().getDocuments(options);
+
+        const [, , request] = endpoint("EntitiesApi_GetAllEntitiesDocuments").mock.calls[0]!;
+        expect(request).not.toHaveProperty("filter");
+    });
+
+    it.each<[string, { isHidden?: boolean; certification?: boolean }]>([
+        ["hidden", { isHidden: true }],
+        ["certified", { certification: true }],
+    ])("lists no %s documents without asking the backend", async (_, filter) => {
+        await expect(newService().getDocuments({ filter })).resolves.toEqual([]);
+
+        expect(endpoint("EntitiesApi_GetAllEntitiesDocuments")).not.toHaveBeenCalled();
+    });
 });
 
 describe("TigerWorkspacePublisherServiceV2 documents query", () => {

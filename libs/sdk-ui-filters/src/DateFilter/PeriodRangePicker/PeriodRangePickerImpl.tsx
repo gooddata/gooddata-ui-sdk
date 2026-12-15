@@ -356,6 +356,7 @@ export function PeriodRangePickerImpl({
     onRangeChange: onRangeWithTimeChange,
     isMobile,
     weekStart = "Sunday",
+    ignoreEnter: ignoreEnterProp,
     withoutApply = false,
     submitForm,
     dateFormat,
@@ -365,6 +366,7 @@ export function PeriodRangePickerImpl({
     isTimeEnabled = false,
     isSecondsEnabled = false,
 }: IPeriodRangePickerProps) {
+    const ignoreEnter = ignoreEnterProp ?? withoutApply;
     const intl = useIntl();
     const wrapperRef = useRef<HTMLDivElement | null>(null);
     const [overlayHost, setOverlayHost] = useState<HTMLDivElement | null>(null);
@@ -737,7 +739,7 @@ export function PeriodRangePickerImpl({
         );
     }, [showRangePreview, previewRange, intl, setPreviewAnnouncement]);
 
-    // Enter applies the whole range immediately in INDIVIDUAL mode. While either side is empty or unparsable,
+    // Enter applies the whole range immediately unless `ignoreEnter` is set. While either side is empty or unparsable,
     // or the periods are reversed, it applies nothing and commits only its own field, the way blur does.
     // Reads the refs rather than state because it runs from a DOM handler.
     const handleEnterCommit = useCallback(
@@ -774,10 +776,10 @@ export function PeriodRangePickerImpl({
         ],
     );
 
-    // Enter in a time field applies a complete, valid range, as in a date field. The field reports its time just
-    // before (onCommit). A missing or unparsable date gets its error shown instead.
+    // Enter in a time field applies a complete, valid range, as in a date field, unless `ignoreEnter` is set. The
+    // field reports its time just before (onCommit). A missing or unparsable date gets its error shown instead.
     const handleTimeEnter = useCallback(() => {
-        if (withoutApply) {
+        if (ignoreEnter) {
             return;
         }
         const from = resolveSideValue("start");
@@ -800,7 +802,7 @@ export function PeriodRangePickerImpl({
         onRangeChange({ from, to });
         debouncedSubmitForm();
     }, [
-        withoutApply,
+        ignoreEnter,
         resolveSideValue,
         commitField,
         granularity,
@@ -891,7 +893,7 @@ export function PeriodRangePickerImpl({
             onRequestOpen: openCalendar,
             onEnterCommit: handleEnterCommit,
             onEscapeCommit: handleEscapeCommit,
-            ignoreEnter: withoutApply,
+            ignoreEnter,
             renderTimeField: isTimeMode ? renderTimeField : undefined,
         }),
         [
@@ -910,7 +912,7 @@ export function PeriodRangePickerImpl({
             openCalendar,
             handleEnterCommit,
             handleEscapeCommit,
-            withoutApply,
+            ignoreEnter,
             isTimeMode,
             renderTimeField,
         ],

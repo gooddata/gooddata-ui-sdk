@@ -163,7 +163,7 @@ export class Overlay<T = HTMLElement> extends Component<IOverlayProps<T>, IOverl
             events.map((event) => event.handler),
         );
 
-        this.createPortalNode();
+        this.createPortalNode(props.portalContainer);
     }
 
     public override UNSAFE_componentWillMount(): void {
@@ -498,16 +498,14 @@ export class Overlay<T = HTMLElement> extends Component<IOverlayProps<T>, IOverl
         return this.props.ensureVisibility && this.state.visiblePart < 1 ? "truncated" : "";
     };
 
-    private createPortalNode(): void {
+    private createPortalNode(portalContainer: HTMLElement | null | undefined): void {
         this.portalNode = document.createElement("div");
-        document.body.appendChild(this.portalNode);
+        (portalContainer ?? document.body).appendChild(this.portalNode);
     }
 
     private removePortalNodeAfterAllTreeUnmount(): void {
         setTimeout(() => {
-            if (this.portalNode && document.body.contains(this.portalNode)) {
-                document.body.removeChild(this.portalNode);
-            }
+            this.portalNode?.remove();
             this.portalNode = null;
         });
     }

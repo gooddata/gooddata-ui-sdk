@@ -120,6 +120,14 @@ export interface IFilterGroupItemProps {
      * @alpha
      */
     disabled?: boolean;
+
+    /**
+     * Already-localized note.
+     * The button shows this note as its accessible description, not in its accessible name.
+     *
+     * @beta
+     */
+    ariaDescription?: string;
 }
 
 export const ALIGN_POINT = [
@@ -147,6 +155,7 @@ export function FilterGroupItem({
     buttonRef,
     dropdownId,
     disabled,
+    ariaDescription,
 }: IFilterGroupItemProps) {
     const intl = useIntl();
     let buttonTitle = title;
@@ -156,6 +165,11 @@ export function FilterGroupItem({
         buttonSubtitle = intl.formatMessage({ id: "loading" });
     }
     const tooltipId = useIdPrefixed("filter-group-item-locked-tooltip");
+    const descriptionId = useIdPrefixed("filter-group-item-description");
+    const describedByIds = [disabled ? tooltipId : null, ariaDescription ? descriptionId : null].filter(
+        Boolean,
+    );
+    const describedBy = describedByIds.length > 0 ? describedByIds.join(" ") : undefined;
     const onKeyDown = useCallback<KeyboardEventHandler<HTMLDivElement>>(
         (event: KeyboardEvent<HTMLDivElement>) => {
             // <div role="button"> doesn't reliably fire click on Enter/Space across browsers and
@@ -207,7 +221,7 @@ export function FilterGroupItem({
             })}
             aria-haspopup="dialog"
             aria-expanded={isOpen}
-            aria-describedby={disabled ? tooltipId : undefined}
+            aria-describedby={describedBy}
             aria-disabled={disabled}
             onClick={disabled ? undefined : onClick}
             onKeyDown={onKeyDown}
@@ -255,6 +269,11 @@ export function FilterGroupItem({
                     <UiIcon type="navigateRight" size={14} />
                 </div>
             </div>
+            {ariaDescription ? (
+                <span id={descriptionId} hidden>
+                    {ariaDescription}
+                </span>
+            ) : null}
         </div>
     );
 

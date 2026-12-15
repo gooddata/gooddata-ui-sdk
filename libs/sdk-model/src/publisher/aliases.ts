@@ -1,10 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import {
-    type IPublisherAttributeFilterConfigV1,
-    type IPublisherDocumentContentV1,
-    type IPublisherDocumentPageV1,
-} from "./v1/content.js";
+import { type IPublisherAttributeFilterConfigV1, type IPublisherDocumentContentV1 } from "./v1/content.js";
 import {
     DefaultPublisherPageTemplateCoverV1,
     DefaultPublisherPageTemplatePortraitCoverV1,
@@ -14,22 +10,11 @@ import {
     DefaultPublisherPageTemplateViz6TextLeftV1,
     DefaultPublisherPageTemplatesV1,
 } from "./v1/defaultPageTemplates.js";
-import {
-    type IPublisherDocumentBaseV1,
-    type IPublisherDocumentDefinitionV1,
-    type IPublisherDocumentTemplateDefinitionV1,
-    type IPublisherDocumentTemplateV1,
-    type IPublisherDocumentV1,
-    isPublisherDocumentDefinitionV1,
-    isPublisherDocumentTemplateDefinitionV1,
-    isPublisherDocumentTemplateV1,
-    isPublisherDocumentV1,
-} from "./v1/document.js";
+import { type IPublisherDocumentBaseV1 } from "./v1/document.js";
 import {
     newAdHocPublisherDocumentDefinitionV1,
     newPublisherDocumentContentV1,
     newPublisherDocumentDefinitionFromTemplateV1,
-    newPublisherDocumentPageFromTemplateV1,
     newPublisherDocumentTemplateDefinitionV1,
     newPublisherPageTemplateDefinitionV1,
     publisherDocumentPageV1,
@@ -38,7 +23,6 @@ import {
     type IPublisherLayoutNodeBaseV1,
     type IPublisherLayoutSectionV1,
     type IPublisherLayoutSlotRefV1,
-    type PublisherLayoutNodeV1,
     isPublisherLayoutSectionV1,
     isPublisherLayoutSlotRefV1,
 } from "./v1/layout.js";
@@ -50,14 +34,8 @@ import {
     isPublisherPageFormatV1,
 } from "./v1/pageFormat.js";
 import {
-    type IPublisherPageBodyV1,
     type IPublisherPageBodyValidationIssueV1,
     type IPublisherPageTemplateContentV1,
-    type IPublisherPageTemplateDefinitionV1,
-    type IPublisherPageTemplateV1,
-    isPublisherPageTemplateDefinitionV1,
-    isPublisherPageTemplateV1,
-    validatePublisherPageBodyV1,
 } from "./v1/pageTemplate.js";
 import {
     BuiltInPublisherSlotTypesV1,
@@ -71,7 +49,6 @@ import {
     type IPublisherTextSlotV1,
     type IPublisherVisualizationSlotV1,
     type PublisherImageFitV1,
-    type PublisherImageSourceV1,
     type PublisherSlotV1,
     type PublisherTextSourceV1,
     PublisherTextTypesV1,
@@ -87,13 +64,11 @@ import {
 import {
     DefaultPublisherHeadingTypeV1,
     DefaultPublisherParagraphTypeV1,
-    type IPublisherBoxStyleV1,
     type IPublisherColorBackgroundV1,
     type IPublisherHeadingStyleV1,
     type IPublisherImageBackgroundV1,
     type IPublisherImageStyleV1,
     type IPublisherParagraphStyleV1,
-    type IPublisherTextStyleV1,
     type PublisherBackgroundV1,
     type PublisherContentAlignmentV1,
     type PublisherHeadingTypeV1,
@@ -111,671 +86,696 @@ import {
     type PublisherBuiltInVariableV1,
     PublisherBuiltInVariablesV1,
     type PublisherDateStringV1,
-    getPublisherTextPlaceholdersV1,
-    publisherTextPlaceholderV1,
-    resolvePublisherTextPlaceholdersV1,
 } from "./v1/variables.js";
+import {
+    type IPublisherDocumentDefinitionV2,
+    type IPublisherDocumentTemplateDefinitionV2,
+    type IPublisherDocumentTemplateV2,
+    type IPublisherDocumentV2,
+    type IPublisherPageTemplateDefinitionV2,
+    type IPublisherPageTemplateV2,
+    isPublisherDocumentDefinitionV2,
+    isPublisherDocumentTemplateDefinitionV2,
+    isPublisherDocumentTemplateV2,
+    isPublisherDocumentV2,
+    isPublisherPageTemplateDefinitionV2,
+    isPublisherPageTemplateV2,
+} from "./v2/document.js";
+import { newPublisherDocumentPageFromTemplateV2 } from "./v2/factory.js";
+import { type PublisherLayoutNodeV2 } from "./v2/layout.js";
+import { type IPublisherDocumentPageV2, type IPublisherPageBodyV2 } from "./v2/page.js";
+import {
+    type IPublisherBoxStyleV2,
+    type IPublisherTextStyleV2,
+    type PublisherImageSourceV2,
+} from "./v2/style.js";
+import { validatePublisherPageBodyV2 } from "./v2/validation.js";
+import {
+    getPublisherTextPlaceholdersV2,
+    publisherTextPlaceholderV2,
+    resolvePublisherTextPlaceholdersV2,
+} from "./v2/variables.js";
 
 /**
- * Current version of {@link PublisherDateStringV1}.
+ * The v1 {@link PublisherDateStringV1}.
  *
  * @alpha
  */
 export type PublisherDateString = PublisherDateStringV1;
 
 /**
- * Current version of {@link PublisherBuiltInVariableV1}.
+ * The v1 {@link PublisherBuiltInVariableV1}.
  *
  * @alpha
  */
 export type PublisherBuiltInVariable = PublisherBuiltInVariableV1;
 
 /**
- * Current version of {@link IPublisherVariableDefinitionV1}.
+ * The v1 {@link IPublisherVariableDefinitionV1}.
  *
  * @alpha
  */
 export type IPublisherVariableDefinition = IPublisherVariableDefinitionV1;
 
 /**
- * Current version of {@link PublisherBuiltInVariablesV1}.
+ * The v1 {@link PublisherBuiltInVariablesV1}.
  *
  * @alpha
  */
 export const PublisherBuiltInVariables = PublisherBuiltInVariablesV1;
 
 /**
- * Current version of {@link getPublisherTextPlaceholdersV1}.
+ * Current version of {@link getPublisherTextPlaceholdersV2}.
  *
  * @alpha
  */
-export const getPublisherTextPlaceholders = getPublisherTextPlaceholdersV1;
+export const getPublisherTextPlaceholders = getPublisherTextPlaceholdersV2;
 
 /**
- * Current version of {@link publisherTextPlaceholderV1}.
+ * Current version of {@link publisherTextPlaceholderV2}.
  *
  * @alpha
  */
-export const publisherTextPlaceholder = publisherTextPlaceholderV1;
+export const publisherTextPlaceholder = publisherTextPlaceholderV2;
 
 /**
- * Current version of {@link resolvePublisherTextPlaceholdersV1}.
+ * Current version of {@link resolvePublisherTextPlaceholdersV2}.
  *
  * @alpha
  */
-export const resolvePublisherTextPlaceholders = resolvePublisherTextPlaceholdersV1;
+export const resolvePublisherTextPlaceholders = resolvePublisherTextPlaceholdersV2;
 
 /**
- * Current version of {@link PublisherLayoutNodeV1}.
+ * Current version of {@link PublisherLayoutNodeV2}.
  *
  * @alpha
  */
-export type PublisherLayoutNode = PublisherLayoutNodeV1;
+export type PublisherLayoutNode = PublisherLayoutNodeV2;
 
 /**
- * Current version of {@link IPublisherLayoutNodeBaseV1}.
+ * The v1 {@link IPublisherLayoutNodeBaseV1}.
  *
  * @alpha
  */
 export type IPublisherLayoutNodeBase = IPublisherLayoutNodeBaseV1;
 
 /**
- * Current version of {@link IPublisherLayoutSectionV1}.
+ * The v1 {@link IPublisherLayoutSectionV1}.
  *
  * @alpha
  */
 export type IPublisherLayoutSection = IPublisherLayoutSectionV1;
 
 /**
- * Current version of {@link IPublisherLayoutSlotRefV1}.
+ * The v1 {@link IPublisherLayoutSlotRefV1}.
  *
  * @alpha
  */
 export type IPublisherLayoutSlotRef = IPublisherLayoutSlotRefV1;
 
 /**
- * Current version of {@link isPublisherLayoutSectionV1}.
+ * The v1 {@link isPublisherLayoutSectionV1}.
  *
  * @alpha
  */
 export const isPublisherLayoutSection = isPublisherLayoutSectionV1;
 
 /**
- * Current version of {@link isPublisherLayoutSlotRefV1}.
+ * The v1 {@link isPublisherLayoutSlotRefV1}.
  *
  * @alpha
  */
 export const isPublisherLayoutSlotRef = isPublisherLayoutSlotRefV1;
 
 /**
- * Current version of {@link IPublisherSlotPlaceholderV1}.
+ * The v1 {@link IPublisherSlotPlaceholderV1}.
  *
  * @alpha
  */
 export type IPublisherSlotPlaceholder = IPublisherSlotPlaceholderV1;
 
 /**
- * Current version of {@link IPublisherSlotBaseV1}.
+ * The v1 {@link IPublisherSlotBaseV1}.
  *
  * @alpha
  */
 export type IPublisherSlotBase = IPublisherSlotBaseV1;
 
 /**
- * Current version of {@link IPublisherVisualizationSlotV1}.
+ * The v1 {@link IPublisherVisualizationSlotV1}.
  *
  * @alpha
  */
 export type IPublisherVisualizationSlot = IPublisherVisualizationSlotV1;
 
 /**
- * Current version of {@link IPublisherStaticTextSourceV1}.
+ * The v1 {@link IPublisherStaticTextSourceV1}.
  *
  * @alpha
  */
 export type IPublisherStaticTextSource = IPublisherStaticTextSourceV1;
 
 /**
- * Current version of {@link IPublisherAiTextSourceV1}.
+ * The v1 {@link IPublisherAiTextSourceV1}.
  *
  * @alpha
  */
 export type IPublisherAiTextSource = IPublisherAiTextSourceV1;
 
 /**
- * Current version of {@link PublisherTextSourceV1}.
+ * The v1 {@link PublisherTextSourceV1}.
  *
  * @alpha
  */
 export type PublisherTextSource = PublisherTextSourceV1;
 
 /**
- * Current version of {@link IPublisherHeadingSlotV1}.
+ * The v1 {@link IPublisherHeadingSlotV1}.
  *
  * @alpha
  */
 export type IPublisherHeadingSlot = IPublisherHeadingSlotV1;
 
 /**
- * Current version of {@link IPublisherParagraphSlotV1}.
+ * The v1 {@link IPublisherParagraphSlotV1}.
  *
  * @alpha
  */
 export type IPublisherParagraphSlot = IPublisherParagraphSlotV1;
 
 /**
- * Current version of {@link IPublisherTextSlotV1}.
+ * The v1 {@link IPublisherTextSlotV1}.
  *
  * @alpha
  */
 export type IPublisherTextSlot = IPublisherTextSlotV1;
 
 /**
- * Current version of {@link PublisherImageSourceV1}.
+ * Current version of {@link PublisherImageSourceV2}.
  *
  * @alpha
  */
-export type PublisherImageSource = PublisherImageSourceV1;
+export type PublisherImageSource = PublisherImageSourceV2;
 
 /**
- * Current version of {@link PublisherImageFitV1}.
+ * The v1 {@link PublisherImageFitV1}.
  *
  * @alpha
  */
 export type PublisherImageFit = PublisherImageFitV1;
 
 /**
- * Current version of {@link IPublisherImageSlotV1}.
+ * The v1 {@link IPublisherImageSlotV1}.
  *
  * @alpha
  */
 export type IPublisherImageSlot = IPublisherImageSlotV1;
 
 /**
- * Current version of {@link PublisherSlotV1}.
+ * The v1 {@link PublisherSlotV1}.
  *
  * @alpha
  */
 export type PublisherSlot = PublisherSlotV1;
 
 /**
- * Current version of {@link BuiltInPublisherSlotTypesV1}.
+ * The v1 {@link BuiltInPublisherSlotTypesV1}.
  *
  * @alpha
  */
 export const BuiltInPublisherSlotTypes = BuiltInPublisherSlotTypesV1;
 
 /**
- * Current version of {@link PublisherTextTypesV1}.
+ * The v1 {@link PublisherTextTypesV1}.
  *
  * @alpha
  */
 export const PublisherTextTypes = PublisherTextTypesV1;
 
 /**
- * Current version of {@link publisherTextSlotTypeV1}.
+ * The v1 {@link publisherTextSlotTypeV1}.
  *
  * @alpha
  */
 export const publisherTextSlotType = publisherTextSlotTypeV1;
 
 /**
- * Current version of {@link publisherTextSlotTypesV1}.
+ * The v1 {@link publisherTextSlotTypesV1}.
  *
  * @alpha
  */
 export const publisherTextSlotTypes = publisherTextSlotTypesV1;
 
 /**
- * Current version of {@link isPublisherVisualizationSlotV1}.
+ * The v1 {@link isPublisherVisualizationSlotV1}.
  *
  * @alpha
  */
 export const isPublisherVisualizationSlot = isPublisherVisualizationSlotV1;
 
 /**
- * Current version of {@link isPublisherHeadingSlotV1}.
+ * The v1 {@link isPublisherHeadingSlotV1}.
  *
  * @alpha
  */
 export const isPublisherHeadingSlot = isPublisherHeadingSlotV1;
 
 /**
- * Current version of {@link isPublisherParagraphSlotV1}.
+ * The v1 {@link isPublisherParagraphSlotV1}.
  *
  * @alpha
  */
 export const isPublisherParagraphSlot = isPublisherParagraphSlotV1;
 
 /**
- * Current version of {@link isPublisherTextSlotV1}.
+ * The v1 {@link isPublisherTextSlotV1}.
  *
  * @alpha
  */
 export const isPublisherTextSlot = isPublisherTextSlotV1;
 
 /**
- * Current version of {@link isPublisherImageSlotV1}.
+ * The v1 {@link isPublisherImageSlotV1}.
  *
  * @alpha
  */
 export const isPublisherImageSlot = isPublisherImageSlotV1;
 
 /**
- * Current version of {@link isPublisherSlotV1}.
+ * The v1 {@link isPublisherSlotV1}.
  *
  * @alpha
  */
 export const isPublisherSlot = isPublisherSlotV1;
 
 /**
- * Current version of {@link PublisherContentAlignmentV1}.
+ * The v1 {@link PublisherContentAlignmentV1}.
  *
  * @alpha
  */
 export type PublisherContentAlignment = PublisherContentAlignmentV1;
 
 /**
- * Current version of {@link IPublisherColorBackgroundV1}.
+ * The v1 {@link IPublisherColorBackgroundV1}.
  *
  * @alpha
  */
 export type IPublisherColorBackground = IPublisherColorBackgroundV1;
 
 /**
- * Current version of {@link IPublisherImageBackgroundV1}.
+ * The v1 {@link IPublisherImageBackgroundV1}.
  *
  * @alpha
  */
 export type IPublisherImageBackground = IPublisherImageBackgroundV1;
 
 /**
- * Current version of {@link PublisherBackgroundV1}.
+ * The v1 {@link PublisherBackgroundV1}.
  *
  * @alpha
  */
 export type PublisherBackground = PublisherBackgroundV1;
 
 /**
- * Current version of {@link IPublisherBoxStyleV1}.
+ * Current version of {@link IPublisherBoxStyleV2}.
  *
  * @alpha
  */
-export type IPublisherBoxStyle = IPublisherBoxStyleV1;
+export type IPublisherBoxStyle = IPublisherBoxStyleV2;
 
 /**
- * Current version of {@link IPublisherImageStyleV1}.
+ * The v1 {@link IPublisherImageStyleV1}.
  *
  * @alpha
  */
 export type IPublisherImageStyle = IPublisherImageStyleV1;
 
 /**
- * Current version of {@link IPublisherTextStyleV1}.
+ * Current version of {@link IPublisherTextStyleV2}.
  *
  * @alpha
  */
-export type IPublisherTextStyle = IPublisherTextStyleV1;
+export type IPublisherTextStyle = IPublisherTextStyleV2;
 
 /**
- * Current version of {@link IPublisherHeadingStyleV1}.
+ * The v1 {@link IPublisherHeadingStyleV1}.
  *
  * @alpha
  */
 export type IPublisherHeadingStyle = IPublisherHeadingStyleV1;
 
 /**
- * Current version of {@link IPublisherParagraphStyleV1}.
+ * The v1 {@link IPublisherParagraphStyleV1}.
  *
  * @alpha
  */
 export type IPublisherParagraphStyle = IPublisherParagraphStyleV1;
 
 /**
- * Current version of {@link PublisherHeadingTypeV1}.
+ * The v1 {@link PublisherHeadingTypeV1}.
  *
  * @alpha
  */
 export type PublisherHeadingType = PublisherHeadingTypeV1;
 
 /**
- * Current version of {@link PublisherParagraphTypeV1}.
+ * The v1 {@link PublisherParagraphTypeV1}.
  *
  * @alpha
  */
 export type PublisherParagraphType = PublisherParagraphTypeV1;
 
 /**
- * Current version of {@link PublisherTextTypeV1}.
+ * The v1 {@link PublisherTextTypeV1}.
  *
  * @alpha
  */
 export type PublisherTextType = PublisherTextTypeV1;
 
 /**
- * Current version of {@link PublisherHeadingTypesV1}.
+ * The v1 {@link PublisherHeadingTypesV1}.
  *
  * @alpha
  */
 export const PublisherHeadingTypes = PublisherHeadingTypesV1;
 
 /**
- * Current version of {@link PublisherParagraphTypesV1}.
+ * The v1 {@link PublisherParagraphTypesV1}.
  *
  * @alpha
  */
 export const PublisherParagraphTypes = PublisherParagraphTypesV1;
 
 /**
- * Current version of {@link DefaultPublisherHeadingTypeV1}.
+ * The v1 {@link DefaultPublisherHeadingTypeV1}.
  *
  * @alpha
  */
 export const DefaultPublisherHeadingType = DefaultPublisherHeadingTypeV1;
 
 /**
- * Current version of {@link DefaultPublisherParagraphTypeV1}.
+ * The v1 {@link DefaultPublisherParagraphTypeV1}.
  *
  * @alpha
  */
 export const DefaultPublisherParagraphType = DefaultPublisherParagraphTypeV1;
 
 /**
- * Current version of {@link isPublisherHeadingTypeV1}.
+ * The v1 {@link isPublisherHeadingTypeV1}.
  *
  * @alpha
  */
 export const isPublisherHeadingType = isPublisherHeadingTypeV1;
 
 /**
- * Current version of {@link isPublisherParagraphTypeV1}.
+ * The v1 {@link isPublisherParagraphTypeV1}.
  *
  * @alpha
  */
 export const isPublisherParagraphType = isPublisherParagraphTypeV1;
 
 /**
- * Current version of {@link isPublisherColorBackgroundV1}.
+ * The v1 {@link isPublisherColorBackgroundV1}.
  *
  * @alpha
  */
 export const isPublisherColorBackground = isPublisherColorBackgroundV1;
 
 /**
- * Current version of {@link isPublisherImageBackgroundV1}.
+ * The v1 {@link isPublisherImageBackgroundV1}.
  *
  * @alpha
  */
 export const isPublisherImageBackground = isPublisherImageBackgroundV1;
 
 /**
- * Current version of {@link PublisherPageFormatV1}.
+ * The v1 {@link PublisherPageFormatV1}.
  *
  * @alpha
  */
 export type PublisherPageFormat = PublisherPageFormatV1;
 
 /**
- * Current version of {@link DefaultPublisherPageFormatV1}.
+ * The v1 {@link DefaultPublisherPageFormatV1}.
  *
  * @alpha
  */
 export const DefaultPublisherPageFormat = DefaultPublisherPageFormatV1;
 
 /**
- * Current version of {@link PublisherPageFormatsV1}.
+ * The v1 {@link PublisherPageFormatsV1}.
  *
  * @alpha
  */
 export const PublisherPageFormats = PublisherPageFormatsV1;
 
 /**
- * Current version of {@link PublisherPageFormatAspectRatiosV1}.
+ * The v1 {@link PublisherPageFormatAspectRatiosV1}.
  *
  * @alpha
  */
 export const PublisherPageFormatAspectRatios = PublisherPageFormatAspectRatiosV1;
 
 /**
- * Current version of {@link isPublisherPageFormatV1}.
+ * The v1 {@link isPublisherPageFormatV1}.
  *
  * @alpha
  */
 export const isPublisherPageFormat = isPublisherPageFormatV1;
 
 /**
- * Current version of {@link IPublisherPageBodyV1}.
+ * Current version of {@link IPublisherPageBodyV2}.
  *
  * @alpha
  */
-export type IPublisherPageBody = IPublisherPageBodyV1;
+export type IPublisherPageBody = IPublisherPageBodyV2;
 
 /**
- * Current version of {@link IPublisherPageTemplateContentV1}.
+ * The v1 {@link IPublisherPageTemplateContentV1}.
  *
  * @alpha
  */
 export type IPublisherPageTemplateContent = IPublisherPageTemplateContentV1;
 
 /**
- * Current version of {@link IPublisherPageTemplateDefinitionV1}.
+ * Current version of {@link IPublisherPageTemplateDefinitionV2}.
  *
  * @alpha
  */
-export type IPublisherPageTemplateDefinition = IPublisherPageTemplateDefinitionV1;
+export type IPublisherPageTemplateDefinition = IPublisherPageTemplateDefinitionV2;
 
 /**
- * Current version of {@link IPublisherPageTemplateV1}.
+ * Current version of {@link IPublisherPageTemplateV2}.
  *
  * @alpha
  */
-export type IPublisherPageTemplate = IPublisherPageTemplateV1;
+export type IPublisherPageTemplate = IPublisherPageTemplateV2;
 
 /**
- * Current version of {@link IPublisherPageBodyValidationIssueV1}.
+ * The v1 {@link IPublisherPageBodyValidationIssueV1}.
  *
  * @alpha
  */
 export type IPublisherPageBodyValidationIssue = IPublisherPageBodyValidationIssueV1;
 
 /**
- * Current version of {@link isPublisherPageTemplateDefinitionV1}.
+ * Current version of {@link isPublisherPageTemplateDefinitionV2}.
  *
  * @alpha
  */
-export const isPublisherPageTemplateDefinition = isPublisherPageTemplateDefinitionV1;
+export const isPublisherPageTemplateDefinition = isPublisherPageTemplateDefinitionV2;
 
 /**
- * Current version of {@link isPublisherPageTemplateV1}.
+ * Current version of {@link isPublisherPageTemplateV2}.
  *
  * @alpha
  */
-export const isPublisherPageTemplate = isPublisherPageTemplateV1;
+export const isPublisherPageTemplate = isPublisherPageTemplateV2;
 
 /**
- * Current version of {@link validatePublisherPageBodyV1}.
+ * Current version of {@link validatePublisherPageBodyV2}.
  *
  * @alpha
  */
-export const validatePublisherPageBody = validatePublisherPageBodyV1;
+export const validatePublisherPageBody = validatePublisherPageBodyV2;
 
 /**
- * Current version of {@link IPublisherDocumentPageV1}.
+ * Current version of {@link IPublisherDocumentPageV2}.
  *
  * @alpha
  */
-export type IPublisherDocumentPage = IPublisherDocumentPageV1;
+export type IPublisherDocumentPage = IPublisherDocumentPageV2;
 
 /**
- * Current version of {@link IPublisherDocumentContentV1}.
+ * The v1 {@link IPublisherDocumentContentV1}.
  *
  * @alpha
  */
 export type IPublisherDocumentContent = IPublisherDocumentContentV1;
 
 /**
- * Current version of {@link IPublisherAttributeFilterConfigV1}.
+ * The v1 {@link IPublisherAttributeFilterConfigV1}.
  *
  * @alpha
  */
 export type IPublisherAttributeFilterConfig = IPublisherAttributeFilterConfigV1;
 
 /**
- * Current version of {@link IPublisherDocumentTemplateDefinitionV1}.
+ * Current version of {@link IPublisherDocumentTemplateDefinitionV2}.
  *
  * @alpha
  */
-export type IPublisherDocumentTemplateDefinition = IPublisherDocumentTemplateDefinitionV1;
+export type IPublisherDocumentTemplateDefinition = IPublisherDocumentTemplateDefinitionV2;
 
 /**
- * Current version of {@link IPublisherDocumentTemplateV1}.
+ * Current version of {@link IPublisherDocumentTemplateV2}.
  *
  * @alpha
  */
-export type IPublisherDocumentTemplate = IPublisherDocumentTemplateV1;
+export type IPublisherDocumentTemplate = IPublisherDocumentTemplateV2;
 
 /**
- * Current version of {@link IPublisherDocumentBaseV1}.
+ * The v1 {@link IPublisherDocumentBaseV1}.
  *
  * @alpha
  */
 export type IPublisherDocumentBase = IPublisherDocumentBaseV1;
 
 /**
- * Current version of {@link IPublisherDocumentDefinitionV1}.
+ * Current version of {@link IPublisherDocumentDefinitionV2}.
  *
  * @alpha
  */
-export type IPublisherDocumentDefinition = IPublisherDocumentDefinitionV1;
+export type IPublisherDocumentDefinition = IPublisherDocumentDefinitionV2;
 
 /**
- * Current version of {@link IPublisherDocumentV1}.
+ * Current version of {@link IPublisherDocumentV2}.
  *
  * @alpha
  */
-export type IPublisherDocument = IPublisherDocumentV1;
+export type IPublisherDocument = IPublisherDocumentV2;
 
 /**
- * Current version of {@link isPublisherDocumentTemplateDefinitionV1}.
+ * Current version of {@link isPublisherDocumentTemplateDefinitionV2}.
  *
  * @alpha
  */
-export const isPublisherDocumentTemplateDefinition = isPublisherDocumentTemplateDefinitionV1;
+export const isPublisherDocumentTemplateDefinition = isPublisherDocumentTemplateDefinitionV2;
 
 /**
- * Current version of {@link isPublisherDocumentTemplateV1}.
+ * Current version of {@link isPublisherDocumentTemplateV2}.
  *
  * @alpha
  */
-export const isPublisherDocumentTemplate = isPublisherDocumentTemplateV1;
+export const isPublisherDocumentTemplate = isPublisherDocumentTemplateV2;
 
 /**
- * Current version of {@link isPublisherDocumentDefinitionV1}.
+ * Current version of {@link isPublisherDocumentDefinitionV2}.
  *
  * @alpha
  */
-export const isPublisherDocumentDefinition = isPublisherDocumentDefinitionV1;
+export const isPublisherDocumentDefinition = isPublisherDocumentDefinitionV2;
 
 /**
- * Current version of {@link isPublisherDocumentV1}.
+ * Current version of {@link isPublisherDocumentV2}.
  *
  * @alpha
  */
-export const isPublisherDocument = isPublisherDocumentV1;
+export const isPublisherDocument = isPublisherDocumentV2;
 
 /**
- * Current version of {@link newPublisherPageTemplateDefinitionV1}.
+ * The v1 {@link newPublisherPageTemplateDefinitionV1}.
  *
  * @alpha
  */
 export const newPublisherPageTemplateDefinition = newPublisherPageTemplateDefinitionV1;
 
 /**
- * Current version of {@link newPublisherDocumentPageFromTemplateV1}.
+ * Current version of {@link newPublisherDocumentPageFromTemplateV2}.
  *
  * @alpha
  */
-export const newPublisherDocumentPageFromTemplate = newPublisherDocumentPageFromTemplateV1;
+export const newPublisherDocumentPageFromTemplate = newPublisherDocumentPageFromTemplateV2;
 
 /**
- * Current version of {@link newPublisherDocumentContentV1}.
+ * The v1 {@link newPublisherDocumentContentV1}.
  *
  * @alpha
  */
 export const newPublisherDocumentContent = newPublisherDocumentContentV1;
 
 /**
- * Current version of {@link newPublisherDocumentTemplateDefinitionV1}.
+ * The v1 {@link newPublisherDocumentTemplateDefinitionV1}.
  *
  * @alpha
  */
 export const newPublisherDocumentTemplateDefinition = newPublisherDocumentTemplateDefinitionV1;
 
 /**
- * Current version of {@link newPublisherDocumentDefinitionFromTemplateV1}.
+ * The v1 {@link newPublisherDocumentDefinitionFromTemplateV1}.
  *
  * @alpha
  */
 export const newPublisherDocumentDefinitionFromTemplate = newPublisherDocumentDefinitionFromTemplateV1;
 
 /**
- * Current version of {@link newAdHocPublisherDocumentDefinitionV1}.
+ * The v1 {@link newAdHocPublisherDocumentDefinitionV1}.
  *
  * @alpha
  */
 export const newAdHocPublisherDocumentDefinition = newAdHocPublisherDocumentDefinitionV1;
 
 /**
- * Current version of {@link publisherDocumentPageV1}.
+ * The v1 {@link publisherDocumentPageV1}.
  *
  * @alpha
  */
 export const publisherDocumentPage = publisherDocumentPageV1;
 
 /**
- * Current version of {@link DefaultPublisherPageTemplateCoverV1}.
+ * The v1 {@link DefaultPublisherPageTemplateCoverV1}.
  *
  * @alpha
  */
 export const DefaultPublisherPageTemplateCover = DefaultPublisherPageTemplateCoverV1;
 
 /**
- * Current version of {@link DefaultPublisherPageTemplateSectionV1}.
+ * The v1 {@link DefaultPublisherPageTemplateSectionV1}.
  *
  * @alpha
  */
 export const DefaultPublisherPageTemplateSection = DefaultPublisherPageTemplateSectionV1;
 
 /**
- * Current version of {@link DefaultPublisherPageTemplateViz6TextLeftV1}.
+ * The v1 {@link DefaultPublisherPageTemplateViz6TextLeftV1}.
  *
  * @alpha
  */
 export const DefaultPublisherPageTemplateViz6TextLeft = DefaultPublisherPageTemplateViz6TextLeftV1;
 
 /**
- * Current version of {@link DefaultPublisherPageTemplatePortraitCoverV1}.
+ * The v1 {@link DefaultPublisherPageTemplatePortraitCoverV1}.
  *
  * @alpha
  */
 export const DefaultPublisherPageTemplatePortraitCover = DefaultPublisherPageTemplatePortraitCoverV1;
 
 /**
- * Current version of {@link DefaultPublisherPageTemplatePortraitSectionV1}.
+ * The v1 {@link DefaultPublisherPageTemplatePortraitSectionV1}.
  *
  * @alpha
  */
 export const DefaultPublisherPageTemplatePortraitSection = DefaultPublisherPageTemplatePortraitSectionV1;
 
 /**
- * Current version of {@link DefaultPublisherPageTemplatePortraitSummaryV1}.
+ * The v1 {@link DefaultPublisherPageTemplatePortraitSummaryV1}.
  *
  * @alpha
  */
 export const DefaultPublisherPageTemplatePortraitSummary = DefaultPublisherPageTemplatePortraitSummaryV1;
 
 /**
- * Current version of {@link DefaultPublisherPageTemplatesV1}.
+ * The v1 {@link DefaultPublisherPageTemplatesV1}.
  *
  * @alpha
  */

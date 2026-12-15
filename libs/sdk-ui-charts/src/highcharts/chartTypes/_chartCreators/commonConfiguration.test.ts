@@ -1,10 +1,14 @@
 // (C) 2026 GoodData Corporation
 
-import { describe, expect, it } from "vitest";
+import Highcharts from "highcharts/esm/highcharts.js";
+import "highcharts/esm/modules/accessibility.js";
+import { describe, expect, it, onTestFinished } from "vitest";
 
 import { createIntlMock } from "@gooddata/sdk-ui";
 
 import { getPointValueDescription } from "./commonConfiguration.js";
+import { getHighchartsOptions } from "./highChartsCreators.js";
+import { makeCtx } from "./highchartsOptions.test.utils.js";
 
 describe("getPointValueDescription", () => {
     const intl = createIntlMock();
@@ -45,5 +49,37 @@ describe("getPointValueDescription", () => {
 
         expect(getPointValueDescription(linePoint, {}, intl)).toBe("no value");
         expect(getPointValueDescription(rangePoint, {}, intl)).toBe("no value");
+    });
+});
+
+describe("custom tooltip description of a Highcharts chart", () => {
+    it("describes the focused data point by the custom tooltip text", () => {
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const { chart: chartOptions } = getHighchartsOptions(
+            makeCtx({
+                chartOptions: { type: "column", data: { series: [] } },
+                chartConfig: {
+                    type: "column",
+                    customTooltip: { enabled: true, content: "Tier: Gold", placement: "above" },
+                },
+            }),
+        );
+        const chart = new Highcharts.Chart(host, {
+            chart: { events: chartOptions?.events },
+            series: [{ type: "column", data: [1, 2] }],
+        });
+        onTestFinished(() => {
+            chart.destroy();
+            host.remove();
+        });
+        // happy-dom does not lay out the chart, so the point does not get its element drawn
+        const point = chart.series[0].points[1];
+        point.graphic = chart.renderer.rect(0, 0, 10, 10).attr({ tabindex: -1 }).add();
+
+        point.graphic.element.focus();
+
+        const descriptionId = point.graphic.element.getAttribute("aria-describedby");
+        expect(descriptionId && document.getElementById(descriptionId)?.textContent).toBe("Tier: Gold.");
     });
 });

@@ -813,7 +813,7 @@
     },
     "analyticsCatalog.parameter.validation.syntax": {
         "text": "YAML syntax error",
-        "crowdinContext": "Inline error tooltip shown in the YAML editor when the syntax is invalid."
+        "crowdinContext": "Error shown in the as-code editor dialog when the YAML cannot be parsed and the parser does not say where."
     },
     "analyticsCatalog.parameter.dialog.delete.title": {
         "text": "Delete parameter?",
@@ -885,7 +885,7 @@
     },
     "analyticsCatalog.computedAttribute.validation.syntax": {
         "text": "YAML syntax error",
-        "crowdinContext": "Inline error tooltip shown in the YAML editor when the syntax is invalid."
+        "crowdinContext": "Error shown in the as-code editor dialog when the YAML cannot be parsed and the parser does not say where."
     },
     "analyticsCatalog.computedAttribute.validation.invalidStructure": {
         "text": "The computed attribute definition has an invalid structure.",
@@ -1009,7 +1009,7 @@
     },
     "analyticsCatalog.metric.validation.syntax": {
         "text": "The metric definition is not valid YAML.",
-        "crowdinContext": "Validation error shown when the metric YAML has a syntax error."
+        "crowdinContext": "Validation error shown when the metric YAML cannot be parsed and the parser does not say where."
     },
     "analyticsCatalog.metric.validation.invalidStructure": {
         "text": "The metric definition has an invalid structure.",
@@ -1090,6 +1090,10 @@
     "analyticsCatalog.asCode.dialog.autoFormat": {
         "text": "Auto-format",
         "crowdinContext": "Toolbar action of the as-code editor dialog that re-formats the YAML document (normalizes indentation) while keeping its comments."
+    },
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": {
+        "text": "YAML syntax error at line {line}, column {column}: {reason}",
+        "crowdinContext": "Error shown in the as-code editor dialog, next to the marked text and above the buttons, when the YAML document cannot be parsed. {line} and {column} are numbers counting from 1. {reason} is the YAML parser's own explanation and is always in English."
     },
     "analyticsCatalog.metric.create.defaultTitle": {
         "text": "My metric",

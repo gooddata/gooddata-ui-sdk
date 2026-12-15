@@ -9,6 +9,10 @@ import {
     type IInsightWidget,
     type WidgetAttachmentType,
     idRef,
+    isDateFilterOfAnyType,
+    newAbsoluteDashboardDateFilter,
+    newPositiveAttributeFilter,
+    newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 
 import type { IAutomationFiltersTab } from "../../../../model/store/filtering/types.js";
@@ -47,9 +51,13 @@ const insight: IInsight = {
     },
 };
 
-const newWidget = (identifier: string, ignoredDisplayForms: string[] = []): IInsightWidget => ({
+const newWidget = (
+    identifier: string,
+    ignoredDisplayForms: string[] = [],
+    insightIdentifier = "insight-1",
+): IInsightWidget => ({
     type: "insight",
-    insight: idRef("insight-1", "insight"),
+    insight: idRef(insightIdentifier, "insight"),
     ref: idRef(identifier),
     uri: `/${identifier}`,
     identifier,
@@ -71,11 +79,14 @@ const selection = (overrides: Partial<IAttachmentFilterSelection> = {}): IAttach
     ...overrides,
 });
 
+const scope = { dashboardId: "dashboard-1" };
+
 const tab = (
     tabId: string,
     hiddenFilters: FilterContextItem[],
     defaultSelectedFilters: FilterContextItem[] = [],
-) => ({ tabId, hiddenFilters, defaultSelectedFilters }) as unknown as IAutomationFiltersTab;
+    allFilters: FilterContextItem[] = [],
+) => ({ tabId, hiddenFilters, defaultSelectedFilters, allFilters }) as unknown as IAutomationFiltersTab;
 
 describe("getAttachmentWidgetExportFilters", () => {
     it("takes the selection without the filters the widget ignores", () => {
@@ -117,6 +128,43 @@ describe("getAttachmentWidgetExportFilters", () => {
         );
 
         expect(filters.dashboardFilters).toEqual([product]);
+    });
+
+    it("merges the insight filters with the common date filter of the widget's tab", () => {
+        const dateDataSet = idRef("date.dataset", "dataSet");
+        const tabCommonDate = newRelativeDashboardDateFilter(
+            "GDC.time.date",
+            -6,
+            0,
+            undefined,
+            "common-date-of-tab-2",
+        );
+        const tabDateOfDataSet = newAbsoluteDashboardDateFilter(
+            "2026-01-01",
+            "2026-12-31",
+            dateDataSet,
+            "date-of-data-set",
+        );
+        const insightWithFilter: IInsight = {
+            insight: {
+                ...insight.insight,
+                filters: [newPositiveAttributeFilter(idRef("label.region"), ["West"])],
+            },
+        };
+
+        const filters = getAttachmentWidgetExportFilters(
+            { ...newWidget("w1"), dateDataSet },
+            insightWithFilter,
+            "tab-2",
+            selection({
+                commonDateFilterId: "common-date-of-the-open-tab",
+                filtersByTab: { "tab-2": [tabCommonDate, tabDateOfDataSet] },
+                tabs: [tab("tab-2", [], [], [tabCommonDate, tabDateOfDataSet])],
+            }),
+        );
+
+        // both apply to the same date data set; only a known common date filter is kept beside the other
+        expect(filters.widgetFiltersWithInsight?.filter(isDateFilterOfAnyType)).toHaveLength(2);
     });
 
     it("leaves out the hidden filters the widget ignores", () => {
@@ -200,6 +248,7 @@ describe("withAttachmentWidgetExportFilters", () => {
             ],
             attachmentWidgets,
             selection({ filtersByTab: { "tab-1": [region, product], "tab-2": [product] } }),
+            scope,
         );
 
         expect(result?.map(({ requestPayload }) => requestPayload.content.filters)).toEqual([
@@ -216,24 +265,30 @@ describe("withAttachmentWidgetExportFilters", () => {
             [widgetExport("w1", "PNG", []), widgetExport("w2", "PNG", [])],
             attachmentWidgets,
             selection({ filtersByTab: { "tab-1": [region] } }),
-            ["tab-1"],
+            { ...scope, tabIds: ["tab-1"] },
         );
 
         expect(result?.map(({ requestPayload }) => requestPayload.content.filters)).toEqual([[region], []]);
     });
 
-    it("keeps the filters of a raw CSV export of a widget on another tab", () => {
-        const onOpenTab = widgetExport("w1", "CSV_RAW", []);
-        const onOtherTab = widgetExport("w2", "CSV_RAW", [region]);
-
-        const result = withAttachmentWidgetExportFilters(
-            [onOpenTab, onOtherTab],
-            attachmentWidgets,
-            selection({ filtersByTab: { "tab-1": [region], "tab-2": [product] } }),
+    it("writes the selection of its tab to a raw CSV export of a widget on another tab", () => {
+        const { widgetFilters } = getAttachmentWidgetExportFilters(
+            newWidget("w2"),
+            insight,
+            "tab-2",
+            selection({ filtersByTab: { "tab-2": [product] } }),
         );
 
-        expect(result?.[0]).not.toEqual(onOpenTab);
-        expect(result?.[1]).toBe(onOtherTab);
+        const result = withAttachmentWidgetExportFilters(
+            [widgetExport("w1", "CSV_RAW", []), widgetExport("w2", "CSV_RAW", [])],
+            attachmentWidgets,
+            selection({ filtersByTab: { "tab-1": [region], "tab-2": [product] } }),
+            scope,
+        );
+
+        expect(widgetFilters).toHaveLength(1);
+        expect(result?.[1].requestPayload.content.filters).toEqual(widgetFilters);
+        expect(result?.[0].requestPayload.content.filters).not.toEqual(widgetFilters);
     });
 
     it("removes the filters of the widget exports when the schedule does not store them", () => {
@@ -241,6 +296,7 @@ describe("withAttachmentWidgetExportFilters", () => {
             [widgetExport("w1", "CSV", [region])],
             attachmentWidgets,
             selection({ storeFilters: false }),
+            scope,
         );
 
         expect(result?.[0].requestPayload.content).toEqual({
@@ -248,4 +304,183 @@ describe("withAttachmentWidgetExportFilters", () => {
             widget: "w1",
         });
     });
+});
+
+describe("withAttachmentWidgetExportFilters — tabular exports without a widget", () => {
+    const commonDate = newRelativeDashboardDateFilter("GDC.time.month", -1, -1, undefined, "commonDate");
+    const insightFilter = {
+        positiveAttributeFilter: { displayForm: idRef("label.channel"), in: { uris: ["online"] } },
+    };
+    const salesInsight: IInsight = {
+        insight: {
+            ...insight.insight,
+            identifier: "insight-sales",
+            ref: idRef("insight-sales", "insight"),
+            filters: [insightFilter],
+        },
+    };
+    const salesWidget = (identifier: string, dateDataSet: string): IInsightWidget => ({
+        ...newWidget(identifier, [], "insight-sales"),
+        dateDataSet: idRef(dateDataSet, "dataSet"),
+    });
+    const exportWithoutWidget = (
+        format: WidgetAttachmentType,
+        visualizationObject: string,
+        filters?: FilterContextItem[],
+    ): IExportDefinitionMetadataObjectDefinition => ({
+        type: "exportDefinition",
+        title: visualizationObject,
+        requestPayload: {
+            type: "visualizationObject",
+            fileName: visualizationObject,
+            format,
+            content: { visualizationObject, ...(filters ? { filters } : {}) },
+        },
+    });
+    const salesAttachment = (
+        widget: IInsightWidget,
+        tabId: string,
+        isOnActiveTab: boolean,
+    ): IScheduledEmailDialogAttachmentWidget => ({ widget, insight: salesInsight, tabId, isOnActiveTab });
+    const closedDate = (dataSet: string) => ({
+        relativeDateFilter: {
+            dataSet: idRef(dataSet, "dataSet"),
+            granularity: "GDC.time.month",
+            from: -1,
+            to: -1,
+            localIdentifier: "commonDate",
+        },
+    });
+    const regionExecutionFilter = {
+        negativeAttributeFilter: {
+            displayForm: idRef("label.region"),
+            notIn: { uris: ["excluded"] },
+            localIdentifier: "label.region",
+        },
+    };
+    const withCommonDate = selection({ filters: [commonDate, region], commonDateFilterId: "commonDate" });
+
+    it.each<WidgetAttachmentType>(["XLSX", "CSV"])(
+        "writes the filters of the widget of its insight to %s, merged with the insight filters",
+        (format) => {
+            const [result] =
+                withAttachmentWidgetExportFilters(
+                    [exportWithoutWidget(format, "insight-sales")],
+                    [salesAttachment(salesWidget("sales", "date.closed"), "tab-1", true)],
+                    withCommonDate,
+                    scope,
+                ) ?? [];
+
+            expect(result.requestPayload.content.filters).toEqual([
+                insightFilter,
+                regionExecutionFilter,
+                closedDate("date.closed"),
+            ]);
+        },
+    );
+
+    it("takes the first widget of its insight in tab and layout order, whichever tab is open", () => {
+        const [result] =
+            withAttachmentWidgetExportFilters(
+                [exportWithoutWidget("XLSX", "insight-sales")],
+                [
+                    salesAttachment(salesWidget("first", "date.closed"), "tab-1", false),
+                    salesAttachment(salesWidget("open", "date.created"), "tab-2", true),
+                ],
+                withCommonDate,
+                scope,
+            ) ?? [];
+
+        expect(result.requestPayload.content.filters).toEqual([
+            insightFilter,
+            regionExecutionFilter,
+            closedDate("date.closed"),
+        ]);
+    });
+
+    it.each([
+        ["of another dashboard", "dashboard-2", "dashboard-1"],
+        ["of an automation without a dashboard", undefined, undefined],
+    ])("keeps an export %s", (_, exportDashboard, automationDashboard) => {
+        const stored = exportWithoutWidget("XLSX", "insight-sales", [hidden]);
+        const exportDefinition = exportDashboard
+            ? {
+                  ...stored,
+                  requestPayload: {
+                      ...stored.requestPayload,
+                      content: { ...stored.requestPayload.content, dashboard: exportDashboard },
+                  },
+              }
+            : stored;
+
+        const [result] =
+            withAttachmentWidgetExportFilters(
+                [exportDefinition] as IExportDefinitionMetadataObjectDefinition[],
+                [salesAttachment(salesWidget("sales", "date.closed"), "tab-1", true)],
+                withCommonDate,
+                { dashboardId: automationDashboard },
+            ) ?? [];
+
+        expect(result).toBe(exportDefinition);
+    });
+
+    it("writes only when the tab of the widget of its insight changes", () => {
+        const stored = exportWithoutWidget("CSV", "insight-sales", [hidden]);
+        const attachments = [salesAttachment(salesWidget("sales", "date.closed"), "tab-2", false)];
+
+        const [onOtherTab] =
+            withAttachmentWidgetExportFilters(
+                [stored],
+                attachments,
+                selection({ filters: [], filtersByTab: { "tab-1": [region] } }),
+                { ...scope, tabIds: ["tab-1"] },
+            ) ?? [];
+        const [onItsTab] =
+            withAttachmentWidgetExportFilters(
+                [stored],
+                attachments,
+                selection({ filters: [], filtersByTab: { "tab-2": [region] } }),
+                { ...scope, tabIds: ["tab-2"] },
+            ) ?? [];
+
+        expect(onOtherTab).toBe(stored);
+        expect(onItsTab.requestPayload.content.filters).toEqual([insightFilter, regionExecutionFilter]);
+    });
+
+    it("removes its filters when the schedule does not store them", () => {
+        const results =
+            withAttachmentWidgetExportFilters(
+                [
+                    exportWithoutWidget("XLSX", "insight-sales", [region]),
+                    exportWithoutWidget("CSV", "insight-sales", [region]),
+                ],
+                [salesAttachment(salesWidget("sales", "date.closed"), "tab-1", true)],
+                selection({ storeFilters: false }),
+                scope,
+            ) ?? [];
+
+        expect(results.map(({ requestPayload }) => requestPayload.content)).toEqual([
+            { visualizationObject: "insight-sales" },
+            { visualizationObject: "insight-sales" },
+        ]);
+    });
+
+    it.each<WidgetAttachmentType>(["XLSX", "PNG"])(
+        "keeps a %s export when no widget of its insight is known or the format is not tabular",
+        (format) => {
+            const stored = exportWithoutWidget(format, format === "PNG" ? "insight-sales" : "deleted", [
+                hidden,
+            ]);
+
+            const [result] =
+                withAttachmentWidgetExportFilters(
+                    [stored],
+                    [salesAttachment(salesWidget("sales", "date.closed"), "tab-1", true)],
+                    selection(),
+                    scope,
+                ) ?? [];
+
+            expect(result).toBe(stored);
+        },
+    );
 });

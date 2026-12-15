@@ -35,6 +35,12 @@ export interface ISearchResultsAnnouncementProps {
      * Text to announce when there are no results. Defaults to a translated "No results match.".
      */
     noResultsText?: string;
+
+    /**
+     * Builds the text to announce when totalResults is more than 0.
+     * Replaces the detailed and the count announcement.
+     */
+    resultsText?: (count: number) => string;
 }
 
 /**
@@ -56,6 +62,7 @@ export function UiSearchResultsAnnouncement({
     resultValues = EMPTY_RESULT_VALUES,
     announcementDelay = DEBOUNCE_DELAY,
     noResultsText,
+    resultsText,
 }: ISearchResultsAnnouncementProps) {
     const intl = useIntl();
 
@@ -72,6 +79,11 @@ export function UiSearchResultsAnnouncement({
             return;
         }
 
+        if (resultsText !== undefined) {
+            setMessage(resultsText(totalResults));
+            return;
+        }
+
         if (totalResults <= DETAILED_ANNOUNCEMENT_THRESHOLD && resultValues.length > 0) {
             setMessage(
                 intl.formatMessage(messages["searchResultsFew"], {
@@ -83,7 +95,7 @@ export function UiSearchResultsAnnouncement({
         }
 
         setMessage(intl.formatMessage(messages["searchResultsMany"], { count: totalResults }));
-    }, [totalResults, resultValues, noResultsText, intl, setMessage]);
+    }, [totalResults, resultValues, noResultsText, resultsText, intl, setMessage]);
 
     return (
         <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">

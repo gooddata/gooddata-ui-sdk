@@ -97,6 +97,9 @@ export function convertAbsoluteDateFilter({ absoluteDateFilter }: IAbsoluteDateF
             dataSet: toBearRef(absoluteDateFilter.dataSet),
             from: String(absoluteDateFilter.from),
             to: String(absoluteDateFilter.to),
+            ...(absoluteDateFilter.emptyValueHandling === undefined
+                ? {}
+                : { emptyValueHandling: absoluteDateFilter.emptyValueHandling }),
         },
     };
 }
@@ -130,6 +133,9 @@ export function convertRelativeDateFilter(dateFilter: IRelativeDateFilter): Filt
             from: Number(relativeDateFilter.from),
             to: Number(relativeDateFilter.to),
             ...(boundedFilter ? { boundedFilter } : {}),
+            ...(relativeDateFilter.emptyValueHandling === undefined
+                ? {}
+                : { emptyValueHandling: relativeDateFilter.emptyValueHandling }),
         },
     };
 }

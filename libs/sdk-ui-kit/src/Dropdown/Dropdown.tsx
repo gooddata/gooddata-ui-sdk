@@ -149,6 +149,10 @@ export interface IDropdownProps {
 
     overlayPositionType?: OverlayPositionType;
     overlayZIndex?: number;
+    /**
+     * Element that receives the dropdown body instead of document.body. The dropdown reads it once, when it opens.
+     */
+    overlayPortalContainer?: HTMLElement | null;
 
     /**
      * Should the dropdown body be fullscreen on smaller screens? Defaults to true.
@@ -195,6 +199,7 @@ export function Dropdown({
     ],
 
     overlayZIndex,
+    overlayPortalContainer,
     ignoreClicksOnByClass = [],
 
     renderBody,
@@ -359,6 +364,7 @@ export function Dropdown({
                 alignTo="body"
                 alignPoints={MOBILE_DROPDOWN_ALIGN_POINTS}
                 onAlign={handleOverlayAlign}
+                portalContainer={overlayPortalContainer}
             >
                 <UiFocusManager
                     tabOutHandler={shouldTrapFocus ? undefined : handleTabOut}
@@ -406,6 +412,7 @@ export function Dropdown({
                 onMouseOver={enableEventPropagation ? () => {} : undefined}
                 onMouseUp={enableEventPropagation ? () => {} : undefined}
                 zIndex={overlayZIndex}
+                portalContainer={overlayPortalContainer}
             >
                 <UiFocusManager
                     tabOutHandler={shouldTrapFocus ? undefined : handleTabOut}

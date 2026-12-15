@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Omejitev velikosti poizvedbe presežena",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "Poročilo je poskušalo obdelati več podatkov, kot je dovoljeno (preko {limit}).",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "Za zmanjšanje obsega podatkov poenostavite poročilo z uporabo manj naborov podatkov in metrik ali uporabite filtre za zoženje obsega.",
+    "dashboard.message.previous_period_open_range.header": "Primerjava s prejšnjim obdobjem ni na voljo",
+    "dashboard.message.previous_period_open_range.description": "Zanjo je potreben datumski razpon z začetkom in koncem.",
     "dashboard.message.execute_protected_report.header": "Niste pooblaščeni za ogled tega poročila",
     "dashboard.message.execute_protected_report.description": "Za več informacij se obrnite na svojega administratorja.",
     "dashboard.message.unsupported_config.header": "Primerjava ni podprta",

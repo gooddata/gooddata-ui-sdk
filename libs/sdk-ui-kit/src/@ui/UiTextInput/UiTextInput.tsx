@@ -5,6 +5,7 @@ import {
     type FocusEventHandler,
     type KeyboardEventHandler,
     type MouseEventHandler,
+    type ReactNode,
     type Ref,
     useId,
 } from "react";
@@ -32,6 +33,8 @@ export interface IUiTextInputIconAfterButton {
     onClick: () => void;
     /** Accessible name for the icon-only button. */
     ariaLabel: string;
+    /** `-1` leaves the button out of the Tab order, for an action that has a key of its own. */
+    tabIndex?: number;
 }
 
 /**
@@ -40,6 +43,8 @@ export interface IUiTextInputIconAfterButton {
 export interface IUiTextInputProps {
     /** HTML input `type`. Defaults to `"text"`. */
     type?: "text" | "search" | "email" | "url";
+    /** Id of the input, for the `htmlFor` of a label outside the component. Generated when omitted. */
+    id?: string;
     /** Current value. */
     value: string;
     /** Fires with the next value on every change. */
@@ -54,6 +59,17 @@ export interface IUiTextInputProps {
     size?: SizeSmall | SizeMedium | SizeLarge;
     /** Placeholder shown when the input is empty. */
     placeholder?: string;
+    /**
+     * Short muted text shown right after the value, for example a code.
+     *
+     * @remarks
+     * While it is set, the input is as wide as its value, so the text follows the value. A browser
+     * without `field-sizing: content` shows the text at the end of the field instead. In a field too
+     * narrow for both, the value is cut off first, down to a third of the field, and then the text, so
+     * both end with an ellipsis. A click on the text or on the rest of the field reaches the input, as a
+     * click on its label does. The input's accessible description starts with the text.
+     */
+    secondaryText?: string;
     /** Optional icon rendered inside the input at the start. */
     iconBefore?: IconType;
     /** Optional static (non-interactive) icon rendered inside the input at the end. */
@@ -64,6 +80,11 @@ export interface IUiTextInputProps {
      * always has an accessible name.
      */
     onIconAfter?: IUiTextInputIconAfterButton;
+    /**
+     * Content shown at the very end of the field, after the trailing icon, for example a chevron
+     * that opens a list.
+     */
+    trailing?: ReactNode;
     /** Accessibility config forwarded to the input element. */
     accessibilityConfig?: IAccessibilityConfigBase;
     /** Marks the field invalid: error-colored border plus `aria-invalid`. */
@@ -75,6 +96,8 @@ export interface IUiTextInputProps {
     /** Marks the input as required for the browser and for assistive technology. */
     isRequired?: boolean;
     disabled?: boolean;
+    /** The value can't be edited, but the input can still take the focus. */
+    readOnly?: boolean;
     autoFocus?: boolean;
     /** Forwarded to the input element. Use for autocomplete / combobox patterns. */
     onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
@@ -108,19 +131,23 @@ export interface IUiTextInputProps {
  */
 export function UiTextInput({
     type = "text",
+    id: idProp,
     value,
     onChange,
     label,
     size = "medium",
     placeholder,
+    secondaryText,
     iconBefore,
     iconAfter,
     onIconAfter,
+    trailing,
     accessibilityConfig,
     isError: isErrorProp = false,
     errorMessage,
     isRequired = false,
     disabled = false,
+    readOnly = false,
     autoFocus = false,
     onKeyDown,
     onFocus,
@@ -134,14 +161,23 @@ export function UiTextInput({
     autoCapitalize,
     autoCorrect,
 }: IUiTextInputProps) {
-    const id = useId();
+    const generatedId = useId();
+    const id = idProp ?? generatedId;
+    const secondaryTextId = useId();
     const errorId = `${id}-error`;
     const isError = isErrorProp || !!errorMessage;
     const { ariaLabel, ariaDescribedBy, ...restA11y } = accessibilityConfig ?? {};
-    const describedBy = [ariaDescribedBy, errorMessage ? errorId : undefined].filter(Boolean).join(" ");
+    const describedBy = [
+        secondaryText ? secondaryTextId : undefined,
+        ariaDescribedBy,
+        errorMessage ? errorId : undefined,
+    ]
+        .filter(Boolean)
+        .join(" ");
     // When a visible <label> is present, the label provides the accessible name;
     // forwarding aria-label would override it (WCAG name-in-name mismatch).
     const inputA11y = label ? restA11y : { ...restA11y, ariaLabel };
+
     return (
         <div ref={wrapperRef} className={b()}>
             {label ? (
@@ -160,10 +196,11 @@ export function UiTextInput({
                     id={id}
                     name={name}
                     type={type}
-                    className={e("input")}
+                    className={e("input", { "fit-value": Boolean(secondaryText) })}
                     value={value}
                     placeholder={placeholder}
                     disabled={disabled}
+                    readOnly={readOnly}
                     autoFocus={autoFocus}
                     autoComplete={autoComplete}
                     autoCapitalize={autoCapitalize}
@@ -179,6 +216,20 @@ export function UiTextInput({
                     {...accessibilityConfigToAttributes(inputA11y)}
                     aria-describedby={describedBy || undefined}
                 />
+                {secondaryText ? (
+                    // A label of the input that fills the rest of the field, so that a click on the text or after
+                    // it focuses and clicks the input. Its text describes the input and stays out of the name.
+                    <label
+                        htmlFor={id}
+                        className={e("secondary-text")}
+                        // Keeps the focus in the input, so that a blur does not close a list first.
+                        onMouseDown={(event) => event.preventDefault()}
+                    >
+                        <span id={secondaryTextId} aria-hidden>
+                            {secondaryText}
+                        </span>
+                    </label>
+                ) : null}
                 {onIconAfter ? (
                     <span className={e("icon-after")}>
                         <UiIconButton
@@ -188,6 +239,7 @@ export function UiTextInput({
                             onClick={onIconAfter.onClick}
                             isDisabled={disabled}
                             label={onIconAfter.ariaLabel}
+                            tabIndex={onIconAfter.tabIndex}
                             iconColor="complementary-6"
                         />
                     </span>
@@ -196,6 +248,7 @@ export function UiTextInput({
                         <UiIcon type={iconAfter} size={14} />
                     </span>
                 ) : null}
+                {trailing ? <span className={e("trailing")}>{trailing}</span> : null}
             </div>
             {errorMessage ? (
                 <p className={e("error-message")} id={errorId} role="alert">

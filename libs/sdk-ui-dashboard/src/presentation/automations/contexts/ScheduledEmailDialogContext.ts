@@ -70,7 +70,9 @@ export interface IScheduledEmailDialogAttachmentOption {
 export interface IScheduledEmailDialogAttachmentOptionGroup {
     /** Whether the group holds the dashboard or widgets. */
     type: "dashboard" | "widgets";
-    /** Name of the tab of the widgets on a dashboard with tabs; undefined otherwise. */
+    /** Local identifier of the tab of the widgets on a dashboard with tabs; undefined otherwise. */
+    tabId?: string;
+    /** Name of the tab of the widgets on a dashboard with tabs; undefined otherwise, and for a tab without a name. */
     tabTitle?: string;
     /** The objects of the group. */
     options: IScheduledEmailDialogAttachmentOption[];
@@ -146,8 +148,9 @@ export interface IScheduledEmailDialogContextValue {
      */
     attachmentWidgets?: IScheduledEmailDialogAttachmentWidget[];
     /**
-     * The widget groups the attachment picker lists: the widgets of the open tab in layout order. Undefined
-     * when the dialog offers no picker.
+     * The widget groups the attachment picker lists: one group with the widgets of the dashboard in
+     * layout order, or on a dashboard with tabs one group per tab, in tab order. Undefined when the
+     * dialog offers no picker.
      */
     attachmentWidgetOptionGroups?: IScheduledEmailDialogAttachmentOptionGroup[];
     /** True while the dialog's initial data (automations) is still loading. */

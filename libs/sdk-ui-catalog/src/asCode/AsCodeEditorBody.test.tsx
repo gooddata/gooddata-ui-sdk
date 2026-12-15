@@ -9,22 +9,21 @@ import { TestIntlProvider } from "../localization/TestIntlProvider.js";
 import { validateParameterYaml } from "../parameter/parameterValidation.js";
 
 import { AsCodeEditorBody } from "./AsCodeEditorBody.js";
-import type { AsCodeValidation, IAsCodeEditing } from "./descriptor.js";
+import { type AsCodeValidation, type IAsCodeEditing, toAsCodeFailure } from "./descriptor.js";
 
 beforeAll(() => preloadUiConfigEditorGrammars());
 
 const editing: IAsCodeEditing<unknown> = {
     completionSource: () => null,
-    syntaxErrorMessage: "YAML syntax error",
     serialize: () => {
         throw new Error("not used");
     },
     reconcile: (definition) => definition,
     validate(value): AsCodeValidation<unknown> {
-        const result = validateParameterYaml(value, { enabledTypes: ["NUMBER"] });
+        const result = validateParameterYaml(value, { enabledTypes: ["NUMBER", "DATE_RANGE"] });
         return result.isValid
             ? { isValid: true, definition: result.parameter }
-            : { isValid: false, error: result.errorCode, path: result.path, target: result.target };
+            : toAsCodeFailure(result, result.errorCode);
     },
 };
 
@@ -68,6 +67,25 @@ describe("AsCodeEditorBody inline diagnostics", () => {
         );
 
         await waitFor(() => expect(markedText(container)).toEqual(["foo"]), { timeout: 3000 });
+    });
+
+    it.each([
+        ["MINUTE", "2026-10-02 10:"],
+        ["SECOND", "2026-10-02 10:30:"],
+    ])("marks where a %s period typed up to a colon stops parsing", async (granularity, to) => {
+        const { container } = render(
+            <AsCodeEditorBody
+                initialValue={`definition:\n  type: DATE_RANGE\n  defaultValue:\n    granularity: ${granularity}\n    to: ${to}\n`}
+                onChange={vi.fn()}
+                disabled={false}
+                editing={editing}
+                validationContext={{ intent: "create" }}
+                label="Definition"
+            />,
+            { wrapper: TestIntlProvider },
+        );
+
+        await waitFor(() => expect(markedText(container)).toEqual(["2"]), { timeout: 3000 });
     });
 
     it("does not validate a read-only document", () => {

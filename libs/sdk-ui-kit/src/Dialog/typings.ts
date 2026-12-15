@@ -57,6 +57,10 @@ export interface IDialogBaseProps {
     returnFocusTo?: RefObject<HTMLElement | null> | string;
     returnFocusAfterClose?: boolean;
     /**
+     * Selectors or elements. The autofocus on open can take focus from a text field in them.
+     */
+    stealFocusFrom?: readonly (string | HTMLElement)[];
+    /**
      * customize if you know that dialog content has some custom focusIn logic which modifies focused element, eg. table which shifts its focus from table wrapper to first table cell
      * default is check if active element is exactly focused element.
      */

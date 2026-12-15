@@ -11,8 +11,8 @@ import {
     type IAsCodeMessages,
     defineAsCodeDescriptor,
     fixedIdentifierOf,
-    toAsCodeFailure,
 } from "../asCode/descriptor.js";
+import { toYamlAsCodeFailure } from "../asCode/yamlAsCodeFailure.js";
 import type { ICatalogItemComputedAttribute } from "../catalogItem/types.js";
 import { ObjectTypes } from "../objectType/constants.js";
 
@@ -79,7 +79,6 @@ function useComputedAttributeEditing(): IAsCodeEditing<IComputedAttributeMetadat
     return useMemo<IAsCodeEditing<IComputedAttributeMetadataObjectDefinition>>(
         () => ({
             completionSource: computedAttributeCompletions,
-            syntaxErrorMessage: intl.formatMessage(errorMessages.syntax),
             // The editor works in the YAML shape, a lossy projection of the computed attribute
             // definition — lossy in what a document carries, which `reconcile` restores, never in
             // whether one exists.
@@ -93,7 +92,9 @@ function useComputedAttributeEditing(): IAsCodeEditing<IComputedAttributeMetadat
                 });
                 return result.isValid
                     ? { isValid: true, definition: result.computedAttribute }
-                    : toAsCodeFailure(result, intl.formatMessage(errorMessages[result.errorCode]));
+                    : toYamlAsCodeFailure(intl, result, () =>
+                          intl.formatMessage(errorMessages[result.errorCode]),
+                      );
             },
             reconcile: reconcileComputedAttributeDefinition,
         }),

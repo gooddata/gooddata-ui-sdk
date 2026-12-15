@@ -357,7 +357,7 @@ describe("useBuildScheduledEmailDialogContext with multiple attachments", () => 
         insights.clear();
     });
 
-    it("lists the widgets of the open tab in layout order, with the reason a widget cannot be added", () => {
+    it("lists the widgets of a dashboard without tabs in layout order, with the reason a widget cannot be added", () => {
         flags.multipleAttachments = true;
         insights.set("table", newInsight("table", "local:table"));
         insights.set("repeater", newInsight("repeater", "local:repeater"));
@@ -378,7 +378,6 @@ describe("useBuildScheduledEmailDialogContext with multiple attachments", () => 
                 tab: { localIdentifier: "tab-1" },
                 widget: { ...newCustomWidget("w-untitled", "plugin"), localIdentifier: "w-untitled" },
             },
-            { tab: { localIdentifier: "tab-2" }, widget: newLocalWidget("w-other-tab", "table") },
         );
 
         const { result } = renderHook(() => useBuildScheduledEmailDialogContext(BASE_OPTS));
@@ -386,7 +385,6 @@ describe("useBuildScheduledEmailDialogContext with multiple attachments", () => 
         expect(result.current.attachmentWidgetOptionGroups).toEqual([
             {
                 type: "widgets",
-                tabTitle: undefined,
                 options: [
                     { id: "widget:w-table", type: "widget", title: "w-table", visualizationType: "table" },
                     {
@@ -432,17 +430,58 @@ describe("useBuildScheduledEmailDialogContext with multiple attachments", () => 
         expect(result.current.attachmentWidgetOptionGroups).toBeUndefined();
     });
 
-    it("names the widget group after the open tab on a dashboard with tabs", () => {
+    it("lists the widgets of a dashboard with tabs in one group per tab, in tab order", () => {
         flags.multipleAttachments = true;
+        insights.set("table", newInsight("table", "local:table"));
         tabs.push(
-            { localIdentifier: "tab-1", title: "Overview" },
             { localIdentifier: "tab-2", title: "Detail" },
+            { localIdentifier: "tab-1", title: "Overview" },
+            { localIdentifier: "tab-3", title: "" },
+        );
+        widgetContexts.push(
+            { tab: { localIdentifier: "tab-1" }, widget: newLocalWidget("w-open-tab", "table") },
+            { tab: { localIdentifier: "tab-2" }, widget: newLocalWidget("w-first", "table") },
+            { tab: { localIdentifier: "tab-2" }, widget: newLocalWidget("w-second", "table") },
         );
 
         const { result } = renderHook(() => useBuildScheduledEmailDialogContext(BASE_OPTS));
 
+        const option = (identifier: string) => ({
+            id: `widget:${identifier}`,
+            type: "widget",
+            title: identifier,
+            visualizationType: "table",
+        });
         expect(result.current.attachmentWidgetOptionGroups).toEqual([
-            { type: "widgets", tabTitle: "Overview", options: [] },
+            {
+                type: "widgets",
+                tabId: "tab-2",
+                tabTitle: "Detail",
+                options: [option("w-first"), option("w-second")],
+            },
+            { type: "widgets", tabId: "tab-1", tabTitle: "Overview", options: [option("w-open-tab")] },
+            { type: "widgets", tabId: "tab-3", tabTitle: undefined, options: [] },
+        ]);
+    });
+
+    it("keeps one group without a tab on a dashboard with a single tab", () => {
+        flags.multipleAttachments = true;
+        insights.set("table", newInsight("table", "local:table"));
+        tabs.push({ localIdentifier: "tab-1", title: "Overview" });
+        widgetContexts.push({
+            tab: { localIdentifier: "tab-1" },
+            widget: newLocalWidget("w-table", "table"),
+        });
+
+        const { result } = renderHook(() => useBuildScheduledEmailDialogContext(BASE_OPTS));
+
+        expect(result.current.attachmentWidgetOptionGroups).toEqual([
+            {
+                type: "widgets",
+                options: [
+                    { id: "widget:w-table", type: "widget", title: "w-table", visualizationType: "table" },
+                ],
+            },
         ]);
     });
 

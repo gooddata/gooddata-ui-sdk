@@ -266,7 +266,7 @@ function resolveAttachmentObject(
         widgetRef: attachmentWidget?.widget.ref ?? (isDialogWidget ? dialogWidget.ref : undefined),
         title: attachmentWidget?.widget.title || (isDialogWidget ? dialogWidget.title : "") || fallbackTitle,
         insight,
-        canAddFormats: !!insight && (isDialogWidget || !!attachmentWidget?.isOnActiveTab),
+        canAddFormats: !!insight,
         order: index >= 0 ? index : isDialogWidget && !attachmentWidgets ? 0 : Number.MAX_SAFE_INTEGER,
     };
 }

@@ -512,15 +512,14 @@ function convertLegacyTabularFiltersToFilterContext(
         return exportDefinition;
     }
 
-    const convertedFilters = filters
-        .map((filter, index) =>
-            isFilterOfAnyType(filter)
-                ? convertExecutionFilterToFilterContextItem(filter, `legacy-mvf-${index}`)
-                : undefined,
-        )
-        .filter((filter): filter is FilterContextItem => Boolean(filter));
+    const convertedFilters = filters.map((filter, index) =>
+        isFilterOfAnyType(filter)
+            ? convertExecutionFilterToFilterContextItem(filter, `legacy-mvf-${index}`)
+            : undefined,
+    );
 
-    if (!convertedFilters.length) {
+    // Keep all execution filters if one cannot be converted. Else the export loses that filter on save.
+    if (!convertedFilters.every((filter): filter is FilterContextItem => filter !== undefined)) {
         return exportDefinition;
     }
 

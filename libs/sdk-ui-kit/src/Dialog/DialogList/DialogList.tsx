@@ -1,4 +1,4 @@
-// (C) 2022-2025 GoodData Corporation
+// (C) 2022-2026 GoodData Corporation
 
 import cx from "classnames";
 
@@ -19,6 +19,7 @@ export function DialogList({
     itemClassName,
     onItemClick,
     onItemDelete,
+    keyboardNavigation,
 }: IDialogListProps) {
     if (isLoading) {
         return <DialogListLoading />;
@@ -33,7 +34,7 @@ export function DialogList({
 
     return (
         <div className={classNames}>
-            <div className="gd-dialog-list">
+            <div className="gd-dialog-list" role={keyboardNavigation ? "list" : undefined}>
                 {items.map((item) => (
                     <ListItemComponent
                         key={item.id}
@@ -41,6 +42,7 @@ export function DialogList({
                         item={item}
                         onClick={onItemClick}
                         onDelete={onItemDelete}
+                        keyboardNavigation={keyboardNavigation}
                     />
                 ))}
             </div>

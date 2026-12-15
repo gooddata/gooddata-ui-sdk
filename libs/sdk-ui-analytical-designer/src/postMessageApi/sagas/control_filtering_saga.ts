@@ -1210,11 +1210,8 @@ function* buildDateDatasetFilterItem(
                   dateDataFilter?.filterConfig,
               ),
         overTimeComparisonMeasures: includeOverTimeComparison ? overTimeComparisonMeasures : [],
-        // a period and a filter on whole periods of a granularity say how they treat empty date values
-        ...((isPeriod || isTransformedAbsoluteGranularityDateFilterItem(dateFilter)) &&
-        dateFilter.emptyValueHandling
-            ? { emptyDateValuesFilter: dateFilter.emptyValueHandling }
-            : {}),
+        // every kind of date filter can say how it treats empty date values
+        ...(dateFilter.emptyValueHandling ? { emptyDateValuesFilter: dateFilter.emptyValueHandling } : {}),
     };
 }
 

@@ -16,8 +16,8 @@ import {
 import { canManageProject } from "../../selectors/permissions_selector.js";
 import { getActiveGeoLabelType, isLocationIconEnabled } from "../../services/reference_point_service.js";
 import {
-    getAvailableItems,
-    getHLLFilteredCatalogItems,
+    getCatalogPanelAvailableItems,
+    getCatalogPanelItems,
     getSortedCatalogGroups,
     getUpdatedItemsCount,
     isDateItemAvailable,
@@ -139,8 +139,8 @@ describe("Catalog", () => {
             [isDateItemAvailable, state.showDateItem],
             [isLoadingGroups, state.isLoadingGroups],
             [isLoadingItems, state.isLoadingItems],
-            [getAvailableItems, state.items],
-            [getHLLFilteredCatalogItems, state.allItems],
+            [getCatalogPanelAvailableItems, state.items],
+            [getCatalogPanelItems, state.allItems],
             [getSortedCatalogGroups, state.groups],
             [getCatalogGroupsExpanded, state.defaultExpandedState],
             [isLocationIconEnabled, state.isLocationIconEnabled],

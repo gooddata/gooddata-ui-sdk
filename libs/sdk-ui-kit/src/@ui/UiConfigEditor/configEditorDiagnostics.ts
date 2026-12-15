@@ -29,7 +29,7 @@ export function getPathDiagnostics(
     text: string,
     diagnostics: readonly IUiConfigEditorDiagnostic[],
 ): Diagnostic[] {
-    if (diagnostics.length === 0) {
+    if (!diagnostics.some((diagnostic) => diagnostic.path !== undefined)) {
         return [];
     }
     // A repeated key is valid JSON (JSON.parse keeps the last), so it must not drop every diagnostic.
@@ -37,7 +37,11 @@ export function getPathDiagnostics(
     if (document.errors.length > 0) {
         return [];
     }
-    return diagnostics.flatMap(({ path, part, target, severity, message }): Diagnostic[] => {
+    return diagnostics.flatMap((diagnostic): Diagnostic[] => {
+        if (diagnostic.path === undefined) {
+            return [];
+        }
+        const { path, part, target, severity, message } = diagnostic;
         const range = target === "key" ? keyRange(document, path) : valueRange(document, path);
         if (!range) {
             return [];
@@ -48,6 +52,24 @@ export function getPathDiagnostics(
         );
         const ranges: TextRange[] = parts.length > 0 ? parts : [range];
         return ranges.map(([from, to]): Diagnostic => ({ from, to, severity, message }));
+    });
+}
+
+/**
+ * The diagnostics given by a range, clamped to the text: one past its end can throw once the lint
+ * state builds decorations from it.
+ */
+export function getRangeDiagnostics(
+    text: string,
+    diagnostics: readonly IUiConfigEditorDiagnostic[],
+): Diagnostic[] {
+    return diagnostics.flatMap(({ range, severity, message }) => {
+        if (range === undefined) {
+            return [];
+        }
+        const from = Math.min(range.from, text.length);
+        const to = Math.min(Math.max(range.to, from), text.length);
+        return [{ from, to, severity, message }];
     });
 }
 

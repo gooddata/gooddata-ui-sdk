@@ -12,11 +12,21 @@ npm init @gooddata/pluggable-module
 
 - **App name** — must start with `gdc-` (e.g. `gdc-revenue-tracker`)
 - **Title** — the en-US display name shown in the host menu
-- **Module kind** — `application` (a pluggable app with a route and a menu item), `headless` (a module without UI that the host mounts once per page, for example a telemetry provider) or `host-ui` (a host UI module that replaces the default header, navigation and layout of the host)
+- **Module kind** — type its number: `1` for `application` (a pluggable app with a route and a menu item), `2` for `headless` (a module without UI that the host mounts once per page, for example a telemetry provider) or `3` for `host-ui` (a host UI module that replaces the default header, navigation and layout of the host)
 - **Scope** — `workspace` (per-workspace app) or `organization` (org-wide app). Asked only for an application.
+- **Maintainer** — the owner of the new module, preferably an email. It becomes the `author` of both packages.
 - **Destination path** _(optional)_ — defaults to `./modules/<app-name>/`
 
-The scaffolder detects your package manager from the repo's lockfile (`npm`, `yarn`, `pnpm`) and runs `install` once the files are in place. If a `rush.json` is found, it also registers the new packages in it so `rush update` picks them up.
+The scaffolder detects your package manager (`npm`, `yarn`, `pnpm`) from the repo's lockfile. Without a lockfile, `pnpm-workspace.yaml` or `.yarnrc.yml` decides. It installs the dependencies once the files are in place:
+
+- **Rush repo** (`rush.json`): the harness depends on the module through `workspace:*`. The scaffolder registers the new packages in `rush.json` and runs one install at the repo root.
+- **pnpm workspace** (`pnpm-workspace.yaml`): the harness depends on the module through `workspace:*`, and one install runs at the repo root.
+- **Yarn 2+ workspace** (`.yarnrc.yml` and `workspaces` in the root `package.json`): the harness depends on the module through `workspace:*`, and one install runs at the repo root.
+- **Any other repo**: the harness depends on the module through `file:../module` with npm, or `link:../module` with pnpm and Yarn (their `file:` copies the folder, so the harness would miss module edits). The install runs in `module/` and then in `harness/`.
+
+In a pnpm or Yarn 2+ workspace, the workspace package globs must include the new `module/` and `harness/` folders. If they do not, the scaffolder skips the install and tells you which glob to add.
+
+The scaffolded projects use TypeScript 6, also for `tsc`, because the ESLint toolchain (`@typescript-eslint`, `eslint-plugin-sonarjs`) does not support TypeScript 7. npm cannot give the ESLint toolchain a different TypeScript than the project. Projects scaffolded inside gdc-ui stay on TypeScript 7, because the gdc-ui pnpm hook gives the ESLint toolchain its own TypeScript 6.
 
 ## What you get
 

@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "Виджеты",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# формат} few {# формата} many {# форматов} other {# формата}}: {formats}",
     "automations.attachments.loading": "Загрузка вложений…",
+    "automations.attachments.restrictedWidget": "У вас нет доступа",
+    "automations.attachments.untitled": "Без названия",
     "automations.attachments.format.dashboard.pdf": "Снимок (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "Презентация (.pdf)",
     "automations.attachments.format.dashboard.pptx": "Презентация (.pptx)",

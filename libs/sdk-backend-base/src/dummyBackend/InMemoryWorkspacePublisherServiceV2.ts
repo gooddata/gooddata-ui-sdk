@@ -5,6 +5,7 @@ import {
     type IPublisherDocumentExportPdfOptions,
     type IPublisherDocumentMetaV2,
     type IPublisherDocumentSummaryV2,
+    type IPublisherDocumentsOptionsV2,
     type IPublisherDocumentsQueryV2,
     type IWorkspacePublisherServiceV2,
     NotSupported,
@@ -21,7 +22,11 @@ import {
     type ObjRef,
 } from "@gooddata/sdk-model";
 
-import { InMemoryPublisherDocumentsQueryV2, toSummary } from "./InMemoryPublisherDocumentsQueryV2.js";
+import {
+    InMemoryPublisherDocumentsQueryV2,
+    matchesFilter,
+    toSummary,
+} from "./InMemoryPublisherDocumentsQueryV2.js";
 import { InMemoryPublisherStore } from "./inMemoryPublisherStore.js";
 
 function withoutIsDefault<T extends IPublisherPageTemplateDefinitionV2>(
@@ -108,8 +113,14 @@ export class InMemoryWorkspacePublisherServiceV2 implements IWorkspacePublisherS
         this.documentTemplates.remove(ref);
     }
 
-    public async getDocuments(): Promise<PublisherDocumentListItemV2[]> {
-        return this.documents.list().map((document) => ({ supported: true, document }));
+    public async getDocuments(
+        options?: IPublisherDocumentsOptionsV2,
+    ): Promise<PublisherDocumentListItemV2[]> {
+        const filter = options?.filter ?? {};
+        return this.documents
+            .list()
+            .filter((document) => matchesFilter(document, filter))
+            .map((document) => ({ supported: true, document }));
     }
 
     public getDocumentsQuery(): IPublisherDocumentsQueryV2 {

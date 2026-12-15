@@ -273,20 +273,6 @@ $min-content-height: 110px;
             margin: -1px 0;
             padding: 0 8px 0 4px;
         }
-
-        // Reserve the chevron's room at rest, so hover or focus never changes the pill width
-        // (a wider pill could wrap to the next row and flicker under the pointer).
-        .gd-ui-kit-chip__icon-chevron {
-            display: flex;
-            visibility: hidden;
-        }
-
-        .gd-ui-kit-chip:hover .gd-ui-kit-chip__icon-chevron,
-        .gd-ui-kit-chip:active .gd-ui-kit-chip__icon-chevron,
-        .gd-ui-kit-chip:has(.gd-ui-kit-chip__trigger:focus-visible) .gd-ui-kit-chip__icon-chevron,
-        .gd-ui-kit-chip__icon-chevron--isActive {
-            visibility: visible;
-        }
     }
 
     .gd-attachment-list-old {

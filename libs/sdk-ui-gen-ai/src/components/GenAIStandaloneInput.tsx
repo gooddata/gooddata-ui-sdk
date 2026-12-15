@@ -56,6 +56,10 @@ export type GenAIStandaloneInputProps = Omit<GenAiStoreProps, "children"> & {
      */
     onAgentSet?: (agentId: string) => void;
     /**
+     * Callback called when the effort picked in the input changes.
+     */
+    onEffortSet?: (effort: GenAIChatEffort) => void;
+    /**
      * Callback called when the agents are loaded.
      */
     onAgentsLoaded?: (agents: GenAIAgent[]) => void;
@@ -100,6 +104,7 @@ export type GenAIStandaloneInputProps = Omit<GenAiStoreProps, "children"> & {
 function StandaloneInputContent({
     onStart,
     onAgentSet,
+    onEffortSet,
     onAgentsLoaded,
     className,
     canManage,
@@ -125,6 +130,10 @@ function StandaloneInputContent({
             onAgentSet?.(selectedAgentId);
         }
     }, [selectedAgentId, onAgentSet]);
+
+    useEffect(() => {
+        onEffortSet?.(selectedEffort);
+    }, [selectedEffort, onEffortSet]);
 
     useEffect(() => {
         if (agents) {

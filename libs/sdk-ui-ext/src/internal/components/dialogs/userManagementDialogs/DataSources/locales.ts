@@ -7,4 +7,5 @@ export const dataSourcePermissionMessages = defineMessages({
     USE: { id: "userManagement.dataSources.permission.use" },
     remove: { id: "userManagement.dataSources.permission.remove" },
     inherited: { id: "userManagement.dataSource.inherited" },
+    buttonAriaLabel: { id: "userManagement.dataSources.permission.ariaLabel" },
 });

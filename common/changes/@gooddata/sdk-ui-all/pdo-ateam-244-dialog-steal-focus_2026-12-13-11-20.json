@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-kit: Let a dialog take focus from a text field on open with the new stealFocusFrom property, so a confirmation opened from a form field gets focus. A focus manager with disabled autofocus no longer moves focus.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

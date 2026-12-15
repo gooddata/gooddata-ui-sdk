@@ -439,6 +439,7 @@ export const HighChartsRenderer = memo(function HighChartsRenderer({
             domProps: { className: "viz-react-highchart-wrap gd-viz-highchart-wrap", style: highchartsStyle },
             ref: setChartRefCallback,
             config: finalChartConfig,
+            customTooltip: config?.customTooltip,
             callback: doAfterChartRender,
         };
         return chartRenderer(chartProps as any);

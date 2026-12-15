@@ -1,16 +1,23 @@
 // (C) 2026 GoodData Corporation
 
-import { render, screen } from "@testing-library/react";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import * as sass from "sass";
 import { describe, expect, it, vi } from "vitest";
 
 import { Overlay } from "../../Overlay/Overlay.js";
 import { OverlayControllerProvider } from "../../Overlay/OverlayContext.js";
 import { OverlayController } from "../../Overlay/OverlayController.js";
+import { portalRootAttributes } from "../@utils/portalRoot.js";
+import { UiPopover } from "../UiPopover/UiPopover.js";
 
 import { UiTooltip } from "./UiTooltip.js";
 
 const MODIFIER = "gd-ui-kit-tooltip--defaultMaxWidth";
+const SCSS_FILE = resolve(dirname(fileURLToPath(import.meta.url)), "UiTooltip.scss");
 
 function renderTooltip(props: Partial<Parameters<typeof UiTooltip>[0]> = {}) {
     render(<UiTooltip isOpen anchor={<button>anchor</button>} content="content" {...props} />);
@@ -172,5 +179,30 @@ describe("UiTooltip", () => {
 
             expect(withClosedTooltip).toBe(getOverlayZIndex());
         });
+    });
+
+    it("shows every portal node in a portal root as display: contents, a nested one too", async () => {
+        const style = document.createElement("style");
+        style.textContent = sass.compile(SCSS_FILE).css;
+        document.head.appendChild(style);
+        try {
+            render(
+                <div {...portalRootAttributes}>
+                    <UiPopover
+                        anchor={<button type="button">open popover</button>}
+                        content={() => <UiTooltip isOpen anchor={<span>anchor</span>} content="content" />}
+                    />
+                </div>,
+            );
+            fireEvent.click(screen.getByText("open popover"));
+            await screen.findAllByText("content");
+
+            const portalNodes = Array.from(document.querySelectorAll("[data-floating-ui-portal]"));
+
+            expect(portalNodes).toHaveLength(2);
+            portalNodes.forEach((node) => expect(getComputedStyle(node).display).toBe("contents"));
+        } finally {
+            style.remove();
+        }
     });
 });

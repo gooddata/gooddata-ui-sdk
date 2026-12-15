@@ -16,11 +16,13 @@ import {
     isCatalogMeasure,
     isIdentifierRef,
 } from "@gooddata/sdk-model";
+import { createCatalogCollectionMembership } from "@gooddata/sdk-ui-ext";
 
 import { enableHLL, enableUnavailableItemsVisibility } from "../../selectors/feature_flag_selector.js";
 import { getLocale } from "../../selectors/intl_selector.js";
 import { DateDatasetsService } from "../../services/date_datasets_service.js";
 import { type IDateDataset } from "../../typings/datasets.js";
+import { getActiveCatalogCollection } from "../catalog_collection/catalog_collection_selectors.js";
 import { getAvailableDateDatasets } from "../date_datasets/date_datasets_selectors.js";
 import { type IAppState } from "../types.js";
 
@@ -36,6 +38,8 @@ import {
     catalogStateTooltipDetails,
 } from "./catalog_reducer.js";
 import { type ICatalogState } from "./catalog_types.js";
+
+type CatalogItemPredicate = (item: CatalogItem) => boolean;
 
 const getCatalogState = (state: IAppState): ICatalogState => state.data.catalog;
 
@@ -161,6 +165,36 @@ export const getAvailableItems = createSelector(
               )
             : items,
 );
+
+const getCollectionItemPredicate = createSelector(
+    getActiveCatalogCollection,
+    (collection): CatalogItemPredicate | undefined => {
+        if (!collection) {
+            return undefined;
+        }
+        const isCollectionMember = createCatalogCollectionMembership(collection);
+        return (item) => isCollectionMember(catalogItemMetadataObject(item).ref);
+    },
+);
+
+export const getCatalogPanelItems = createSelector(
+    getHLLFilteredCatalogItems,
+    getCollectionItemPredicate,
+    filterCollectionItems,
+);
+
+export const getCatalogPanelAvailableItems = createSelector(
+    getAvailableItems,
+    getCollectionItemPredicate,
+    filterCollectionItems,
+);
+
+function filterCollectionItems(
+    items: ReadonlyArray<CatalogItem>,
+    isCollectionItem: CatalogItemPredicate | undefined,
+): ReadonlyArray<CatalogItem> {
+    return isCollectionItem ? items.filter(isCollectionItem) : items;
+}
 
 export const getAvailableAttributes = createSelector(
     getAvailableItems,

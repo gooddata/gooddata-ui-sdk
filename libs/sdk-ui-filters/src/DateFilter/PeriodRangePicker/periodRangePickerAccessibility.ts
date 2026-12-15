@@ -111,10 +111,7 @@ export interface IPeriodRangeAccessibility {
     onEnterCommit: (side: PeriodRangeSide) => void;
     /** Invoked on an Escape keydown in a field while the calendar is open, before rc-picker handles it. */
     onEscapeCommit: (side: PeriodRangeSide) => void;
-    /**
-     * Whether Enter does nothing. True in ALL_AT_ONCE mode (`withoutApply`), where there is no Apply button
-     * for Enter to stand in for.
-     */
+    /** Whether Enter applies nothing, as the picker's `ignoreEnter` prop says. */
     ignoreEnter: boolean;
     /**
      * Renders the time field of a side right after its date field, so that it follows the date in the tab and

@@ -93,7 +93,7 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
         (e: KeyboardEvent<HTMLInputElement>) => {
             if (e.key === "Enter") {
                 // rc-picker would confirm the field and move focus to the other one. Enter commits in place
-                // instead, keeping the caret where the user is typing. In ALL_AT_ONCE mode blur is the only
+                // instead, keeping the caret where the user is typing. With `ignoreEnter` blur is the only
                 // commit point.
                 if (!ignoreEnter && side) {
                     onEnterCommit?.(side);

@@ -11,8 +11,8 @@ import {
     type IAsCodeMessages,
     defineAsCodeDescriptor,
     fixedIdentifierOf,
-    toAsCodeFailure,
 } from "../asCode/descriptor.js";
+import { toYamlAsCodeFailure } from "../asCode/yamlAsCodeFailure.js";
 import type { ICatalogItemMeasure } from "../catalogItem/types.js";
 import { ObjectTypes } from "../objectType/constants.js";
 
@@ -72,7 +72,6 @@ function useMetricEditing(): IAsCodeEditing<IMeasureMetadataObjectDefinition> {
     return useMemo<IAsCodeEditing<IMeasureMetadataObjectDefinition>>(
         () => ({
             completionSource: metricCompletions,
-            syntaxErrorMessage: intl.formatMessage(errorMessages.syntax),
             // The editor works in the YAML shape, a lossy projection of the measure definition — lossy in
             // what a document carries, which `reconcile` restores, never in whether one exists.
             serialize: (definition) => ({
@@ -83,7 +82,9 @@ function useMetricEditing(): IAsCodeEditing<IMeasureMetadataObjectDefinition> {
                 const result = validateMetricYaml(value, { fixedIdentifier: fixedIdentifierOf(context) });
                 return result.isValid
                     ? { isValid: true, definition: result.measure }
-                    : toAsCodeFailure(result, intl.formatMessage(errorMessages[result.errorCode]));
+                    : toYamlAsCodeFailure(intl, result, () =>
+                          intl.formatMessage(errorMessages[result.errorCode]),
+                      );
             },
             reconcile: reconcileMetricDefinition,
         }),

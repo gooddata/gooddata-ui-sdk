@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "เกินขีดจำกัดขนาดคำค้นหา",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "รายงานพยายามประมวลผลข้อมูลมากกว่าที่อนุญาต (มากกว่า {limit}).",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "เพื่อลดปริมาณข้อมูล ให้ทำให้รายงานเรียบง่ายขึ้นโดยใช้ชุดข้อมูลและเมตริกน้อยลง หรือใช้ตัวกรองเพื่อจำกัดขอบเขต",
+    "dashboard.message.previous_period_open_range.header": "ไม่สามารถเปรียบเทียบกับช่วงเวลาก่อนหน้าได้",
+    "dashboard.message.previous_period_open_range.description": "ต้องระบุช่วงวันที่ที่มีทั้งวันที่เริ่มต้นและวันที่สิ้นสุด",
     "dashboard.message.execute_protected_report.header": "คุณไม่ได้รับอนุญาตให้ดูรายงานนี้",
     "dashboard.message.execute_protected_report.description": "ติดต่อผู้ดูแลระบบของคุณ",
     "dashboard.message.unsupported_config.header": "ไม่รองรับการเปรียบเทียบ",

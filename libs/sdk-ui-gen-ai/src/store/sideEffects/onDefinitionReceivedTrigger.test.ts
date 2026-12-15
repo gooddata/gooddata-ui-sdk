@@ -2,13 +2,16 @@
 
 import { describe, expect, it } from "vitest";
 
-import { type IPublisherDocumentDefinition, type IPublisherDocumentDefinitionV2 } from "@gooddata/sdk-model";
+import {
+    type IPublisherDocumentDefinitionV1,
+    type IPublisherDocumentDefinitionV2,
+} from "@gooddata/sdk-model";
 
 import { type IChatConversationLocalItem } from "../../model.js";
 
 import { notifyDefinitionReceived } from "./onDefinitionReceivedTrigger.js";
 
-const publisherDocument: IPublisherDocumentDefinition = {
+const publisherDocument: IPublisherDocumentDefinitionV1 = {
     type: "report",
     title: "Q2",
     periodStart: "2026-04-01",

@@ -61,13 +61,25 @@ const repeaterOption: IScheduledEmailDialogAttachmentOption = {
 
 function groups(
     widgets: IScheduledEmailDialogAttachmentOption[],
-    tabTitle?: string,
 ): IScheduledEmailDialogAttachmentOptionGroup[] {
     return [
         { type: "dashboard", options: [dashboardOption] },
-        { type: "widgets", tabTitle, options: widgets },
+        { type: "widgets", options: widgets },
     ];
 }
+
+const tabbedGroups: IScheduledEmailDialogAttachmentOptionGroup[] = [
+    { type: "dashboard", options: [dashboardOption] },
+    {
+        type: "widgets",
+        tabId: "tab-1",
+        tabTitle: "Overview",
+        options: [widgetOption("w1", "Return vs benchmark")],
+    },
+    { type: "widgets", tabId: "tab-2", tabTitle: "Empty", options: [] },
+    { type: "widgets", tabId: "tab-3", options: [widgetOption("w3", "Gap by sector")] },
+    { type: "widgets", tabId: "tab-4", tabTitle: "Detail", options: [widgetOption("w4", "Fees by fund")] },
+];
 
 function renderPicker(
     optionGroups: IScheduledEmailDialogAttachmentOptionGroup[] | undefined,
@@ -206,13 +218,36 @@ describe("AttachmentPills attachment picker", () => {
         );
     });
 
-    it("labels the widget group with the tab name on a dashboard with tabs", async () => {
-        renderPicker(groups([widgetOption("w1", "Return vs benchmark")], "Overview"));
+    it("lists the widgets of a dashboard with tabs in one group per tab that has a widget, under the tab name", async () => {
+        renderPicker(tabbedGroups);
         await userEvent.click(addButton());
 
-        expect(picker()!.querySelectorAll("[role='group']")[1]).toHaveTextContent(
+        const groupElements = Array.from(picker()!.querySelectorAll("[role='group']"));
+        expect(groupElements.map((group) => group.textContent)).toEqual([
+            "DashboardPortfolio overview",
             "OverviewReturn vs benchmark",
-        );
+            "Untitled tabGap by sector",
+            "DetailFees by fund",
+        ]);
+        expect(
+            groupElements.map(
+                (group) => document.getElementById(group.getAttribute("aria-labelledby")!)?.textContent,
+            ),
+        ).toEqual(["Dashboard", "Overview", "Untitled tab", "Detail"]);
+    });
+
+    it("adds widgets of several tabs with one Add", async () => {
+        holdAnnouncements();
+        const user = userEvent.setup();
+        const { onAttachmentsSelect } = renderPicker(tabbedGroups);
+        await user.click(addButton());
+        await user.click(option("Fees by fund"));
+        await user.click(option("Return vs benchmark"));
+        await user.click(pickerAdd());
+
+        expect(onAttachmentsSelect).toHaveBeenLastCalledWith(["dashboard", "widget:w1", "widget:w4"]);
+        releaseAnnouncements();
+        expect(liveRegion()).toHaveTextContent("2 attachments added. Attachments: 3 files");
     });
 
     it("opens with the attachments checked and Add disabled until the selection changes", async () => {

@@ -51,7 +51,11 @@ format: "#,##0.00"
     });
 
     it("rejects invalid YAML syntax", () => {
-        expect(validateMetricYaml("maql: [unclosed")).toEqual({ isValid: false, errorCode: "syntax" });
+        expect(validateMetricYaml("maql: [unclosed")).toMatchObject({
+            isValid: false,
+            errorCode: "syntax",
+            syntaxError: { line: 1, column: 16 },
+        });
     });
 
     it("rejects a definition missing maql", () => {

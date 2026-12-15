@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "วิดเจ็ต",
     "automations.attachments.formats.ariaLabel": "{count, plural, other {# รูปแบบ}}: {formats}",
     "automations.attachments.loading": "กำลังโหลดไฟล์แนบ…",
+    "automations.attachments.restrictedWidget": "คุณไม่มีสิทธิ์เข้าถึง",
+    "automations.attachments.untitled": "ไม่มีชื่อ",
     "automations.attachments.format.dashboard.pdf": "สแนปช็อต (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "สไลด์เด็ค (.pdf)",
     "automations.attachments.format.dashboard.pptx": "สไลด์เด็ค (.pptx)",

@@ -73,7 +73,8 @@ export interface ISaveScheduledEmailPayload {
     readonly scheduledEmail: IAutomationMetadataObject;
 
     /**
-     * Identifiers of the widgets whose raw CSV exports are saved with a newly prepared execution.
+     * Identifiers of the widgets whose raw CSV exports are saved with a newly prepared execution. The
+     * widgets can be on any tab of the dashboard.
      *
      * @remarks
      * The raw CSV exports of the other widgets are saved with the execution they are stored with. When not

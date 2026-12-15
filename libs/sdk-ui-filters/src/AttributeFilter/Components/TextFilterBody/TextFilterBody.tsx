@@ -46,6 +46,7 @@ export function TextFilterBody(props: ITextFilterBodyProps) {
         disabled,
         availableTextModes,
         autocompleteOptions,
+        hasMoreAutocompleteOptions,
         onAutocompleteSearch,
         isAutocompleteLoading,
         hideTooltips,
@@ -170,6 +171,7 @@ export function TextFilterBody(props: ITextFilterBodyProps) {
                                     disabled={disabled}
                                     emptyValueDisplay={`(${intl.formatMessage({ id: "empty_value" })})`}
                                     autocompleteOptions={autocompleteOptions}
+                                    hasMoreAutocompleteOptions={hasMoreAutocompleteOptions}
                                     onAutocompleteSearch={onAutocompleteSearch}
                                     isAutocompleteLoading={isAutocompleteLoading}
                                     inputId={valuesInputId}

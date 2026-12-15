@@ -118,6 +118,42 @@ describe("UiControlButton", () => {
         expect(screen.getByRole("button")).not.toHaveAttribute("aria-describedby");
     });
 
+    it("exposes ariaDescription as the description and keeps it out of the name", () => {
+        render(<UiControlButton title="Region" subtitle="All" ariaDescription="Linked filter" />);
+        const button = screen.getByRole("button");
+        expect(button).toHaveAccessibleName("Region All");
+        expect(button).toHaveAccessibleDescription("Linked filter");
+    });
+
+    it("combines the tooltip and ariaDescription in aria-describedby", () => {
+        render(<UiControlButton title="T" disabled disabledTooltip="No can do" ariaDescription="Note" />);
+        const ids = screen.getByRole("button").getAttribute("aria-describedby")?.split(" ") ?? [];
+        expect(ids).toHaveLength(2);
+        expect(document.getElementById(ids[1])).toHaveTextContent("Note");
+    });
+
+    it("describes the button with the elements given in ariaDescribedBy", () => {
+        render(
+            <>
+                <UiControlButton title="T" ariaDescribedBy="reason" />
+                <span id="reason">Metric was deleted</span>
+            </>,
+        );
+        expect(screen.getByRole("button")).toHaveAccessibleDescription("Metric was deleted");
+    });
+
+    it("keeps ariaDescribedBy next to the tooltip description", () => {
+        render(
+            <>
+                <UiControlButton title="T" disabled disabledTooltip="No can do" ariaDescribedBy="reason" />
+                <span id="reason">Metric was deleted</span>
+            </>,
+        );
+        const describedBy = screen.getByRole("button").getAttribute("aria-describedby")?.split(" ");
+        expect(describedBy).toHaveLength(2);
+        expect(describedBy).toContain("reason");
+    });
+
     it("applies the isWarning BEM modifier", () => {
         const { rerender } = render(<UiControlButton title="T" />);
         const button = screen.getByRole("button");

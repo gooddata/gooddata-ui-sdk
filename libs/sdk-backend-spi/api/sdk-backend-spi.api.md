@@ -2607,6 +2607,14 @@ export interface IOrganizationConversation {
 }
 
 // @alpha
+export interface IOrganizationConversationDetail extends IOrganizationConversation {
+    workspace: {
+        id: string;
+        name?: string;
+    };
+}
+
+// @alpha
 export interface IOrganizationConversationsFilter {
     updatedFrom?: string;
     updatedTo?: string;
@@ -2638,6 +2646,12 @@ export interface IOrganizationConversationsPage {
 
 // @alpha
 export interface IOrganizationConversationsService {
+    get(id: string, options?: {
+        signal?: AbortSignal;
+    }): Promise<IOrganizationConversationDetail>;
+    getItems(id: string, options?: {
+        signal?: AbortSignal;
+    }): Promise<IChatConversationItem[]>;
     getSummary(filter?: IOrganizationConversationsFilter): Promise<IOrganizationConversationsSummary>;
     list(options?: IOrganizationConversationsListOptions): Promise<IOrganizationConversationsPage>;
 }
@@ -3044,6 +3058,11 @@ export interface IPublisherDocumentExportPdfOptions {
 
 // @alpha
 export type IPublisherDocumentMetaV2 = Pick<IPublisherDocumentV2, "ref"> & Partial<Pick<IPublisherDocumentV2, "title" | "description" | "tags">>;
+
+// @alpha
+export interface IPublisherDocumentsOptionsV2 {
+    filter?: IFilterBaseOptions;
+}
 
 // @alpha
 export type IPublisherDocumentsQueryResultV2 = IPagedResource<IPublisherDocumentSummaryV2>;
@@ -3862,8 +3881,7 @@ export interface IWorkspacePublisherServiceV2 {
     exportDocumentToPdf(ref: ObjRef, options?: IPublisherDocumentExportPdfOptions): Promise<IExportResult>;
     // (undocumented)
     getDocument(ref: ObjRef): Promise<IPublisherDocumentV2>;
-    // (undocumented)
-    getDocuments(): Promise<PublisherDocumentListItemV2[]>;
+    getDocuments(options?: IPublisherDocumentsOptionsV2): Promise<PublisherDocumentListItemV2[]>;
     getDocumentsQuery(): IPublisherDocumentsQueryV2;
     // (undocumented)
     getDocumentTemplate(ref: ObjRef): Promise<IPublisherDocumentTemplateV2>;

@@ -265,6 +265,23 @@ export interface IPublisherDocumentsQueryV2 {
 export type IPublisherDocumentsQueryResultV2 = IPagedResource<IPublisherDocumentSummaryV2>;
 
 /**
+ * Says which documents {@link IWorkspacePublisherServiceV2.getDocuments} loads.
+ *
+ * @alpha
+ */
+export interface IPublisherDocumentsOptionsV2 {
+    /**
+     * The documents to load. Without a filter, every document of the workspace is loaded.
+     *
+     * @remarks
+     * The backend applies the filter, so the documents it leaves out are not loaded. Documents can be
+     * neither hidden nor certified: asking for hidden or certified documents returns none, and asking
+     * for visible or uncertified ones does not narrow the result.
+     */
+    filter?: IFilterBaseOptions;
+}
+
+/**
  * Service for managing Publisher page templates, document templates and documents in content version 2.
  *
  * @remarks
@@ -304,7 +321,12 @@ export interface IWorkspacePublisherServiceV2 {
 
     deleteDocumentTemplate(ref: ObjRef): Promise<void>;
 
-    getDocuments(): Promise<PublisherDocumentListItemV2[]>;
+    /**
+     * Loads the documents of the workspace with their content, all of them at once.
+     *
+     * @param options - which documents to load; every document when left out
+     */
+    getDocuments(options?: IPublisherDocumentsOptionsV2): Promise<PublisherDocumentListItemV2[]>;
 
     /**
      * Creates a query for documents, a page at a time, with the user who created and last modified each.

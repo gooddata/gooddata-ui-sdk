@@ -99,6 +99,24 @@ describe("parameterDescriptor editing of a DATE_RANGE parameter", () => {
         });
     });
 
+    it.each([
+        ["MINUTE", "2026-10-02 10:"],
+        ["SECOND", "2026-10-02 10:30:"],
+    ])("names where and why a %s period typed up to a colon does not parse", (granularity, to) => {
+        expect(validate(`    granularity: ${granularity}\n    to: ${to}\n`)).toEqual({
+            isValid: false,
+            error: "YAML syntax error at line 5, column 9: Nested mappings are not allowed in compact mappings",
+            range: { from: 79, to: 80 },
+        });
+    });
+
+    it("reports a syntax error the parser cannot place without a position", () => {
+        expect(validate("    granularity: *missing\n")).toMatchObject({
+            isValid: false,
+            error: "YAML syntax error",
+        });
+    });
+
     it("lists the accepted granularities", () => {
         expect(validate("    granularity: month\n    from: 2025-08\n")).toMatchObject({
             isValid: false,

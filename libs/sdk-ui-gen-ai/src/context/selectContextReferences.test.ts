@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import {
     type IGenAIUserContext,
-    type IPublisherDocumentDefinition,
+    type IPublisherDocumentDefinitionV1,
     idRef,
     uriRef,
 } from "@gooddata/sdk-model";
@@ -600,7 +600,7 @@ describe("selectContextReferences", () => {
 });
 
 describe("updateAmbientContext with a document that is not saved yet", () => {
-    const definition = (title: string): IPublisherDocumentDefinition => ({
+    const definition = (title: string): IPublisherDocumentDefinitionV1 => ({
         type: "report",
         title,
         periodStart: "2026-01-01",
@@ -656,7 +656,7 @@ describe("updateAmbientContext with a document that is not saved yet", () => {
 
 describe("updateAmbientContext with a document", () => {
     const documentRef = idRef("q1", "report");
-    const definition = (title: string): IPublisherDocumentDefinition => ({
+    const definition = (title: string): IPublisherDocumentDefinitionV1 => ({
         type: "report",
         title,
         periodStart: "2026-01-01",

@@ -122,6 +122,7 @@ export interface ITransformedDateFilterItem {
     from: string | number;
     to: string | number;
     boundedFilter?: IUpperBoundedFilter | ILowerBoundedFilter;
+    emptyValueHandling?: EmptyValues;
     datasetUri?: string;
     datasetIdentifier?: string;
     localIdentifier?: string; // to support multiple date filters
@@ -208,13 +209,14 @@ function isValidDateFilterFormat(
 ): boolean {
     if (isAbsoluteDateFilter(filterItem)) {
         const {
-            absoluteDateFilter: { from, to, dataSet },
+            absoluteDateFilter: { from, to, dataSet, emptyValueHandling },
         } = filterItem;
 
         const isValidDataSet = shouldValidateDataSet ? validateDataSet(dataSet) : true;
         const valueFormatRegex = getAbsoluteDateValueFormatRegex(isTimeSupported, isSecondsSupported);
         return (
             isValidDataSet &&
+            (emptyValueHandling === undefined || EMPTY_VALUES.includes(emptyValueHandling)) &&
             typeof from === "string" &&
             typeof to === "string" &&
             valueFormatRegex.test(from) &&
@@ -237,11 +239,16 @@ function isValidDateFilterFormat(
         );
     } else if (isRelativeDateFilter(filterItem)) {
         const {
-            relativeDateFilter: { from, to, dataSet },
+            relativeDateFilter: { from, to, dataSet, emptyValueHandling },
         } = filterItem;
 
         const isValidDataSet = shouldValidateDataSet ? validateDataSet(dataSet) : true;
-        return isValidDataSet && typeof from === "number" && typeof to === "number";
+        return (
+            isValidDataSet &&
+            typeof from === "number" &&
+            typeof to === "number" &&
+            (emptyValueHandling === undefined || EMPTY_VALUES.includes(emptyValueHandling))
+        );
     } else if (isParameterizedDateFilter(filterItem)) {
         const {
             parameterizedDateFilter: { dataSet, parameter, emptyValueHandling },
@@ -532,13 +539,14 @@ function transformDateFilterItem(
     | undefined {
     if (isAbsoluteDateFilter(dateFilterItem)) {
         const {
-            absoluteDateFilter: { dataSet, from, to },
+            absoluteDateFilter: { dataSet, from, to, emptyValueHandling },
             localIdentifier,
         } = dateFilterItem;
         const { uri: datasetUri, identifier: datasetIdentifier } = getObjectUriIdentifier(dataSet);
         return {
             to,
             from,
+            ...(emptyValueHandling === undefined ? {} : { emptyValueHandling }),
             datasetUri,
             datasetIdentifier,
             ...(localIdentifier ? { localIdentifier } : {}),
@@ -561,7 +569,7 @@ function transformDateFilterItem(
         };
     } else if (isRelativeDateFilter(dateFilterItem)) {
         const {
-            relativeDateFilter: { granularity, dataSet, from, to, boundedFilter },
+            relativeDateFilter: { granularity, dataSet, from, to, boundedFilter, emptyValueHandling },
             localIdentifier,
         } = dateFilterItem;
         const { uri: datasetUri, identifier: datasetIdentifier } = getObjectUriIdentifier(dataSet);
@@ -571,6 +579,7 @@ function transformDateFilterItem(
             granularity,
             datasetUri,
             datasetIdentifier,
+            ...(emptyValueHandling === undefined ? {} : { emptyValueHandling }),
             ...(boundedFilter ? { boundedFilter } : {}),
             ...(localIdentifier ? { localIdentifier } : {}),
         };

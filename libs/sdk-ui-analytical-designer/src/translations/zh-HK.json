@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "超出查詢大小限制",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "報告嘗試處理的數據超過允許的數據（超過{limit}）。",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "若要減少數據量，請使用較少的數據集和指標來簡化報表，或應用篩選器來縮小範圍。",
+    "dashboard.message.previous_period_open_range.header": "無法與上一期間比較",
+    "dashboard.message.previous_period_open_range.description": "日期範圍必須包含開始及結束日期。",
     "dashboard.message.execute_protected_report.header": "您無權查看此報告",
     "dashboard.message.execute_protected_report.description": "請與管理員聯繫。",
     "dashboard.message.unsupported_config.header": "不支援比較",

@@ -12,7 +12,7 @@ import { IEntitlementDescriptor } from '@gooddata/sdk-model';
 import { IGenAIUserContext } from '@gooddata/sdk-model';
 import { IInsight } from '@gooddata/sdk-model';
 import { ILocale } from '@gooddata/sdk-model';
-import { IPublisherDocumentDefinition } from '@gooddata/sdk-model';
+import { IPublisherDocumentDefinitionV1 } from '@gooddata/sdk-model';
 import { IPublisherDocumentDefinitionV2 } from '@gooddata/sdk-model';
 import { ITheme } from '@gooddata/sdk-model';
 import { IUser } from '@gooddata/sdk-model';
@@ -197,7 +197,7 @@ export interface IAiAssistantEventSentEvent extends IPluggableAppEvent {
 export interface IAiAssistantPublisherDocumentDefinition {
     readonly baseDocumentId?: string;
     readonly documentRef?: string;
-    readonly publisherDocument: IPublisherDocumentDefinition;
+    readonly publisherDocument: IPublisherDocumentDefinitionV1;
     readonly refines?: string;
     readonly reworksOpenDocument?: boolean;
 }

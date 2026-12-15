@@ -495,6 +495,7 @@ export interface IArbitraryValuesInputProps {
     disabled?: boolean;
     emptyValueDisplay: string;
     hasEmptyError?: boolean;
+    hasMoreAutocompleteOptions?: boolean;
     hasValuesLimitExceededError?: boolean;
     hasValuesLimitReachedWarning?: boolean;
     inputId?: string;
@@ -716,7 +717,6 @@ export interface IAttributeFilterDeleteButtonProps {
 
 // @internal (undocumented)
 export interface IAttributeFilterDependencyTooltipProps {
-    ariaLabel?: string;
     // (undocumented)
     tooltipContent: ReactNode;
 }
@@ -742,6 +742,7 @@ export interface IAttributeFilterDropdownBodyProps {
 
 // @beta
 export interface IAttributeFilterDropdownButtonProps {
+    ariaDescription?: string;
     ariaLabel?: string;
     buttonId?: string;
     buttonRef?: Ref<HTMLElement>;
@@ -1189,6 +1190,8 @@ export interface IFilterConfigurationProps {
 export interface IFilterGroupProps<P> {
     // (undocumented)
     filters: P[];
+    // @beta
+    getAriaDescription?: (filterIdentifier: string) => string | undefined;
     // (undocumented)
     getFilterIdentifier: (filter: P) => string;
     // (undocumented)
@@ -1480,6 +1483,7 @@ export interface IPeriodRangePickerProps {
     dateFormat?: string;
     // (undocumented)
     granularity: PeriodRangePickerGranularity;
+    ignoreEnter?: boolean;
     // (undocumented)
     isMobile: boolean;
     isSecondsEnabled?: boolean;
@@ -1493,7 +1497,7 @@ export interface IPeriodRangePickerProps {
     // (undocumented)
     submitForm: () => void;
     weekStart?: WeekStart;
-    // (undocumented)
+    // @deprecated
     withoutApply?: boolean;
 }
 
@@ -1639,6 +1643,7 @@ export interface ITextFilterBodyProps {
     caseSensitive: boolean;
     disabled?: boolean;
     hasLiteralEmptyError?: boolean;
+    hasMoreAutocompleteOptions?: boolean;
     hasValuesEmptyError?: boolean;
     hasValuesLimitExceededError?: boolean;
     hasValuesLimitReachedWarning?: boolean;

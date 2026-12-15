@@ -10,12 +10,14 @@ import {
     type IExportDefinitionVisualizationObjectRequestPayload,
     type IFilter,
     type IInsight,
+    type IInsightWidget,
     idRef,
     newAbsoluteDateFilter,
     newAbsoluteGranularityDateFilter,
     newDashboardParameterizedDateFilter,
     newInsightDefinition,
     newParameterizedDateFilter,
+    newPositiveAttributeFilter,
 } from "@gooddata/sdk-model";
 
 import { prepareCsvRawExecutionDefinition } from "./csvRawExecutionDefinition.js";
@@ -167,6 +169,42 @@ describe("prepareCsvRawExecutionDefinition", () => {
 
         expect(result).toBe(executionDefinition);
     });
+
+    const withLiveValue: IExecutionDefinition = {
+        ...executionDefinition,
+        executionConfig: {
+            dataSamplingPercentage: 50,
+            parameterValues: [{ ref: topN, value: 7 }],
+        },
+    };
+
+    it("drops the parameter values of the live execution when the stored parameters of the widget's tab are empty", () => {
+        const result = prepare({
+            executionDefinition: withLiveValue,
+            csvRawRequest: rawRequest({ tabOwning: [] }),
+            tabId: "tabOwning",
+        });
+
+        expect(result.executionConfig).toEqual({ dataSamplingPercentage: 50 });
+    });
+
+    it("keeps the parameter values of the live execution when only another tab has stored parameters", () => {
+        const result = prepare({
+            executionDefinition: withLiveValue,
+            csvRawRequest: rawRequest({
+                tabOther: [{ id: "topN", value: "3", title: "Top N", parameterType: "NUMBER" }],
+            }),
+            tabId: "tabOwning",
+        });
+
+        expect(result).toBe(withLiveValue);
+    });
+
+    it("keeps the parameter values of the live execution when no parameters are stored", () => {
+        const result = prepare({ executionDefinition: withLiveValue, csvRawRequest: rawRequest() });
+
+        expect(result).toBe(withLiveValue);
+    });
 });
 
 describe("prepareCsvRawExecutionDefinition filters", () => {
@@ -235,5 +273,96 @@ describe("prepareCsvRawExecutionDefinition filters", () => {
         });
 
         expect(result?.filters).toEqual([periodDateFilter]);
+    });
+
+    const insightDateFilter = newAbsoluteDateFilter(closed, "2025-01-01", "2025-12-31");
+    const withDashboardFilter: IExecutionDefinition = {
+        ...executionDefinition,
+        filters: [newPositiveAttributeFilter(idRef("label.region", "displayForm"), ["West"])],
+    };
+
+    it("applies only the insight filters when the stored filter list is empty", () => {
+        const result = prepare({
+            executionDefinition: withDashboardFilter,
+            csvRawRequest: rawRequest(undefined, []),
+            insight: insightWithFilters([insightDateFilter]),
+        });
+
+        expect(result.filters).toEqual([insightDateFilter]);
+    });
+
+    const widgetWithoutDateDataSet: IInsightWidget = {
+        type: "insight",
+        insight: idRef("visId", "insight"),
+        ref: idRef("widgetId"),
+        uri: "/widgetId",
+        identifier: "widgetId",
+        title: "Widget",
+        description: "",
+        ignoreDashboardFilters: [],
+        drills: [],
+    };
+    const widgetWithDateDataSet: IInsightWidget = { ...widgetWithoutDateDataSet, dateDataSet: closed };
+    const regionFilter = newPositiveAttributeFilter(idRef("label.region", "displayForm"), ["East"]);
+
+    it.each<[string, IFilter[], IFilter[]]>([
+        ["is empty", [], []],
+        ["has no date filter", [regionFilter], [regionFilter]],
+    ])(
+        "applies all time instead of the insight date filter of the widget's date data set when the stored filter list %s",
+        (_, storedFilters, expectedFilters) => {
+            const result = prepare({
+                executionDefinition: withDashboardFilter,
+                csvRawRequest: rawRequest(undefined, storedFilters),
+                insight: insightWithFilters([insightDateFilter]),
+                widget: widgetWithDateDataSet,
+            });
+
+            expect(result.filters).toEqual(expectedFilters);
+        },
+    );
+
+    it("keeps the insight date filter of another date data set than the widget's when the stored filter list is empty", () => {
+        const created = newAbsoluteDateFilter(idRef("created", "dataSet"), "2025-01-01", "2025-12-31");
+
+        const result = prepare({
+            executionDefinition: withDashboardFilter,
+            csvRawRequest: rawRequest(undefined, []),
+            insight: insightWithFilters([created]),
+            widget: widgetWithDateDataSet,
+        });
+
+        expect(result.filters).toEqual([created]);
+    });
+
+    it("applies a stored date filter of the widget's date data set instead of the insight one", () => {
+        const result = prepare({
+            csvRawRequest: rawRequest(undefined, [granularityDateFilterItem]),
+            insight: insightWithFilters([insightDateFilter]),
+            widget: widgetWithDateDataSet,
+        });
+
+        expect(result.filters).toEqual([granularityDateFilter]);
+    });
+
+    it("applies only the insight filters when the stored filters convert to none", () => {
+        const result = prepare({
+            executionDefinition: withDashboardFilter,
+            csvRawRequest: rawRequest(undefined, [newDashboardParameterizedDateFilter(period)]),
+            insight: insightWithFilters([insightDateFilter]),
+            widget: widgetWithoutDateDataSet,
+        });
+
+        expect(result.filters).toEqual([insightDateFilter]);
+    });
+
+    it("keeps the filters of the live execution when no filters are stored", () => {
+        const result = prepare({
+            executionDefinition: withDashboardFilter,
+            csvRawRequest: rawRequest(),
+            insight: insightWithFilters([insightDateFilter]),
+        });
+
+        expect(result).toBe(withDashboardFilter);
     });
 });

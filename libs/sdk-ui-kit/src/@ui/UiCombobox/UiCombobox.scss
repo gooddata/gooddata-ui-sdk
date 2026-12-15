@@ -1,4 +1,4 @@
-// (C) 2025 GoodData Corporation
+// (C) 2025-2026 GoodData Corporation
 
 @use "sass:color";
 @use "../../../styles/scss/Form/_mixins" as formMixins;
@@ -58,7 +58,15 @@
         }
     }
 
+    &__chevron {
+        display: flex;
+        cursor: pointer;
+    }
+
     &__list {
+        // The containing block of absolutely positioned content in the options, such as a visually
+        // hidden text, so that the list clips it and it can't stretch the page.
+        position: relative;
         list-style: none;
         margin: 0;
         padding: 0;
@@ -66,6 +74,24 @@
         overflow-y: auto;
         overflow-x: hidden;
         overscroll-behavior: contain;
+    }
+
+    &__group-heading {
+        padding: 12px 10px 4px;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 12px;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        color: var(--gd-palette-complementary-6);
+
+        @include mixins.text-overflow();
+    }
+
+    &__group-options {
+        list-style: none;
+        margin: 0;
+        padding: 0;
     }
 
     &__item {
@@ -106,8 +132,25 @@
         @include mixins.text-overflow();
     }
 
+    &__item-secondary-text {
+        flex: none;
+        color: var(--gd-palette-complementary-6);
+
+        #{$root}__item--isSelected & {
+            font-weight: 400;
+            color: inherit;
+        }
+    }
+
     &__item-creatable {
         flex: none;
         color: variables.$gd-color-state-blank;
+    }
+
+    &__empty-message {
+        padding: 5px 10px;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--gd-palette-complementary-6);
     }
 }

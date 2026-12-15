@@ -10,6 +10,7 @@ import {
     FOCUS_HIGHCHARTS_DATAPOINT_EVENT,
     type IFocusHighchartsDatapointEventDetail,
 } from "@gooddata/sdk-ui";
+import { type ICustomTooltipConfig } from "@gooddata/sdk-ui-vis-commons";
 
 import { type HChart, type HighchartsOptions } from "../lib/index.js";
 
@@ -40,6 +41,7 @@ const isEqualIgnoreFunctions = createCustomEqual({
  */
 export interface IChartProps {
     config: HighchartsOptions;
+    customTooltip?: ICustomTooltipConfig;
     domProps: any;
     callback(): void;
 }
@@ -94,7 +96,11 @@ export class Chart extends Component<IChartProps> {
         // Warning: the config appears never to be equal as the functions it contains change their references.
         // This results in the chart being recreated on every render.
         // This is why we use a custom equality function that ignores the functions.
-        return !isEqualIgnoreFunctions(this.props.config, nextProps.config);
+        // The custom tooltip reaches the chart only through such functions, so it is compared on its own.
+        return (
+            !isEqualIgnoreFunctions(this.props.config, nextProps.config) ||
+            !isEqualIgnoreFunctions(this.props.customTooltip, nextProps.customTooltip)
+        );
     }
 
     public override componentDidUpdate(): void {

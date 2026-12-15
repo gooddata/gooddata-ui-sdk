@@ -19,6 +19,7 @@ export interface IAccessibilityConfigBase {
     ariaAutocomplete?: AriaAttributes["aria-autocomplete"];
     ariaPressed?: AriaAttributes["aria-pressed"];
     ariaChecked?: AriaAttributes["aria-checked"];
+    ariaRequired?: AriaAttributes["aria-required"];
 }
 
 /**
@@ -30,6 +31,8 @@ export interface IMenuAccessibilityConfig extends IAccessibilityConfigBase {
     ariaDisabled?: AriaAttributes["aria-disabled"];
     // to support submenu
     ariaHasPopup?: "true" | "false" | "menu" | "listbox" | "tree" | "grid" | "dialog";
+    ariaPosInSet?: AriaAttributes["aria-posinset"];
+    ariaSetSize?: AriaAttributes["aria-setsize"];
 }
 
 /**

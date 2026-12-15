@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Abfragegrößenlimit überschritten",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "Der Bericht versuchte, mehr Daten zu verarbeiten, als erlaubt (über {limit}).",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "Um das Datenvolumen zu reduzieren, vereinfachen Sie den Bericht, indem Sie weniger Datensätze und Metriken verwenden, oder wenden Sie Filter an, um den Umfang einzuschränken.",
+    "dashboard.message.previous_period_open_range.header": "Der Vergleich mit dem vorherigen Zeitraum ist nicht verfügbar",
+    "dashboard.message.previous_period_open_range.description": "Dafür ist ein Datumsbereich mit einem Anfang und einem Ende erforderlich.",
     "dashboard.message.execute_protected_report.header": "Sie sind nicht berechtigt, diesen Report anzuzeigen.",
     "dashboard.message.execute_protected_report.description": "Setzen Sie sich mit Ihrem Administrator in Verbindung.",
     "dashboard.message.unsupported_config.header": "Vergleich nicht unterstützt",

@@ -11,6 +11,7 @@ import {
     type IKpiWidget,
     type IRichTextWidget,
     type IVisualizationSwitcherWidget,
+    type ObjRef,
     areObjRefsEqual,
     filterObjRef,
     insightFilters,
@@ -24,16 +25,23 @@ import {
     objRefToString,
 } from "@gooddata/sdk-model";
 
+import { type IDashboardFilter } from "../../types.js";
 import { invalidQueryArguments } from "../events/general.js";
 import { type IQueryWidgetFilters } from "../queries/widgets.js";
 import { createQueryService } from "../store/_infra/queryService.js";
 import { selectSupportsMultipleDateFilters } from "../store/backendCapabilities/backendCapabilitiesSelectors.js";
 import { selectInsightByRef } from "../store/insights/insightsSelectors.js";
-import { selectAttributeFilterConfigsDisplayAsLabelMap } from "../store/tabs/attributeFilterConfigs/attributeFilterConfigsSelectors.js";
+import {
+    selectAttributeFilterConfigsDisplayAsLabelMap,
+    selectAttributeFilterConfigsDisplayAsLabelMapByTab,
+} from "../store/tabs/attributeFilterConfigs/attributeFilterConfigsSelectors.js";
 import {
     selectAllFiltersForWidgetByRef,
+    selectAllFiltersForWidgetByRefAcrossTabs,
+    selectAllTabsWidgetContexts,
     selectFilterableWidgetByRef,
 } from "../store/tabs/layout/layoutSelectors.js";
+import { DEFAULT_TAB_ID } from "../store/tabs/tabsState.js";
 import { type DashboardContext } from "../types/commonTypes.js";
 import { type FilterableDashboardWidget, type ICustomWidget } from "../types/layoutTypes.js";
 import {
@@ -91,18 +99,78 @@ export function* queryWithInsight(
     // this will cause the all time filter to be used instead of the insight date filter
     // if the dashboard date filter is not ignored by the widget
     if (!widgetAwareDashboardCommonDateFilters.length && widget.dateDataSet) {
-        widgetAwareDashboardCommonDateFilters.push(
-            newAllTimeFilter(widget.dateDataSet, generateDateFilterLocalIdentifier(0, widget.dateDataSet)),
-        );
+        widgetAwareDashboardCommonDateFilters.push(newExplicitAllTimeFilter(widget.dateDataSet));
     }
 
-    const effectiveInsightFilters = insightFilters(insight);
     const displayAsLabelMap: ReturnType<typeof selectAttributeFilterConfigsDisplayAsLabelMap> = yield select(
         selectAttributeFilterConfigsDisplayAsLabelMap,
     );
+
+    return resolveFiltersWithInsight(
+        widget,
+        insight,
+        [widgetAwareDashboardCommonDateFilters, widgetAwareDashboardOtherFilters],
+        supportsMultipleDateFilters,
+        displayAsLabelMap,
+    );
+}
+
+/**
+ * The same as {@link queryWithInsight} for a widget on any tab of the dashboard: the filters and the
+ * attribute filter configuration are those of the widget's own tab.
+ */
+export function* queryWithInsightAcrossTabs(
+    _ctx: DashboardContext,
+    widget: FilterableDashboardWidget,
+    insight: IInsightDefinition,
+): SagaIterator<IFilter[]> {
+    const widgetAwareDashboardFiltersSelector = selectAllFiltersForWidgetByRefAcrossTabs(widget.ref);
+    const [widgetAwareDashboardCommonDateFilters, widgetAwareDashboardOtherFilters]: ReturnType<
+        typeof widgetAwareDashboardFiltersSelector
+    > = yield select(widgetAwareDashboardFiltersSelector);
+
+    const supportsMultipleDateFilters = yield select(selectSupportsMultipleDateFilters);
+    // the same lookup as the filters above, so that a widget inside a visualization switcher has a tab too
+    const widgetContexts: ReturnType<typeof selectAllTabsWidgetContexts> =
+        yield select(selectAllTabsWidgetContexts);
+    const tabId =
+        widgetContexts.find((context) => areObjRefsEqual(context.widget.ref, widget.ref))?.tab
+            .localIdentifier ?? DEFAULT_TAB_ID;
+    const displayAsLabelMapByTab: ReturnType<typeof selectAttributeFilterConfigsDisplayAsLabelMapByTab> =
+        yield select(selectAttributeFilterConfigsDisplayAsLabelMapByTab);
+
+    return resolveFiltersWithInsight(
+        widget,
+        insight,
+        [
+            // the explicit all time filter of queryWithInsight, without changing the selected filters
+            !widgetAwareDashboardCommonDateFilters.length && widget.dateDataSet
+                ? [newExplicitAllTimeFilter(widget.dateDataSet)]
+                : widgetAwareDashboardCommonDateFilters,
+            widgetAwareDashboardOtherFilters,
+        ],
+        supportsMultipleDateFilters,
+        Object.hasOwn(displayAsLabelMapByTab, tabId)
+            ? displayAsLabelMapByTab[tabId]
+            : new Map<string, ObjRef>(),
+    );
+}
+
+function newExplicitAllTimeFilter(dateDataSet: ObjRef): IDashboardFilter {
+    return newAllTimeFilter(dateDataSet, generateDateFilterLocalIdentifier(0, dateDataSet));
+}
+
+function resolveFiltersWithInsight(
+    widget: FilterableDashboardWidget,
+    insight: IInsightDefinition,
+    widgetAwareDashboardFilters: [IDashboardFilter[], IDashboardFilter[]],
+    supportsMultipleDateFilters: boolean,
+    displayAsLabelMap: Map<string, ObjRef>,
+): IFilter[] {
+    const effectiveInsightFilters = insightFilters(insight);
     const dashboardFilters = resolveWidgetDashboardFilters(
         widget,
-        [widgetAwareDashboardCommonDateFilters, widgetAwareDashboardOtherFilters],
+        widgetAwareDashboardFilters,
         displayAsLabelMap,
         effectiveInsightFilters,
     );

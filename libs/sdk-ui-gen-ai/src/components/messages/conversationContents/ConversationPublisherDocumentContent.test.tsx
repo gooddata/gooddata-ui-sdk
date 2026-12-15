@@ -8,9 +8,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { IUserWorkspaceSettings } from "@gooddata/sdk-backend-spi";
 import {
-    type IPublisherDocumentDefinition,
+    type IPublisherDocumentDefinitionV1,
     type IPublisherDocumentDefinitionV2,
-    type IPublisherDocumentPage,
+    type IPublisherDocumentPageV1,
     type IPublisherDocumentPageV2,
     idRef,
 } from "@gooddata/sdk-model";
@@ -62,13 +62,13 @@ const settings = ({
     enableAiContextSetup: isContextSetupEnabled,
 });
 
-const PAGE: IPublisherDocumentPage = {
+const PAGE: IPublisherDocumentPageV1 = {
     localIdentifier: "p1",
     layout: { type: "slotRef", slotId: "s1" },
     slots: [],
 };
 
-const DOCUMENT: IPublisherDocumentDefinition = {
+const DOCUMENT: IPublisherDocumentDefinitionV1 = {
     type: "report",
     title: "Quarterly review",
     periodStart: "2026-01-01",

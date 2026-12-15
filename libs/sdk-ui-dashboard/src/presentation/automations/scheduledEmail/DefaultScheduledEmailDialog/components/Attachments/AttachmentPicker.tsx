@@ -168,7 +168,13 @@ export function AttachmentPicker({
             <div className="gd-attachment-picker__list">
                 {visibleGroups.length > 0 ? (
                     visibleGroups.map(({ group, options: groupOptions }, groupIndex) => (
-                        <Fragment key={group.type === "dashboard" ? "dashboard" : `widgets-${groupIndex}`}>
+                        <Fragment
+                            key={
+                                group.type === "dashboard"
+                                    ? "dashboard"
+                                    : `widgets-${group.tabId ?? groupIndex}`
+                            }
+                        >
                             {groupIndex > 0 ? (
                                 <ContentDivider className="gd-attachment-picker__divider" />
                             ) : null}
@@ -228,11 +234,18 @@ function AttachmentPickerGroup({
     checked,
     onToggle,
 }: IAttachmentPickerGroupProps) {
+    const untitledHeading =
+        group.tabId === undefined ? (
+            <FormattedMessage id="scheduledEmail.attachments.picker.group.widgets" />
+        ) : (
+            // a tab without a name reads as in the tab bar
+            <FormattedMessage id="dashboard.tabs.default.label" />
+        );
     const heading =
         group.type === "dashboard" ? (
             <FormattedMessage id="scheduledEmail.attachments.picker.group.dashboard" />
         ) : (
-            (group.tabTitle ?? <FormattedMessage id="scheduledEmail.attachments.picker.group.widgets" />)
+            (group.tabTitle ?? untitledHeading)
         );
 
     return (

@@ -28,12 +28,13 @@ import { ConditionalScopedThemeProvider } from "@gooddata/sdk-ui-theme-provider"
 import { OverlayZIndexContext, useOverlayZIndexWithRegister } from "../../Overlay/OverlayContext.js";
 import { type IAccessibilityConfigBase } from "../../typings/accessibility.js";
 import { bem } from "../@utils/bem.js";
-import { markModalOwnedEvent } from "../UiFocusManager/modalOwnedEvents.js";
+import { claimModalEvent, markModalOwnedEvent } from "../UiFocusManager/modalOwnedEvents.js";
 import { UiModalOwnerProvider, modalOwnerAttributes } from "../UiFocusManager/UiModalOwner.js";
 
 const { b, e } = bem("gd-ui-kit-modal-dialog");
 
 const markModalKeyDown = (event: ReactKeyboardEvent) => markModalOwnedEvent(event.nativeEvent);
+const claimModalKeyDown = (event: ReactKeyboardEvent) => claimModalEvent(event.nativeEvent);
 
 // The backdrop cannot take focus, so a press on it would move focus to <body>,
 // out of reach of the card's Escape handler.
@@ -328,6 +329,7 @@ function OpenModalDialog({
                     // The card, the focus guards and the menus portaled from the card all bubble
                     // through here before reaching a focus trap around the opener.
                     onKeyDown={markModalKeyDown}
+                    onKeyDownCapture={claimModalKeyDown}
                     onMouseDown={keepFocusOnBackdropPress}
                 >
                     <FloatingFocusManager

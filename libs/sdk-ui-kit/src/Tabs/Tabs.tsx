@@ -60,6 +60,15 @@ export function Tabs({
 }: ITabsProps): ReactElement {
     const intl = useIntl();
     const [selectedTabId, setSelectedTabId] = useState<string>(propSelectedTabId || tabs?.[0]?.id);
+    // A parent that changes the selected tab itself, for example to show a field with an error, must
+    // see the tab bar follow.
+    const [lastPropSelectedTabId, setLastPropSelectedTabId] = useState(propSelectedTabId);
+    if (propSelectedTabId !== lastPropSelectedTabId) {
+        setLastPropSelectedTabId(propSelectedTabId);
+        if (propSelectedTabId) {
+            setSelectedTabId(propSelectedTabId);
+        }
+    }
 
     const selectTab = useCallback(
         (tab: ITab): void => {

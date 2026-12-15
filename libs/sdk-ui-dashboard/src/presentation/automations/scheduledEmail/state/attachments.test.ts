@@ -200,13 +200,28 @@ describe("getScheduledEmailDialogAttachments", () => {
         expect(table.selectableFormats).toContain("CSV_RAW");
     });
 
-    it("offers a widget that is not on the open tab only its saved formats", () => {
+    it("offers a widget that is not on the open tab the formats of its type", () => {
         const [table] = getAttachments({
             attachmentWidgets: [attachmentWidget("w-table", tableInsight, false)],
             exportDefinitions: [widgetExport("w-table", "XLSX"), widgetExport("w-table", "PNG")],
         });
+        const [onOpenTab] = getAttachments({
+            attachmentWidgets: [attachmentWidget("w-table", tableInsight)],
+            exportDefinitions: [widgetExport("w-table", "XLSX"), widgetExport("w-table", "PNG")],
+        });
 
         expect(table.title).toBe("Title of w-table");
+        expect(table.selectableFormats).toContain("PDF_TABULAR");
+        expect(table.selectableFormats).toContain("CSV_RAW");
+        expect(table.selectableFormats).toEqual(onOpenTab.selectableFormats);
+    });
+
+    it("offers a widget whose insight is not loaded only its saved formats", () => {
+        const [table] = getAttachments({
+            attachmentWidgets: [attachmentWidget("w-table", undefined, false)],
+            exportDefinitions: [widgetExport("w-table", "XLSX"), widgetExport("w-table", "PNG")],
+        });
+
         expect(table.selectableFormats).toEqual(["PNG", "XLSX"]);
     });
 

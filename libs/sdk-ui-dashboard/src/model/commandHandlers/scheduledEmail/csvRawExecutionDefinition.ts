@@ -10,8 +10,10 @@ import {
     filterContextItemsToDashboardFiltersByWidget,
     isFilterContextItemOfAnyType,
     isFilterOfAnyType,
+    isInsightWidget,
     isWidget,
     mergeFilters,
+    newAllTimeFilter,
     objRefToString,
 } from "@gooddata/sdk-model";
 
@@ -25,6 +27,7 @@ export function prepareCsvRawExecutionDefinition({
     insightParameterValues,
     widget,
     commonDateFilterId,
+    tabId,
 }: {
     executionDefinition: IExecutionDefinition;
     csvRawRequest: IExportDefinitionVisualizationObjectRequestPayload;
@@ -32,6 +35,10 @@ export function prepareCsvRawExecutionDefinition({
     insightParameterValues: IInsightParameterValue[];
     widget: ExtendedDashboardWidget | undefined;
     commonDateFilterId: string | undefined;
+    /**
+     * Local identifier of the widget's tab. When known, only the stored parameters of that tab apply.
+     */
+    tabId?: string;
 }): IExecutionDefinition {
     const withFilters = applyExportFilters(
         executionDefinition,
@@ -40,7 +47,7 @@ export function prepareCsvRawExecutionDefinition({
         widget,
         commonDateFilterId,
     );
-    return applyExportParameters(withFilters, csvRawRequest, insightParameterValues);
+    return applyExportParameters(withFilters, csvRawRequest, insightParameterValues, tabId);
 }
 
 function applyExportFilters(
@@ -52,18 +59,20 @@ function applyExportFilters(
 ): IExecutionDefinition {
     const filters = csvRawRequest?.content?.filters;
 
-    if (!filters?.length || !insight) {
+    // an empty stored list is a choice of no dashboard filter, so it replaces the live filters too
+    if (!filters || !insight) {
         return executionDefinition;
     }
 
     const executionFilters = exportRequestFiltersToExecutionFilters(filters, widget);
-
-    if (!executionFilters.length) {
-        return executionDefinition;
-    }
-
+    const dateDataSet = isInsightWidget(widget) ? widget.dateDataSet : undefined;
     const baseFilters = insight.insight?.filters ?? [];
-    const mergedFilters = mergeFilters(baseFilters, executionFilters, commonDateFilterId);
+    const mergedFilters = mergeFilters(
+        baseFilters,
+        // All time is not stored; put first, it yields to a stored date filter of the same date data set
+        dateDataSet ? [newAllTimeFilter(dateDataSet), ...executionFilters] : executionFilters,
+        commonDateFilterId,
+    );
 
     return {
         ...executionDefinition,
@@ -77,12 +86,17 @@ function applyExportParameters(
     executionDefinition: IExecutionDefinition,
     csvRawRequest: IExportDefinitionVisualizationObjectRequestPayload,
     insightParameterValues: IInsightParameterValue[],
+    tabId: string | undefined,
 ): IExecutionDefinition {
-    const stored = Object.values(csvRawRequest?.content?.parametersByTab ?? {}).flat();
+    const parametersByTab = csvRawRequest?.content?.parametersByTab ?? {};
+    const tabEntry = tabId && Object.hasOwn(parametersByTab, tabId) ? parametersByTab[tabId] : undefined;
+    // a schedule that sends more than one object stores the overrides of every tab with each export
+    const stored = tabId ? (tabEntry ?? []) : Object.values(parametersByTab).flat();
     const parameterValues = mergeParameterValues(insightParameterValues, exportParametersToValues(stored));
 
     if (parameterValues.length === 0) {
-        return executionDefinition;
+        // only an emptied entry of the widget's tab drops the live values, a missing entry keeps them
+        return tabEntry ? withoutParameterValues(executionDefinition) : executionDefinition;
     }
 
     return {
@@ -92,6 +106,14 @@ function applyExportParameters(
             parameterValues,
         },
     };
+}
+
+function withoutParameterValues(executionDefinition: IExecutionDefinition): IExecutionDefinition {
+    if (!executionDefinition.executionConfig?.parameterValues) {
+        return executionDefinition;
+    }
+    const { parameterValues: _parameterValues, ...executionConfig } = executionDefinition.executionConfig;
+    return { ...executionDefinition, executionConfig };
 }
 
 // Overlay overrides onto base by ref; override wins, base order preserved (`Map.set` on an existing

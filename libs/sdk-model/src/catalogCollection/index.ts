@@ -34,12 +34,10 @@ export interface ICatalogCollectionResolution {
  *
  * @alpha
  */
-export interface ICatalogCollectionFolder<
-    TObject extends ICatalogCollectionObject = ICatalogCollectionObject,
-> {
+export interface ICatalogCollectionFolder {
     ref: IdentifierRef;
     title: string;
-    items: CatalogCollectionNode<TObject>[];
+    items: CatalogCollectionNode[];
 }
 
 /**
@@ -69,18 +67,14 @@ export interface ICatalogCollectionObject {
  *
  * @alpha
  */
-export type CatalogCollectionNode<TObject extends ICatalogCollectionObject = ICatalogCollectionObject> =
-    | ICatalogCollectionFolder<TObject>
-    | TObject;
+export type CatalogCollectionNode = ICatalogCollectionFolder | ICatalogCollectionObject;
 
 /**
  * Type guard for a folder node of a catalog collection tree.
  *
  * @alpha
  */
-export function isCatalogCollectionFolder<TObject extends ICatalogCollectionObject>(
-    node: CatalogCollectionNode<TObject>,
-): node is ICatalogCollectionFolder<TObject> {
+export function isCatalogCollectionFolder(node: CatalogCollectionNode): node is ICatalogCollectionFolder {
     return "items" in node;
 }
 

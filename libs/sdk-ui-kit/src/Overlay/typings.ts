@@ -73,6 +73,13 @@ export interface IOverlayProps<T> {
     onMouseUp?: (e: MouseEvent<HTMLDivElement>) => void;
     zIndex?: number | undefined;
     ensureVisibility?: boolean;
+
+    /**
+     * Element that receives the overlay content instead of document.body. Read once, when the overlay mounts.
+     * Set it to an element inside a modal dialog to keep the overlay in the dialog's accessibility tree.
+     * The overlay keeps document coordinates. Inside a fixed-positioned ancestor, use positionType "sameAsTarget".
+     */
+    portalContainer?: HTMLElement | null;
 }
 
 /**

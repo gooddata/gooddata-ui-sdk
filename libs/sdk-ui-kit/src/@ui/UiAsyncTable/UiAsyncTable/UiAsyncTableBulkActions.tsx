@@ -40,13 +40,23 @@ export function UiAsyncTableBulkActions({ bulkActions }: IUiAsyncTableBulkAction
                     />
                 )}
                 alignPoints={[{ align: "bl tl" }]}
+                returnFocusTo={buttonRef}
                 renderBody={({ closeDropdown }) => (
                     <UiAutofocus>
                         <DropdownList
                             id={ASYNC_TABLE_BULK_ACTIONS_MENU_ID}
                             items={bulkActions}
-                            renderItem={({ item }) => (
+                            closeDropdown={closeDropdown}
+                            onKeyDownSelect={(item) => {
+                                item.onClick();
+                                closeDropdown();
+                            }}
+                            renderItem={({ item, id, activate, ariaPosInSet, ariaSetSize }) => (
                                 <UiAsyncTableDropdownItem
+                                    id={id}
+                                    onMouseMove={activate}
+                                    ariaPosInSet={ariaPosInSet}
+                                    ariaSetSize={ariaSetSize}
                                     label={item.label}
                                     onClick={() => {
                                         item.onClick();

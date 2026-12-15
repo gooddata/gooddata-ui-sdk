@@ -484,6 +484,7 @@ export type {
     IDialogListItem,
     IDialogListItemBase,
     IDialogListItemComponentProps,
+    IDialogListKeyboardNavigation,
     IDialogListProps,
 } from "./Dialog/DialogList/typings.js";
 // StylingEditorDialog exports
@@ -1234,6 +1235,7 @@ export type { IUiTagsProps, IUiTagDef } from "./@ui/UiTags/types.js";
 export { UiTag, type UiTagProps, type IUiTagAccessibilityConfig } from "./@ui/UiTag/UiTag.js";
 
 export { UiPopover, type IUiPopoverProps } from "./@ui/UiPopover/UiPopover.js";
+export { portalRootAttributes } from "./@ui/@utils/portalRoot.js";
 
 export { UiFloatingElement } from "./@ui/UiFloatingElement/UiFloatingElement.js";
 export { useFloatingPosition } from "./@ui/UiFloatingElement/useFloatingPosition.js";
@@ -1311,13 +1313,26 @@ export { UiComboboxList, type IUiComboboxListProps } from "./@ui/UiCombobox/UiCo
 export {
     UiComboboxListItem,
     UiComboboxListItemLabel,
+    UiComboboxListItemSecondaryText,
     UiComboboxListItemCreatableLabel,
     type IUiComboboxListItemProps,
     type UiComboboxListItemLabelProps,
+    type UiComboboxListItemSecondaryTextProps,
     type UiComboboxListItemCreatableLabelProps,
 } from "./@ui/UiCombobox/UiComboboxListItem.js";
 export { useComboboxState } from "./@ui/UiCombobox/UiComboboxContext.js";
-export type { IUiComboboxOption, IUiComboboxParams, IUiComboboxState } from "./@ui/UiCombobox/types.js";
+export type {
+    IUiComboboxOption,
+    IUiComboboxParams,
+    IUiComboboxState,
+    UiComboboxInputChangeReason,
+} from "./@ui/UiCombobox/types.js";
+
+export {
+    UiAwsRegionCombobox,
+    type IUiAwsRegionComboboxProps,
+} from "./@ui/UiAwsRegionCombobox/UiAwsRegionCombobox.js";
+export { isAwsRegionCode } from "./@ui/UiAwsRegionCombobox/awsRegions.js";
 
 export { UiAutocomplete } from "./@ui/UiAutocomplete/UiAutocomplete.js";
 export type {

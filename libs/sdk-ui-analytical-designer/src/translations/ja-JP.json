@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "クエリーサイズの上限を超えた",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "レポートが許容量を超えるデータを処理しようとした（{limit} ）。",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "データ量を減らすには、データセットやメトリックの数を減らしてレポートを簡素化するか、フィルタを適用して範囲を絞り込みます。",
+    "dashboard.message.previous_period_open_range.header": "前の期間との比較は利用できません",
+    "dashboard.message.previous_period_open_range.description": "開始日と終了日を含む日付範囲が必要です。",
     "dashboard.message.execute_protected_report.header": "このレポートを見る権限がありません",
     "dashboard.message.execute_protected_report.description": "管理者に連絡してください.",
     "dashboard.message.unsupported_config.header": "比較に対応していません",

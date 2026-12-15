@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Limite de taille de la requête dépassée",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "Le Rapport a tenté de traiter plus de données que ce qui était autorisé (plus de {limit}).",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "Pour réduire le volume des données, simplifiez le Rapport en utilisant moins d’Ensembles de données et de métriques, ou appliquez des Filtres pour réduire le champ d’application.",
+    "dashboard.message.previous_period_open_range.header": "La comparaison avec la période précédente n’est pas disponible",
+    "dashboard.message.previous_period_open_range.description": "Elle nécessite une plage de dates avec un début et une fin.",
     "dashboard.message.execute_protected_report.header": "Vous n’êtes pas autorisé à consulter ce rapport",
     "dashboard.message.execute_protected_report.description": "Contactez votre administrateur.",
     "dashboard.message.unsupported_config.header": "Comparaison non prise en charge",

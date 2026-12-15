@@ -25,6 +25,7 @@ const draftState = vi.hoisted(() => ({
     widget: { identifier: "widget-a" } as { identifier: string } | undefined,
     multipleAttachments: false,
     attachmentWidgets: undefined as Array<{ widget: { identifier: string } }> | undefined,
+    writtenExportKeys: undefined as string[] | undefined,
 }));
 
 const { S3_CHANNEL } = vi.hoisted(() => {
@@ -59,6 +60,18 @@ vi.mock("./ScheduledExportDraftContext.js", () => ({
     useScheduledExportDraft: () => ({ editedAutomation: draftState.editedAutomation }),
 }));
 
+vi.mock("./ScheduledExportFilterWritesContext.js", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("./ScheduledExportFilterWritesContext.js")>();
+    return {
+        ...actual,
+        useHasDialogWrittenExportFilters: () =>
+            draftState.writtenExportKeys &&
+            ((exportDefinition: Parameters<typeof actual.getExportDefinitionKey>[0]) =>
+                draftState.writtenExportKeys!.includes(actual.getExportDefinitionKey(exportDefinition))),
+    };
+});
+
+import { getExportDefinitionKey } from "./ScheduledExportFilterWritesContext.js";
 import { type IUseSaveScheduledEmailCallbacks } from "./types.js";
 import { useSaveScheduledEmailToBackend } from "./useSaveScheduledEmailToBackend.js";
 
@@ -386,6 +399,12 @@ describe("useSaveScheduledEmailToBackend — stored 'all values' filters", () =>
         },
     });
 
+    function markWritten(...exportDefinitions: unknown[]) {
+        draftState.writtenExportKeys = exportDefinitions.map((exportDefinition) =>
+            getExportDefinitionKey(exportDefinition as Parameters<typeof getExportDefinitionKey>[0]),
+        );
+    }
+
     it("strips them from the dialog's own export only and keeps the other widget's export unchanged", async () => {
         saveScheduledEmailMock.mockResolvedValue(existingAutomation);
         const own = xlsxDefinition("widget-a");
@@ -517,6 +536,7 @@ describe("useSaveScheduledEmailToBackend — stored 'all values' filters", () =>
                 };
                 const attached = xlsxDefinition("widget-b");
                 const unrelated = xlsxDefinition("widget-c");
+                markWritten(dashboardDefinition, attached, unrelated);
                 const { result } = renderSaveHook({
                     ...existingAutomation,
                     exportDefinitions: [dashboardDefinition, attached, unrelated],
@@ -536,7 +556,86 @@ describe("useSaveScheduledEmailToBackend — stored 'all values' filters", () =>
                 draftState.widget = { identifier: "widget-a" };
                 draftState.multipleAttachments = false;
                 draftState.attachmentWidgets = undefined;
+                draftState.writtenExportKeys = undefined;
             }
+        });
+    });
+
+    describe("with multiple attachments, when a stored schedule is edited", () => {
+        const dashboardDefinition = () => ({
+            id: "pdf-dash",
+            type: "exportDefinition",
+            requestPayload: {
+                type: "dashboard",
+                fileName: "dash",
+                format: "PDF",
+                content: { dashboard: "dash-1", filters: [valueFilter, allValuesFilter] },
+            },
+        });
+
+        async function saveWithWrittenExports(
+            writtenExportIds: string[],
+            automation: IAutomationMetadataObject | IAutomationMetadataObjectDefinition = existingAutomation,
+        ) {
+            draftState.widget = undefined;
+            draftState.multipleAttachments = true;
+            draftState.attachmentWidgets = [
+                { widget: { identifier: "widget-a" } },
+                { widget: { identifier: "widget-b" } },
+            ];
+            try {
+                saveScheduledEmailMock.mockResolvedValue(existingAutomation);
+                createScheduledEmailMock.mockResolvedValue(createdAutomation);
+                const definitions = [
+                    dashboardDefinition(),
+                    xlsxDefinition("widget-a"),
+                    xlsxDefinition("widget-b"),
+                ];
+                markWritten(...definitions.filter((definition) => writtenExportIds.includes(definition.id)));
+                const { result } = renderSaveHook({
+                    ...automation,
+                    exportDefinitions: definitions,
+                } as unknown as IAutomationMetadataObject);
+
+                await act(async () => {
+                    result.current.handleSaveScheduledEmail();
+                });
+
+                const mock = automation.id ? saveScheduledEmailMock : createScheduledEmailMock;
+                return {
+                    definitions,
+                    saved: mock.mock.calls.at(-1)![0].exportDefinitions as unknown as typeof definitions,
+                };
+            } finally {
+                draftState.widget = { identifier: "widget-a" };
+                draftState.multipleAttachments = false;
+                draftState.attachmentWidgets = undefined;
+                draftState.writtenExportKeys = undefined;
+            }
+        }
+
+        it("keeps the stored filters of the exports whose filters the dialog did not write", async () => {
+            const { definitions, saved } = await saveWithWrittenExports([]);
+
+            expect(saved).toEqual(definitions);
+        });
+
+        it("cleans every export the dialog wrote the filters of", async () => {
+            const { definitions, saved } = await saveWithWrittenExports(["pdf-dash", "xlsx-widget-b"]);
+
+            expect(saved[0].requestPayload.content.filters).toEqual([valueFilter]);
+            expect(saved[1]).toEqual(definitions[1]);
+            expect(saved[2].requestPayload.content.filters).toEqual([valueFilter]);
+        });
+
+        it("cleans every export of a new schedule", async () => {
+            const { saved } = await saveWithWrittenExports([], newAutomation);
+
+            expect(saved.map((d) => d.requestPayload.content.filters)).toEqual([
+                [valueFilter],
+                [valueFilter],
+                [valueFilter],
+            ]);
         });
     });
 });

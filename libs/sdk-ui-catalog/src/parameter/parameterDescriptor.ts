@@ -11,8 +11,8 @@ import {
     type IAsCodeMessages,
     defineAsCodeDescriptor,
     fixedIdentifierOf,
-    toAsCodeFailure,
 } from "../asCode/descriptor.js";
+import { toYamlAsCodeFailure } from "../asCode/yamlAsCodeFailure.js";
 import type { ICatalogItemParameter } from "../catalogItem/types.js";
 import { ObjectTypes } from "../objectType/constants.js";
 
@@ -82,7 +82,6 @@ function useParameterEditing(): IAsCodeEditing<IParameterMetadataObjectDefinitio
     return useMemo<IAsCodeEditing<IParameterMetadataObjectDefinition>>(
         () => ({
             completionSource,
-            syntaxErrorMessage: intl.formatMessage(errorMessages.syntax),
             // YAML maps 1:1 to the definition except a period's granularity name, so all have a code form.
             serialize: (definition) => ({
                 yaml: serializeParameterToYaml(definition),
@@ -95,8 +94,7 @@ function useParameterEditing(): IAsCodeEditing<IParameterMetadataObjectDefinitio
                 });
                 return result.isValid
                     ? { isValid: true, definition: toParameterMetadataDefinition(result.parameter) }
-                    : toAsCodeFailure(
-                          result,
+                    : toYamlAsCodeFailure(intl, result, () =>
                           intl.formatMessage(errorMessages[result.errorCode], {
                               type: result.type,
                               enabledTypes: intl.formatList(enabledTypes, { type: "conjunction" }),

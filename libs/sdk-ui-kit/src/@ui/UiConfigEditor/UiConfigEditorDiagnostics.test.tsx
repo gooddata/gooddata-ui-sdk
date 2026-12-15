@@ -101,6 +101,35 @@ describe("UiConfigEditor diagnostics", () => {
         await waitFor(() => expect(shownDiagnostics(container)).toHaveLength(1), LINTED);
     });
 
+    it("marks a range on text that does not parse", async () => {
+        const { container } = render(
+            <UiConfigEditor
+                value={"id: a\nto: 2026-10-02 10:\n"}
+                onChange={() => {}}
+                primaryLanguage="yaml"
+                languages={["yaml"]}
+                diagnostics={[{ range: { from: 10, to: 14 }, severity: "error", message: "Nested." }]}
+            />,
+        );
+
+        await waitFor(() => expect(shownDiagnostics(container)).toEqual(["error: 2026 Nested."]), LINTED);
+    });
+
+    it("marks no range while the value is displayed in another language", async () => {
+        const { container } = render(
+            <UiConfigEditor
+                value={VALUE}
+                onChange={() => {}}
+                language="yaml"
+                onLanguageChange={() => {}}
+                diagnostics={[WARNING, { range: { from: 4, to: 11 }, severity: "error", message: "Here." }]}
+            />,
+        );
+
+        await waitFor(() => expect(shownDiagnostics(container)).toHaveLength(1), LINTED);
+        expect(shownDiagnostics(container)[0]).toMatch(/^warning:/);
+    });
+
     it("keeps linting while the caller re-renders with new warnings of the same content", async () => {
         const { container } = render(<RerenderingEditor />);
 

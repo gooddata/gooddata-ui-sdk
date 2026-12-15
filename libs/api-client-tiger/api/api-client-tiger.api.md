@@ -1448,8 +1448,6 @@ export class ActionsExport extends ExportBaseAPI implements ActionsExportInterfa
     createImageExport(requestParameters: ActionsExportCreateImageExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     createPdfExport(requestParameters: ActionsExportCreatePdfExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     createRawExport(requestParameters: ActionsExportCreateRawExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
-    // @deprecated
-    createReportExport(requestParameters: ActionsExportCreateReportExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     createSlidesExport(requestParameters: ActionsExportCreateSlidesExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     createTabularExport(requestParameters: ActionsExportCreateTabularExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     getDocumentExport(requestParameters: ActionsExportGetDocumentExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
@@ -1459,10 +1457,6 @@ export class ActionsExport extends ExportBaseAPI implements ActionsExportInterfa
     getImageExportMetadata(requestParameters: ActionsExportGetImageExportMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     getMetadata(requestParameters: ActionsExportGetMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     getRawExport(requestParameters: ActionsExportGetRawExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
-    // @deprecated
-    getReportExport(requestParameters: ActionsExportGetReportExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
-    // @deprecated
-    getReportExportMetadata(requestParameters: ActionsExportGetReportExportMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     getSlidesExport(requestParameters: ActionsExportGetSlidesExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
     getSlidesExportMetadata(requestParameters: ActionsExportGetSlidesExportMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     getTabularExport(requestParameters: ActionsExportGetTabularExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
@@ -1482,9 +1476,6 @@ export function ActionsExport_CreatePdfExport(axios: AxiosInstance, basePath: st
 
 // @public
 export function ActionsExport_CreateRawExport(axios: AxiosInstance, basePath: string, requestParameters: ActionsExportCreateRawExportRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<ExportExportResponse>;
-
-// @public
-export function ActionsExport_CreateReportExport(axios: AxiosInstance, basePath: string, requestParameters: ActionsExportCreateReportExportRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<ExportExportResponse>;
 
 // @public
 export function ActionsExport_CreateSlidesExport(axios: AxiosInstance, basePath: string, requestParameters: ActionsExportCreateSlidesExportRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<ExportExportResponse>;
@@ -1514,12 +1505,6 @@ export function ActionsExport_GetMetadata(axios: AxiosInstance, basePath: string
 export function ActionsExport_GetRawExport(axios: AxiosInstance, basePath: string, requestParameters: ActionsExportGetRawExportRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<File>;
 
 // @public
-export function ActionsExport_GetReportExport(axios: AxiosInstance, basePath: string, requestParameters: ActionsExportGetReportExportRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<File>;
-
-// @public
-export function ActionsExport_GetReportExportMetadata(axios: AxiosInstance, basePath: string, requestParameters: ActionsExportGetReportExportMetadataRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<void>;
-
-// @public
 export function ActionsExport_GetSlidesExport(axios: AxiosInstance, basePath: string, requestParameters: ActionsExportGetSlidesExportRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<File>;
 
 // @public
@@ -1542,9 +1527,6 @@ export function ActionsExportAxiosParamCreator_CreatePdfExport(workspaceId: stri
 
 // @public
 export function ActionsExportAxiosParamCreator_CreateRawExport(workspaceId: string, exportRawExportRequest: ExportRawExportRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
-
-// @public
-export function ActionsExportAxiosParamCreator_CreateReportExport(workspaceId: string, exportReportExportRequest: ExportReportExportRequest, xGdcDebug?: boolean, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
 
 // @public
 export function ActionsExportAxiosParamCreator_CreateSlidesExport(workspaceId: string, exportSlidesExportRequest: ExportSlidesExportRequest, xGdcDebug?: boolean, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
@@ -1572,12 +1554,6 @@ export function ActionsExportAxiosParamCreator_GetMetadata(workspaceId: string, 
 
 // @public
 export function ActionsExportAxiosParamCreator_GetRawExport(workspaceId: string, exportId: string, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
-
-// @public
-export function ActionsExportAxiosParamCreator_GetReportExport(workspaceId: string, exportId: string, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
-
-// @public
-export function ActionsExportAxiosParamCreator_GetReportExportMetadata(workspaceId: string, exportId: string, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
 
 // @public
 export function ActionsExportAxiosParamCreator_GetSlidesExport(workspaceId: string, exportId: string, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
@@ -1620,13 +1596,6 @@ export interface ActionsExportCreatePdfExportRequest {
 export interface ActionsExportCreateRawExportRequest {
     readonly exportRawExportRequest: ExportRawExportRequest;
     readonly workspaceId: string;
-}
-
-// @public
-export interface ActionsExportCreateReportExportRequest {
-    readonly exportReportExportRequest: ExportReportExportRequest;
-    readonly workspaceId: string;
-    readonly xGdcDebug?: boolean;
 }
 
 // @public
@@ -1685,18 +1654,6 @@ export interface ActionsExportGetRawExportRequest {
 }
 
 // @public
-export interface ActionsExportGetReportExportMetadataRequest {
-    readonly exportId: string;
-    readonly workspaceId: string;
-}
-
-// @public
-export interface ActionsExportGetReportExportRequest {
-    readonly exportId: string;
-    readonly workspaceId: string;
-}
-
-// @public
 export interface ActionsExportGetSlidesExportMetadataRequest {
     readonly exportId: string;
     readonly workspaceId: string;
@@ -1721,8 +1678,6 @@ export interface ActionsExportInterface {
     createImageExport(requestParameters: ActionsExportCreateImageExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     createPdfExport(requestParameters: ActionsExportCreatePdfExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     createRawExport(requestParameters: ActionsExportCreateRawExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
-    // @deprecated
-    createReportExport(requestParameters: ActionsExportCreateReportExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     createSlidesExport(requestParameters: ActionsExportCreateSlidesExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     createTabularExport(requestParameters: ActionsExportCreateTabularExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     getDocumentExport(requestParameters: ActionsExportGetDocumentExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
@@ -1732,10 +1687,6 @@ export interface ActionsExportInterface {
     getImageExportMetadata(requestParameters: ActionsExportGetImageExportMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     getMetadata(requestParameters: ActionsExportGetMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     getRawExport(requestParameters: ActionsExportGetRawExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
-    // @deprecated
-    getReportExport(requestParameters: ActionsExportGetReportExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
-    // @deprecated
-    getReportExportMetadata(requestParameters: ActionsExportGetReportExportMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     getSlidesExport(requestParameters: ActionsExportGetSlidesExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
     getSlidesExportMetadata(requestParameters: ActionsExportGetSlidesExportMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     getTabularExport(requestParameters: ActionsExportGetTabularExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
@@ -5689,7 +5640,7 @@ export { AiExplorerConversation }
 export { AiExplorerConversation as GenAiApiExplorerConversation }
 
 // @public (undocumented)
-export interface AiExplorerConversationDetail {
+interface AiExplorerConversationDetail {
     'agents': Array<AiNamedRef>;
     // (undocumented)
     'feedback': AiExplorerConversationDetailFeedbackEnum | null;
@@ -5707,6 +5658,8 @@ export interface AiExplorerConversationDetail {
     'user': AiNamedRef;
     'workspace': AiNamedRef;
 }
+export { AiExplorerConversationDetail }
+export { AiExplorerConversationDetail as GenAiApiExplorerConversationDetail }
 
 // @public (undocumented)
 export type AiExplorerConversationDetailFeedbackEnum = 'POSITIVE' | 'NEGATIVE' | 'MIXED';
@@ -25919,26 +25872,6 @@ export interface ExportGetImageExport202ResponseInner {
 }
 
 // @public (undocumented)
-export interface ExportGetReportExport202ResponseInner {
-    // (undocumented)
-    'char'?: string;
-    // (undocumented)
-    'direct'?: boolean;
-    // (undocumented)
-    'double'?: number;
-    // (undocumented)
-    'float'?: number;
-    // (undocumented)
-    'int'?: number;
-    // (undocumented)
-    'long'?: number;
-    // (undocumented)
-    'readOnly'?: boolean;
-    // (undocumented)
-    'short'?: number;
-}
-
-// @public (undocumented)
 export interface ExportGetSlidesExport202ResponseInner {
     // (undocumented)
     'char'?: string;
@@ -26368,12 +26301,10 @@ export type ExportRelativeDateFilterRelativeDateFilterGranularityEnum = 'SECOND'
 
 // @public
 export interface ExportReportExportRequest {
-    'documentId'?: string;
+    'documentId': string;
     'fileName': string;
     'format': ExportReportExportRequestFormatEnum;
     'metadata'?: object | null;
-    // @deprecated
-    'reportId'?: string;
     'timezoneId'?: string | null;
 }
 
@@ -45429,7 +45360,9 @@ export { ObservabilityAi_GetObservabilityOverview as GenAiApi_GetObservabilityOv
 export { ObservabilityAi_GetObservabilityOverview }
 
 // @public
-export function ObservabilityAi_GetOrganizationConversation(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiGetOrganizationConversationRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerConversationDetail>;
+function ObservabilityAi_GetOrganizationConversation(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiGetOrganizationConversationRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerConversationDetail>;
+export { ObservabilityAi_GetOrganizationConversation as GenAiApi_GetOrganizationConversation }
+export { ObservabilityAi_GetOrganizationConversation }
 
 // @public
 function ObservabilityAi_GetOrganizationConversationSummary(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiGetOrganizationConversationSummaryRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerSummary>;
@@ -45437,7 +45370,9 @@ export { ObservabilityAi_GetOrganizationConversationSummary as GenAiApi_GetOrgan
 export { ObservabilityAi_GetOrganizationConversationSummary }
 
 // @public
-export function ObservabilityAi_ListOrganizationConversationItems(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiListOrganizationConversationItemsRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiConversationItemListResponse>;
+function ObservabilityAi_ListOrganizationConversationItems(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiListOrganizationConversationItemsRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiConversationItemListResponse>;
+export { ObservabilityAi_ListOrganizationConversationItems as GenAiApi_ListOrganizationConversationItems }
+export { ObservabilityAi_ListOrganizationConversationItems }
 
 // @public
 function ObservabilityAi_ListOrganizationConversations(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiListOrganizationConversationsRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerConversationPage>;
@@ -45481,9 +45416,11 @@ export function ObservabilityAiAxiosParamCreator_ListOrganizationConversationSte
 export function ObservabilityAiAxiosParamCreator_RemoveOrganizationConversationTag(conversationId: string, tag: string, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
 
 // @public
-export interface ObservabilityAiGetOrganizationConversationRequest {
+interface ObservabilityAiGetOrganizationConversationRequest {
     readonly conversationId: string;
 }
+export { ObservabilityAiGetOrganizationConversationRequest as GenAiApiGetOrganizationConversationRequest }
+export { ObservabilityAiGetOrganizationConversationRequest }
 
 // @public
 interface ObservabilityAiGetOrganizationConversationSummaryRequest {
@@ -45515,9 +45452,11 @@ export interface ObservabilityAiInterface {
 }
 
 // @public
-export interface ObservabilityAiListOrganizationConversationItemsRequest {
+interface ObservabilityAiListOrganizationConversationItemsRequest {
     readonly conversationId: string;
 }
+export { ObservabilityAiListOrganizationConversationItemsRequest as GenAiApiListOrganizationConversationItemsRequest }
+export { ObservabilityAiListOrganizationConversationItemsRequest }
 
 // @public
 interface ObservabilityAiListOrganizationConversationsRequest {
@@ -48717,21 +48656,12 @@ export function removeAxiosResponseCacheEntries(axiosInstance: AxiosInstance, id
 // @public
 export class ReportExportExport extends ExportBaseAPI implements ReportExportExportInterface {
     createDocumentExport(requestParameters: ReportExportExportCreateDocumentExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
-    // @deprecated
-    createReportExport(requestParameters: ReportExportExportCreateReportExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     getDocumentExport(requestParameters: ReportExportExportGetDocumentExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
     getDocumentExportMetadata(requestParameters: ReportExportExportGetDocumentExportMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
-    // @deprecated
-    getReportExport(requestParameters: ReportExportExportGetReportExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
-    // @deprecated
-    getReportExportMetadata(requestParameters: ReportExportExportGetReportExportMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 }
 
 // @public
 export function ReportExportExport_CreateDocumentExport(axios: AxiosInstance, basePath: string, requestParameters: ReportExportExportCreateDocumentExportRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<ExportExportResponse>;
-
-// @public
-export function ReportExportExport_CreateReportExport(axios: AxiosInstance, basePath: string, requestParameters: ReportExportExportCreateReportExportRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<ExportExportResponse>;
 
 // @public
 export function ReportExportExport_GetDocumentExport(axios: AxiosInstance, basePath: string, requestParameters: ReportExportExportGetDocumentExportRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<File>;
@@ -48740,16 +48670,7 @@ export function ReportExportExport_GetDocumentExport(axios: AxiosInstance, baseP
 export function ReportExportExport_GetDocumentExportMetadata(axios: AxiosInstance, basePath: string, requestParameters: ReportExportExportGetDocumentExportMetadataRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<void>;
 
 // @public
-export function ReportExportExport_GetReportExport(axios: AxiosInstance, basePath: string, requestParameters: ReportExportExportGetReportExportRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<File>;
-
-// @public
-export function ReportExportExport_GetReportExportMetadata(axios: AxiosInstance, basePath: string, requestParameters: ReportExportExportGetReportExportMetadataRequest, options?: AxiosRequestConfig, configuration?: ExportConfiguration): AxiosPromise<void>;
-
-// @public
 export function ReportExportExportAxiosParamCreator_CreateDocumentExport(workspaceId: string, exportReportExportRequest: ExportReportExportRequest, xGdcDebug?: boolean, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
-
-// @public
-export function ReportExportExportAxiosParamCreator_CreateReportExport(workspaceId: string, exportReportExportRequest: ExportReportExportRequest, xGdcDebug?: boolean, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
 
 // @public
 export function ReportExportExportAxiosParamCreator_GetDocumentExport(workspaceId: string, exportId: string, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
@@ -48758,20 +48679,7 @@ export function ReportExportExportAxiosParamCreator_GetDocumentExport(workspaceI
 export function ReportExportExportAxiosParamCreator_GetDocumentExportMetadata(workspaceId: string, exportId: string, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
 
 // @public
-export function ReportExportExportAxiosParamCreator_GetReportExport(workspaceId: string, exportId: string, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
-
-// @public
-export function ReportExportExportAxiosParamCreator_GetReportExportMetadata(workspaceId: string, exportId: string, options?: AxiosRequestConfig, configuration?: ExportConfiguration): Promise<ExportRequestArgs>;
-
-// @public
 export interface ReportExportExportCreateDocumentExportRequest {
-    readonly exportReportExportRequest: ExportReportExportRequest;
-    readonly workspaceId: string;
-    readonly xGdcDebug?: boolean;
-}
-
-// @public
-export interface ReportExportExportCreateReportExportRequest {
     readonly exportReportExportRequest: ExportReportExportRequest;
     readonly workspaceId: string;
     readonly xGdcDebug?: boolean;
@@ -48790,28 +48698,10 @@ export interface ReportExportExportGetDocumentExportRequest {
 }
 
 // @public
-export interface ReportExportExportGetReportExportMetadataRequest {
-    readonly exportId: string;
-    readonly workspaceId: string;
-}
-
-// @public
-export interface ReportExportExportGetReportExportRequest {
-    readonly exportId: string;
-    readonly workspaceId: string;
-}
-
-// @public
 export interface ReportExportExportInterface {
     createDocumentExport(requestParameters: ReportExportExportCreateDocumentExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
-    // @deprecated
-    createReportExport(requestParameters: ReportExportExportCreateReportExportRequest, options?: AxiosRequestConfig): AxiosPromise<ExportExportResponse>;
     getDocumentExport(requestParameters: ReportExportExportGetDocumentExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
     getDocumentExportMetadata(requestParameters: ReportExportExportGetDocumentExportMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
-    // @deprecated
-    getReportExport(requestParameters: ReportExportExportGetReportExportRequest, options?: AxiosRequestConfig): AxiosPromise<File>;
-    // @deprecated
-    getReportExportMetadata(requestParameters: ReportExportExportGetReportExportMetadataRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 }
 
 // @public

@@ -219,6 +219,8 @@ export function BubbleHeaderSeparator(input: IBubbleHeaderSeparatorProps): JSX.E
 // @internal (undocumented)
 export class BubbleHoverTrigger extends BubbleTrigger<IBubbleHoverTriggerProps> {
     // (undocumented)
+    componentDidUpdate(prevProps: IBubbleHoverTriggerProps): void;
+    // (undocumented)
     componentWillUnmount(): void;
     // (undocumented)
     static defaultProps: IBubbleHoverTriggerProps;
@@ -936,6 +938,8 @@ export interface IAccessibilityConfigBase {
     ariaLabelledBy?: AriaAttributes["aria-labelledby"];
     // (undocumented)
     ariaPressed?: AriaAttributes["aria-pressed"];
+    // (undocumented)
+    ariaRequired?: AriaAttributes["aria-required"];
     // (undocumented)
     role?: HTMLAttributes<HTMLElement>["role"];
 }
@@ -1953,7 +1957,7 @@ export function IconTrash(input: IIconProps): JSX.Element;
 export function IconTreeMap(input: IIconProps): JSX.Element;
 
 // @internal (undocumented)
-export type IconType = "aiAgent" | "aiAgentDisabled" | "brain" | "brainDisabled" | "check" | "checkCircle" | "certification" | "plus" | "plusCircle" | "sync" | "alert" | "alertPaused" | "close" | "cross" | "edit" | "crossCircle" | "question" | "chevronUp" | "chevronRight" | "chevronDown" | "chevronLeft" | "date" | "navigateUp" | "navigateDown" | "navigateRight" | "navigateLeft" | "download" | "slack" | "expand" | "exclamationCircle" | "infoCircle" | "book" | "visible" | "invisible" | "lock" | "unlock" | "ai" | "aiFill" | "drawer" | "drawerEmpty" | "prohibited" | "dropDown" | "dropRight" | "clock" | "clockPaused" | "questionMark" | "upload" | "expandRectangle" | "file" | "number" | "code" | "user" | "userPlus" | "users" | "magic" | "tab" | "pauseCircle" | "filter" | "timer" | "mail" | "envelope" | "copy" | "duplicate" | "rain" | "earth" | "globe" | "geoCollection" | "geoCollectionUpload" | "minimize" | "shrink" | "copyright" | "ellipsis" | "pencil" | "folder" | "folderSmall" | "folderPlus" | "trash" | "arrowUp" | "arrowRight" | "arrowDown" | "arrowLeft" | "levelUp" | "undo" | "redo" | "trendDown" | "trendUp" | "save" | "minus" | "minusCircle" | "percent" | "enter" | "enterRight" | "money" | "ghost" | "warning" | "home" | "settings" | "search" | "university" | "building" | "printer" | "picture" | "visualization" | "columnGroup" | "visualizationStack" | "richText" | "dashboard" | "metric" | "fact" | "ldmAttribute" | "ldmKey" | "ldmLabel" | "sharp" | "attribute" | "horn" | "cw" | "ccw" | "table" | "directionColumn" | "directionRow" | "alignLeft" | "alignCenter" | "alignRight" | "alignTop" | "alignMiddle" | "alignBottom" | "bold" | "italic" | "imageContain" | "imageCover" | "imageFill" | "header" | "genai" | "genai2" | "explainai" | "hiddenForAi" | "box" | "ellipsisVertical" | "list" | "numberList" | "bulletList" | "drillTo" | "hierarchy" | "lineage" | "report" | "history" | "history2" | "thumbsUp" | "thumbsDown" | "send" | "visualizationArea" | "visualizationTable" | "visualizationTreemap" | "visualizationScatter" | "visualizationDonut" | "visualizationHeadline" | "visualizationColumn" | "visualizationLine" | "visualizationPyramid" | "visualizationFunnel" | "visualizationHeatmap" | "visualizationBubble" | "visualizationPie" | "visualizationBar" | "visualizationCombo" | "visualizationBullet" | "visualizationWaterfall" | "visualizationDependencywheel" | "visualizationSankey" | "visualizationPushpin" | "visualizationRepeater" | "visualizationXirr" | "link" | "externalLink" | "click" | "fileXlsx" | "filePptx" | "filePdf" | "fileImage" | "fileCsvFormatted" | "fileCsvRaw" | "aiDocument" | "recommendation" | "streamUp" | "streamDown" | "stream" | "density" | "parameter" | "pin" | "unpin" | "speechBubble" | "pieChart" | "timezone" | "sidePanelCollapse" | "sidePanel" | "sidePanelExpand" | "lineStyle" | "lineStyleSolid" | "lineStyleDashed" | "lineStyleDotted" | "lineWidth1" | "lineWidth2" | "lineWidth3" | "lineWidth4" | "linear" | "spline" | "stepped" | "heading1" | "heading2" | "heading3" | "heading4" | "heading5" | "heading6" | "paragraphLarge" | "paragraphMedium" | "paragraphSmall" | "regenerateWithAi" | "directionHorizontal" | "directionVertical" | "levelUpArrow" | "stop" | "plusThin";
+export type IconType = "aiAgent" | "aiAgentDisabled" | "brain" | "brainDisabled" | "check" | "checkCircle" | "certification" | "plus" | "plusCircle" | "sync" | "alert" | "alertPaused" | "close" | "cross" | "edit" | "crossCircle" | "question" | "chevronUp" | "chevronRight" | "chevronDown" | "chevronLeft" | "date" | "navigateUp" | "navigateDown" | "navigateRight" | "navigateLeft" | "download" | "slack" | "expand" | "exclamationCircle" | "infoCircle" | "book" | "visible" | "invisible" | "lock" | "unlock" | "ai" | "aiFill" | "drawer" | "drawerEmpty" | "prohibited" | "dropDown" | "dropRight" | "clock" | "clockPaused" | "questionMark" | "upload" | "expandRectangle" | "file" | "number" | "code" | "user" | "userPlus" | "users" | "magic" | "tab" | "pauseCircle" | "filter" | "timer" | "mail" | "envelope" | "copy" | "duplicate" | "rain" | "earth" | "globe" | "geoCollection" | "geoCollectionUpload" | "minimize" | "shrink" | "copyright" | "ellipsis" | "pencil" | "folder" | "folderSmall" | "folderPlus" | "trash" | "arrowUp" | "arrowRight" | "arrowDown" | "arrowLeft" | "levelUp" | "undo" | "redo" | "trendDown" | "trendUp" | "save" | "minus" | "minusCircle" | "percent" | "enter" | "enterRight" | "money" | "ghost" | "warning" | "home" | "settings" | "search" | "university" | "building" | "printer" | "picture" | "visualization" | "columnGroup" | "visualizationStack" | "richText" | "dashboard" | "metric" | "fact" | "ldmAttribute" | "ldmKey" | "ldmLabel" | "sharp" | "attribute" | "horn" | "cw" | "ccw" | "table" | "directionColumn" | "directionRow" | "alignLeft" | "alignCenter" | "alignRight" | "alignTop" | "alignMiddle" | "alignBottom" | "bold" | "italic" | "imageContain" | "imageCover" | "imageFill" | "header" | "genai" | "genai2" | "explainai" | "hiddenForAi" | "box" | "ellipsisVertical" | "list" | "numberList" | "bulletList" | "drillTo" | "hierarchy" | "lineage" | "report" | "history" | "history2" | "thumbsUp" | "thumbsDown" | "send" | "visualizationArea" | "visualizationTable" | "visualizationTreemap" | "visualizationScatter" | "visualizationDonut" | "visualizationHeadline" | "visualizationColumn" | "visualizationLine" | "visualizationPyramid" | "visualizationFunnel" | "visualizationHeatmap" | "visualizationBubble" | "visualizationPie" | "visualizationBar" | "visualizationCombo" | "visualizationBullet" | "visualizationWaterfall" | "visualizationDependencywheel" | "visualizationSankey" | "visualizationPushpin" | "visualizationRepeater" | "visualizationXirr" | "link" | "externalLink" | "click" | "fileXlsx" | "filePptx" | "filePdf" | "fileImage" | "fileCsvFormatted" | "fileCsvRaw" | "aiDocument" | "recommendation" | "streamUp" | "streamDown" | "stream" | "density" | "parameter" | "pin" | "unpin" | "speechBubble" | "pieChart" | "timezone" | "sidePanelCollapse" | "sidePanel" | "sidePanelExpand" | "lineStyle" | "lineStyleSolid" | "lineStyleDashed" | "lineStyleDotted" | "lineWidth1" | "lineWidth2" | "lineWidth3" | "lineWidth4" | "linear" | "spline" | "stepped" | "heading1" | "heading2" | "heading3" | "heading4" | "heading5" | "heading6" | "paragraphLarge" | "paragraphMedium" | "paragraphSmall" | "regenerateWithAi" | "directionHorizontal" | "directionVertical" | "levelUpArrow" | "stop" | "plusThin" | "gauge";
 
 // @internal (undocumented)
 export function IconUndo(input: IIconProps): JSX.Element;
@@ -2256,6 +2260,7 @@ export interface IDialogBaseProps {
     shouldCloseOnClick?: (e: Event) => boolean;
     // (undocumented)
     shouldCloseOnEscape?: boolean;
+    stealFocusFrom?: readonly (string | HTMLElement)[];
     // (undocumented)
     submitOnEnterKey?: boolean;
 }
@@ -2317,10 +2322,17 @@ export interface IDialogListItemComponentProps<T extends IDialogListItem = IDial
     className?: string;
     // (undocumented)
     item: T;
+    keyboardNavigation?: IDialogListKeyboardNavigation<T>;
     // (undocumented)
     onClick?: (item: T) => void;
     // (undocumented)
     onDelete?: (item: T) => void;
+}
+
+// @internal
+export interface IDialogListKeyboardNavigation<T extends IDialogListItem = IDialogListItem> {
+    getDeleteButtonLabel: (item: T) => string;
+    getItemElementId: (item: T) => string;
 }
 
 // @internal (undocumented)
@@ -2337,6 +2349,7 @@ export interface IDialogListProps<T extends IDialogListItem = IDialogListItem> {
     itemComponent?: DialogListItemComponent<T>;
     // (undocumented)
     items: Array<T>;
+    keyboardNavigation?: IDialogListKeyboardNavigation<T>;
     // (undocumented)
     onItemClick?: (item: T) => void;
     // (undocumented)
@@ -2655,6 +2668,7 @@ export interface IDropdownProps {
     onToggle?: ((desiredState?: boolean) => void) | (() => void);
     // (undocumented)
     openOnInit?: boolean;
+    overlayPortalContainer?: HTMLElement | null;
     // (undocumented)
     overlayPositionType?: OverlayPositionType;
     // (undocumented)
@@ -2921,6 +2935,8 @@ export interface IFileValidationRules {
 
 // @internal (undocumented)
 export interface IFilterGroupItemProps {
+    // @beta
+    ariaDescription?: string;
     // @beta
     buttonRef?: Ref<HTMLElement>;
     // @alpha
@@ -3764,6 +3780,8 @@ export interface IInvertableSelectRenderStatusBarProps<T> {
 // @internal (undocumented)
 export interface IInvertableSelectSearchBarProps {
     // (undocumented)
+    ariaLabel?: string;
+    // (undocumented)
     className?: string;
     // (undocumented)
     isSmall?: boolean;
@@ -4343,6 +4361,10 @@ export interface IMenuAccessibilityConfig extends IAccessibilityConfigBase {
     // (undocumented)
     ariaHasPopup?: "true" | "false" | "menu" | "listbox" | "tree" | "grid" | "dialog";
     // (undocumented)
+    ariaPosInSet?: AriaAttributes["aria-posinset"];
+    // (undocumented)
+    ariaSetSize?: AriaAttributes["aria-setsize"];
+    // (undocumented)
     id?: string;
     // (undocumented)
     role?: "menu" | "menuitem" | "separator" | "presentation";
@@ -4690,6 +4712,7 @@ export interface IOverlayProps<T> {
     onMouseOver?: (e: MouseEvent_2<HTMLDivElement>) => void;
     // (undocumented)
     onMouseUp?: (e: MouseEvent_2<HTMLDivElement>) => void;
+    portalContainer?: HTMLElement | null;
     positionType?: OverlayPositionType;
     resizeObserverThreshold?: number;
     // (undocumented)
@@ -4937,10 +4960,14 @@ export interface IRegion {
 
 // @internal (undocumented)
 export interface IRenderDropdownListItemProps<T> {
+    activate?: () => void;
+    ariaPosInSet?: number;
+    ariaSetSize?: number;
     // (undocumented)
     focused?: boolean;
     // (undocumented)
     height: number;
+    id?: string;
     // (undocumented)
     isFirst: boolean;
     // (undocumented)
@@ -5162,6 +5189,9 @@ export const isArrowDownKey: (event: KeyboardEvent_2) => boolean;
 export const isArrowKey: (event: KeyboardEvent_2) => boolean;
 
 // @internal
+export function isAwsRegionCode(text: string): boolean;
+
+// @internal
 export function isClickInsideOwnSubtree(target: Element | null, ownFloating: Element | null): boolean;
 
 // @internal (undocumented)
@@ -5230,6 +5260,7 @@ export const isDateDatasetHeader: (obj: unknown) => obj is IDateDatasetHeader;
 export interface ISearchResultsAnnouncementProps {
     announcementDelay?: number;
     noResultsText?: string;
+    resultsText?: (count: number) => string;
     resultValues?: string[];
     totalResults: number | undefined;
 }
@@ -6424,6 +6455,17 @@ export interface IUiAvatarProps {
     size?: number;
 }
 
+// @internal
+export interface IUiAwsRegionComboboxProps {
+    accessibilityConfig?: Pick<IAccessibilityConfigBase, "ariaLabel" | "ariaLabelledBy" | "ariaDescribedBy" | "ariaRequired">;
+    dataTestId?: string;
+    id?: string;
+    isError?: boolean;
+    onChange: (value: string) => void;
+    size?: SizeSmall | SizeMedium;
+    value: string;
+}
+
 // @internal (undocumented)
 export interface IUiBadgeProps {
     // (undocumented)
@@ -6703,8 +6745,10 @@ export interface IUiComboboxInputProps {
     accessibilityConfig?: IAccessibilityConfigBase;
     // (undocumented)
     autoFocus?: boolean;
+    clearButtonLabel?: string;
     // (undocumented)
     dataTestId?: string;
+    id?: string;
     isError?: boolean;
     name?: string;
     // (undocumented)
@@ -6715,7 +6759,11 @@ export interface IUiComboboxInputProps {
     onFocus?: (event: FocusEvent_2<HTMLInputElement>) => void;
     // (undocumented)
     onKeyDown?: (event: KeyboardEvent_2<HTMLInputElement>) => void;
+    openOnInputClick?: boolean;
     placeholder?: string;
+    showChevron?: boolean;
+    showSelectedOption?: boolean;
+    size?: SizeSmall | SizeMedium;
 }
 
 // @internal (undocumented)
@@ -6737,18 +6785,23 @@ export interface IUiComboboxOption {
     creatable?: boolean;
     // (undocumented)
     disabled?: boolean;
+    group?: string;
     // (undocumented)
     id: string;
     // (undocumented)
     label: string;
+    secondaryText?: string;
 }
 
 // @internal (undocumented)
 export interface IUiComboboxParams {
+    autoHighlight?: boolean;
     creatable?: boolean;
     defaultValue?: string;
-    onValueChange?: (value: string) => void;
+    onSelectedOptionChange?: (option: IUiComboboxOption | undefined) => void;
+    onValueChange?: (value: string, reason: UiComboboxInputChangeReason) => void;
     options: IUiComboboxOption[];
+    selectedOptionId?: string | null;
     value?: string;
 }
 
@@ -6756,6 +6809,7 @@ export interface IUiComboboxParams {
 export interface IUiComboboxPopupProps {
     // (undocumented)
     children?: ReactNode;
+    emptyMessage?: ReactNode;
     // (undocumented)
     style?: CSSProperties;
 }
@@ -6775,6 +6829,7 @@ export interface IUiComboboxState {
     anchorRef: RefObject<HTMLElement | null>;
     // (undocumented)
     availableOptions: IUiComboboxOption[];
+    clear: () => void;
     // (undocumented)
     creatable: boolean;
     // (undocumented)
@@ -6818,15 +6873,23 @@ export interface IUiConfigEditorContextMenuProps {
 }
 
 // @internal
-export interface IUiConfigEditorDiagnostic {
-    // (undocumented)
-    message: string;
-    part?: string;
-    path: ReadonlyArray<string | number>;
-    // (undocumented)
+export type IUiConfigEditorDiagnostic = {
     severity: "error" | "warning";
+    message: string;
+} & ({
+    path: ReadonlyArray<string | number>;
+    part?: string;
     target?: "key";
-}
+    range?: never;
+} | {
+    range: {
+        readonly from: number;
+        readonly to: number;
+    };
+    path?: never;
+    part?: never;
+    target?: never;
+});
 
 // @internal
 export interface IUiConfigEditorLabels {
@@ -6884,6 +6947,8 @@ export interface IUiConfirmDialogProps extends IUiConfirmDialogCardProps {
 export interface IUiControlButtonProps {
     // (undocumented)
     "data-testid"?: string;
+    ariaDescribedBy?: string;
+    ariaDescription?: string;
     ariaLabel?: string;
     // (undocumented)
     buttonId?: string;
@@ -7156,6 +7221,8 @@ export interface IUiFocusHelperConnectors<T extends HTMLElement = HTMLElement> {
     element?: T | null;
     // (undocumented)
     onKeyDown?: (e: KeyboardEvent_2) => void;
+    // (undocumented)
+    onKeyDownCapture?: (e: KeyboardEvent_2) => void;
     // (undocumented)
     ref?: Ref<T>;
 }
@@ -7975,6 +8042,7 @@ export interface IUiObjectShareDialogProps extends IUiObjectShareDialogCardProps
 
 // @internal (undocumented)
 export interface IUiPagedVirtualListImperativeHandle<T> {
+    scrollIndexIntoView?: (index: number) => void;
     // (undocumented)
     scrollToItem: (item: T) => void;
 }
@@ -7991,6 +8059,7 @@ export interface IUiPagedVirtualListProps<T> {
     customKeyboardNavigationHandler?: (event: KeyboardEvent_2<Element>) => void;
     // (undocumented)
     focusedAction?: string;
+    focusedIndex?: number;
     // (undocumented)
     focusedItem?: T;
     getIsItemDisabled?: (item: T) => boolean;
@@ -8644,6 +8713,7 @@ export interface IUiTextInputIconAfterButton {
     ariaLabel: string;
     icon: IconType;
     onClick: () => void;
+    tabIndex?: number;
 }
 
 // @internal (undocumented)
@@ -8662,6 +8732,7 @@ export interface IUiTextInputProps {
     errorMessage?: string;
     iconAfter?: IconType;
     iconBefore?: IconType;
+    id?: string;
     // (undocumented)
     inputRef?: Ref<HTMLInputElement>;
     isError?: boolean;
@@ -8676,7 +8747,10 @@ export interface IUiTextInputProps {
     onIconAfter?: IUiTextInputIconAfterButton;
     onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
     placeholder?: string;
+    readOnly?: boolean;
+    secondaryText?: string;
     size?: SizeSmall | SizeMedium | SizeLarge;
+    trailing?: ReactNode;
     type?: "text" | "search" | "email" | "url";
     value: string;
     wrapperRef?: Ref<HTMLDivElement>;
@@ -9002,6 +9076,7 @@ export interface IUiTooltipProps {
     accessibilityConfig?: IAccessibilityConfigBase;
     accessibilityHidden?: boolean;
     anchor: ReactNode;
+    anchorRole?: "none";
     anchorWrapperStyles?: CSSProperties;
     arrowPlacement?: TooltipArrowPlacement;
     behaviour?: "tooltip" | "popover";
@@ -9760,6 +9835,11 @@ export function permissionLevelMessage(level: PermissionMenuLevel): MessageDescr
 // @internal
 export type PermissionMenuLevel = "VIEW" | "SHARE" | "EDIT";
 
+// @internal
+export const portalRootAttributes: {
+    readonly "data-gd-portal-root": "";
+};
+
 // @internal (undocumented)
 export type PositionPoint = `${VerticalPosition}-${HorizontalPosition}`;
 
@@ -10198,6 +10278,9 @@ export function UiAutofocus(input: {
 // @internal
 export function UiAvatar(input: IUiAvatarProps): JSX.Element;
 
+// @internal
+export const UiAwsRegionCombobox: ForwardRefExoticComponent<IUiAwsRegionComboboxProps & RefAttributes<HTMLInputElement>>;
+
 // @internal (undocumented)
 export function UiBadge(input: IUiBadgeProps): JSX.Element;
 
@@ -10236,7 +10319,10 @@ export function UiCombobox(input: IUiComboboxProps): JSX.Element;
 // @internal
 export const UiComboboxInput: ForwardRefExoticComponent<IUiComboboxInputProps & RefAttributes<HTMLInputElement>>;
 
-// @internal (undocumented)
+// @internal
+export type UiComboboxInputChangeReason = "input" | "selectOption" | "blur" | "clear" | "reset";
+
+// @internal
 export function UiComboboxList(input: IUiComboboxListProps): JSX.Element;
 
 // @internal (undocumented)
@@ -10253,6 +10339,12 @@ export function UiComboboxListItemLabel(props: UiComboboxListItemLabelProps): JS
 
 // @internal (undocumented)
 export type UiComboboxListItemLabelProps = HTMLAttributes<HTMLSpanElement>;
+
+// @internal
+export function UiComboboxListItemSecondaryText(props: UiComboboxListItemSecondaryTextProps): JSX.Element;
+
+// @internal
+export type UiComboboxListItemSecondaryTextProps = HTMLAttributes<HTMLSpanElement>;
 
 // @internal (undocumented)
 export function UiComboboxPopup(input: IUiComboboxPopupProps): JSX.Element | null;

@@ -56,7 +56,7 @@ const DEFAULT_RANGE_BY_GRANULARITY: Record<PeriodRangePickerGranularity, IPeriod
 function renderPicker(
     granularity: PeriodRangePickerGranularity,
     range: IPeriodRange = DEFAULT_RANGE_BY_GRANULARITY[granularity],
-    withoutApply = false,
+    ignoreEnter = false,
     weekStart?: "Monday" | "Sunday",
     dateFormat?: string,
     customRangeHint?: ReactNode,
@@ -71,7 +71,7 @@ function renderPicker(
                 onRangeChange={onRangeChange}
                 isMobile={false}
                 submitForm={submitForm}
-                withoutApply={withoutApply}
+                ignoreEnter={ignoreEnter}
                 weekStart={weekStart}
                 dateFormat={dateFormat}
                 customRangeHint={customRangeHint}
@@ -94,7 +94,7 @@ function renderPicker(
 function renderControlledPicker(
     granularity: PeriodRangePickerGranularity,
     initialRange: IPeriodRange,
-    withoutApply = false,
+    ignoreEnter = false,
     dateFormat?: string,
     onValidityChange?: (isValid: boolean) => void,
 ): { onRangeChange: ReturnType<typeof vi.fn>; submitForm: ReturnType<typeof vi.fn> } {
@@ -113,7 +113,7 @@ function renderControlledPicker(
                 }}
                 isMobile={false}
                 submitForm={submitForm}
-                withoutApply={withoutApply}
+                ignoreEnter={ignoreEnter}
                 dateFormat={dateFormat}
                 onValidityChange={onValidityChange}
             />
@@ -870,7 +870,7 @@ describe("PeriodRangePicker", () => {
         });
     });
 
-    describe("withoutApply", () => {
+    describe("ignoreEnter", () => {
         beforeEach(() => {
             vi.useFakeTimers();
         });
@@ -887,7 +887,7 @@ describe("PeriodRangePicker", () => {
             expect(submitForm).not.toHaveBeenCalled();
         });
 
-        it("does not submit when withoutApply is true, even on Enter", () => {
+        it("does not submit when ignoreEnter is set, even on Enter", () => {
             const { submitForm } = renderPicker("GDC.time.date", { from: undefined, to: undefined }, true);
             openPicker();
             const [startInput, endInput] = getFields();
@@ -913,7 +913,7 @@ describe("PeriodRangePicker", () => {
         });
     });
 
-    describe("Enter commits the whole range in INDIVIDUAL mode", () => {
+    describe("Enter commits the whole range without ignoreEnter", () => {
         beforeEach(() => {
             vi.useFakeTimers();
         });
@@ -984,7 +984,7 @@ describe("PeriodRangePicker", () => {
             expect(submitForm).not.toHaveBeenCalled();
         });
 
-        it("stays inert on Enter when withoutApply (ALL_AT_ONCE) is true", () => {
+        it("stays inert on Enter when ignoreEnter is set", () => {
             const { onRangeChange, submitForm } = renderPicker(
                 "GDC.time.date",
                 { from: undefined, to: undefined },
@@ -997,10 +997,34 @@ describe("PeriodRangePicker", () => {
             typeIntoField(endInput, "2026-03-10");
             const callsBeforeEnter = onRangeChange.mock.calls.length;
             fireEvent.keyDown(startInput, { key: "Enter", code: "Enter" });
-            // Tab already committed "start" - blur commits regardless of withoutApply; Enter itself stays inert.
+            // Tab already committed "start" - blur commits regardless of ignoreEnter; Enter itself stays inert.
             expect(onRangeChange).toHaveBeenCalledTimes(callsBeforeEnter);
             vi.runAllTimers();
             expect(submitForm).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ["the deprecated withoutApply when ignoreEnter is not set", undefined, true, false],
+            ["ignoreEnter over the deprecated withoutApply", false, true, true],
+        ])("follows %s", (_case, ignoreEnter, withoutApply, isSubmitted) => {
+            const submitForm = vi.fn();
+            render(
+                IntlDecorator(
+                    <PeriodRangePickerImpl
+                        granularity="GDC.time.date"
+                        range={{ from: "2026-03-02", to: "2026-03-10" }}
+                        onRangeChange={vi.fn()}
+                        isMobile={false}
+                        submitForm={submitForm}
+                        ignoreEnter={ignoreEnter}
+                        withoutApply={withoutApply}
+                    />,
+                ),
+            );
+            const [startInput] = getFields();
+            fireEvent.keyDown(startInput, { key: "Enter", code: "Enter" });
+            vi.runAllTimers();
+            expect(submitForm).toHaveBeenCalledTimes(isSubmitted ? 1 : 0);
         });
     });
 
@@ -2081,7 +2105,7 @@ describe("PeriodRangePicker", () => {
             expect(startInput.value).toBe("2026-03-01");
         });
 
-        it("leaves Enter fully inert in ALL_AT_ONCE - the caret stays put and blur still commits", () => {
+        it("leaves Enter fully inert with ignoreEnter - the caret stays put and blur still commits", () => {
             const { onRangeChange, submitForm } = renderControlledPicker(
                 "GDC.time.date",
                 { from: undefined, to: "2026-05-31" },

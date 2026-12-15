@@ -44,6 +44,7 @@ export const DialogBase = memo<IDialogBaseProps>(function DialogBase({
     returnFocusTo,
     shouldCloseOnEscape = false,
     returnFocusAfterClose = false,
+    stealFocusFrom,
     isModal = true,
     focusCheckFn = defaultFocusCheckFn,
 }) {
@@ -82,7 +83,7 @@ export const DialogBase = memo<IDialogBaseProps>(function DialogBase({
     return (
         <UiFocusManager
             enableFocusTrap={isModal}
-            enableAutofocus={autofocusOnOpen ? { initialFocus, refocusKey } : false}
+            enableAutofocus={autofocusOnOpen ? { initialFocus, refocusKey, stealFocusFrom } : false}
             enableReturnFocusOnUnmount={returnFocusAfterClose ? { returnFocusTo } : false}
             focusCheckFn={focusCheckFn}
         >
@@ -104,11 +105,7 @@ export const DialogBase = memo<IDialogBaseProps>(function DialogBase({
                  * the page's region, so each toast is announced exactly once.
                  */}
                 {isAriaModal ? <ScreenReaderToast /> : null}
-                {isAriaModal ? (
-                    <UiModalOwnerProvider modal={dialog}>{content}</UiModalOwnerProvider>
-                ) : (
-                    content
-                )}
+                <UiModalOwnerProvider modal={isAriaModal ? dialog : null}>{content}</UiModalOwnerProvider>
             </div>
         </UiFocusManager>
     );

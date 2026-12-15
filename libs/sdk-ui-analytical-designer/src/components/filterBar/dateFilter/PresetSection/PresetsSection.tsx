@@ -64,6 +64,9 @@ function getFilteredCalendarPresets(
     return presets;
 }
 
+const isStaticPeriodOption = (option: DateFilterOption) =>
+    isAbsoluteDateFilterForm(option) || isUiAbsoluteGranularityDateFilterForm(option);
+
 export interface IPresetsSectionProps {
     filter: IDateFilterOption;
     /** the local identifier saved with the stored filter's period, which as-code keys the filter by */
@@ -120,6 +123,9 @@ export function PresetsSection({
     onPeriodRangeValidityChange,
 }: IPresetsSectionProps) {
     const { filterOption: currentFilterOption } = filter;
+    // The option the filter was opened with. The static or relative period picked after the other one or a
+    // preset shows it again.
+    const [openedOption] = useState(currentFilterOption);
     const { supportedDateFilterPresets, supportedChronologicalGranularities } = useSupportedDateFilterPresets(
         relativeDateFilterPresets,
         dateDataset,
@@ -198,11 +204,7 @@ export function PresetsSection({
     );
 
     // the static period is days, or whole weeks, months, quarters or years
-    const staticPeriodOption =
-        isAbsoluteDateFilterForm(currentFilterOption) ||
-        isUiAbsoluteGranularityDateFilterForm(currentFilterOption)
-            ? currentFilterOption
-            : undefined;
+    const staticPeriodOption = isStaticPeriodOption(currentFilterOption) ? currentFilterOption : undefined;
     const displayFloatingRange = isRelativeDateFilterForm(currentFilterOption);
     const displayExcludePeriod = DateFilterHelpers.canExcludeCurrentPeriod(currentFilterOption);
 
@@ -227,11 +229,15 @@ export function PresetsSection({
             if (isRelativeDateFilterForm(newlySelectedPreset)) {
                 const isFiscal = fiscalTabsConfig.showTabs && selectedTab === "fiscal";
                 const correctedOption = ensureCompatibleGranularity(
-                    newlySelectedPreset as IUiRelativeDateFilterForm,
+                    (isRelativeDateFilterForm(openedOption)
+                        ? openedOption
+                        : newlySelectedPreset) as IUiRelativeDateFilterForm,
                     filteredGranularities,
                     isFiscal,
                 );
                 onUserChange({ filterOption: correctedOption, excludeCurrentPeriod: false });
+            } else if (isStaticPeriodOption(newlySelectedPreset) && isStaticPeriodOption(openedOption)) {
+                onUserChange({ filterOption: openedOption, excludeCurrentPeriod: false });
             } else {
                 onUserChange({ filterOption: newlySelectedPreset, excludeCurrentPeriod: false });
             }
