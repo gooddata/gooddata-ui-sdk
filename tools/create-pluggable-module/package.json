@@ -1,6 +1,6 @@
 {
     "name": "@gooddata/create-pluggable-module",
-    "version": "11.73.0-alpha.2",
+    "version": "11.73.0-alpha.4",
     "description": "Scaffolder for GoodData pluggable applications. Invoked via `npm init @gooddata/pluggable-module`.",
     "license": "MIT",
     "author": "GoodData Corporation",
@@ -34,8 +34,9 @@
         "_phase:build": "npm run build",
         "_phase:test": "npm run test-once",
         "_phase:validate": "npm run validate",
-        "build": "npm-run-all -p build-check build-ts",
+        "build": "npm-run-all -p build-check build-ts build-check-templates-ts6",
         "build-check": "tsc",
+        "build-check-templates-ts6": "node scripts/check-templates-ts6.mjs",
         "build-ts": "tsc -p tsconfig.build.json",
         "clean": "../../common/scripts/clean-command-state.sh && rm -rf ci dist esm coverage *.log tsconfig.tsbuildinfo",
         "format-check": "oxfmt --check .",
@@ -75,6 +76,7 @@
         "oxlint-tsgolint": "7.0.2001",
         "tslib": "2.8.1",
         "typescript": "7.0.2",
+        "typescript-6": "npm:typescript@6.0.3",
         "vite": "8.3.5",
         "vitest": "5.0.4"
     },

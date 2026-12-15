@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "Tiện ích",
     "automations.attachments.formats.ariaLabel": "{count, plural, other {# định dạng}}: {formats}",
     "automations.attachments.loading": "Đang tải tệp đính kèm…",
+    "automations.attachments.restrictedWidget": "Bạn không có quyền truy cập",
+    "automations.attachments.untitled": "Không có tiêu đề",
     "automations.attachments.format.dashboard.pdf": "Ảnh chụp nhanh (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "Bộ trang chiếu (.pdf)",
     "automations.attachments.format.dashboard.pptx": "Bộ trang chiếu (.pptx)",

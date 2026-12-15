@@ -1,5 +1,7 @@
 // (C) 2022-2026 GoodData Corporation
 
+import { useRef } from "react";
+
 import { useIntl } from "react-intl";
 
 import { type DateFilterGranularity, type WeekStart } from "@gooddata/sdk-model";
@@ -9,7 +11,10 @@ import {
     type IUiAbsoluteDateFilterForm,
     type IUiAbsoluteGranularityDateFilterForm,
 } from "@gooddata/sdk-ui-filters";
-import { AbsoluteDateFilterForm } from "@gooddata/sdk-ui-filters/internal";
+import {
+    AbsoluteDateFilterForm,
+    createGranularityTabsKeyboardHandler,
+} from "@gooddata/sdk-ui-filters/internal";
 
 const NO_GRANULARITIES: DateFilterGranularity[] = [];
 
@@ -46,9 +51,12 @@ export function StaticDateRange({
     onPeriodRangeValidityChange,
 }: IStaticDateRangeProps) {
     const intl = useIntl();
+    const granularityTabsRef = useRef<HTMLDivElement>(null);
+    // Arrow keys, Home and End move the focus between the granularity tabs, as in the dashboard date filter.
+    const handleKeyDown = createGranularityTabsKeyboardHandler({ tabGranularityRef: granularityTabsRef });
     return (
         <div className="subsection-wrap">
-            <div className="subsection">
+            <div className="subsection" onKeyDown={handleKeyDown}>
                 <IntlWrapper locale={intl.locale}>
                     <AbsoluteDateFilterForm
                         selectedFilterOption={selectedFilter}
@@ -63,6 +71,7 @@ export function StaticDateRange({
                         isGranularityEnabled={isGranularityEnabled}
                         availableGranularities={availableGranularities}
                         onPeriodRangeValidityChange={onPeriodRangeValidityChange}
+                        granularityTabsRef={granularityTabsRef}
                     />
                 </IntlWrapper>
             </div>

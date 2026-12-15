@@ -8986,6 +8986,7 @@ export interface IScheduledEmailDialogAttachmentOption {
 // @beta
 export interface IScheduledEmailDialogAttachmentOptionGroup {
     options: IScheduledEmailDialogAttachmentOption[];
+    tabId?: string;
     tabTitle?: string;
     type: "dashboard" | "widgets";
 }

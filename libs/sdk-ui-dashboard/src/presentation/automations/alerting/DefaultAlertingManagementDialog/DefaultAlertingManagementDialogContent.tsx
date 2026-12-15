@@ -26,6 +26,7 @@ import { AUTOMATIONS_COLUMN_CONFIG, AUTOMATIONS_MAX_HEIGHT } from "../../../cons
 import { DASHBOARD_DIALOG_OVERS_Z_INDEX } from "../../../constants/zIndex.js";
 import { useAlertingManagementDialogContext } from "../../contexts/AlertingManagementDialogContext.js";
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
+import { useManagementDialogReturnFocus } from "../../shared/hooks/useManagementDialogReturnFocus.js";
 import { type AutomationDashboardUrlBuilder } from "../../shared/types.js";
 import { ALERTING_DIALOG_ID } from "../DefaultAlertingDialog/constants.js";
 import { useAlertingDialogAccessibility } from "../hooks/useAlertingDialogAccessibility.js";
@@ -110,6 +111,22 @@ export function DefaultAlertingManagementDialogContent({
         [customDashboardUrlBuilder, isEmbedded, externalRecipientOverride],
     );
 
+    const { listContainerRef, createButtonId, rememberCreateOpener, rememberEditOpener, initialFocus } =
+        useManagementDialogReturnFocus(isAlertDialogOpen);
+
+    const handleAdd = useCallback(() => {
+        rememberCreateOpener();
+        onAdd?.();
+    }, [onAdd, rememberCreateOpener]);
+
+    const handleEdit = useCallback(
+        (alert: IAutomationMetadataObject) => {
+            rememberEditOpener();
+            onEdit(alert);
+        },
+        [onEdit, rememberEditOpener],
+    );
+
     const titleElementId = useId();
 
     return (
@@ -127,6 +144,7 @@ export function DefaultAlertingManagementDialogContent({
             returnFocusTo={returnFocusTo}
             returnFocusAfterClose
             refocusKey={isAlertDialogOpen}
+            initialFocus={initialFocus}
         >
             <OverlayControllerProvider overlayController={overlayController}>
                 <div className="gd-notifications-channels-management-dialog-title">
@@ -135,7 +153,7 @@ export function DefaultAlertingManagementDialogContent({
                     </Typography>
                 </div>
                 <ContentDivider className="gd-content-divider--no-spacing" />
-                <div className="gd-notifications-channels-content">
+                <div className="gd-notifications-channels-content" ref={listContainerRef}>
                     <Automations
                         workspace={workspace}
                         timezone={timezone}
@@ -145,7 +163,7 @@ export function DefaultAlertingManagementDialogContent({
                         maxHeight={AUTOMATIONS_MAX_HEIGHT}
                         isMobileView={isMobile}
                         tableVariant="small"
-                        editAutomation={onEdit}
+                        editAutomation={handleEdit}
                         preselectedFilters={{
                             dashboard: dashboardId
                                 ? [{ value: dashboardId, label: dashboardTitle }]
@@ -162,7 +180,8 @@ export function DefaultAlertingManagementDialogContent({
                         renderToolbarCustomElement={() =>
                             managementDialogContext.widgetRef && canCreateAutomation ? (
                                 <CreateButton
-                                    onClick={onAdd}
+                                    id={createButtonId}
+                                    onClick={handleAdd}
                                     hasMetrics={hasMetrics}
                                     label={intl.formatMessage({
                                         id: messages.alertingManagementCreateNew.id,
@@ -203,6 +222,7 @@ export function DefaultAlertingManagementDialogContent({
 }
 
 interface ICreateButtonProps {
+    id: string;
     onClick?: () => void;
     hasMetrics: boolean;
     label: string;
@@ -210,12 +230,13 @@ interface ICreateButtonProps {
     accessibilityConfig?: IButtonAccessibilityConfig;
 }
 
-function CreateButton({ onClick, hasMetrics, label, tooltipContent }: ICreateButtonProps) {
+function CreateButton({ id, onClick, hasMetrics, label, tooltipContent }: ICreateButtonProps) {
     return (
         <UiTooltip
             optimalPlacement
             anchor={
                 <Button
+                    id={id}
                     onClick={onClick}
                     size="small"
                     className="gd-button-action s-add-alert-button"

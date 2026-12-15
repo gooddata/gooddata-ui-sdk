@@ -2,8 +2,8 @@
 
 import { type ReactNode } from "react";
 
-import { type CatalogCollectionNode, isCatalogCollectionFolder, serializeObjRef } from "@gooddata/sdk-model";
-import { type ICatalogCollectionPlacedObject } from "@gooddata/sdk-ui-ext";
+import { isCatalogCollectionFolder, serializeObjRef } from "@gooddata/sdk-model";
+import { type CatalogCollectionTreeNode, type ICatalogCollectionTree } from "@gooddata/sdk-ui-ext";
 
 import { type IOrganizedCatalogItem } from "../../typings/catalog.js";
 
@@ -12,50 +12,75 @@ import { type ICatalogListRow } from "./CatalogList.js";
 import { CatalogListItemContainer } from "./item/CatalogListItemContainer.js";
 
 const TREE_LEVEL_INDENT = 16;
+export const CATCH_ALL_KEY = "catalogCollectionCatchAll";
 
-type CollectionTreeNode = CatalogCollectionNode<ICatalogCollectionPlacedObject<IOrganizedCatalogItem>>;
-
-export function createCollectionTreeRows(tree: CollectionTreeNode[]): ICatalogListRow[] {
-    const rows: ICatalogListRow[] = [];
-    appendNodeRows(rows, tree, 0, "");
-    return rows;
+interface ICollectionTreeRowsInput {
+    tree: ICatalogCollectionTree<IOrganizedCatalogItem>;
+    catchAllTitle: string;
+    isFolderExpanded: (folderKey: string) => boolean;
+    onFolderExpandChange: (folderKey: string, isExpanded: boolean) => void;
 }
 
-function appendNodeRows(
-    rows: ICatalogListRow[],
-    nodes: CollectionTreeNode[],
-    depth: number,
-    parentKey: string,
-) {
-    for (const node of nodes) {
-        if (isCatalogCollectionFolder(node)) {
-            const key = serializeObjRef(node.ref);
-            rows.push({
-                key,
-                element: (
-                    <CollectionTreeRow depth={depth}>
-                        <CatalogGroup
-                            name={node.title}
-                            id={key}
-                            isExpanded
-                            isLoading={false}
-                            onClick={ignoreFolderClick}
-                        />
-                    </CollectionTreeRow>
-                ),
-            });
-            appendNodeRows(rows, node.items, depth + 1, key);
-        } else {
-            rows.push({
-                key: `${parentKey}_${serializeObjRef(node.ref)}`,
-                element: (
-                    <CollectionTreeRow depth={depth}>
-                        <CatalogListItemContainer item={node.item} />
-                    </CollectionTreeRow>
-                ),
-            });
+export function createCollectionTreeRows({
+    tree,
+    catchAllTitle,
+    isFolderExpanded,
+    onFolderExpandChange,
+}: ICollectionTreeRowsInput): ICatalogListRow[] {
+    const rows: ICatalogListRow[] = [];
+
+    function appendNodeRows(
+        nodes: CatalogCollectionTreeNode<IOrganizedCatalogItem>[],
+        depth: number,
+        parentKey: string,
+    ) {
+        for (const node of nodes) {
+            if (isCatalogCollectionFolder(node)) {
+                appendFolderRows(serializeObjRef(node.ref), node.title, node.items, depth);
+            } else {
+                rows.push({
+                    key: `${parentKey}_${serializeObjRef(node.ref)}`,
+                    element: (
+                        <CollectionTreeRow depth={depth}>
+                            <CatalogListItemContainer item={node.item} />
+                        </CollectionTreeRow>
+                    ),
+                });
+            }
         }
     }
+
+    function appendFolderRows(
+        key: string,
+        title: string,
+        items: CatalogCollectionTreeNode<IOrganizedCatalogItem>[],
+        depth: number,
+    ) {
+        const isExpanded = isFolderExpanded(key);
+        rows.push({
+            key,
+            element: (
+                <CollectionTreeRow depth={depth}>
+                    <CatalogGroup
+                        name={title}
+                        id={key}
+                        isExpanded={isExpanded}
+                        isLoading={false}
+                        onClick={() => onFolderExpandChange(key, !isExpanded)}
+                    />
+                </CollectionTreeRow>
+            ),
+        });
+        if (isExpanded) {
+            appendNodeRows(items, depth + 1, key);
+        }
+    }
+
+    appendNodeRows(tree.nodes, 0, "");
+    if (tree.catchAll.length > 0) {
+        appendFolderRows(CATCH_ALL_KEY, catchAllTitle, tree.catchAll, 0);
+    }
+    return rows;
 }
 
 interface ICollectionTreeRowProps {
@@ -66,5 +91,3 @@ interface ICollectionTreeRowProps {
 function CollectionTreeRow({ depth, children }: ICollectionTreeRowProps) {
     return <div style={{ paddingLeft: depth * TREE_LEVEL_INDENT }}>{children}</div>;
 }
-
-function ignoreFolderClick() {}

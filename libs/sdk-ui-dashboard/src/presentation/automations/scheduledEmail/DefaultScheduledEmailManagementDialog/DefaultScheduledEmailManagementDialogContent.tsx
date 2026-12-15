@@ -1,6 +1,6 @@
 // (C) 2022-2026 GoodData Corporation
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 
 import cx from "classnames";
 import { defineMessage, useIntl } from "react-intl";
@@ -30,6 +30,7 @@ import {
 import { DASHBOARD_DIALOG_OVERS_Z_INDEX } from "../../../constants/zIndex.js";
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { useScheduledEmailManagementDialogContext } from "../../contexts/ScheduledEmailManagementDialogContext.js";
+import { useManagementDialogReturnFocus } from "../../shared/hooks/useManagementDialogReturnFocus.js";
 import { type AutomationDashboardUrlBuilder } from "../../shared/types.js";
 import { SCHEDULED_EMAIL_DIALOG_ID } from "../DefaultScheduledEmailDialog/constants.js";
 import { useScheduleEmailDialogAccessibility } from "../hooks/useScheduleEmailDialogAccessibility.js";
@@ -112,23 +113,22 @@ export function DefaultScheduledEmailManagementDialogContent({
         [customDashboardUrlBuilder, isEmbedded, externalRecipientOverride],
     );
 
-    const createButtonId = useId();
-    // When the create dialog closes, focus goes back to the "Create new" button that opened it.
-    const [focusCreateButton, setFocusCreateButton] = useState(false);
+    const { listContainerRef, createButtonId, rememberCreateOpener, rememberEditOpener, initialFocus } =
+        useManagementDialogReturnFocus(isEditDialogOpen);
 
     // Do not forward the click event: `onAdd` accepts an optional target widget, and the event
     // object would be mistaken for it.
     const handleAdd = useCallback(() => {
-        setFocusCreateButton(true);
+        rememberCreateOpener();
         onAdd?.();
-    }, [onAdd]);
+    }, [onAdd, rememberCreateOpener]);
 
     const handleEdit = useCallback(
         (scheduledEmail: IAutomationMetadataObject) => {
-            setFocusCreateButton(false);
+            rememberEditOpener();
             onEdit(scheduledEmail);
         },
-        [onEdit],
+        [onEdit, rememberEditOpener],
     );
 
     const titleElementId = useId();
@@ -149,7 +149,7 @@ export function DefaultScheduledEmailManagementDialogContent({
             returnFocusAfterClose
             returnFocusTo={returnFocusTo}
             refocusKey={isEditDialogOpen}
-            initialFocus={focusCreateButton && !isEditDialogOpen ? createButtonId : undefined}
+            initialFocus={initialFocus}
         >
             <OverlayControllerProvider overlayController={overlayController}>
                 <div className="gd-notifications-channels-management-dialog-title">
@@ -158,7 +158,7 @@ export function DefaultScheduledEmailManagementDialogContent({
                     </Typography>
                 </div>
                 <ContentDivider className="gd-content-divider--no-spacing" />
-                <div className="gd-notifications-channels-content">
+                <div className="gd-notifications-channels-content" ref={listContainerRef}>
                     <Automations
                         workspace={workspace}
                         timezone={timezone}

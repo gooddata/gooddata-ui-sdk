@@ -1,5 +1,7 @@
 // (C) 2026 GoodData Corporation
 
+import { useEffect } from "react";
+
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -291,5 +293,69 @@ describe("useInsightPagedList", () => {
             { page: 0, createdBy: [AUTHOR], metaInclude: ["permissions"] },
             { page: 0, createdBy: undefined, metaInclude: ["permissions"] },
         ]);
+    });
+
+    it("keeps the all tab after the search is cleared", async () => {
+        const { backend, calls } = createBackend();
+
+        // the dashboard insight list re-runs loadInitialItems whenever its identity changes
+        const { result } = renderHook(() => {
+            const list = useInsightPagedList({ backend, workspaceId: "workspace", author: AUTHOR, tabsIds });
+            const { loadInitialItems } = list;
+            useEffect(() => loadInitialItems(), [loadInitialItems]);
+            return list;
+        });
+
+        await waitFor(() => expect(result.current.items).toHaveLength(PAGE_SIZE));
+        expect(result.current.selectedTabId).toBe(tabsIds.all);
+
+        act(() => result.current.onSearch("a"));
+        await waitFor(() => expect(calls.length).toBeGreaterThan(2), { timeout: 2000 });
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(result.current.items).toHaveLength(PAGE_SIZE);
+
+        const callsBeforeClear = calls.length;
+        act(() => result.current.onSearch(""));
+        await waitFor(() => expect(calls.length).toBeGreaterThan(callsBeforeClear), { timeout: 2000 });
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+        expect(result.current.selectedTabId).toBe(tabsIds.all);
+        expect(calls[calls.length - 1].createdBy).toBeUndefined();
+        expect(result.current.items).toHaveLength(PAGE_SIZE);
+        expect(result.current.totalItemsCount).toBe(TOTAL_INSIGHTS);
+    });
+
+    it("keeps the selected tab when the initial load runs again", async () => {
+        const { backend, calls } = createBackend();
+
+        const { result, rerender } = renderHook(
+            ({ tags }: { tags: string[] }) => {
+                const list = useInsightPagedList({
+                    backend,
+                    workspaceId: "workspace",
+                    author: AUTHOR,
+                    tabsIds,
+                    tags,
+                });
+                const { loadInitialItems } = list;
+                useEffect(() => loadInitialItems(), [loadInitialItems]);
+                return list;
+            },
+            { initialProps: { tags: ["a"] } },
+        );
+
+        await waitFor(() => expect(result.current.items).toHaveLength(PAGE_SIZE));
+        expect(result.current.selectedTabId).toBe(tabsIds.all);
+
+        const callsBeforeRerender = calls.length;
+        rerender({ tags: ["b"] });
+        await waitFor(() => expect(calls.length).toBeGreaterThan(callsBeforeRerender));
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+        expect(result.current.selectedTabId).toBe(tabsIds.all);
+        expect(calls[calls.length - 1].createdBy).toBeUndefined();
+        expect(result.current.items).toHaveLength(PAGE_SIZE);
+        expect(result.current.totalItemsCount).toBe(TOTAL_INSIGHTS);
     });
 });

@@ -1,4 +1,4 @@
-// (C) 2023-2025 GoodData Corporation
+// (C) 2023-2026 GoodData Corporation
 
 import { type ReactNode } from "react";
 
@@ -23,6 +23,7 @@ export function ErrorDialog({ dialogTitle, children, onClose }: IErrorDialogProp
             className="gd-share-dialog gd-share-dialog-add-users gd-user-management-dialog-view s-user-management-view-mode"
             displayCloseButton
             onClose={onClose}
+            shouldCloseOnEscape
             accessibilityConfig={{ titleElementId }}
         >
             <div className="gd-dialog-header-wrapper">

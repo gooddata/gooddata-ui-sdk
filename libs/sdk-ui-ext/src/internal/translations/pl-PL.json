@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "Widżety",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# format} few {# formaty} many {# formatów} other {# formatu}}: {formats}",
     "automations.attachments.loading": "Ładowanie załączników…",
+    "automations.attachments.restrictedWidget": "Nie masz dostępu",
+    "automations.attachments.untitled": "Bez tytułu",
     "automations.attachments.format.dashboard.pdf": "Migawka (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "Prezentacja (.pdf)",
     "automations.attachments.format.dashboard.pptx": "Prezentacja (.pptx)",

@@ -121,6 +121,44 @@ describe("BubbleTrigger", () => {
 
             expect(screen.queryByText("Bubble with some content")).toBeInTheDocument();
         });
+
+        it("should hide a visible bubble when it gets disabled", () => {
+            const { rerender } = renderBubbleHoverTrigger({});
+
+            fireEvent.mouseEnter(screen.getByText("Hover me"));
+            advanceBy(SHOW_DELAY);
+            expect(screen.queryByText("Bubble with some content")).toBeInTheDocument();
+
+            rerender(
+                <BubbleHoverTrigger enabled={false}>
+                    <div>Hover me</div>
+                    {renderBubble()}
+                </BubbleHoverTrigger>,
+            );
+
+            expect(screen.queryByText("Bubble with some content")).not.toBeInTheDocument();
+        });
+
+        it("should cancel a pending show when it gets disabled", () => {
+            const { rerender } = renderBubbleHoverTrigger({});
+
+            fireEvent.mouseEnter(screen.getByText("Hover me"));
+            rerender(
+                <BubbleHoverTrigger enabled={false}>
+                    <div>Hover me</div>
+                    {renderBubble()}
+                </BubbleHoverTrigger>,
+            );
+            advanceBy(SHOW_DELAY);
+            rerender(
+                <BubbleHoverTrigger enabled>
+                    <div>Hover me</div>
+                    {renderBubble()}
+                </BubbleHoverTrigger>,
+            );
+
+            expect(screen.queryByText("Bubble with some content")).not.toBeInTheDocument();
+        });
     });
 
     describe("BubbleFocusTrigger", () => {

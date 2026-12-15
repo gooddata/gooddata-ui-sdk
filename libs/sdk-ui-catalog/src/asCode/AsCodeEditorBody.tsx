@@ -25,8 +25,9 @@ type Props = {
 
 /**
  * The editor half of {@link AsCodeDialog}, split into its own module so the dialog can `lazy()`-load
- * it: this keeps CodeMirror out of the eager catalog bundle. The completion source,
- * validation and syntax-error copy come from the entity's descriptor, so this stays entity-agnostic.
+ * it: this keeps CodeMirror out of the eager catalog bundle. The completion source and validation
+ * come from the entity's descriptor, so this stays entity-agnostic. The validation also marks syntax
+ * errors, so the parser that gates saving is the one that marks them.
  *
  * YAML is both the only language on offer and the primary one, so the kit editor never converts
  * anything: the text the user sees — comments, formatting and all — is exactly what `onChange`
@@ -64,16 +65,19 @@ export function AsCodeEditorBody({
             label={label}
             disabled={disabled}
             readOnly={readOnly}
-            labels={{
-                autoFormat: intl.formatMessage(messages.autoFormat),
-                syntaxError: editing.syntaxErrorMessage,
-            }}
+            labels={{ autoFormat: intl.formatMessage(messages.autoFormat) }}
         />
     );
 }
 
 function inlineDiagnostics(result: AsCodeValidation<unknown>): IUiConfigEditorDiagnostic[] {
-    return result.isValid || result.path === undefined
+    if (result.isValid) {
+        return [];
+    }
+    if (result.range !== undefined) {
+        return [{ range: result.range, severity: "error", message: result.error }];
+    }
+    return result.path === undefined
         ? []
         : [{ path: result.path, target: result.target, severity: "error", message: result.error }];
 }

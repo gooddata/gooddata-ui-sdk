@@ -117,13 +117,26 @@ definition:
         });
     });
 
-    it("rejects YAML syntax errors", () => {
-        const result = validate("id: [foo");
+    it.each([
+        ["MINUTE", "2026-10-02 10:"],
+        ["SECOND", "2026-10-02 10:30:"],
+    ])("places the syntax error of a %s period typed up to a colon", (granularity, to) => {
+        const value = `definition:\n  type: DATE_RANGE\n  defaultValue:\n    granularity: ${granularity}\n    to: ${to}\n`;
 
-        expect(result).toEqual({
+        expect(validate(value)).toEqual({
             isValid: false,
             errorCode: "syntax",
+            range: { from: 79, to: 80 },
+            syntaxError: {
+                line: 5,
+                column: 9,
+                reason: "Nested mappings are not allowed in compact mappings",
+            },
         });
+    });
+
+    it("rejects a syntax error the parser cannot place", () => {
+        expect(validate("id: *missing")).toEqual({ isValid: false, errorCode: "syntax" });
     });
 
     it("rejects invalid top-level structure (plain scalar)", () => {

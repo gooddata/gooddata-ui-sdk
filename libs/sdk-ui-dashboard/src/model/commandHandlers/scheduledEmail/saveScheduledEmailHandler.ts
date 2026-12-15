@@ -37,7 +37,12 @@ export function* saveScheduledEmailHandler(
         prepareRawExportExecutions,
         ctx,
         scheduledEmail.exportDefinitions,
-        { skipUnavailableWidgets: true, widgetIds: rawExportWidgetIds },
+        {
+            skipUnavailableWidgets: true,
+            // the command documents that a save without the list covers the open tab only
+            openTabOnly: !rawExportWidgetIds,
+            widgetIds: rawExportWidgetIds,
+        },
     );
 
     yield call(saveScheduledEmail, ctx, scheduledEmail, rawExportExecutions);

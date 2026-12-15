@@ -123,6 +123,12 @@ export interface IUiTooltipProps {
     anchorWrapperStyles?: CSSProperties;
 
     /**
+     * Role of the anchor wrapper element. Use "none" when the wrapper sits in a container
+     * that allows only specific child roles, for example a menu.
+     */
+    anchorRole?: "none";
+
+    /**
      * Close the tooltip when the anchor is clicked. Uncontrolled mode only.
      * @defaultValue false
      */

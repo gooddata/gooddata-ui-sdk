@@ -22,8 +22,8 @@ import {
     isLocationIconEnabled as isLocationIconEnabledSelector,
 } from "../../../services/reference_point_service.js";
 import {
-    getAvailableItems,
-    getHLLFilteredCatalogItems,
+    getCatalogPanelAvailableItems,
+    getCatalogPanelItems,
     getUpdatedItemsCount,
     isDateItemAvailable,
     isLoadingGroups as isLoadingGroupsSelector,
@@ -47,8 +47,8 @@ export function useCatalogSearch() {
     const showDateItem = useSelector(isDateItemAvailable);
     const isLoadingGroups = useSelector(isLoadingGroupsSelector);
     const isLoadingItems = useSelector(isLoadingItemsSelector);
-    const items = useSelector(getAvailableItems);
-    const allItems = useSelector(getHLLFilteredCatalogItems);
+    const items = useSelector(getCatalogPanelAvailableItems);
+    const allItems = useSelector(getCatalogPanelItems);
     const isLocationIconEnabled = useSelector(isLocationIconEnabledSelector);
     const geoLabelType = useSelector(getActiveGeoLabelType);
     const updatedItemsCount = useSelector(getUpdatedItemsCount);
@@ -192,4 +192,9 @@ export function useCatalogSearchResults(
         visualProps,
         listProps,
     };
+}
+
+export function createCatalogSearchPredicate(query: string) {
+    const queryUpper = query.toUpperCase();
+    return (candidate: { title: string }) => query === "" || matcher(candidate, queryUpper);
 }

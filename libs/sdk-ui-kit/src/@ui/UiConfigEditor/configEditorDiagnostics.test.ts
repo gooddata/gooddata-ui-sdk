@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { getPathDiagnostics } from "./configEditorDiagnostics.js";
+import { getPathDiagnostics, getRangeDiagnostics } from "./configEditorDiagnostics.js";
 import { convertText } from "./configEditorLanguage.js";
 
 const json = JSON.stringify(
@@ -112,5 +112,25 @@ describe("getPathDiagnostics", () => {
     it("marks nothing for a path the text does not hold, or for text that does not parse", () => {
         expect(marked(json, ["content", "pages", 5, "style"])).toEqual([]);
         expect(marked('{ "content": ', ["content"])).toEqual([]);
+    });
+});
+
+describe("getRangeDiagnostics", () => {
+    const broken = "id: a\nto: 2026-10-02 10:\n";
+
+    it("marks the range on text that does not parse", () => {
+        const [diagnostic] = getRangeDiagnostics(broken, [
+            { range: { from: 10, to: 14 }, severity: "error", message: "Syntax" },
+        ]);
+
+        expect(broken.slice(diagnostic.from, diagnostic.to)).toBe("2026");
+    });
+
+    it("keeps a range that ends past the text within it", () => {
+        const diagnostics = getRangeDiagnostics(broken, [
+            { range: { from: broken.length, to: broken.length + 1 }, severity: "error", message: "Syntax" },
+        ]);
+
+        expect(diagnostics).toMatchObject([{ from: broken.length, to: broken.length }]);
     });
 });

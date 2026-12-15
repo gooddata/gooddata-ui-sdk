@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { IntlWrapper } from "@gooddata/sdk-ui";
 
 import { type IAttributeFilterProps } from "../AttributeFilter/AttributeFilter.js";
+import { type IMeasureValueFilterProps } from "../MeasureValueFilter/MeasureValueFilter.js";
 
 import { FilterGroup, type IFilterGroupDropdownListItemProps } from "./FilterGroup.js";
 
@@ -378,5 +379,121 @@ describe("FilterGroup", () => {
         expect(dialog).toBeInTheDocument();
         expect(dialog).toContainElement(list);
         expect(items).toHaveLength(filters.length);
+    });
+
+    it("should expose the aria description of a filter as the description of its item", async () => {
+        const filters = [
+            { id: "region", title: "Region" },
+            { id: "product", title: "Product" },
+        ];
+
+        render(
+            <IntlWrapper locale="en-US">
+                <FilterGroup<{ id: string; title: string }>
+                    title="Filter group"
+                    filters={filters}
+                    getFilterIdentifier={(filter) => filter.id}
+                    isFilterActive={() => false}
+                    getAriaDescription={(filterIdentifier) =>
+                        filterIdentifier === "region" ? "Linked filter" : undefined
+                    }
+                    renderFilter={(filter, AttributeFilterComponent) => {
+                        if (!AttributeFilterComponent) {
+                            throw new Error("AttributeFilterComponent is required.");
+                        }
+
+                        return (
+                            <AttributeFilterComponent
+                                {...({ title: filter.title } as IAttributeFilterProps)}
+                            />
+                        );
+                    }}
+                />
+            </IntlWrapper>,
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: /filter group/i }));
+
+        const regionItem = await screen.findByRole("button", { name: /^Region/ });
+        const productItem = screen.getByRole("button", { name: /^Product/ });
+
+        expect(regionItem).toHaveAccessibleDescription("Linked filter");
+        expect(regionItem).not.toHaveAccessibleName(/Linked filter/);
+        expect(productItem).not.toHaveAttribute("aria-describedby");
+    });
+
+    it("should keep the filters mounted when the group gets new inline callbacks", async () => {
+        const filters = [{ id: "region", title: "Region" }];
+        const renderGroup = () => (
+            <IntlWrapper locale="en-US">
+                <FilterGroup<{ id: string; title: string }>
+                    title="Filter group"
+                    filters={filters}
+                    getFilterIdentifier={(filter) => filter.id}
+                    isFilterActive={() => false}
+                    getTitleExtension={() => null}
+                    getAriaDescription={() => "Linked filter"}
+                    renderFilter={(filter, AttributeFilterComponent) => {
+                        if (!AttributeFilterComponent) {
+                            throw new Error("AttributeFilterComponent is required.");
+                        }
+
+                        return (
+                            <AttributeFilterComponent
+                                {...({ title: filter.title } as IAttributeFilterProps)}
+                            />
+                        );
+                    }}
+                />
+            </IntlWrapper>
+        );
+
+        const { rerender } = render(renderGroup());
+
+        fireEvent.click(screen.getByRole("button", { name: /filter group/i }));
+        fireEvent.click(await screen.findByRole("button", { name: /^Region/ }));
+        expect(await screen.findByRole("dialog", { name: "Region dialog" })).toBeInTheDocument();
+
+        rerender(renderGroup());
+
+        expect(screen.getByRole("dialog", { name: "Region dialog" })).toBeInTheDocument();
+    });
+    it("should update the description and title extension of a measure value filter with unchanged props", async () => {
+        const filters = [{ id: "revenue", title: "Revenue" }];
+        const measureValueFilterProps: IMeasureValueFilterProps = {
+            measureIdentifier: "revenue",
+            buttonTitle: "Revenue",
+            onApply: () => {},
+        };
+        const renderGroup = (note: string) => (
+            <IntlWrapper locale="en-US">
+                <FilterGroup<{ id: string; title: string }>
+                    title="Filter group"
+                    filters={filters}
+                    getFilterIdentifier={(filter) => filter.id}
+                    isFilterActive={() => false}
+                    getTitleExtension={() => <span data-testid="title-extension">{note}</span>}
+                    getAriaDescription={() => note}
+                    renderFilter={(_filter, _AttributeFilterComponent, MeasureValueFilterComponent) => {
+                        if (!MeasureValueFilterComponent) {
+                            throw new Error("MeasureValueFilterComponent is required.");
+                        }
+
+                        return <MeasureValueFilterComponent {...measureValueFilterProps} />;
+                    }}
+                />
+            </IntlWrapper>
+        );
+
+        const { rerender } = render(renderGroup("First note"));
+        fireEvent.click(screen.getByRole("button", { name: /filter group/i }));
+        expect(await screen.findByRole("button", { name: /^Revenue/ })).toHaveAccessibleDescription(
+            "First note",
+        );
+
+        rerender(renderGroup("Second note"));
+
+        expect(screen.getByRole("button", { name: /^Revenue/ })).toHaveAccessibleDescription("Second note");
+        expect(screen.getByTestId("title-extension")).toHaveTextContent("Second note");
     });
 });

@@ -1,0 +1,15 @@
+{
+    "changes": [
+        {
+            "comment": "sdk-ui-kit: UiCombobox options can show a muted secondary text, such as a code, that the search also matches, and can sit under group headings. UiCombobox can take a controlled selected option, tell the parent which option the user picks and keep an option highlighted while open, and UiComboboxPopup can show and announce a message when no option matches. UiComboboxInput can show the selected option like the value of a select, with a clear button and a chevron, and UiTextInput can show a muted secondary text after its value. The new UiAwsRegionCombobox picks an AWS region by its name or code, or takes the code of a region it does not list. It and UiComboboxInput can take the small size of UiTextInput. Accessibility configs can mark a field required.",
+            "type": "none",
+            "packageName": "@gooddata/sdk-ui-all"
+        },
+        {
+            "comment": "sdk-ui: English texts of the AWS region picker of sdk-ui-kit.",
+            "type": "none",
+            "packageName": "@gooddata/sdk-ui-all"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

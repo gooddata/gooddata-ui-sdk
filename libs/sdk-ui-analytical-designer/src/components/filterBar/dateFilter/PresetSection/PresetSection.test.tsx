@@ -1,5 +1,7 @@
 // (C) 2022-2026 GoodData Corporation
 
+import { useState } from "react";
+
 import { fireEvent, render, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -275,6 +277,65 @@ describe("PresetSection", () => {
         });
     });
 
+    describe("picking a period form again after the other one", () => {
+        // Days, so the classic date range picker shows and not the period picker, which Node cannot load.
+        const storedDays: DateFilterOption = {
+            ...STATIC_PERIOD_FILTER_OPTION,
+            from: "2011-01-10",
+            to: "2011-02-20",
+        } as DateFilterOption;
+        const storedMonthsAgo: IUiRelativeDateFilterForm = {
+            ...RELATIVE_PERIOD_FILTER_OPTION,
+            granularity: "GDC.time.month",
+            from: -5,
+            to: -2,
+        } as IUiRelativeDateFilterForm;
+
+        // Holds the selection the way the date filter does, so every change comes back as the `filter` prop.
+        const renderStatefulPresetSection = (filterOption: DateFilterOption) => {
+            const onChange = vi.fn();
+            function StatefulPresetsSection() {
+                const [filter, setFilter] = useState(buildSelectedFilter(filterOption));
+                return (
+                    <PresetsSection
+                        {...defaultProps}
+                        dateDataset={dateDataset1}
+                        filter={filter}
+                        onChange={(newFilter) => {
+                            onChange(newFilter);
+                            setFilter(newFilter);
+                        }}
+                    />
+                );
+            }
+            const LocalizedPresetsSection = withIntl(StatefulPresetsSection);
+            render(<LocalizedPresetsSection />);
+            return onChange;
+        };
+        const pick = (localIdentifierClass: string) => {
+            fireEvent.click(document.querySelector(".s-date-preset-button")!);
+            fireEvent.click(document.querySelector(`.s-preset-${localIdentifierClass}`)!);
+        };
+
+        it("shows the static period the filter was opened with", () => {
+            const onChange = renderStatefulPresetSection(storedDays);
+
+            pick("relative-form");
+            pick("absolute-form");
+
+            expect(onChange).toHaveBeenLastCalledWith(buildSelectedFilter(storedDays));
+        });
+
+        it("shows the relative period the filter was opened with", () => {
+            const onChange = renderStatefulPresetSection(storedMonthsAgo);
+
+            pick("absolute-form");
+            pick("relative-form");
+
+            expect(onChange).toHaveBeenLastCalledWith(buildSelectedFilter(storedMonthsAgo));
+        });
+    });
+
     describe("onEdit", () => {
         it("is called when the user picks another period", () => {
             const onEdit = vi.fn();
@@ -505,6 +566,61 @@ describe("PresetSection", () => {
                 }),
                 excludeCurrentPeriod: true,
             });
+        });
+    });
+
+    describe("Granularity tabs keyboard navigation", () => {
+        const tabs = () =>
+            within(document.querySelector("[role=tablist]") as HTMLElement).getAllByRole("tab");
+        const press = (code: string) => fireEvent.keyDown(document.activeElement!, { code });
+
+        const renderRelativePeriod = (onChange = vi.fn()) => {
+            renderPresetSection({
+                filter: buildSelectedFilter({
+                    ...RELATIVE_PERIOD_FILTER_OPTION,
+                    granularity: "GDC.time.month",
+                } as IUiRelativeDateFilterForm),
+                onChange,
+            });
+            const selectedTab = tabs().find((tab) => tab.getAttribute("aria-selected") === "true")!;
+            selectedTab.focus();
+            return selectedTab;
+        };
+
+        it("moves the focus to the first tab on Home and to the last one on End", () => {
+            const selectedTab = renderRelativePeriod();
+            const allTabs = tabs();
+            expect(allTabs.length).toBeGreaterThan(2);
+            expect(allTabs[0]).not.toBe(selectedTab);
+
+            press("Home");
+            expect(document.activeElement).toBe(allTabs[0]);
+
+            press("End");
+            expect(document.activeElement).toBe(allTabs[allTabs.length - 1]);
+        });
+
+        it("moves the focus to the next and previous tab on the arrow keys", () => {
+            const selectedTab = renderRelativePeriod();
+            const allTabs = tabs();
+            const selectedIndex = allTabs.indexOf(selectedTab);
+
+            press("ArrowRight");
+            expect(document.activeElement).toBe(allTabs[selectedIndex + 1]);
+
+            press("ArrowLeft");
+            expect(document.activeElement).toBe(selectedTab);
+        });
+
+        it("keeps the selected tab when only the focus moves", () => {
+            const onChange = vi.fn();
+            const selectedTab = renderRelativePeriod(onChange);
+
+            press("Home");
+            press("End");
+
+            expect(selectedTab).toHaveAttribute("aria-selected", "true");
+            expect(onChange).not.toHaveBeenCalled();
         });
     });
 

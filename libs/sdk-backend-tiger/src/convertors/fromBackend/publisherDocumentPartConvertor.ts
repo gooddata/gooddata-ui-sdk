@@ -2,7 +2,7 @@
 
 import { type IChatConversationPublisherDocumentContent } from "@gooddata/sdk-backend-spi";
 import { type AacPublisherDocument, yamlPublisherDocumentToDefinition } from "@gooddata/sdk-code-convertors";
-import { type IPublisherDocumentDefinition, isIdentifierRef } from "@gooddata/sdk-model";
+import { type IPublisherDocumentDefinitionV1, isIdentifierRef } from "@gooddata/sdk-model";
 
 /**
  * The `report` part of a conversation message, a Publisher document drafted in "aac-v1", with the fields
@@ -25,7 +25,7 @@ export function isPublisherDocumentReportPart(part: { type?: string }): part is 
 
 type PublisherDocumentFormatConvertor = (
     publisherDocument: AacPublisherDocument,
-) => IPublisherDocumentDefinition;
+) => IPublisherDocumentDefinitionV1;
 
 const DEFAULT_PUBLISHER_DOCUMENT_FORMAT = "aac-v1";
 
@@ -52,12 +52,12 @@ const isTextMap = (value: unknown): value is Record<string, string> =>
 
 // The format convertors copy the fields across as written. Without a text title and period the document
 // cannot be shown, so a wrong type rejects it.
-const hasTypedRequiredFields = ({ title, periodStart, periodEnd }: IPublisherDocumentDefinition) =>
+const hasTypedRequiredFields = ({ title, periodStart, periodEnd }: IPublisherDocumentDefinitionV1) =>
     [title, periodStart, periodEnd].every(isText);
 
 // An optional field of the wrong type would reach the caller typed as the right one.
 // Dropping it keeps the rest of the document readable.
-function withTypedOptionalFields(definition: IPublisherDocumentDefinition): IPublisherDocumentDefinition {
+function withTypedOptionalFields(definition: IPublisherDocumentDefinitionV1): IPublisherDocumentDefinitionV1 {
     const { description, tags, variableValues, ref, ...required } = definition;
     return {
         ...required,
@@ -71,7 +71,7 @@ function withTypedOptionalFields(definition: IPublisherDocumentDefinition): IPub
 function toPublisherDocumentDefinition(
     publisherDocument: object,
     format: string,
-): IPublisherDocumentDefinition | null {
+): IPublisherDocumentDefinitionV1 | null {
     const convertor = PUBLISHER_DOCUMENT_FORMAT_CONVERTORS.get(format);
     if (!convertor) {
         console.error(`Unknown document format "${format}".`);

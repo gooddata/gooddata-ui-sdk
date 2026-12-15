@@ -202,6 +202,7 @@ export interface IAbsoluteDateFilter {
         dataSet: ObjQualifier;
         from: string;
         to: string;
+        emptyValueHandling?: EmptyValues;
     };
 }
 
@@ -212,6 +213,7 @@ export interface IRelativeDateFilter {
         from: number;
         to: number;
         boundedFilter?: IUpperBoundedFilter | ILowerBoundedFilter;
+        emptyValueHandling?: EmptyValues;
     };
 }
 

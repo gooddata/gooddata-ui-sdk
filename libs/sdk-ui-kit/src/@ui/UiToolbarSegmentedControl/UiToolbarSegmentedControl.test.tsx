@@ -52,6 +52,21 @@ describe("UiToolbarSegmentedControl", () => {
         expect(screen.getByRole("radio", { name: "Table" })).toHaveAttribute("tabindex", "-1");
     });
 
+    it("keeps a tab stop when it mounts in a hidden ancestor that is shown later", () => {
+        render(
+            <div data-testid="ancestor" style={{ visibility: "hidden" }}>
+                <Harness />
+            </div>,
+        );
+        const [cell] = screen.getAllByRole("radio", { hidden: true });
+        expect(window.getComputedStyle(cell).visibility).toBe("hidden");
+
+        screen.getByTestId("ancestor").style.visibility = "";
+
+        expect(screen.getByRole("radio", { name: "Cell" })).toHaveAttribute("tabindex", "0");
+        expect(screen.getByRole("radio", { name: "Row" })).toHaveAttribute("tabindex", "-1");
+    });
+
     it("selects on click", async () => {
         const onChange = vi.fn();
         const { user } = render(<Harness onChange={onChange} />);

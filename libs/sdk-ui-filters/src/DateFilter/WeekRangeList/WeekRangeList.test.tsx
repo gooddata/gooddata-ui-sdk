@@ -47,8 +47,7 @@ function renderList({ range = {}, weekStart, withoutApply }: IRenderOptions = {}
                     weekStart={currentWeekStart}
                     isMobile={false}
                     onValidityChange={onValidityChange}
-                    withoutApply={withoutApply}
-                    submitForm={submitForm}
+                    submitForm={withoutApply ? undefined : submitForm}
                 />
             </div>
         );

@@ -111,18 +111,23 @@ export function useBuildScheduledEmailDialogContext(
         if (!isMultipleAttachmentsEnabled) {
             return undefined;
         }
-        const activeTab = tabs?.find((tab) => tab.localIdentifier === activeTabLocalIdentifier);
-        const options = widgetContexts
-            .filter(({ tab }) => tab.localIdentifier === activeTabLocalIdentifier)
-            .flatMap((context) => toAttachmentOption(context, insightsMap));
-        return [
-            {
-                type: "widgets",
-                tabTitle: (tabs?.length ?? 0) > 1 ? activeTab?.title : undefined,
-                options,
-            },
-        ];
-    }, [isMultipleAttachmentsEnabled, widgetContexts, insightsMap, tabs, activeTabLocalIdentifier]);
+        if (!tabs || tabs.length <= 1) {
+            return [
+                {
+                    type: "widgets",
+                    options: widgetContexts.flatMap((context) => toAttachmentOption(context, insightsMap)),
+                },
+            ];
+        }
+        return tabs.map((tab) => ({
+            type: "widgets",
+            tabId: tab.localIdentifier,
+            tabTitle: tab.title || undefined,
+            options: widgetContexts
+                .filter((context) => context.tab.localIdentifier === tab.localIdentifier)
+                .flatMap((context) => toAttachmentOption(context, insightsMap)),
+        }));
+    }, [isMultipleAttachmentsEnabled, widgetContexts, insightsMap, tabs]);
 
     const widgetTitle = useMemo(() => {
         if (widget) {

@@ -1,4 +1,6 @@
-// (C) 2021-2025 GoodData Corporation
+// (C) 2021-2026 GoodData Corporation
+
+import { type Ref } from "react";
 
 import { useIntl } from "react-intl";
 
@@ -8,12 +10,16 @@ import { type ListMode, type WorkspacePermissionSubject } from "../types.js";
 export interface IDataSourceListEmptyProps {
     mode: ListMode;
     subjectType: WorkspacePermissionSubject;
+    containerRef?: Ref<HTMLDivElement>;
 }
 
-export function DataSourceListEmpty({ mode, subjectType }: IDataSourceListEmptyProps) {
+export function DataSourceListEmpty({ mode, subjectType, containerRef }: IDataSourceListEmptyProps) {
     const intl = useIntl();
     return (
-        <div className="gd-share-dialog-grantee-list-empty-selection s-user-management-empty-selection gd-user-management-dialog-list-empty">
+        <div
+            ref={containerRef}
+            className="gd-share-dialog-grantee-list-empty-selection s-user-management-empty-selection gd-user-management-dialog-list-empty"
+        >
             <span>
                 {mode === "VIEW" &&
                     subjectType === "user" &&

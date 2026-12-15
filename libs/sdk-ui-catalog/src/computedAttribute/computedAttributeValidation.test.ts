@@ -61,9 +61,10 @@ locale: en-US
     });
 
     it("rejects invalid YAML syntax", () => {
-        expect(validateComputedAttributeYaml("maql: [unclosed")).toEqual({
+        expect(validateComputedAttributeYaml("maql: [unclosed")).toMatchObject({
             isValid: false,
             errorCode: "syntax",
+            syntaxError: { line: 1, column: 16 },
         });
     });
 

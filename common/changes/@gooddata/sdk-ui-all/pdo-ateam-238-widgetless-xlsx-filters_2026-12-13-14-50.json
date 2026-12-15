@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: A scheduled CSV or XLSX attachment without a widget identifier now gets the filters of the schedule, also from the dialog of a widget. It takes the filters of the first widget in tab and layout order that shows its insight, merged with the insight filters, and only when it belongs to the dashboard of the schedule.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

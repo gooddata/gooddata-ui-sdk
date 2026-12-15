@@ -9,6 +9,7 @@ import {
     type IAlertComparisonOperator,
     type IAlertRelativeArithmeticOperator,
     type IAlertRelativeOperator,
+    type IAlertTriggerInterval,
     type IAttribute,
     type IAutomationAlertComparisonCondition,
     type IAutomationAlertCondition,
@@ -16,6 +17,7 @@ import {
     type IAutomationAlertRelativeCondition,
     type IAutomationAnomalyDetectionCondition,
     type IAutomationMetadataObject,
+    type IAutomationMetadataObjectDefinition,
     type IAutomationRecipient,
     type IFilter,
     type IMeasure,
@@ -47,6 +49,23 @@ import {
     getMeasureFormat,
     getMeasureTitle,
 } from "./getters.js";
+
+export const DEFAULT_ALERT_TRIGGER_INTERVAL: IAlertTriggerInterval = "DAY";
+
+// The backend ignores a once-per-interval trigger that has no interval and notifies on every evaluation.
+export function ensureAlertTriggerInterval<T extends IAutomationMetadataObjectDefinition>(automation: T): T {
+    const trigger = automation.alert?.trigger;
+    if (trigger?.mode !== "ONCE_PER_INTERVAL" || trigger.interval) {
+        return automation;
+    }
+    return {
+        ...automation,
+        alert: {
+            ...automation.alert!,
+            trigger: { ...trigger, interval: DEFAULT_ALERT_TRIGGER_INTERVAL },
+        },
+    };
+}
 
 //alerts transformations
 

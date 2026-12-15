@@ -3,8 +3,9 @@
 import { FloatingPortal } from "@floating-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createPortal } from "react-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { UiDropdown } from "../UiDropdown/UiDropdown.js";
 import { UiModalDialog } from "../UiModalDialog/UiModalDialog.js";
 import { UiPopover } from "../UiPopover/UiPopover.js";
 
@@ -155,6 +156,27 @@ describe("UiFocusTrap", () => {
             expect(screen.getByText("trapped")).toHaveFocus();
         });
 
+        it.each([
+            ["Tab from the last item", "item 2", false, "after"],
+            ["Shift+Tab from the first item", "item 1", true, "trapped"],
+        ])(
+            "moves %s of a popover past its anchor without focusing the anchor",
+            async (_, from, shiftKey, to) => {
+                await renderTrap();
+                const anchorFocus = vi.fn();
+                screen.getByText("open popover").addEventListener("focus", anchorFocus);
+                const item = screen.getByText(from);
+                item.focus();
+
+                fireEvent.keyDown(item, { key: "Tab", code: "Tab", shiftKey });
+
+                expect(screen.getByText(to)).toHaveFocus();
+                await waitFor(() => expect(screen.queryByText(from)).not.toBeInTheDocument());
+                expect(anchorFocus).not.toHaveBeenCalled();
+                expect(screen.getByText(to)).toHaveFocus();
+            },
+        );
+
         it("keeps the trap open after Escape in a popover and returns focus to its anchor", async () => {
             await renderTrap();
             const item1 = screen.getByText("item 1");
@@ -170,6 +192,120 @@ describe("UiFocusTrap", () => {
             fireEvent.keyDown(after, { key: "Tab", code: "Tab" });
             expect(screen.getByText("trapped")).toHaveFocus();
         });
+    });
+
+    it("returns Tab out of a popover in a modal dialog to the popover anchor", async () => {
+        render(
+            <UiFocusTrap>
+                <button>trapped</button>
+                <UiModalDialog isOpen onClose={() => {}}>
+                    <UiPopover
+                        anchor={<button>open popover</button>}
+                        content={() => <button>item 1</button>}
+                    />
+                </UiModalDialog>
+            </UiFocusTrap>,
+        );
+        fireEvent.click(screen.getByText("open popover"));
+        const item1 = await screen.findByText("item 1");
+        item1.focus();
+
+        fireEvent.keyDown(item1, { key: "Tab", code: "Tab" });
+
+        expect(screen.getByText("open popover")).toHaveFocus();
+    });
+
+    it.each([
+        ["Tab from the last item", "item 2", false, "item 1"],
+        ["Shift+Tab from the first item", "item 1", true, "item 2"],
+    ])("keeps %s inside a trapped popover in a modal dialog", async (_, from, shiftKey, to) => {
+        render(
+            <UiModalDialog isOpen onClose={() => {}}>
+                <UiPopover
+                    enableFocusTrap
+                    anchor={<button>open popover</button>}
+                    content={() => (
+                        <>
+                            <button>item 1</button>
+                            <button>item 2</button>
+                        </>
+                    )}
+                />
+            </UiModalDialog>,
+        );
+        fireEvent.click(screen.getByText("open popover"));
+        const item = await screen.findByText(from);
+        item.focus();
+
+        const notPrevented = fireEvent.keyDown(item, { key: "Tab", code: "Tab", shiftKey });
+
+        expect(notPrevented).toBe(false);
+        expect(screen.getByText(to)).toHaveFocus();
+    });
+
+    it("moves Tab out of a popover in a trap inside a modal dialog past the anchor", async () => {
+        render(
+            <UiModalDialog isOpen onClose={() => {}}>
+                <UiFocusTrap>
+                    <UiPopover
+                        anchor={<button>open popover</button>}
+                        content={() => <button>item 1</button>}
+                    />
+                    <button>after</button>
+                </UiFocusTrap>
+            </UiModalDialog>,
+        );
+        fireEvent.click(screen.getByText("open popover"));
+        const item1 = await screen.findByText("item 1");
+        item1.focus();
+        const anchorFocus = vi.fn();
+        screen.getByText("open popover").addEventListener("focus", anchorFocus);
+
+        fireEvent.keyDown(item1, { key: "Tab", code: "Tab" });
+
+        expect(screen.getByText("after")).toHaveFocus();
+        expect(anchorFocus).not.toHaveBeenCalled();
+    });
+
+    it("moves Tab out of an untrapped dropdown past its button without focusing the button", async () => {
+        render(
+            <UiFocusTrap>
+                <UiDropdown
+                    openOnInit
+                    enableFocusTrap={false}
+                    returnFocusTo="dropdown-button"
+                    renderButton={({ ref, toggleDropdown }) => (
+                        <button id="dropdown-button" ref={ref as never} onClick={toggleDropdown}>
+                            open dropdown
+                        </button>
+                    )}
+                    renderBody={() => <button>option</button>}
+                />
+                <button>after</button>
+            </UiFocusTrap>,
+        );
+        const buttonFocus = vi.fn();
+        screen.getByText("open dropdown").addEventListener("focus", buttonFocus);
+        const option = await screen.findByText("option");
+        option.focus();
+
+        fireEvent.keyDown(option, { key: "Tab", code: "Tab" });
+
+        expect(screen.getByText("after")).toHaveFocus();
+        expect(buttonFocus).not.toHaveBeenCalled();
+    });
+
+    it("keeps the capture key handler of a custom root", () => {
+        const onKeyDownCapture = vi.fn();
+        render(
+            <UiFocusTrap root={<div onKeyDownCapture={onKeyDownCapture} />}>
+                <button>first</button>
+            </UiFocusTrap>,
+        );
+
+        fireEvent.keyDown(screen.getByText("first"), { key: "Escape", code: "Escape" });
+
+        expect(onKeyDownCapture).toHaveBeenCalledTimes(1);
     });
 
     describe("with a popover whose Tab could leave the trap", () => {

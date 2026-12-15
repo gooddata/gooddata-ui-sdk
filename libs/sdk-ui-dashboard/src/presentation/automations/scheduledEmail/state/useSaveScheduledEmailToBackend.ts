@@ -26,6 +26,10 @@ import {
     toSavedAutomation,
 } from "./scheduledExportDestinationFields.js";
 import { useScheduledExportDraft } from "./ScheduledExportDraftContext.js";
+import {
+    type HasDialogWrittenExportFilters,
+    useHasDialogWrittenExportFilters,
+} from "./ScheduledExportFilterWritesContext.js";
 import { type IScheduledEmailSaveState, type IUseSaveScheduledEmailCallbacks } from "./types.js";
 
 /**
@@ -54,12 +58,11 @@ export function useSaveScheduledEmailToBackend({
         features: { enableScheduledExportMultipleAttachments },
     } = useAutomationsContext();
     const widgetId = widget?.identifier;
-    // The exports the dialog writes filters into: with multiple attachments the dashboard and every
-    // attachment, otherwise only the dialog's own object.
     const attachmentIdsKey = enableScheduledExportMultipleAttachments
         ? (attachmentWidgets ?? []).map((a) => a.widget.identifier).join("\u0000")
         : undefined;
     const { editedAutomation } = useScheduledExportDraft();
+    const hasDialogWrittenExportFilters = useHasDialogWrittenExportFilters();
     const submitInFlight = useRef(false);
 
     const handleCreateScheduledEmail = useCallback(
@@ -71,12 +74,10 @@ export function useSaveScheduledEmailToBackend({
             setSavingErrorMessage(undefined);
             setIsSavingScheduledEmail(true);
             try {
-                const sanitizedAutomation = sanitizeAutomation(
-                    scheduledEmail,
-                    intl,
+                const sanitizedAutomation = sanitizeAutomation(scheduledEmail, intl, {
                     widgetId,
                     attachmentIdsKey,
-                ) as IAutomationMetadataObjectDefinition;
+                }) as IAutomationMetadataObjectDefinition;
                 const created = await createScheduledEmail(sanitizedAutomation);
                 onCreateSuccess?.(created);
             } catch (error: any) {
@@ -106,12 +107,11 @@ export function useSaveScheduledEmailToBackend({
             setSavingErrorMessage(undefined);
             setIsSavingScheduledEmail(true);
             try {
-                const sanitizedAutomation = sanitizeAutomation(
-                    scheduledEmail,
-                    intl,
+                const sanitizedAutomation = sanitizeAutomation(scheduledEmail, intl, {
                     widgetId,
                     attachmentIdsKey,
-                ) as IAutomationMetadataObject;
+                    hasDialogWrittenExportFilters,
+                }) as IAutomationMetadataObject;
                 const saved = await saveScheduledEmail(sanitizedAutomation);
                 onUpdateSuccess?.(saved);
             } catch (error: any) {
@@ -129,7 +129,15 @@ export function useSaveScheduledEmailToBackend({
                 setIsSavingScheduledEmail(false);
             }
         },
-        [saveScheduledEmail, intl, widgetId, attachmentIdsKey, onUpdateSuccess, onUpdateError],
+        [
+            saveScheduledEmail,
+            intl,
+            widgetId,
+            attachmentIdsKey,
+            hasDialogWrittenExportFilters,
+            onUpdateSuccess,
+            onUpdateError,
+        ],
     );
 
     const handleSaveScheduledEmail = useCallback((): void => {
@@ -147,11 +155,20 @@ export function useSaveScheduledEmailToBackend({
     return { handleSaveScheduledEmail, isSavingScheduledEmail, savingErrorMessage };
 }
 
+interface IExportFilterCleanupScope {
+    widgetId: string | undefined;
+    attachmentIdsKey: string | undefined;
+    /**
+     * With multiple attachments, limits the cleanup of a stored schedule to the exports whose filters
+     * the dialog wrote. Undefined for a new schedule, whose exports the dialog wrote all.
+     */
+    hasDialogWrittenExportFilters?: HasDialogWrittenExportFilters;
+}
+
 function sanitizeAutomation(
     automationToSave: IAutomationMetadataObject | IAutomationMetadataObjectDefinition,
     intl: IntlShape,
-    widgetId: string | undefined,
-    attachmentIdsKey: string | undefined,
+    scope: IExportFilterCleanupScope,
 ) {
     const automation = {
         ...automationToSave,
@@ -173,13 +190,12 @@ function sanitizeAutomation(
      *   They are added ad-hoc to be visible in the UI in useAutomationFiltersSelect hook,
      *   depending on whether they are ignored or not.
      * - "All values" attribute filters have no effect on execution and should not appear in notifications.
-     * Only the definitions of the dialog's object are cleaned, the others pass through unchanged.
+     * Only the definitions whose filters the dialog wrote are cleaned, the others pass through unchanged.
      */
     if (automation.exportDefinitions) {
         automation.exportDefinitions = removeNoopFiltersFromExportDefinitions(
             automation.exportDefinitions,
-            widgetId,
-            attachmentIdsKey,
+            scope,
         );
     }
 
@@ -188,19 +204,22 @@ function sanitizeAutomation(
 
 /**
  * Whether the dialog wrote the filters of the export definition. With multiple attachments (`attachmentIds`
- * set) these are the dashboard exports and the exports of the attachment widgets. Otherwise they are the
- * exports of the dialog's object, including a widget export stored without a widget.
+ * set) these are the dashboard exports and the exports of the attachment widgets, and of a stored schedule
+ * only those that the dialog changed the filters of or added. Otherwise they are the exports of the dialog's
+ * object, including a widget export stored without a widget.
  */
 function isCleanedExportDefinition(
     exportDefinition: IExportDefinitionMetadataObject | IExportDefinitionMetadataObjectDefinition,
     widgetId: string | undefined,
     attachmentIds: Set<string> | undefined,
+    hasDialogWrittenExportFilters: HasDialogWrittenExportFilters | undefined,
 ): boolean {
     const { requestPayload } = exportDefinition;
     if (attachmentIds) {
-        return isExportDefinitionVisualizationObjectRequestPayload(requestPayload)
+        const isWrittenByDialog = isExportDefinitionVisualizationObjectRequestPayload(requestPayload)
             ? !!requestPayload.content.widget && attachmentIds.has(requestPayload.content.widget)
             : isExportDefinitionDashboardRequestPayload(requestPayload);
+        return isWrittenByDialog && (hasDialogWrittenExportFilters?.(exportDefinition) ?? true);
     }
     return (
         isExportDefinitionOfDialogObject(exportDefinition, widgetId) ||
@@ -212,11 +231,21 @@ function isCleanedExportDefinition(
 
 function removeNoopFiltersFromExportDefinitions<
     T extends IExportDefinitionMetadataObject | IExportDefinitionMetadataObjectDefinition,
->(exportDefinitions: T[], widgetId: string | undefined, attachmentIdsKey: string | undefined): T[] {
+>(
+    exportDefinitions: T[],
+    { widgetId, attachmentIdsKey, hasDialogWrittenExportFilters }: IExportFilterCleanupScope,
+): T[] {
     const attachmentIds =
         attachmentIdsKey === undefined ? undefined : new Set(attachmentIdsKey.split("\u0000"));
     return exportDefinitions.map((exportDefinition) => {
-        if (!isCleanedExportDefinition(exportDefinition, widgetId, attachmentIds)) {
+        if (
+            !isCleanedExportDefinition(
+                exportDefinition,
+                widgetId,
+                attachmentIds,
+                hasDialogWrittenExportFilters,
+            )
+        ) {
             return exportDefinition;
         }
         if (isExportDefinitionVisualizationObjectRequestPayload(exportDefinition.requestPayload)) {

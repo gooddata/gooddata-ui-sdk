@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Limiet querygrootte overschreden",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "Het rapport probeerde meer gegevens te verwerken dan toegestaan (meer dan {limit}).",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "Om de hoeveelheid gegevens te beperken, vereenvoudig je het rapport door minder datasets en meetgegevens te gebruiken, of pas je filters toe om de reikwijdte te beperken.",
+    "dashboard.message.previous_period_open_range.header": "Vergelijking met de vorige periode is niet beschikbaar",
+    "dashboard.message.previous_period_open_range.description": "Hiervoor is een datumbereik met een begin- en einddatum vereist.",
     "dashboard.message.execute_protected_report.header": "U bent niet gemachtigd om dit rapport te bekijken",
     "dashboard.message.execute_protected_report.description": "Neem contact op met uw beheerder.",
     "dashboard.message.unsupported_config.header": "Vergelijking wordt niet ondersteund",

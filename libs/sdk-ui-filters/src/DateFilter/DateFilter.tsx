@@ -74,7 +74,8 @@ export interface IDateFilterOwnProps extends IDateFilterStatePropsIntersection {
      *
      * @remarks
      * Defaults to `false` to keep backward compatibility. Dashboard apps should control this
-     * via a feature flag and explicitly opt-in.
+     * via a feature flag and explicitly opt-in. With the tabs shown, a form opened from a filter without
+     * a static range starts empty: the `from` and `to` of the absolute form option are not used.
      *
      * @alpha
      */

@@ -1,6 +1,6 @@
 // (C) 2023-2026 GoodData Corporation
 
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { withIntlForTest } from "@gooddata/sdk-ui";
@@ -83,5 +83,12 @@ describe("Test AttributeFilterDropdownButton", () => {
     it("forwards hideChevron to the underlying control button", () => {
         const { container } = renderComponent({ hideChevron: true });
         expect(container.querySelector(".gd-ui-kit-control-button--hideChevron")).toBeInTheDocument();
+    });
+
+    it("exposes ariaDescription as the button description and keeps it out of the name", () => {
+        renderComponent({ ariaDescription: "Linked filter" });
+        const button = screen.getByRole("button");
+        expect(button).toHaveAccessibleName("Product name GoodData");
+        expect(button).toHaveAccessibleDescription("Linked filter");
     });
 });

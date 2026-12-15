@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Przekroczono limit rozmiaru zapytania",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "Raport próbował przetworzyć więcej danych niż dozwolone (ponad {limit})",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "Aby zmniejszyć objętość danych, uprość raport, używając mniejszej liczby zbiorów danych i metryk lub zastosuj filtry, aby zawęzić zakres.",
+    "dashboard.message.previous_period_open_range.header": "Porównanie z poprzednim okresem jest niedostępne",
+    "dashboard.message.previous_period_open_range.description": "Wymaga ono zakresu dat z datą początkową i końcową.",
     "dashboard.message.execute_protected_report.header": "Nie masz uprawnień do przeglądania tego raportu",
     "dashboard.message.execute_protected_report.description": "Skontaktuj się z administratorem.",
     "dashboard.message.unsupported_config.header": "Porównanie nieobsługiwane",

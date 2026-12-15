@@ -2,8 +2,10 @@
 
 import { describe, expect, it } from "vitest";
 
+import { newCatalogMeasure } from "@gooddata/sdk-backend-base";
 import {
     type CatalogItem,
+    type ICatalogMeasure,
     type IDateRangeParameterMetadataObject,
     type IScalarParameterMetadataObject,
     idRef,
@@ -25,6 +27,8 @@ import {
     getAvailableItems,
     getCatalogDateRangeParameters,
     getCatalogItems,
+    getCatalogPanelAvailableItems,
+    getCatalogPanelItems,
     getCatalogParameters,
     getHLLFilteredCatalogItems,
     getSortedCatalogGroups,
@@ -196,6 +200,45 @@ describe("CatalogSelector", () => {
             const state = withData(initialState, { catalog: catalogState });
             const availableCatalogItems = getAvailableItems(state);
             expect(availableCatalogItems).toEqual(catalogState.items);
+        });
+    });
+
+    describe("getCatalogPanelItems and getCatalogPanelAvailableItems", () => {
+        const revenue = createTypedMeasure("revenue");
+        const costs = createTypedMeasure("costs");
+        const profit = createTypedMeasure("profit");
+        const catalogState: ICatalogState = {
+            ...initialCatalogState,
+            items: [revenue, costs, profit],
+            availableItemsUris: ["uri/revenue", "uri/profit"],
+        };
+
+        it("should return the catalog items unchanged when there is no active collection", () => {
+            const state = withData(initialState, { catalog: catalogState });
+
+            expect(getCatalogPanelItems(state)).toBe(getHLLFilteredCatalogItems(state));
+            expect(getCatalogPanelAvailableItems(state)).toBe(getAvailableItems(state));
+        });
+
+        it("should return only the items of the active collection", () => {
+            const state = withData(initialState, {
+                catalog: catalogState,
+                catalogCollection: {
+                    activeCollection: {
+                        ref: idRef("sales"),
+                        title: "Sales",
+                        catchAll: false,
+                        items: [
+                            { ref: { identifier: "revenue", type: "measure" } },
+                            { ref: { identifier: "costs", type: "measure" } },
+                        ],
+                    },
+                    availableCollections: [],
+                },
+            });
+
+            expect(getCatalogPanelItems(state)).toEqual([revenue, costs]);
+            expect(getCatalogPanelAvailableItems(state)).toEqual([revenue]);
         });
     });
 
@@ -512,3 +555,11 @@ describe("CatalogSelector", () => {
         });
     });
 });
+
+function createTypedMeasure(id: string): ICatalogMeasure {
+    return newCatalogMeasure((catalogMeasure) =>
+        catalogMeasure.measure(idRef(id, "measure"), (measure) =>
+            measure.id(id).uri(`uri/${id}`).title(id).expression("").format(""),
+        ),
+    );
+}

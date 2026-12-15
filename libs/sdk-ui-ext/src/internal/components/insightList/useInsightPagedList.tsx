@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 
 import { type IAnalyticalBackend, type IFilterBaseOptions } from "@gooddata/sdk-backend-spi";
 import { type IInsight } from "@gooddata/sdk-model";
+import { useAutoupdateRef } from "@gooddata/sdk-ui";
 import { type ITab } from "@gooddata/sdk-ui-kit";
 import { _debounce, _isEmpty } from "@gooddata/util";
 
@@ -150,6 +151,8 @@ export function useInsightPagedList({
     const [selectedTabId, setSelectedTabId] = useState(tabsIds.my);
 
     const effectiveSearch = searchTerm ?? search;
+    const effectiveSearchRef = useAutoupdateRef(effectiveSearch);
+    const selectedTabIdRef = useAutoupdateRef(selectedTabId);
     const ownsSearchTerm = searchTerm !== undefined;
 
     const abortControllerRef = useRef<AbortController | null>(null);
@@ -356,8 +359,13 @@ export function useInsightPagedList({
 
     const loadInitialItems = useCallback(() => {
         setCurrentPage(0);
-        void fetchItems({ page: 0, search: effectiveSearch, tabId: undefined, resetItems: true });
-    }, [fetchItems, effectiveSearch]);
+        void fetchItems({
+            page: 0,
+            search: effectiveSearchRef.current,
+            tabId: initialLoadCompletedRef.current ? selectedTabIdRef.current : undefined,
+            resetItems: true,
+        });
+    }, [fetchItems, effectiveSearchRef, selectedTabIdRef]);
 
     const resetItems = useCallback(() => {
         setCurrentPage(0);

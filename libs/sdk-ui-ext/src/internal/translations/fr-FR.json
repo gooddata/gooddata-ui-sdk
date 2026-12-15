@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "Éléments",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# format} other {# formats}} : {formats}",
     "automations.attachments.loading": "Chargement des pièces jointes…",
+    "automations.attachments.restrictedWidget": "Vous n’avez pas accès",
+    "automations.attachments.untitled": "Sans titre",
     "automations.attachments.format.dashboard.pdf": "Instantané (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "Diaporama (.pdf)",
     "automations.attachments.format.dashboard.pptx": "Diaporama (.pptx)",

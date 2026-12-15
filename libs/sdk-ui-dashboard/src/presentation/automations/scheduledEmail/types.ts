@@ -620,8 +620,8 @@ export interface IScheduledEmailDialogAttachment {
     visibleFormats: ScheduledEmailDialogAttachmentFormat[];
     /**
      * The formats offered for the object, plus the visible saved formats that are no longer offered,
-     * so that they can be removed. A widget that is not on the open tab, or not on the dashboard at all,
-     * offers only its saved formats.
+     * so that they can be removed. A widget that is not on the dashboard, or whose insight is not
+     * loaded, offers only its saved formats.
      */
     selectableFormats: ScheduledEmailDialogAttachmentFormat[];
     /**

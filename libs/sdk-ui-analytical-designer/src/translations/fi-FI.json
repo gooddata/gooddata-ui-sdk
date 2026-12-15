@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Kyselyn kokorajoitus ylitetty",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "Raportissa yritettiin käsitellä enemmän tietoja kuin sallittiin (yli {limit}).",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "Voit vähentää tietomäärää yksinkertaistamalla raporttia käyttämällä vähemmän tietojoukkoja ja mittareita tai käyttämällä suodattimia soveltamisalan kaventamiseksi.",
+    "dashboard.message.previous_period_open_range.header": "Vertailu edelliseen ajanjaksoon ei ole käytettävissä",
+    "dashboard.message.previous_period_open_range.description": "Se edellyttää päivämääräväliä, jolla on alku- ja loppupäivä.",
     "dashboard.message.execute_protected_report.header": "Sinulla ei ole oikeuksia nähdä tätä raporttia",
     "dashboard.message.execute_protected_report.description": "Ota yhteyttä ylläpitäjääsi.",
     "dashboard.message.unsupported_config.header": "Vertailua ei tueta",

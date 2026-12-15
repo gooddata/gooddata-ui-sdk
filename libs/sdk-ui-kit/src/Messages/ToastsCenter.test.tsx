@@ -112,6 +112,80 @@ describe("ToastsCenter", () => {
         });
     });
 
+    it.each([
+        ["success", "status"],
+        ["error", "alert"],
+    ] as const)("reads a %s message with bold text in its %s region", async (type, role) => {
+        let api!: ReturnType<typeof useToastsCenterValue>;
+        function Capture() {
+            api = ToastsCenterContext.useContextStore((c) => c);
+            return null;
+        }
+
+        const { container } = render(
+            <IntlProvider locale="en-US" messages={intlMessages}>
+                <ProviderHarness>
+                    <ToastsCenter />
+                    <Capture />
+                </ProviderHarness>
+            </IntlProvider>,
+        );
+
+        // What a formatted message with a <b> tag and a value gives
+        api.addExistingMessage({
+            id: "a",
+            node: [<strong key="b">Connection failed.</strong>, " ", "NoSuchBucket"],
+            type,
+            createdAt: Date.now(),
+            duration: 0,
+        });
+
+        await waitFor(() =>
+            expect(container.querySelector(`.sr-only[role='${role}']`)?.textContent).toContain(
+                "Connection failed. NoSuchBucket",
+            ),
+        );
+    });
+
+    it.each([
+        ["success", "status"],
+        ["error", "alert"],
+    ] as const)("leaves no copy of a closed %s toast in its %s region", async (type, role) => {
+        let api!: ReturnType<typeof useToastsCenterValue>;
+        function Capture() {
+            api = ToastsCenterContext.useContextStore((c) => c);
+            return null;
+        }
+
+        const { container } = render(
+            <IntlProvider locale="en-US" messages={intlMessages}>
+                <ProviderHarness>
+                    <ToastsCenter />
+                    <Capture />
+                </ProviderHarness>
+            </IntlProvider>,
+        );
+
+        api.addExistingMessage({
+            id: "a",
+            node: [<strong key="b">Warning:</strong>, ' Parameter "Top N" is out of range.'],
+            type,
+            createdAt: Date.now(),
+            duration: 0,
+        });
+        await waitFor(() =>
+            expect(container.querySelector(`.sr-only[role='${role}']`)?.textContent).toContain(
+                'Warning: Parameter "Top N" is out of range.',
+            ),
+        );
+
+        const region = await screen.findByRole("region", { name: /There are 1 messages/ });
+        await userEvent.click(within(region).getByLabelText("Dismiss notification"));
+
+        // A hidden copy is still found by a screen reader user browsing the page and by a test
+        await waitFor(() => expect(screen.queryAllByText(/is out of range/)).toHaveLength(0));
+    });
+
     it("never puts the previous message in the region of the next one's type", async () => {
         let api!: ReturnType<typeof useToastsCenterValue>;
         function Capture() {

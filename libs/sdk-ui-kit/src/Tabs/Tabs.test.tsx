@@ -74,6 +74,25 @@ describe("Tabs", () => {
         expect(screen.getByRole("tab", { name: "Tab 2" })).toHaveClass("is-active");
     });
 
+    it("should follow a selectedTabId that the parent changes", async () => {
+        const onTabSelect = vi.fn();
+        const Wrapper = withIntlForTest(Tabs, "en-US", messages);
+        const { rerender } = render(
+            <Wrapper tabs={tabDefinitions} selectedTabId="tab2" onTabSelect={onTabSelect} />,
+        );
+
+        rerender(<Wrapper tabs={tabDefinitions} selectedTabId="tab1" onTabSelect={onTabSelect} />);
+
+        expect(screen.getByRole("tab", { name: "Tab 1" })).toHaveAttribute("aria-selected", "true");
+        expect(screen.getByRole("tab", { name: "Tab 2" })).toHaveAttribute("aria-selected", "false");
+        expect(screen.getByRole("tab", { name: "Tab 2" })).not.toHaveClass("is-active");
+
+        await userEvent.click(screen.getByRole("tab", { name: "Tab 2" }));
+
+        expect(onTabSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "tab2" }));
+        expect(screen.getByRole("tab", { name: "Tab 2" })).toHaveAttribute("aria-selected", "true");
+    });
+
     it("should call callback on tab select", async () => {
         const tabSelectStub = vi.fn();
         renderTabs({ onTabSelect: tabSelectStub });

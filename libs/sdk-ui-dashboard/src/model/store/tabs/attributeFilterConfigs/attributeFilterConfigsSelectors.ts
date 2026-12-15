@@ -111,6 +111,26 @@ export const selectAttributeFilterConfigsDisplayAsLabelMap: DashboardSelector<Ma
     });
 
 /**
+ * Get a map of attribute filter displayAsLabels keyed by tab identifier.
+ *
+ * @internal
+ */
+export const selectAttributeFilterConfigsDisplayAsLabelMapByTab: DashboardSelector<
+    Record<string, Map<string, ObjRef>>
+> = createSelector(selectAttributeFilterConfigsOverridesByTab, (overridesByTab) => {
+    const result: Record<string, Map<string, ObjRef>> = {};
+
+    for (const [tabId, configs] of Object.entries(overridesByTab)) {
+        result[tabId] = configs.reduce((map, config) => {
+            map.set(config.localIdentifier, config.displayAsLabel);
+            return map;
+        }, new Map());
+    }
+
+    return result;
+});
+
+/**
  * Get a map of attribute filter modes keyed by tab identifier.
  *
  * @remarks

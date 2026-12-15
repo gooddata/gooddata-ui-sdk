@@ -2,7 +2,6 @@
 
 import cx from "classnames";
 import { useIntl } from "react-intl";
-import { v4 as uuid } from "uuid";
 
 import { Bubble } from "../Bubble/Bubble.js";
 import { BubbleHoverTrigger } from "../Bubble/BubbleHoverTrigger.js";
@@ -74,9 +73,7 @@ export function HeaderDataMenu({ onMenuItemClick, dataMenuItems, className }: IH
     const dataMenuClassName = cx("gd-data-header-menu-section", className);
     return (
         <div className="gd-data-header-menu-wrapper">
-            <ul key={`section-${uuid()}`} className={dataMenuClassName}>
-                {renderSection(dataMenuItems)}
-            </ul>
+            <ul className={dataMenuClassName}>{renderSection(dataMenuItems)}</ul>
         </div>
     );
 }

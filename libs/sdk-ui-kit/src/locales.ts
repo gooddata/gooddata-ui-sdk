@@ -140,6 +140,16 @@ export const olpPermissionMessages = defineMessages({
     effectivePermissionAriaLabel: { id: "shareDialog.olp.permission.effective.ariaLabel" },
 });
 
+export const uiAwsRegionComboboxMessages = defineMessages({
+    placeholder: { id: "uiKit.awsRegionCombobox.placeholder" },
+    clear: { id: "uiKit.awsRegionCombobox.clear" },
+    groupAws: { id: "uiKit.awsRegionCombobox.group.aws" },
+    groupEuropeanSovereignCloud: { id: "uiKit.awsRegionCombobox.group.europeanSovereignCloud" },
+    custom: { id: "uiKit.awsRegionCombobox.custom" },
+    noMatch: { id: "uiKit.awsRegionCombobox.noMatch" },
+    europeanSovereignCloudNote: { id: "uiKit.awsRegionCombobox.note.europeanSovereignCloud" },
+});
+
 export const uiAutocompleteMessages = defineMessages({
     searchPlaceholder: { id: "uiKit.autocomplete.searchPlaceholder" },
     stateLoading: { id: "uiKit.autocomplete.stateLoading" },

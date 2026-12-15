@@ -148,6 +148,21 @@ describe("InMemoryWorkspacePublisherServiceV2 documents query", () => {
         return service;
     }
 
+    it.each<
+        [string, NonNullable<Parameters<InMemoryWorkspacePublisherServiceV2["getDocuments"]>[0]>, string[]]
+    >([
+        ["every document without a filter", {}, ["Northwind", "Southwind"]],
+        ["the documents with one of the tags", { filter: { tags: ["sales", "finance"] } }, ["Northwind"]],
+        ["the documents without the excluded tags", { filter: { excludeTags: ["sales"] } }, ["Southwind"]],
+    ])("loads %s, with their content", async (_, options, titles) => {
+        const service = await serviceWithDocuments();
+
+        const items = await service.getDocuments(options);
+
+        expect(items.map((item) => (item.supported ? item.document.title : undefined))).toEqual(titles);
+        expect(items.every((item) => item.supported && item.document.content !== undefined)).toBe(true);
+    });
+
     it("lists document summaries without content", async () => {
         const service = await serviceWithDocuments();
 

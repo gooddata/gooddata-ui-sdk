@@ -71,6 +71,13 @@ function isNavigableRadio(group: HTMLElement, radio: HTMLElement): boolean {
     return isEligibleFocusable(group, radio, NAVIGABLE_RADIO);
 }
 
+function isEnabledRadio(radio: HTMLElement): boolean {
+    return (
+        radio.getAttribute("aria-disabled") !== "true" &&
+        !(radio instanceof HTMLButtonElement && radio.matches(":disabled"))
+    );
+}
+
 /**
  * Next enabled radio in the given direction. Wraps when `loop` is set, otherwise returns null at the ends.
  */
@@ -135,7 +142,11 @@ export const UiToolbarSegmentedControl = forwardRef<HTMLDivElement, IUiToolbarSe
                 return;
             }
 
-            const radios = getRadios(group).filter((radio) => isNavigableRadio(group, radio));
+            const allRadios = getRadios(group);
+            const navigable = allRadios.filter((radio) => isNavigableRadio(group, radio));
+            // A hidden ancestor, such as an overlay that is not positioned yet, makes all radios
+            // ineligible. Nothing syncs again when the ancestor shows, so keep a tab stop.
+            const radios = navigable.length > 0 ? navigable : allRadios.filter(isEnabledRadio);
             const target = radios.find((radio) => radio.getAttribute("aria-checked") === "true") ?? radios[0];
 
             for (const radio of getRadios(group)) {

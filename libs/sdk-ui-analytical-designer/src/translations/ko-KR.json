@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "쿼리 크기 제한 초과",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "보고서는 허용된 양보다 많은 데이터를 처리하려고 시도했습니다 (초과 {limit})",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "데이터 양을 줄이기 위해, 데이터 세트와 지표를 줄여 보고서를 단순화하거나 범위를 좁히기 위해 필터를 적용하십시오.",
+    "dashboard.message.previous_period_open_range.header": "이전 기간과 비교할 수 없습니다",
+    "dashboard.message.previous_period_open_range.description": "시작일과 종료일이 있는 날짜 범위가 필요합니다.",
     "dashboard.message.execute_protected_report.header": "이 보고서를 볼 수 있는 권한이 없습니다",
     "dashboard.message.execute_protected_report.description": "관리자에게 문의하세요.",
     "dashboard.message.unsupported_config.header": "비교가 지원되지 않음",

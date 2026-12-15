@@ -11,6 +11,7 @@ import { idRef } from "@gooddata/sdk-model";
 import { BackendProvider, IntlWrapper } from "@gooddata/sdk-ui";
 import { ToastsCenterContextProvider } from "@gooddata/sdk-ui-kit";
 
+import { type IGrantedDataSource } from "./types.js";
 import { UserEditDialog } from "./UserEditDialog.js";
 
 const state = vi.hoisted(() => ({ isLoading: false }));
@@ -18,19 +19,28 @@ const state = vi.hoisted(() => ({ isLoading: false }));
 vi.mock("./Workspace/AddWorkspace.js", () => ({ AddWorkspace: () => null }));
 vi.mock("./DataSources/AddDataSource.js", () => ({ AddDataSource: () => null }));
 
-vi.mock("./hooks/usePermissions.js", () => ({
-    usePermissions: () => ({
-        grantedWorkspaces: [],
-        onWorkspacesChanged: vi.fn(),
-        removeGrantedWorkspace: vi.fn(),
-        updateGrantedWorkspace: vi.fn(),
-        grantedDataSources: [],
-        onDataSourcesChanged: vi.fn(),
-        removeGrantedDataSource: vi.fn(),
-        updateGrantedDataSource: vi.fn(),
-        reloadPermissions: vi.fn(),
-    }),
-}));
+const permissions = vi.hoisted(() => ({ initialDataSources: [] as IGrantedDataSource[] }));
+
+vi.mock("./hooks/usePermissions.js", async () => {
+    const { useState } = await import("react");
+    return {
+        usePermissions: () => {
+            const [grantedDataSources, setGrantedDataSources] = useState(permissions.initialDataSources);
+            return {
+                grantedWorkspaces: [],
+                onWorkspacesChanged: vi.fn(),
+                removeGrantedWorkspace: vi.fn(),
+                updateGrantedWorkspace: vi.fn(),
+                grantedDataSources,
+                onDataSourcesChanged: vi.fn(),
+                removeGrantedDataSource: (removed: IGrantedDataSource) =>
+                    setGrantedDataSources((current) => current.filter((item) => item.id !== removed.id)),
+                updateGrantedDataSource: vi.fn(),
+                reloadPermissions: vi.fn(),
+            };
+        },
+    };
+});
 
 vi.mock("./dialogHooks.js", async (importOriginal) => {
     const original = await importOriginal<typeof import("./dialogHooks.js")>();
@@ -99,6 +109,7 @@ describe("UserEditDialog keyboard focus", () => {
     beforeEach(() => {
         state.isLoading = false;
         onCloseSpy.mockClear();
+        permissions.initialDataSources = [];
         opener = document.createElement("button");
         opener.textContent = "⋯";
         document.body.appendChild(opener);
@@ -176,5 +187,24 @@ describe("UserEditDialog keyboard focus", () => {
 
         expect(screen.queryByRole("dialog", { hidden: true })).not.toBeInTheDocument();
         expect(document.activeElement).toBe(document.body);
+    });
+
+    it("moves focus to Add data source permission when the last direct data source grant is removed", async () => {
+        permissions.initialDataSources = [
+            { id: "alpha", title: "Alpha", permission: "USE", isInherited: false },
+            { id: "beta", title: "Beta", permission: "USE", isInherited: true },
+        ];
+        render(<Host initialView="VIEW" />);
+        await screen.findByRole("dialog", { name: "John Doe", hidden: true });
+        await userEvent.click(screen.getByText("Data sources", { exact: false }));
+        screen.getByRole("button", { name: "Permission for Alpha: Use", hidden: true }).focus();
+        await userEvent.keyboard("{Enter}");
+        const menu = await screen.findByRole("menu", { hidden: true });
+        await waitFor(() => expect(menu).toHaveFocus());
+        await userEvent.keyboard("{End}{Enter}");
+
+        expect(document.activeElement).toBe(
+            screen.getByRole("button", { name: "Add data source permission", hidden: true }),
+        );
     });
 });

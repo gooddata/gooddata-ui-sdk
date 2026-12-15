@@ -185,6 +185,14 @@ export interface IAttributeFilterDropdownButtonProps {
     ariaLabel?: string;
 
     /**
+     * Already-localized note about the filter.
+     * The button shows this note as its accessible description, not in its accessible name.
+     *
+     * @beta
+     */
+    ariaDescription?: string;
+
+    /**
      * Visual layout of the chip. "row" is the full-width single-line variant used in the mobile view.
      *
      * @beta
@@ -234,6 +242,7 @@ export function AttributeFilterDropdownButton({
     buttonId,
     dropdownId,
     ariaLabel,
+    ariaDescription,
     layout,
     hideChevron,
 }: IAttributeFilterDropdownButtonProps) {
@@ -325,6 +334,7 @@ export function AttributeFilterDropdownButton({
             buttonId={buttonId}
             dropdownId={dropdownId}
             ariaLabel={ariaLabel}
+            ariaDescription={ariaDescription}
             className={cx(
                 "gd-attribute-filter-dropdown-button__next",
                 "s-attribute-filter",

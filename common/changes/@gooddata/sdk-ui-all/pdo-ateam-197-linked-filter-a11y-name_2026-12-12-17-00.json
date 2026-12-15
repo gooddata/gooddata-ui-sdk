@@ -1,0 +1,20 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-kit: UiControlButton and FilterGroupItem accept ariaDescription and expose it as the accessible description of the button.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-filters: AttributeFilterDropdownButton accepts ariaDescription and passes it to the button. FilterGroup accepts getAriaDescription and passes its result to the buttons of the filters in the group.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: The linked-filter note of a dependent attribute filter is the description of its button, not a part of its name. Filters and widgets that cannot be dragged no longer show as an unnamed group to screen readers.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

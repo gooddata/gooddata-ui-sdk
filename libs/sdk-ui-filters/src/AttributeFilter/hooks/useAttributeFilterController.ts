@@ -34,7 +34,7 @@ import {
     type OnChangeCallbackType,
 } from "../types.js";
 
-import { type AttributeFilterController } from "./types.js";
+import { type AttributeFilterController, type ElementsFilterController } from "./types.js";
 import { useElementsFilterController } from "./useElementsFilterController.js";
 import { useFilterDetailRequestHandler } from "./useFilterDetailRequestHandler.js";
 import { useResolveDependentDateFiltersInput } from "./useResolveDependentDateFiltersInput.js";
@@ -664,23 +664,17 @@ export const useAttributeFilterController = (
             availableTextSelectionTypes,
             offset: 0,
             limit: 0,
-            isLoadingInitialElementsPage: elementsFilterController.isLoadingInitialElementsPage,
+            ...getTextModeAutocompleteData(elementsFilterController),
             isLoadingNextElementsPage: false,
             nextElementsPageSize: 0,
-            // Expose loaded elements in text mode so autocomplete suggestions are available.
-            elements: elementsFilterController.elements,
             totalElementsCount: undefined,
-            totalElementsCountWithCurrentSettings: undefined,
             isWorkingSelectionInverted: false,
             workingSelectionElements: [],
             isCommittedSelectionInverted: false,
             committedSelectionElements: [],
-            searchString: elementsFilterController.searchString,
             isFilteredByParentFilters: false,
             parentFilterAttributes: [],
             onLoadNextElementsPage: () => {},
-            // Expose onSearch in text mode for autocomplete lazy loading
-            onSearch: elementsFilterController.onSearch,
             onSelect: () => {},
             onOpen: () => {},
             onShowFilteredElements: () => {},
@@ -702,3 +696,26 @@ export const useAttributeFilterController = (
             availableInternalSelectionTypes.length > 1 ? onSelectionTypeChangeForControllers : undefined,
     };
 };
+
+type TextModeAutocompleteData = Pick<
+    ElementsFilterController,
+    | "elements"
+    | "searchString"
+    | "onSearch"
+    | "isLoadingInitialElementsPage"
+    | "initialElementsPageError"
+    | "totalElementsCountWithCurrentSettings"
+>;
+
+export function getTextModeAutocompleteData(
+    elementsFilterController: TextModeAutocompleteData,
+): TextModeAutocompleteData {
+    return {
+        elements: elementsFilterController.elements,
+        searchString: elementsFilterController.searchString,
+        onSearch: elementsFilterController.onSearch,
+        isLoadingInitialElementsPage: elementsFilterController.isLoadingInitialElementsPage,
+        initialElementsPageError: elementsFilterController.initialElementsPageError,
+        totalElementsCountWithCurrentSettings: elementsFilterController.totalElementsCountWithCurrentSettings,
+    };
+}

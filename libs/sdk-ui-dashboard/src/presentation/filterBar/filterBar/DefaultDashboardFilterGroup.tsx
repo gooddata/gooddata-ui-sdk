@@ -237,13 +237,16 @@ export function DefaultDashboardFilterGroup(props: IDashboardFilterGroupProps): 
 
     const filterDependenciesByLocalId = useDeepEqualRefStablizer(filterDependenciesByLocalIdUnstable);
 
+    const isLinkedFilter = useCallback(
+        (filterIdentifier: string) =>
+            !!capabilities.supportsKeepingDependentFiltersSelection &&
+            !!filterDependenciesByLocalId.get(filterIdentifier),
+        [capabilities.supportsKeepingDependentFiltersSelection, filterDependenciesByLocalId],
+    );
+
     const getTitleExtension = useCallback(
         (filterIdentifier: string, filterTitle?: string) => {
-            if (!capabilities.supportsKeepingDependentFiltersSelection) {
-                return null;
-            }
-            const isDependent = filterDependenciesByLocalId.get(filterIdentifier);
-            if (!isDependent) {
+            if (!isLinkedFilter(filterIdentifier)) {
                 return null;
             }
             const filterDependencyIconTooltip = intl.formatMessage(
@@ -253,17 +256,17 @@ export function DefaultDashboardFilterGroup(props: IDashboardFilterGroupProps): 
                     strong: (chunks: ReactNode) => <strong>{chunks}</strong>,
                 },
             );
-            const filterDependencyIconAriaLabel = intl.formatMessage({
-                id: "filter.dependency.icon.aria.label",
-            });
-            return (
-                <AttributeFilterDependencyTooltip
-                    tooltipContent={filterDependencyIconTooltip}
-                    ariaLabel={filterDependencyIconAriaLabel}
-                />
-            );
+            return <AttributeFilterDependencyTooltip tooltipContent={filterDependencyIconTooltip} />;
         },
-        [capabilities.supportsKeepingDependentFiltersSelection, filterDependenciesByLocalId, intl],
+        [isLinkedFilter, intl],
+    );
+
+    const getAriaDescription = useCallback(
+        (filterIdentifier: string) =>
+            isLinkedFilter(filterIdentifier)
+                ? intl.formatMessage({ id: "filter.dependency.icon.aria.label" })
+                : undefined,
+        [isLinkedFilter, intl],
     );
 
     // a group whose every member is hidden or restricted would render an empty dropdown
@@ -279,6 +282,7 @@ export function DefaultDashboardFilterGroup(props: IDashboardFilterGroupProps): 
             isFilterActive={isFilterActive}
             renderFilter={renderFilter}
             getTitleExtension={getTitleExtension}
+            getAriaDescription={getAriaDescription}
         />
     );
 }

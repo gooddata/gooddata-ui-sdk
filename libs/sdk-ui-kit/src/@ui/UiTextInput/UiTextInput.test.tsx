@@ -74,6 +74,17 @@ describe("UiTextInput", () => {
         expect(onClick).toHaveBeenCalledTimes(1);
     });
 
+    it("can leave the onIconAfter button out of the Tab order", () => {
+        render(
+            <UiTextInput
+                value="x"
+                onChange={() => {}}
+                onIconAfter={{ icon: "cross", onClick: () => {}, ariaLabel: "Clear", tabIndex: -1 }}
+            />,
+        );
+        expect(screen.getByRole("button", { name: "Clear" })).toHaveAttribute("tabindex", "-1");
+    });
+
     it("prefers onIconAfter over a static iconAfter", () => {
         render(
             <UiTextInput
@@ -85,6 +96,121 @@ describe("UiTextInput", () => {
         );
         // Only the button form renders; the static icon does not duplicate it.
         expect(screen.getByRole("button", { name: "Clear search" })).toBeInTheDocument();
+    });
+
+    it("shows the secondary text after the value and describes the input with it", () => {
+        render(
+            <UiTextInput
+                value="Europe (Frankfurt)"
+                onChange={() => {}}
+                secondaryText="eu-central-1"
+                accessibilityConfig={{ ariaLabel: "Region", ariaDescribedBy: "error" }}
+                dataTestId="input"
+            />,
+        );
+        render(<div id="error">Select a region.</div>);
+
+        expect(screen.getByText("eu-central-1")).toBeVisible();
+        expect(screen.getByTestId("input")).toHaveAccessibleDescription("eu-central-1 Select a region.");
+    });
+
+    it("passes a click on the secondary text to the input", () => {
+        const onClick = vi.fn();
+        render(
+            <UiTextInput
+                value="Europe (Frankfurt)"
+                onChange={() => {}}
+                secondaryText="eu-central-1"
+                onClick={onClick}
+                dataTestId="input"
+            />,
+        );
+
+        fireEvent.click(screen.getByText("eu-central-1"));
+
+        // A browser also focuses the input; happy-dom only passes the click on.
+        expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the same input when the secondary text goes", () => {
+        const { rerender } = render(
+            <UiTextInput
+                value="Europe (Frankfurt)"
+                onChange={() => {}}
+                secondaryText="eu-central-1"
+                dataTestId="input"
+            />,
+        );
+        const input = screen.getByTestId("input");
+
+        rerender(<UiTextInput value="" onChange={() => {}} dataTestId="input" />);
+
+        expect(screen.getByTestId("input")).toBe(input);
+        expect(input).not.toHaveAttribute("aria-describedby");
+        expect(screen.queryByText("eu-central-1")).not.toBeInTheDocument();
+    });
+
+    it("makes the input read-only", () => {
+        render(<UiTextInput value="x" onChange={() => {}} readOnly dataTestId="input" />);
+        expect(screen.getByTestId("input")).toHaveAttribute("readonly");
+    });
+
+    it("lets a label outside the component name the input by its id", () => {
+        render(
+            <>
+                <label htmlFor="region">Region</label>
+                <UiTextInput id="region" value="" onChange={() => {}} dataTestId="input" />
+            </>,
+        );
+        expect(screen.getByLabelText("Region")).toBe(screen.getByTestId("input"));
+    });
+
+    it("keeps the secondary text out of the accessible name", () => {
+        render(
+            <>
+                <label htmlFor="region">Region</label>
+                <UiTextInput
+                    id="region"
+                    value="Europe (Frankfurt)"
+                    onChange={() => {}}
+                    secondaryText="eu-central-1"
+                    dataTestId="input"
+                />
+            </>,
+        );
+        expect(screen.getByTestId("input")).toHaveAccessibleName("Region");
+        expect(screen.getByTestId("input")).toHaveAccessibleDescription("eu-central-1");
+    });
+
+    it("describes the input with the secondary text and the error message", () => {
+        render(
+            <UiTextInput
+                value="Europe (Frankfurt)"
+                onChange={() => {}}
+                label="Region"
+                secondaryText="eu-central-1"
+                errorMessage="Select a region."
+            />,
+        );
+
+        const input = screen.getByRole("textbox", { name: "Region" });
+        expect(input).toHaveAttribute("aria-invalid", "true");
+        expect(input).toHaveAccessibleDescription("eu-central-1 Select a region.");
+    });
+
+    it("shows the trailing content at the end of the field, after the icon", () => {
+        render(
+            <UiTextInput
+                value="x"
+                onChange={() => {}}
+                onIconAfter={{ icon: "cross", onClick: () => {}, ariaLabel: "Clear" }}
+                trailing={<span>Trailing</span>}
+            />,
+        );
+        const clear = screen.getByRole("button", { name: "Clear" });
+        expect(clear.compareDocumentPosition(screen.getByText("Trailing"))).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
     });
 
     it("forwards accessibilityConfig.ariaLabel to the input", () => {

@@ -213,7 +213,6 @@ export function DashboardLayoutWidget({
     logInvalidWidth(isValid, widget.identifier, currentSize.gridWidth, parentWidth);
 
     const isInFirstRow = rowIndex === 0;
-    const wrapperRef = isInEditMode ? (dragRef as unknown as Ref<HTMLDivElement>) : undefined;
     const wrapperClassName = cx([
         "dashboard-widget-draggable-wrapper",
         {
@@ -235,7 +234,7 @@ export function DashboardLayoutWidget({
             getLayoutDimensions={getLayoutDimensions}
             rowIndex={rowIndex}
         >
-            <div ref={wrapperRef} className={wrapperClassName}>
+            <div ref={dragRef as unknown as Ref<HTMLDivElement>} className={wrapperClassName}>
                 {canShowWidgetHotspots ? (
                     <Hotspot
                         dropZoneType="prev"

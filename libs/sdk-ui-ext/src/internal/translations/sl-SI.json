@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "Gradniki",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# format} two {# formata} few {# formati} other {# formatov}}: {formats}",
     "automations.attachments.loading": "Nalaganje prilog…",
+    "automations.attachments.restrictedWidget": "Nimate dostopa",
+    "automations.attachments.untitled": "Brez naslova",
     "automations.attachments.format.dashboard.pdf": "Posnetek (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "Diaprojekcija (.pdf)",
     "automations.attachments.format.dashboard.pptx": "Diaprojekcija (.pptx)",

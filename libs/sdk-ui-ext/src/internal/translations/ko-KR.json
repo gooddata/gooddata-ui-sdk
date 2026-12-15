@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "위젯",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {형식 #개} other {형식 #개}}: {formats}",
     "automations.attachments.loading": "첨부 파일 로드 중…",
+    "automations.attachments.restrictedWidget": "액세스 권한이 없습니다",
+    "automations.attachments.untitled": "제목 없음",
     "automations.attachments.format.dashboard.pdf": "스냅샷(.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "슬라이드 데크(.pdf)",
     "automations.attachments.format.dashboard.pptx": "슬라이드 데크(.pptx)",

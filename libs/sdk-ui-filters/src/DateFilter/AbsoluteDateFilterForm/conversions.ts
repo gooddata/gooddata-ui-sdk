@@ -137,6 +137,19 @@ export const switchAbsoluteFormTab = (
 };
 
 /**
+ * The option an absolute form opens with when no static range is selected.
+ * With the granularity tabs shown, the day tab starts empty like the other tabs.
+ */
+export const getInitialAbsoluteFormOption = ({
+    absoluteForm,
+    granularityTabsShown,
+}: {
+    absoluteForm: IUiAbsoluteDateFilterForm;
+    granularityTabsShown: boolean;
+}): AbsoluteFormOption =>
+    granularityTabsShown ? switchAbsoluteFormTab(absoluteForm, "GDC.time.date") : absoluteForm;
+
+/**
  * Whether the option holds whole weeks while the week tab is not offered.
  */
 export const isHiddenWeekOption = (

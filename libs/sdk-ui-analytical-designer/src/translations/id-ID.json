@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Batas ukuran kueri terlampaui",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "Laporan mencoba memproses lebih banyak data daripada yang diizinkan (lebih dari {limit}).",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "Untuk mengurangi volume data, sederhanakan laporan dengan menggunakan lebih sedikit dataset dan metrik, atau terapkan filter untuk mempersempit cakupan.",
+    "dashboard.message.previous_period_open_range.header": "Perbandingan dengan periode sebelumnya tidak tersedia",
+    "dashboard.message.previous_period_open_range.description": "Perbandingan memerlukan rentang tanggal dengan tanggal mulai dan tanggal akhir.",
     "dashboard.message.execute_protected_report.header": "Anda tidak berwenang untuk melihat laporan ini",
     "dashboard.message.execute_protected_report.description": "Hubungi administrator Anda.",
     "dashboard.message.unsupported_config.header": "Perbandingan tidak didukung",

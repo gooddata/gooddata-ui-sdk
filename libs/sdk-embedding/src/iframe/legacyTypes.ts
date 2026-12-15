@@ -42,6 +42,10 @@ export interface IVisualizationObjectRelativeDateFilter {
         granularity: string;
         from?: number;
         to?: number;
+        /**
+         * How the filter treats empty date values. Present only when the filter says so.
+         */
+        emptyValueHandling?: EmptyValues;
     };
 }
 
@@ -53,6 +57,10 @@ export interface IVisualizationObjectAbsoluteDateFilter {
         dataSet: ObjQualifier;
         from?: string;
         to?: string;
+        /**
+         * How the filter treats empty date values. Present only when the filter says so.
+         */
+        emptyValueHandling?: EmptyValues;
     };
 }
 

@@ -777,7 +777,7 @@ describe("useScheduledEmailExportSettings — onAttachmentChange and onAttachmen
         ]);
     });
 
-    it("creates no format for a widget that is not on the open tab", () => {
+    it("creates a format for a widget that is not on the open tab", () => {
         const offTabPng = makeWidgetExportDefinition("PNG", {
             content: { visualizationObject: "insight-2", widget: "widget-3", dashboard: "dashboard-1" },
         });
@@ -786,8 +786,24 @@ describe("useScheduledEmailExportSettings — onAttachmentChange and onAttachmen
         result.current.onAttachmentChange("widget:widget-3", { formats: ["PNG", "CSV"] });
         const returned = applyLastUpdate(makeAutomation({ exportDefinitions: [offTabPng] }));
 
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledTimes(1);
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ widget: offTabWidget, insight: otherInsight, format: "CSV" }),
+        );
+        expect(returned.exportDefinitions).toEqual([offTabPng, generatedWidgetExportDefinition("CSV")]);
+    });
+
+    it("creates no format for a widget that is not on the dashboard", () => {
+        const removedWidgetPng = makeWidgetExportDefinition("PNG", {
+            content: { visualizationObject: "insight-2", widget: "widget-9", dashboard: "dashboard-1" },
+        });
+        const { result, applyLastUpdate } = renderExportSettingsHook({ widget, insight });
+
+        result.current.onAttachmentChange("widget:widget-9", { formats: ["PNG", "CSV"] });
+        const returned = applyLastUpdate(makeAutomation({ exportDefinitions: [removedWidgetPng] }));
+
         expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).not.toHaveBeenCalled();
-        expect(returned.exportDefinitions).toEqual([offTabPng]);
+        expect(returned.exportDefinitions).toEqual([removedWidgetPng]);
     });
 
     it("adds dashboard formats in a dialog opened for a widget", () => {
@@ -892,14 +908,14 @@ describe("useScheduledEmailExportSettings — onAttachmentsSelect and the filter
         },
     });
 
-    const withAttachmentWidgets = (widgetOfTab: typeof otherWidget = otherWidget) =>
+    const withAttachmentWidgets = (widgetOfTab: typeof otherWidget = otherWidget, tabId = "tab-1") =>
         mockUseScheduledEmailDialogContext.mockReturnValue({
             dashboardId: "dashboard-1",
             dashboardTitle: "Dashboard",
             hiddenFilters: [],
             attachmentWidgets: [
                 { widget, insight, tabId: "tab-1", isOnActiveTab: true },
-                { widget: widgetOfTab, insight: otherInsight, tabId: "tab-1", isOnActiveTab: true },
+                { widget: widgetOfTab, insight: otherInsight, tabId, isOnActiveTab: tabId === "tab-1" },
             ],
         });
 
@@ -986,7 +1002,8 @@ describe("useScheduledEmailExportSettings — onAttachmentsSelect and the filter
                 {
                     tabId: "tab-1",
                     hiddenFilters: [hiddenOfTab],
-                } as NonNullable<IUseScheduledEmailExportSettingsProps["filtersByTab"]>[number],
+                    allFilters: [],
+                } as unknown as NonNullable<IUseScheduledEmailExportSettingsProps["filtersByTab"]>[number],
             ],
         });
 
@@ -995,6 +1012,33 @@ describe("useScheduledEmailExportSettings — onAttachmentsSelect and the filter
 
         expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
             expect.objectContaining({ dashboardFilters: [region, hiddenOfTab] }),
+        );
+    });
+
+    it("gives a widget on another tab the selection and the hidden filters of its own tab", () => {
+        const region = attributeFilter("label.region");
+        const product = attributeFilter("label.product");
+        const hiddenOfOtherTab = attributeFilter("label.hidden");
+        const tabFilters = (tabId: string, hiddenFilters: FilterContextItem[]) =>
+            ({ tabId, hiddenFilters, allFilters: [] }) as unknown as NonNullable<
+                IUseScheduledEmailExportSettingsProps["filtersByTab"]
+            >[number];
+        withAttachmentWidgets(otherWidget, "tab-2");
+        const { result, applyLastUpdate } = renderExportSettingsHook({
+            editedAutomationFilters: [],
+            editedAutomationFiltersByTab: { "tab-1": [region], "tab-2": [product] },
+            filtersByTab: [tabFilters("tab-1", []), tabFilters("tab-2", [hiddenOfOtherTab])],
+        });
+
+        result.current.onAttachmentsSelect(["widget:widget-2"], ["widget:widget-2"]);
+        applyLastUpdate(makeAutomation({ exportDefinitions: [] }));
+
+        expect(newWidgetExportDefinitionMetadataObjectDefinitionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                widget: otherWidget,
+                format: "PNG",
+                dashboardFilters: [product, hiddenOfOtherTab],
+            }),
         );
     });
 

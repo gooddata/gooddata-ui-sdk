@@ -15,6 +15,7 @@ import {
     type IAlertingDialogTriggerModeProps,
 } from "../types.js";
 import { getValueSuffix } from "../utils/getters.js";
+import { DEFAULT_ALERT_TRIGGER_INTERVAL } from "../utils/transformation.js";
 
 import { useAlertActions } from "./AlertActionsContext.js";
 import { useAlertData } from "./AlertDataContext.js";
@@ -266,7 +267,7 @@ export function useAlertingDialogTriggerIntervalProps(): IAlertingDialogTriggerI
 
     return {
         id: "alert.interval",
-        selectedTriggerInterval: editedAutomation?.alert?.trigger.interval ?? "DAY",
+        selectedTriggerInterval: editedAutomation?.alert?.trigger.interval ?? DEFAULT_ALERT_TRIGGER_INTERVAL,
         onTriggerIntervalChange,
         overlayPositionType: OVERLAY_POSITION_TYPE,
         closeOnParentScroll: CLOSE_ON_PARENT_SCROLL,

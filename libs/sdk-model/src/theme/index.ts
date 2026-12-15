@@ -1256,158 +1256,6 @@ export interface IThemeAssets {
 }
 
 /**
- * One hosted font file registered as a font face for rendered documents.
- *
- * @alpha
- */
-export interface IThemePublisherFontFace {
-    /**
-     * Font family name the face registers; referenced from {@link IThemePublisherTypography.fontFamily}.
-     */
-    family: string;
-
-    /**
-     * Absolute http(s) URL of a TTF/OTF/WOFF/WOFF2 file.
-     */
-    url: string;
-
-    /**
-     * CSS font-weight (1-1000). Defaults to 400.
-     */
-    weight?: number;
-
-    /**
-     * Defaults to "normal".
-     */
-    style?: "normal" | "italic";
-}
-
-/**
- * Typography of rendered documents.
- *
- * @alpha
- */
-export interface IThemePublisherTypography {
-    /**
-     * CSS font-family stack applied to rendered documents.
-     */
-    fontFamily?: string;
-
-    fonts?: IThemePublisherFontFace[];
-}
-
-/**
- * Length used in rendered documents.
- *
- * @remarks
- * A document page scales with its width, so lengths are stated in `cqw` (1cqw = 1% of the page
- * width). A bare number means cqw: `3.5` and `"3.5cqw"` are the same length. `cqi`, `em` and `%`
- * are accepted as well. Anything that does not follow the page width is ignored: `px` and `rem`
- * hold their size, and `cqh` and `cqb` resolve against the viewport, because a page contains its
- * inline axis only.
- *
- * A line height is the exception to the bare number: `1.5` is the CSS ratio it looks like, a
- * multiple of the font size, not a share of the page width.
- *
- * @alpha
- */
-export type ThemePublisherLength = string | number;
-
-/**
- * Typography of one text level.
- *
- * @alpha
- */
-export interface IThemePublisherTextLevel {
-    fontSize?: ThemePublisherLength;
-
-    lineHeight?: ThemePublisherLength;
-
-    /**
-     * Overrides the color of the level's group.
-     */
-    color?: ThemeColor;
-}
-
-/**
- * Heading levels. Each level takes what it does not state from here, then from
- * {@link IThemePublisherTextStyle}.
- *
- * @alpha
- */
-export interface IThemePublisherHeading {
-    color?: ThemeColor;
-
-    lineHeight?: ThemePublisherLength;
-
-    h1?: IThemePublisherTextLevel;
-    h2?: IThemePublisherTextLevel;
-    h3?: IThemePublisherTextLevel;
-    h4?: IThemePublisherTextLevel;
-    h5?: IThemePublisherTextLevel;
-    h6?: IThemePublisherTextLevel;
-}
-
-/**
- * Paragraph levels. Each level takes what it does not state from here, then from
- * {@link IThemePublisherTextStyle}.
- *
- * @alpha
- */
-export interface IThemePublisherParagraph {
-    color?: ThemeColor;
-
-    lineHeight?: ThemePublisherLength;
-
-    largeText?: IThemePublisherTextLevel;
-    normalText?: IThemePublisherTextLevel;
-    smallText?: IThemePublisherTextLevel;
-}
-
-/**
- * Text of rendered documents.
- *
- * @alpha
- */
-export interface IThemePublisherTextStyle {
-    color?: ThemeColor;
-
-    lineHeight?: ThemePublisherLength;
-
-    typography?: IThemePublisherTypography;
-
-    heading?: IThemePublisherHeading;
-
-    paragraph?: IThemePublisherParagraph;
-}
-
-/**
- * Colors offered to document authors as swatches. Each list is exposed as indexed CSS variables.
- *
- * @alpha
- */
-export interface IThemePublisherColors {
-    /**
-     * Offered for element backgrounds.
-     */
-    backgrounds?: ThemeColor[];
-
-    /**
-     * Offered for text.
-     */
-    text?: ThemeColor[];
-}
-
-/**
- * Document page properties.
- *
- * @alpha
- */
-export interface IThemePublisherPage {
-    backgroundColor?: ThemeColor;
-}
-
-/**
  * Reference to an existing color palette object, in the same shape the active color palette
  * setting uses.
  *
@@ -1422,29 +1270,6 @@ export interface IThemeColorPaletteRef {
     id: string;
 
     type: "colorPalette" | "workspaceColorPalette";
-}
-
-/**
- * Publisher-specific theme properties.
- *
- * @remarks
- * Consumed by the publisher application only; the properties are not part of the shared theming
- * CSS variable specification.
- *
- * @alpha
- */
-export interface IThemePublisher {
-    /**
-     * Colors of visualizations in documents: stated inline, or a reference to a color palette
-     * object. When absent, documents use the workspace's active color palette.
-     */
-    visualizationPalette?: ThemeColor[] | IThemeColorPaletteRef;
-
-    page?: IThemePublisherPage;
-
-    colors?: IThemePublisherColors;
-
-    textStyle?: IThemePublisherTextStyle;
 }
 
 /**
@@ -1725,7 +1550,7 @@ export interface IThemeDocuments {
 export interface ITheme {
     /**
      * Shape version of the theme content. Absent means version 1: a theme created before the
-     * `reports` and `assets` sections existed.
+     * `assets` section existed.
      *
      * @beta
      */
@@ -1837,15 +1662,7 @@ export interface ITheme {
     header?: IThemeHeader;
 
     /**
-     * Publisher-specific properties
-     *
-     * @alpha
-     */
-    reports?: IThemePublisher;
-
-    /**
-     * How documents with content version 2 look. Version 1 documents read `reports` until the
-     * switch to version 2.
+     * How Publisher documents look: their colors, text styles, charts, tables, pages and spacing.
      *
      * @alpha
      */

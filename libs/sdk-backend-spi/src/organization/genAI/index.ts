@@ -1,6 +1,10 @@
 // (C) 2026 GoodData Corporation
 
-import { type IKnowledgeDocumentsService, type IMemoryItemsService } from "../../workspace/genAI/index.js";
+import {
+    type IChatConversationItem,
+    type IKnowledgeDocumentsService,
+    type IMemoryItemsService,
+} from "../../workspace/genAI/index.js";
 
 /**
  * AI observability metric type.
@@ -148,6 +152,21 @@ export interface IOrganizationConversation {
 }
 
 /**
+ * An AI conversation of a user in the organization, as its detail page shows it.
+ *
+ * @alpha
+ */
+export interface IOrganizationConversationDetail extends IOrganizationConversation {
+    /**
+     * Workspace the conversation belongs to. The name is undefined when it is not known.
+     */
+    workspace: {
+        id: string;
+        name?: string;
+    };
+}
+
+/**
  * One page of the organization's AI conversations.
  *
  * @alpha
@@ -236,6 +255,25 @@ export interface IOrganizationConversationsService {
      * @returns promise of the summary
      */
     getSummary(filter?: IOrganizationConversationsFilter): Promise<IOrganizationConversationsSummary>;
+
+    /**
+     * Returns a conversation of any user in the organization.
+     *
+     * @param id - conversation ID
+     * @param options - signal that cancels the request
+     * @returns promise of the conversation
+     */
+    get(id: string, options?: { signal?: AbortSignal }): Promise<IOrganizationConversationDetail>;
+
+    /**
+     * Returns the items of a conversation of any user in the organization, in the order they were created.
+     * Items that cannot be read are left out.
+     *
+     * @param id - conversation ID
+     * @param options - signal that cancels the request
+     * @returns promise of the items
+     */
+    getItems(id: string, options?: { signal?: AbortSignal }): Promise<IChatConversationItem[]>;
 }
 
 /**

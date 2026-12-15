@@ -1,6 +1,6 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useId, useMemo, useRef } from "react";
 
 import { useIntl } from "react-intl";
 
@@ -81,6 +81,8 @@ export function AutomationMenu({
     const { addSuccess } = useToastMessage();
     const menuWrapperRef = useRef<HTMLDivElement>(null);
     const menuItemRefs = useRef<Map<string, HTMLElement>>(new Map());
+    const descriptionIdPrefix = useId();
+    const getDescriptionId = (itemId: string) => `${descriptionIdPrefix}-${itemId}-description`;
     const editActionRestricted = isAutomationRestricted(item);
     const editActionUnavailable = useMemo(() => {
         return !item.dashboard?.id || editActionRestricted;
@@ -286,14 +288,25 @@ export function AutomationMenu({
             <div onKeyDown={menuKeyboardNavigationHandler}>
                 <ItemsWrapper smallItemsSpacing wrapperRef={menuWrapperRef}>
                     <div role="menu">
-                        {menuItems.map((menuItem) => (
+                        {menuItems.map((menuItem, index) => (
                             <AutomationMenuItem
                                 key={menuItem.id}
                                 menuItem={menuItem}
+                                posInSet={index + 1}
+                                setSize={menuItems.length}
+                                descriptionId={getDescriptionId(menuItem.id)}
                                 setMenuItemRef={setMenuItemRef}
                             />
                         ))}
                     </div>
+                    {/* The descriptions stay out of the menu, because a menu can only contain its items. */}
+                    {menuItems.map((menuItem) =>
+                        menuItem.tooltip ? (
+                            <span key={menuItem.id} id={getDescriptionId(menuItem.id)} hidden>
+                                {menuItem.tooltip}
+                            </span>
+                        ) : null,
+                    )}
                 </ItemsWrapper>
             </div>
         </UiFocusManager>
@@ -302,10 +315,42 @@ export function AutomationMenu({
 
 interface IAutomationMenuItemProps {
     menuItem: IAutomationMenuItem;
+    posInSet: number;
+    setSize: number;
+    descriptionId: string;
     setMenuItemRef: (itemId: string) => (element: HTMLDivElement | HTMLButtonElement | null) => void;
 }
 
-function AutomationMenuItem({ menuItem, setMenuItemRef }: IAutomationMenuItemProps) {
+function AutomationMenuItem({
+    menuItem,
+    posInSet,
+    setSize,
+    descriptionId,
+    setMenuItemRef,
+}: IAutomationMenuItemProps) {
+    const listItem = (
+        <SingleSelectListItem
+            ref={setMenuItemRef(menuItem.id)}
+            className={b({
+                disabled: !!menuItem.disabled,
+            })}
+            title={menuItem.label}
+            onClick={menuItem.onClick}
+            elementType="button"
+            accessibilityConfig={{
+                role: "menuitem",
+                ariaDisabled: menuItem.disabled,
+                ariaHasPopup: menuItem.ariaControls ? "dialog" : undefined,
+                ariaControls: menuItem.ariaControls,
+                ariaDescribedBy: menuItem.tooltip ? descriptionId : undefined,
+                // A tooltip anchor or the separator can split the items of the menu.
+                // Screen readers then count a wrong set size. Thus state the position explicitly.
+                ariaPosInSet: posInSet,
+                ariaSetSize: setSize,
+            }}
+        />
+    );
+
     return (
         <>
             {menuItem.withSeparator ? (
@@ -316,29 +361,18 @@ function AutomationMenuItem({ menuItem, setMenuItemRef }: IAutomationMenuItemPro
                     }}
                 />
             ) : null}
-            <UiTooltip
-                content={menuItem.tooltip}
-                triggerBy={["hover", "focus"]}
-                arrowPlacement="right"
-                disabled={!menuItem.tooltip}
-                anchor={
-                    <SingleSelectListItem
-                        ref={setMenuItemRef(menuItem.id)}
-                        className={b({
-                            disabled: !!menuItem.disabled,
-                        })}
-                        title={menuItem.label}
-                        onClick={menuItem.onClick}
-                        elementType="button"
-                        accessibilityConfig={{
-                            role: "menuitem",
-                            ariaDisabled: menuItem.disabled,
-                            ariaHasPopup: menuItem.ariaControls ? "dialog" : undefined,
-                            ariaControls: menuItem.ariaControls,
-                        }}
-                    />
-                }
-            />
+            {menuItem.tooltip ? (
+                <UiTooltip
+                    content={menuItem.tooltip}
+                    triggerBy={["hover", "focus"]}
+                    arrowPlacement="right"
+                    accessibilityHidden
+                    anchor={listItem}
+                    anchorRole="none"
+                />
+            ) : (
+                listItem
+            )}
         </>
     );
 }

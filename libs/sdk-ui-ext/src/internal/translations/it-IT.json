@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "Elementi",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# formato} other {# formati}}: {formats}",
     "automations.attachments.loading": "Caricamento degli allegati…",
+    "automations.attachments.restrictedWidget": "Non si dispone dell'accesso",
+    "automations.attachments.untitled": "Senza titolo",
     "automations.attachments.format.dashboard.pdf": "Istantanea (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "Presentazione (.pdf)",
     "automations.attachments.format.dashboard.pptx": "Presentazione (.pptx)",

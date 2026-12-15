@@ -71,6 +71,11 @@ export interface IAbsoluteDateFilter {
         dataSet?: ObjQualifier;
         from: string;
         to: string;
+        /**
+         * How the filter treats empty date values. Present in an event only when the filter says so.
+         * A command without it sets a filter that does not say.
+         */
+        emptyValueHandling?: EmptyValues;
     };
     /**
      * Configures the visibility mode of the date filter.
@@ -194,6 +199,11 @@ export interface IRelativeDateFilter {
         from: number;
         to: number;
         boundedFilter?: IUpperBoundedFilter | ILowerBoundedFilter;
+        /**
+         * How the filter treats empty date values. Present in an event only when the filter says so.
+         * A command without it sets a filter that does not say.
+         */
+        emptyValueHandling?: EmptyValues;
     };
     /**
      * Configures the visibility mode of the date filter.

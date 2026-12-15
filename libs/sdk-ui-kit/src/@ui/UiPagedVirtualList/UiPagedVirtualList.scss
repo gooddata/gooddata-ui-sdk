@@ -1,4 +1,4 @@
-// (C) 2024-2025 GoodData Corporation
+// (C) 2024-2026 GoodData Corporation
 @use "../../../styles/scss/mixins";
 
 .gd-ui-kit-paged-virtual-list {
@@ -11,19 +11,32 @@
     height: 100%;
     width: 100%;
 
+    @mixin active-item-focus-ring {
+        #{$root}__item--isFocused {
+            @include mixins.focus-ring;
+
+            // Safari-specific: use -5px offset to prevent clipping
+            @supports (-webkit-hyphens: none) {
+                outline-offset: -5px;
+            }
+        }
+    }
+
     &__list {
         &:focus-visible {
             outline: none;
 
-            #{$root}__item--isFocused {
-                @include mixins.focus-ring;
-
-                // Safari-specific: use -5px offset to prevent clipping
-                @supports (-webkit-hyphens: none) {
-                    outline-offset: -5px;
-                }
-            }
+            @include active-item-focus-ring;
         }
+    }
+
+    // A parent that drives the list by aria-activedescendant shows the ring on the active item only.
+    @at-root [aria-activedescendant]:focus-visible:has(> #{$root}--hasParentActiveDescendant) {
+        outline: none;
+    }
+
+    @at-root [aria-activedescendant]:focus-visible > #{$root}--hasParentActiveDescendant {
+        @include active-item-focus-ring;
     }
 
     &--hasScroll {

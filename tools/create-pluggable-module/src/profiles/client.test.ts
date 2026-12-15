@@ -1,10 +1,16 @@
 // (C) 2026 GoodData Corporation
 
-import { describe, expect, it } from "vitest";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 
+import { describe, expect, it, vi } from "vitest";
+
+import { findUp } from "../engine/repoDetection.js";
 import type { IProfileContext, IRepoInfo } from "../types.js";
 
-import { clientProfile } from "./client.js";
+import { CLIENT_TYPESCRIPT_VERSION, clientProfile, installDirs, runInstalls } from "./client.js";
 
 function mockCtx(overrides: Partial<IProfileContext> = {}): IProfileContext {
     return {
@@ -188,7 +194,7 @@ describe("clientProfile", () => {
             expect(deps.lodash).toBe("^4.17.23"); // non-workspace deps untouched
         });
 
-        it("preserves workspace:* for the just-scaffolded siblings (they have no published version yet)", () => {
+        it("links the just-scaffolded siblings by path when the repo has no workspaces", () => {
             const after = clientProfile.transformPackageJson(
                 {
                     dependencies: {
@@ -200,11 +206,65 @@ describe("clientProfile", () => {
                 mockCtx(),
             );
             const deps = after["dependencies"] as Record<string, string>;
-            // sibling refs stay workspace:* — rush/pnpm/yarn workspaces resolve them locally
-            expect(deps["gdc-mock-module"]).toBe("workspace:*");
-            expect(deps["gdc-mock-harness"]).toBe("workspace:*");
-            // SDK deps still get a concrete version
+            expect(deps["gdc-mock-module"]).toBe("file:../module");
+            expect(deps["gdc-mock-harness"]).toBe("file:../harness");
             expect(deps["@gooddata/sdk-ui"]).not.toBe("workspace:*");
+        });
+
+        it.each(["pnpm", "yarn"] as const)(
+            "links the siblings live with link: for %s without workspaces",
+            (pm) => {
+                const after = clientProfile.transformPackageJson(
+                    { dependencies: { "gdc-mock-module": "workspace:*" } },
+                    mockCtx({ packageManager: pm }),
+                );
+                expect((after["dependencies"] as Record<string, string>)["gdc-mock-module"]).toBe(
+                    "link:../module",
+                );
+            },
+        );
+
+        it("keeps workspace:* for the just-scaffolded siblings in a Rush repo", () => {
+            const after = clientProfile.transformPackageJson(
+                { dependencies: { "gdc-mock-module": "workspace:*" } },
+                mockCtx({ packageManager: "rush" }),
+            );
+            const deps = after["dependencies"] as Record<string, string>;
+            expect(deps["gdc-mock-module"]).toBe("workspace:*");
+        });
+
+        it("pins typescript to the version the lint toolchain supports", () => {
+            const after = clientProfile.transformPackageJson(
+                { devDependencies: { typescript: "7.0.2", vite: "8.3.5" } },
+                mockCtx(),
+            );
+            expect(after["devDependencies"]).toEqual({
+                typescript: CLIENT_TYPESCRIPT_VERSION,
+                vite: "8.3.5",
+            });
+        });
+
+        it("pins the same typescript version that gdc-ui gives its lint toolchain", () => {
+            const repoRoot = findUp(dirname(fileURLToPath(import.meta.url)), "rush.json");
+            expect(repoRoot).toBeDefined();
+            // The sync to gooddata-ui-sdk moves the file, because that repo has no Rush subspaces.
+            const pnpmfilePath = [
+                "common/config/subspaces/sdk/.pnpmfile.cjs", // gdc-ui
+                "common/config/rush/.pnpmfile.cjs", // gooddata-ui-sdk
+            ]
+                .map((path) => join(repoRoot!, path))
+                .find((path) => existsSync(path));
+            expect(pnpmfilePath).toBeDefined();
+            const pnpmfile = readFileSync(pnpmfilePath!, "utf-8");
+            expect(pnpmfile).toContain(`const lintTypescriptVersion = "${CLIENT_TYPESCRIPT_VERSION}";`);
+        });
+
+        it("type-checks the templates with the pinned typescript version", () => {
+            const here = dirname(fileURLToPath(import.meta.url));
+            const pkg = JSON.parse(readFileSync(join(here, "../../package.json"), "utf-8")) as {
+                devDependencies: Record<string, string>;
+            };
+            expect(pkg.devDependencies["typescript-6"]).toBe(`npm:typescript@${CLIENT_TYPESCRIPT_VERSION}`);
         });
 
         it("strips _phase:* scripts (Rush-only, would break in non-Rush repos)", () => {
@@ -237,6 +297,51 @@ describe("clientProfile", () => {
                 }),
             );
             expect(after["author"]).toBe("owner@gooddata.com");
+        });
+    });
+
+    describe("installDirs", () => {
+        it("installs the module and then the harness when the repo has no workspaces", () => {
+            expect(installDirs(mockCtx())).toEqual([
+                "/fake/repo/modules/gdc-mock/module",
+                "/fake/repo/modules/gdc-mock/harness",
+            ]);
+        });
+
+        it("installs once at the repo root in a Rush repo", () => {
+            expect(installDirs(mockCtx({ packageManager: "rush" }))).toEqual(["/fake/repo"]);
+        });
+    });
+
+    describe("runInstalls", () => {
+        it("returns a re-run step for each failed install", () => {
+            vi.spyOn(console, "log").mockImplementation(() => {});
+            const run = vi.fn(
+                (_command: string, _args: readonly string[], cwd: string) => !cwd.endsWith("module"),
+            );
+            expect(runInstalls(mockCtx(), run)).toEqual(["(cd modules/gdc-mock/module && npm install)"]);
+            expect(run).toHaveBeenCalledTimes(2);
+            vi.restoreAllMocks();
+        });
+
+        it("asks for the workspace glob when the destination is outside the pnpm globs", () => {
+            const repoRoot = mkdtempSync(join(tmpdir(), "scaff-install-"));
+            try {
+                writeFileSync(join(repoRoot, "pnpm-workspace.yaml"), "packages:\n  - libs/*\n");
+                const run = vi.fn(() => true);
+                const ctx = mockCtx({
+                    repoRoot,
+                    destRoot: join(repoRoot, "modules", "gdc-mock"),
+                    packageManager: "pnpm",
+                });
+                expect(runInstalls(ctx, run)).toEqual([
+                    "# Add modules/gdc-mock/* to the workspace packages in pnpm-workspace.yaml, then:",
+                    "pnpm install",
+                ]);
+                expect(run).not.toHaveBeenCalled();
+            } finally {
+                rmSync(repoRoot, { recursive: true, force: true });
+            }
         });
     });
 });

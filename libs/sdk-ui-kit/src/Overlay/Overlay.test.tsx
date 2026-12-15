@@ -5,7 +5,7 @@ import { type RefObject, createRef, forwardRef, useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { flushSync } from "react-dom";
 import { type Root, createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { registerFloatingAnchor } from "../@ui/hooks/useCloseOnOutsideClick.js";
 import { type OverlayPositionType } from "../typings/overlay.js";
@@ -652,6 +652,28 @@ describe("Overlay", () => {
             const { unmount } = renderOverlayComponent();
             unmount();
             expect(screen.queryAllByTestId("portal-scroll-anchor")).toHaveLength(0);
+        });
+
+        it("should render the content into the portal container", () => {
+            const portalContainer = document.createElement("div");
+            document.body.appendChild(portalContainer);
+            onTestFinished(() => portalContainer.remove());
+
+            renderOverlayComponent({ portalContainer });
+
+            expect(portalContainer).toHaveTextContent("Overlay");
+        });
+
+        it("should remove the portal node from the portal container after unmount", async () => {
+            const portalContainer = document.createElement("div");
+            document.body.appendChild(portalContainer);
+            onTestFinished(() => portalContainer.remove());
+
+            const { unmount } = renderOverlayComponent({ portalContainer });
+            unmount();
+
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+            expect(portalContainer).toBeEmptyDOMElement();
         });
     });
 

@@ -223,6 +223,10 @@ export function UiAutocomplete<T extends IUiAutocompleteOption = IUiAutocomplete
             activeOption: chrome.activeOption,
             selectedOption: undefined,
             selectOption: selectOptionFromContext,
+            clear: () => {
+                source.reset();
+                chrome.setIsOpen(false);
+            },
 
             isOpen: chrome.isOpen,
             setIsOpen,

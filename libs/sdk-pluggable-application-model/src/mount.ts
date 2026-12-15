@@ -5,7 +5,7 @@ import {
     type IDashboard,
     type IGenAIUserContext,
     type IInsight,
-    type IPublisherDocumentDefinition,
+    type IPublisherDocumentDefinitionV1,
     type IPublisherDocumentDefinitionV2,
 } from "@gooddata/sdk-model";
 
@@ -538,7 +538,7 @@ export interface IAiAssistantPublisherDocumentDefinition {
     /**
      * The whole document version.
      */
-    readonly publisherDocument: IPublisherDocumentDefinition;
+    readonly publisherDocument: IPublisherDocumentDefinitionV1;
 
     /**
      * Name of the document version in the conversation, the one its save is recorded under.

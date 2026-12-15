@@ -2161,6 +2161,22 @@
         "text": "Suggestions",
         "crowdinContext": "Accessible label for the autocomplete suggestions listbox in the text attribute filter values input."
     },
+    "attributeFilter.text.autocomplete.announcement.results": {
+        "text": "{count, plural, one {# suggestion available} other {# suggestions available}}",
+        "crowdinContext": "Screen reader announcement after the autocomplete suggestions load in the text attribute filter values input. {count} is the number of suggestions. Example: '3 suggestions available'."
+    },
+    "attributeFilter.text.autocomplete.announcement.resultsMore": {
+        "text": "{count, plural, other {More than # suggestions available. Type more to narrow them.}}",
+        "crowdinContext": "Screen reader announcement after the autocomplete suggestions load in the text attribute filter values input, when only the first part of the matching values is loaded. {count} is the number of loaded suggestions. Example: 'More than 500 suggestions available. Type more to narrow them.'"
+    },
+    "attributeFilter.text.autocomplete.announcement.noResults": {
+        "text": "No suggestions",
+        "crowdinContext": "Screen reader announcement when the autocomplete finds no suggestions for the typed text in the text attribute filter values input."
+    },
+    "attributeFilter.text.autocomplete.announcement.noResultsMore": {
+        "text": "No suggestions loaded. Type more to see other matching values.",
+        "crowdinContext": "Screen reader announcement in the text attribute filter values input when all loaded suggestions are already selected, but more matching values exist that are not loaded."
+    },
     "attributeFilter.text.values.clearAll": {
         "text": "Clear",
         "crowdinContext": "Link to remove all values from the arbitrary text filter input. Shown next to the Values label when values are present."
@@ -3305,6 +3321,34 @@
         "text": "Show less",
         "crowdinContext": "Link right after the text of an inline message (info, success, warning or error) that hides its additional detail again."
     },
+    "uiKit.awsRegionCombobox.placeholder": {
+        "text": "Select a region or enter a region code",
+        "crowdinContext": "Placeholder of the empty AWS region field, for example of an Amazon S3 destination. A region code is the AWS identifier of a region, such as eu-west-1."
+    },
+    "uiKit.awsRegionCombobox.clear": {
+        "text": "Clear region",
+        "crowdinContext": "Accessible name of the cross button in the AWS region field that empties the field. Read by screen readers."
+    },
+    "uiKit.awsRegionCombobox.group.aws": {
+        "text": "AWS regions",
+        "crowdinContext": "Heading of the group of standard AWS regions in the list of the AWS region field, shown in uppercase."
+    },
+    "uiKit.awsRegionCombobox.group.europeanSovereignCloud": {
+        "text": "AWS European Sovereign Cloud",
+        "crowdinContext": "Heading of the group of AWS European Sovereign Cloud regions in the list of the AWS region field, shown in uppercase. AWS European Sovereign Cloud is a product name."
+    },
+    "uiKit.awsRegionCombobox.custom": {
+        "text": "Custom",
+        "crowdinContext": "Shown after a region code that the user typed and that is not in the list of AWS regions, to say that it can be used as entered."
+    },
+    "uiKit.awsRegionCombobox.noMatch": {
+        "text": "No region matches “{text}”.",
+        "crowdinContext": "Shown in the list of the AWS region field when no region name or code contains the typed text. {text} is the typed text."
+    },
+    "uiKit.awsRegionCombobox.note.europeanSovereignCloud": {
+        "text": "Note: Use an access key from your AWS European Sovereign Cloud account.",
+        "crowdinContext": "Note under the AWS region field when a region of the AWS European Sovereign Cloud is selected. An access key of another AWS account does not work there. AWS European Sovereign Cloud is a product name."
+    },
     "uiKit.autocomplete.stateLoading": {
         "text": "Loading…",
         "crowdinContext": "Placeholder shown inside the autocomplete dropdown while results are loading."
@@ -3956,6 +4000,10 @@
     "userManagement.dataSources.permission.use": {
         "text": "Use",
         "crowdinContext": "Name of the data source permission that allows user to use data in data source."
+    },
+    "userManagement.dataSources.permission.ariaLabel": {
+        "text": "Permission for {dataSource}: {permission}",
+        "crowdinContext": "Accessible name of the button that opens the list of data source permissions for a user or user group. {dataSource} is the name of the data source in the same row. {permission} is the current permission shown on the button, e.g. 'Use' or 'Manage'."
     },
     "userManagement.dataSources.permission.remove": {
         "text": "Remove",

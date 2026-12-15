@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "Widget",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# format} other {# format}}: {formats}",
     "automations.attachments.loading": "Memuat lampiran…",
+    "automations.attachments.restrictedWidget": "Anda tidak memiliki akses",
+    "automations.attachments.untitled": "Tanpa judul",
     "automations.attachments.format.dashboard.pdf": "Snapshot (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "Slide Deck (.pdf)",
     "automations.attachments.format.dashboard.pptx": "Slide Deck (.pptx)",

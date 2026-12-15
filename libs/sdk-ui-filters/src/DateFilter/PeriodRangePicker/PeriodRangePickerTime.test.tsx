@@ -14,7 +14,7 @@ interface IHarnessOptions {
     granularity?: PeriodRangePickerGranularity;
     isTimeEnabled?: boolean;
     isSecondsEnabled?: boolean;
-    withoutApply?: boolean;
+    ignoreEnter?: boolean;
 }
 
 // Holds the range the way the static period form does, so every change comes back as the `range` prop.
@@ -24,7 +24,7 @@ function renderTimePicker(
         granularity = "GDC.time.date",
         isTimeEnabled = true,
         isSecondsEnabled,
-        withoutApply,
+        ignoreEnter,
     }: IHarnessOptions = {},
 ) {
     const onRangeChange = vi.fn();
@@ -42,7 +42,7 @@ function renderTimePicker(
                 }}
                 isMobile={false}
                 submitForm={submitForm}
-                withoutApply={withoutApply}
+                ignoreEnter={ignoreEnter}
                 isTimeEnabled={isTimeEnabled}
                 isSecondsEnabled={isSecondsEnabled}
             />
@@ -349,9 +349,9 @@ describe("PeriodRangePicker with time", () => {
             { from: "2026-03-02 18:00", to: "2026-03-02 09:00" },
             false,
         ],
-        ["all filters apply at once", { from: "2026-03-02 09:00", to: "2026-03-10 17:30" }, true],
-    ])("applies nothing on Enter in a time field when %s", async (_, range, withoutApply) => {
-        const { submitForm } = renderTimePicker(range, { withoutApply });
+        ["Enter is ignored", { from: "2026-03-02 09:00", to: "2026-03-10 17:30" }, true],
+    ])("applies nothing on Enter in a time field when %s", async (_, range, ignoreEnter) => {
+        const { submitForm } = renderTimePicker(range, { ignoreEnter });
 
         fireEvent.keyDown(getTimeFields()[1], { key: "Enter", code: "Enter" });
 

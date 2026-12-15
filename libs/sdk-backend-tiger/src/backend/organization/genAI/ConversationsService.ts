@@ -2,20 +2,28 @@
 
 import {
     type GenAiApiExplorerConversation,
+    type GenAiApiExplorerConversationDetail,
     type GenAiApiExplorerMetric,
+    GenAiApi_GetOrganizationConversation,
     GenAiApi_GetOrganizationConversationSummary,
+    GenAiApi_ListOrganizationConversationItems,
     GenAiApi_ListOrganizationConversations,
 } from "@gooddata/api-client-tiger/endpoints/genAI";
-import type {
-    IOrganizationConversation,
-    IOrganizationConversationsFilter,
-    IOrganizationConversationsListOptions,
-    IOrganizationConversationsMetric,
-    IOrganizationConversationsPage,
-    IOrganizationConversationsService,
-    IOrganizationConversationsSummary,
+import {
+    type IChatConversationItem,
+    type IOrganizationConversation,
+    type IOrganizationConversationDetail,
+    type IOrganizationConversationsFilter,
+    type IOrganizationConversationsListOptions,
+    type IOrganizationConversationsMetric,
+    type IOrganizationConversationsPage,
+    type IOrganizationConversationsService,
+    type IOrganizationConversationsSummary,
+    isChatConversationError,
 } from "@gooddata/sdk-backend-spi";
 
+import { createDateValueNormalizer } from "../../../convertors/fromBackend/dateFormatting/dateValueNormalizer.js";
+import { convertChatConversationItemsFromBackend } from "../../../convertors/fromBackend/genAIConvertor.js";
 import { type TigerAuthenticatedCallGuard } from "../../../types/index.js";
 
 function convertConversation(conversation: GenAiApiExplorerConversation): IOrganizationConversation {
@@ -33,6 +41,18 @@ function convertConversation(conversation: GenAiApiExplorerConversation): IOrgan
     };
 }
 
+function convertConversationDetail(
+    conversation: GenAiApiExplorerConversationDetail,
+): IOrganizationConversationDetail {
+    return {
+        ...convertConversation(conversation),
+        workspace: {
+            id: conversation.workspace.id,
+            name: conversation.workspace.name ?? undefined,
+        },
+    };
+}
+
 function convertMetric(metric: GenAiApiExplorerMetric): IOrganizationConversationsMetric {
     return {
         value: metric.value,
@@ -46,6 +66,9 @@ function convertMetric(metric: GenAiApiExplorerMetric): IOrganizationConversatio
  * @internal
  */
 export class OrganizationConversationsService implements IOrganizationConversationsService {
+    // No caller customizes the backend's date normalizer, so the organization services aren't given it.
+    private readonly dateNormalizer = createDateValueNormalizer();
+
     constructor(private readonly authCall: TigerAuthenticatedCallGuard) {}
 
     async list(options: IOrganizationConversationsListOptions = {}): Promise<IOrganizationConversationsPage> {
@@ -85,5 +108,39 @@ export class OrganizationConversationsService implements IOrganizationConversati
             activeUsers: convertMetric(activeUsers),
             newUsers: convertMetric(newUsers),
         };
+    }
+
+    async get(id: string, options: { signal?: AbortSignal } = {}): Promise<IOrganizationConversationDetail> {
+        const response = await this.authCall((client) =>
+            GenAiApi_GetOrganizationConversation(
+                client.axios,
+                client.basePath,
+                { conversationId: id },
+                { signal: options.signal },
+            ),
+        );
+
+        return convertConversationDetail(response.data);
+    }
+
+    async getItems(id: string, options: { signal?: AbortSignal } = {}): Promise<IChatConversationItem[]> {
+        const response = await this.authCall((client) =>
+            GenAiApi_ListOrganizationConversationItems(
+                client.axios,
+                client.basePath,
+                { conversationId: id },
+                { signal: options.signal },
+            ),
+        );
+
+        // Responses carry only the user's feedback, which a reader of someone else's conversation isn't shown.
+        const items = convertChatConversationItemsFromBackend(
+            response.data.items,
+            undefined,
+            this.dateNormalizer,
+        );
+        // The converter turns an item it cannot read into an error entry, and the chat view shows none of the
+        // items when one of them is an error entry.
+        return items.filter((item) => !isChatConversationError(item));
     }
 }

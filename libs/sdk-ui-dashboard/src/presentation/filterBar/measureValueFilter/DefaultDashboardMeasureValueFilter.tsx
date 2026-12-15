@@ -6,6 +6,7 @@ import {
     createContext,
     useCallback,
     useContext,
+    useId,
     useMemo,
     useRef,
     useState,
@@ -133,6 +134,9 @@ function DashboardMeasureValueFilterDropdownButton({
     const intl = useIntl();
     const { conditionLabel, isMissingMetric, visibilityIcon, readonly, isEditMode } =
         useContext(DashboardMvfButtonContext)!;
+    const missingMetricDescriptionId = useId();
+    const missingMetricText = intl.formatMessage({ id: "filters.mvf.missingMetric.tooltip" });
+    const showMissingMetricTooltip = isMissingMetric && !isActive;
     const button = (
         <UiControlButton
             title={buttonTitle}
@@ -158,6 +162,7 @@ function DashboardMeasureValueFilterDropdownButton({
                 readonly ? intl.formatMessage({ id: "filters.locked.filter.tooltip" }) : undefined
             }
             onClick={onClick}
+            ariaDescribedBy={isMissingMetric ? missingMetricDescriptionId : undefined}
             className={cx("gd-mvf-dashboard-filter-button__next", "s-dashboard-mvf-button", {
                 "gd-is-active": isActive,
                 "gd-is-draggable": isEditMode,
@@ -167,18 +172,29 @@ function DashboardMeasureValueFilterDropdownButton({
         />
     );
 
-    if (isMissingMetric && !isActive) {
-        return (
-            <BubbleHoverTrigger tagName="div" showDelay={200} hideDelay={0}>
+    // Always render the trigger. A new parent re-mounts the button, and the button loses focus.
+    return (
+        <>
+            <BubbleHoverTrigger
+                tagName="div"
+                showDelay={200}
+                hideDelay={0}
+                enabled={showMissingMetricTooltip}
+            >
                 {button}
-                <Bubble className="bubble-negative" alignPoints={[{ align: "bc tc" }]}>
-                    {intl.formatMessage({ id: "filters.mvf.missingMetric.tooltip" })}
-                </Bubble>
+                {showMissingMetricTooltip ? (
+                    <Bubble className="bubble-negative" alignPoints={[{ align: "bc tc" }]}>
+                        {missingMetricText}
+                    </Bubble>
+                ) : null}
             </BubbleHoverTrigger>
-        );
-    }
-
-    return button;
+            {isMissingMetric ? (
+                <span id={missingMetricDescriptionId} className="sr-only">
+                    {missingMetricText}
+                </span>
+            ) : null}
+        </>
+    );
 }
 
 /**

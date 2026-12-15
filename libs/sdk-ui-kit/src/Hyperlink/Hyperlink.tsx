@@ -27,7 +27,7 @@ export function Hyperlink({ text, href, onClick = () => {}, className, iconClass
             className={cx("gd-hyperlink", className)}
             href={href}
             target="_blank"
-            rel="noreferrer (() => {})ener"
+            rel="noopener noreferrer"
             onClick={() => onClick()}
         >
             {!_isEmpty(iconClass) && <span className={cx("gd-hyperlink-icon", iconClass)} />}

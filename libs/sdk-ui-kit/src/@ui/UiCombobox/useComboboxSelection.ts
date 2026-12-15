@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 
-import type { IUiComboboxOption } from "./types.js";
+import type { IUiComboboxOption, UiComboboxInputChangeReason } from "./types.js";
 import { normalizeValue } from "./utils.js";
 
 /** @internal */
@@ -10,8 +10,10 @@ export interface IUseComboboxSelectionParams {
     options: IUiComboboxOption[];
     value?: string;
     defaultValue?: string;
-    onValueChange?: (value: string) => void;
+    onValueChange?: (value: string, reason: UiComboboxInputChangeReason) => void;
     creatable?: boolean;
+    selectedOptionId?: string | null;
+    onSelectedOptionChange?: (option: IUiComboboxOption | undefined) => void;
     setIsOpen: (open: boolean) => void;
 }
 
@@ -24,16 +26,30 @@ export function useComboboxSelection({
     defaultValue = "",
     onValueChange,
     creatable = false,
+    selectedOptionId,
+    onSelectedOptionChange,
     setIsOpen,
 }: IUseComboboxSelectionParams) {
     const [inputValue, setInputValue] = useControlledValue({ value, defaultValue, onValueChange });
 
-    const [selectedOption, setSelectedOption] = useState<IUiComboboxOption | undefined>(undefined);
+    const [pickedOption, setPickedOption] = useState<IUiComboboxOption | undefined>(undefined);
+    const selectedOption =
+        selectedOptionId === undefined
+            ? pickedOption
+            : options.find((option) => option.id === selectedOptionId);
 
     const resetState = useCallback(() => {
-        setInputValue(defaultValue);
-        setSelectedOption(undefined);
-    }, [defaultValue, setInputValue]);
+        setInputValue(defaultValue, "reset");
+        setPickedOption(undefined);
+        onSelectedOptionChange?.(undefined);
+    }, [defaultValue, setInputValue, onSelectedOptionChange]);
+
+    const clear = useCallback(() => {
+        setInputValue("", "clear");
+        setPickedOption(undefined);
+        onSelectedOptionChange?.(undefined);
+        setIsOpen(false);
+    }, [setInputValue, onSelectedOptionChange, setIsOpen]);
 
     const availableOptions = useMemo(() => {
         const value = normalizeValue(inputValue);
@@ -44,8 +60,12 @@ export function useComboboxSelection({
             return options;
         }
 
-        const matchedOptions = options.filter((option) => normalizeValue(option.label).includes(value));
-        const hasExactMatch = matchedOptions.some((option) => normalizeValue(option.label) === value);
+        const matchedOptions = options.filter((option) =>
+            searchableTexts(option).some((text) => normalizeValue(text).includes(value)),
+        );
+        const hasExactMatch = matchedOptions.some((option) =>
+            searchableTexts(option).some((text) => normalizeValue(text) === value),
+        );
 
         // Add a creatable option if there are multiple matches and none matches the input exactly
         if (creatable && !hasExactMatch) {
@@ -67,16 +87,17 @@ export function useComboboxSelection({
             if (option.disabled) {
                 return;
             }
-            setSelectedOption(option);
+            setPickedOption(option);
             setIsOpen(false);
-            setInputValue(option.label);
+            setInputValue(option.label, "selectOption");
+            onSelectedOptionChange?.(option);
         },
-        [setIsOpen, setInputValue],
+        [setIsOpen, setInputValue, onSelectedOptionChange],
     );
 
     const onInputChange = useCallback(
         (next: string) => {
-            setInputValue(next);
+            setInputValue(next, "input");
             setIsOpen(true);
         },
         [setInputValue, setIsOpen],
@@ -84,7 +105,7 @@ export function useComboboxSelection({
 
     const onInputBlur = useCallback(() => {
         if (inputValue && selectedOption && inputValue !== selectedOption.label && !creatable) {
-            setInputValue(selectedOption.label);
+            setInputValue(selectedOption.label, "blur");
         }
         setIsOpen(false);
     }, [inputValue, selectedOption, setInputValue, creatable, setIsOpen]);
@@ -98,15 +119,29 @@ export function useComboboxSelection({
             selectedOption,
             selectOption,
             resetState,
+            clear,
         }),
-        [availableOptions, inputValue, onInputChange, onInputBlur, selectedOption, selectOption, resetState],
+        [
+            availableOptions,
+            inputValue,
+            onInputChange,
+            onInputBlur,
+            selectedOption,
+            selectOption,
+            resetState,
+            clear,
+        ],
     );
+}
+
+function searchableTexts(option: IUiComboboxOption): string[] {
+    return option.secondaryText === undefined ? [option.label] : [option.label, option.secondaryText];
 }
 
 function useControlledValue(params: {
     value: string | undefined;
     defaultValue: string;
-    onValueChange?: (value: string) => void;
+    onValueChange?: (value: string, reason: UiComboboxInputChangeReason) => void;
 }) {
     const { value, defaultValue, onValueChange } = params;
     const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
@@ -114,9 +149,9 @@ function useControlledValue(params: {
     const controlledValue = isControlled ? value : uncontrolledValue;
 
     const setControlledValue = useCallback(
-        (newValue: string) => {
+        (newValue: string, reason: UiComboboxInputChangeReason) => {
             if (isControlled) {
-                onValueChange?.(newValue);
+                onValueChange?.(newValue, reason);
             } else {
                 setUncontrolledValue(newValue);
             }

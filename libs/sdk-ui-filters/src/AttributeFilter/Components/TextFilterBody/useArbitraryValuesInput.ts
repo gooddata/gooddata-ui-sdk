@@ -24,6 +24,7 @@ interface IUseArbitraryValuesInputParams {
     onBlur?: FocusEventHandler<HTMLInputElement>;
     emptyValueDisplay: string;
     autocompleteOptions?: string[];
+    hasMoreAutocompleteOptions?: boolean;
     onAutocompleteSearch?: (searchString: string) => void;
     isAutocompleteLoading?: boolean;
 }
@@ -34,6 +35,7 @@ export function useArbitraryValuesInput({
     onBlur,
     emptyValueDisplay,
     autocompleteOptions,
+    hasMoreAutocompleteOptions,
     onAutocompleteSearch,
     isAutocompleteLoading,
 }: IUseArbitraryValuesInputParams) {
@@ -63,6 +65,19 @@ export function useArbitraryValuesInput({
         !autocompletesDismissed &&
         (filteredSuggestions.length > 0 || isAutocompleteLoading);
     const isAutocompleteOpen = filteredSuggestions.length > 0;
+    const suggestionsCount =
+        autocompleteOptions !== undefined &&
+        inputValue.trim() &&
+        !autocompletesDismissed &&
+        !isAutocompleteLoading
+            ? filteredSuggestions.length
+            : undefined;
+    // Options can come from a page for an earlier query.
+    // Only a page for the typed text tells that more suggestions exist.
+    const hasMoreSuggestions =
+        Boolean(hasMoreAutocompleteOptions) &&
+        suggestionsCount !== undefined &&
+        (autocompleteOptions?.every((opt) => opt.toLowerCase().includes(inputValue.toLowerCase())) ?? false);
 
     useEffect(() => {
         setActiveAutocompleteIndex(null);
@@ -265,6 +280,8 @@ export function useArbitraryValuesInput({
         filteredSuggestions,
         shouldShowAutocompleteDropdown,
         isAutocompleteOpen,
+        suggestionsCount,
+        hasMoreSuggestions,
         handleKeyDown,
         handleBlur,
         handlePaste,

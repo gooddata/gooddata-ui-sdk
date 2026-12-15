@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "Öğeler",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# biçim} other {# biçim}}: {formats}",
     "automations.attachments.loading": "Ekler yükleniyor…",
+    "automations.attachments.restrictedWidget": "Erişiminiz yok",
+    "automations.attachments.untitled": "Başlıksız",
     "automations.attachments.format.dashboard.pdf": "Anlık Görüntü (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "Sunum (.pdf)",
     "automations.attachments.format.dashboard.pptx": "Sunum (.pptx)",

@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-analytical-designer: With an active catalog collection, the catalog panel follows its `catchAll` setting. Fields in no folder show under \"Ungrouped\" when it is on and are hidden when it is off.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

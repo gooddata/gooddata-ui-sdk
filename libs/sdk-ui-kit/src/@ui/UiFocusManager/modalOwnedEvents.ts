@@ -28,3 +28,44 @@ export function markPopoverOwnedEvent(event: Event, popoverRoot: HTMLElement): v
 export function getPopoverOwnedEventRoot(event: Event): HTMLElement | undefined {
     return popoverOwnedEvents.get(event);
 }
+
+/**
+ * The innermost focus trap or modal dialog that a key event passes in the capture phase. A popover
+ * reads it before the trap around it handles the event in the bubble phase.
+ */
+const innermostFocusOwners = new WeakMap<Event, "focusTrap" | "modal">();
+
+export function claimFocusTrapEvent(event: Event): void {
+    innermostFocusOwners.set(event, "focusTrap");
+}
+
+export function claimModalEvent(event: Event): void {
+    innermostFocusOwners.set(event, "modal");
+}
+
+/**
+ * True when a focus trap is closer to the event target than any modal dialog.
+ */
+export function isFocusTrapEvent(event: Event): boolean {
+    return innermostFocusOwners.get(event) === "focusTrap";
+}
+
+/**
+ * Tab events that leave a popover inside a focus trap. The origin is the element (usually the opener)
+ * the trap moves focus on from, without focusing it first. The trap skips the elements of the popover,
+ * which can be in the trap's own DOM.
+ */
+export interface IPopoverTabOut {
+    origin: HTMLElement;
+    popover: HTMLElement;
+}
+
+const popoverTabOuts = new WeakMap<Event, IPopoverTabOut>();
+
+export function markPopoverTabOut(event: Event, tabOut: IPopoverTabOut): void {
+    popoverTabOuts.set(event, tabOut);
+}
+
+export function getPopoverTabOut(event: Event): IPopoverTabOut | undefined {
+    return popoverTabOuts.get(event);
+}

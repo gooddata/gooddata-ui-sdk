@@ -17,6 +17,10 @@ import { ScheduledExportDataContextProvider } from "./ScheduledExportDataContext
 import { ScheduledExportDraftContextProvider } from "./ScheduledExportDraftContext.js";
 import { ScheduledExportFiltersContextProvider } from "./ScheduledExportFiltersContext.js";
 import {
+    ScheduledExportFilterWritesContextProvider,
+    useScheduledExportFilterWrites,
+} from "./ScheduledExportFilterWritesContext.js";
+import {
     type IScheduledExportActionsContextValue,
     type IScheduledExportDataContextValue,
     type IScheduledExportDraftContextValue,
@@ -173,6 +177,12 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
         initialAttachmentWidget,
     });
 
+    const {
+        hasDialogWrittenExportFilters,
+        setEditedAutomationWritingFilters,
+        setEditedAutomationAddingExports,
+    } = useScheduledExportFilterWrites(formState.setEditedAutomation);
+
     const scheduleTimezoneState = useScheduleTimezone({
         scheduledExportToEdit,
         widget,
@@ -182,7 +192,7 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
 
     const exportSettings = useScheduledEmailExportSettings({
         editedAutomation: formState.editedAutomation,
-        setEditedAutomation: formState.setEditedAutomation,
+        setEditedAutomation: setEditedAutomationAddingExports,
         insight,
         widget,
         storeFilters,
@@ -201,7 +211,7 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
     });
 
     const { applyFiltersToDraft, applyFiltersByTabToDraft } = useScheduledEmailDraftFilterWrites({
-        setEditedAutomation: formState.setEditedAutomation,
+        setEditedAutomation: setEditedAutomationWritingFilters,
         scheduledExportToEdit,
         widget,
         insight,
@@ -246,7 +256,7 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
     });
 
     const actions = useShallowStable<IScheduledExportActionsContextValue>({
-        setEditedAutomation: formState.setEditedAutomation,
+        setEditedAutomation: setEditedAutomationWritingFilters,
         onTitleChange: formState.onTitleChange,
         onRecurrenceChange: formState.onRecurrenceChange,
         onEvaluationModeChange: formState.onEvaluationModeChange,
@@ -278,7 +288,9 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
             <ScheduledExportActionsContextProvider value={actions}>
                 <ScheduledExportDataContextProvider value={data}>
                     <ScheduledExportFiltersContextProvider value={filtersModel}>
-                        {children}
+                        <ScheduledExportFilterWritesContextProvider value={hasDialogWrittenExportFilters}>
+                            {children}
+                        </ScheduledExportFilterWritesContextProvider>
                     </ScheduledExportFiltersContextProvider>
                 </ScheduledExportDataContextProvider>
             </ScheduledExportActionsContextProvider>

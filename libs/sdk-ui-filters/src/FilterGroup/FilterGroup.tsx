@@ -9,7 +9,9 @@ import {
     type Ref,
     type RefCallback,
     type RefObject,
+    createContext,
     useCallback,
+    useContext,
     useMemo,
     useRef,
     useState,
@@ -18,7 +20,7 @@ import {
 import cx from "classnames";
 import { useIntl } from "react-intl";
 
-import { type GoodDataSdkError } from "@gooddata/sdk-ui";
+import { type GoodDataSdkError, useAutoupdateRef } from "@gooddata/sdk-ui";
 import {
     Dropdown,
     DropdownList,
@@ -61,6 +63,14 @@ import { isEditableElement } from "../shared/utils/domUtilities.js";
 
 import { useFilterGroupStatus } from "./useFilterGroupStatus.js";
 
+interface IMeasureValueFilterButtonExtras {
+    titleExtension?: ReactNode;
+    ariaDescription?: string;
+}
+
+// MeasureValueFilter is memoized. Context updates reach its button when its props do not change.
+const MeasureValueFilterButtonExtrasContext = createContext<IMeasureValueFilterButtonExtras>({});
+
 /**
  * @public
  */
@@ -75,6 +85,13 @@ export interface IFilterGroupProps<P> {
      */
     hasSelectedElements?: (filter: P) => boolean;
     getTitleExtension?: (filterIdentifier: string, filterTitle?: string) => ReactNode;
+    /**
+     * Returns an already-localized note for the button of the filter.
+     * The button shows this note as its accessible description, not in its accessible name.
+     *
+     * @beta
+     */
+    getAriaDescription?: (filterIdentifier: string) => string | undefined;
     /**
      * @beta
      */
@@ -130,12 +147,16 @@ export function FilterGroup<P>(props: IFilterGroupProps<P>) {
         isFilterActive: propsIsFilterActive,
         hasSelectedElements,
         getTitleExtension,
+        getAriaDescription,
         renderFilter,
     } = props;
     const isFilterActive = propsIsFilterActive ?? hasSelectedElements;
     const intl = useIntl();
     const [isOpen, setIsOpen] = useState(false);
     const filterItemRefs = useRef(new Map<string, HTMLElement | null>());
+    // Consumers can pass inline callbacks. Read them through refs to keep the filter component types stable.
+    const getTitleExtensionRef = useAutoupdateRef(getTitleExtension);
+    const getAriaDescriptionRef = useAutoupdateRef(getAriaDescription);
     const filtersIdentifiersUnstable = useMemo(
         () => filters.map(getFilterIdentifier),
         [filters, getFilterIdentifier],
@@ -239,7 +260,12 @@ export function FilterGroup<P>(props: IFilterGroupProps<P>) {
                             buttonRef,
                             ...props
                         }: IAttributeFilterDropdownButtonProps) {
-                            const titleExtension = getTitleExtension?.(filterIdentifier, props.title);
+                            const titleExtension = getTitleExtensionRef.current?.(
+                                filterIdentifier,
+                                props.title,
+                            );
+                            const ariaDescription =
+                                props.ariaDescription ?? getAriaDescriptionRef.current?.(filterIdentifier);
                             const CustomDropdownButtonComponent =
                                 attributeFilterProps.DropdownButtonComponent ?? InnerDropdownButton;
                             const handleButtonRef = useMergeRefs(buttonRef, setFilterItemRef);
@@ -263,6 +289,7 @@ export function FilterGroup<P>(props: IFilterGroupProps<P>) {
                                             )}
                                         </>
                                     }
+                                    ariaDescription={ariaDescription}
                                     buttonRef={handleButtonRef}
                                     layout={isMobile ? "row" : undefined}
                                 />
@@ -330,7 +357,13 @@ export function FilterGroup<P>(props: IFilterGroupProps<P>) {
         });
 
         return result;
-    }, [availableFilterIdentifiers, getTitleExtension, errorHandler, initLoadingChangedHandler]);
+    }, [
+        availableFilterIdentifiers,
+        getTitleExtensionRef,
+        getAriaDescriptionRef,
+        errorHandler,
+        initLoadingChangedHandler,
+    ]);
 
     const measureValueFilterComponentsByIdentifier = useMemo(() => {
         const result = new Map<string, ComponentType<IMeasureValueFilterProps>>();
@@ -356,9 +389,12 @@ export function FilterGroup<P>(props: IFilterGroupProps<P>) {
                         isActive,
                         onClick,
                     }: IMeasureValueFilterDropdownButtonProps) {
-                        const titleExtension = getTitleExtension?.(filterIdentifier, buttonTitle);
+                        const { titleExtension, ariaDescription } = useContext(
+                            MeasureValueFilterButtonExtrasContext,
+                        );
                         return (
                             <FilterGroupItem
+                                ariaDescription={ariaDescription}
                                 title={buttonTitle}
                                 subtitle={buttonSubtitle ?? undefined}
                                 isOpen={isActive}
@@ -384,12 +420,22 @@ export function FilterGroup<P>(props: IFilterGroupProps<P>) {
                     ? measureValueFilterProps.DropdownButtonComponent
                     : (measureValueFilterProps.DropdownButtonComponent ?? FilterGroupItemDropdownButton);
 
+                const buttonExtras: IMeasureValueFilterButtonExtras = {
+                    titleExtension: getTitleExtensionRef.current?.(
+                        filterIdentifier,
+                        measureValueFilterProps.buttonTitle,
+                    ),
+                    ariaDescription: getAriaDescriptionRef.current?.(filterIdentifier),
+                };
+
                 return (
-                    <MeasureValueFilter
-                        {...measureValueFilterProps}
-                        alignPoints={ITEM_ALIGN_POINTS}
-                        DropdownButtonComponent={DropdownButtonComponent}
-                    />
+                    <MeasureValueFilterButtonExtrasContext.Provider value={buttonExtras}>
+                        <MeasureValueFilter
+                            {...measureValueFilterProps}
+                            alignPoints={ITEM_ALIGN_POINTS}
+                            DropdownButtonComponent={DropdownButtonComponent}
+                        />
+                    </MeasureValueFilterButtonExtrasContext.Provider>
                 );
             }
 
@@ -397,7 +443,7 @@ export function FilterGroup<P>(props: IFilterGroupProps<P>) {
         });
 
         return result;
-    }, [availableFilterIdentifiers, getTitleExtension]);
+    }, [availableFilterIdentifiers, getTitleExtensionRef, getAriaDescriptionRef]);
 
     const renderItem = useCallback(
         ({ item }: IFilterGroupDropdownListItemProps<P>) => {

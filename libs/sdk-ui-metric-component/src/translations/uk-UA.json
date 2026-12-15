@@ -150,7 +150,7 @@
     "metricComponent.tags.manager.label.noTags": "Немає тегів",
     "metricComponent.tags.manager.label.close": "Закрити",
     "metricComponent.tags.manager.label.addLabel": "Додати",
-    "metricComponent.tags.manager.label.nameLabel": "Ім’я",
+    "metricComponent.tags.manager.label.nameLabel": "Назва",
     "metricComponent.tags.manager.label.cancelLabel": "Скасувати",
     "metricComponent.tags.manager.label.saveLabel": "Зберегти",
     "metricComponent.tags.manager.label.removeLabel": "Видалити",

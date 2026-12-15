@@ -1,6 +1,6 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, isValidElement, useEffect, useMemo, useRef, useState } from "react";
 
 import { useIntl } from "react-intl";
 
@@ -57,7 +57,12 @@ export function ToastsCenter({
 export function ScreenReaderToast() {
     const latestMessage = ToastsCenterContext.useContextStoreOptional((ctx) => ctx.latestMessage);
     // the text with the type it was shown for, so a region never gets the text of the previous message
-    const { text, type } = useMessageForScreenReader(latestMessage);
+    const { id, text: readText, type } = useMessageForScreenReader(latestMessage);
+    // only while its toast is shown, or the page keeps a hidden copy of a closed toast
+    const isShown = ToastsCenterContext.useContextStoreOptional((ctx) =>
+        ctx.messages.some((message) => message.id === id),
+    );
+    const text = isShown ? readText : "";
     // an error interrupts the reading, the other messages wait for it to pause
     const isError = type === "error";
 
@@ -87,6 +92,7 @@ function augmentWithSilentCharacter(text: string) {
 const MESSAGE_FRESH_TIME = 1000; // ms
 
 interface IScreenReaderMessage {
+    id?: IMessage["id"];
     text: string;
     type?: IMessage["type"];
 }
@@ -117,11 +123,36 @@ function useMessageForScreenReader(message: IMessage | null | undefined): IScree
 
         // Support both text and node content for screen readers
         // when we pass parameters (like count), the toast system stores the formatted content in message.node instead.
-        const messageContent = message.text || (typeof message.node === "string" ? message.node : "");
-        setDisplayedMessage({ text: augmentWithSilentCharacter(messageContent), type: message.type });
+        const messageContent = message.text || getNodeText(message.node);
+        setDisplayedMessage({
+            id: message.id,
+            text: augmentWithSilentCharacter(messageContent),
+            type: message.type,
+        });
     }, [message]);
 
     return displayedMessage;
+}
+
+/**
+ * The text of a formatted message, also when a tag in it, such as `<b>`, made it a list of elements.
+ */
+function getNodeText(node: unknown): string {
+    if (typeof node === "string" || typeof node === "number") {
+        return String(node);
+    }
+    if (Array.isArray(node)) {
+        return node.map(getNodeText).join("");
+    }
+    if (
+        isValidElement(node) &&
+        typeof node.props === "object" &&
+        node.props !== null &&
+        "children" in node.props
+    ) {
+        return getNodeText(node.props.children);
+    }
+    return "";
 }
 
 function useMessagesLabel(messages: IMessage[]) {

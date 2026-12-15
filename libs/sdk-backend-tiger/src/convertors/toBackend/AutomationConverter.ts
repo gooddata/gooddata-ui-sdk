@@ -28,6 +28,7 @@ import { _isEmpty, _omit } from "@gooddata/util";
 
 import { fixNumber } from "../../utils/fixNumber.js";
 import { convertAutomationMetadataToTiger } from "../shared/automationMetadataConverter.js";
+import { isFilterContextItems } from "../shared/sdkFilterTypeGuards.js";
 
 import { convertAfmFilters } from "./afm/AfmFiltersConverter.js";
 import { convertAttribute } from "./afm/AttributeConverter.js";
@@ -76,6 +77,28 @@ function rawExportExecutionLookup(rawExportExecutions: AutomationRawExportExecut
 
         return { own, ofWidget };
     };
+}
+
+function withAutomationDashboard(
+    requestPayload: IExportDefinitionVisualizationObjectRequestPayload,
+    dashboardId: string | undefined,
+): IExportDefinitionVisualizationObjectRequestPayload {
+    if (!dashboardId || !requestPayload.content.widget || requestPayload.content.dashboard) {
+        return requestPayload;
+    }
+    return { ...requestPayload, content: { ...requestPayload.content, dashboard: dashboardId } };
+}
+
+// A dashboard tabular export keeps only dashboard filters. It loses the execution filters of a tabular export.
+function isDashboardTabularExport(
+    { content: { widget, dashboard, filters } }: IExportDefinitionVisualizationObjectRequestPayload,
+    automationDashboardId: string | undefined,
+): boolean {
+    return (
+        !!widget &&
+        !!(dashboard ?? automationDashboardId) &&
+        (!filters?.length || isFilterContextItems(filters))
+    );
 }
 
 /**
@@ -182,9 +205,28 @@ export function convertAutomation(
                     ],
                 };
             case "XLSX": {
+                if (
+                    isExportDefinitionVisualizationObjectRequestPayload(ed.requestPayload) &&
+                    !isDashboardTabularExport(ed.requestPayload, dashboard?.id)
+                ) {
+                    return {
+                        ...acc,
+                        tabularExports: [
+                            ...(acc.tabularExports ?? []),
+                            {
+                                requestPayload: convertToTabularExportRequest(ed.requestPayload, ed.title, {
+                                    convertDashboardFilters: true,
+                                }),
+                            },
+                        ],
+                    };
+                }
+
                 const requestPayload = isExportDefinitionDashboardRequestPayload(ed.requestPayload)
                     ? convertToDashboardTabularExportRequest(ed.requestPayload)
-                    : convertVisualizationToDashboardTabularExportRequest(ed.requestPayload);
+                    : convertVisualizationToDashboardTabularExportRequest(
+                          withAutomationDashboard(ed.requestPayload, dashboard?.id),
+                      );
 
                 return {
                     ...acc,
@@ -197,7 +239,9 @@ export function convertAutomation(
                 };
             }
             case "PDF_TABULAR": {
-                const requestPayload = convertVisualizationToDashboardTabularExportRequest(ed.requestPayload);
+                const requestPayload = convertVisualizationToDashboardTabularExportRequest(
+                    withAutomationDashboard(ed.requestPayload, dashboard?.id),
+                );
 
                 return {
                     ...acc,
