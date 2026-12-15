@@ -163,6 +163,8 @@ const messages = defineMessages({
     endTime: { id: "filters.staticPeriod.timeTo" },
     startTimeAfterEndTime: { id: "filters.staticPeriod.errors.startTimeAfterEndTime" },
     endTimeBeforeStartTime: { id: "filters.staticPeriod.errors.endTimeBeforeStartTime" },
+    invalidStartTime: { id: "filters.staticPeriod.errors.invalidStartTime" },
+    invalidEndTime: { id: "filters.staticPeriod.errors.invalidEndTime" },
 });
 
 // rc-picker's locale files carry the same ESM-`export default`-without-`"type": "module"` packaging quirk as
@@ -382,6 +384,8 @@ export function PeriodRangePickerImpl({
         lastEditedTimeSide,
         noteDateEdit,
         typingTimes,
+        invalidTimes,
+        hasInvalidTime,
         changeTime,
         commitTime,
         isTimeOrderReversed,
@@ -622,7 +626,9 @@ export function PeriodRangePickerImpl({
         !fieldRawState.start.hasParseError &&
         !fieldRawState.start.isBlank &&
         !fieldRawState.end.hasParseError &&
-        !fieldRawState.end.isBlank;
+        !fieldRawState.end.isBlank &&
+        !invalidTimes.start &&
+        !invalidTimes.end;
 
     // A field can only be broken for as long as the component rendering it exists - whatever the caller
     // gates on this signal shouldn't stay blocked forever just because this picker went away.
@@ -740,7 +746,8 @@ export function PeriodRangePickerImpl({
     }, [showRangePreview, previewRange, intl, setPreviewAnnouncement]);
 
     // Enter applies the whole range immediately unless `ignoreEnter` is set. While either side is empty or unparsable,
-    // or the periods are reversed, it applies nothing and commits only its own field, the way blur does.
+    // the periods are reversed or a time field holds no time, it applies nothing and commits only its own field, the
+    // way blur does.
     // Reads the refs rather than state because it runs from a DOM handler.
     const handleEnterCommit = useCallback(
         (side: PeriodRangeSide) => {
@@ -755,7 +762,8 @@ export function PeriodRangePickerImpl({
                 from === undefined ||
                 to === undefined ||
                 isBlockingFieldError(orderKind) ||
-                isTimeOrderReversed(liveValueRef.current, timesRef.current)
+                isTimeOrderReversed(liveValueRef.current, timesRef.current) ||
+                hasInvalidTime()
             ) {
                 commitField(side);
                 return;
@@ -770,6 +778,7 @@ export function PeriodRangePickerImpl({
             weekStart,
             isTimeOrderReversed,
             timesRef,
+            hasInvalidTime,
             commitField,
             onRangeChange,
             debouncedSubmitForm,
@@ -795,7 +804,8 @@ export function PeriodRangePickerImpl({
             from === undefined ||
             to === undefined ||
             (start && end && isPeriodOrderReversed(granularity, start, end, weekStart)) ||
-            isTimeOrderReversed(liveValueRef.current, timesRef.current)
+            isTimeOrderReversed(liveValueRef.current, timesRef.current) ||
+            hasInvalidTime()
         ) {
             return;
         }
@@ -809,6 +819,7 @@ export function PeriodRangePickerImpl({
         weekStart,
         isTimeOrderReversed,
         timesRef,
+        hasInvalidTime,
         onRangeChange,
         debouncedSubmitForm,
     ]);
@@ -836,6 +847,12 @@ export function PeriodRangePickerImpl({
             ? lastEditedTimeSide
             : undefined;
 
+    // A time left cleared or half-typed shows its error once it is left, as a date does, unless its row already
+    // shows a date error.
+    const isStartTimeErrorShown =
+        invalidTimes.start && !typingTimes.start && fieldErrorKind.start === undefined;
+    const isEndTimeErrorShown = invalidTimes.end && !typingTimes.end && fieldErrorKind.end === undefined;
+
     const closeCalendar = useCallback(() => setOpen(false), []);
 
     const renderTimeField = useCallback(
@@ -847,7 +864,9 @@ export function PeriodRangePickerImpl({
                 withSeconds={isSecondsEnabled}
                 hintId={hintId}
                 errorId={side === "start" ? startErrorId : endErrorId}
-                hasError={timeErrorSide === side}
+                hasError={
+                    timeErrorSide === side || (side === "start" ? isStartTimeErrorShown : isEndTimeErrorShown)
+                }
                 onFocus={closeCalendar}
                 onChange={(time) => changeTime(side, time)}
                 onCommit={() => commitTime(side)}
@@ -864,6 +883,8 @@ export function PeriodRangePickerImpl({
             startErrorId,
             endErrorId,
             timeErrorSide,
+            isStartTimeErrorShown,
+            isEndTimeErrorShown,
             closeCalendar,
             changeTime,
             commitTime,
@@ -922,6 +943,12 @@ export function PeriodRangePickerImpl({
         const kind = fieldErrorKind[side];
         switch (kind) {
             case undefined:
+                if (side === "start" ? isStartTimeErrorShown : isEndTimeErrorShown) {
+                    return intl.formatMessage(
+                        side === "start" ? messages.invalidStartTime : messages.invalidEndTime,
+                        { format: isSecondsEnabled ? "HH:MM:SS" : "HH:MM" },
+                    );
+                }
                 if (side !== timeErrorSide) {
                     return undefined;
                 }

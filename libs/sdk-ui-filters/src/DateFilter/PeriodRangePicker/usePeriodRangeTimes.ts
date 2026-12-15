@@ -23,6 +23,9 @@ const DAY_BOUNDARY_TIMES_WITH_SECONDS: PeriodRangeTimes = {
     end: DAY_END_TIME_WITH_SECONDS,
 };
 
+// A cleared or half-typed time field holds no time of day.
+const isTimeOfDay = (time: string) => normalizePlatformTime(time, true) !== undefined;
+
 // A day of the range and its time, when the range carries times.
 const splitDayAndTime = (
     edge: string | undefined,
@@ -62,6 +65,10 @@ export interface IPeriodRangeTimes {
     noteDateEdit: (side: PeriodRangeSide) => void;
     /** Time fields typed into since the user last left them or pressed Enter in them. */
     typingTimes: Record<PeriodRangeSide, boolean>;
+    /** Time fields left cleared or half-typed, which hold no time to report. */
+    invalidTimes: Record<PeriodRangeSide, boolean>;
+    /** Whether a time field holds no time now, for the handlers of the fields. */
+    hasInvalidTime: () => boolean;
     /** Sets the time typed into the field of a side. */
     changeTime: (side: PeriodRangeSide, time: string) => void;
     /** Reports the time typed into the field of a side with the days already set, as leaving a date field does. */
@@ -108,30 +115,41 @@ export function usePeriodRangeTimes({
     }, []);
 
     // Follows the times handed down, e.g. of a range restored on going back to the tab. A side without a day, or
-    // with its time still being typed, keeps the time in its field, with or without seconds as now available.
+    // with its time still being typed, keeps the time in its field, with or without seconds as now available. A
+    // field with no time keeps it until the range brings another time for that side.
+    const lastRangeTimesRef = useRef(reportedTimes);
     useEffect(() => {
+        const rangeTimes = { start: rangeStartTime, end: rangeEndTime };
         const keptTime = (side: PeriodRangeSide) =>
             normalizePlatformTime(timesRef.current[side], isSecondsEnabled) ?? timesRef.current[side];
         const keepsOwnTime = (side: PeriodRangeSide, day: string | undefined) =>
-            day === undefined || typingTimesRef.current[side];
+            day === undefined ||
+            typingTimesRef.current[side] ||
+            (!isTimeOfDay(timesRef.current[side]) && rangeTimes[side] === lastRangeTimesRef.current[side]);
         const start = keepsOwnTime("start", fromDay) ? keptTime("start") : rangeStartTime;
         const end = keepsOwnTime("end", toDay) ? keptTime("end") : rangeEndTime;
+        lastRangeTimesRef.current = rangeTimes;
         timesRef.current = { start, end };
         setTimes((prev) => (prev.start === start && prev.end === end ? prev : timesRef.current));
     }, [fromDay, toDay, rangeStartTime, rangeEndTime, isSecondsEnabled]);
     const [lastEditedTimeSide, setLastEditedTimeSide] = useState<PeriodRangeSide>("end");
     const noteDateEdit = useCallback((side: PeriodRangeSide) => setLastEditedTimeSide(side), []);
 
+    // A side with no time in its field is reported with the time the range has.
     const onRangeChange = useCallback(
         (days: IPeriodRange) => {
-            const { start, end } = timesRef.current;
+            const timeOf = (side: PeriodRangeSide) =>
+                isTimeOfDay(timesRef.current[side]) ? timesRef.current[side] : reportedTimes[side];
             onRangeWithTimeChange(
                 isTimeMode
-                    ? { from: days.from && `${days.from} ${start}`, to: days.to && `${days.to} ${end}` }
+                    ? {
+                          from: days.from && `${days.from} ${timeOf("start")}`,
+                          to: days.to && `${days.to} ${timeOf("end")}`,
+                      }
                     : days,
             );
         },
-        [isTimeMode, onRangeWithTimeChange],
+        [isTimeMode, onRangeWithTimeChange, reportedTimes],
     );
 
     const changeTime = useCallback(
@@ -153,7 +171,7 @@ export function usePeriodRangeTimes({
                 return;
             }
             setTyping(side, false);
-            if (range.from !== undefined || range.to !== undefined) {
+            if (isTimeOfDay(timesRef.current[side]) && (range.from !== undefined || range.to !== undefined)) {
                 onRangeChange(range);
             }
         },
@@ -173,6 +191,18 @@ export function usePeriodRangeTimes({
         [isTimeMode],
     );
 
+    const invalidTimes = useMemo(
+        () => ({
+            start: isTimeMode && !isTimeOfDay(times.start),
+            end: isTimeMode && !isTimeOfDay(times.end),
+        }),
+        [isTimeMode, times],
+    );
+    const hasInvalidTime = useCallback(
+        () => isTimeMode && (!isTimeOfDay(timesRef.current.start) || !isTimeOfDay(timesRef.current.end)),
+        [isTimeMode],
+    );
+
     return {
         isTimeMode,
         range,
@@ -183,6 +213,8 @@ export function usePeriodRangeTimes({
         lastEditedTimeSide,
         noteDateEdit,
         typingTimes,
+        invalidTimes,
+        hasInvalidTime,
         changeTime,
         commitTime,
         isTimeOrderReversed,

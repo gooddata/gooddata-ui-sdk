@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "無法檢查此物件的使用位置。",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "再試一次",
     "analyticsCatalog.asCode.dialog.autoFormat": "自動格式化",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "YAML 語法錯誤，位於第 {line} 行第 {column} 欄：{reason}",
     "analyticsCatalog.metric.create.defaultTitle": "我的指標",
     "analyticsCatalog.metric.create.success": "指標已建立。",
     "analyticsCatalog.metric.update.success": "指標已儲存。",

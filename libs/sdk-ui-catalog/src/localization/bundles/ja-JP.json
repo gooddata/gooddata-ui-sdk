@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "このオブジェクトが使用されている場所を確認できませんでした。",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "再試行",
     "analyticsCatalog.asCode.dialog.autoFormat": "自動フォーマット",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "YAML 構文エラー、行 {line}、列 {column}: {reason}",
     "analyticsCatalog.metric.create.defaultTitle": "マイメトリック",
     "analyticsCatalog.metric.create.success": "メトリックを作成しました。",
     "analyticsCatalog.metric.update.success": "メトリックを保存しました。",

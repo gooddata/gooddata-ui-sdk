@@ -11,40 +11,30 @@ export function useToggleDrawer(open: boolean, props: UiDrawerTransitionProps, s
     const [isOpen, setIsOpen] = useState(false);
     const [isFullyOpen, setFullyOpen] = useState(false);
     const [view, setView] = useState<"closed" | "open">("closed");
-    const currentOpenState = useRef(isOpen);
+    // The timers run one after the other, so there is only one pending timer at a time.
+    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
     const toggleDrawer = useCallback(
         (state: boolean) => {
-            currentOpenState.current = state;
+            clearTimeout(timer.current);
             if (state) {
                 setIsOpen(true);
-                setTimeout(
-                    () => {
-                        if (!currentOpenState.current) {
-                            return;
-                        }
-                        setView("open");
-                        setTimeout(() => {
-                            setFullyOpen(true);
-                        }, duration);
-                    },
-                    Math.max(MIN_DELAY, delay),
-                );
             } else {
                 setFullyOpen(false);
-                setTimeout(
-                    () => {
-                        if (currentOpenState.current) {
-                            return;
-                        }
-                        setView("closed");
-                        setTimeout(() => {
-                            setIsOpen(false);
-                        }, duration);
-                    },
-                    Math.max(MIN_DELAY, delay),
-                );
             }
+            timer.current = setTimeout(
+                () => {
+                    setView(state ? "open" : "closed");
+                    timer.current = setTimeout(() => {
+                        if (state) {
+                            setFullyOpen(true);
+                        } else {
+                            setIsOpen(false);
+                        }
+                    }, duration);
+                },
+                Math.max(MIN_DELAY, delay),
+            );
         },
         [delay, duration],
     );
@@ -55,6 +45,8 @@ export function useToggleDrawer(open: boolean, props: UiDrawerTransitionProps, s
         }
         toggleDrawer(open);
     }, [open, isOpen, toggleDrawer]);
+
+    useEffect(() => () => clearTimeout(timer.current), []);
 
     const contentStyle = {
         transition: `transform ${duration}ms ${easing}, opacity ${duration}ms ${easing}`,

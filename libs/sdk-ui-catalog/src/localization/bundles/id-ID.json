@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "Tidak dapat memeriksa di mana objek ini digunakan.",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "Coba lagi",
     "analyticsCatalog.asCode.dialog.autoFormat": "Format otomatis",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "Kesalahan sintaks YAML pada baris {line}, kolom {column}: {reason}",
     "analyticsCatalog.metric.create.defaultTitle": "Metrik saya",
     "analyticsCatalog.metric.create.success": "Metrik berhasil dibuat.",
     "analyticsCatalog.metric.update.success": "Metrik berhasil disimpan.",

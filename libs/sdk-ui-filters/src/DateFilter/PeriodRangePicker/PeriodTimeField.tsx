@@ -14,7 +14,7 @@ export interface IPeriodTimeFieldProps {
     errorId: string;
     hasError: boolean;
     onFocus: () => void;
-    /** Every complete time typed into the field. */
+    /** Every time typed into the field, empty while it is cleared or not complete. */
     onChange: (time: string) => void;
     /** The field is left, or Enter is pressed in it, so the typed time counts. */
     onCommit: () => void;
@@ -49,24 +49,14 @@ export function PeriodTimeField({
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
         setText(event.target.value);
-        if (event.target.value) {
-            onChange(event.target.value);
-        }
-    };
-
-    // A field left incomplete or cleared shows its last complete time again.
-    const handleBlur = () => {
-        if (!text) {
-            setText(value);
-        }
-        onCommit();
+        onChange(event.target.value);
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         if (isEnterKey(event)) {
+            onCommit();
             // A cleared or half-typed time is not a time to apply.
             if (text) {
-                onCommit();
                 onEnter();
             }
         } else if (isArrowKey(event)) {
@@ -94,7 +84,7 @@ export function PeriodTimeField({
                     value={text}
                     onChange={handleChange}
                     onFocus={onFocus}
-                    onBlur={handleBlur}
+                    onBlur={onCommit}
                     onKeyDown={handleKeyDown}
                     aria-invalid={hasError}
                     aria-describedby={hasError ? errorId : hintId}

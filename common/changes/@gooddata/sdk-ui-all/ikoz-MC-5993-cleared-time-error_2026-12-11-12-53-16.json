@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-filters: A start or end time of the static period that is left cleared or half-typed stays as it is, shows an error under it and keeps Apply disabled until a full time is typed, instead of showing the previous time again.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

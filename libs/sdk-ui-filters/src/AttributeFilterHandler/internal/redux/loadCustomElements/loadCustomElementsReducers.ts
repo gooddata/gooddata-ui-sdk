@@ -62,17 +62,27 @@ const loadCustomElementsSuccess: AttributeFilterReducer<
         // iterate over original elements to keep the order in selection,
         // fetched elements are sorted by default
         originalElements.forEach((originalEl) => {
-            action.payload.elements
-                .filter((el) => (filterByPrimaryLabel ? el.uri === originalEl : el.title === originalEl))
-                .forEach((el) => {
-                    const cacheKey = getElementCacheKey(el);
-                    if (!state.elements.cache[cacheKey]) {
-                        state.elements.cache[cacheKey] = el;
-                    }
-                    if (shouldOverrideKeys) {
+            const matchingElements = action.payload.elements.filter((el) =>
+                filterByPrimaryLabel ? el.uri === originalEl : el.title === originalEl,
+            );
+            matchingElements.forEach((el) => {
+                const cacheKey = getElementCacheKey(el);
+                if (!state.elements.cache[cacheKey]) {
+                    state.elements.cache[cacheKey] = el;
+                }
+            });
+            if (shouldOverrideKeys) {
+                // Remap resolved elements (e.g. title → uri). Keep the original key when the
+                // backend returns nothing for it — the value is unavailable (workspace data
+                // filter, permissions). Clearing those keys used to diverge from the filter prop.
+                if (matchingElements.length > 0) {
+                    matchingElements.forEach((el) => {
                         keys.push(getElementKey(el));
-                    }
-                });
+                    });
+                } else {
+                    keys.push(originalEl);
+                }
+            }
         });
     } else {
         action.payload.elements.forEach((el) => {

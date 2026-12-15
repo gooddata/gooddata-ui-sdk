@@ -1913,6 +1913,14 @@
         "text": "Error: Invalid start time — set a time before the end time.",
         "crowdinContext": "This error is displayed once there is a datetime range and Start time is after End time."
     },
+    "filters.staticPeriod.errors.invalidStartTime": {
+        "text": "Error: Invalid start time — use {format} format.",
+        "crowdinContext": "Error under the start time field of the static date filter when the field is left empty or with an incomplete time. {format} is the expected time format, e.g. HH:MM."
+    },
+    "filters.staticPeriod.errors.invalidEndTime": {
+        "text": "Error: Invalid end time — use {format} format.",
+        "crowdinContext": "Error under the end time field of the static date filter when the field is left empty or with an incomplete time. {format} is the expected time format, e.g. HH:MM."
+    },
     "filters.staticPeriod.errors.emptyEndDate": {
         "text": "Error: End date is empty — enter a valid date to continue.",
         "crowdinContext": "The error is displayed when user did not entered value that specifies end of the daterange."

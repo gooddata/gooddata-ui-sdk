@@ -272,6 +272,7 @@
     "analyticsCatalog.asCode.dialog.delete.usageUnknown": "Ei voitu tarkistaa, missä tätä objektia käytetään.",
     "analyticsCatalog.asCode.dialog.delete.tryAgain": "Yritä uudelleen",
     "analyticsCatalog.asCode.dialog.autoFormat": "Automaattinen muotoilu",
+    "analyticsCatalog.asCode.validation.syntaxErrorAt": "YAML-syntaksivirhe rivillä {line}, sarakkeessa {column}: {reason}",
     "analyticsCatalog.metric.create.defaultTitle": "Oma metrikka",
     "analyticsCatalog.metric.create.success": "Metrikka luotu.",
     "analyticsCatalog.metric.update.success": "Metrikka tallennettu.",
