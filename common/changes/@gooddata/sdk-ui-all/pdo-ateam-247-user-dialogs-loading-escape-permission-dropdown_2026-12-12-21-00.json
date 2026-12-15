@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-ext: Close the user and user group dialogs on Escape while they load. Make the data source permission control a keyboard-operable menu button: arrow keys move between permissions, Enter or Space picks one, and focus returns to the button.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

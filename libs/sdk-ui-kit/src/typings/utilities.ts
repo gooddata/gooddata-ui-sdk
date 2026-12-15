@@ -43,6 +43,7 @@ export function accessibilityConfigToAttributes(
             "aria-activedescendant": accessibilityConfig.ariaActiveDescendant,
             "aria-current": accessibilityConfig.ariaCurrent,
             "aria-description": accessibilityConfig.ariaDescription,
+            "aria-required": accessibilityConfig.ariaRequired,
         },
         (value) => value !== undefined,
     );

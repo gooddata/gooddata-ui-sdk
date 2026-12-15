@@ -235,7 +235,7 @@ function resolveTemplateSubtrees(
     );
 }
 
-function relativeTo(repoRoot: string, abs: string): string {
+export function relativeTo(repoRoot: string, abs: string): string {
     if (abs.startsWith(repoRoot)) {
         return abs.slice(repoRoot.length).replace(/^[\\/]/, "");
     }

@@ -142,6 +142,7 @@ import { IPublisherDocumentDefinitionV1 } from '@gooddata/sdk-model';
 import { IPublisherDocumentDefinitionV2 } from '@gooddata/sdk-model';
 import { IPublisherDocumentExportPdfOptions } from '@gooddata/sdk-backend-spi';
 import { IPublisherDocumentMetaV2 } from '@gooddata/sdk-backend-spi';
+import { IPublisherDocumentsOptionsV2 } from '@gooddata/sdk-backend-spi';
 import { IPublisherDocumentsQueryV2 } from '@gooddata/sdk-backend-spi';
 import { IPublisherDocumentSummaryV2 } from '@gooddata/sdk-backend-spi';
 import { IPublisherDocumentTemplateDefinitionV1 } from '@gooddata/sdk-model';
@@ -977,7 +978,7 @@ export abstract class DecoratedWorkspacePublisherServiceV2 implements IWorkspace
     // (undocumented)
     getDocument(ref: ObjRef): Promise<IPublisherDocumentV2>;
     // (undocumented)
-    getDocuments(): Promise<PublisherDocumentListItemV2[]>;
+    getDocuments(options?: IPublisherDocumentsOptionsV2): Promise<PublisherDocumentListItemV2[]>;
     // (undocumented)
     getDocumentsQuery(): IPublisherDocumentsQueryV2;
     // (undocumented)
@@ -1398,7 +1399,7 @@ export class InMemoryWorkspacePublisherServiceV2 implements IWorkspacePublisherS
     // (undocumented)
     getDocument(ref: ObjRef): Promise<IPublisherDocumentV2>;
     // (undocumented)
-    getDocuments(): Promise<PublisherDocumentListItemV2[]>;
+    getDocuments(options?: IPublisherDocumentsOptionsV2): Promise<PublisherDocumentListItemV2[]>;
     // (undocumented)
     getDocumentsQuery(): IPublisherDocumentsQueryV2;
     // (undocumented)

@@ -13,6 +13,7 @@ import { type ICatalogCollectionResolution, idRef } from "@gooddata/sdk-model";
 import { BackendProvider, WorkspaceProvider } from "@gooddata/sdk-ui";
 
 import { dateDatasetsUpdated } from "../actions/data_actions.js";
+import { setFeatureFlagsItems } from "../actions/featureFlags_actions.js";
 import { DATE } from "../constants/bucket.js";
 import { FILTER_ITEM } from "../constants/drag_item_types.js";
 import { combinedRootReducer } from "../reducers/combined_root_reducer.js";
@@ -194,6 +195,25 @@ describe("Catalog Panel", () => {
             expect(container.querySelector(".s-catalog-group-finance")).not.toBeInTheDocument();
         });
 
+        it("should render today's panel when the flag is on and the resolution has no active collection", () => {
+            const { container: todayContainer } = renderWithActions(loadedCatalog);
+            const { container } = renderWithActions([
+                setFeatureFlagsItems({
+                    userId: "user-id",
+                    workspace: workspace,
+                    locale: "en-US",
+                    separators: { thousand: ",", decimal: "." },
+                    enableCatalogCollections: true,
+                }),
+                ...loadedCatalog,
+                setCatalogCollectionResolution({ availableCollections: [] }),
+            ]);
+
+            expect(withoutGeneratedIds(container.innerHTML)).toEqual(
+                withoutGeneratedIds(todayContainer.innerHTML),
+            );
+        });
+
         function renderWithActions(actions: UnknownAction[]) {
             const Wrapped = withDragDrop(
                 withRedux(withIntl(CatalogPanelBase), (state) => applyActions(state, actions)),
@@ -215,4 +235,8 @@ function applyActions(state: IAppState, actions: UnknownAction[]): IAppState {
         result = combinedRootReducer(result, action);
     }
     return result;
+}
+
+function withoutGeneratedIds(html: string): string {
+    return html.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "generated-id");
 }

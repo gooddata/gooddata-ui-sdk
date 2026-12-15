@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "Elementit",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# muoto} other {# muotoa}}: {formats}",
     "automations.attachments.loading": "Liitteitä ladataan…",
+    "automations.attachments.restrictedWidget": "Sinulla ei ole käyttöoikeutta",
+    "automations.attachments.untitled": "Nimeämätön",
     "automations.attachments.format.dashboard.pdf": "Tilannekuva (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "Diaesitys (.pdf)",
     "automations.attachments.format.dashboard.pptx": "Diaesitys (.pptx)",

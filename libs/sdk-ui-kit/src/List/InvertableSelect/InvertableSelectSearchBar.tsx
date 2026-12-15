@@ -19,6 +19,7 @@ export interface IInvertableSelectSearchBarProps {
     onEscKeyPress?: (e: KeyboardEvent) => void;
     onKeyDown?: (e: KeyboardEvent) => void;
     propagateEscapeWhenEmpty?: boolean;
+    ariaLabel?: string;
 }
 
 /**
@@ -33,6 +34,7 @@ export function InvertableSelectSearchBar({
     searchPlaceholder,
     onKeyDown,
     propagateEscapeWhenEmpty,
+    ariaLabel,
 }: IInvertableSelectSearchBarProps) {
     const intl = useIntl();
 
@@ -51,7 +53,7 @@ export function InvertableSelectSearchBar({
             isSmall={isSmall}
             type="search"
             accessibilityConfig={{
-                ariaLabel: intl.formatMessage({ id: "gs.list.acessibility.search.label" }),
+                ariaLabel: ariaLabel ?? intl.formatMessage({ id: "gs.list.acessibility.search.label" }),
             }}
         />
     );

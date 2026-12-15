@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { action } from "storybook/actions";
 
-import { UiTextInput } from "@gooddata/sdk-ui-kit";
+import { UiIcon, UiTextInput } from "@gooddata/sdk-ui-kit";
 
 import { type IStoryParameters, State } from "../../_infra/backstopScenario.js";
 import { wrapWithTheme } from "../themeWrapper.js";
@@ -83,5 +83,42 @@ Default.parameters = {
 export const Themed = () => wrapWithTheme(<UiTextInputExample />);
 Themed.parameters = {
     kind: "themed",
+    screenshot: { readySelector: { selector: ".screenshot-target", state: State.Attached } },
+} satisfies IStoryParameters;
+
+// A value with muted secondary text after it, read-only with a trailing chevron, and cut off in a narrow field
+function UiTextInputSecondaryTextExample() {
+    return (
+        <div
+            className="screenshot-target"
+            style={{ display: "flex", flexDirection: "column", gap: 16, width: 400, padding: 16 }}
+        >
+            <UiTextInput
+                value="Jane Good"
+                onChange={action("ignored")}
+                label="Read-only with secondary text"
+                secondaryText="jane.good@example.com"
+                readOnly
+                onIconAfter={{ icon: "cross", onClick: action("clear"), ariaLabel: "Clear", tabIndex: -1 }}
+                trailing={<UiIcon type="navigateDown" size={14} accessibilityConfig={{ ariaHidden: true }} />}
+            />
+            <div style={{ width: 260 }}>
+                <UiTextInput
+                    value="Jane Good with a name too long for the field"
+                    onChange={action("name change")}
+                    label="Cut off with secondary text"
+                    size="small"
+                    secondaryText="jane.good@example.com"
+                />
+            </div>
+        </div>
+    );
+}
+
+export function SecondaryText() {
+    return <UiTextInputSecondaryTextExample />;
+}
+SecondaryText.parameters = {
+    kind: "secondary text",
     screenshot: { readySelector: { selector: ".screenshot-target", state: State.Attached } },
 } satisfies IStoryParameters;

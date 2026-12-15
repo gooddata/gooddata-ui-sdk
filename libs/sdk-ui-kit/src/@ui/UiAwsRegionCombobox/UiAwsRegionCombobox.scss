@@ -1,0 +1,13 @@
+// (C) 2026 GoodData Corporation
+
+.gd-ui-kit-aws-region-combobox {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gd-spacing-5px);
+
+    &__note {
+        font-size: 12px;
+        line-height: 17px;
+        color: var(--gd-palette-complementary-7);
+    }
+}

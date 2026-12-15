@@ -10,13 +10,16 @@ import {
     type IInsight,
     type IInsightWidget,
     idRef,
+    isFilterContextItem,
+    newRelativeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 
 import type { IAutomationFiltersTab } from "../../../../model/store/filtering/types.js";
 
-const { features, attachmentWidgets } = vi.hoisted(() => ({
+const { features, attachmentWidgets, dialogContext } = vi.hoisted(() => ({
     features: { enableScheduledExportMultipleAttachments: true },
     attachmentWidgets: [] as unknown[],
+    dialogContext: { commonDateFilterId: undefined as string | undefined },
 }));
 
 vi.mock("../../contexts/AutomationsContext.js", () => ({
@@ -26,7 +29,7 @@ vi.mock("../../contexts/AutomationsContext.js", () => ({
 vi.mock("../../contexts/ScheduledEmailDialogContext.js", () => ({
     useScheduledEmailDialogContext: () => ({
         hiddenFilters: [],
-        commonDateFilterId: undefined,
+        commonDateFilterId: dialogContext.commonDateFilterId,
         attachmentWidgets,
     }),
 }));
@@ -211,6 +214,66 @@ describe("useScheduledEmailDraftFilterWrites with multiple attachments", () => {
             ]);
         } finally {
             features.enableScheduledExportMultipleAttachments = true;
+        }
+    });
+});
+
+describe("useScheduledEmailDraftFilterWrites for a widget", () => {
+    const commonDate = newRelativeDashboardDateFilter("GDC.time.month", -1, -1, undefined, "commonDate");
+    const dialogWidget: IInsightWidget = {
+        ...newWidget("w1"),
+        dateDataSet: idRef("date.closed", "dataSet"),
+    };
+    const xlsxWithoutWidget: IExportDefinitionMetadataObjectDefinition = {
+        type: "exportDefinition",
+        title: "Insight",
+        requestPayload: {
+            type: "visualizationObject",
+            fileName: "Insight",
+            format: "XLSX",
+            content: { visualizationObject: "insight-1" },
+        },
+    };
+
+    it("writes execution filters with the date data set of a widget to an XLSX export without a widget", () => {
+        dialogContext.commonDateFilterId = "commonDate";
+        attachmentWidgets.unshift({ widget: dialogWidget, insight, tabId: "tab-1", isOnActiveTab: true });
+        try {
+            const setEditedAutomation = vi.fn();
+            const { result } = renderHook(() =>
+                useScheduledEmailDraftFilterWrites({
+                    setEditedAutomation,
+                    storeFilters: true,
+                    widget: dialogWidget,
+                    insight,
+                }),
+            );
+
+            result.current.applyFiltersToDraft([commonDate, region]);
+            const updater = setEditedAutomation.mock.calls.at(-1)?.[0] as (
+                s: IAutomationMetadataObjectDefinition,
+            ) => IAutomationMetadataObjectDefinition;
+            const [saved] =
+                updater({
+                    type: "automation",
+                    dashboard: { id: "dashboard-1" },
+                    exportDefinitions: [xlsxWithoutWidget],
+                } as IAutomationMetadataObjectDefinition).exportDefinitions ?? [];
+
+            const filters = saved.requestPayload.content.filters ?? [];
+            expect(filters.some(isFilterContextItem)).toBe(false);
+            expect(filters).toContainEqual({
+                relativeDateFilter: {
+                    dataSet: idRef("date.closed", "dataSet"),
+                    granularity: "GDC.time.month",
+                    from: -1,
+                    to: -1,
+                    localIdentifier: "commonDate",
+                },
+            });
+        } finally {
+            dialogContext.commonDateFilterId = undefined;
+            attachmentWidgets.shift();
         }
     });
 });

@@ -1,6 +1,6 @@
-// (C) 2022-2025 GoodData Corporation
+// (C) 2022-2026 GoodData Corporation
 
-import { useCallback, useEffect, useRef } from "react";
+import { type ReactElement, useCallback, useEffect, useRef } from "react";
 
 import { type ConnectDragSource, type DragSourceMonitor, useDrag } from "@evil-internetmann/react-dnd";
 import { getEmptyImage } from "react-dnd-html5-backend";
@@ -20,6 +20,9 @@ function basicDragCollect<TItem>(monitor: DragSourceMonitor<TItem, void>): Colle
     };
 }
 
+/**
+ * Only a canDrag of boolean false removes the draggable attribute.
+ */
 export function useDashboardDrag<DragObject extends DraggableItem>(
     {
         dragItem,
@@ -88,5 +91,20 @@ export function useDashboardDrag<DragObject extends DraggableItem>(
         }
     }, [dragPreviewRef, hideDefaultPreview]);
 
-    return [collectedProps, dragRef] as [CollectedProps<DragObject>, ConnectDragSource];
+    const connectDragSource = useCallback<ConnectDragSource>(
+        (elementOrNode, options) => {
+            if (canDrag !== false) {
+                return dragRef(elementOrNode, options);
+            }
+            dragRef(null);
+            // Any draggable attribute, also "false", makes browsers expose an unnamed "group" to screen readers.
+            if (elementOrNode instanceof Element) {
+                elementOrNode.removeAttribute("draggable");
+            }
+            return elementOrNode as ReactElement | null;
+        },
+        [canDrag, dragRef],
+    );
+
+    return [collectedProps, connectDragSource] as [CollectedProps<DragObject>, ConnectDragSource];
 }

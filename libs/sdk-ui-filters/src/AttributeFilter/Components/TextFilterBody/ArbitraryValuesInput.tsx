@@ -1,11 +1,18 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { type FocusEventHandler, type JSX, useEffect, useRef } from "react";
+import { type FocusEventHandler, type JSX, useCallback, useEffect, useRef } from "react";
 
 import cx from "classnames";
 import { FormattedMessage, useIntl } from "react-intl";
 
-import { type IInputPureHandle, Input, LoadingSpinner, UiTag, useIdPrefixed } from "@gooddata/sdk-ui-kit";
+import {
+    type IInputPureHandle,
+    Input,
+    LoadingSpinner,
+    UiSearchResultsAnnouncement,
+    UiTag,
+    useIdPrefixed,
+} from "@gooddata/sdk-ui-kit";
 
 import { useArbitraryValuesInput } from "./useArbitraryValuesInput.js";
 
@@ -67,6 +74,11 @@ export interface IArbitraryValuesInputProps {
      * Already-selected values are excluded from the suggestions.
      */
     autocompleteOptions?: string[];
+
+    /**
+     * Whether more suggestions match the typed text than autocompleteOptions holds.
+     */
+    hasMoreAutocompleteOptions?: boolean;
 
     /**
      * Optional callback to trigger a search for autocomplete suggestions.
@@ -136,6 +148,7 @@ export function ArbitraryValuesInput(props: IArbitraryValuesInputProps) {
         hasValuesLimitExceededError,
         emptyValueDisplay,
         autocompleteOptions,
+        hasMoreAutocompleteOptions,
         onAutocompleteSearch,
         isAutocompleteLoading,
         inputId: inputIdProp,
@@ -161,6 +174,8 @@ export function ArbitraryValuesInput(props: IArbitraryValuesInputProps) {
         activeAutocompleteIndex,
         filteredSuggestions,
         shouldShowAutocompleteDropdown,
+        suggestionsCount,
+        hasMoreSuggestions,
         handleKeyDown,
         handleBlur,
         handlePaste,
@@ -173,9 +188,24 @@ export function ArbitraryValuesInput(props: IArbitraryValuesInputProps) {
         onBlur,
         emptyValueDisplay,
         autocompleteOptions,
+        hasMoreAutocompleteOptions,
         onAutocompleteSearch,
         isAutocompleteLoading,
     });
+
+    const getSuggestionsAnnouncement = useCallback(
+        (count: number) =>
+            hasMoreSuggestions
+                ? intl.formatMessage(
+                      { id: "attributeFilter.text.autocomplete.announcement.resultsMore" },
+                      { count },
+                  )
+                : intl.formatMessage(
+                      { id: "attributeFilter.text.autocomplete.announcement.results" },
+                      { count },
+                  ),
+        [intl, hasMoreSuggestions],
+    );
 
     const hasValues = values.length > 0;
     const ariaDescribedByWithSummary =
@@ -332,6 +362,21 @@ export function ArbitraryValuesInput(props: IArbitraryValuesInputProps) {
             <div className="sr-only" aria-live="polite" aria-atomic="true" role="status">
                 {valuesAnnouncement}
             </div>
+            <UiSearchResultsAnnouncement
+                // Remount for each query, so that the same count is announced again.
+                key={inputValue.trim()}
+                totalResults={suggestionsCount}
+                resultsText={getSuggestionsAnnouncement}
+                noResultsText={
+                    hasMoreSuggestions
+                        ? intl.formatMessage({
+                              id: "attributeFilter.text.autocomplete.announcement.noResultsMore",
+                          })
+                        : intl.formatMessage({
+                              id: "attributeFilter.text.autocomplete.announcement.noResults",
+                          })
+                }
+            />
         </div>
     );
 }

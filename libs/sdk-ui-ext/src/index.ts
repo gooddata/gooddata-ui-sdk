@@ -64,9 +64,13 @@ export {
     loadCatalogCollection,
 } from "./catalogCollection/loadCatalogCollection.js";
 export {
+    type CatalogCollectionTreeNode,
     type ICatalogCollectionPlacedObject,
+    type ICatalogCollectionTree,
+    type ICatalogCollectionTreeFolder,
     buildCatalogCollectionTree,
 } from "./catalogCollection/buildCatalogCollectionTree.js";
+export { createCatalogCollectionMembership } from "./catalogCollection/catalogCollectionMembership.js";
 export { InsightView } from "./insightView/InsightView.js";
 export { InsightError, type IInsightErrorProps } from "./insightView/InsightError.js";
 export { InsightRenderer, type IInsightRendererProps } from "./insightView/InsightRenderer.js";

@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "Elementen",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# bestandsindeling} other {# bestandsindelingen}}: {formats}",
     "automations.attachments.loading": "Bijlagen laden…",
+    "automations.attachments.restrictedWidget": "U hebt geen toegang",
+    "automations.attachments.untitled": "Zonder titel",
     "automations.attachments.format.dashboard.pdf": "Momentopname (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "Diapresentatie (.pdf)",
     "automations.attachments.format.dashboard.pptx": "Diapresentatie (.pptx)",

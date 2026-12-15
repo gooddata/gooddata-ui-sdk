@@ -9,6 +9,7 @@ export { convertLocale } from "./DateFilter/utils/dateFnsLocale.js";
 export { WeekRangeList } from "./DateFilter/WeekRangeList/WeekRangeList.js";
 export { AbsoluteDateFilterForm } from "./DateFilter/AbsoluteDateFilterForm/AbsoluteDateFilterForm.js";
 export { RelativeDateFilterForm } from "./DateFilter/RelativeDateFilterForm/RelativeDateFilterForm.js";
+export { createGranularityTabsKeyboardHandler } from "./DateFilter/accessibility/keyboardNavigation.js";
 export { ExcludeCurrentPeriodToggle } from "./DateFilter/ExcludeCurrentPeriodToggle/ExcludeCurrentPeriodToggle.js";
 export { RelativePresetFilterItems } from "./DateFilter/DateFilterBody/RelativePresetFilterItems.js";
 export { CalendarTypeTabs } from "./DateFilter/DateFilterBody/CalendarTypeTabs.js";

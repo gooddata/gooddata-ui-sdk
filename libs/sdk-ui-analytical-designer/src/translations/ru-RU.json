@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Превышен лимит размера запроса",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "Отчет попытался обработать больше данных, чем разрешено (более {limit})",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "Чтобы уменьшить объем данных, упростите отчет, используя меньше наборов данных и метрик, или примените фильтры для сужения охвата.",
+    "dashboard.message.previous_period_open_range.header": "Сравнение с предыдущим периодом недоступно",
+    "dashboard.message.previous_period_open_range.description": "Для сравнения требуется диапазон дат с начальной и конечной датами.",
     "dashboard.message.execute_protected_report.header": "У вас нет прав для просмотра этого отчета",
     "dashboard.message.execute_protected_report.description": "Свяжитесь со своим администратором.",
     "dashboard.message.unsupported_config.header": "Сравнение не поддерживается",

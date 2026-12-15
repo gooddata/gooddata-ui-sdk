@@ -7,8 +7,10 @@ import { describe, expect, it } from "vitest";
 import {
     type IAutomationAlertCondition,
     type IAutomationAlertRelativeCondition,
+    type IAutomationAlertTrigger,
     type IAutomationAnomalyDetectionCondition,
     type IAutomationMetadataObject,
+    type IAutomationMetadataObjectDefinition,
     type ICatalogDateDataset,
     type IDataSetMetadataObject,
     type IInsight,
@@ -56,6 +58,7 @@ import {
 } from "./guards.js";
 import { getSupportedInsightMeasuresByInsight } from "./items.js";
 import {
+    ensureAlertTriggerInterval,
     transformAlertByAnomalyDetection,
     transformAlertByAttribute,
     transformAlertByComparisonOperator,
@@ -2381,5 +2384,43 @@ describe("alert transforms", () => {
                 name: "custom-input",
             });
         });
+    });
+});
+
+describe("ensureAlertTriggerInterval", () => {
+    const withTrigger = (trigger: IAutomationAlertTrigger): IAutomationMetadataObjectDefinition =>
+        ({ type: "automation", alert: { trigger } }) as IAutomationMetadataObjectDefinition;
+
+    it("adds the day interval to a once-per-interval trigger without an interval", () => {
+        const result = ensureAlertTriggerInterval(
+            withTrigger({ state: "ACTIVE", mode: "ONCE_PER_INTERVAL" }),
+        );
+
+        expect(result.alert?.trigger).toEqual({
+            state: "ACTIVE",
+            mode: "ONCE_PER_INTERVAL",
+            interval: "DAY",
+        });
+    });
+
+    it("returns the same automation when the once-per-interval trigger has an interval", () => {
+        const automation = withTrigger({ state: "ACTIVE", mode: "ONCE_PER_INTERVAL", interval: "WEEK" });
+
+        expect(ensureAlertTriggerInterval(automation)).toBe(automation);
+    });
+
+    it.each(["ALWAYS", "ONCE", undefined] as const)(
+        "returns the same automation when the trigger mode is %s",
+        (mode) => {
+            const automation = withTrigger({ state: "ACTIVE", mode });
+
+            expect(ensureAlertTriggerInterval(automation)).toBe(automation);
+        },
+    );
+
+    it("returns the same automation when it has no alert", () => {
+        const automation = { type: "automation" } as IAutomationMetadataObjectDefinition;
+
+        expect(ensureAlertTriggerInterval(automation)).toBe(automation);
     });
 });

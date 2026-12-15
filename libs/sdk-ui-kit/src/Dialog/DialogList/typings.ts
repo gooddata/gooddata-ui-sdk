@@ -25,6 +25,22 @@ export interface IDialogListItem extends IDialogListItemBase {
 }
 
 /**
+ * Makes the rows of a {@link DialogList} usable from the keyboard.
+ *
+ * @internal
+ */
+export interface IDialogListKeyboardNavigation<T extends IDialogListItem = IDialogListItem> {
+    /**
+     * Returns the DOM id of the row's button, so that the caller can return the focus to the row.
+     */
+    getItemElementId: (item: T) => string;
+    /**
+     * Returns the accessible name of the row's delete button, such as "Delete Finance exports".
+     */
+    getDeleteButtonLabel: (item: T) => string;
+}
+
+/**
  * @internal
  */
 export interface IDialogListItemComponentProps<T extends IDialogListItem = IDialogListItem> {
@@ -32,6 +48,10 @@ export interface IDialogListItemComponentProps<T extends IDialogListItem = IDial
     className?: string;
     onClick?: (item: T) => void;
     onDelete?: (item: T) => void;
+    /**
+     * See {@link IDialogListProps.keyboardNavigation}.
+     */
+    keyboardNavigation?: IDialogListKeyboardNavigation<T>;
 }
 
 /**
@@ -53,4 +73,10 @@ export interface IDialogListProps<T extends IDialogListItem = IDialogListItem> {
     itemClassName?: string;
     onItemClick?: (item: T) => void;
     onItemDelete?: (item: T) => void;
+    /**
+     * When set, Tab reaches each row and then its delete icon, and Enter or Space opens or deletes.
+     * A screen reader reads the rows as a list, so an `itemComponent` then gives its root the
+     * listitem role. Without it, the rows work with the mouse only.
+     */
+    keyboardNavigation?: IDialogListKeyboardNavigation<T>;
 }

@@ -12,6 +12,12 @@ import {
 } from "../engine/derived.js";
 import { ensureTrailingCommaBeforeAnchor } from "../engine/jsonAnchors.js";
 import { validateTextValue } from "../engine/prompts.js";
+import {
+    isWorkspaceMember,
+    supportsWorkspaceProtocol,
+    workspaceConfigFile,
+} from "../engine/repoDetection.js";
+import { relativeTo } from "../engine/runProfile.js";
 import { installCommand, runCommand } from "../engine/spawn.js";
 import type {
     IDerivedValues,
@@ -24,6 +30,14 @@ import type {
 } from "../types.js";
 
 const DEST_PATH_KEY = "destPath";
+
+// TypeScript 7 removed the compiler API that @typescript-eslint and eslint-plugin-sonarjs load.
+// gdc-ui gives the lint stack its own TypeScript 6 in its pnpmfile; a client repo has no such hook.
+// npm `overrides` cannot do it either: npm installs a peer next to its consumer, so the whole
+// project gets TypeScript 6, also for tsc.
+// Keep this equal to `lintTypescriptVersion` in common/config/subspaces/sdk/.pnpmfile.cjs.
+// TODO ATEAM-287: remove the pin when @typescript-eslint/parser and eslint-plugin-sonarjs accept TypeScript 7.
+export const CLIENT_TYPESCRIPT_VERSION = "6.0.3";
 
 /**
  * Rewrites `workspace:*` deps to a concrete semver range based on this
@@ -44,28 +58,39 @@ function buildClientDepVersion(): string {
     return `^${ownVersion}`;
 }
 
-/**
- * Rewrites `workspace:*` deps to a concrete version — except for the
- * just-scaffolded siblings (the new `<app>-module` / `<app>-harness`), which
- * stay `workspace:*` because they're brand-new local packages with no
- * published version. The client repo's package manager resolves them via its
- * own workspaces feature (Rush, pnpm workspaces, yarn workspaces, etc.).
- */
 function rewriteWorkspaceDeps(
     deps: Record<string, string> | undefined,
     version: string,
-    siblings: ReadonlySet<string>,
+    siblings: ReadonlyMap<string, string>,
 ): Record<string, string> | undefined {
     if (!deps) return deps;
     const out: Record<string, string> = {};
     for (const [name, range] of Object.entries(deps)) {
         if (range === "workspace:*") {
-            out[name] = siblings.has(name) ? "workspace:*" : version;
+            out[name] = siblings.get(name) ?? version;
         } else {
             out[name] = range;
         }
     }
     return out;
+}
+
+function usesWorkspaces(ctx: IProfileContext): boolean {
+    return supportsWorkspaceProtocol({ repoRoot: ctx.repoRoot, packageManager: ctx.packageManager });
+}
+
+function siblingDepSpec(ctx: IProfileContext, dest: string): string {
+    if (usesWorkspaces(ctx)) return "workspace:*";
+    // pnpm and Yarn copy a `file:` directory at install time, so the harness would not see module edits.
+    return ctx.packageManager === "npm" ? `file:../${dest}` : `link:../${dest}`;
+}
+
+export function installDirs(ctx: IProfileContext): string[] {
+    if (usesWorkspaces(ctx)) {
+        return [ctx.repoRoot];
+    }
+    // The harness links the module by path, so the module gets its own install first.
+    return [join(ctx.destRoot, "module"), join(ctx.destRoot, "harness")];
 }
 
 export const clientProfile: IScaffoldProfile = {
@@ -155,12 +180,10 @@ export const clientProfile: IScaffoldProfile = {
 
     transformPackageJson(pkg, ctx) {
         const version = buildClientDepVersion();
-        // Brand-new sibling packages we just scaffolded — they have no published
-        // version yet, so `workspace:*` must stay for the client repo's
-        // workspace machinery (Rush / pnpm / yarn workspaces) to resolve them.
-        const siblings: ReadonlySet<string> = new Set([
-            `${ctx.answers.appName}-module`,
-            `${ctx.answers.appName}-harness`,
+        // The just-scaffolded siblings have no published version, so they resolve locally.
+        const siblings: ReadonlyMap<string, string> = new Map([
+            [`${ctx.answers.appName}-module`, siblingDepSpec(ctx, "module")],
+            [`${ctx.answers.appName}-harness`, siblingDepSpec(ctx, "harness")],
         ]);
         const out = { ...pkg } as Record<string, unknown>;
         // Record the maintainer the user entered as the package owner. Without this
@@ -182,6 +205,10 @@ export const clientProfile: IScaffoldProfile = {
             version,
             siblings,
         );
+        const devDependencies = out.devDependencies as Record<string, string> | undefined;
+        if (devDependencies?.["typescript"]) {
+            devDependencies["typescript"] = CLIENT_TYPESCRIPT_VERSION;
+        }
         // Drop _phase:* scripts — those are Rush-specific build phases and would
         // break npm/yarn/pnpm install in a client repo.
         if (out.scripts && typeof out.scripts === "object") {
@@ -212,18 +239,45 @@ export const clientProfile: IScaffoldProfile = {
     },
 
     async postCopy(ctx) {
-        const { command, args } = installCommand(ctx.packageManager);
-        console.log(`\n  Running ${command} ${args.join(" ")} ...\n`);
-        const ok = runCommand(command, args, ctx.repoRoot);
+        const pendingSteps = runInstalls(ctx, runCommand);
         if (ctx.answers.kind === "headless") {
-            printHeadlessNextSteps(ctx, command, args, ok);
+            printHeadlessNextSteps(ctx, pendingSteps);
         } else if (ctx.answers.kind === "host-ui") {
-            printHostUiNextSteps(ctx, command, args, ok);
+            printHostUiNextSteps(ctx, pendingSteps);
         } else {
-            printClientNextSteps(ctx, command, args, ok);
+            printClientNextSteps(ctx, pendingSteps);
         }
     },
 };
+
+// Returns the install steps that the user must still do.
+export function runInstalls(ctx: IProfileContext, run: typeof runCommand): string[] {
+    const { command, args } = installCommand(ctx.packageManager);
+    const install = `${command} ${args.join(" ")}`;
+    if (usesWorkspaces(ctx)) {
+        const repo = { repoRoot: ctx.repoRoot, packageManager: ctx.packageManager };
+        const outside = ["module", "harness"].some(
+            (dest) => !isWorkspaceMember(repo, join(ctx.destRoot, dest)),
+        );
+        if (outside) {
+            const glob = `${relativeTo(ctx.repoRoot, ctx.destRoot)}/*`;
+            return [
+                `# Add ${glob} to the workspace packages in ${workspaceConfigFile(repo)}, then:`,
+                install,
+            ];
+        }
+    }
+    const pendingSteps: string[] = [];
+    for (const dir of installDirs(ctx)) {
+        const where = relativeTo(ctx.repoRoot, dir);
+        const location = where ? ` in ${where}` : "";
+        console.log(`\n  Running ${install}${location} ...\n`);
+        if (!run(command, args, dir)) {
+            pendingSteps.push(where ? `(cd ${where} && ${install})` : install);
+        }
+    }
+    return pendingSteps;
+}
 
 function emitRushJsonEntries(appName: string, indent: string): string[] {
     return [
@@ -238,21 +292,14 @@ function emitRushJsonEntries(appName: string, indent: string): string[] {
     ];
 }
 
-function printClientNextSteps(
-    ctx: IProfileContext,
-    installCmd: string,
-    installArgs: readonly string[],
-    installOk: boolean,
-): void {
-    const { answers, derived, destRoot, repoRoot } = ctx;
-    const relativeDest = destRoot.startsWith(repoRoot)
-        ? destRoot.slice(repoRoot.length).replace(/^[\\/]/, "")
-        : destRoot;
+function printClientNextSteps(ctx: IProfileContext, pendingSteps: readonly string[]): void {
+    const { answers, derived, destRoot } = ctx;
+    const relativeDest = relativeTo(ctx.repoRoot, destRoot);
 
     const harnessDir = `${relativeDest}/harness`;
     const moduleDir = `${relativeDest}/module`;
-    const nextSteps: string[] = [];
-    if (!installOk) nextSteps.push(`${installCmd} ${installArgs.join(" ")}`);
+    const installOk = pendingSteps.length === 0;
+    const nextSteps: string[] = [...pendingSteps];
     nextSteps.push(`cd ${harnessDir}`);
     nextSteps.push("# Local harness dev loop (imports module source directly — no federation):");
     nextSteps.push("cp .env.template .env   # and fill in TIGER_API_TOKEN");
@@ -265,7 +312,7 @@ function printClientNextSteps(
     const numbered = nextSteps.map((step, i) => `    ${i + 1}. ${step}`).join("\n");
     const header = installOk
         ? "Done! Your new application has been scaffolded and dependencies installed."
-        : "Your new application has been scaffolded, but the dependency install failed — re-run it before continuing.";
+        : "Your new application has been scaffolded, but its dependencies are not installed. Do the first steps below before continuing.";
 
     console.log(`
   ${header}
@@ -289,19 +336,12 @@ ${numbered}
     }
 }
 
-function printHeadlessNextSteps(
-    ctx: IProfileContext,
-    installCmd: string,
-    installArgs: readonly string[],
-    installOk: boolean,
-): void {
-    const { answers, derived, destRoot, repoRoot } = ctx;
-    const relativeDest = destRoot.startsWith(repoRoot)
-        ? destRoot.slice(repoRoot.length).replace(/^[\\/]/, "")
-        : destRoot;
+function printHeadlessNextSteps(ctx: IProfileContext, pendingSteps: readonly string[]): void {
+    const { answers, derived, destRoot } = ctx;
+    const relativeDest = relativeTo(ctx.repoRoot, destRoot);
 
-    const nextSteps: string[] = [];
-    if (!installOk) nextSteps.push(`${installCmd} ${installArgs.join(" ")}`);
+    const installOk = pendingSteps.length === 0;
+    const nextSteps: string[] = [...pendingSteps];
     nextSteps.push(`cd ${relativeDest}/harness`);
     nextSteps.push("# Harness without a backend: mounts the module and sends it sample telemetry:");
     nextSteps.push("cp .env.template .env   # and set HEADLESS_MODULE_CONFIG");
@@ -312,7 +352,7 @@ function printHeadlessNextSteps(
     const numbered = nextSteps.map((step, i) => `    ${i + 1}. ${step}`).join("\n");
     const header = installOk
         ? "Done! Your new headless module has been scaffolded and dependencies installed."
-        : "Your new headless module has been scaffolded, but the dependency install failed — re-run it before continuing.";
+        : "Your new headless module has been scaffolded, but its dependencies are not installed. Do the first steps below before continuing.";
 
     console.log(`
   ${header}
@@ -328,19 +368,12 @@ ${numbered}
 `);
 }
 
-function printHostUiNextSteps(
-    ctx: IProfileContext,
-    installCmd: string,
-    installArgs: readonly string[],
-    installOk: boolean,
-): void {
-    const { answers, derived, destRoot, repoRoot } = ctx;
-    const relativeDest = destRoot.startsWith(repoRoot)
-        ? destRoot.slice(repoRoot.length).replace(/^[\\/]/, "")
-        : destRoot;
+function printHostUiNextSteps(ctx: IProfileContext, pendingSteps: readonly string[]): void {
+    const { answers, derived, destRoot } = ctx;
+    const relativeDest = relativeTo(ctx.repoRoot, destRoot);
 
-    const nextSteps: string[] = [];
-    if (!installOk) nextSteps.push(`${installCmd} ${installArgs.join(" ")}`);
+    const installOk = pendingSteps.length === 0;
+    const nextSteps: string[] = [...pendingSteps];
     nextSteps.push(`cd ${relativeDest}/harness`);
     nextSteps.push("# Harness: the real host runtime with your UI module in place of the default chrome:");
     nextSteps.push("cp .env.template .env   # and set BACKEND_URL and TIGER_API_TOKEN");
@@ -351,7 +384,7 @@ function printHostUiNextSteps(
     const numbered = nextSteps.map((step, i) => `    ${i + 1}. ${step}`).join("\n");
     const header = installOk
         ? "Done! Your new host UI module has been scaffolded and dependencies installed."
-        : "Your new host UI module has been scaffolded, but the dependency install failed — re-run it before continuing.";
+        : "Your new host UI module has been scaffolded, but its dependencies are not installed. Do the first steps below before continuing.";
 
     console.log(`
   ${header}

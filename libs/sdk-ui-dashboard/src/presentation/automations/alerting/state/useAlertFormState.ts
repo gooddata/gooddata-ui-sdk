@@ -46,6 +46,7 @@ import {
 } from "../utils/convertors.js";
 import { type IMeasureFormatMap } from "../utils/getters.js";
 import {
+    ensureAlertTriggerInterval,
     transformAlertByAnomalyDetection,
     transformAlertByAttribute,
     transformAlertByComparisonOperator,
@@ -158,50 +159,52 @@ export function useAlertFormState({
         };
     })();
 
-    const [editedAutomation, setEditedAutomation] = useState<IAutomationMetadataObjectDefinition | undefined>(
-        () => {
-            if (resolvedAlertToEdit) {
-                return resolvedAlertToEdit;
-            }
-            const defaultNewAlert = createDefaultAlert(
-                getAlertExecutionFilters(
-                    editedAutomationFilters ?? [],
-                    dashboardHiddenFilters,
-                    widget,
-                    insight,
-                    commonDateFilterId,
-                    !widget?.localIdentifier,
-                ),
-                supportedMeasures,
-                defaultMeasure,
-                defaultNotificationChannelId,
-                defaultRecipient,
-                measureFormatMap,
-                undefined,
-                dashboardEvaluationFrequency
-                    ? {
-                          cron: dashboardEvaluationFrequency,
-                          timezone: settings?.alertDefault?.defaultTimezone,
-                      }
-                    : undefined,
-                getVisibleFiltersByFilters(editedAutomationFilters, availableFiltersAsVisibleFilters, true),
-                getAlertCommonDateFilter(editedAutomationFilters ?? [], dashboardHiddenFilters),
-                widget?.localIdentifier,
-                dashboardId,
-                (widget as IInsightWidget)?.title,
-                targetTabIdentifier,
-                // defined only when the effective timezone comes from a dashboard-scoped source
-                // (view-mode override, browser resolution, dashboard configuration) — the alert
-                // evaluation service resolves the settings hierarchy itself
-                exportTimezones?.effectiveTimezone,
-            );
-            return defaultNewAlert && parameterValues.length > 0
-                ? setAlertExecutionParameters(defaultNewAlert, parameterValues)
-                : defaultNewAlert;
-        },
-    );
+    const [originalAutomation] = useState<IAutomationMetadataObjectDefinition | undefined>(() => {
+        if (resolvedAlertToEdit) {
+            return resolvedAlertToEdit;
+        }
+        const defaultNewAlert = createDefaultAlert(
+            getAlertExecutionFilters(
+                editedAutomationFilters ?? [],
+                dashboardHiddenFilters,
+                widget,
+                insight,
+                commonDateFilterId,
+                !widget?.localIdentifier,
+            ),
+            supportedMeasures,
+            defaultMeasure,
+            defaultNotificationChannelId,
+            defaultRecipient,
+            measureFormatMap,
+            undefined,
+            dashboardEvaluationFrequency
+                ? {
+                      cron: dashboardEvaluationFrequency,
+                      timezone: settings?.alertDefault?.defaultTimezone,
+                  }
+                : undefined,
+            getVisibleFiltersByFilters(editedAutomationFilters, availableFiltersAsVisibleFilters, true),
+            getAlertCommonDateFilter(editedAutomationFilters ?? [], dashboardHiddenFilters),
+            widget?.localIdentifier,
+            dashboardId,
+            (widget as IInsightWidget)?.title,
+            targetTabIdentifier,
+            // defined only when the effective timezone comes from a dashboard-scoped source
+            // (view-mode override, browser resolution, dashboard configuration) — the alert
+            // evaluation service resolves the settings hierarchy itself
+            exportTimezones?.effectiveTimezone,
+        );
+        return defaultNewAlert && parameterValues.length > 0
+            ? setAlertExecutionParameters(defaultNewAlert, parameterValues)
+            : defaultNewAlert;
+    });
 
-    const [originalAutomation] = useState(editedAutomation);
+    // The draft differs from the baseline when the saved alert has no trigger interval.
+    // The difference enables the save that writes the interval.
+    const [editedAutomation, setEditedAutomation] = useState<IAutomationMetadataObjectDefinition | undefined>(
+        () => (originalAutomation ? ensureAlertTriggerInterval(originalAutomation) : undefined),
+    );
 
     const {
         automationParameters,
@@ -458,10 +461,10 @@ export function useAlertFormState({
         (triggerMode: IAlertTriggerMode) => {
             setEditedAutomation((s): IAutomationMetadataObjectDefinition | undefined =>
                 s
-                    ? {
+                    ? ensureAlertTriggerInterval({
                           ...s,
                           alert: { ...s.alert!, trigger: { ...s.alert!.trigger, mode: triggerMode } },
-                      }
+                      })
                     : undefined,
             );
         },

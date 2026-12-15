@@ -371,7 +371,7 @@ export function canShareMetric(metricPermissions: AccessGranularPermission[] | u
 export function canShareVisualization(visualizationPermissions: AccessGranularPermission[] | undefined, workspacePermissions: IWorkspacePermissions, areVisualizationPermissionsEnabled: boolean): boolean;
 
 // @alpha
-export type CatalogCollectionNode<TObject extends ICatalogCollectionObject = ICatalogCollectionObject> = ICatalogCollectionFolder<TObject> | TObject;
+export type CatalogCollectionNode = ICatalogCollectionFolder | ICatalogCollectionObject;
 
 // @alpha
 export type CatalogCollectionObjectType = Extract<ObjectType, "attribute" | "computedAttribute" | "fact" | "measure" | "analyticalDashboard">;
@@ -2023,9 +2023,9 @@ export interface ICatalogAttributeHierarchy {
 }
 
 // @alpha
-export interface ICatalogCollectionFolder<TObject extends ICatalogCollectionObject = ICatalogCollectionObject> {
+export interface ICatalogCollectionFolder {
     // (undocumented)
-    items: CatalogCollectionNode<TObject>[];
+    items: CatalogCollectionNode[];
     // (undocumented)
     ref: IdentifierRef;
     // (undocumented)
@@ -7658,7 +7658,7 @@ export function isCatalogAttribute(obj: unknown): obj is ICatalogAttribute;
 export function isCatalogAttributeHierarchy(obj: unknown): obj is ICatalogAttributeHierarchy;
 
 // @alpha
-export function isCatalogCollectionFolder<TObject extends ICatalogCollectionObject>(node: CatalogCollectionNode<TObject>): node is ICatalogCollectionFolder<TObject>;
+export function isCatalogCollectionFolder(node: CatalogCollectionNode): node is ICatalogCollectionFolder;
 
 // @public
 export function isCatalogComputedAttribute(obj: unknown): obj is ICatalogComputedAttribute;

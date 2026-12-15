@@ -98,6 +98,11 @@ export const UiComboboxListItemImpl = memo(function UiComboboxListItemImpl(
             {children ?? (
                 <>
                     <UiComboboxListItemLabel>{option.label}</UiComboboxListItemLabel>
+                    {option.secondaryText === undefined ? null : (
+                        <UiComboboxListItemSecondaryText>
+                            {option.secondaryText}
+                        </UiComboboxListItemSecondaryText>
+                    )}
                     {option.creatable ? <UiComboboxListItemCreatableLabel /> : null}
                 </>
             )}
@@ -113,6 +118,33 @@ export function UiComboboxListItemLabel(props: UiComboboxListItemLabelProps) {
     const { children, className, ...htmlProps } = props;
     return (
         <span {...htmlProps} className={cx(e("item-label"), className)}>
+            {children}
+        </span>
+    );
+}
+
+/**
+ * Props of {@link UiComboboxListItemSecondaryText}.
+ *
+ * @internal
+ */
+export type UiComboboxListItemSecondaryTextProps = HTMLAttributes<HTMLSpanElement>;
+
+/**
+ * Muted text after the item label, for example a code. Use it in custom item children
+ * next to `UiComboboxListItemLabel`.
+ *
+ * @remarks
+ * A visually hidden ", " precedes the text, so the option's accessible name reads
+ * "Label, secondary text" while the visible text has no comma.
+ *
+ * @internal
+ */
+export function UiComboboxListItemSecondaryText(props: UiComboboxListItemSecondaryTextProps) {
+    const { children, className, ...htmlProps } = props;
+    return (
+        <span {...htmlProps} className={cx(e("item-secondary-text"), className)}>
+            <span className="sr-only">, </span>
             {children}
         </span>
     );

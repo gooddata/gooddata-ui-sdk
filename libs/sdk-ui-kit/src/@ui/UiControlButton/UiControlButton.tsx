@@ -60,6 +60,15 @@ export interface IUiControlButtonProps {
      * Overrides the accessible name. When omitted, the name is derived from the rendered title.
      */
     ariaLabel?: string;
+    /**
+     * Already-localized note.
+     * The button shows this note as its accessible description, not in its accessible name.
+     */
+    ariaDescription?: string;
+    /**
+     * The button adds these ids to the internal tooltip id. They do not replace it.
+     */
+    ariaDescribedBy?: string;
 }
 
 /**
@@ -97,14 +106,23 @@ export function UiControlButton({
     buttonId,
     dropdownId,
     ariaLabel,
+    ariaDescription,
+    ariaDescribedBy,
 }: IUiControlButtonProps) {
     const tooltipId = useIdPrefixed("gd-ui-kit-control-button-tooltip");
+    const descriptionId = useIdPrefixed("gd-ui-kit-control-button-description");
     const showDisabledTooltip = !!disabled && !!disabledTooltip;
     const showWarningTooltip = !!isWarning && !!warningTooltip && !showDisabledTooltip;
     const showTooltip = showDisabledTooltip || showWarningTooltip;
     const hasSubtitle = subtitle !== undefined || subtitleExtension !== undefined;
     // Trailing colon on the label, only when a subtitle follows it.
     const showLabelColon = layout === "row" && hasSubtitle;
+    const describedByIds = [
+        showTooltip ? tooltipId : null,
+        ariaDescription ? descriptionId : null,
+        ariaDescribedBy,
+    ].filter(Boolean);
+    const describedBy = describedByIds.length > 0 ? describedByIds.join(" ") : undefined;
 
     const onKeyDown = (event: KeyboardEvent) => {
         if (!isActionKey(event)) {
@@ -141,7 +159,7 @@ export function UiControlButton({
             aria-expanded={isOpen}
             aria-disabled={disabled}
             aria-controls={isOpen ? dropdownId : undefined}
-            aria-describedby={showTooltip ? tooltipId : undefined}
+            aria-describedby={describedBy}
             aria-label={ariaLabel}
             data-testid={dataTestId}
             onClick={disabled ? undefined : onClick}
@@ -178,6 +196,11 @@ export function UiControlButton({
                     </div>
                 ) : null}
             </div>
+            {ariaDescription ? (
+                <span id={descriptionId} hidden>
+                    {ariaDescription}
+                </span>
+            ) : null}
         </div>
     );
 

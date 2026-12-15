@@ -302,21 +302,23 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
         margin-left: 6px;
     }
 
+    // Hide the chevron with visibility, not display. The chip measures its width at rest.
+    // A chevron that takes no space at rest truncates the label on hover or focus.
     &__icon-chevron {
+        display: flex;
         align-items: center;
         justify-content: center;
-        transition: var(--gd-transition-all);
-        display: none;
+        visibility: hidden;
         margin-left: 5px;
 
         #{$root}:hover &,
         #{$root}:active &,
         #{$root}:has(#{$root}__trigger:focus-visible) & {
-            display: flex;
+            visibility: visible;
         }
 
         &--isActive {
-            display: flex;
+            visibility: visible;
         }
     }
 

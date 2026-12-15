@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Перевищено ліміт розміру запиту",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "Звіт намагався обробити більше даних, ніж дозволено (понад {limit}).",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "Щоб зменшити обсяг даних, спростіть звіт, використовуючи менше наборів даних і метрик, або застосуйте фільтри, щоб звузити обсяг.",
+    "dashboard.message.previous_period_open_range.header": "Порівняння з попереднім періодом недоступне",
+    "dashboard.message.previous_period_open_range.description": "Для цього потрібен діапазон дат із датою початку й датою завершення.",
     "dashboard.message.execute_protected_report.header": "У вас немає прав для перегляду цього звіту",
     "dashboard.message.execute_protected_report.description": "Зверніться до адміністратора.",
     "dashboard.message.unsupported_config.header": "Порівняння не підтримується",

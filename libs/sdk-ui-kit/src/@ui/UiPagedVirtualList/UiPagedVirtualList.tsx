@@ -38,6 +38,9 @@ const EDITABLE = "textarea, [contenteditable]:not([contenteditable=false])";
 // Controls that the browser activates with Enter (links, buttons, text entry) or with Space (buttons, checkboxes, ...).
 const ENTER_OWNED_SELECTOR = `button, a[href], summary, input:not([type=checkbox]):not([type=radio]), ${EDITABLE}`;
 const SPACE_OWNED_SELECTOR = `button, summary, input, select, ${EDITABLE}`;
+// Controls that move a caret or change a value with the arrows, Home and End.
+const NAVIGATION_OWNED_SELECTOR = `input:not([type=checkbox]):not([type=radio]):not([type=button]), select, ${EDITABLE}`;
+const LIST_NAVIGATION_CODES = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"]);
 
 /**
  * @internal
@@ -91,6 +94,11 @@ export interface IUiPagedVirtualListProps<T> {
     // keyboard and focus management
     tabIndex?: number; // tabindex=-1 means that keyboard navigation and focus are handled by the parent
     focusedItem?: T;
+    /**
+     * Index of the focused item. It takes precedence over `focusedItem`,
+     * so that duplicate and falsy items are found by position.
+     */
+    focusedIndex?: number;
     focusedAction?: string;
     getIsItemSelected?: (item: T) => boolean;
     /**
@@ -109,6 +117,10 @@ export interface IUiPagedVirtualListProps<T> {
  */
 export interface IUiPagedVirtualListImperativeHandle<T> {
     scrollToItem: (item: T) => void;
+    /**
+     * Scrolls the item at the index into view with the smallest movement, and loads the next page when needed.
+     */
+    scrollIndexIntoView?: (index: number) => void;
 }
 
 function UiPagedVirtualListNotWrapped<T>(
@@ -133,6 +145,7 @@ function UiPagedVirtualListNotWrapped<T>(
         hasNextPage,
         hasRolelessItems,
         focusedItem,
+        focusedIndex: focusedIndexProp,
         focusedAction,
         listboxProps,
         getIsItemSelected,
@@ -173,6 +186,7 @@ function UiPagedVirtualListNotWrapped<T>(
                 });
             }
         },
+        scrollIndexIntoView: scrollToIndexWithPagination,
     }));
 
     // when tabindex is -1 this keyboard navigation and focusIndex is not used at all
@@ -188,23 +202,28 @@ function UiPagedVirtualListNotWrapped<T>(
     const onListKeyDown = useCallback(
         (event: KeyboardEvent<Element>) => {
             const target = event.target as Element;
+            const isFromNestedElement = event.target !== event.currentTarget;
+            const isListNavigation = LIST_NAVIGATION_CODES.has(event.code);
             const ownedSelector =
                 event.code === "Enter"
                     ? ENTER_OWNED_SELECTOR
                     : event.code === "Space"
                       ? SPACE_OWNED_SELECTOR
-                      : null;
+                      : isListNavigation
+                        ? NAVIGATION_OWNED_SELECTOR
+                        : null;
             if (
                 ownedSelector &&
-                event.target !== event.currentTarget &&
+                isFromNestedElement &&
                 target.matches(ownedSelector) &&
                 (target as HTMLElement).tabIndex >= 0
             ) {
                 return;
             }
             onKeyboardNavigation(event);
-            // A navigation key pressed in a nested control moves the active row, so focus follows it to the list.
-            if (event.target !== event.currentTarget && event.defaultPrevented) {
+            // Arrows, Home and End in a nested control move the active row, so focus follows it to the list.
+            // Other keys (Escape, Enter, Space) keep focus on the nested control.
+            if (isFromNestedElement && isListNavigation && event.defaultPrevented) {
                 (event.currentTarget as HTMLElement).focus();
             }
         },
@@ -214,10 +233,12 @@ function UiPagedVirtualListNotWrapped<T>(
     const ListElement = isNativeList ? "ul" : "div";
     const ItemElement = isNativeList ? "li" : "div";
     const isParentManagedGrid = representAs === "grid" && tabIndex < 0;
-    const isListFocusable = representAs !== "list" && !isParentManagedGrid;
+    // A focusable element ignores its presentation role. A parent that manages the focus keeps it out.
+    const isParentManagedPresentation = listboxProps?.["role"] === "presentation" && tabIndex < 0;
+    const isListFocusable = representAs !== "list" && !isParentManagedGrid && !isParentManagedPresentation;
     const makeId = ScopedIdStore.useContextStoreOptional((ctx) => ctx.makeId);
     const focusedItemIndex = focusedItem ? items?.indexOf(focusedItem) : 0;
-    const finalFocusedIndex = focusedItem ? focusedItemIndex : focusedIndex;
+    const finalFocusedIndex = focusedIndexProp ?? (focusedItem ? focusedItemIndex : focusedIndex);
 
     const activeDescendantId = getActiveDescendantId({
         representAs,
@@ -256,6 +277,7 @@ function UiPagedVirtualListNotWrapped<T>(
         <div
             className={b({
                 hasScroll,
+                hasParentActiveDescendant: isParentManagedPresentation,
             })}
         >
             <div
@@ -390,6 +412,7 @@ function useVirtualList<T>({
     isLoading,
     maxHeight,
     focusedItem,
+    focusedIndex,
     scrollToItem,
     scrollToItemKeyExtractor,
     scrollToIndex,
@@ -461,7 +484,8 @@ function useVirtualList<T>({
 
     const observeElementRect = useVirtualizerRectObserver(scrollContainerRef, height);
 
-    const pinnedIndex = focusedItem === undefined ? -1 : (items?.indexOf(focusedItem) ?? -1);
+    const pinnedIndex =
+        focusedIndex ?? (focusedItem === undefined ? -1 : (items?.indexOf(focusedItem) ?? -1));
     const rangeExtractor = useCallback(
         (range: Range) => {
             const indexes = defaultRangeExtractor(range);

@@ -638,6 +638,36 @@ describe("useAlertFormState — onTriggerModeChange", () => {
         });
     });
 
+    it("writes the default interval when the once-per-interval draft has no interval", () => {
+        const { result, rerender } = renderFormStateHook({
+            alertToEdit: makeEditAlert({ trigger: { state: "ACTIVE" } }),
+        });
+
+        act(() => {
+            result.current.onTriggerModeChange("ONCE_PER_INTERVAL");
+        });
+        rerender();
+
+        expect(result.current.editedAutomation?.alert?.trigger).toEqual({
+            state: "ACTIVE",
+            mode: "ONCE_PER_INTERVAL",
+            interval: "DAY",
+        });
+    });
+
+    it("keeps the interval of the draft when the mode changes to once per interval", () => {
+        const { result, rerender } = renderFormStateHook({
+            alertToEdit: makeEditAlert({ trigger: { state: "ACTIVE", mode: "ALWAYS", interval: "MONTH" } }),
+        });
+
+        act(() => {
+            result.current.onTriggerModeChange("ONCE_PER_INTERVAL");
+        });
+        rerender();
+
+        expect(result.current.editedAutomation?.alert?.trigger.interval).toBe("MONTH");
+    });
+
     it("is a no-op (editedAutomation stays undefined, no throw) when the draft is undefined", () => {
         const { result, rerender } = renderWithUndefinedDraft();
 
@@ -1192,6 +1222,21 @@ describe("useAlertFormState — originalAutomation stability", () => {
 
         expect(result.current.editedAutomation).not.toBe(editAlert);
         expect(result.current.originalAutomation).toBe(editAlert);
+    });
+});
+
+describe("useAlertFormState — saved once-per-interval alert without an interval", () => {
+    it("starts the draft with the default interval and keeps the saved alert as the baseline", () => {
+        const editAlert = makeEditAlert({ trigger: { state: "ACTIVE", mode: "ONCE_PER_INTERVAL" } });
+
+        const { result } = renderFormStateHook({ alertToEdit: editAlert });
+
+        expect(result.current.originalAutomation).toBe(editAlert);
+        expect(result.current.editedAutomation?.alert?.trigger).toEqual({
+            state: "ACTIVE",
+            mode: "ONCE_PER_INTERVAL",
+            interval: "DAY",
+        });
     });
 });
 

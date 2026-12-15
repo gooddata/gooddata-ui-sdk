@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { type UnknownAction } from "redux";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -28,6 +28,7 @@ import { CollectionCatalog } from "./CollectionCatalog.js";
 const revenue = createMeasure("revenue", "Revenue");
 const margin = createMeasure("margin", "Margin");
 const costs = createMeasure("costs", "Costs");
+const profit = createMeasure("profit", "Profit");
 
 const collection: ICatalogCollectionRoot = {
     ref: idRef("sales", "catalogCollection"),
@@ -53,6 +54,12 @@ const collection: ICatalogCollectionRoot = {
 const loadedCatalog: UnknownAction[] = [
     dateDatasetsUpdated({ available: [activityDateDataset], unavailable: 0 }),
     setCatalogItems([costs, margin, revenue]),
+];
+
+const withUnavailableProfit: UnknownAction[] = [
+    dateDatasetsUpdated({ available: [activityDateDataset], unavailable: 0 }),
+    setCatalogItems([costs, margin, revenue, profit]),
+    setCatalogItemsAvailability(["uri/costs", "uri/margin", "uri/revenue"]),
 ];
 
 describe("CollectionCatalog", () => {
@@ -99,9 +106,117 @@ describe("CollectionCatalog", () => {
         expect(container.querySelector(".s-catalog-group")).toBeInTheDocument();
         expect(container.querySelector(".s-unavailable-items-matched")).not.toBeInTheDocument();
     });
+
+    it("renders unplaced items under an Ungrouped header after the folders, sorted by title", () => {
+        const { container } = renderCollectionCatalog(
+            [
+                dateDatasetsUpdated({ available: [activityDateDataset], unavailable: 0 }),
+                setCatalogItems([revenue, margin, costs]),
+            ],
+            {
+                ...collection,
+                catchAll: true,
+                items: [
+                    {
+                        ref: idRef("finance", "catalogCollection"),
+                        title: "Finance",
+                        items: [{ ref: { identifier: "revenue", type: "measure" } }],
+                    },
+                ],
+            },
+        );
+
+        expect(getTreeRows(container)).toEqual([
+            "Finance 0px",
+            "Revenue 16px",
+            "Ungrouped 0px",
+            "Costs 16px",
+            "Margin 16px",
+        ]);
+    });
+
+    it("does not render an unplaced attribute hierarchy under the Ungrouped header", () => {
+        const { container } = renderCollectionCatalog(
+            [
+                dateDatasetsUpdated({ available: [activityDateDataset], unavailable: 0 }),
+                setCatalogItems([revenue, costs, buildAttributeHierarchyMock()]),
+            ],
+            {
+                ...collection,
+                catchAll: true,
+                items: [
+                    {
+                        ref: idRef("finance", "catalogCollection"),
+                        title: "Finance",
+                        items: [{ ref: { identifier: "revenue", type: "measure" } }],
+                    },
+                ],
+            },
+        );
+
+        expect(getTreeRows(container)).toEqual([
+            "Finance 0px",
+            "Revenue 16px",
+            "Ungrouped 0px",
+            "Costs 16px",
+        ]);
+    });
+
+    it("renders the items of a collection that places nothing at root, sorted by title, with no header", () => {
+        const { container } = renderCollectionCatalog(
+            [
+                dateDatasetsUpdated({ available: [activityDateDataset], unavailable: 0 }),
+                setCatalogItems([revenue, margin, costs]),
+            ],
+            { ...collection, catchAll: true, items: [] },
+        );
+
+        expect(getTreeRows(container)).toEqual(["Costs 0px", "Margin 0px", "Revenue 0px"]);
+    });
+
+    it("does not show or count as hidden an unplaced item when catch-all is off", () => {
+        const { container } = renderCollectionCatalog(withUnavailableProfit);
+
+        expect(getTreeRows(container)).toEqual([
+            "Finance 0px",
+            "Revenue 16px",
+            "P&L 16px",
+            "Margin 32px",
+            "Costs 0px",
+        ]);
+        expect(container.querySelector(".s-unavailable-items-matched")).not.toBeInTheDocument();
+    });
+
+    it("counts an unavailable unplaced item as hidden when catch-all is on", () => {
+        const { container } = renderCollectionCatalog(withUnavailableProfit, {
+            ...collection,
+            catchAll: true,
+        });
+
+        expect(container.querySelector(".s-unavailable-items-matched")).toBeInTheDocument();
+    });
+
+    it("finds nothing when searching for an unplaced item with catch-all off", async () => {
+        const { container } = renderCollectionCatalog([
+            dateDatasetsUpdated({ available: [activityDateDataset], unavailable: 0 }),
+            setCatalogItems([costs, margin, revenue, profit]),
+        ]);
+
+        fireEvent.change(container.querySelector(".s-catalogue-search input"), {
+            target: { value: "Profit" },
+        });
+
+        await waitFor(() => {
+            expect(container.querySelector(".s-not-matching-message")).toBeInTheDocument();
+        });
+        expect(getTreeRows(container)).toEqual([]);
+    });
 });
 
-function renderCollectionCatalog(actions: UnknownAction[]) {
+function renderCollectionCatalog(
+    actions: UnknownAction[],
+    catalogCollection: ICatalogCollectionRoot = collection,
+) {
     const Wrapped = withDragDrop(
         withRedux(withIntl(CollectionCatalog), (state) => applyActions(state, actions)),
     );
@@ -109,7 +224,7 @@ function renderCollectionCatalog(actions: UnknownAction[]) {
     return render(
         <BackendProvider backend={dummyBackend()}>
             <WorkspaceProvider workspace="test-workspace">
-                <Wrapped collection={collection} />
+                <Wrapped collection={catalogCollection} />
             </WorkspaceProvider>
         </BackendProvider>,
     );

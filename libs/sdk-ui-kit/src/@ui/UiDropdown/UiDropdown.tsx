@@ -8,6 +8,7 @@ import { isElementTextInput } from "../../utils/domUtilities.js";
 import { useId } from "../../utils/useId.js";
 import { bem } from "../@utils/bem.js";
 import { UiFloatingPanel } from "../UiFloatingPanel/UiFloatingPanel.js";
+import { isFocusTrapEvent, markPopoverTabOut } from "../UiFocusManager/modalOwnedEvents.js";
 import { UiFocusManager } from "../UiFocusManager/UiFocusManager.js";
 import { resolveRef } from "../UiFocusManager/utils.js";
 
@@ -97,10 +98,24 @@ export function UiDropdown({
         }
     }, [isOpen, openDropdown, closeDropdown]);
 
-    const handleTabOut = useCallback(() => {
-        closeDropdown();
-        resolveRef(returnFocusTo)?.focus();
-    }, [closeDropdown, returnFocusTo]);
+    const handleTabOut = useCallback(
+        (event: KeyboardEvent) => {
+            closeDropdown();
+            const origin = resolveRef(returnFocusTo);
+            if (!origin) {
+                return;
+            }
+            if (isFocusTrapEvent(event.nativeEvent)) {
+                markPopoverTabOut(event.nativeEvent, {
+                    origin,
+                    popover: event.currentTarget as HTMLElement,
+                });
+            } else {
+                origin.focus();
+            }
+        },
+        [closeDropdown, returnFocusTo],
+    );
 
     // Keyboard handler for the button wrapper
     const handleKeyDown = useCallback(

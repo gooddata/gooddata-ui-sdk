@@ -53,13 +53,29 @@ export function UiChip({
             setStyleObj(undefined);
             return;
         }
-        if (effectiveButtonRef.current) {
+        const button = effectiveButtonRef.current;
+        if (button) {
             // Reset width to auto to calculate the width of the label and tag
-            effectiveButtonRef.current.style.width = "auto";
-            const width = effectiveButtonRef.current.getBoundingClientRect().width;
+            button.style.width = "auto";
+            const width = button.getBoundingClientRect().width;
+            // Write the width back here. React skips the DOM write when the new width equals the old one.
+            button.style.width = width > 0 ? `${width}px` : "";
             setStyleObj(width > 0 ? { width } : undefined);
         }
-    }, [label, tag, effectiveButtonRef, isFixedWidth]);
+    }, [
+        label,
+        tag,
+        effectiveButtonRef,
+        isFixedWidth,
+        isDisabled,
+        isExpandable,
+        isLocked,
+        isDeletable,
+        isActionable,
+        iconBefore,
+        iconAfter,
+        variant,
+    ]);
 
     const { deleteAriaLabel, deleteAriaDescribedBy, actionAriaLabel, actionAriaDescribedBy } =
         accessibilityConfig ?? {};

@@ -54,33 +54,50 @@ export interface IUiConfigEditorLabels {
     /**
      * Localized message shown on each syntax-error diagnostic in the lint gutter. Read when the
      * editor mounts (and whenever the language changes); a later change to it is not picked up on
-     * its own. Without it no syntax linting is installed.
+     * its own. Without it no syntax linting is installed. A caller that reports syntax errors itself,
+     * as `range` diagnostics, leaves it unset, or one error is marked twice.
      */
     syntaxError?: string;
 }
 
 /**
- * An error or warning about a value in the editor's text, shown in the lint gutter. It does not stop
- * the value being edited or emitted.
+ * An error or warning in the editor's text, shown in the lint gutter. It does not stop the value
+ * being edited or emitted. It marks either a value, found by its `path`, or a stretch of text given
+ * by its `range`.
  *
  * @internal
  */
-export interface IUiConfigEditorDiagnostic {
-    /**
-     * Where the value sits in the parsed document, as object keys and array indexes. The same path
-     * finds it whichever language is displayed.
-     */
-    path: ReadonlyArray<string | number>;
-    /**
-     * A piece of the value's text to mark, such as one marker in a string, at each place the value
-     * holds it. The whole value is marked when it is absent or the value does not hold it.
-     */
-    part?: string;
-    /** `"key"` marks the key that names the value instead of the value, such as an unknown key. */
-    target?: "key";
+export type IUiConfigEditorDiagnostic = {
     severity: "error" | "warning";
     message: string;
-}
+} & (
+    | {
+          /**
+           * Where the value sits in the parsed document, as object keys and array indexes. The same
+           * path finds it whichever language is displayed.
+           */
+          path: ReadonlyArray<string | number>;
+          /**
+           * A piece of the value's text to mark, such as one marker in a string, at each place the
+           * value holds it. The whole value is marked when it is absent or the value does not hold it.
+           */
+          part?: string;
+          /** `"key"` marks the key that names the value instead of the value, such as an unknown key. */
+          target?: "key";
+          range?: never;
+      }
+    | {
+          /**
+           * Character offsets into `value`, for text that does not parse and so has no path, such as a
+           * syntax error. Shown only while the displayed text is `value` itself: a projection into
+           * another language, or text typed since, moves the offsets.
+           */
+          range: { readonly from: number; readonly to: number };
+          path?: never;
+          part?: never;
+          target?: never;
+      }
+);
 
 /**
  * @internal
@@ -134,8 +151,9 @@ export interface IUiConfigEditorProps {
     /** The editor's localized texts. Anything omitted falls back to a neutral default. */
     labels?: IUiConfigEditorLabels;
     /**
-     * Errors and warnings about values, shown in the lint gutter next to any syntax error. A
-     * diagnostic whose path the displayed text does not hold is not shown.
+     * Errors and warnings in the text, shown in the lint gutter. A diagnostic whose path the
+     * displayed text does not hold is not shown, nor one with a `range` while the displayed text is
+     * not `value`.
      */
     diagnostics?: readonly IUiConfigEditorDiagnostic[];
     /**

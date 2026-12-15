@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Query size limit exceeded",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "The report attempted to process more data than permitted (over {limit})",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "To reduce data volume, simplify the report by using fewer datasets and metrics, or apply filters to narrow the scope",
+    "dashboard.message.previous_period_open_range.header": "Comparison with the previous period isn't available",
+    "dashboard.message.previous_period_open_range.description": "It needs a date range with a start and an end.",
     "dashboard.message.execute_protected_report.header": "You are not authorised to see this report.",
     "dashboard.message.execute_protected_report.description": "Contact your administrator.",
     "dashboard.message.unsupported_config.header": "Comparison not supported",

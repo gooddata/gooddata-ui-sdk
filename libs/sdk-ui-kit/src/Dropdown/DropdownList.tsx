@@ -8,15 +8,18 @@ import {
     type ReactNode,
     useCallback,
     useEffect,
+    useRef,
     useState,
 } from "react";
 
 import cx from "classnames";
 import { useIntl } from "react-intl";
 
+import { makeKeyboardNavigation } from "../@ui/@utils/keyboardNavigation.js";
 import { SELECT_ITEM_ACTION } from "../@ui/hooks/useListWithActionsKeyboardNavigation.js";
 import { ScopedIdStore, useScopedIdStoreValue } from "../@ui/hooks/useScopedId.js";
 import {
+    type IUiPagedVirtualListImperativeHandle,
     type IUiPagedVirtualListSkeletonItemProps,
     UiPagedVirtualList,
 } from "../@ui/UiPagedVirtualList/UiPagedVirtualList.js";
@@ -54,6 +57,25 @@ export interface IRenderDropdownListItemProps<T> {
     isLast: boolean;
     focused?: boolean;
     isSelected?: boolean;
+    /**
+     * Id of the item when the list wrapper has the `menu` role.
+     * Put it on the `menuitem` element. The wrapper refers to it in `aria-activedescendant`.
+     */
+    id?: string;
+    /**
+     * Makes the item active when the list wrapper has the `menu` role.
+     * Call it on mouse move, so that Enter and Space act on the item under the pointer.
+     * Do not call it on mouse enter: a scroll under a still pointer fires mouse enter.
+     */
+    activate?: () => void;
+    /**
+     * Position of the item in the menu, for `aria-posinset` on the `menuitem` element.
+     */
+    ariaPosInSet?: number;
+    /**
+     * Size of the menu, for `aria-setsize` on the `menuitem` element. It is -1 when more items can load.
+     */
+    ariaSetSize?: number;
 }
 
 /**
@@ -184,6 +206,44 @@ function DefaultNoDataComponent({ hasNoMatchingData }: { hasNoMatchingData: bool
             })}
         />
     );
+}
+
+function getNextActiveIndex(
+    activeIndex: number,
+    loadedCount: number,
+    direction: "next" | "previous",
+    hasNextPage: boolean | undefined,
+): number {
+    if (direction === "previous") {
+        return activeIndex <= 0 ? loadedCount - 1 : activeIndex - 1;
+    }
+    // when more items can be loaded, stay on the last one; showing it loads the next page
+    return activeIndex >= loadedCount - 1 ? (hasNextPage ? activeIndex : 0) : activeIndex + 1;
+}
+
+interface IWrapperActiveItem {
+    index: number;
+    key: unknown;
+}
+
+const makeMenuListKeyboardNavigation = makeKeyboardNavigation({
+    onFocusPrevious: [{ code: "ArrowUp" }],
+    onFocusNext: [{ code: "ArrowDown" }],
+    onFocusFirst: [{ code: "Home" }],
+    onFocusLast: [{ code: "End" }],
+    onSelect: [{ code: "Space" }],
+    onConfirm: [{ code: "Enter" }],
+    onClose: [{ code: "Escape" }],
+});
+
+function findWrapperItemIndex<T>(
+    items: T[],
+    active: IWrapperActiveItem,
+    getKey: (item: T) => unknown,
+): number {
+    const isSameItem = (item: T | undefined) =>
+        item !== undefined && item !== null && getKey(item) === active.key;
+    return isSameItem(items[active.index]) ? active.index : items.findIndex(isSameItem);
 }
 
 const defaultNoData: DefaultNoDataProps = (props) => {
@@ -324,19 +384,71 @@ export function DropdownList<T>({
             return;
         }
 
-        let nextIndex: number;
-        if (direction === "next") {
-            const isLast = activeIndex >= loadedCount - 1;
-            // when more items can be loaded, stay on the last one; showing it loads the next page
-            nextIndex = isLast ? (hasNextPage ? activeIndex : 0) : activeIndex + 1;
-        } else {
-            nextIndex = activeIndex <= 0 ? loadedCount - 1 : activeIndex - 1;
-        }
-
+        const nextIndex = getNextActiveIndex(activeIndex, loadedCount, direction, hasNextPage);
         const nextItem = items[nextIndex];
         if (nextItem !== undefined && nextItem !== null) {
             setActiveItemKey(getItemKey!(nextItem));
         }
+    };
+
+    const isWrapperNavigation = accessibilityConfig?.role === "menu";
+    const wrapperItemIdPrefix = useIdPrefixed("dropdown-item");
+    const listRef = useRef<IUiPagedVirtualListImperativeHandle<T>>(null);
+    const [wrapperActive, setWrapperActive] = useState<IWrapperActiveItem | undefined>(undefined);
+    const getWrapperItemKey = (item: T): unknown => (getItemKey ? getItemKey(item) : item);
+    const trackedWrapperIndex =
+        isWrapperNavigation && isListShown && wrapperActive
+            ? findWrapperItemIndex(items, wrapperActive, getWrapperItemKey)
+            : -1;
+    // the tracked item is gone (e.g. the items changed), so the first item becomes active
+    const wrapperActiveItemIndex = isWrapperNavigation && isListShown ? Math.max(trackedWrapperIndex, 0) : -1;
+    const wrapperActiveItem = wrapperActiveItemIndex >= 0 ? items[wrapperActiveItemIndex] : undefined;
+    const hasWrapperActiveItem = wrapperActiveItem !== undefined && wrapperActiveItem !== null;
+    // the caller's scrollToItem applies until the user moves the active item
+    const hasWrapperInteraction = isWrapperNavigation && wrapperActive !== undefined;
+    const getWrapperItemId = (rowIndex: number) => `${wrapperItemIdPrefix}-${rowIndex}`;
+    const setWrapperActiveIndex = (index: number, isFromKeyboard = true) => {
+        const item = items[index];
+        if (item === undefined || item === null) {
+            return;
+        }
+        setWrapperActive({ index, key: getWrapperItemKey(item) });
+        if (isFromKeyboard) {
+            listRef.current?.scrollIndexIntoView?.(index);
+        }
+    };
+
+    const onWrapperNavigationKeyDown = makeMenuListKeyboardNavigation({
+        onFocusNext: () =>
+            setWrapperActiveIndex(
+                getNextActiveIndex(wrapperActiveItemIndex, items.length, "next", hasNextPage),
+            ),
+        onFocusPrevious: () =>
+            setWrapperActiveIndex(
+                getNextActiveIndex(wrapperActiveItemIndex, items.length, "previous", hasNextPage),
+            ),
+        onFocusFirst: () => setWrapperActiveIndex(0),
+        onFocusLast: () => setWrapperActiveIndex(Math.max(items.length - 1, 0)),
+        onSelect: () => {
+            if (hasWrapperActiveItem) {
+                onKeyDownSelect?.(wrapperActiveItem);
+            }
+        },
+        onConfirm: () => {
+            if (hasWrapperActiveItem) {
+                (onKeyDownConfirm ?? onKeyDownSelect)?.(wrapperActiveItem);
+            }
+        },
+        // without closeDropdown, Escape propagates to the enclosing dropdown
+        onClose: closeDropdown ? () => closeDropdown() : undefined,
+    });
+
+    const onWrapperKeyDown = (e: KeyboardEvent) => {
+        // keys typed in a nested control belong to that control; only Escape closes the whole menu
+        if (e.target !== e.currentTarget && e.code !== "Escape") {
+            return;
+        }
+        onWrapperNavigationKeyDown(e);
     };
 
     const onSearchKeyDown = (e: KeyboardEvent) => {
@@ -459,6 +571,7 @@ export function DropdownList<T>({
 
                         const list = (
                             <UiPagedVirtualList<T>
+                                ref={listRef}
                                 maxHeight={effectiveMaxHeight}
                                 items={items}
                                 itemHeight={effectiveItemHeight}
@@ -478,13 +591,20 @@ export function DropdownList<T>({
                                 shouldLoadNextPage={shouldLoadNextPage}
                                 isLoading={isNextPageLoading}
                                 onScroll={onScroll}
-                                scrollToItem={hasActiveItem ? activeItem : scrollToItem}
+                                scrollToItem={
+                                    hasActiveItem
+                                        ? activeItem
+                                        : hasWrapperInteraction
+                                          ? undefined
+                                          : scrollToItem
+                                }
                                 scrollToItemKeyExtractor={
                                     hasActiveItem ? getItemKey : scrollToItemKeyExtractor
                                 }
-                                // the combobox drives the listbox, so the listbox is out of the Tab order
-                                tabIndex={isCombobox ? -1 : undefined}
-                                focusedItem={activeItem}
+                                // the combobox or the wrapper drives the list, so the list is out of the Tab order
+                                tabIndex={isCombobox || isWrapperNavigation ? -1 : undefined}
+                                focusedItem={isWrapperNavigation ? undefined : activeItem}
+                                focusedIndex={isWrapperNavigation ? wrapperActiveItemIndex : undefined}
                                 representAs={
                                     accessibilityConfig?.role === "listbox"
                                         ? "listbox"
@@ -504,8 +624,7 @@ export function DropdownList<T>({
                                 }
                                 hasRolelessItems={!isListRole}
                             >
-                                {(item) => {
-                                    const rowIndex = items.indexOf(item);
+                                {(item, rowIndex = items.indexOf(item)) => {
                                     const rowHeight = itemHeightGetter?.(rowIndex) ?? effectiveItemHeight;
                                     return renderItem({
                                         rowIndex,
@@ -514,8 +633,22 @@ export function DropdownList<T>({
                                         height: rowHeight,
                                         isFirst: rowIndex === 0,
                                         isLast: rowIndex === itemsCount - 1,
-                                        focused: isCombobox ? rowIndex === activeIndex : undefined,
+                                        focused: isCombobox
+                                            ? rowIndex === activeIndex
+                                            : isWrapperNavigation
+                                              ? rowIndex === wrapperActiveItemIndex
+                                              : undefined,
                                         isSelected: getIsItemSelected?.(item),
+                                        id: isWrapperNavigation ? getWrapperItemId(rowIndex) : undefined,
+                                        activate: isWrapperNavigation
+                                            ? () => setWrapperActiveIndex(rowIndex, false)
+                                            : undefined,
+                                        ariaPosInSet: isWrapperNavigation ? rowIndex + 1 : undefined,
+                                        ariaSetSize: isWrapperNavigation
+                                            ? hasNextPage
+                                                ? -1
+                                                : itemsCount
+                                            : undefined,
                                     });
                                 }}
                             </UiPagedVirtualList>
@@ -530,6 +663,13 @@ export function DropdownList<T>({
                                 role={isListRole ? undefined : accessibilityConfig?.role}
                                 aria-label={isListRole ? undefined : accessibilityConfig?.ariaLabel}
                                 aria-labelledby={isListRole ? undefined : accessibilityConfig?.ariaLabelledBy}
+                                tabIndex={isWrapperNavigation ? 0 : undefined}
+                                onKeyDown={isWrapperNavigation ? onWrapperKeyDown : undefined}
+                                aria-activedescendant={
+                                    isWrapperNavigation && hasWrapperActiveItem
+                                        ? getWrapperItemId(wrapperActiveItemIndex)
+                                        : undefined
+                                }
                             >
                                 {hasOptionIds ? (
                                     <ScopedIdStore value={scopedIdStoreValue}>{list}</ScopedIdStore>

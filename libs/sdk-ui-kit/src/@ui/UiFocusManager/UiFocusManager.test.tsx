@@ -1,8 +1,9 @@
 // (C) 2026 GoodData Corporation
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { type IUiAutofocusOptions } from "./UiAutofocus.js";
 import { UiFocusManager } from "./UiFocusManager.js";
 
 function renderContent(enableFocusTrap: boolean) {
@@ -14,7 +15,29 @@ function renderContent(enableFocusTrap: boolean) {
     );
 }
 
+function renderAutofocusContent(enableAutofocus: boolean | IUiAutofocusOptions) {
+    return (
+        <UiFocusManager enableAutofocus={enableAutofocus}>
+            <button>first</button>
+        </UiFocusManager>
+    );
+}
+
+const waitForAnimationFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
 describe("UiFocusManager", () => {
+    it("does not move focus after the autofocus gets disabled", async () => {
+        const { rerender } = render(renderAutofocusContent({ refocusKey: 1 }));
+        await waitFor(() => expect(screen.getByText("first")).toHaveFocus());
+
+        screen.getByText("first").blur();
+        rerender(renderAutofocusContent(false));
+        await waitForAnimationFrame();
+        await waitForAnimationFrame();
+
+        expect(screen.getByText("first")).not.toHaveFocus();
+    });
+
     it("moves focus on the first Tab when the focus trap gets enabled after mount", () => {
         const { rerender } = render(renderContent(false));
         rerender(renderContent(true));

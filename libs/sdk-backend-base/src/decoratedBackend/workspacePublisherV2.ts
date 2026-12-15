@@ -5,6 +5,7 @@ import {
     type IPublisherDocumentExportPdfOptions,
     type IPublisherDocumentMetaV2,
     type IPublisherDocumentSummaryV2,
+    type IPublisherDocumentsOptionsV2,
     type IPublisherDocumentsQueryV2,
     type IWorkspacePublisherServiceV2,
     type PublisherDocumentListItemV2,
@@ -74,8 +75,8 @@ export abstract class DecoratedWorkspacePublisherServiceV2 implements IWorkspace
         return this.decorated.deleteDocumentTemplate(ref);
     }
 
-    public getDocuments(): Promise<PublisherDocumentListItemV2[]> {
-        return this.decorated.getDocuments();
+    public getDocuments(options?: IPublisherDocumentsOptionsV2): Promise<PublisherDocumentListItemV2[]> {
+        return this.decorated.getDocuments(options);
     }
 
     public getDocumentsQuery(): IPublisherDocumentsQueryV2 {

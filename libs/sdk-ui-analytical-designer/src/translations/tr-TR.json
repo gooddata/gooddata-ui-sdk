@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Sorgu boyutu sınırı aşıldı",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "Rapor, izin verilenden daha fazla veri işlemeye çalıştı (üzerinde {limit}).",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "Veri hacmini azaltmak için, daha az veri kümesi ve metrik kullanarak raporu basitleştirin veya kapsamı daraltmak için filtreler uygulayın.",
+    "dashboard.message.previous_period_open_range.header": "Önceki dönemle karşılaştırma yapılamıyor",
+    "dashboard.message.previous_period_open_range.description": "Başlangıç ve bitiş tarihi olan bir tarih aralığı gereklidir.",
     "dashboard.message.execute_protected_report.header": "Bu raporu görüntüleme yetkiniz yok",
     "dashboard.message.execute_protected_report.description": "Yöneticinizle iletişime geçin.",
     "dashboard.message.unsupported_config.header": "Karşılaştırma desteklenmiyor",

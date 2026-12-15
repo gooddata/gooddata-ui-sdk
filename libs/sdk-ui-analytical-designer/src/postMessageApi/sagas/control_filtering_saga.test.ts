@@ -377,6 +377,59 @@ describe("control filtering saga", () => {
             });
         });
 
+        describe("empty date values handling of absolute, relative and All time date filters", () => {
+            const stateWithDatasets = withData(setupAppStateWithDateDatasetMeta(appState), { buckets });
+            const dataSet = { identifier: "attr.datedataset.closed" };
+            const filters: Array<[string, FilterItem]> = [
+                ["absolute", { absoluteDateFilter: { dataSet, from: "2020-01-01", to: "2020-01-31" } }],
+                [
+                    "relative",
+                    { relativeDateFilter: { dataSet, granularity: "GDC.time.year", from: -15, to: -15 } },
+                ],
+                [
+                    "All time",
+                    { relativeDateFilter: { dataSet, granularity: "ALL_TIME_GRANULARITY", from: 0, to: 0 } },
+                ],
+            ];
+
+            it.each(
+                filters.flatMap(([kind, filter]) =>
+                    (["include", "exclude", "only", undefined] as const).map(
+                        (mode) => [kind, filter, mode] as const,
+                    ),
+                ),
+            )("should apply the mode of the %s filter: %s", async (_kind, filter, mode) => {
+                const body = Object.values(filter)[0] as Record<string, unknown>;
+                const action: ISetFilterContextRequestedAction = {
+                    type: PostEventActionTypeKeys.SET_FILTER_CONTEXT_REQUESTED,
+                    payload: {
+                        filters: [
+                            {
+                                [Object.keys(filter)[0]]: {
+                                    ...body,
+                                    ...(mode ? { emptyValueHandling: mode } : {}),
+                                },
+                            },
+                        ] as unknown as FilterItem[],
+                        postMessageContext: { contextId },
+                    },
+                };
+
+                const saga: RunResult = await expectSaga(handleSetFilterContextRequested, action)
+                    .withState(stateWithDatasets)
+                    .provide([[select(selectSupportsMultipleDateFilters), true]])
+                    .silentRun(50);
+
+                const command = (saga.effects.put ?? []).find(
+                    (effect) => effect?.payload?.action?.type === "STORE/ADD_OR_UPDATE_FILTER_ITEMS",
+                );
+                expect(command).toBeDefined();
+                const [dateFilterPayload] = command?.payload?.action?.payload?.dateFilters ?? [];
+                expect(dateFilterPayload).toBeDefined();
+                expect(dateFilterPayload.emptyDateValuesFilter).toBe(mode);
+            });
+        });
+
         describe("absolute granularity date filter", () => {
             const stateWithDatasets = withData(setupAppStateWithDateDatasetMeta(appState), { buckets });
             const wholePeriodsAction = (

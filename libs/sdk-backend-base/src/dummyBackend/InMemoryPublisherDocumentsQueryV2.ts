@@ -15,7 +15,7 @@ function documentId(document: IPublisherDocumentV2): string | undefined {
     return isIdentifierRef(document.ref) ? document.ref.identifier : undefined;
 }
 
-function matches(document: IPublisherDocumentV2, filter: IFilterBaseOptions): boolean {
+export function matchesFilter(document: IPublisherDocumentV2, filter: IFilterBaseOptions): boolean {
     const id = documentId(document);
     const tags = document.tags ?? [];
     const search = filter.search?.toLowerCase();
@@ -85,7 +85,7 @@ export class InMemoryPublisherDocumentsQueryV2 implements IPublisherDocumentsQue
 
     public async query(): Promise<IPublisherDocumentsQueryResultV2> {
         const summaries = this.documents()
-            .filter((document) => matches(document, this.filter))
+            .filter((document) => matchesFilter(document, this.filter))
             .map(toSummary);
         return new InMemoryPaging(summaries, this.size, this.page * this.size);
     }

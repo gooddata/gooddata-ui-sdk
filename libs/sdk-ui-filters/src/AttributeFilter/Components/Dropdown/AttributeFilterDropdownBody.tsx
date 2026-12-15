@@ -14,6 +14,7 @@ import { useAttributeFilterComponentsContext } from "../../Context/AttributeFilt
 import { useAttributeFilterContext } from "../../Context/AttributeFilterContext.js";
 import { MAX_SELECTION_SIZE } from "../../hooks/constants.js";
 
+import { getTextFilterAutocomplete } from "./textFilterAutocomplete.js";
 import { type IAttributeFilterDropdownBodyProps } from "./types.js";
 
 /**
@@ -152,16 +153,14 @@ export function AttributeFilterDropdownBody({
         [onCancelButtonClick],
     );
 
-    const autocompleteOptions = useMemo(
+    const { autocompleteOptions, hasMoreAutocompleteOptions } = useMemo(
         () =>
-            Array.from(
-                new Set(
-                    elements
-                        .map((el) => el.formattedTitle ?? el.title)
-                        .filter((t): t is string => t !== null && t !== undefined),
-                ),
-            ),
-        [elements],
+            getTextFilterAutocomplete({
+                elements,
+                totalElementsCountWithCurrentSettings,
+                hasError: initialElementsPageError !== undefined,
+            }),
+        [elements, totalElementsCountWithCurrentSettings, initialElementsPageError],
     );
 
     // Handler for autocomplete search - reuses the existing onSearch infrastructure
@@ -197,6 +196,7 @@ export function AttributeFilterDropdownBody({
                     disabled={disabled}
                     availableTextModes={availableTextSelectionTypes}
                     autocompleteOptions={autocompleteOptions}
+                    hasMoreAutocompleteOptions={hasMoreAutocompleteOptions}
                     onAutocompleteSearch={handleAutocompleteSearch}
                     isAutocompleteLoading={isLoadingInitialElementsPage || isLoadingNextElementsPage}
                     hideTooltips={hideTooltips}

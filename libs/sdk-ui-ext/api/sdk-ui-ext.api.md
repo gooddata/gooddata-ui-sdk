@@ -6,7 +6,6 @@
 
 import { AccessGranularPermission } from '@gooddata/sdk-model';
 import { AutomationType } from '@gooddata/sdk-backend-spi';
-import { CatalogCollectionNode } from '@gooddata/sdk-model';
 import { CatalogCollectionObjectType } from '@gooddata/sdk-model';
 import { ChartInlineVisualizationType } from '@gooddata/sdk-ui-charts';
 import { ComponentType } from 'react';
@@ -37,6 +36,7 @@ import { IConditionalFormatting } from '@gooddata/sdk-model';
 import { IConditionalFormattingRule } from '@gooddata/sdk-ui-pivot/next';
 import { IDashboardUrlBuilder } from '@gooddata/sdk-ui';
 import { IDateFilterOptionsByType } from '@gooddata/sdk-ui-filters';
+import { IdentifierRef } from '@gooddata/sdk-model';
 import { IDrillEvent } from '@gooddata/sdk-ui';
 import { IDrillEventIntersectionElement } from '@gooddata/sdk-ui';
 import { IErrorProps } from '@gooddata/sdk-ui';
@@ -180,10 +180,14 @@ export type AutomationsType = Extract<AutomationType, "alert" | "schedule">;
 // @internal
 export function buildCatalogCollectionTree<TItem extends {
     ref: ObjRef;
-}>(root: ICatalogCollectionRoot, items: ReadonlyArray<TItem>): CatalogCollectionNode<ICatalogCollectionPlacedObject<TItem>>[];
+    title: string;
+}>(root: ICatalogCollectionRoot, items: readonly TItem[]): ICatalogCollectionTree<TItem>;
 
 // @internal
 export function canConvertToTable(insightType?: string): boolean;
+
+// @internal
+export type CatalogCollectionTreeNode<TItem> = ICatalogCollectionTreeFolder<TItem> | ICatalogCollectionPlacedObject<TItem>;
 
 export { ChartInlineVisualizationType }
 
@@ -222,6 +226,9 @@ export function convertInsightToLayerTables(insight: IInsight, options: ILayerTa
 
 // @internal
 export function convertInsightToTableDefinition(insight: IInsight, options?: GeoTableConversionOptions): IInsight;
+
+// @internal
+export function createCatalogCollectionMembership(root: ICatalogCollectionRoot): (ref: ObjRef) => boolean;
 
 // @internal (undocumented)
 export const CreateUserGroupDialog: {
@@ -539,6 +546,24 @@ export interface IAutomationsProps {
 export interface ICatalogCollectionPlacedObject<TItem> extends ICatalogCollectionObject {
     // (undocumented)
     item: TItem;
+}
+
+// @internal
+export interface ICatalogCollectionTree<TItem> {
+    // (undocumented)
+    catchAll: ICatalogCollectionPlacedObject<TItem>[];
+    // (undocumented)
+    nodes: CatalogCollectionTreeNode<TItem>[];
+}
+
+// @internal
+export interface ICatalogCollectionTreeFolder<TItem> {
+    // (undocumented)
+    items: CatalogCollectionTreeNode<TItem>[];
+    // (undocumented)
+    ref: IdentifierRef;
+    // (undocumented)
+    title: string;
 }
 
 // @internal

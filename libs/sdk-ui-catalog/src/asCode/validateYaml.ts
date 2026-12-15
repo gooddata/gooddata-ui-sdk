@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { parse as parseYaml } from "yaml";
+import { LineCounter, YAMLParseError, parse as parseYaml } from "yaml";
 import type * as z from "zod/mini";
 
 import type { AsCodeFieldMark } from "./descriptor.js";
@@ -13,14 +13,20 @@ type YamlErrorCode = "empty" | "syntax" | "invalidStructure" | "idImmutable";
 
 // A shared failure carries none of the type's own fields; naming them absent keeps them readable on
 // the whole union.
-type SharedYamlFailure<TFailure> = { errorCode: YamlErrorCode } & {
-    [TKey in Exclude<keyof TFailure, "errorCode">]?: undefined;
-};
+type TypeFieldsAbsent<TFailure> = { [TKey in Exclude<keyof TFailure, "errorCode">]?: undefined };
 
-export type YamlValidationFailure<TFailure extends { errorCode: string }> = {
-    isValid: false;
-} & AsCodeFieldMark &
-    (TFailure | SharedYamlFailure<TFailure>);
+type SharedYamlFailure<TFailure> = { errorCode: YamlErrorCode } & TypeFieldsAbsent<TFailure>;
+
+type ValueMark = Exclude<AsCodeFieldMark, { range: unknown }>;
+type TextMark = Extract<AsCodeFieldMark, { range: unknown }>;
+
+/** Where and why a document does not parse; `line` and `column` count from 1. */
+export type YamlSyntaxError = { readonly line: number; readonly column: number; readonly reason: string };
+
+export type YamlValidationFailure<TFailure extends { errorCode: string }> =
+    | ({ isValid: false; syntaxError?: never } & ValueMark & (TFailure | SharedYamlFailure<TFailure>))
+    | ({ isValid: false; errorCode: "syntax"; syntaxError: YamlSyntaxError } & TextMark &
+          TypeFieldsAbsent<TFailure>);
 
 export type YamlValidation<TData, TFailure extends { errorCode: string }> =
     | { isValid: true; data: TData }
@@ -42,10 +48,11 @@ export function validateYaml<TData extends { id?: string }, TFailure extends { e
     }
 
     let parsed: unknown;
+    const lineCounter = new LineCounter();
     try {
-        parsed = parseYaml(value, { strict: true });
-    } catch {
-        return { isValid: false, errorCode: "syntax" };
+        parsed = parseYaml(value, { strict: true, prettyErrors: false, lineCounter });
+    } catch (error) {
+        return { isValid: false, errorCode: "syntax", ...placedSyntaxError(error, lineCounter) };
     }
 
     const document = withoutBlankIdentity(parsed);
@@ -65,6 +72,19 @@ export function validateYaml<TData extends { id?: string }, TFailure extends { e
     }
 
     return { isValid: true, data: result.data };
+}
+
+/**
+ * The parser's position and reason for a syntax error. An alias to a missing anchor fails only once the
+ * parsed document is read, with no position, and stays unplaced.
+ */
+function placedSyntaxError(error: unknown, lineCounter: LineCounter) {
+    if (!(error instanceof YAMLParseError)) {
+        return {};
+    }
+    const [from, to] = error.pos;
+    const { line, col } = lineCounter.linePos(from);
+    return { range: { from, to }, syntaxError: { line, column: col, reason: error.message } };
 }
 
 /**
@@ -96,7 +116,7 @@ function withoutBlankIdentity(parsed: unknown): unknown {
  * path names no field. Zod reports an unknown key on its parent object, so the first unknown key is
  * appended and marked by its key.
  */
-function markedField(issue: z.core.$ZodIssue): AsCodeFieldMark {
+function markedField(issue: z.core.$ZodIssue): ValueMark {
     if (issue.code === "unrecognized_keys") {
         return { path: [...issue.path.filter(isDocumentKey), issue.keys[0]], target: "key" };
     }

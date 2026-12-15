@@ -337,7 +337,7 @@ describe("useScheduledEmailDraftFilterWrites — applyFiltersToDraft widget bran
 });
 
 describe("useScheduledEmailDraftFilterWrites — applyFiltersToDraft widget branch with other widgets' exports", () => {
-    it("writes the filters to the widget's exports and to exports without a widget, and keeps other widgets' exports", () => {
+    it("writes the filters to the widget's exports, and keeps other widgets' exports and a tabular export of no known widget", () => {
         const { result, setEditedAutomation } = renderDraftFilterWritesHook({ widget, insight });
         const ownDef = makeWidgetExportDefinition("CSV");
         const otherWidgetDef = makeWidgetExportDefinition("CSV", {
@@ -360,9 +360,7 @@ describe("useScheduledEmailDraftFilterWrites — applyFiltersToDraft widget bran
             WIDGET_FILTERS_WITH_INSIGHT,
         );
         expect(returned.exportDefinitions![1]).toBe(otherWidgetDef);
-        expect(widgetRequestPayloadOf(returned.exportDefinitions![2]).content.filters).toBe(
-            DASHBOARD_FILTERS_STORE_TRUE,
-        );
+        expect(returned.exportDefinitions![2]).toBe(noWidgetDef);
     });
 });
 

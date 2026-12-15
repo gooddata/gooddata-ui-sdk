@@ -1,5 +1,6 @@
-// (C) 2022-2025 GoodData Corporation
+// (C) 2022-2026 GoodData Corporation
 
+@use "mixins";
 @use "variables";
 
 .gd-dialog-list-loading {
@@ -228,6 +229,38 @@
         .gd-dialog-list-item-subtitle {
             color: variables.$gd-color-disabled;
         }
+    }
+}
+
+// The row, then its delete icon, in reading order, so that Tab reaches them in that order.
+.gd-dialog-list-item-basic--keyboard-navigable {
+    flex-direction: row;
+
+    // Hidden by opacity rather than display, so that Tab still reaches it.
+    .gd-dialog-list-item-delete-icon {
+        display: block;
+        opacity: 0;
+
+        @media #{variables.$small-only} {
+            opacity: 1;
+        }
+    }
+
+    &:hover .gd-dialog-list-item-delete-icon,
+    &:has(:focus-visible) .gd-dialog-list-item-delete-icon {
+        opacity: 1;
+    }
+
+    &:has(.gd-dialog-list-item-delete:hover) {
+        .gd-dialog-list-item-content,
+        .gd-dialog-list-item-action {
+            background-color: var(--gd-palette-error-lightest, #fff2f1);
+        }
+    }
+
+    .gd-dialog-list-item-content:focus-visible,
+    .gd-dialog-list-item-delete-icon:focus-visible {
+        @include mixins.focus-ring;
     }
 }
 

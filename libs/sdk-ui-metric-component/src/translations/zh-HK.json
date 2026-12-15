@@ -150,7 +150,7 @@
     "metricComponent.tags.manager.label.noTags": "沒有標籤",
     "metricComponent.tags.manager.label.close": "關閉",
     "metricComponent.tags.manager.label.addLabel": "增加",
-    "metricComponent.tags.manager.label.nameLabel": "名字",
+    "metricComponent.tags.manager.label.nameLabel": "名稱",
     "metricComponent.tags.manager.label.cancelLabel": "取消",
     "metricComponent.tags.manager.label.saveLabel": "儲存",
     "metricComponent.tags.manager.label.removeLabel": "刪除",

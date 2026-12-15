@@ -6,7 +6,11 @@ import { useIntl } from "react-intl";
 import { useSelector } from "react-redux";
 
 import { getCatalogGroupsExpanded } from "../../selectors/feature_flag_selector.js";
-import { getSortedCatalogGroups } from "../../store/catalog/catalog_selector.js";
+import {
+    getAvailableItems,
+    getHLLFilteredCatalogItems,
+    getSortedCatalogGroups,
+} from "../../store/catalog/catalog_selector.js";
 
 import { createCatalogGroupRows } from "./CatalogGroupRows.js";
 import { CatalogList } from "./CatalogList.js";
@@ -17,9 +21,11 @@ import { useGroups } from "./hooks/GroupHook.js";
 export function Catalog() {
     const groups = useSelector(getSortedCatalogGroups);
     const defaultExpandedState = useSelector(getCatalogGroupsExpanded);
+    const availableItems = useSelector(getAvailableItems);
+    const catalogItems = useSelector(getHLLFilteredCatalogItems);
     const intl = useIntl();
 
-    const catalogSearch = useCatalogSearch();
+    const catalogSearch = useCatalogSearch(availableItems, catalogItems);
     const { itemGroups, onGroupClick } = useGroups(
         groups,
         defaultExpandedState,

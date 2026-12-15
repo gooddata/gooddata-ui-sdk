@@ -19,7 +19,11 @@ import { getFocusableElements } from "../../utils/domUtilities.js";
 import { useIdPrefixed } from "../../utils/useId.js";
 import { bem } from "../@utils/bem.js";
 import { UiButton } from "../UiButton/UiButton.js";
-import { markPopoverOwnedEvent } from "../UiFocusManager/modalOwnedEvents.js";
+import {
+    isFocusTrapEvent,
+    markPopoverOwnedEvent,
+    markPopoverTabOut,
+} from "../UiFocusManager/modalOwnedEvents.js";
 import { UiFocusManager } from "../UiFocusManager/UiFocusManager.js";
 import { defaultFocusCheckFn, resolveRef } from "../UiFocusManager/utils.js";
 import { type IUiTooltipProps } from "../UiTooltip/types.js";
@@ -217,9 +221,22 @@ export function UiPopover({
                         tabOutHandler={
                             enableFocusTrap
                                 ? undefined
-                                : () => {
+                                : (event) => {
                                       onClose();
-                                      resolveRef(returnFocus)?.focus();
+                                      const origin = resolveRef(returnFocus);
+                                      if (!origin) {
+                                          return;
+                                      }
+                                      // Focus on the opener makes screen readers announce it before
+                                      // the trap moves focus on.
+                                      if (isFocusTrapEvent(event.nativeEvent)) {
+                                          markPopoverTabOut(event.nativeEvent, {
+                                              origin,
+                                              popover: event.currentTarget as HTMLElement,
+                                          });
+                                      } else {
+                                          origin.focus();
+                                      }
                                   }
                         }
                     >
@@ -230,7 +247,7 @@ export function UiPopover({
                             // A portalled popover's keydown still bubbles through the React tree.
                             // Stop it here, so a parent dialog or drawer does not also close on Escape.
                             onKeyDown={(event) => {
-                                if (isTabInsidePopover(event)) {
+                                if (!enableFocusTrap && isTabInsidePopover(event)) {
                                     markPopoverOwnedEvent(event.nativeEvent, event.currentTarget);
                                 }
                                 if (event.key !== "Escape") {

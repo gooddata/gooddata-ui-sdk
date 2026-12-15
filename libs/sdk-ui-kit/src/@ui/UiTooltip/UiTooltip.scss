@@ -69,3 +69,9 @@
         }
     }
 }
+
+// The portal node is not positioned. Without this rule, it takes a flex or grid gap in its parent.
+// A nested portal node is in the portal node of its parent popover, so do not use a child selector.
+[data-gd-portal-root] [data-floating-ui-portal] {
+    display: contents;
+}

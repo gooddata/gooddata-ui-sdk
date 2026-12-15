@@ -107,6 +107,7 @@ export type {
     IWorkspacePublisherServiceV2,
     IPublisherDocumentMetaV2,
     IPublisherDocumentSummaryV2,
+    IPublisherDocumentsOptionsV2,
     IPublisherDocumentsQueryV2,
     IPublisherDocumentsQueryResultV2,
     PublisherDocumentListItemV2,

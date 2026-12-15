@@ -9,4 +9,5 @@ export interface IUiFocusHelperConnectors<T extends HTMLElement = HTMLElement> {
     ref?: Ref<T>;
     element?: T | null;
     onKeyDown?: (e: KeyboardEvent) => void;
+    onKeyDownCapture?: (e: KeyboardEvent) => void;
 }

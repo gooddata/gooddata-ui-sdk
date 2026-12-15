@@ -557,6 +557,8 @@
     "dashboard.message.too_large_to_calculate.header": "Limite de tamanho de consulta excedido",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.description": "O relatório tentou processar mais dados do que o permitido (mais de {limit}).",
     "dashboard.message.too_large_to_calculate.cumulative_table_bytes.call_to_action": "Para reduzir o volume de dados, simplifique o relatório usando menos conjuntos de dados e métricas ou aplique filtros para restringir o escopo.",
+    "dashboard.message.previous_period_open_range.header": "A comparação com o período anterior não está disponível",
+    "dashboard.message.previous_period_open_range.description": "É necessário um intervalo de datas com início e fim.",
     "dashboard.message.execute_protected_report.header": "Não tem autorização para ver este relatório",
     "dashboard.message.execute_protected_report.description": "Contacte o seu administrador.",
     "dashboard.message.unsupported_config.header": "Comparação não suportada",

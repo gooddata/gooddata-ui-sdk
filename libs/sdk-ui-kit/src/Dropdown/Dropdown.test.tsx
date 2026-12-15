@@ -2,7 +2,7 @@
 
 import { render, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import {
     Dropdown,
@@ -150,5 +150,15 @@ describe("Dropdown", () => {
 
         await waitFor(() => expect(document.getElementById("escape-target")).toBeNull());
         expect(ancestorKeyDown).not.toHaveBeenCalled();
+    });
+
+    it("should render the body into overlayPortalContainer", () => {
+        const portalContainer = document.createElement("div");
+        document.body.appendChild(portalContainer);
+        onTestFinished(() => portalContainer.remove());
+
+        renderDropdown({ openOnInit: true, overlayPortalContainer: portalContainer });
+
+        expect(portalContainer).toContainElement(getBody() as HTMLElement);
     });
 });

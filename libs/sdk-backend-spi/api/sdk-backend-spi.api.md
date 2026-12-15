@@ -3046,6 +3046,11 @@ export interface IPublisherDocumentExportPdfOptions {
 export type IPublisherDocumentMetaV2 = Pick<IPublisherDocumentV2, "ref"> & Partial<Pick<IPublisherDocumentV2, "title" | "description" | "tags">>;
 
 // @alpha
+export interface IPublisherDocumentsOptionsV2 {
+    filter?: IFilterBaseOptions;
+}
+
+// @alpha
 export type IPublisherDocumentsQueryResultV2 = IPagedResource<IPublisherDocumentSummaryV2>;
 
 // @alpha
@@ -3862,8 +3867,7 @@ export interface IWorkspacePublisherServiceV2 {
     exportDocumentToPdf(ref: ObjRef, options?: IPublisherDocumentExportPdfOptions): Promise<IExportResult>;
     // (undocumented)
     getDocument(ref: ObjRef): Promise<IPublisherDocumentV2>;
-    // (undocumented)
-    getDocuments(): Promise<PublisherDocumentListItemV2[]>;
+    getDocuments(options?: IPublisherDocumentsOptionsV2): Promise<PublisherDocumentListItemV2[]>;
     getDocumentsQuery(): IPublisherDocumentsQueryV2;
     // (undocumented)
     getDocumentTemplate(ref: ObjRef): Promise<IPublisherDocumentTemplateV2>;

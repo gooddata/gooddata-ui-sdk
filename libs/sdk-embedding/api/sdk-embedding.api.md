@@ -443,6 +443,7 @@ export interface IAbsoluteDateFilter {
         dataSet?: ObjQualifier;
         from: string;
         to: string;
+        emptyValueHandling?: EmptyValues;
     };
     // @alpha
     localIdentifier?: string;
@@ -1085,6 +1086,7 @@ export interface IRelativeDateFilter {
         from: number;
         to: number;
         boundedFilter?: IUpperBoundedFilter | ILowerBoundedFilter;
+        emptyValueHandling?: EmptyValues;
     };
 }
 
@@ -1418,6 +1420,7 @@ export interface IVisualizationObjectAbsoluteDateFilter {
         dataSet: ObjQualifier;
         from?: string;
         to?: string;
+        emptyValueHandling?: EmptyValues;
     };
 }
 
@@ -1569,6 +1572,7 @@ export interface IVisualizationObjectRelativeDateFilter {
         granularity: string;
         from?: number;
         to?: number;
+        emptyValueHandling?: EmptyValues;
     };
 }
 

@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: A measure value filter with a deleted metric keeps keyboard focus on its button when the dropdown closes, and screen readers announce the error reason. sdk-ui-kit: UiControlButton accepts ariaDescribedBy; BubbleHoverTrigger hides its bubble when it gets disabled.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

@@ -28,12 +28,16 @@ import { isEscapeKey, useIdPrefixed } from "@gooddata/sdk-ui-kit";
 import { _isEmpty } from "@gooddata/util";
 
 import { isEditableElement } from "../../shared/utils/domUtilities.js";
-import { type AbsoluteFormOption } from "../AbsoluteDateFilterForm/conversions.js";
+import {
+    type AbsoluteFormOption,
+    getInitialAbsoluteFormOption,
+} from "../AbsoluteDateFilterForm/conversions.js";
 import { CheckboxSection } from "../CheckboxSection/CheckboxSection.js";
 import {
     type DateFilterOption,
     type IDateFilterOptionsByType,
     type IExtendedDateFilterErrors,
+    type IUiAbsoluteDateFilterForm,
     type IUiRelativeDateFilterForm,
     isUiAbsoluteGranularityDateFilterForm,
     isUiPeriodPreset,
@@ -66,6 +70,29 @@ const EXCLUDE_OPEN_PERIOD_HEIGHT = 30; // height of 'Exclude open period' checkb
 const MARGIN_BOTTOM = 8;
 const MOBILE_WIDTH = 414; // iPhone 11 Pro Max
 const SMALL_SCREEN_HEIGHT = 640;
+
+/**
+ * The option the absolute form opens with: the selected one, else the one the filter opened with.
+ */
+function getAbsoluteFormOptionToOpen({
+    selectedFilterOption,
+    openedOption,
+    absoluteForm,
+    granularityTabsShown,
+}: {
+    selectedFilterOption: DateFilterOption;
+    openedOption: DateFilterOption;
+    absoluteForm: IUiAbsoluteDateFilterForm;
+    granularityTabsShown: boolean;
+}): AbsoluteFormOption {
+    if (selectedFilterOption.localIdentifier === absoluteForm.localIdentifier) {
+        return selectedFilterOption as AbsoluteFormOption;
+    }
+    if (isAbsoluteDateFilterForm(openedOption) || isUiAbsoluteGranularityDateFilterForm(openedOption)) {
+        return openedOption;
+    }
+    return getInitialAbsoluteFormOption({ absoluteForm, granularityTabsShown });
+}
 
 export interface IDateFilterBodyProps {
     dateFormat: string;
@@ -212,13 +239,12 @@ export const DateFilterBody = forwardRef<HTMLDivElement, IDateFilterBodyProps>((
 
         if (newForm === "absoluteForm" && filterOptions.absoluteForm) {
             selectionBeforeForm.current = { selectedFilterOption, excludeCurrentPeriod };
-            const baseOption =
-                selectedFilterOption.localIdentifier === filterOptions.absoluteForm.localIdentifier
-                    ? (selectedFilterOption as AbsoluteFormOption)
-                    : isAbsoluteDateFilterForm(openedOption) ||
-                        isUiAbsoluteGranularityDateFilterForm(openedOption)
-                      ? openedOption
-                      : filterOptions.absoluteForm;
+            const baseOption = getAbsoluteFormOptionToOpen({
+                selectedFilterOption,
+                openedOption,
+                absoluteForm: filterOptions.absoluteForm,
+                granularityTabsShown: filteredAbsoluteAvailableGranularities.length > 0,
+            });
 
             const correctedOption = ensureCompatibleAbsoluteGranularity(
                 baseOption,

@@ -27,6 +27,7 @@ import {
     type IPublisherDocumentExportPdfOptions,
     type IPublisherDocumentMetaV2,
     type IPublisherDocumentSummaryV2,
+    type IPublisherDocumentsOptionsV2,
     type IPublisherDocumentsQueryV2,
     type IWorkspacePublisherServiceV2,
     type PublisherDocumentListItemV2,
@@ -57,6 +58,7 @@ import {
 import { type TigerAuthenticatedCallGuard } from "../../types/index.js";
 import { objRefToIdentifier } from "../../utils/api.js";
 import { handleExportResultPolling } from "../../utils/exportPolling.js";
+import { buildFilterQuery } from "../common/filtering.js";
 
 import { PublisherDocumentsQueryV2 } from "./publisherDocumentsQueryV2.js";
 
@@ -244,11 +246,20 @@ export class TigerWorkspacePublisherServiceV2 implements IWorkspacePublisherServ
         );
     };
 
-    public getDocuments = async (): Promise<PublisherDocumentListItemV2[]> => {
+    public getDocuments = async ({ filter = {} }: IPublisherDocumentsOptionsV2 = {}): Promise<
+        PublisherDocumentListItemV2[]
+    > => {
+        // A document is neither hidden nor certified, so asking for either finds none, as in the query.
+        const { isHidden, certification, ...supportedFilter } = filter;
+        if (isHidden || certification) {
+            return [];
+        }
+        const filterQuery = buildFilterQuery(supportedFilter);
         return this.authCall((client) =>
             ActionsUtilities.loadAllPages(({ page, size }) =>
                 EntitiesApi_GetAllEntitiesDocuments(client.axios, client.basePath, {
                     workspaceId: this.workspace,
+                    ...(filterQuery === undefined ? {} : { filter: filterQuery }),
                     metaInclude: ["origin"],
                     include: auditInclude,
                     sort: byLastChange,

@@ -4,20 +4,34 @@ import { describe, expect, it } from "vitest";
 
 import {
     type AutomationAutomationSlidesExport,
+    type AutomationAutomationTabularExport,
     type JsonApiAutomationInAttributesRawExportsInner,
+    type JsonApiAutomationOutWithLinks,
 } from "@gooddata/api-client-tiger";
 import {
     type FilterContextItem,
     type IAutomationAlert,
     type IAutomationMetadataObjectDefinition,
     type IExportDefinitionMetadataObjectDefinition,
+    type IExportDefinitionVisualizationObjectRequestPayload,
     type IInsightParameterValue,
     idRef,
+    localIdRef,
+    newAllTimeDashboardDateFilter,
     newDefForItems,
     newMeasure,
+    newNegativeAttributeFilter,
+    newPositiveAttributeFilter,
+    newRankingFilter,
+    newRelativeDashboardDateFilter,
+    newRelativeDateFilter,
 } from "@gooddata/sdk-model";
 
-import { convertSlidesExportRequest } from "../fromBackend/ExportDefinitionsConverter.js";
+import { convertAutomation as convertAutomationFromBackend } from "../fromBackend/AutomationConverter.js";
+import {
+    convertSlidesExportRequest,
+    convertTabularExportRequest,
+} from "../fromBackend/ExportDefinitionsConverter.js";
 import { convertAutomationMetadataFromTiger } from "../shared/automationMetadataConverter.js";
 import { convertSdkFiltersToTiger } from "../shared/storedFilterConverter.js";
 
@@ -404,4 +418,302 @@ describe("convertAutomation (toBackend) — slides exports", () => {
         expect(slide.requestPayload.widgetIds).toEqual(["widgetId"]);
         expect(slide.requestPayload.metadata).toMatchObject({ widget: "widgetId" });
     });
+});
+
+describe("convertAutomation (toBackend) — XLSX visualization exports", () => {
+    const storedTabularExport = (
+        requestPayload: Partial<AutomationAutomationTabularExport["requestPayload"]>,
+    ): AutomationAutomationTabularExport => ({
+        requestPayload: {
+            fileName: "Net Sales",
+            format: "XLSX",
+            visualizationObject: "visualizationId",
+            settings: { mergeHeaders: true, exportInfo: true },
+            ...requestPayload,
+        },
+    });
+
+    const automationWith = (stored: AutomationAutomationTabularExport): IAutomationMetadataObjectDefinition =>
+        ({
+            type: "automation",
+            title: "Weekly export",
+            description: "",
+            schedule: { cron: "0 0 * * * *", timezone: "UTC" },
+            exportDefinitions: [
+                {
+                    type: "exportDefinition",
+                    title: "Net Sales",
+                    requestPayload: convertTabularExportRequest(stored),
+                },
+            ] as IExportDefinitionMetadataObjectDefinition[],
+        }) as IAutomationMetadataObjectDefinition;
+
+    it("saves an XLSX export without a widget as the tabular export it is stored as", () => {
+        const stored = storedTabularExport({ relatedDashboardId: "dashboardId" });
+
+        const { attributes } = convertAutomation(automationWith(stored));
+
+        expect(attributes?.dashboardTabularExports).toBeUndefined();
+        expect(attributes?.tabularExports).toEqual([
+            {
+                requestPayload: {
+                    fileName: "Net Sales",
+                    format: "XLSX",
+                    visualizationObject: "visualizationId",
+                    relatedDashboardId: "dashboardId",
+                    settings: { mergeHeaders: true, exportInfo: true },
+                    metadata: { widget: undefined, title: "Net Sales" },
+                },
+            },
+        ]);
+    });
+
+    it("saves an XLSX export without a dashboard as the tabular export it is stored as", () => {
+        const stored = storedTabularExport({ metadata: { widget: "widgetId" } });
+
+        const { attributes } = convertAutomation(automationWith(stored));
+
+        expect(attributes?.dashboardTabularExports).toBeUndefined();
+        expect(attributes?.tabularExports?.[0].requestPayload).toMatchObject({
+            format: "XLSX",
+            visualizationObject: "visualizationId",
+            metadata: { widget: "widgetId" },
+        });
+    });
+
+    const withFilters = (
+        automation: IAutomationMetadataObjectDefinition,
+        filters: FilterContextItem[],
+    ): IAutomationMetadataObjectDefinition => ({
+        ...automation,
+        exportDefinitions: automation.exportDefinitions?.map((ed) => {
+            const requestPayload = ed.requestPayload as IExportDefinitionVisualizationObjectRequestPayload;
+            return {
+                ...ed,
+                requestPayload: { ...requestPayload, content: { ...requestPayload.content, filters } },
+            };
+        }),
+    });
+
+    const attributeFilter: FilterContextItem = {
+        attributeFilter: {
+            displayForm: idRef("region.label", "displayForm"),
+            negativeSelection: false,
+            attributeElements: { uris: ["East"] },
+            localIdentifier: "regionFilter",
+        },
+    };
+
+    it("saves dashboard filters of an XLSX export without a widget as filters that read back", () => {
+        const automation = withFilters(
+            automationWith(storedTabularExport({ relatedDashboardId: "dashboardId" })),
+            [
+                newAllTimeDashboardDateFilter(),
+                attributeFilter,
+                newRelativeDashboardDateFilter("GDC.time.year", -1, 0, idRef("closed", "dataSet")),
+            ],
+        );
+
+        const [saved] = convertAutomation(automation).attributes?.tabularExports ?? [];
+        const readBack = convertTabularExportRequest(saved);
+
+        expect(readBack.content.filters).toEqual([
+            {
+                positiveAttributeFilter: {
+                    displayForm: idRef("region.label", "displayForm"),
+                    in: { uris: ["East"] },
+                    localIdentifier: "regionFilter",
+                },
+            },
+            {
+                relativeDateFilter: {
+                    dataSet: idRef("closed", "dataSet"),
+                    granularity: "GDC.time.year",
+                    from: -1,
+                    to: 0,
+                },
+            },
+        ]);
+    });
+
+    it("rejects a date filter without a date data set on an XLSX tabular export", () => {
+        const automation = withFilters(
+            automationWith(storedTabularExport({ relatedDashboardId: "dashboardId" })),
+            [newRelativeDashboardDateFilter("GDC.time.year", -1, 0)],
+        );
+
+        expect(() => convertAutomation(automation)).toThrow(
+            'The attachment "Net Sales" has a date filter without a date data set',
+        );
+    });
+
+    it("keeps the stored settings of an XLSX export without a widget", () => {
+        const settings = {
+            mergeHeaders: true,
+            exportInfo: true,
+            pdfPageSize: "a4 landscape",
+            showFilters: true,
+            pdfTopLeftContent: "Left",
+            pdfTopRightContent: "Right",
+        };
+        const stored = storedTabularExport({ relatedDashboardId: "dashboardId", settings });
+
+        const [saved] = convertAutomation(automationWith(stored)).attributes?.tabularExports ?? [];
+
+        expect(saved.requestPayload.settings).toEqual(settings);
+    });
+
+    it("saves an XLSX export with a widget and dashboard filters as a dashboard tabular export of the automation dashboard", () => {
+        const automation = withFilters(
+            {
+                ...automationWith(storedTabularExport({ metadata: { widget: "widgetId" } })),
+                dashboard: { id: "automationDashboardId" },
+            },
+            [newRelativeDashboardDateFilter("GDC.time.month", -1, -1)],
+        );
+
+        const { attributes } = convertAutomation(automation);
+
+        expect(attributes?.tabularExports).toBeUndefined();
+        expect(attributes?.dashboardTabularExports?.[0].requestPayload).toMatchObject({
+            format: "XLSX",
+            dashboardId: "automationDashboardId",
+            widgetIds: ["widgetId"],
+            dashboardFiltersOverride: [
+                { dateFilter: { type: "relative", granularity: "GDC.time.month", from: -1, to: -1 } },
+            ],
+        });
+    });
+
+    const storedExecutionFilters = convertSdkFiltersToTiger([
+        newPositiveAttributeFilter(idRef("region.label", "displayForm"), { uris: ["East"] }),
+        newRelativeDateFilter(idRef("closed", "dataSet"), "GDC.time.month", -1, -1),
+    ]);
+
+    it.each([
+        ["without a dashboard", { metadata: { widget: "widgetId" } }],
+        ["with a dashboard", { relatedDashboardId: "dashboardId", metadata: { widget: "widgetId" } }],
+    ])("keeps the stored execution filters of an XLSX export with a widget %s", (_, stored) => {
+        const automation = {
+            ...automationWith(
+                storedTabularExport({ ...stored, visualizationObjectCustomFilters: storedExecutionFilters }),
+            ),
+            dashboard: { id: "automationDashboardId" },
+        };
+
+        const { attributes } = convertAutomation(automation);
+
+        expect(attributes?.dashboardTabularExports).toBeUndefined();
+        expect(attributes?.tabularExports?.[0].requestPayload.visualizationObjectCustomFilters).toEqual(
+            storedExecutionFilters,
+        );
+    });
+
+    it("saves the dashboard filters of a CSV export without a widget as they are", () => {
+        const commonDate = newRelativeDashboardDateFilter("GDC.time.month", -1, -1);
+        const automation = withFilters(
+            automationWith(storedTabularExport({ format: "CSV", relatedDashboardId: "dashboardId" })),
+            [commonDate],
+        );
+
+        const [saved] = convertAutomation(automation).attributes?.tabularExports ?? [];
+
+        expect(saved.requestPayload.visualizationObjectCustomFilters).toEqual(
+            convertSdkFiltersToTiger([commonDate]),
+        );
+    });
+
+    it("saves a PDF_TABULAR export with a widget as a dashboard tabular export of the automation dashboard", () => {
+        const automation: IAutomationMetadataObjectDefinition = {
+            ...automationWith(storedTabularExport({})),
+            dashboard: { id: "automationDashboardId" },
+            exportDefinitions: [
+                {
+                    type: "exportDefinition",
+                    title: "Net Sales",
+                    requestPayload: {
+                        type: "visualizationObject",
+                        fileName: "Net Sales",
+                        format: "PDF_TABULAR",
+                        content: { visualizationObject: "visualizationId", widget: "widgetId" },
+                    },
+                },
+            ] as IExportDefinitionMetadataObjectDefinition[],
+        };
+
+        const { attributes } = convertAutomation(automation);
+
+        expect(attributes?.dashboardTabularExports?.[0].requestPayload).toMatchObject({
+            format: "PDF",
+            dashboardId: "automationDashboardId",
+            widgetIds: ["widgetId"],
+        });
+    });
+
+    it("rejects a date filter without a date data set on an XLSX export without any dashboard", () => {
+        const automation = withFilters(
+            automationWith(storedTabularExport({ metadata: { widget: "widgetId" } })),
+            [newRelativeDashboardDateFilter("GDC.time.month", -1, -1)],
+        );
+
+        expect(() => convertAutomation(automation)).toThrow(
+            'The attachment "Net Sales" has a date filter without a date data set',
+        );
+    });
+
+    it("saves an XLSX export with a widget and a dashboard as a dashboard tabular export", () => {
+        const stored = storedTabularExport({
+            relatedDashboardId: "dashboardId",
+            metadata: { widget: "widgetId" },
+        });
+
+        const { attributes } = convertAutomation(automationWith(stored));
+
+        expect(attributes?.tabularExports).toBeUndefined();
+        expect(attributes?.dashboardTabularExports?.[0].requestPayload).toMatchObject({
+            format: "XLSX",
+            dashboardId: "dashboardId",
+            widgetIds: ["widgetId"],
+        });
+    });
+
+    const mixedExecutionFilters = convertSdkFiltersToTiger([
+        newNegativeAttributeFilter(idRef("product_category", "displayForm"), { values: ["Clothing"] }),
+        newRankingFilter(localIdRef("m1"), "TOP", 2),
+    ]);
+
+    it.each([
+        ["without a dashboard", { metadata: { widget: "widgetId" } }],
+        ["with a dashboard", { relatedDashboardId: "dashboardId", metadata: { widget: "widgetId" } }],
+    ])(
+        "keeps all loaded execution filters of an XLSX export with a widget %s when one is not a dashboard filter",
+        (_, stored) => {
+            const loaded: JsonApiAutomationOutWithLinks = {
+                id: "schedule",
+                type: "automation",
+                attributes: {
+                    title: "Weekly export",
+                    schedule: { cron: "0 0 * * * *", timezone: "UTC" },
+                    tabularExports: [
+                        storedTabularExport({
+                            ...stored,
+                            visualizationObjectCustomFilters: mixedExecutionFilters,
+                        }),
+                    ],
+                },
+                relationships: {
+                    analyticalDashboard: {
+                        data: { id: "automationDashboardId", type: "analyticalDashboard" },
+                    },
+                },
+            };
+
+            const { attributes } = convertAutomation(convertAutomationFromBackend(loaded, []));
+
+            expect(attributes?.dashboardTabularExports).toBeUndefined();
+            expect(attributes?.tabularExports?.[0].requestPayload.visualizationObjectCustomFilters).toEqual(
+                mixedExecutionFilters,
+            );
+        },
+    );
 });

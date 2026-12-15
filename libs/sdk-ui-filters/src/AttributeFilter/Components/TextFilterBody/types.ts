@@ -101,6 +101,11 @@ export interface ITextFilterBodyProps {
     autocompleteOptions?: string[];
 
     /**
+     * Whether more suggestions match the typed text than autocompleteOptions holds.
+     */
+    hasMoreAutocompleteOptions?: boolean;
+
+    /**
      * Optional callback to trigger a search for autocomplete suggestions.
      * When provided, this will be called as the user types to fetch matching elements
      * from the backend.

@@ -79,6 +79,8 @@ const DivElement = forwardRef<HTMLDivElement, ISingleSelectListItemProps & { chi
                 aria-haspopup={props.accessibilityConfig?.ariaHasPopup}
                 aria-expanded={props.accessibilityConfig?.ariaExpanded}
                 aria-describedby={props.accessibilityConfig?.ariaDescribedBy}
+                aria-posinset={props.accessibilityConfig?.ariaPosInSet}
+                aria-setsize={props.accessibilityConfig?.ariaSetSize}
                 tabIndex={props.tabIndex}
                 data-testid={
                     props.dataTestId ??
@@ -113,6 +115,8 @@ const ButtonElement = forwardRef<HTMLButtonElement, ISingleSelectListItemProps &
                 aria-haspopup={props.accessibilityConfig?.ariaHasPopup}
                 aria-expanded={props.accessibilityConfig?.ariaExpanded}
                 aria-describedby={props.accessibilityConfig?.ariaDescribedBy}
+                aria-posinset={props.accessibilityConfig?.ariaPosInSet}
+                aria-setsize={props.accessibilityConfig?.ariaSetSize}
                 tabIndex={props.tabIndex}
                 data-testid={props.dataTestId}
             >

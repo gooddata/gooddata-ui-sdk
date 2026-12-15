@@ -450,33 +450,40 @@ describe("ExportDefinitionsConverter toBackend", () => {
         );
     });
 
-    it.each(["CSV", "XLSX"] as const)(
-        "keeps the absolute date filter with granularity in %s visualization tabular export custom filters",
-        (format) => {
-            const result = convertToTabularExportRequest({
-                type: "visualizationObject",
-                fileName: "tabular",
-                format,
-                content: {
-                    visualizationObject: "visId",
-                    widget: "widgetId",
-                    dashboard: "dashboardId",
-                    filters: [
-                        {
-                            dashboardAbsoluteGranularityDateFilter: {
-                                dataSet: idRef("date1", "dataSet"),
-                                granularity: "GDC.time.month",
-                                from: "2026-01",
-                                to: "2026-03",
+    it.each([
+        ["keeps", "dashboardAbsoluteGranularityDateFilter", false],
+        ["stores as an execution filter", "absoluteGranularityDateFilter", true],
+    ] as const)(
+        "%s the absolute date filter with granularity of a visualization tabular export",
+        (_, filterKey, convertDashboardFilters) => {
+            const result = convertToTabularExportRequest(
+                {
+                    type: "visualizationObject",
+                    fileName: "tabular",
+                    format: "XLSX",
+                    content: {
+                        visualizationObject: "visId",
+                        widget: "widgetId",
+                        dashboard: "dashboardId",
+                        filters: [
+                            {
+                                dashboardAbsoluteGranularityDateFilter: {
+                                    dataSet: idRef("date1", "dataSet"),
+                                    granularity: "GDC.time.month",
+                                    from: "2026-01",
+                                    to: "2026-03",
+                                },
                             },
-                        },
-                    ],
+                        ],
+                    },
                 },
-            });
+                undefined,
+                { convertDashboardFilters },
+            );
 
             expect(result.visualizationObjectCustomFilters).toEqual([
                 {
-                    dashboardAbsoluteGranularityDateFilter: {
+                    [filterKey]: {
                         dataSet: { identifier: { id: "date1", type: "dataset" } },
                         granularity: "GDC.time.month",
                         from: "2026-01",

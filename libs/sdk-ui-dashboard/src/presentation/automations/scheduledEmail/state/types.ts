@@ -96,6 +96,11 @@ export interface IScheduledExportDraftContextValue {
 export interface IScheduledExportActionsContextValue {
     /**
      * Replaces the draft; the change-handlers below are the preferred, field-scoped writes.
+     *
+     * @remarks
+     * Each export definition with a new object identity counts as changed.
+     * On save, the dialog removes the "all values" filters from the changed export definitions.
+     * To keep an export definition unchanged, keep its object reference.
      */
     setEditedAutomation: Dispatch<SetStateAction<IAutomationMetadataObjectDefinition>>;
     /**

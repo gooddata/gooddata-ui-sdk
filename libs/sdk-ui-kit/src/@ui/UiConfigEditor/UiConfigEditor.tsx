@@ -26,7 +26,7 @@ import { SyntaxHighlightingInput } from "../../syntaxHighlightingInput/SyntaxHig
 import { yamlPositionAt } from "../../syntaxHighlightingInput/yamlPosition.js";
 import { bem } from "../@utils/bem.js";
 
-import { getPathDiagnostics } from "./configEditorDiagnostics.js";
+import { getPathDiagnostics, getRangeDiagnostics } from "./configEditorDiagnostics.js";
 import { useLanguageGrammar } from "./configEditorGrammars.js";
 import { themedHighlightStyle } from "./configEditorHighlighting.js";
 import { type ConfigEditorLanguage, beautify, convertText, isProjectable } from "./configEditorLanguage.js";
@@ -284,12 +284,18 @@ export function UiConfigEditor({
     // running view gets new diagnostics by swapping in a new linter. Each swap delays every linter's
     // next run, the syntax error one included, so it happens only when the diagnostics' content changes.
     const diagnosticsRef = useAutoupdateRef(diagnostics);
+    const valueRef = useAutoupdateRef(value);
     const appliedDiagnosticsRef = useRef(diagnostics ?? []);
     const [diagnosticsCompartment] = useState(() => new Compartment());
     const diagnosticLinter = useCallback(
         (): Extension =>
-            linter((view) => getPathDiagnostics(view.state.doc.toString(), diagnosticsRef.current ?? [])),
-        [diagnosticsRef],
+            linter((view) => {
+                const text = view.state.doc.toString();
+                const current = diagnosticsRef.current ?? [];
+                const ranged = text === valueRef.current ? getRangeDiagnostics(text, current) : [];
+                return [...getPathDiagnostics(text, current), ...ranged];
+            }),
+        [diagnosticsRef, valueRef],
     );
     useEffect(() => {
         const current = diagnostics ?? [];

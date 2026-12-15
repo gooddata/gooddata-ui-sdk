@@ -7,9 +7,13 @@ import { e } from "../asyncTableBem.js";
 import { type UiAsyncTableDropdownItemProps } from "../types.js";
 
 export function UiAsyncTableDropdownItem({
+    id,
     label,
     secondaryLabel,
     onClick,
+    onMouseMove,
+    ariaPosInSet,
+    ariaSetSize,
     isSelected,
     isMultiSelect,
     isUnderlined,
@@ -18,12 +22,16 @@ export function UiAsyncTableDropdownItem({
     return (
         <div className={e("dropdown-item-container", { underlined: isUnderlined ?? false })}>
             <div
+                id={id}
                 className={e("dropdown-item", {
                     selected: isSelected ?? false,
                     "multi-select": isMultiSelect ?? false,
                 })}
                 onClick={onClick}
+                onMouseMove={onMouseMove}
                 role="menuitem"
+                aria-posinset={ariaPosInSet}
+                aria-setsize={ariaSetSize}
                 aria-disabled={false}
                 {...accessibilityConfigToAttributes(accessibilityConfig)}
             >

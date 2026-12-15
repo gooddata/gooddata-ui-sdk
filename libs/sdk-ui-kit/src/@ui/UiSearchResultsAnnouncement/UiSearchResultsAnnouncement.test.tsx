@@ -21,4 +21,19 @@ describe("UiSearchResultsAnnouncement", () => {
 
         expect(screen.getByRole("status")).toHaveTextContent("Custom no results text.");
     });
+
+    it("should announce a custom text built from the number of results", async () => {
+        vi.useFakeTimers();
+        render(
+            <UiSearchResultsAnnouncement
+                totalResults={2}
+                resultValues={["a", "b"]}
+                resultsText={(count) => `${count} custom results.`}
+            />,
+        );
+
+        await act(() => vi.advanceTimersByTimeAsync(1000));
+
+        expect(screen.getByRole("status")).toHaveTextContent("2 custom results.");
+    });
 });

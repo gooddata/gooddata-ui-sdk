@@ -97,11 +97,36 @@
         margin-right: var(--gd-spacing-5px);
     }
 
-    &__icon-after {
+    &__icon-after,
+    &__trailing {
         display: inline-flex;
         align-items: center;
         flex-shrink: 0;
         margin-left: var(--gd-spacing-5px);
+    }
+
+    &__secondary-text {
+        display: flex;
+        // Shrinks only once the value is cut off to its minimum, so that a long text stays inside the field.
+        flex: 0 1 auto;
+        min-width: 0;
+        // The full height, so that a click on the empty rest of the field also reaches the input.
+        align-self: stretch;
+        align-items: center;
+        padding-left: 8px;
+        font-size: 12px;
+        color: var(--gd-palette-complementary-6);
+        white-space: nowrap;
+        cursor: text;
+
+        > span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            // Room for a letter that reaches out of its box, such as the hook of a "j" or the end of an "f",
+            // so that the overflow does not cut it. The negative margin keeps the text in place.
+            padding: 0 2px;
+            margin: 0 -2px;
+        }
     }
 
     &__input {
@@ -131,6 +156,34 @@
 
         &:disabled {
             cursor: not-allowed;
+        }
+
+        &--fit-value {
+            // The value is cut off before the secondary text, down to a third of the field. Flex items share
+            // an overflow by flex-shrink times width, so with a smaller factor the secondary text still
+            // gives up a fraction of a pixel, and that is enough for its ellipsis.
+            flex-shrink: 1000000;
+            min-width: 33%;
+            text-overflow: ellipsis;
+        }
+    }
+
+    // The input is as wide as its value, so that the secondary text follows the value and the rest of the
+    // field is the secondary text's label. Without field-sizing, the input fills the field and the text
+    // sits at its end.
+    @supports (field-sizing: content) {
+        &__input--fit-value {
+            field-sizing: content;
+            flex: 0 1000000 content;
+            // A value shorter than a third of the field keeps its own width. The width only sets the limit:
+            // with min-width auto, a flex item shrinks to no less than the smaller of its width and its
+            // content, and its flex basis is its content.
+            width: 33%;
+            min-width: auto;
+        }
+
+        &__secondary-text {
+            flex: 1 1 auto;
         }
     }
 }

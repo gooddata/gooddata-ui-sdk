@@ -9,6 +9,7 @@ import { DashboardFilterConfigurationScenario } from "../components/Scenarios/Da
 import { DashboardHasNullValueScenario } from "../components/Scenarios/Dashboard/DashboardHasNullValueScenario";
 import { DashboardKPIsScenario } from "../components/Scenarios/Dashboard/DashboardKPIsScenario";
 import { DashboardMultipleDateFiltersScenario } from "../components/Scenarios/Dashboard/DashboardMultipleDateFilters";
+import { DashboardNarrowContainer } from "../components/Scenarios/Dashboard/DashboardNarrowContainerScenario";
 import { DashboardParentScenario } from "../components/Scenarios/Dashboard/DashboardParentScenario";
 import { DashboardPivotTableScenario } from "../components/Scenarios/Dashboard/DashboardPivotTableScenario";
 import { DashboardRichTextScenario } from "../components/Scenarios/Dashboard/DashboardRichTextScenario";
@@ -135,6 +136,7 @@ export const SCENARIO_KEYS = {
     DASHBOARD_SHORTEN_METRIC_NAME: "dashboard/shorten-metric-name",
     DASHBOARD_DATE_FILTERING_ON_INSIGHT_SCENARIO: "dashboard/dashboard-date-filtering-on-insight-scenario",
     DASHBOARD_TABLE_TRANSPOSE: "dashboard/dashboard-table-transpose",
+    DASHBOARD_NARROW_CONTAINER: "dashboard/dashboard-narrow-container",
     INSIGHT_TRANSPOSE_HAS_MC_ROW_LEFT: "insight/insight-transpose-has-mc-row-left",
     INSIGHT_TRANSPOSE_HAS_MC_COLUMN_LEFT: "insight/insight-transpose-has-mc-column-left",
     INSIGHT_TRANSPOSE_HAS_MC_COLUMN_TOP: "insight/insight-transpose-has-mc-column-top",
@@ -206,6 +208,7 @@ const scenarios = new Map<string, ComponentType>([
     [SCENARIO_KEYS.DASHBOARD_SHORTEN_METRIC_NAME, DashboardShortenMetricNameScenario],
     [SCENARIO_KEYS.DASHBOARD_DATE_FILTERING_ON_INSIGHT_SCENARIO, DashboardDateFilteringOnInsightScenario],
     [SCENARIO_KEYS.DASHBOARD_TABLE_TRANSPOSE, DashboardTableTranspose],
+    [SCENARIO_KEYS.DASHBOARD_NARROW_CONTAINER, DashboardNarrowContainer],
     [SCENARIO_KEYS.DASHBOARD_RICH_TEXT, DashboardRichTextScenario],
     [SCENARIO_KEYS.INSIGHT_TRANSPOSE_HAS_MC_ROW_LEFT, InsightTranspose_MetricRow_ColHeaderLeft],
     [SCENARIO_KEYS.INSIGHT_TRANSPOSE_HAS_MC_COLUMN_LEFT, InsightTranspose_MetricColumn_ColHeaderLeft],

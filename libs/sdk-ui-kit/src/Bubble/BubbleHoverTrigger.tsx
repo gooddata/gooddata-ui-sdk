@@ -1,4 +1,4 @@
-// (C) 2007-2025 GoodData Corporation
+// (C) 2007-2026 GoodData Corporation
 
 import { BubbleTrigger, type IBubbleTriggerProps } from "./BubbleTrigger.js";
 
@@ -28,6 +28,15 @@ export class BubbleHoverTrigger extends BubbleTrigger<IBubbleHoverTriggerProps> 
     };
 
     scheduleId: number = 0;
+
+    public override componentDidUpdate(prevProps: IBubbleHoverTriggerProps): void {
+        if (prevProps.enabled && !this.props.enabled) {
+            this.cancelBubbleVisibilityChange();
+            if (this.state.isBubbleVisible) {
+                this.changeBubbleVisibility(false);
+            }
+        }
+    }
 
     public override componentWillUnmount(): void {
         this.cancelBubbleVisibilityChange();

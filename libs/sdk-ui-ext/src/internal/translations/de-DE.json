@@ -498,6 +498,8 @@
     "automations.attachments.group.widgets": "Widgets",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# Format} other {# Formate}}: {formats}",
     "automations.attachments.loading": "Anhänge werden geladen…",
+    "automations.attachments.restrictedWidget": "Sie haben keinen Zugriff",
+    "automations.attachments.untitled": "Unbenannt",
     "automations.attachments.format.dashboard.pdf": "Schnappschuss (.pdf)",
     "automations.attachments.format.dashboard.pdfSlides": "Slide Deck (.pdf)",
     "automations.attachments.format.dashboard.pptx": "Slide Deck (.pptx)",

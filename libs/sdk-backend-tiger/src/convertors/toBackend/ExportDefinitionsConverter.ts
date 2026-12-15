@@ -15,24 +15,34 @@ import {
     type VisualExportRequest,
     isTigerFilterContextItemOfAnyType,
 } from "@gooddata/api-client-tiger";
-import { type IRawExportCustomOverrides, UnexpectedError } from "@gooddata/sdk-backend-spi";
+import { type IRawExportCustomOverrides, NotSupported, UnexpectedError } from "@gooddata/sdk-backend-spi";
 import {
+    type FilterContextItem,
     type IExecutionDefinition,
     type IExportDefinitionDashboardRequestPayload,
     type IExportDefinitionMetadataObjectDefinition,
     type IExportDefinitionRequestPayload,
     type IExportDefinitionVisualizationObjectRequestPayload,
+    type IFilter,
+    filterContextItemsToDashboardFiltersByWidget,
+    isDashboardAbsoluteGranularityDateFilter,
+    isDashboardDateFilter,
+    isDashboardParameterizedDateFilter,
     isExportDefinitionDashboardRequestPayload,
     isExportDefinitionVisualizationObjectRequestPayload,
+    isNoopAllTimeDashboardDateFilter,
 } from "@gooddata/sdk-model";
 import { _isEmpty } from "@gooddata/util";
 
+import { isFilterContextItems } from "../shared/sdkFilterTypeGuards.js";
 import { convertSdkFiltersToTiger } from "../shared/storedFilterConverter.js";
 
 import { convertAfmFilters } from "./afm/AfmFiltersConverter.js";
 import { convertAttribute } from "./afm/AttributeConverter.js";
 import { convertMeasure } from "./afm/MeasureConverter.js";
 import { convertMeasureDefinitionOverrides, convertParameterValues } from "./afm/toAfmResultSpec.js";
+
+type TabularExportSettings = NonNullable<TabularExportRequest["settings"]>;
 
 /*
  * Export timezone channels
@@ -392,15 +402,72 @@ export const convertToDashboardTabularExportRequest = (
     throw new UnexpectedError("Export definition must be dashboard and XLSX");
 };
 
+const STORED_ONLY_TABULAR_SETTINGS = [
+    "pageSize",
+    "pageOrientation",
+    "pdfPageSize",
+    "pdfTableStyle",
+    "pdfTopLeftContent",
+    "pdfTopRightContent",
+    "showFilters",
+] as const satisfies ReadonlyArray<keyof TabularExportSettings>;
+
+// A tabular export loaded from the backend keeps its stored settings, also those the SDK settings do not model.
+function storedOnlyTabularSettings(settings: object | undefined): TabularExportSettings {
+    const stored = (settings ?? {}) as TabularExportSettings;
+    return Object.fromEntries(
+        STORED_ONLY_TABULAR_SETTINGS.filter((key) => stored[key] !== undefined).map((key) => [
+            key,
+            stored[key],
+        ]),
+    ) as TabularExportSettings;
+}
+
+function isDateFilterWithoutDataSet(item: FilterContextItem): boolean {
+    if (isDashboardDateFilter(item)) {
+        return !item.dateFilter.dataSet;
+    }
+    if (isDashboardAbsoluteGranularityDateFilter(item)) {
+        return !item.dashboardAbsoluteGranularityDateFilter.dataSet;
+    }
+    if (isDashboardParameterizedDateFilter(item)) {
+        return !item.dashboardParameterizedDateFilter.dataSet;
+    }
+    return false;
+}
+
+// A tabular export has no widget, so the backend cannot give a date data set to a date filter.
+function convertToVisualizationObjectFilters(
+    filters: IFilter[] | FilterContextItem[] | undefined,
+    fileName: string,
+): IFilter[] | FilterContextItem[] | undefined {
+    if (!filters?.length || !isFilterContextItems(filters)) {
+        return filters;
+    }
+
+    const items = filters.filter((item) => !isNoopAllTimeDashboardDateFilter(item));
+    if (items.some(isDateFilterWithoutDataSet)) {
+        throw new NotSupported(
+            `The attachment "${fileName}" has a date filter without a date data set, and the date data set of its widget is not known.`,
+        );
+    }
+
+    return filterContextItemsToDashboardFiltersByWidget(items);
+}
+
 export const convertToTabularExportRequest = (
     exportRequest: IExportDefinitionRequestPayload,
     title?: string,
+    { convertDashboardFilters = false }: { convertDashboardFilters?: boolean } = {},
 ): TabularExportRequest => {
     if (
         (exportRequest.format === "CSV" || exportRequest.format === "XLSX") &&
         isExportDefinitionVisualizationObjectRequestPayload(exportRequest)
     ) {
-        const { visualizationObject, filters, widget, dashboard, parametersByTab } = exportRequest.content;
+        const { visualizationObject, widget, dashboard, parametersByTab } = exportRequest.content;
+        const filters = convertDashboardFilters
+            ? convertToVisualizationObjectFilters(exportRequest.content.filters, exportRequest.fileName)
+            : exportRequest.content.filters;
         const { mergeHeaders, orientation, exportInfo, grandTotalsPosition, delimiter } =
             exportRequest.settings ?? {};
         const filtersObj = filters
@@ -425,6 +492,7 @@ export const convertToTabularExportRequest = (
                 ? { executionSettings: { timezone: exportRequest.timezoneId } }
                 : {}),
             settings: {
+                ...storedOnlyTabularSettings(exportRequest.settings),
                 ...(delimiter ? { delimiter } : {}),
                 ...(mergeHeaders ? { mergeHeaders } : {}),
                 ...(orientation ? { pdfPageSize: orientation } : {}),

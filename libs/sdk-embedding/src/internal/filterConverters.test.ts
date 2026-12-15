@@ -308,6 +308,45 @@ describe("filter convertors", () => {
             expect(isValidFiltersFormat([filter])).toBe(false);
         });
 
+        it.each([
+            [
+                "absolute",
+                {
+                    absoluteDateFilter: {
+                        dataSet: { identifier: "closed" },
+                        from: "2026-01-01",
+                        to: "2026-01-31",
+                    },
+                },
+            ],
+            [
+                "relative",
+                {
+                    relativeDateFilter: {
+                        dataSet: { identifier: "closed" },
+                        granularity: "GDC.time.month",
+                        from: 0,
+                        to: 0,
+                    },
+                },
+            ],
+        ])("should validate and transform the empty values handling of a %s date filter", (_kind, filter) => {
+            const body = Object.values(filter)[0] as Record<string, unknown>;
+            body["emptyValueHandling"] = "exclude";
+            expect(isValidFiltersFormat([filter as never])).toBe(true);
+            expect(transformFilterContext([filter as never]).dateFilters[0]).toMatchObject({
+                emptyValueHandling: "exclude",
+            });
+
+            body["emptyValueHandling"] = "none";
+            expect(isValidFiltersFormat([filter as never])).toBe(false);
+
+            delete body["emptyValueHandling"];
+            expect("emptyValueHandling" in transformFilterContext([filter as never]).dateFilters[0]).toBe(
+                false,
+            );
+        });
+
         it("should be covered by isDateFilterOfAnyType but not by isDateFilter", () => {
             const filter = granularityFilter("GDC.time.month", "2026-01", "2026-03");
 

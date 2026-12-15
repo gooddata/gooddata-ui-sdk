@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "comment": "sdk-ui-kit: Read a toast to a screen reader also when its message has bold or other tagged parts, such as \"<b>Success.</b> The destination has been saved.\", and drop the screen reader's copy of a toast when the toast closes.",
+            "type": "none",
+            "packageName": "@gooddata/sdk-ui-all"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

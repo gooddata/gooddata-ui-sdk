@@ -25,7 +25,11 @@ import {
     getVisibleFiltersByFiltersByTab,
 } from "../../shared/filters/index.js";
 
-import { withAttachmentWidgetExportFilters } from "./attachmentWidgetFilters.js";
+import {
+    isTabularExportWithoutWidget,
+    withAttachmentWidgetExportFilter,
+    withAttachmentWidgetExportFilters,
+} from "./attachmentWidgetFilters.js";
 import { widgetExportFilters } from "./exportDefinitions.js";
 import { withSelectedFiltersMetadata } from "./selectedFiltersMetadata.js";
 
@@ -50,7 +54,8 @@ export interface IUseScheduledEmailDraftFilterWritesProps {
  * selection into the edited automation's export definitions and metadata.
  *
  * With a widget, the selection is written to the widget's exports and to exports without a widget;
- * exports of other widgets keep their filters. Without a widget, it is written to the dashboard exports
+ * exports of other widgets keep their filters. A CSV or XLSX export without a widget takes the filters of
+ * the first widget of its insight, as with multiple attachments. Without a widget, it is written to the dashboard exports
  * and, with multiple attachments, to every widget export as well, each with the selection of its tab
  * without the filters it ignores.
  *
@@ -148,6 +153,24 @@ export function useScheduledEmailDraftFilterWrites({
                                 isExportDefinitionVisualizationObjectRequestPayload(
                                     exportDefinition.requestPayload,
                                 ) &&
+                                isTabularExportWithoutWidget(exportDefinition.requestPayload)
+                            ) {
+                                return withAttachmentWidgetExportFilter(
+                                    exportDefinition,
+                                    attachmentWidgets,
+                                    {
+                                        filters,
+                                        hiddenFilters: dashboardHiddenFilters,
+                                        commonDateFilterId,
+                                        storeFilters: true,
+                                    },
+                                    { dashboardId: s.dashboard?.id },
+                                );
+                            }
+                            if (
+                                isExportDefinitionVisualizationObjectRequestPayload(
+                                    exportDefinition.requestPayload,
+                                ) &&
                                 isExportOfWidgetOrNone(exportDefinition.requestPayload, widget.identifier)
                             ) {
                                 const appliedFilters = widgetExportFilters(
@@ -225,6 +248,7 @@ export function useScheduledEmailDraftFilterWrites({
                                     commonDateFilterId,
                                     storeFilters: shouldStoreFilters,
                                 },
+                                { dashboardId: s.dashboard?.id },
                             ),
                             metadata: { ...s.metadata, visibleFilters },
                         },
@@ -315,7 +339,7 @@ export function useScheduledEmailDraftFilterWrites({
                                 commonDateFilterId,
                                 storeFilters: shouldStoreFilters,
                             },
-                            Object.keys(newFiltersByTab),
+                            { tabIds: Object.keys(newFiltersByTab), dashboardId: s.dashboard?.id },
                         ),
                         metadata,
                     },

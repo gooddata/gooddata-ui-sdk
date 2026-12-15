@@ -199,8 +199,8 @@ export function AbsoluteDateFilterForm({
                 isMobile={isMobile}
                 customRangeHint={customRangeHint}
                 onValidityChange={onPeriodRangeValidityChange}
-                withoutApply={withoutApply}
-                submitForm={submitForm}
+                // Without an Apply button (all filters are applied at once) Enter has nothing to apply.
+                submitForm={withoutApply ? undefined : submitForm}
             />
         ) : isPeriodPicker ? (
             <PeriodRangePicker
@@ -213,7 +213,8 @@ export function AbsoluteDateFilterForm({
                 onRangeChange={handlePeriodRangeChange}
                 isMobile={isMobile}
                 weekStart={weekStart}
-                withoutApply={withoutApply}
+                // Without an Apply button (all filters are applied at once) Enter has nothing to apply.
+                ignoreEnter={withoutApply}
                 submitForm={submitForm}
                 dateFormat={dateFormat}
                 customRangeHint={customRangeHint}

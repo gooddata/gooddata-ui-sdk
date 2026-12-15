@@ -5,6 +5,7 @@ import { useCallback, useMemo } from "react";
 import { useIntl } from "react-intl";
 import { useDispatch, useSelector } from "react-redux";
 
+import { type CatalogItem } from "@gooddata/sdk-model";
 import {
     type HybridSearchItemBuilder,
     customMatcher,
@@ -22,8 +23,6 @@ import {
     isLocationIconEnabled as isLocationIconEnabledSelector,
 } from "../../../services/reference_point_service.js";
 import {
-    getAvailableItems,
-    getHLLFilteredCatalogItems,
     getUpdatedItemsCount,
     isDateItemAvailable,
     isLoadingGroups as isLoadingGroupsSelector,
@@ -43,12 +42,10 @@ import { useTabs } from "./TabsHook.js";
 
 const matcher = customMatcher(["name", "title"]);
 
-export function useCatalogSearch() {
+export function useCatalogSearch(items: ReadonlyArray<CatalogItem>, allItems: ReadonlyArray<CatalogItem>) {
     const showDateItem = useSelector(isDateItemAvailable);
     const isLoadingGroups = useSelector(isLoadingGroupsSelector);
     const isLoadingItems = useSelector(isLoadingItemsSelector);
-    const items = useSelector(getAvailableItems);
-    const allItems = useSelector(getHLLFilteredCatalogItems);
     const isLocationIconEnabled = useSelector(isLocationIconEnabledSelector);
     const geoLabelType = useSelector(getActiveGeoLabelType);
     const updatedItemsCount = useSelector(getUpdatedItemsCount);

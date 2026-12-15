@@ -227,6 +227,29 @@ describe("UiPagedVirtualList", () => {
         });
     });
 
+    it("gives every list item its position in the whole list, not only in the rendered rows", () => {
+        render(
+            <UiPagedVirtualList
+                maxHeight={100}
+                items={manyItems}
+                itemHeight={20}
+                itemsGap={0}
+                itemPadding={0}
+                skeletonItemsCount={0}
+                representAs="list"
+            >
+                {(item) => <span>{item}</span>}
+            </UiPagedVirtualList>,
+        );
+        const listItems = screen.getAllByRole("listitem");
+
+        expect(listItems.length).toBeLessThan(manyItems.length);
+        listItems.forEach((listItem, index) => {
+            expect(listItem).toHaveAttribute("aria-posinset", String(index + 1));
+            expect(listItem).toHaveAttribute("aria-setsize", String(manyItems.length));
+        });
+    });
+
     it("points aria-activedescendant at the keyboard-active option and moves it with the arrows", () => {
         render(<Listbox />);
 
@@ -478,6 +501,42 @@ describe("UiPagedVirtualList nested interactive controls", () => {
 
         await userEvent.keyboard(" ");
         expect(onSelect).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ["Escape", "{Escape}"],
+        ["Enter", "{Enter}"],
+        ["Space", " "],
+    ])("keeps focus on a nested link when %s is pressed", async (_name, key) => {
+        const closeDropdown = vi.fn();
+        // An unprevented link click moves window.location for the test files that run after this one.
+        renderList(
+            (item) => (
+                <a href="#x" onClick={(e) => e.preventDefault()}>
+                    Learn more {item}
+                </a>
+            ),
+            { closeDropdown },
+        );
+
+        const link = screen.getByRole("link", { name: "Learn more Item 2" });
+        link.focus();
+        await userEvent.keyboard(key);
+
+        expect(document.activeElement).toBe(link);
+    });
+
+    it("lets a nested text input keep the arrows, Home and End", () => {
+        renderList((item) => <input type="text" aria-label={`Name ${item}`} defaultValue={item} />);
+
+        const input = screen.getByRole("textbox", { name: "Name Item 2" });
+        input.focus();
+        for (const code of ["ArrowDown", "ArrowUp", "Home", "End"]) {
+            const isNotPrevented = fireEvent.keyDown(input, { key: code, code });
+
+            expect(isNotPrevented).toBe(true);
+            expect(document.activeElement).toBe(input);
+        }
     });
 
     it("keeps arrow navigation when focus is on a nested button", async () => {

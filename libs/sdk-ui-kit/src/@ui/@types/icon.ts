@@ -225,4 +225,5 @@ export type IconType =
     | "directionVertical"
     | "levelUpArrow"
     | "stop"
-    | "plusThin";
+    | "plusThin"
+    | "gauge";

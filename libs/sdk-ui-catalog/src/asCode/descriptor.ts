@@ -46,12 +46,14 @@ export interface IAsCodeMessages {
 }
 
 /**
- * The field a failure marks in the editor: the value at `path`, or with `target: "key"` the key that
- * names it, as for an unknown key. A failure without a path (empty or malformed document) has nothing
- * to mark and shows only as a banner.
+ * What a failure marks in the editor: the value at `path`, or with `target: "key"` the key that names
+ * it, as for an unknown key; or, in a document that does not parse, the text at `range` (character
+ * offsets). A failure with neither (an empty document) has nothing to mark and shows only as a banner.
  * @internal
  */
-export type AsCodeFieldMark = { path?: AsCodeDocumentPath; target?: "key" };
+export type AsCodeFieldMark =
+    | { path?: AsCodeDocumentPath; target?: "key"; range?: never }
+    | { range: { readonly from: number; readonly to: number }; path?: never; target?: never };
 
 /** @internal */
 export type AsCodeValidation<TDef> =
@@ -74,7 +76,9 @@ export type AsCodeValidationContext =
  * @internal
  */
 export function toAsCodeFailure(failure: AsCodeFieldMark, error: string): AsCodeValidation<never> {
-    return { isValid: false, error, path: failure.path, target: failure.target };
+    return failure.range === undefined
+        ? { isValid: false, error, path: failure.path, target: failure.target }
+        : { isValid: false, error, range: failure.range };
 }
 
 /** @internal */
@@ -95,7 +99,6 @@ export type AsCodeSerialization = {
 /** @internal */
 export interface IAsCodeEditing<TDef> {
     completionSource: YamlCompletionSource;
-    syntaxErrorMessage: string;
     /** A throw is a failure to load the object, not a document error: the dialog closes. */
     serialize(definition: TDef): AsCodeSerialization;
     validate(value: string, context: AsCodeValidationContext): AsCodeValidation<TDef>;

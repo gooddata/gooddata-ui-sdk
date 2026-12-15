@@ -27,4 +27,15 @@ describe("HeaderDataMenu", () => {
         expect(screen.getByRole("button", { name: "Users" })).toHaveAttribute("aria-pressed", "false");
         expect(screen.getByRole("button", { name: "Groups" })).toHaveAttribute("aria-pressed", "true");
     });
+
+    it("keeps focus on the pressed view button when the active view changes", () => {
+        const { rerender } = render(<Wrapped dataMenuItems={items("users")} onMenuItemClick={() => {}} />);
+        const groups = screen.getByRole("button", { name: "Groups" });
+        groups.focus();
+
+        rerender(<Wrapped dataMenuItems={items("groups")} onMenuItemClick={() => {}} />);
+
+        expect(screen.getByRole("button", { name: "Groups" })).toBe(groups);
+        expect(groups).toHaveFocus();
+    });
 });

@@ -139,6 +139,7 @@ export {
     startNewConversationAction,
     setCurrentConversationAction,
     setSelectedAgentAction,
+    setSelectedEffortAction,
     renameConversationAction,
     deleteConversationAction,
     pinConversationAction,

@@ -149,11 +149,17 @@ describe("AsCodeDialog validation display", () => {
         expect(screen.getByText("Parameter definition cannot be empty.")).toBeInTheDocument();
     });
 
-    it("shows the entity error for invalid YAML", async () => {
+    it("names where and why invalid YAML does not parse", async () => {
         renderCreate(makeWrapper());
-        await typeYaml("id: [foo");
+        await typeYaml(
+            "id: minutes\ntitle: Minute 24h\ndefinition:\n  type: DATE_RANGE\n  defaultValue:\n    granularity: MINUTE\n    to: 2026-10-02 10:\n",
+        );
         clickSubmit("Create");
-        expect(screen.getByText("YAML syntax error")).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                "YAML syntax error at line 7, column 9: Nested mappings are not allowed in compact mappings",
+            ),
+        ).toBeInTheDocument();
     });
 
     it("lists every enabled type in the unsupported-type error", async () => {
@@ -328,7 +334,6 @@ describe("AsCodeDialog with an asynchronously-loaded editing brain", () => {
 
     const resolvedEditing: IAsCodeEditing<TestDefinition> = {
         completionSource: () => null,
-        syntaxErrorMessage: "syntax",
         serialize: (definition) => ({ yaml: `serialized:${definition.id ?? "new"}`, hasCodeForm: true }),
         validate: () => ({ isValid: true, definition: { id: "x" } }),
     };
@@ -605,7 +610,6 @@ describe("AsCodeDialog with a base the codec cannot represent", () => {
     // Mirrors the real codec: unprojectable content serializes to a comment note, reported as no code form.
     const noteEditing: IAsCodeEditing<TestDefinition> = {
         completionSource: () => null,
-        syntaxErrorMessage: "syntax",
         serialize: () => ({ yaml: "# unsupported content", hasCodeForm: false }),
         validate: (value) =>
             value.trimStart().startsWith("#")

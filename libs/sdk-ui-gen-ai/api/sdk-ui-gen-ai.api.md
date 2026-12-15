@@ -1305,6 +1305,11 @@ showChangeEvent?: boolean;
 }, "messages/setSelectedAgentAction">;
 
 // @public (undocumented)
+export const setSelectedEffortAction: ActionCreatorWithPayload<    {
+effort: GenAIChatEffort;
+}, "messages/setSelectedEffortAction">;
+
+// @public (undocumented)
 export const setUserContextAction: ActionCreatorWithPayload<    {
 userContext?: IGenAIUserContext;
 replaceUserContext?: boolean;

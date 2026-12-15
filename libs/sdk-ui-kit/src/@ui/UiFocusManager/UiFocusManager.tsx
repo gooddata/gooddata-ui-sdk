@@ -58,7 +58,8 @@ export const useUiFocusManagerConnectors = <T extends HTMLElement = HTMLElement>
 }: Omit<IUiFocusManagerProps, "children">): IUiFocusHelperConnectors<T> => {
     const element = useRef<HTMLElement>(null);
 
-    const autofocusOptions = typeof enableAutofocus === "object" ? enableAutofocus : {};
+    const autofocusOptions =
+        typeof enableAutofocus === "object" ? enableAutofocus : { active: !!enableAutofocus };
     const returnFocusOnUnmountOptions =
         typeof enableReturnFocusOnUnmount === "object" ? enableReturnFocusOnUnmount : {};
 
@@ -116,8 +117,22 @@ export const useUiFocusManagerConnectors = <T extends HTMLElement = HTMLElement>
         [enabledConnectorsRef, combinedRefs],
     );
 
+    const combinedKeyDownCapture = useCallback<KeyboardEventHandler>(
+        (event) => {
+            combinedRefs(element.current as T);
+            enabledConnectorsRef.current.forEach((connector) => {
+                connector.onKeyDownCapture?.(event);
+            });
+        },
+        [enabledConnectorsRef, combinedRefs],
+    );
+
     return useMemo(
-        () => ({ ref: combinedRefCallback, onKeyDown: combinedKeyDown }),
-        [combinedKeyDown, combinedRefCallback],
+        () => ({
+            ref: combinedRefCallback,
+            onKeyDown: combinedKeyDown,
+            onKeyDownCapture: combinedKeyDownCapture,
+        }),
+        [combinedKeyDown, combinedKeyDownCapture, combinedRefCallback],
     );
 };

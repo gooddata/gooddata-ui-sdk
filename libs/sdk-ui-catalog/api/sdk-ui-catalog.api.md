@@ -40,6 +40,14 @@ export type AsCodeDocumentPath = ReadonlyArray<string | number>;
 export type AsCodeFieldMark = {
     path?: AsCodeDocumentPath;
     target?: "key";
+    range?: never;
+} | {
+    range: {
+        readonly from: number;
+        readonly to: number;
+    };
+    path?: never;
+    target?: never;
 };
 
 // @internal (undocumented)
@@ -126,8 +134,6 @@ export interface IAsCodeEditing<TDef> {
     completionSource: YamlCompletionSource;
     reconcile?(base: TDef, edited: TDef): TDef;
     serialize(definition: TDef): AsCodeSerialization;
-    // (undocumented)
-    syntaxErrorMessage: string;
     // (undocumented)
     validate(value: string, context: AsCodeValidationContext): AsCodeValidation<TDef>;
 }

@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "create-pluggable-module: Projects scaffolded with `npm init @gooddata/pluggable-module` outside a workspace now install, build and lint with npm. They use TypeScript 6, link the harness to the module by path, and install both projects.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

@@ -85,7 +85,7 @@ export interface IWeekRangeListProps {
     customRangeHint?: ReactNode;
     /** Reports whether a week range is selected. Pass a stable callback. */
     onValidityChange?: (isValid: boolean) => void;
-    withoutApply?: boolean;
+    /** Applies the range on Enter. Without it, Enter only selects weeks. */
     submitForm?: () => void;
 }
 
@@ -174,7 +174,6 @@ export function WeekRangeList({
     isMobile,
     customRangeHint,
     onValidityChange,
-    withoutApply = false,
     submitForm,
 }: IWeekRangeListProps) {
     const intl = useIntl();
@@ -354,7 +353,7 @@ export function WeekRangeList({
                     break;
                 }
 
-                const canApply = !withoutApply && selection !== undefined && !selection.anchor;
+                const canApply = submitForm !== undefined && selection !== undefined && !selection.anchor;
                 // A date typed just before Enter has not jumped yet.
                 const week = (text === jumpedTextRef.current ? undefined : jump(text)) ?? activeWeek;
                 if (!week) {

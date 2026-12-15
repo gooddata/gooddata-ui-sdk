@@ -27,7 +27,7 @@ interface IErrorHandlersByAdType {
 }
 
 /*
- * Note how the authentication error handlers are (() => {}) for Tiger. This is because for Tiger, the app makes
+ * Note how the authentication error handlers do nothing for Tiger. This is because for Tiger, the app makes
  * use of the Analytical Backend / Authentication Provider capability to register global error handler for
  * NotAuthenticated errors. This handler is configured to redirect the browser window to location where
  * Tiger authentication flow starts.

@@ -600,6 +600,105 @@ describe("ExtendedDateFilterBody", () => {
             await expectFieldValues(["03/01/2026", "03/31/2026"]);
         });
 
+        describe("a static period opened from a filter without a static range", () => {
+            const absoluteFormWithRange: IUiAbsoluteDateFilterForm = {
+                ...absoluteForm,
+                from: "2026-03-01",
+                to: "2026-03-31",
+            };
+            const getDayFieldValues = () =>
+                Array.from(document.querySelectorAll<HTMLInputElement>(".rc-picker input[date-range]")).map(
+                    (input) => input.value,
+                );
+            const expectDayFieldValues = (values: string[]) =>
+                waitFor(() => expect(getDayFieldValues()).toEqual(values));
+
+            it("selects empty days instead of the range of the absolute form option", async () => {
+                const onSelectedFilterOptionChange = vi.fn();
+                renderDateFilterBody({
+                    filterOptions: { absoluteForm: absoluteFormWithRange, allTime },
+                    selectedFilterOption: allTime,
+                    onSelectedFilterOptionChange,
+                    isAbsoluteDateFilterGranularityEnabled: true,
+                });
+
+                fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
+
+                expect(onSelectedFilterOptionChange).toHaveBeenLastCalledWith({
+                    localIdentifier: "ABSOLUTE_FORM",
+                    type: "absoluteForm",
+                    name: "",
+                    visible: true,
+                });
+                await expectDayFieldValues(["", ""]);
+            });
+
+            it("keeps Apply disabled until the days are entered", async () => {
+                renderStatefulDateFilterBody({
+                    filterOptions: { absoluteForm: absoluteFormWithRange, allTime },
+                    selectedFilterOption: allTime,
+                    isAbsoluteDateFilterGranularityEnabled: true,
+                });
+
+                fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
+
+                await expectDayFieldValues(["", ""]);
+                expect(screen.getByRole("button", { name: "Apply" })).toHaveAttribute(
+                    "aria-disabled",
+                    "true",
+                );
+            });
+
+            it("keeps the days empty when the user goes back to the Days tab", async () => {
+                renderStatefulDateFilterBody({
+                    filterOptions: { absoluteForm: absoluteFormWithRange, allTime },
+                    selectedFilterOption: allTime,
+                    isAbsoluteDateFilterGranularityEnabled: true,
+                });
+                fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
+                await expectDayFieldValues(["", ""]);
+
+                fireEvent.click(document.querySelector<HTMLElement>(".s-granularity-month")!);
+                await expectDayFieldValues(["", ""]);
+                fireEvent.click(document.querySelector<HTMLElement>(".s-granularity-day")!);
+
+                await expectDayFieldValues(["", ""]);
+            });
+
+            it.each([
+                ["the granularity tabs are not shown", true],
+                ["isAbsoluteDateFilterGranularityEnabled is not set", false],
+            ])(
+                "selects the range of the absolute form option in the day picker when %s",
+                (_case, isAbsoluteDateFilterGranularityEnabled) => {
+                    const withoutTabs: IUiAbsoluteDateFilterForm = {
+                        ...absoluteFormWithRange,
+                        availableGranularities: isAbsoluteDateFilterGranularityEnabled
+                            ? []
+                            : absoluteForm.availableGranularities,
+                    };
+                    const onSelectedFilterOptionChange = vi.fn();
+                    renderDateFilterBody({
+                        filterOptions: { absoluteForm: withoutTabs, allTime },
+                        selectedFilterOption: allTime,
+                        onSelectedFilterOptionChange,
+                        isAbsoluteDateFilterGranularityEnabled,
+                    });
+
+                    fireEvent.click(screen.getByRole("button", { name: /Static period/i }));
+
+                    expect(onSelectedFilterOptionChange).toHaveBeenLastCalledWith(withoutTabs);
+                    expect(
+                        Array.from(
+                            document.querySelectorAll<HTMLInputElement>(
+                                ".s-date-range-picker-input-field:not(.s-date-range-picker-input-time *)",
+                            ),
+                        ).map((input) => input.value),
+                    ).toEqual(["03/01/2026", "03/31/2026"]);
+                },
+            );
+        });
+
         it.each([
             [true, "false"],
             [false, "true"],

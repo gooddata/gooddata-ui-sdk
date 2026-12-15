@@ -284,9 +284,13 @@ export interface IUiAsyncTableToolbarProps<T extends { id: string } | { ref: Obj
 }
 
 export type UiAsyncTableDropdownItemProps = {
+    id?: string;
     label: string;
     secondaryLabel?: string;
     onClick: () => void;
+    onMouseMove?: () => void;
+    ariaPosInSet?: number;
+    ariaSetSize?: number;
     isSelected?: boolean;
     isMultiSelect?: boolean;
     isUnderlined?: boolean;
