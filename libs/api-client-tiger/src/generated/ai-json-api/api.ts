@@ -2263,10 +2263,7 @@ export interface AiExplorerConversation {
      * Tags organization admins added.
      */
     'tags': Array<string>;
-    /**
-     * Tokens spent on the conversation\'s answers.
-     */
-    'tokens': number;
+    'tokens': number | null;
     /**
      * User who owns the conversation.
      */
@@ -2275,7 +2272,7 @@ export interface AiExplorerConversation {
 
 export interface AiExplorerConversationDetail {
     /**
-     * Agents that answered in the conversation; empty when only the default assistant did.
+     * Every agent asked in the conversation, in order of first use.
      */
     'agents': Array<AiNamedRef>;
     'feedback': AiExplorerConversationDetailFeedbackEnum | null;
@@ -2305,10 +2302,7 @@ export interface AiExplorerConversationDetail {
      * Tags organization admins added.
      */
     'tags': Array<string>;
-    /**
-     * Tokens spent on the conversation\'s answers.
-     */
-    'tokens': number;
+    'tokens': number | null;
     /**
      * User who owns the conversation.
      */
@@ -2340,15 +2334,12 @@ export interface AiExplorerConversationPage {
      * One page of conversations, in the requested order.
      */
     'items': Array<AiExplorerConversation>;
-    'next': string | null;
+    'nextPageToken': string | null;
     /**
-     * How many days conversations are kept.
+     * How many days conversations are kept: the longest retention among the `workspaceId` workspaces, or across the organization and all its workspaces without `workspaceId`. It bounds the date picker; the list does not cap the period by it.
      */
     'retentionDays': number;
-    /**
-     * Conversations in the organization that match the filters.
-     */
-    'total': number;
+    'total': number | null;
 }
 
 
@@ -5009,11 +5000,11 @@ export interface AiSkillRoutingDetail {
 export type AiSkillRoutingDetailCategoryEnum = 'skillRouting';
 
 /**
- * Skills that became available to the agent, or came back into use, before a model call.  Replay returns it with the itemId, itemIndex and createdAt it streamed with. Replay omits it for a failed model call and for turns stored without skill data.
+ * Skills that became available to the agent before a model call, or came back into use before a tool ran.  Replay returns it with the itemId, itemIndex and createdAt it streamed with. Replay omits it for a failed model call and for turns stored without skill data.
  */
 export interface AiSkillsActivatedContent {
     /**
-     * Skills that turned on or came back into use, sorted by name. Never empty. Each model call is compared with the previous call of the same turn. The first call of a turn is compared with the conversation\'s stored skills. Stored skills change only when the agent selects skills itself, never on a pinned turn. A pinned skill is reported on every turn that pins it. So is a skill added for the user\'s open dashboard or visualization. A stored skill comes back into use once per turn, after the turn calls its own tool. A tool is its own when no other selectable skill has it. An MCP-backed skill counts only while it is selected. The search_objects tool is always the search skill\'s own. So a later turn that drafts a dashboard reports dashboard_builder before its answer. With the default agent, a question answered with a chart reports no dashboard skill.
+     * Skills that turned on or came back into use, sorted by name. Never empty. Each model call is compared with the previous call of the same turn. The first call of a turn is compared with the conversation\'s stored skills. Stored skills change only when the agent selects skills itself, never on a pinned turn. A pinned skill is reported on every turn that pins it. So is a skill added for the user\'s open dashboard or visualization. A stored skill comes back into use once per turn, when the turn calls its own tool. It is reported before that tool runs. A tool is its own when no other selectable skill has it. Skills that share tools by declaration count as one owner of the tools their declaration names. The turn reports each stored skill of that owner. An MCP-backed skill counts only while it is selected. The search_objects tool is always the search skill\'s own. So a later turn that drafts a dashboard reports dashboard_builder before the draft tool runs. With the default agent, a question answered with a chart reports no dashboard skill.
      */
     'skills': Array<AiSkillRef>;
     /**
@@ -12568,7 +12559,7 @@ export async function ObservabilityAiAxiosParamCreator_GetObservabilityOverview(
 
 // ObservabilityAi FP - ObservabilityAiAxiosParamCreator
 /**
- * 
+ * Returns the details of any user\'s conversation, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
  * @summary (EXPERIMENTAL) Get a conversation\'s details
  * @param {string} conversationId 
  * @param {*} [options] Override http request option.
@@ -12719,7 +12710,7 @@ export async function ObservabilityAiAxiosParamCreator_GetOrganizationConversati
 
 // ObservabilityAi FP - ObservabilityAiAxiosParamCreator
 /**
- * The items of any user\'s conversation, read only, in the shape the user\'s own conversation returns.
+ * Returns the items of any user\'s recorded conversation, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
  * @summary (EXPERIMENTAL) List a conversation\'s items
  * @param {string} conversationId 
  * @param {*} [options] Override http request option.
@@ -12767,7 +12758,7 @@ export async function ObservabilityAiAxiosParamCreator_ListOrganizationConversat
 
 // ObservabilityAi FP - ObservabilityAiAxiosParamCreator
 /**
- * The interaction steps of any user\'s conversation, read only.
+ * The interaction steps of any user\'s recorded conversation, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
  * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
  * @param {string} conversationId 
  * @param {*} [options] Override http request option.
@@ -12815,28 +12806,29 @@ export async function ObservabilityAiAxiosParamCreator_ListOrganizationConversat
 
 // ObservabilityAi FP - ObservabilityAiAxiosParamCreator
 /**
- * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them.
+ * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them. While the organization\'s conversationExplorer setting is off, returns `explorerEnabled: false` and no conversations.
  * @summary (EXPERIMENTAL) List the organization\'s conversations
- * @param {string} [updatedFrom] Start of the period; 30 days before &#x60;updatedTo&#x60; if omitted.
- * @param {string} [updatedTo] End of the period; now if omitted.
+ * @param {string} [updatedFrom] Start of the period, inclusive; lists conversations last updated in the period. 30 days before &#x60;updatedTo&#x60; if omitted, at most 366 days before it. A time without an offset is UTC.
+ * @param {string} [updatedTo] End of the period, exclusive; lists conversations last updated in the period. Now if omitted.
  * @param {Array<string>} [workspaceId] Any of these workspaces.
- * @param {Array<string>} [agentId] Any of these agents.
+ * @param {Array<string>} [agentId] Any question went to any of these agents.
  * @param {Array<string>} [userId] Any of these owners.
- * @param {AiExplorerFeedback} [feedback] Feedback given on any answer.
- * @param {Array<string>} [startedOn] &#x60;dashboard:&lt;id&gt;&#x60; or &#x60;document:&lt;id&gt;&#x60;.
+ * @param {AiExplorerFeedback} [feedback] POSITIVE or NEGATIVE on any answer, or NONE on every answer.
+ * @param {Array<string>} [startedOn] Started on any of these: &#x60;dashboard:&lt;id&gt;&#x60; or &#x60;document:&lt;id&gt;&#x60;.
  * @param {Array<string>} [tag] Any of these tags.
- * @param {Array<string>} [skill] Any of these skill names.
+ * @param {Array<string>} [skill] Any answer used any of these skills, by name.
  * @param {Array<AiExplorerConversationMode>} [mode] Any of these modes; USER and A2A if omitted, so evaluation runs are hidden.
  * @param {string} [search] Words that must all appear in a title or in one turn.
- * @param {'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'user' | '-user' | 'messages' | '-messages' | 'tokens' | '-tokens'} [sort] A leading &#x60;-&#x60; sorts in descending order.
- * @param {number} [pageSize] 
- * @param {string} [cursor] &#x60;next&#x60; from the previous page.
+ * @param {'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'messages' | '-messages' | 'tokens' | '-tokens'} [sort] A leading &#x60;-&#x60; sorts in descending order.
+ * @param {number} [size] Conversations per page.
+ * @param {string} [pageToken] &#x60;nextPageToken&#x60; from the previous page; valid only with the same &#x60;sort&#x60;.
+ * @param {string} [metaInclude] Comma-separated extras; &#x60;page&#x60; adds &#x60;total&#x60;, which is counted only then.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
  */
 export async function ObservabilityAiAxiosParamCreator_ListOrganizationConversations(
-    updatedFrom?: string, updatedTo?: string, workspaceId?: Array<string>, agentId?: Array<string>, userId?: Array<string>, feedback?: AiExplorerFeedback, startedOn?: Array<string>, tag?: Array<string>, skill?: Array<string>, mode?: Array<AiExplorerConversationMode>, search?: string, sort?: 'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'user' | '-user' | 'messages' | '-messages' | 'tokens' | '-tokens', pageSize?: number, cursor?: string, 
+    updatedFrom?: string, updatedTo?: string, workspaceId?: Array<string>, agentId?: Array<string>, userId?: Array<string>, feedback?: AiExplorerFeedback, startedOn?: Array<string>, tag?: Array<string>, skill?: Array<string>, mode?: Array<AiExplorerConversationMode>, search?: string, sort?: 'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'messages' | '-messages' | 'tokens' | '-tokens', size?: number, pageToken?: string, metaInclude?: string, 
     options: AxiosRequestConfig = {},
     configuration?: Configuration,
 ): Promise<RequestArgs> {
@@ -12906,12 +12898,16 @@ export async function ObservabilityAiAxiosParamCreator_ListOrganizationConversat
         localVarQueryParameter['sort'] = sort;
     }
 
-    if (pageSize !== undefined) {
-        localVarQueryParameter['pageSize'] = pageSize;
+    if (size !== undefined) {
+        localVarQueryParameter['size'] = size;
     }
 
-    if (cursor !== undefined) {
-        localVarQueryParameter['cursor'] = cursor;
+    if (pageToken !== undefined) {
+        localVarQueryParameter['pageToken'] = pageToken;
+    }
+
+    if (metaInclude !== undefined) {
+        localVarQueryParameter['metaInclude'] = metaInclude;
     }
 
 
@@ -13037,7 +13033,7 @@ export async function ObservabilityAi_GetObservabilityOverview(
 
 // ObservabilityAi Api FP
 /**
- * 
+ * Returns the details of any user\'s conversation, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
  * @summary (EXPERIMENTAL) Get a conversation\'s details
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -13089,7 +13085,7 @@ export async function ObservabilityAi_GetOrganizationConversationSummary(
 
 // ObservabilityAi Api FP
 /**
- * The items of any user\'s conversation, read only, in the shape the user\'s own conversation returns.
+ * Returns the items of any user\'s recorded conversation, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
  * @summary (EXPERIMENTAL) List a conversation\'s items
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -13115,7 +13111,7 @@ export async function ObservabilityAi_ListOrganizationConversationItems(
 
 // ObservabilityAi Api FP
 /**
- * The interaction steps of any user\'s conversation, read only.
+ * The interaction steps of any user\'s recorded conversation, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
  * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -13141,7 +13137,7 @@ export async function ObservabilityAi_ListOrganizationConversationSteps(
 
 // ObservabilityAi Api FP
 /**
- * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them.
+ * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them. While the organization\'s conversationExplorer setting is off, returns `explorerEnabled: false` and no conversations.
  * @summary (EXPERIMENTAL) List the organization\'s conversations
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -13157,7 +13153,7 @@ export async function ObservabilityAi_ListOrganizationConversations(
     configuration?: Configuration,
 ): AxiosPromise<AiExplorerConversationPage> {
     const localVarAxiosArgs = await ObservabilityAiAxiosParamCreator_ListOrganizationConversations(
-        requestParameters.updatedFrom, requestParameters.updatedTo, requestParameters.workspaceId, requestParameters.agentId, requestParameters.userId, requestParameters.feedback, requestParameters.startedOn, requestParameters.tag, requestParameters.skill, requestParameters.mode, requestParameters.search, requestParameters.sort, requestParameters.pageSize, requestParameters.cursor, 
+        requestParameters.updatedFrom, requestParameters.updatedTo, requestParameters.workspaceId, requestParameters.agentId, requestParameters.userId, requestParameters.feedback, requestParameters.startedOn, requestParameters.tag, requestParameters.skill, requestParameters.mode, requestParameters.search, requestParameters.sort, requestParameters.size, requestParameters.pageToken, requestParameters.metaInclude, 
         options || {},
         configuration,
     );
@@ -13217,7 +13213,7 @@ export interface ObservabilityAiInterface {
     getObservabilityOverview(options?: AxiosRequestConfig): AxiosPromise<AiObservabilityOverviewResponse>;
 
     /**
-     * 
+     * Returns the details of any user\'s conversation, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
      * @summary (EXPERIMENTAL) Get a conversation\'s details
      * @param {ObservabilityAiGetOrganizationConversationRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13237,7 +13233,7 @@ export interface ObservabilityAiInterface {
     getOrganizationConversationSummary(requestParameters: ObservabilityAiGetOrganizationConversationSummaryRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerSummary>;
 
     /**
-     * The items of any user\'s conversation, read only, in the shape the user\'s own conversation returns.
+     * Returns the items of any user\'s recorded conversation, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
      * @summary (EXPERIMENTAL) List a conversation\'s items
      * @param {ObservabilityAiListOrganizationConversationItemsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13247,7 +13243,7 @@ export interface ObservabilityAiInterface {
     listOrganizationConversationItems(requestParameters: ObservabilityAiListOrganizationConversationItemsRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationItemListResponse>;
 
     /**
-     * The interaction steps of any user\'s conversation, read only.
+     * The interaction steps of any user\'s recorded conversation, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
      * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
      * @param {ObservabilityAiListOrganizationConversationStepsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13257,7 +13253,7 @@ export interface ObservabilityAiInterface {
     listOrganizationConversationSteps(requestParameters: ObservabilityAiListOrganizationConversationStepsRequest, options?: AxiosRequestConfig): AxiosPromise<AiInteractionStepListResponse>;
 
     /**
-     * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them.
+     * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them. While the organization\'s conversationExplorer setting is off, returns `explorerEnabled: false` and no conversations.
      * @summary (EXPERIMENTAL) List the organization\'s conversations
      * @param {ObservabilityAiListOrganizationConversationsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13432,14 +13428,14 @@ export interface ObservabilityAiListOrganizationConversationStepsRequest {
  */
 export interface ObservabilityAiListOrganizationConversationsRequest {
     /**
-     * Start of the period; 30 days before &#x60;updatedTo&#x60; if omitted.
+     * Start of the period, inclusive; lists conversations last updated in the period. 30 days before &#x60;updatedTo&#x60; if omitted, at most 366 days before it. A time without an offset is UTC.
      * @type {string}
      * @memberof ObservabilityAiListOrganizationConversations
      */
     readonly updatedFrom?: string
 
     /**
-     * End of the period; now if omitted.
+     * End of the period, exclusive; lists conversations last updated in the period. Now if omitted.
      * @type {string}
      * @memberof ObservabilityAiListOrganizationConversations
      */
@@ -13453,7 +13449,7 @@ export interface ObservabilityAiListOrganizationConversationsRequest {
     readonly workspaceId?: Array<string>
 
     /**
-     * Any of these agents.
+     * Any question went to any of these agents.
      * @type {Array<string>}
      * @memberof ObservabilityAiListOrganizationConversations
      */
@@ -13467,14 +13463,14 @@ export interface ObservabilityAiListOrganizationConversationsRequest {
     readonly userId?: Array<string>
 
     /**
-     * Feedback given on any answer.
+     * POSITIVE or NEGATIVE on any answer, or NONE on every answer.
      * @type {AiExplorerFeedback}
      * @memberof ObservabilityAiListOrganizationConversations
      */
     readonly feedback?: AiExplorerFeedback
 
     /**
-     * &#x60;dashboard:&lt;id&gt;&#x60; or &#x60;document:&lt;id&gt;&#x60;.
+     * Started on any of these: &#x60;dashboard:&lt;id&gt;&#x60; or &#x60;document:&lt;id&gt;&#x60;.
      * @type {Array<string>}
      * @memberof ObservabilityAiListOrganizationConversations
      */
@@ -13488,7 +13484,7 @@ export interface ObservabilityAiListOrganizationConversationsRequest {
     readonly tag?: Array<string>
 
     /**
-     * Any of these skill names.
+     * Any answer used any of these skills, by name.
      * @type {Array<string>}
      * @memberof ObservabilityAiListOrganizationConversations
      */
@@ -13510,24 +13506,31 @@ export interface ObservabilityAiListOrganizationConversationsRequest {
 
     /**
      * A leading &#x60;-&#x60; sorts in descending order.
-     * @type {'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'user' | '-user' | 'messages' | '-messages' | 'tokens' | '-tokens'}
+     * @type {'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'messages' | '-messages' | 'tokens' | '-tokens'}
      * @memberof ObservabilityAiListOrganizationConversations
      */
-    readonly sort?: 'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'user' | '-user' | 'messages' | '-messages' | 'tokens' | '-tokens'
+    readonly sort?: 'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'messages' | '-messages' | 'tokens' | '-tokens'
 
     /**
-     * 
+     * Conversations per page.
      * @type {number}
      * @memberof ObservabilityAiListOrganizationConversations
      */
-    readonly pageSize?: number
+    readonly size?: number
 
     /**
-     * &#x60;next&#x60; from the previous page.
+     * &#x60;nextPageToken&#x60; from the previous page; valid only with the same &#x60;sort&#x60;.
      * @type {string}
      * @memberof ObservabilityAiListOrganizationConversations
      */
-    readonly cursor?: string
+    readonly pageToken?: string
+
+    /**
+     * Comma-separated extras; &#x60;page&#x60; adds &#x60;total&#x60;, which is counted only then.
+     * @type {string}
+     * @memberof ObservabilityAiListOrganizationConversations
+     */
+    readonly metaInclude?: string
 }
 
 /**
@@ -13582,7 +13585,7 @@ export class ObservabilityAi extends BaseAPI implements ObservabilityAiInterface
     }
 
     /**
-     * 
+     * Returns the details of any user\'s conversation, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
      * @summary (EXPERIMENTAL) Get a conversation\'s details
      * @param {ObservabilityAiGetOrganizationConversationRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13606,7 +13609,7 @@ export class ObservabilityAi extends BaseAPI implements ObservabilityAiInterface
     }
 
     /**
-     * The items of any user\'s conversation, read only, in the shape the user\'s own conversation returns.
+     * Returns the items of any user\'s recorded conversation, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
      * @summary (EXPERIMENTAL) List a conversation\'s items
      * @param {ObservabilityAiListOrganizationConversationItemsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13618,7 +13621,7 @@ export class ObservabilityAi extends BaseAPI implements ObservabilityAiInterface
     }
 
     /**
-     * The interaction steps of any user\'s conversation, read only.
+     * The interaction steps of any user\'s recorded conversation, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
      * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
      * @param {ObservabilityAiListOrganizationConversationStepsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13630,7 +13633,7 @@ export class ObservabilityAi extends BaseAPI implements ObservabilityAiInterface
     }
 
     /**
-     * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them.
+     * Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them. While the organization\'s conversationExplorer setting is off, returns `explorerEnabled: false` and no conversations.
      * @summary (EXPERIMENTAL) List the organization\'s conversations
      * @param {ObservabilityAiListOrganizationConversationsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.

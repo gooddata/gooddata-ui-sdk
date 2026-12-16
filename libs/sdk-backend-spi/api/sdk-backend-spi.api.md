@@ -122,6 +122,7 @@ import { IFactMetadataObject } from '@gooddata/sdk-model';
 import { IFilter } from '@gooddata/sdk-model';
 import type { IFilterContext } from '@gooddata/sdk-model';
 import type { IFilterContextDefinition } from '@gooddata/sdk-model';
+import { IFiscalCalendar } from '@gooddata/sdk-model';
 import { IFiscalYear } from '@gooddata/sdk-model';
 import type { IGenAiClarifyingAnswer } from '@gooddata/sdk-model';
 import type { IGenAiClarifyingQuestion } from '@gooddata/sdk-model';
@@ -2599,7 +2600,7 @@ export interface IOrganizationConversation {
     messages: number;
     name?: string;
     tags: string[];
-    tokens: number;
+    tokens?: number;
     user: {
         id: string;
         name?: string;
@@ -2641,7 +2642,7 @@ export interface IOrganizationConversationsPage {
     items: IOrganizationConversation[];
     next?: string;
     retentionDays: number;
-    total: number;
+    total: number | null;
 }
 
 // @alpha
@@ -3797,6 +3798,7 @@ export interface IWorkspaceLocalizationService {
 export interface IWorkspaceLogicalModelService {
     getDatasets(includeParents: boolean): Promise<IDateDataset[]>;
     getDeclarativeModel(options?: IDeclarativeLogicalModelOptions): Promise<IDeclarativeLogicalModel>;
+    getFiscalCalendars(): Promise<IFiscalCalendar[]>;
     setDeclarativeModel(model: IDeclarativeLogicalModel): Promise<void>;
 }
 
@@ -4134,7 +4136,7 @@ export class NotSupported extends AnalyticalBackendError {
 }
 
 // @alpha
-export type OrganizationConversationsSort = "lastUpdatedAt" | "-lastUpdatedAt" | "name" | "-name" | "user" | "-user" | "messages" | "-messages" | "tokens" | "-tokens";
+export type OrganizationConversationsSort = "lastUpdatedAt" | "-lastUpdatedAt" | "name" | "-name" | "messages" | "-messages" | "tokens" | "-tokens";
 
 // @alpha
 export class PermissionEscalationRefused extends AnalyticalBackendError {

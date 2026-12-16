@@ -87,7 +87,7 @@ function convertCalendar(calendar: DeclarativeCalendar): IDeclarativeCalendar {
     });
 }
 
-function convertCalendarDefinition(definition: CalendarDefinition): DeclarativeCalendarDefinition {
+export function convertCalendarDefinition(definition: CalendarDefinition): DeclarativeCalendarDefinition {
     if (definition.type === "fiscalYear") {
         const { type, monthOffset, ...unmapped } = definition;
         assertAllFieldsMapped(unmapped);

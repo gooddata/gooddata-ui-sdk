@@ -95,7 +95,9 @@ export function ChipContent({
                         />
                     </span>
                 ) : null}
-                <span className={e("label")}>{label}</span>
+                <span className={e("label")} data-testid={dataTestId ? `${dataTestId}-label` : undefined}>
+                    {label}
+                </span>
                 {tag ? <span className={e("tag")}>{tag}</span> : null}
                 {isDisabled ? null : (
                     <>
@@ -104,7 +106,10 @@ export function ChipContent({
                                 <UiIcon type="lock" color="complementary-6" size={14} />
                             </span>
                         ) : isExpandable ? (
-                            <span className={e("icon-chevron", { isActive })}>
+                            <span
+                                className={e("icon-chevron", { isActive })}
+                                data-testid={dataTestId ? `${dataTestId}-chevron` : undefined}
+                            >
                                 <UiIcon
                                     type={isActive ? "chevronUp" : "chevronDown"}
                                     color="complementary-7"

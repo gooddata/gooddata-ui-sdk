@@ -35,8 +35,12 @@ import {
 
 import {
     DASHBOARD_ATTACHMENT_ID,
+    type IScheduledEmailDialogAttachmentsInput,
+    getAddedWidgetAttachmentChange,
     getExportDefinitionAttachmentId,
+    getScheduledEmailDialogAttachments,
     getWidgetAttachmentId,
+    withExportDefinitionChangeSettings,
     withExportDefinitionSettings,
     withExportDefinitionTemplateId,
     withObjectExportSettings,
@@ -90,7 +94,11 @@ export interface IUseScheduledEmailExportSettingsProps {
     effectiveVisibleDashboardFiltersByTab?: Record<string, IAutomationVisibleFilter[]>;
     effectiveWidgetFilters: IFilter[];
     effectiveWidgetFiltersWithInsight: IFilter[];
-    defaultPdfPageSize?: IExportDefinitionVisualizationObjectSettings["pageSize"];
+    /**
+     * What the dialog decides about the attachments; new exports take the default PDF page size and
+     * whether the schedule stores its filters from it.
+     */
+    attachmentsInput: Omit<IScheduledEmailDialogAttachmentsInput, "exportDefinitions">;
     /**
      * Live value of the "Schedule time zone" section. When active, it replaces the store-derived
      * defaults for export definitions created by attachment changes.
@@ -132,7 +140,7 @@ export function useScheduledEmailExportSettings({
     effectiveVisibleDashboardFiltersByTab,
     effectiveWidgetFilters,
     effectiveWidgetFiltersWithInsight,
-    defaultPdfPageSize,
+    attachmentsInput,
     scheduleTimezone,
     widgetExportsFollowDashboard = false,
 }: IUseScheduledEmailExportSettingsProps): IScheduledEmailExportSettings {
@@ -173,6 +181,9 @@ export function useScheduledEmailExportSettings({
     // a dashboard schedule at Default leaves the time zone to the backend, which cannot read the dashboard for widget exports
     const newWidgetExportTimezoneId =
         exportTimezoneId ?? (isWidget ? undefined : widgetExportsDefaultTimezoneId);
+    const { defaultPdfPageSize, storesFilters } = attachmentsInput;
+
+    const lastAddedWidgetAttachmentId = useRef<string | undefined>(undefined);
 
     const onDashboardAttachmentsChange = useCallback(
         (formats: DashboardAttachmentType[]): void => {
@@ -345,7 +356,7 @@ export function useScheduledEmailExportSettings({
                       tabs: filtersByTab,
                       hiddenFilters,
                       commonDateFilterId,
-                      storeFilters: isWidget || !!storeFilters,
+                      storeFilters: storesFilters,
                   });
             if (!target) {
                 return [];
@@ -364,6 +375,7 @@ export function useScheduledEmailExportSettings({
             dashboardId,
             dashboardTitle,
             storeFilters,
+            storesFilters,
             effectiveDashboardFilters,
             effectiveDashboardFiltersByTab,
             exportTimezoneId,
@@ -448,16 +460,41 @@ export function useScheduledEmailExportSettings({
 
     const onAttachmentsSelect = useCallback(
         (attachmentIds: string[], offeredAttachmentIds: string[]) => {
+            // read before the updater, which also writes the ref and can run twice
+            const formatsSourceId = lastAddedWidgetAttachmentId.current;
             setEditedAutomation((s) => {
                 const current = s.exportDefinitions ?? [];
                 const currentIds = new Set(current.map(getExportDefinitionAttachmentId));
                 const removedIds = new Set(offeredAttachmentIds.filter((id) => !attachmentIds.includes(id)));
-                const added = attachmentIds
-                    .filter((id) => offeredAttachmentIds.includes(id) && !currentIds.has(id))
-                    .flatMap((id) => createAttachmentExportDefinitions(id, [getDefaultAttachmentFormat(id)]));
                 const kept = current.filter(
                     (exportDefinition) => !removedIds.has(getExportDefinitionAttachmentId(exportDefinition)),
                 );
+                const addedIds = offeredAttachmentIds.filter(
+                    (id) => attachmentIds.includes(id) && !currentIds.has(id),
+                );
+                const addedWidgetIds = addedIds.filter((id) => id !== DASHBOARD_ATTACHMENT_ID);
+                const keptAttachments =
+                    addedWidgetIds.length > 0
+                        ? getScheduledEmailDialogAttachments({ ...attachmentsInput, exportDefinitions: kept })
+                        : [];
+                const added = addedIds.flatMap((id) => {
+                    if (id === DASHBOARD_ATTACHMENT_ID) {
+                        return createAttachmentExportDefinitions(id, ["PDF"]);
+                    }
+                    const change = getAddedWidgetAttachmentChange(
+                        id,
+                        keptAttachments,
+                        formatsSourceId,
+                        attachmentsInput,
+                    );
+                    return createAttachmentExportDefinitions(id, change.formats).map((exportDefinition) =>
+                        withExportDefinitionChangeSettings(exportDefinition, change),
+                    );
+                });
+                const lastAddedWidgetId = addedWidgetIds.at(-1);
+                if (lastAddedWidgetId) {
+                    lastAddedWidgetAttachmentId.current = lastAddedWidgetId;
+                }
                 const addedWithParameters =
                     withRebuiltExportDefinitions(s, added, latestParametersWireRef.current)
                         .exportDefinitions ?? [];
@@ -474,6 +511,7 @@ export function useScheduledEmailExportSettings({
             createAttachmentExportDefinitions,
             effectiveVisibleDashboardFiltersByTab,
             withSelectedFilters,
+            attachmentsInput,
         ],
     );
 
@@ -540,10 +578,6 @@ function resolveOtherAttachmentWidget(
             selection,
         ),
     };
-}
-
-function getDefaultAttachmentFormat(attachmentId: string): ScheduledEmailDialogAttachmentFormat {
-    return attachmentId === DASHBOARD_ATTACHMENT_ID ? "PDF" : "PNG";
 }
 
 function isDashboardAttachmentType(format: string): format is DashboardAttachmentType {

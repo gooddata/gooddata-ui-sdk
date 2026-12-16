@@ -66,8 +66,6 @@ export type OrganizationConversationsSort =
     | "-lastUpdatedAt"
     | "name"
     | "-name"
-    | "user"
-    | "-user"
     | "messages"
     | "-messages"
     | "tokens"
@@ -136,9 +134,9 @@ export interface IOrganizationConversation {
     messages: number;
 
     /**
-     * Tokens spent on the conversation's answers.
+     * Tokens spent on the conversation's answers; undefined when none of its answers recorded them.
      */
-    tokens: number;
+    tokens?: number;
 
     /**
      * Tags organization admins added.
@@ -180,9 +178,10 @@ export interface IOrganizationConversationsPage {
     next?: string;
 
     /**
-     * Number of conversations that match the options, across all pages.
+     * Number of conversations that match the options, across all pages. It is counted for the first page
+     * only, so it is null on the pages loaded with a cursor.
      */
-    total: number;
+    total: number | null;
 
     /**
      * False while the organization's conversation explorer is off; `items` is empty then.

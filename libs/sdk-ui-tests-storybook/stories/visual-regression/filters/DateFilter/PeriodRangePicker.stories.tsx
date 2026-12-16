@@ -108,6 +108,19 @@ const errorScreenshot: IStoryParameters["screenshots"] = {
     },
 };
 
+// With the error under the end field only, both field boxes still have to stay level.
+const errorEndScreenshot: IStoryParameters["screenshots"] = {
+    "error-end": {
+        readySelector: { selector: ".screenshot-target", state: State.Attached },
+        keyPressSelector: {
+            selector: '.s-period-range-picker input[date-range="end"]',
+            keyPress: "x",
+        },
+        clickSelector: ".gd-period-range-picker__hint",
+        delay: { postOperation: 300 },
+    },
+};
+
 export default {
     title: "10 Filters/DateFilter/PeriodRangePicker",
 };
@@ -117,7 +130,7 @@ export function Day() {
 }
 Day.parameters = {
     kind: "day",
-    screenshots: { ...openedScreenshotWithEndField, ...errorScreenshot },
+    screenshots: { ...openedScreenshotWithEndField, ...errorScreenshot, ...errorEndScreenshot },
 } satisfies IStoryParameters;
 
 export function DayWithCustomHint() {

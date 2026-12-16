@@ -475,7 +475,6 @@ $bubble-trigger-buffer-zone: 6px;
     position: relative;
     box-sizing: border-box;
     height: 24px;
-    margin: 0 15px 0 16px;
 
     &.type-date {
         margin-top: 10px;
@@ -518,6 +517,10 @@ $bubble-trigger-buffer-zone: 6px;
     .inlineEditMetricIcon {
         display: none;
     }
+}
+
+.adi-catalog-item-wrapper {
+    margin: 0 15px 0 16px;
 }
 
 .adi-catalog-list {

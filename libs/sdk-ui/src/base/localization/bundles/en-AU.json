@@ -1139,7 +1139,7 @@
     "userManagement.multipleUserGroup.addError": "Adding users to groups didn't work.",
     "userManagement.userGroups.title": "Add to group",
     "userManagement.userGroups.noMatchingItems": "No matching group.",
-    "userManagement.userGroups.searchPlaceholder": "Search for groups",
+    "userManagement.userGroups.searchPlaceholder": "Search groups",
     "userManagement.userGroups.searchError": "Failed to load groups. Try again later.",
     "userManagement.userGroup.removeSuccess": "Great! You have successfully removed the group.",
     "userManagement.userGroup.removeFailure": "Removal of the group failed.",

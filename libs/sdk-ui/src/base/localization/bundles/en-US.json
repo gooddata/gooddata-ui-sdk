@@ -5393,5 +5393,193 @@
         "text": "Metric",
         "crowdinContext": "Value displayed for metric type in the measure value filter details bubble."
     },
-    "visualization.stackLabel.aria.total": "total"
+    "visualization.stackLabel.aria.total": "total",
+    "fiscalCalendarDialog.untitledName": {
+        "text": "Untitled calendar",
+        "crowdinContext": "Name shown for a custom fiscal calendar until the user types one."
+    },
+    "fiscalCalendarDialog.nameLabel": {
+        "text": "Calendar name",
+        "crowdinContext": "Accessible name of the field that edits the name of a custom fiscal calendar."
+    },
+    "fiscalCalendarDialog.calendarId": {
+        "text": "ID: {id}",
+        "crowdinContext": "Identifier of the custom fiscal calendar in the dialog header; {id} is the identifier."
+    },
+    "fiscalCalendarDialog.granularities.title": {
+        "text": "Granularities & labels",
+        "crowdinContext": "Heading of the section of the custom fiscal calendar dialog where the user picks the granularities and their label prefixes."
+    },
+    "fiscalCalendarDialog.granularities.helpLabel": {
+        "text": "About granularities and labels",
+        "crowdinContext": "Accessible name of the help icon next to the granularities heading in the custom fiscal calendar dialog."
+    },
+    "fiscalCalendarDialog.granularities.help": {
+        "text": "Choose which granularities to include and set their label prefixes. Date and Year are always included.",
+        "crowdinContext": "Tooltip of the help icon next to the granularities heading in the custom fiscal calendar dialog."
+    },
+    "fiscalCalendarDialog.granularities.prefixLabel": {
+        "text": "{title} prefix",
+        "crowdinContext": "Accessible name of the label prefix field of a granularity in the custom fiscal calendar dialog; {title} is the granularity, e.g. Quarter."
+    },
+    "fiscalCalendarDialog.mapping.title": {
+        "text": "Data mapping",
+        "crowdinContext": "Heading of the section where the user picks the data source tables that hold the custom fiscal calendar."
+    },
+    "fiscalCalendarDialog.mapping.add": {
+        "text": "Add",
+        "crowdinContext": "Button that adds another data source mapping to a custom fiscal calendar."
+    },
+    "fiscalCalendarDialog.mapping.groupLabel": {
+        "text": "Data mapping {index}",
+        "crowdinContext": "Accessible name of one data source mapping in the custom fiscal calendar dialog; {index} is its position."
+    },
+    "fiscalCalendarDialog.mapping.remove": {
+        "text": "Remove data mapping {index}",
+        "crowdinContext": "Accessible name of the button that removes a data source mapping; {index} is its position."
+    },
+    "fiscalCalendarDialog.mapping.dataSource": {
+        "text": "Data source",
+        "crowdinContext": "Label of the data source field of a mapping in the custom fiscal calendar dialog."
+    },
+    "fiscalCalendarDialog.mapping.dataSource.placeholder": {
+        "text": "Select data source",
+        "crowdinContext": "Placeholder of the data source select in the custom fiscal calendar dialog."
+    },
+    "fiscalCalendarDialog.mapping.schema": {
+        "text": "Schema",
+        "crowdinContext": "Label of the database schema field of a mapping in the custom fiscal calendar dialog."
+    },
+    "fiscalCalendarDialog.mapping.schema.required": {
+        "text": "Error: Required field — enter a valid schema name to continue.",
+        "crowdinContext": "Error shown when the schema of a mapping is empty."
+    },
+    "fiscalCalendarDialog.mapping.schema.invalid": {
+        "text": "Error: The schema name has an empty part — remove the extra dot to continue.",
+        "crowdinContext": "Error shown when the schema of a mapping has an empty part between or around dots, e.g. a..b."
+    },
+    "fiscalCalendarDialog.mapping.table": {
+        "text": "Table",
+        "crowdinContext": "Label of the table field of a mapping in the custom fiscal calendar dialog."
+    },
+    "fiscalCalendarDialog.mapping.table.required": {
+        "text": "Error: Required field — enter a valid table or view name to continue.",
+        "crowdinContext": "Error shown when the table of a mapping is empty."
+    },
+    "fiscalCalendarDialog.helpLink": {
+        "text": "Learn about custom calendars",
+        "crowdinContext": "Link to the documentation of custom fiscal calendars in the footer of the dialog."
+    },
+    "fiscalCalendarDialog.create": {
+        "text": "Create",
+        "crowdinContext": "Button that creates a custom fiscal calendar."
+    },
+    "fiscalCalendarDialog.saveChanges": {
+        "text": "Save changes",
+        "crowdinContext": "Button that saves the changes of an existing custom fiscal calendar."
+    },
+    "fiscalCalendarDialog.group.year": {
+        "text": "Year",
+        "crowdinContext": "Group of granularities in the custom fiscal calendar dialog."
+    },
+    "fiscalCalendarDialog.group.semester": {
+        "text": "Semester",
+        "crowdinContext": "Group of granularities in the custom fiscal calendar dialog."
+    },
+    "fiscalCalendarDialog.group.quarter": {
+        "text": "Quarter",
+        "crowdinContext": "Group of granularities in the custom fiscal calendar dialog."
+    },
+    "fiscalCalendarDialog.group.period": {
+        "text": "Period (month)",
+        "crowdinContext": "Group of granularities in the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.group.week": {
+        "text": "Week",
+        "crowdinContext": "Group of granularities in the custom fiscal calendar dialog."
+    },
+    "fiscalCalendarDialog.group.day": {
+        "text": "Day",
+        "crowdinContext": "Group of granularities in the custom fiscal calendar dialog."
+    },
+    "fiscalCalendarDialog.granularity.year": {
+        "text": "Year",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.semester": {
+        "text": "Semester",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.semesterOfYear": {
+        "text": "Semester of year",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.quarter": {
+        "text": "Quarter",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.quarterOfSemester": {
+        "text": "Quarter of semester",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.quarterOfYear": {
+        "text": "Quarter of year",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.period": {
+        "text": "Period",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.periodOfQuarter": {
+        "text": "Period of quarter",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.periodOfSemester": {
+        "text": "Period of semester",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.periodOfYear": {
+        "text": "Period of year",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.week": {
+        "text": "Week",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.weekOfPeriod": {
+        "text": "Week of period",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.weekOfQuarter": {
+        "text": "Week of quarter",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.weekOfSemester": {
+        "text": "Week of semester",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.weekOfYear": {
+        "text": "Week of year",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.dayOfWeek": {
+        "text": "Day of week",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.dayOfPeriod": {
+        "text": "Day of period",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.dayOfQuarter": {
+        "text": "Day of quarter",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.dayOfSemester": {
+        "text": "Day of semester",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    },
+    "fiscalCalendarDialog.granularity.dayOfYear": {
+        "text": "Day of year",
+        "crowdinContext": "Fiscal calendar granularity offered as a row of the custom fiscal calendar dialog; a fiscal period is a month of the fiscal year."
+    }
 }

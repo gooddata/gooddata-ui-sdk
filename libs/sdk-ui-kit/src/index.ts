@@ -1390,6 +1390,16 @@ export { UiDialogHeader, type IUiDialogHeaderProps } from "./@ui/UiModalDialog/U
 export { UiDialogFooter, type IUiDialogFooterProps } from "./@ui/UiModalDialog/UiDialogFooter.js";
 export { UiConfirmDialog, type IUiConfirmDialogProps } from "./@ui/UiConfirmDialog/UiConfirmDialog.js";
 export {
+    UiFiscalCalendarDialog,
+    type IUiFiscalCalendarDialogProps,
+} from "./@ui/UiFiscalCalendarDialog/UiFiscalCalendarDialog.js";
+export {
+    UiFiscalCalendarDialogCard,
+    type IUiFiscalCalendarDialogCardProps,
+    type IUiFiscalCalendarDataSource,
+    type UiFiscalCalendarDialogMode,
+} from "./@ui/UiFiscalCalendarDialog/UiFiscalCalendarDialogCard.js";
+export {
     UiConfirmDialogCard,
     type IUiConfirmDialogCardProps,
     type ConfirmDialogVariant,

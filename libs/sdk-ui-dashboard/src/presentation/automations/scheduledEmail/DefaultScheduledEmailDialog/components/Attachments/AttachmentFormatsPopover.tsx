@@ -120,12 +120,14 @@ export function AttachmentFormatsPopover({
     const changedSettings = Object.fromEntries(
         Object.entries(pendingSettings).filter(
             ([format, settings]) =>
+                checked.includes(format as ScheduledEmailDialogAttachmentFormat) &&
                 !_isEqual(settings, attachment.settings[format as IAttachmentSettingsType]),
         ),
     ) as IScheduledEmailDialogAttachmentSettings;
     const changedTemplateIds = Object.fromEntries(
         Object.entries(pendingTemplateIds).filter(
             ([format, templateId]) =>
+                checked.includes(format as ScheduledEmailDialogAttachmentFormat) &&
                 templateId !== attachment.slidesTemplateIds[format as SlidesTemplateFormat],
         ),
     ) as IScheduledEmailDialogAttachmentTemplateIds;
@@ -139,6 +141,14 @@ export function AttachmentFormatsPopover({
         setChecked((current) =>
             current.includes(format)
                 ? current.filter((item) => item !== format)
+                : selectableFormats.filter((item) => item === format || current.includes(item)),
+        );
+    };
+
+    const checkFormat = (format: ScheduledEmailDialogAttachmentFormat) => {
+        setChecked((current) =>
+            current.includes(format)
+                ? current
                 : selectableFormats.filter((item) => item === format || current.includes(item)),
         );
     };
@@ -202,6 +212,7 @@ export function AttachmentFormatsPopover({
                         onCancel={() => closeSettings(settingsFormat)}
                         onSave={(settings) => {
                             setPendingSettings((current) => ({ ...current, [settingsKind.type]: settings }));
+                            checkFormat(settingsFormat);
                             closeSettings(settingsFormat);
                         }}
                     />
@@ -211,12 +222,14 @@ export function AttachmentFormatsPopover({
                         templates={exportTemplates ?? []}
                         templateId={effectiveTemplateId(settingsKind.format)}
                         label={formatLabel}
+                        preselectFirst={checked.includes(settingsFormat)}
                         onCancel={() => closeSettings(settingsFormat)}
                         onSave={(templateId) => {
                             setPendingTemplateIds((current) => ({
                                 ...current,
                                 [settingsKind.format]: templateId,
                             }));
+                            checkFormat(settingsFormat);
                             closeSettings(settingsFormat);
                         }}
                     />
@@ -365,17 +378,20 @@ function TemplateSettingsView({
     templates,
     templateId,
     label,
+    preselectFirst,
     onCancel,
     onSave,
 }: {
     templates: IExportTemplate[];
     templateId: string | undefined;
     label: string;
+    preselectFirst: boolean;
     onCancel: () => void;
     onSave: (templateId: string) => void;
 }) {
     const intl = useIntl();
-    const initialSelection = templateId ?? (templates[0] ? getTemplateId(templates[0]) : undefined);
+    const initialSelection =
+        templateId ?? (preselectFirst && templates[0] ? getTemplateId(templates[0]) : undefined);
     const [selection, setSelection] = useState(initialSelection);
     const contentRef = useFocusFirstControl();
 

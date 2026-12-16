@@ -44,9 +44,15 @@ describe("OrganizationConversationsService", () => {
         vi.clearAllMocks();
     });
 
-    it("passes the period, sort and paging to the list endpoint", async () => {
+    it("asks for the total with the first page", async () => {
         vi.mocked(GenAiApi_ListOrganizationConversations).mockResolvedValue(
-            pageResponse({ items: [], next: null, total: 0, explorerEnabled: true, retentionDays: 365 }),
+            pageResponse({
+                items: [],
+                nextPageToken: null,
+                total: 0,
+                explorerEnabled: true,
+                retentionDays: 365,
+            }),
         );
 
         await new OrganizationConversationsService(authCall).list({
@@ -54,19 +60,47 @@ describe("OrganizationConversationsService", () => {
             updatedTo: "2026-12-01T00:00:00.000Z",
             sort: "-lastUpdatedAt",
             pageSize: 25,
-            cursor: "abc",
         });
 
         expect(GenAiApi_ListOrganizationConversations).toHaveBeenCalledWith({}, BASE_PATH, {
             updatedFrom: "2026-11-01T00:00:00.000Z",
             updatedTo: "2026-12-01T00:00:00.000Z",
             sort: "-lastUpdatedAt",
-            pageSize: 25,
-            cursor: "abc",
+            size: 25,
+            pageToken: undefined,
+            metaInclude: "page",
         });
     });
 
-    it("turns null names and the missing next page into undefined", async () => {
+    it("loads a later page by its token without asking for the total", async () => {
+        vi.mocked(GenAiApi_ListOrganizationConversations).mockResolvedValue(
+            pageResponse({
+                items: [],
+                nextPageToken: "page-3",
+                total: null,
+                explorerEnabled: true,
+                retentionDays: 365,
+            }),
+        );
+
+        const page = await new OrganizationConversationsService(authCall).list({
+            sort: "-lastUpdatedAt",
+            pageSize: 25,
+            cursor: "page-2",
+        });
+
+        expect(GenAiApi_ListOrganizationConversations).toHaveBeenCalledWith({}, BASE_PATH, {
+            updatedFrom: undefined,
+            updatedTo: undefined,
+            sort: "-lastUpdatedAt",
+            size: 25,
+            pageToken: "page-2",
+        });
+        expect(page.next).toBe("page-3");
+        expect(page.total).toBeNull();
+    });
+
+    it("turns null names, tokens and the missing next page into undefined", async () => {
         vi.mocked(GenAiApi_ListOrganizationConversations).mockResolvedValue(
             pageResponse({
                 items: [
@@ -75,12 +109,12 @@ describe("OrganizationConversationsService", () => {
                         name: null,
                         user: { id: "user-1", name: null },
                         messages: 3,
-                        tokens: 1200,
+                        tokens: null,
                         tags: ["Wrong metric"],
                         lastUpdatedAt: "2026-12-10T08:00:00Z",
                     },
                 ],
-                next: null,
+                nextPageToken: null,
                 total: 15043,
                 explorerEnabled: true,
                 retentionDays: 90,
@@ -96,7 +130,7 @@ describe("OrganizationConversationsService", () => {
                     name: undefined,
                     user: { id: "user-1", name: undefined },
                     messages: 3,
-                    tokens: 1200,
+                    tokens: undefined,
                     tags: ["Wrong metric"],
                     lastUpdatedAt: "2026-12-10T08:00:00Z",
                 },

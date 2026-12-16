@@ -2866,8 +2866,8 @@ export interface VisualizationObjectExecution {
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
- * @summary (BETA) Add a data source to an AILake Database instance
+ * Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
+ * @summary Add a data source to an AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {AddDatabaseDataSourceRequest} addDatabaseDataSourceRequest 
  * @param {*} [options] Override http request option.
@@ -3001,8 +3001,8 @@ export async function AILakeApiAxiosParamCreator_AnalyzeStatistics(
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
- * @summary (BETA) Delete an existing AILake Database instance
+ * Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+ * @summary Delete an existing AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {boolean} [cascade] Drop every table in the database before the database itself.
  * @param {string} [operationId] 
@@ -3059,8 +3059,8 @@ export async function AILakeApiAxiosParamCreator_DeprovisionAiLakeDatabaseInstan
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
- * @summary (BETA) Get the specified AILake Database instance
+ * Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
+ * @summary Get the specified AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
@@ -3107,8 +3107,8 @@ export async function AILakeApiAxiosParamCreator_GetAiLakeDatabaseInstance(
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Retrieves details of a Long Running Operation specified by the operation-id.
- * @summary (BETA) Get Long Running Operation details
+ * Retrieves details of a Long Running Operation specified by the operation-id.
+ * @summary Get Long Running Operation details
  * @param {string} operationId Operation ID
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
@@ -3155,8 +3155,8 @@ export async function AILakeApiAxiosParamCreator_GetAiLakeOperation(
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
- * @summary (BETA) Get AI Lake service status
+ * Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
+ * @summary Get AI Lake service status
  * @param {string} serviceId 
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
@@ -3203,8 +3203,8 @@ export async function AILakeApiAxiosParamCreator_GetAiLakeServiceStatus(
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Returns data source associations for the specified AI Lake database instance.
- * @summary (BETA) List data sources of an AILake Database instance
+ * Returns data source associations for the specified AI Lake database instance.
+ * @summary List data sources of an AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {number} [page] Zero-based page number.
  * @param {number} [size] Number of items per page.
@@ -3266,8 +3266,8 @@ export async function AILakeApiAxiosParamCreator_ListAiLakeDatabaseDataSources(
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Lists database instances in the organization\'s AI Lake.
- * @summary (BETA) List AI Lake Database instances
+ * Lists database instances in the organization\'s AI Lake.
+ * @summary List AI Lake Database instances
  * @param {number} [page] Zero-based page number.
  * @param {number} [size] Number of items per page.
  * @param {Array<string>} [metaInclude] 
@@ -3325,8 +3325,8 @@ export async function AILakeApiAxiosParamCreator_ListAiLakeDatabaseInstances(
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
- * @summary (BETA) List registered AI Lake ObjectStorages
+ * Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
+ * @summary List registered AI Lake ObjectStorages
  * @param {number} [page] Zero-based page number.
  * @param {number} [size] Number of items per page.
  * @param {Array<string>} [metaInclude] 
@@ -3384,8 +3384,8 @@ export async function AILakeApiAxiosParamCreator_ListAiLakeObjectStorages(
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
- * @summary (BETA) List AI Lake services
+ * Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
+ * @summary List AI Lake services
  * @param {number} [page] Zero-based page number.
  * @param {number} [size] Number of items per page.
  * @param {Array<string>} [metaInclude] 
@@ -3443,8 +3443,8 @@ export async function AILakeApiAxiosParamCreator_ListAiLakeServices(
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
- * @summary (BETA) Create a new AILake Database instance
+ * Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+ * @summary Create a new AILake Database instance
  * @param {ProvisionDatabaseInstanceRequest} provisionDatabaseInstanceRequest 
  * @param {string} [operationId] 
  * @param {*} [options] Override http request option.
@@ -3509,8 +3509,8 @@ export async function AILakeApiAxiosParamCreator_ProvisionAiLakeDatabaseInstance
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
- * @summary (BETA) Refresh an AI Lake data source
+ * Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
+ * @summary Refresh an AI Lake data source
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {string} dataSourceId Data source identifier.
  * @param {string} [operationId] 
@@ -3566,8 +3566,8 @@ export async function AILakeApiAxiosParamCreator_RefreshAiLakeDataSource(
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
- * @summary (BETA) Remove a data source from an AILake Database instance
+ * Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
+ * @summary Remove a data source from an AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {string} dataSourceId Identifier of the data source to remove.
  * @param {*} [options] Override http request option.
@@ -3618,8 +3618,8 @@ export async function AILakeApiAxiosParamCreator_RemoveAiLakeDatabaseDataSource(
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Runs a specific AI Lake service command.
- * @summary (BETA) Run an AI Lake services command
+ * Runs a specific AI Lake service command.
+ * @summary Run an AI Lake services command
  * @param {string} serviceId 
  * @param {string} commandName 
  * @param {RunServiceCommandRequest} runServiceCommandRequest 
@@ -3692,8 +3692,8 @@ export async function AILakeApiAxiosParamCreator_RunAiLakeServiceCommand(
 
 // AILakeApi FP - AILakeApiAxiosParamCreator
 /**
- * (BETA) Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
- * @summary (BETA) Update the data source of an AILake Database instance
+ * Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
+ * @summary Update the data source of an AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {UpdateDatabaseDataSourceRequest} updateDatabaseDataSourceRequest 
  * @param {*} [options] Override http request option.
@@ -3758,8 +3758,8 @@ export async function AILakeApiAxiosParamCreator_UpdateAiLakeDatabaseDataSource(
 
 // AILakeApi Api FP
 /**
- * (BETA) Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
- * @summary (BETA) Add a data source to an AILake Database instance
+ * Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
+ * @summary Add a data source to an AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiAddAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
@@ -3810,8 +3810,8 @@ export async function AILakeApi_AnalyzeStatistics(
 
 // AILakeApi Api FP
 /**
- * (BETA) Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
- * @summary (BETA) Delete an existing AILake Database instance
+ * Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+ * @summary Delete an existing AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiDeprovisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
@@ -3836,8 +3836,8 @@ export async function AILakeApi_DeprovisionAiLakeDatabaseInstance(
 
 // AILakeApi Api FP
 /**
- * (BETA) Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
- * @summary (BETA) Get the specified AILake Database instance
+ * Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
+ * @summary Get the specified AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiGetAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
@@ -3862,8 +3862,8 @@ export async function AILakeApi_GetAiLakeDatabaseInstance(
 
 // AILakeApi Api FP
 /**
- * (BETA) Retrieves details of a Long Running Operation specified by the operation-id.
- * @summary (BETA) Get Long Running Operation details
+ * Retrieves details of a Long Running Operation specified by the operation-id.
+ * @summary Get Long Running Operation details
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiGetAiLakeOperationRequest} requestParameters Request parameters.
@@ -3888,8 +3888,8 @@ export async function AILakeApi_GetAiLakeOperation(
 
 // AILakeApi Api FP
 /**
- * (BETA) Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
- * @summary (BETA) Get AI Lake service status
+ * Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
+ * @summary Get AI Lake service status
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiGetAiLakeServiceStatusRequest} requestParameters Request parameters.
@@ -3914,8 +3914,8 @@ export async function AILakeApi_GetAiLakeServiceStatus(
 
 // AILakeApi Api FP
 /**
- * (BETA) Returns data source associations for the specified AI Lake database instance.
- * @summary (BETA) List data sources of an AILake Database instance
+ * Returns data source associations for the specified AI Lake database instance.
+ * @summary List data sources of an AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiListAiLakeDatabaseDataSourcesRequest} requestParameters Request parameters.
@@ -3940,8 +3940,8 @@ export async function AILakeApi_ListAiLakeDatabaseDataSources(
 
 // AILakeApi Api FP
 /**
- * (BETA) Lists database instances in the organization\'s AI Lake.
- * @summary (BETA) List AI Lake Database instances
+ * Lists database instances in the organization\'s AI Lake.
+ * @summary List AI Lake Database instances
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiListAiLakeDatabaseInstancesRequest} requestParameters Request parameters.
@@ -3966,8 +3966,8 @@ export async function AILakeApi_ListAiLakeDatabaseInstances(
 
 // AILakeApi Api FP
 /**
- * (BETA) Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
- * @summary (BETA) List registered AI Lake ObjectStorages
+ * Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
+ * @summary List registered AI Lake ObjectStorages
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiListAiLakeObjectStoragesRequest} requestParameters Request parameters.
@@ -3992,8 +3992,8 @@ export async function AILakeApi_ListAiLakeObjectStorages(
 
 // AILakeApi Api FP
 /**
- * (BETA) Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
- * @summary (BETA) List AI Lake services
+ * Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
+ * @summary List AI Lake services
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiListAiLakeServicesRequest} requestParameters Request parameters.
@@ -4018,8 +4018,8 @@ export async function AILakeApi_ListAiLakeServices(
 
 // AILakeApi Api FP
 /**
- * (BETA) Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
- * @summary (BETA) Create a new AILake Database instance
+ * Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+ * @summary Create a new AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiProvisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
@@ -4044,8 +4044,8 @@ export async function AILakeApi_ProvisionAiLakeDatabaseInstance(
 
 // AILakeApi Api FP
 /**
- * (BETA) Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
- * @summary (BETA) Refresh an AI Lake data source
+ * Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
+ * @summary Refresh an AI Lake data source
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiRefreshAiLakeDataSourceRequest} requestParameters Request parameters.
@@ -4070,8 +4070,8 @@ export async function AILakeApi_RefreshAiLakeDataSource(
 
 // AILakeApi Api FP
 /**
- * (BETA) Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
- * @summary (BETA) Remove a data source from an AILake Database instance
+ * Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
+ * @summary Remove a data source from an AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiRemoveAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
@@ -4096,8 +4096,8 @@ export async function AILakeApi_RemoveAiLakeDatabaseDataSource(
 
 // AILakeApi Api FP
 /**
- * (BETA) Runs a specific AI Lake service command.
- * @summary (BETA) Run an AI Lake services command
+ * Runs a specific AI Lake service command.
+ * @summary Run an AI Lake services command
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiRunAiLakeServiceCommandRequest} requestParameters Request parameters.
@@ -4122,8 +4122,8 @@ export async function AILakeApi_RunAiLakeServiceCommand(
 
 // AILakeApi Api FP
 /**
- * (BETA) Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
- * @summary (BETA) Update the data source of an AILake Database instance
+ * Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
+ * @summary Update the data source of an AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeApiUpdateAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
@@ -4153,8 +4153,8 @@ export async function AILakeApi_UpdateAiLakeDatabaseDataSource(
  */
 export interface AILakeApiInterface {
     /**
-     * (BETA) Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
-     * @summary (BETA) Add a data source to an AILake Database instance
+     * Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
+     * @summary Add a data source to an AILake Database instance
      * @param {AILakeApiAddAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4173,8 +4173,8 @@ export interface AILakeApiInterface {
     analyzeStatistics(requestParameters: AILakeApiAnalyzeStatisticsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * (BETA) Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
-     * @summary (BETA) Delete an existing AILake Database instance
+     * Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+     * @summary Delete an existing AILake Database instance
      * @param {AILakeApiDeprovisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4183,8 +4183,8 @@ export interface AILakeApiInterface {
     deprovisionAiLakeDatabaseInstance(requestParameters: AILakeApiDeprovisionAiLakeDatabaseInstanceRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * (BETA) Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
-     * @summary (BETA) Get the specified AILake Database instance
+     * Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
+     * @summary Get the specified AILake Database instance
      * @param {AILakeApiGetAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4193,8 +4193,8 @@ export interface AILakeApiInterface {
     getAiLakeDatabaseInstance(requestParameters: AILakeApiGetAiLakeDatabaseInstanceRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDocumentDatabaseInstance>;
 
     /**
-     * (BETA) Retrieves details of a Long Running Operation specified by the operation-id.
-     * @summary (BETA) Get Long Running Operation details
+     * Retrieves details of a Long Running Operation specified by the operation-id.
+     * @summary Get Long Running Operation details
      * @param {AILakeApiGetAiLakeOperationRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4203,8 +4203,8 @@ export interface AILakeApiInterface {
     getAiLakeOperation(requestParameters: AILakeApiGetAiLakeOperationRequest, options?: AxiosRequestConfig): AxiosPromise<GetAiLakeOperation200Response>;
 
     /**
-     * (BETA) Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
-     * @summary (BETA) Get AI Lake service status
+     * Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
+     * @summary Get AI Lake service status
      * @param {AILakeApiGetAiLakeServiceStatusRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4213,8 +4213,8 @@ export interface AILakeApiInterface {
     getAiLakeServiceStatus(requestParameters: AILakeApiGetAiLakeServiceStatusRequest, options?: AxiosRequestConfig): AxiosPromise<GetServiceStatusResponse>;
 
     /**
-     * (BETA) Returns data source associations for the specified AI Lake database instance.
-     * @summary (BETA) List data sources of an AILake Database instance
+     * Returns data source associations for the specified AI Lake database instance.
+     * @summary List data sources of an AILake Database instance
      * @param {AILakeApiListAiLakeDatabaseDataSourcesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4223,8 +4223,8 @@ export interface AILakeApiInterface {
     listAiLakeDatabaseDataSources(requestParameters: AILakeApiListAiLakeDatabaseDataSourcesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiListDocumentDataSourceInfo>;
 
     /**
-     * (BETA) Lists database instances in the organization\'s AI Lake.
-     * @summary (BETA) List AI Lake Database instances
+     * Lists database instances in the organization\'s AI Lake.
+     * @summary List AI Lake Database instances
      * @param {AILakeApiListAiLakeDatabaseInstancesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4233,8 +4233,8 @@ export interface AILakeApiInterface {
     listAiLakeDatabaseInstances(requestParameters: AILakeApiListAiLakeDatabaseInstancesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiListDocumentDatabaseInstance>;
 
     /**
-     * (BETA) Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
-     * @summary (BETA) List registered AI Lake ObjectStorages
+     * Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
+     * @summary List registered AI Lake ObjectStorages
      * @param {AILakeApiListAiLakeObjectStoragesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4243,8 +4243,8 @@ export interface AILakeApiInterface {
     listAiLakeObjectStorages(requestParameters: AILakeApiListAiLakeObjectStoragesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiListDocumentObjectStorageInfo>;
 
     /**
-     * (BETA) Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
-     * @summary (BETA) List AI Lake services
+     * Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
+     * @summary List AI Lake services
      * @param {AILakeApiListAiLakeServicesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4253,8 +4253,8 @@ export interface AILakeApiInterface {
     listAiLakeServices(requestParameters: AILakeApiListAiLakeServicesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiListDocumentServiceInfo>;
 
     /**
-     * (BETA) Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
-     * @summary (BETA) Create a new AILake Database instance
+     * Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+     * @summary Create a new AILake Database instance
      * @param {AILakeApiProvisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4263,8 +4263,8 @@ export interface AILakeApiInterface {
     provisionAiLakeDatabaseInstance(requestParameters: AILakeApiProvisionAiLakeDatabaseInstanceRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * (BETA) Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
-     * @summary (BETA) Refresh an AI Lake data source
+     * Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
+     * @summary Refresh an AI Lake data source
      * @param {AILakeApiRefreshAiLakeDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4273,8 +4273,8 @@ export interface AILakeApiInterface {
     refreshAiLakeDataSource(requestParameters: AILakeApiRefreshAiLakeDataSourceRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * (BETA) Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
-     * @summary (BETA) Remove a data source from an AILake Database instance
+     * Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
+     * @summary Remove a data source from an AILake Database instance
      * @param {AILakeApiRemoveAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4283,8 +4283,8 @@ export interface AILakeApiInterface {
     removeAiLakeDatabaseDataSource(requestParameters: AILakeApiRemoveAiLakeDatabaseDataSourceRequest, options?: AxiosRequestConfig): AxiosPromise<RemoveDatabaseDataSourceResponse>;
 
     /**
-     * (BETA) Runs a specific AI Lake service command.
-     * @summary (BETA) Run an AI Lake services command
+     * Runs a specific AI Lake service command.
+     * @summary Run an AI Lake services command
      * @param {AILakeApiRunAiLakeServiceCommandRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4293,8 +4293,8 @@ export interface AILakeApiInterface {
     runAiLakeServiceCommand(requestParameters: AILakeApiRunAiLakeServiceCommandRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * (BETA) Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
-     * @summary (BETA) Update the data source of an AILake Database instance
+     * Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
+     * @summary Update the data source of an AILake Database instance
      * @param {AILakeApiUpdateAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4676,8 +4676,8 @@ export interface AILakeApiUpdateAiLakeDatabaseDataSourceRequest {
  */
 export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     /**
-     * (BETA) Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
-     * @summary (BETA) Add a data source to an AILake Database instance
+     * Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
+     * @summary Add a data source to an AILake Database instance
      * @param {AILakeApiAddAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4700,8 +4700,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
-     * @summary (BETA) Delete an existing AILake Database instance
+     * Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+     * @summary Delete an existing AILake Database instance
      * @param {AILakeApiDeprovisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4712,8 +4712,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
-     * @summary (BETA) Get the specified AILake Database instance
+     * Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
+     * @summary Get the specified AILake Database instance
      * @param {AILakeApiGetAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4724,8 +4724,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Retrieves details of a Long Running Operation specified by the operation-id.
-     * @summary (BETA) Get Long Running Operation details
+     * Retrieves details of a Long Running Operation specified by the operation-id.
+     * @summary Get Long Running Operation details
      * @param {AILakeApiGetAiLakeOperationRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4736,8 +4736,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
-     * @summary (BETA) Get AI Lake service status
+     * Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
+     * @summary Get AI Lake service status
      * @param {AILakeApiGetAiLakeServiceStatusRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4748,8 +4748,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Returns data source associations for the specified AI Lake database instance.
-     * @summary (BETA) List data sources of an AILake Database instance
+     * Returns data source associations for the specified AI Lake database instance.
+     * @summary List data sources of an AILake Database instance
      * @param {AILakeApiListAiLakeDatabaseDataSourcesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4760,8 +4760,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Lists database instances in the organization\'s AI Lake.
-     * @summary (BETA) List AI Lake Database instances
+     * Lists database instances in the organization\'s AI Lake.
+     * @summary List AI Lake Database instances
      * @param {AILakeApiListAiLakeDatabaseInstancesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4772,8 +4772,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
-     * @summary (BETA) List registered AI Lake ObjectStorages
+     * Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
+     * @summary List registered AI Lake ObjectStorages
      * @param {AILakeApiListAiLakeObjectStoragesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4784,8 +4784,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
-     * @summary (BETA) List AI Lake services
+     * Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
+     * @summary List AI Lake services
      * @param {AILakeApiListAiLakeServicesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4796,8 +4796,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
-     * @summary (BETA) Create a new AILake Database instance
+     * Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+     * @summary Create a new AILake Database instance
      * @param {AILakeApiProvisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4808,8 +4808,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
-     * @summary (BETA) Refresh an AI Lake data source
+     * Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
+     * @summary Refresh an AI Lake data source
      * @param {AILakeApiRefreshAiLakeDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4820,8 +4820,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
-     * @summary (BETA) Remove a data source from an AILake Database instance
+     * Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
+     * @summary Remove a data source from an AILake Database instance
      * @param {AILakeApiRemoveAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4832,8 +4832,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Runs a specific AI Lake service command.
-     * @summary (BETA) Run an AI Lake services command
+     * Runs a specific AI Lake service command.
+     * @summary Run an AI Lake services command
      * @param {AILakeApiRunAiLakeServiceCommandRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4844,8 +4844,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
     }
 
     /**
-     * (BETA) Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
-     * @summary (BETA) Update the data source of an AILake Database instance
+     * Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
+     * @summary Update the data source of an AILake Database instance
      * @param {AILakeApiUpdateAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4859,8 +4859,8 @@ export class AILakeApi extends BaseAPI implements AILakeApiInterface {
 
 // AILakeDatabasesApi FP - AILakeDatabasesApiAxiosParamCreator
 /**
- * (BETA) Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
- * @summary (BETA) Add a data source to an AILake Database instance
+ * Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
+ * @summary Add a data source to an AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {AddDatabaseDataSourceRequest} addDatabaseDataSourceRequest 
  * @param {*} [options] Override http request option.
@@ -4994,8 +4994,8 @@ export async function AILakeDatabasesApiAxiosParamCreator_AnalyzeStatistics(
 
 // AILakeDatabasesApi FP - AILakeDatabasesApiAxiosParamCreator
 /**
- * (BETA) Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
- * @summary (BETA) Delete an existing AILake Database instance
+ * Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+ * @summary Delete an existing AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {boolean} [cascade] Drop every table in the database before the database itself.
  * @param {string} [operationId] 
@@ -5052,8 +5052,8 @@ export async function AILakeDatabasesApiAxiosParamCreator_DeprovisionAiLakeDatab
 
 // AILakeDatabasesApi FP - AILakeDatabasesApiAxiosParamCreator
 /**
- * (BETA) Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
- * @summary (BETA) Get the specified AILake Database instance
+ * Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
+ * @summary Get the specified AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
@@ -5100,8 +5100,8 @@ export async function AILakeDatabasesApiAxiosParamCreator_GetAiLakeDatabaseInsta
 
 // AILakeDatabasesApi FP - AILakeDatabasesApiAxiosParamCreator
 /**
- * (BETA) Returns data source associations for the specified AI Lake database instance.
- * @summary (BETA) List data sources of an AILake Database instance
+ * Returns data source associations for the specified AI Lake database instance.
+ * @summary List data sources of an AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {number} [page] Zero-based page number.
  * @param {number} [size] Number of items per page.
@@ -5163,8 +5163,8 @@ export async function AILakeDatabasesApiAxiosParamCreator_ListAiLakeDatabaseData
 
 // AILakeDatabasesApi FP - AILakeDatabasesApiAxiosParamCreator
 /**
- * (BETA) Lists database instances in the organization\'s AI Lake.
- * @summary (BETA) List AI Lake Database instances
+ * Lists database instances in the organization\'s AI Lake.
+ * @summary List AI Lake Database instances
  * @param {number} [page] Zero-based page number.
  * @param {number} [size] Number of items per page.
  * @param {Array<string>} [metaInclude] 
@@ -5222,8 +5222,8 @@ export async function AILakeDatabasesApiAxiosParamCreator_ListAiLakeDatabaseInst
 
 // AILakeDatabasesApi FP - AILakeDatabasesApiAxiosParamCreator
 /**
- * (BETA) Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
- * @summary (BETA) List registered AI Lake ObjectStorages
+ * Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
+ * @summary List registered AI Lake ObjectStorages
  * @param {number} [page] Zero-based page number.
  * @param {number} [size] Number of items per page.
  * @param {Array<string>} [metaInclude] 
@@ -5281,8 +5281,8 @@ export async function AILakeDatabasesApiAxiosParamCreator_ListAiLakeObjectStorag
 
 // AILakeDatabasesApi FP - AILakeDatabasesApiAxiosParamCreator
 /**
- * (BETA) Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
- * @summary (BETA) Create a new AILake Database instance
+ * Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+ * @summary Create a new AILake Database instance
  * @param {ProvisionDatabaseInstanceRequest} provisionDatabaseInstanceRequest 
  * @param {string} [operationId] 
  * @param {*} [options] Override http request option.
@@ -5347,8 +5347,8 @@ export async function AILakeDatabasesApiAxiosParamCreator_ProvisionAiLakeDatabas
 
 // AILakeDatabasesApi FP - AILakeDatabasesApiAxiosParamCreator
 /**
- * (BETA) Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
- * @summary (BETA) Refresh an AI Lake data source
+ * Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
+ * @summary Refresh an AI Lake data source
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {string} dataSourceId Data source identifier.
  * @param {string} [operationId] 
@@ -5404,8 +5404,8 @@ export async function AILakeDatabasesApiAxiosParamCreator_RefreshAiLakeDataSourc
 
 // AILakeDatabasesApi FP - AILakeDatabasesApiAxiosParamCreator
 /**
- * (BETA) Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
- * @summary (BETA) Remove a data source from an AILake Database instance
+ * Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
+ * @summary Remove a data source from an AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {string} dataSourceId Identifier of the data source to remove.
  * @param {*} [options] Override http request option.
@@ -5456,8 +5456,8 @@ export async function AILakeDatabasesApiAxiosParamCreator_RemoveAiLakeDatabaseDa
 
 // AILakeDatabasesApi FP - AILakeDatabasesApiAxiosParamCreator
 /**
- * (BETA) Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
- * @summary (BETA) Update the data source of an AILake Database instance
+ * Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
+ * @summary Update the data source of an AILake Database instance
  * @param {string} instanceId Database instance identifier. Accepts the database name (preferred) or UUID.
  * @param {UpdateDatabaseDataSourceRequest} updateDatabaseDataSourceRequest 
  * @param {*} [options] Override http request option.
@@ -5522,8 +5522,8 @@ export async function AILakeDatabasesApiAxiosParamCreator_UpdateAiLakeDatabaseDa
 
 // AILakeDatabasesApi Api FP
 /**
- * (BETA) Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
- * @summary (BETA) Add a data source to an AILake Database instance
+ * Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
+ * @summary Add a data source to an AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeDatabasesApiAddAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
@@ -5574,8 +5574,8 @@ export async function AILakeDatabasesApi_AnalyzeStatistics(
 
 // AILakeDatabasesApi Api FP
 /**
- * (BETA) Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
- * @summary (BETA) Delete an existing AILake Database instance
+ * Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+ * @summary Delete an existing AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeDatabasesApiDeprovisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
@@ -5600,8 +5600,8 @@ export async function AILakeDatabasesApi_DeprovisionAiLakeDatabaseInstance(
 
 // AILakeDatabasesApi Api FP
 /**
- * (BETA) Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
- * @summary (BETA) Get the specified AILake Database instance
+ * Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
+ * @summary Get the specified AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeDatabasesApiGetAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
@@ -5626,8 +5626,8 @@ export async function AILakeDatabasesApi_GetAiLakeDatabaseInstance(
 
 // AILakeDatabasesApi Api FP
 /**
- * (BETA) Returns data source associations for the specified AI Lake database instance.
- * @summary (BETA) List data sources of an AILake Database instance
+ * Returns data source associations for the specified AI Lake database instance.
+ * @summary List data sources of an AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeDatabasesApiListAiLakeDatabaseDataSourcesRequest} requestParameters Request parameters.
@@ -5652,8 +5652,8 @@ export async function AILakeDatabasesApi_ListAiLakeDatabaseDataSources(
 
 // AILakeDatabasesApi Api FP
 /**
- * (BETA) Lists database instances in the organization\'s AI Lake.
- * @summary (BETA) List AI Lake Database instances
+ * Lists database instances in the organization\'s AI Lake.
+ * @summary List AI Lake Database instances
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeDatabasesApiListAiLakeDatabaseInstancesRequest} requestParameters Request parameters.
@@ -5678,8 +5678,8 @@ export async function AILakeDatabasesApi_ListAiLakeDatabaseInstances(
 
 // AILakeDatabasesApi Api FP
 /**
- * (BETA) Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
- * @summary (BETA) List registered AI Lake ObjectStorages
+ * Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
+ * @summary List registered AI Lake ObjectStorages
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeDatabasesApiListAiLakeObjectStoragesRequest} requestParameters Request parameters.
@@ -5704,8 +5704,8 @@ export async function AILakeDatabasesApi_ListAiLakeObjectStorages(
 
 // AILakeDatabasesApi Api FP
 /**
- * (BETA) Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
- * @summary (BETA) Create a new AILake Database instance
+ * Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+ * @summary Create a new AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeDatabasesApiProvisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
@@ -5730,8 +5730,8 @@ export async function AILakeDatabasesApi_ProvisionAiLakeDatabaseInstance(
 
 // AILakeDatabasesApi Api FP
 /**
- * (BETA) Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
- * @summary (BETA) Refresh an AI Lake data source
+ * Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
+ * @summary Refresh an AI Lake data source
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeDatabasesApiRefreshAiLakeDataSourceRequest} requestParameters Request parameters.
@@ -5756,8 +5756,8 @@ export async function AILakeDatabasesApi_RefreshAiLakeDataSource(
 
 // AILakeDatabasesApi Api FP
 /**
- * (BETA) Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
- * @summary (BETA) Remove a data source from an AILake Database instance
+ * Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
+ * @summary Remove a data source from an AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeDatabasesApiRemoveAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
@@ -5782,8 +5782,8 @@ export async function AILakeDatabasesApi_RemoveAiLakeDatabaseDataSource(
 
 // AILakeDatabasesApi Api FP
 /**
- * (BETA) Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
- * @summary (BETA) Update the data source of an AILake Database instance
+ * Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
+ * @summary Update the data source of an AILake Database instance
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeDatabasesApiUpdateAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
@@ -5813,8 +5813,8 @@ export async function AILakeDatabasesApi_UpdateAiLakeDatabaseDataSource(
  */
 export interface AILakeDatabasesApiInterface {
     /**
-     * (BETA) Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
-     * @summary (BETA) Add a data source to an AILake Database instance
+     * Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
+     * @summary Add a data source to an AILake Database instance
      * @param {AILakeDatabasesApiAddAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -5833,8 +5833,8 @@ export interface AILakeDatabasesApiInterface {
     analyzeStatistics(requestParameters: AILakeDatabasesApiAnalyzeStatisticsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * (BETA) Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
-     * @summary (BETA) Delete an existing AILake Database instance
+     * Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+     * @summary Delete an existing AILake Database instance
      * @param {AILakeDatabasesApiDeprovisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -5843,8 +5843,8 @@ export interface AILakeDatabasesApiInterface {
     deprovisionAiLakeDatabaseInstance(requestParameters: AILakeDatabasesApiDeprovisionAiLakeDatabaseInstanceRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * (BETA) Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
-     * @summary (BETA) Get the specified AILake Database instance
+     * Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
+     * @summary Get the specified AILake Database instance
      * @param {AILakeDatabasesApiGetAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -5853,8 +5853,8 @@ export interface AILakeDatabasesApiInterface {
     getAiLakeDatabaseInstance(requestParameters: AILakeDatabasesApiGetAiLakeDatabaseInstanceRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiDocumentDatabaseInstance>;
 
     /**
-     * (BETA) Returns data source associations for the specified AI Lake database instance.
-     * @summary (BETA) List data sources of an AILake Database instance
+     * Returns data source associations for the specified AI Lake database instance.
+     * @summary List data sources of an AILake Database instance
      * @param {AILakeDatabasesApiListAiLakeDatabaseDataSourcesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -5863,8 +5863,8 @@ export interface AILakeDatabasesApiInterface {
     listAiLakeDatabaseDataSources(requestParameters: AILakeDatabasesApiListAiLakeDatabaseDataSourcesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiListDocumentDataSourceInfo>;
 
     /**
-     * (BETA) Lists database instances in the organization\'s AI Lake.
-     * @summary (BETA) List AI Lake Database instances
+     * Lists database instances in the organization\'s AI Lake.
+     * @summary List AI Lake Database instances
      * @param {AILakeDatabasesApiListAiLakeDatabaseInstancesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -5873,8 +5873,8 @@ export interface AILakeDatabasesApiInterface {
     listAiLakeDatabaseInstances(requestParameters: AILakeDatabasesApiListAiLakeDatabaseInstancesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiListDocumentDatabaseInstance>;
 
     /**
-     * (BETA) Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
-     * @summary (BETA) List registered AI Lake ObjectStorages
+     * Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
+     * @summary List registered AI Lake ObjectStorages
      * @param {AILakeDatabasesApiListAiLakeObjectStoragesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -5883,8 +5883,8 @@ export interface AILakeDatabasesApiInterface {
     listAiLakeObjectStorages(requestParameters: AILakeDatabasesApiListAiLakeObjectStoragesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiListDocumentObjectStorageInfo>;
 
     /**
-     * (BETA) Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
-     * @summary (BETA) Create a new AILake Database instance
+     * Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+     * @summary Create a new AILake Database instance
      * @param {AILakeDatabasesApiProvisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -5893,8 +5893,8 @@ export interface AILakeDatabasesApiInterface {
     provisionAiLakeDatabaseInstance(requestParameters: AILakeDatabasesApiProvisionAiLakeDatabaseInstanceRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * (BETA) Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
-     * @summary (BETA) Refresh an AI Lake data source
+     * Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
+     * @summary Refresh an AI Lake data source
      * @param {AILakeDatabasesApiRefreshAiLakeDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -5903,8 +5903,8 @@ export interface AILakeDatabasesApiInterface {
     refreshAiLakeDataSource(requestParameters: AILakeDatabasesApiRefreshAiLakeDataSourceRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * (BETA) Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
-     * @summary (BETA) Remove a data source from an AILake Database instance
+     * Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
+     * @summary Remove a data source from an AILake Database instance
      * @param {AILakeDatabasesApiRemoveAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -5913,8 +5913,8 @@ export interface AILakeDatabasesApiInterface {
     removeAiLakeDatabaseDataSource(requestParameters: AILakeDatabasesApiRemoveAiLakeDatabaseDataSourceRequest, options?: AxiosRequestConfig): AxiosPromise<RemoveDatabaseDataSourceResponse>;
 
     /**
-     * (BETA) Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
-     * @summary (BETA) Update the data source of an AILake Database instance
+     * Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
+     * @summary Update the data source of an AILake Database instance
      * @param {AILakeDatabasesApiUpdateAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6205,8 +6205,8 @@ export interface AILakeDatabasesApiUpdateAiLakeDatabaseDataSourceRequest {
  */
 export class AILakeDatabasesApi extends BaseAPI implements AILakeDatabasesApiInterface {
     /**
-     * (BETA) Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
-     * @summary (BETA) Add a data source to an AILake Database instance
+     * Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.
+     * @summary Add a data source to an AILake Database instance
      * @param {AILakeDatabasesApiAddAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6229,8 +6229,8 @@ export class AILakeDatabasesApi extends BaseAPI implements AILakeDatabasesApiInt
     }
 
     /**
-     * (BETA) Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
-     * @summary (BETA) Delete an existing AILake Database instance
+     * Deletes an existing database in the organization\'s AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+     * @summary Delete an existing AILake Database instance
      * @param {AILakeDatabasesApiDeprovisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6241,8 +6241,8 @@ export class AILakeDatabasesApi extends BaseAPI implements AILakeDatabasesApiInt
     }
 
     /**
-     * (BETA) Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
-     * @summary (BETA) Get the specified AILake Database instance
+     * Retrieve details of the specified AI Lake database instance in the organization\'s AI Lake.
+     * @summary Get the specified AILake Database instance
      * @param {AILakeDatabasesApiGetAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6253,8 +6253,8 @@ export class AILakeDatabasesApi extends BaseAPI implements AILakeDatabasesApiInt
     }
 
     /**
-     * (BETA) Returns data source associations for the specified AI Lake database instance.
-     * @summary (BETA) List data sources of an AILake Database instance
+     * Returns data source associations for the specified AI Lake database instance.
+     * @summary List data sources of an AILake Database instance
      * @param {AILakeDatabasesApiListAiLakeDatabaseDataSourcesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6265,8 +6265,8 @@ export class AILakeDatabasesApi extends BaseAPI implements AILakeDatabasesApiInt
     }
 
     /**
-     * (BETA) Lists database instances in the organization\'s AI Lake.
-     * @summary (BETA) List AI Lake Database instances
+     * Lists database instances in the organization\'s AI Lake.
+     * @summary List AI Lake Database instances
      * @param {AILakeDatabasesApiListAiLakeDatabaseInstancesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6277,8 +6277,8 @@ export class AILakeDatabasesApi extends BaseAPI implements AILakeDatabasesApiInt
     }
 
     /**
-     * (BETA) Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
-     * @summary (BETA) List registered AI Lake ObjectStorages
+     * Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.
+     * @summary List registered AI Lake ObjectStorages
      * @param {AILakeDatabasesApiListAiLakeObjectStoragesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6289,8 +6289,8 @@ export class AILakeDatabasesApi extends BaseAPI implements AILakeDatabasesApiInt
     }
 
     /**
-     * (BETA) Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
-     * @summary (BETA) Create a new AILake Database instance
+     * Creates a new database in the organization\'s AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.
+     * @summary Create a new AILake Database instance
      * @param {AILakeDatabasesApiProvisionAiLakeDatabaseInstanceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6301,8 +6301,8 @@ export class AILakeDatabasesApi extends BaseAPI implements AILakeDatabasesApiInt
     }
 
     /**
-     * (BETA) Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
-     * @summary (BETA) Refresh an AI Lake data source
+     * Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.
+     * @summary Refresh an AI Lake data source
      * @param {AILakeDatabasesApiRefreshAiLakeDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6313,8 +6313,8 @@ export class AILakeDatabasesApi extends BaseAPI implements AILakeDatabasesApiInt
     }
 
     /**
-     * (BETA) Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
-     * @summary (BETA) Remove a data source from an AILake Database instance
+     * Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.
+     * @summary Remove a data source from an AILake Database instance
      * @param {AILakeDatabasesApiRemoveAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6325,8 +6325,8 @@ export class AILakeDatabasesApi extends BaseAPI implements AILakeDatabasesApiInt
     }
 
     /**
-     * (BETA) Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
-     * @summary (BETA) Update the data source of an AILake Database instance
+     * Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.
+     * @summary Update the data source of an AILake Database instance
      * @param {AILakeDatabasesApiUpdateAiLakeDatabaseDataSourceRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6340,8 +6340,8 @@ export class AILakeDatabasesApi extends BaseAPI implements AILakeDatabasesApiInt
 
 // AILakeServicesOperationsApi FP - AILakeServicesOperationsApiAxiosParamCreator
 /**
- * (BETA) Retrieves details of a Long Running Operation specified by the operation-id.
- * @summary (BETA) Get Long Running Operation details
+ * Retrieves details of a Long Running Operation specified by the operation-id.
+ * @summary Get Long Running Operation details
  * @param {string} operationId Operation ID
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
@@ -6388,8 +6388,8 @@ export async function AILakeServicesOperationsApiAxiosParamCreator_GetAiLakeOper
 
 // AILakeServicesOperationsApi FP - AILakeServicesOperationsApiAxiosParamCreator
 /**
- * (BETA) Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
- * @summary (BETA) Get AI Lake service status
+ * Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
+ * @summary Get AI Lake service status
  * @param {string} serviceId 
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
@@ -6436,8 +6436,8 @@ export async function AILakeServicesOperationsApiAxiosParamCreator_GetAiLakeServ
 
 // AILakeServicesOperationsApi FP - AILakeServicesOperationsApiAxiosParamCreator
 /**
- * (BETA) Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
- * @summary (BETA) List AI Lake services
+ * Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
+ * @summary List AI Lake services
  * @param {number} [page] Zero-based page number.
  * @param {number} [size] Number of items per page.
  * @param {Array<string>} [metaInclude] 
@@ -6495,8 +6495,8 @@ export async function AILakeServicesOperationsApiAxiosParamCreator_ListAiLakeSer
 
 // AILakeServicesOperationsApi FP - AILakeServicesOperationsApiAxiosParamCreator
 /**
- * (BETA) Runs a specific AI Lake service command.
- * @summary (BETA) Run an AI Lake services command
+ * Runs a specific AI Lake service command.
+ * @summary Run an AI Lake services command
  * @param {string} serviceId 
  * @param {string} commandName 
  * @param {RunServiceCommandRequest} runServiceCommandRequest 
@@ -6570,8 +6570,8 @@ export async function AILakeServicesOperationsApiAxiosParamCreator_RunAiLakeServ
 
 // AILakeServicesOperationsApi Api FP
 /**
- * (BETA) Retrieves details of a Long Running Operation specified by the operation-id.
- * @summary (BETA) Get Long Running Operation details
+ * Retrieves details of a Long Running Operation specified by the operation-id.
+ * @summary Get Long Running Operation details
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeServicesOperationsApiGetAiLakeOperationRequest} requestParameters Request parameters.
@@ -6596,8 +6596,8 @@ export async function AILakeServicesOperationsApi_GetAiLakeOperation(
 
 // AILakeServicesOperationsApi Api FP
 /**
- * (BETA) Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
- * @summary (BETA) Get AI Lake service status
+ * Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
+ * @summary Get AI Lake service status
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeServicesOperationsApiGetAiLakeServiceStatusRequest} requestParameters Request parameters.
@@ -6622,8 +6622,8 @@ export async function AILakeServicesOperationsApi_GetAiLakeServiceStatus(
 
 // AILakeServicesOperationsApi Api FP
 /**
- * (BETA) Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
- * @summary (BETA) List AI Lake services
+ * Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
+ * @summary List AI Lake services
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeServicesOperationsApiListAiLakeServicesRequest} requestParameters Request parameters.
@@ -6648,8 +6648,8 @@ export async function AILakeServicesOperationsApi_ListAiLakeServices(
 
 // AILakeServicesOperationsApi Api FP
 /**
- * (BETA) Runs a specific AI Lake service command.
- * @summary (BETA) Run an AI Lake services command
+ * Runs a specific AI Lake service command.
+ * @summary Run an AI Lake services command
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
  * @param {AILakeServicesOperationsApiRunAiLakeServiceCommandRequest} requestParameters Request parameters.
@@ -6679,8 +6679,8 @@ export async function AILakeServicesOperationsApi_RunAiLakeServiceCommand(
  */
 export interface AILakeServicesOperationsApiInterface {
     /**
-     * (BETA) Retrieves details of a Long Running Operation specified by the operation-id.
-     * @summary (BETA) Get Long Running Operation details
+     * Retrieves details of a Long Running Operation specified by the operation-id.
+     * @summary Get Long Running Operation details
      * @param {AILakeServicesOperationsApiGetAiLakeOperationRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6689,8 +6689,8 @@ export interface AILakeServicesOperationsApiInterface {
     getAiLakeOperation(requestParameters: AILakeServicesOperationsApiGetAiLakeOperationRequest, options?: AxiosRequestConfig): AxiosPromise<GetAiLakeOperation200Response>;
 
     /**
-     * (BETA) Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
-     * @summary (BETA) Get AI Lake service status
+     * Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
+     * @summary Get AI Lake service status
      * @param {AILakeServicesOperationsApiGetAiLakeServiceStatusRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6699,8 +6699,8 @@ export interface AILakeServicesOperationsApiInterface {
     getAiLakeServiceStatus(requestParameters: AILakeServicesOperationsApiGetAiLakeServiceStatusRequest, options?: AxiosRequestConfig): AxiosPromise<GetServiceStatusResponse>;
 
     /**
-     * (BETA) Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
-     * @summary (BETA) List AI Lake services
+     * Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
+     * @summary List AI Lake services
      * @param {AILakeServicesOperationsApiListAiLakeServicesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6709,8 +6709,8 @@ export interface AILakeServicesOperationsApiInterface {
     listAiLakeServices(requestParameters: AILakeServicesOperationsApiListAiLakeServicesRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiListDocumentServiceInfo>;
 
     /**
-     * (BETA) Runs a specific AI Lake service command.
-     * @summary (BETA) Run an AI Lake services command
+     * Runs a specific AI Lake service command.
+     * @summary Run an AI Lake services command
      * @param {AILakeServicesOperationsApiRunAiLakeServiceCommandRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6819,8 +6819,8 @@ export interface AILakeServicesOperationsApiRunAiLakeServiceCommandRequest {
  */
 export class AILakeServicesOperationsApi extends BaseAPI implements AILakeServicesOperationsApiInterface {
     /**
-     * (BETA) Retrieves details of a Long Running Operation specified by the operation-id.
-     * @summary (BETA) Get Long Running Operation details
+     * Retrieves details of a Long Running Operation specified by the operation-id.
+     * @summary Get Long Running Operation details
      * @param {AILakeServicesOperationsApiGetAiLakeOperationRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6831,8 +6831,8 @@ export class AILakeServicesOperationsApi extends BaseAPI implements AILakeServic
     }
 
     /**
-     * (BETA) Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
-     * @summary (BETA) Get AI Lake service status
+     * Returns the status of a service in the organization\'s AI Lake. The status is controller-specific (e.g., available commands, readiness).
+     * @summary Get AI Lake service status
      * @param {AILakeServicesOperationsApiGetAiLakeServiceStatusRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6843,8 +6843,8 @@ export class AILakeServicesOperationsApi extends BaseAPI implements AILakeServic
     }
 
     /**
-     * (BETA) Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
-     * @summary (BETA) List AI Lake services
+     * Lists services configured for the organization\'s AI Lake. Returns only non-sensitive fields (id, name).
+     * @summary List AI Lake services
      * @param {AILakeServicesOperationsApiListAiLakeServicesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -6855,8 +6855,8 @@ export class AILakeServicesOperationsApi extends BaseAPI implements AILakeServic
     }
 
     /**
-     * (BETA) Runs a specific AI Lake service command.
-     * @summary (BETA) Run an AI Lake services command
+     * Runs a specific AI Lake service command.
+     * @summary Run an AI Lake services command
      * @param {AILakeServicesOperationsApiRunAiLakeServiceCommandRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

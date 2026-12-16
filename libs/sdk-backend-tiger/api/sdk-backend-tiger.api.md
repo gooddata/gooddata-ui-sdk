@@ -1019,6 +1019,10 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
+    readonly enableCustomFiscalCalendars: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
     readonly enableSecondGranularities: {
         type: "BOOLEAN";
         defaultValue: boolean;

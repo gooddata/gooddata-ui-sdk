@@ -1,0 +1,283 @@
+// (C) 2026 GoodData Corporation
+
+.gd-ui-kit-fiscal-calendar-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gd-spacing-20px);
+    // The dialog takes at most 85% of the viewport height; the card around it adds its own padding.
+    max-height: calc(85vh - 2 * var(--gd-spacing-20px));
+    font-size: 14px;
+
+    &__header {
+        display: flex;
+        align-items: center;
+        gap: var(--gd-spacing-10px);
+        flex-shrink: 0;
+        height: 26px;
+    }
+
+    &__name {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        font-family: inherit;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 26px;
+        color: var(--gd-palette-complementary-8);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        // The shared editable label: a label that turns into a field while it is being edited.
+        // Intentional coupling: its inner parts are restyled to carry the heading typography.
+        // Repeated selector: these rules must win over the label's own sizing whatever the stylesheet order.
+        &--editable#{&}--editable {
+            flex: 0 1 auto;
+            box-sizing: border-box;
+            width: fit-content;
+            // Fixed, so that the label and the field have the same height and the identifier does not move.
+            height: 26px;
+            min-width: 0;
+            max-width: 50%;
+            line-height: 24px;
+
+            &.placeholder {
+                color: var(--gd-palette-complementary-6);
+            }
+
+            // While it is edited the field is wider than its text, like the title of a dataset.
+            &.is-editing {
+                flex: 1 1 auto;
+                width: 100%;
+            }
+
+            .gd-editable-label-inner {
+                min-width: 0;
+                height: 24px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            textarea {
+                // The field fills the label; the autosize height of the shared component is not wanted.
+                width: 100% !important; // stylelint-disable-line declaration-no-important
+                height: 24px !important; // stylelint-disable-line declaration-no-important
+                font-family: inherit;
+                font-weight: inherit;
+                color: inherit;
+                white-space: nowrap;
+            }
+        }
+    }
+
+    &__hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    &__id {
+        flex: 1 1 0;
+        min-width: 0;
+        margin-left: var(--gd-spacing-10px);
+        line-height: 23px;
+        // Sits on the baseline of the larger name next to it.
+        align-self: flex-end;
+        color: var(--gd-palette-complementary-6);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__close {
+        display: inline-flex;
+        flex-shrink: 0;
+        // The button box is larger than its 18px cross; pull it back so the cross meets the edge.
+        margin: -3px -7px -3px 0;
+    }
+
+    &__content {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        gap: var(--gd-spacing-20px);
+        min-height: 0;
+    }
+
+    &__section {
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        gap: var(--gd-spacing-10px);
+
+        // The part that takes the leftover height and scrolls when the dialog is too tall.
+        &--scrollable {
+            flex: 1 1 auto;
+            min-height: 100px;
+            overflow: hidden auto;
+            overscroll-behavior: contain;
+            // The scrollbar lives in the dialog's padding, so the content keeps its full width.
+            margin-right: calc(-1 * var(--gd-spacing-20px));
+            padding-right: var(--gd-spacing-20px);
+
+            > * {
+                flex-shrink: 0;
+            }
+        }
+    }
+
+    // Stays at the top while its section scrolls beneath it, until the next heading replaces it.
+    &__section-heading {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: var(--gd-spacing-5px);
+        flex-shrink: 0;
+        min-height: 23px;
+        background: var(--gd-palette-complementary-0);
+    }
+
+    &__section-title {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 23px;
+        text-transform: uppercase;
+        color: var(--gd-palette-complementary-6);
+        flex-shrink: 0;
+    }
+
+    &__section-rule {
+        flex: 1 1 auto;
+        height: 1px;
+        margin-left: var(--gd-spacing-5px);
+        background: var(--gd-palette-complementary-3);
+    }
+
+    &__groups {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gd-spacing-20px);
+    }
+
+    &__group,
+    &__field {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--gd-spacing-20px);
+    }
+
+    &__label {
+        flex: 0 0 110px;
+        line-height: 27px;
+        color: var(--gd-palette-complementary-7);
+    }
+
+    &__rows {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gd-spacing-10px);
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: var(--gd-spacing-10px);
+        min-height: 27px;
+    }
+
+    &__row-title {
+        flex: 0 0 180px;
+        color: var(--gd-palette-complementary-8);
+    }
+
+    &__prefix {
+        flex: 0 0 60px;
+        min-width: 0;
+    }
+
+    &__preview {
+        color: var(--gd-palette-complementary-6);
+        white-space: nowrap;
+    }
+
+    // Shows two data mappings at most; more of them scroll, so the granularities keep their height.
+    &__mappings {
+        max-height: 296px;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        // The scrollbar lives in the dialog's padding, so the content keeps its full width.
+        margin-right: calc(-1 * var(--gd-spacing-20px));
+        padding-right: var(--gd-spacing-20px);
+    }
+
+    &__mapping {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--gd-spacing-10px);
+
+        & + & {
+            margin-top: var(--gd-spacing-10px);
+            padding-top: var(--gd-spacing-20px);
+            border-top: 1px solid var(--gd-palette-complementary-3);
+        }
+    }
+
+    &__mapping-fields {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gd-spacing-10px);
+    }
+
+    &__field-control {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gd-spacing-5px);
+        width: 240px;
+
+        // Same height as the text fields it sits between.
+        .gd-ui-kit-searchable-select__button {
+            height: var(--gd-button-S);
+            font-size: 13px;
+        }
+    }
+
+    &__error {
+        font-size: 12px;
+        line-height: 17px;
+        white-space: nowrap;
+        color: var(--gd-palette-error-base);
+    }
+
+    &__footer {
+        display: flex;
+        align-items: center;
+        gap: var(--gd-spacing-10px);
+        flex-shrink: 0;
+        padding-top: var(--gd-spacing-20px);
+        border-top: 1px solid var(--gd-palette-complementary-3);
+    }
+
+    &__help {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    &__actions {
+        display: flex;
+        gap: var(--gd-spacing-10px);
+        margin-left: auto;
+    }
+}

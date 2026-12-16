@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 
 import { isCatalogCollectionFolder, serializeObjRef } from "@gooddata/sdk-model";
 import { type CatalogCollectionTreeNode, type ICatalogCollectionTree } from "@gooddata/sdk-ui-ext";
@@ -11,7 +11,6 @@ import { CatalogGroup } from "./CatalogGroup.js";
 import { type ICatalogListRow } from "./CatalogList.js";
 import { CatalogListItemContainer } from "./item/CatalogListItemContainer.js";
 
-const TREE_LEVEL_INDENT = 16;
 export const CATCH_ALL_KEY = "catalogCollectionCatchAll";
 
 interface ICollectionTreeRowsInput {
@@ -89,5 +88,9 @@ interface ICollectionTreeRowProps {
 }
 
 function CollectionTreeRow({ depth, children }: ICollectionTreeRowProps) {
-    return <div style={{ paddingLeft: depth * TREE_LEVEL_INDENT }}>{children}</div>;
+    return (
+        <div className="adi-catalog-tree-row" style={{ "--adi-catalog-tree-depth": depth } as CSSProperties}>
+            {children}
+        </div>
+    );
 }

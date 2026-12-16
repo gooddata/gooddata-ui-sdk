@@ -149,6 +149,18 @@ export interface IDeclarativeCalendar {
 }
 
 /**
+ * Calendar of the logical data model together with its identifier.
+ *
+ * @remarks
+ * The declarative model keys calendars by identifier; this is one calendar that stands on its own.
+ *
+ * @alpha
+ */
+export interface IFiscalCalendar extends IDeclarativeCalendar {
+    id: string;
+}
+
+/**
  * Definition of a calendar.
  *
  * @alpha

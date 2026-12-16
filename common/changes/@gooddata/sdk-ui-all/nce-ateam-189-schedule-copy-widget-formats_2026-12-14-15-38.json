@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: Behind the enableScheduledExportMultipleAttachments feature flag, a widget added to a scheduled export in the attachment picker starts with the formats and the format settings of the most recently added widget, or of the last widget of the schedule that is still on the dashboard when no widget was added yet or that one was removed. Widgets added together copy the same widget. Formats the new widget does not support are left out, and a widget left with no format starts as Snapshot (.png), as does the first widget of a schedule. The dashboard still starts as Snapshot (.pdf). The onAttachmentsSelect action of the dialog state follows the same rule. The screen reader announcement after Add counts the files the added widgets start with. With the flag off, the default dialog is unchanged.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "nikola.cech@gooddata.com"
+}

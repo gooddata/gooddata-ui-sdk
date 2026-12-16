@@ -1460,6 +1460,7 @@ export type {
     DeclarativeAggregationOperation,
     IDeclarativeLogicalModel,
     IDeclarativeCalendar,
+    IFiscalCalendar,
     DeclarativeCalendarDefinition,
     IDeclarativeCustomCalendarDefinition,
     IDeclarativeCalendarTableReference,

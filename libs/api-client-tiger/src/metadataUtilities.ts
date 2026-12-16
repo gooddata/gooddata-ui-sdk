@@ -17,6 +17,7 @@ import {
     type JsonApiExportDefinitionOutList,
     type JsonApiFactOutList,
     type JsonApiFilterContextOutList,
+    type JsonApiFiscalCalendarOutList,
     type JsonApiLabelOutList,
     type JsonApiMetricOutList,
     type JsonApiNotificationChannelIdentifierOutList,
@@ -194,7 +195,8 @@ export type MetadataGetEntitiesResult =
     | JsonApiUserDataFilterOutList
     | JsonApiWorkspaceDataFilterOutList
     | JsonApiNotificationChannelOutList
-    | JsonApiNotificationChannelIdentifierOutList;
+    | JsonApiNotificationChannelIdentifierOutList
+    | JsonApiFiscalCalendarOutList;
 
 /**
  * All API client getEntities* functions follow this signature.

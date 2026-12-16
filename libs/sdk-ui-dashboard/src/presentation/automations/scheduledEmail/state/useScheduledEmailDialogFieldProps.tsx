@@ -4,7 +4,6 @@ import { type KeyboardEvent, useCallback, useMemo } from "react";
 
 import {
     type DashboardAttachmentType,
-    type IInsight,
     type WidgetAttachmentType,
     insightVisualizationType,
     resolveCsvDelimiter,
@@ -27,14 +26,13 @@ import {
     type IScheduledEmailDialogWidgetAttachmentsProps,
 } from "../types.js";
 import { getDefaultCronExpression } from "../utils/cron.js";
-import { getDefaultPdfPageSize } from "../utils/pdfPageSize.js";
 import { TIMEZONE_DEFAULT } from "../utils/timezone.js";
 
 import { DASHBOARD_ATTACHMENT_ID, getScheduledEmailDialogAttachments } from "./attachments.js";
 import { useScheduledExportActions } from "./ScheduledExportActionsContext.js";
 import { useScheduledExportDraft } from "./ScheduledExportDraftContext.js";
 import { useScheduledExportFilters } from "./ScheduledExportFiltersContext.js";
-import { useScheduledEmailScopeWidget } from "./useScheduledEmailScopeWidget.js";
+import { useScheduledEmailDialogAttachmentsInput } from "./useScheduledEmailDialogAttachmentsInput.js";
 import { useScheduledExportAttachments } from "./useScheduledExportAttachments.js";
 import { useScheduledExportDialogValidity } from "./useScheduledExportDialogValidity.js";
 
@@ -255,68 +253,21 @@ export function useScheduledEmailDialogDashboardAttachmentsProps(): IScheduledEm
  * @beta
  */
 export function useScheduledEmailDialogAttachmentsProps(): IScheduledEmailDialogAttachmentsProps {
-    const {
-        settings,
-        features: { enableSlideshowExports, canExportTabular },
-    } = useAutomationsContext();
-    const {
-        exportTemplates,
-        isCrossFiltering,
-        dashboardTitle,
-        widget,
-        widgetTitle,
-        insight,
-        attachmentWidgets,
-        attachmentWidgetOptionGroups,
-    } = useScheduledEmailDialogContext();
+    const { settings } = useAutomationsContext();
+    const { exportTemplates, isCrossFiltering, dashboardTitle, attachmentWidgetOptionGroups } =
+        useScheduledEmailDialogContext();
     const { editedAutomation } = useScheduledExportDraft();
     const { onAttachmentChange, onAttachmentRemove, onAttachmentsSelect } = useScheduledExportActions();
     const { storeFilters } = useScheduledExportFilters();
-    const { widget: scopeWidget, insight: scopeInsight } = useScheduledEmailScopeWidget();
-    const storesFilters = (!!scopeWidget && !!scopeInsight) || storeFilters;
-
-    const isDataExportSupported = useCallback(
-        (widgetInsight: IInsight) => getInsightVisualizationMeta(widgetInsight, settings).supportsExport,
-        [settings],
-    );
+    const attachmentsInput = useScheduledEmailDialogAttachmentsInput(storeFilters);
 
     const attachments = useMemo(
         () =>
             getScheduledEmailDialogAttachments({
+                ...attachmentsInput,
                 exportDefinitions: editedAutomation.exportDefinitions,
-                dashboardTitle,
-                dialogWidget: widget
-                    ? {
-                          identifier: widget.identifier,
-                          ref: widget.ref,
-                          title: widgetTitle ?? widget.title,
-                          insight,
-                      }
-                    : undefined,
-                attachmentWidgets,
-                rules: {
-                    isSlidesExportEnabled: enableSlideshowExports,
-                    isAccessibilityModeEnabled: settings?.enableAccessibilityMode === true,
-                    isRawExportEnabled: settings?.enableRawExports === true,
-                    isTabularExportEnabled: canExportTabular,
-                },
-                isDataExportSupported,
-                storesFilters,
-                defaultPdfPageSize: getDefaultPdfPageSize(settings?.formatLocale),
             }),
-        [
-            editedAutomation.exportDefinitions,
-            dashboardTitle,
-            widget,
-            widgetTitle,
-            insight,
-            attachmentWidgets,
-            enableSlideshowExports,
-            settings,
-            canExportTabular,
-            isDataExportSupported,
-            storesFilters,
-        ],
+        [attachmentsInput, editedAutomation.exportDefinitions],
     );
 
     const attachmentOptionGroups = useMemo(

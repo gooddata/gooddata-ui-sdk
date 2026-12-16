@@ -20,6 +20,7 @@ import {
 import {
     DASHBOARD_ATTACHMENT_ID,
     type IScheduledEmailDialogAttachmentsInput,
+    getAddedWidgetAttachmentChange,
     getExportDefinitionAttachmentId,
     getScheduledEmailDialogAttachments,
     getWidgetAttachmentId,
@@ -156,6 +157,20 @@ describe("getScheduledEmailDialogAttachments", () => {
         expect(attachments.map(({ widgetRef }) => widgetRef)).toEqual([idRef("w-dialog"), undefined]);
         expect(attachments[0].selectableFormats).toContain("CSV");
         expect(attachments[1].selectableFormats).toEqual(["PNG"]);
+    });
+
+    it("lists the dialog's widget after the dashboard widgets when it is not one of them", () => {
+        const attachments = getAttachments({
+            dialogWidget: {
+                identifier: "w-dialog",
+                ref: idRef("w-dialog"),
+                title: "Dialog widget",
+                insight: lineInsight,
+            },
+            exportDefinitions: [widgetExport("w-dialog", "PNG"), widgetExport("w-table", "PNG")],
+        });
+
+        expect(attachments.map(({ id }) => id)).toEqual(["widget:w-table", "widget:w-dialog"]);
     });
 
     it("offers a chart the formats of its type and keeps a saved format that is no longer offered selectable", () => {
@@ -299,5 +314,153 @@ describe("withObjectExportSettings", () => {
 
     it("returns the automation as it is without settings and templates", () => {
         expect(withObjectExportSettings(automation, isOfW1, {})).toBe(automation);
+    });
+});
+
+describe("getAddedWidgetAttachmentChange", () => {
+    const barInsight = newInsight("insight-bar", "local:bar");
+    const attachmentWidgets = [
+        attachmentWidget("w-line", lineInsight),
+        attachmentWidget("w-table", tableInsight),
+        attachmentWidget("w-bar", barInsight),
+        attachmentWidget("w-table-2", tableInsight),
+    ];
+
+    const getChange = (
+        attachmentId: string,
+        exportDefinitions: ExportDefinition[],
+        lastAddedAttachmentId?: string,
+        overrides: Partial<IScheduledEmailDialogAttachmentsInput> = {},
+    ) => {
+        const input = { ...baseInput, attachmentWidgets, ...overrides, exportDefinitions };
+        return getAddedWidgetAttachmentChange(
+            attachmentId,
+            getScheduledEmailDialogAttachments(input),
+            lastAddedAttachmentId,
+            input,
+        );
+    };
+
+    it("copies the formats and the format settings of the most recently added widget", () => {
+        const change = getChange(
+            "widget:w-bar",
+            [
+                makeDashboardExportDefinition("XLSX"),
+                widgetExport("w-line", "PNG"),
+                widgetExport("w-line", "XLSX", { settings: { mergeHeaders: false, exportInfo: true } }),
+                widgetExport("w-table", "CSV"),
+            ],
+            "widget:w-line",
+        );
+
+        expect(change).toEqual({
+            formats: ["PNG", "XLSX"],
+            settings: { XLSX: { mergeHeaders: false, exportInfo: true } },
+            slidesTemplateIds: {},
+        });
+    });
+
+    it("copies the last widget in the pill order when no widget was added yet or the added one is gone", () => {
+        const exportDefinitions = [
+            widgetExport("w-table", "CSV"),
+            widgetExport("w-line", "PNG"),
+            makeDashboardExportDefinition("PDF"),
+        ];
+
+        expect(getChange("widget:w-bar", exportDefinitions).formats).toEqual(["CSV"]);
+        expect(getChange("widget:w-bar", exportDefinitions, "widget:w-removed").formats).toEqual(["CSV"]);
+    });
+
+    it("does not copy a widget that left the dashboard, which the pills list last", () => {
+        const exportDefinitions = [
+            widgetExport("w-gone", "CSV"),
+            widgetExport("w-line", "PNG"),
+            widgetExport("w-line", "XLSX"),
+        ];
+
+        expect(getChange("widget:w-bar", exportDefinitions).formats).toEqual(["PNG", "XLSX"]);
+        expect(getChange("widget:w-bar", [widgetExport("w-gone", "CSV")])).toEqual({ formats: ["PNG"] });
+    });
+
+    it("starts as Snapshot (.png) in a schedule without a widget, never copying the dashboard", () => {
+        expect(getChange("widget:w-bar", [])).toEqual({ formats: ["PNG"] });
+        expect(
+            getChange("widget:w-bar", [
+                makeDashboardExportDefinition("XLSX"),
+                makeDashboardExportDefinition("PPTX"),
+            ]),
+        ).toEqual({ formats: ["PNG"] });
+    });
+
+    it("leaves out the formats the new widget does not support, with their settings", () => {
+        const exportDefinitions = [
+            widgetExport("w-table", "PDF_TABULAR", {
+                settings: { pageSize: "LETTER", orientation: "landscape", exportInfo: false },
+            }),
+            widgetExport("w-table", "XLSX"),
+        ];
+        const xlsx = { mergeHeaders: true, exportInfo: true };
+
+        expect(getChange("widget:w-bar", exportDefinitions)).toEqual({
+            formats: ["XLSX"],
+            settings: { XLSX: xlsx },
+            slidesTemplateIds: {},
+        });
+        expect(getChange("widget:w-table-2", exportDefinitions)).toEqual({
+            formats: ["PDF_TABULAR", "XLSX"],
+            settings: {
+                PDF_TABULAR: { pageSize: "LETTER", orientation: "landscape", exportInfo: false },
+                XLSX: xlsx,
+            },
+            slidesTemplateIds: {},
+        });
+    });
+
+    it("starts as Snapshot (.png) when it supports none of the copied formats", () => {
+        expect(getChange("widget:w-bar", [widgetExport("w-table", "PDF_TABULAR")])).toEqual({
+            formats: ["PNG"],
+        });
+        expect(
+            getChange(
+                "widget:w-bar",
+                [widgetExport("w-table", "XLSX"), widgetExport("w-table", "CSV")],
+                undefined,
+                {
+                    isDataExportSupported: (insight) => insight !== barInsight,
+                },
+            ),
+        ).toEqual({ formats: ["PNG"] });
+    });
+
+    it("does not copy a format the workspace hides or does not offer", () => {
+        const exportDefinitions = [
+            widgetExport("w-line", "PNG"),
+            widgetExport("w-line", "PPTX"),
+            widgetExport("w-line", "CSV_RAW"),
+        ];
+
+        expect(
+            getChange("widget:w-bar", exportDefinitions, undefined, {
+                rules: { ...baseInput.rules, isSlidesExportEnabled: false, isRawExportEnabled: false },
+            }).formats,
+        ).toEqual(["PNG"]);
+        expect(
+            getChange("widget:w-bar", exportDefinitions, undefined, { storesFilters: false }).formats,
+        ).toEqual(["PNG", "PPTX"]);
+    });
+
+    it("copies a delimiter and an export template only where the copied widget sets one", () => {
+        const change = getChange("widget:w-bar", [
+            widgetExport("w-line", "PPTX", { templateId: "template-1" }),
+            widgetExport("w-line", "PDF"),
+            widgetExport("w-line", "CSV", { settings: { delimiter: ";" } }),
+            widgetExport("w-line", "CSV_RAW"),
+        ]);
+
+        expect(change).toStrictEqual({
+            formats: ["PPTX", "PDF", "CSV", "CSV_RAW"],
+            settings: { CSV: { delimiter: ";" } },
+            slidesTemplateIds: { PPTX: "template-1" },
+        });
     });
 });

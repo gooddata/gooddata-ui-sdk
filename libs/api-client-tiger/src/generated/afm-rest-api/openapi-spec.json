@@ -32,8 +32,8 @@
                     "AI Lake - Services & Operations",
                     "AI Lake"
                 ],
-                "summary": "(BETA) Run an AI Lake services command",
-                "description": "(BETA) Runs a specific AI Lake service command.",
+                "summary": "Run an AI Lake services command",
+                "description": "Runs a specific AI Lake service command.",
                 "operationId": "runAiLakeServiceCommand",
                 "parameters": [
                     {
@@ -111,8 +111,8 @@
                     "AI Lake - Databases",
                     "AI Lake"
                 ],
-                "summary": "(BETA) List data sources of an AILake Database instance",
-                "description": "(BETA) Returns data source associations for the specified AI Lake database instance.",
+                "summary": "List data sources of an AILake Database instance",
+                "description": "Returns data source associations for the specified AI Lake database instance.",
                 "operationId": "listAiLakeDatabaseDataSources",
                 "parameters": [
                     {
@@ -189,8 +189,8 @@
                     "AI Lake - Databases",
                     "AI Lake"
                 ],
-                "summary": "(BETA) Add a data source to an AILake Database instance",
-                "description": "(BETA) Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.",
+                "summary": "Add a data source to an AILake Database instance",
+                "description": "Associates an additional metadata-api data source with an existing AI Lake database instance. The new data source uses the same StarRocks connection details as the primary data source.",
                 "operationId": "addAiLakeDatabaseDataSource",
                 "parameters": [
                     {
@@ -313,8 +313,8 @@
                     "AI Lake - Databases",
                     "AI Lake"
                 ],
-                "summary": "(BETA) List AI Lake Database instances",
-                "description": "(BETA) Lists database instances in the organization's AI Lake.",
+                "summary": "List AI Lake Database instances",
+                "description": "Lists database instances in the organization's AI Lake.",
                 "operationId": "listAiLakeDatabaseInstances",
                 "parameters": [
                     {
@@ -381,8 +381,8 @@
                     "AI Lake - Databases",
                     "AI Lake"
                 ],
-                "summary": "(BETA) Create a new AILake Database instance",
-                "description": "(BETA) Creates a new database in the organization's AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.",
+                "summary": "Create a new AILake Database instance",
+                "description": "Creates a new database in the organization's AI Lake. Returns an operation-id in the operation-id header the client can use to poll for the progress.",
                 "operationId": "provisionAiLakeDatabaseInstance",
                 "parameters": [
                     {
@@ -1692,8 +1692,8 @@
                     "AI Lake - Databases",
                     "AI Lake"
                 ],
-                "summary": "(BETA) Update the data source of an AILake Database instance",
-                "description": "(BETA) Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.",
+                "summary": "Update the data source of an AILake Database instance",
+                "description": "Updates the data source ID and name for an existing AI Lake database instance without deleting the underlying database. Use this to recover from a wrong data source ID provisioned on an existing database instance.",
                 "operationId": "updateAiLakeDatabaseDataSource",
                 "parameters": [
                     {
@@ -1743,8 +1743,8 @@
                     "AI Lake - Services & Operations",
                     "AI Lake"
                 ],
-                "summary": "(BETA) Get AI Lake service status",
-                "description": "(BETA) Returns the status of a service in the organization's AI Lake. The status is controller-specific (e.g., available commands, readiness).",
+                "summary": "Get AI Lake service status",
+                "description": "Returns the status of a service in the organization's AI Lake. The status is controller-specific (e.g., available commands, readiness).",
                 "operationId": "getAiLakeServiceStatus",
                 "parameters": [
                     {
@@ -1782,8 +1782,8 @@
                     "AI Lake - Services & Operations",
                     "AI Lake"
                 ],
-                "summary": "(BETA) List AI Lake services",
-                "description": "(BETA) Lists services configured for the organization's AI Lake. Returns only non-sensitive fields (id, name).",
+                "summary": "List AI Lake services",
+                "description": "Lists services configured for the organization's AI Lake. Returns only non-sensitive fields (id, name).",
                 "operationId": "listAiLakeServices",
                 "parameters": [
                     {
@@ -1852,8 +1852,8 @@
                     "AI Lake - Services & Operations",
                     "AI Lake"
                 ],
-                "summary": "(BETA) Get Long Running Operation details",
-                "description": "(BETA) Retrieves details of a Long Running Operation specified by the operation-id.",
+                "summary": "Get Long Running Operation details",
+                "description": "Retrieves details of a Long Running Operation specified by the operation-id.",
                 "operationId": "getAiLakeOperation",
                 "parameters": [
                     {
@@ -1903,8 +1903,8 @@
                     "AI Lake - Databases",
                     "AI Lake"
                 ],
-                "summary": "(BETA) List registered AI Lake ObjectStorages",
-                "description": "(BETA) Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.",
+                "summary": "List registered AI Lake ObjectStorages",
+                "description": "Lists ObjectStorages registered for the organization. Pass the returned `storageId` to the ProvisionDatabase `storageIds` list. Provider credentials are stripped — only safe descriptors (id, name, type, bucket, region, endpoint, …) are returned.",
                 "operationId": "listAiLakeObjectStorages",
                 "parameters": [
                     {
@@ -1973,8 +1973,8 @@
                     "AI Lake - Databases",
                     "AI Lake"
                 ],
-                "summary": "(BETA) Get the specified AILake Database instance",
-                "description": "(BETA) Retrieve details of the specified AI Lake database instance in the organization's AI Lake.",
+                "summary": "Get the specified AILake Database instance",
+                "description": "Retrieve details of the specified AI Lake database instance in the organization's AI Lake.",
                 "operationId": "getAiLakeDatabaseInstance",
                 "parameters": [
                     {
@@ -2012,8 +2012,8 @@
                     "AI Lake - Databases",
                     "AI Lake"
                 ],
-                "summary": "(BETA) Delete an existing AILake Database instance",
-                "description": "(BETA) Deletes an existing database in the organization's AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.",
+                "summary": "Delete an existing AILake Database instance",
+                "description": "Deletes an existing database in the organization's AI Lake. A database that still contains tables is not deleted, unless cascade is set. With cascade, every table in the database is dropped first, which cannot be undone. Returns an operation-id in the operation-id header the client can use to poll for the progress.",
                 "operationId": "deprovisionAiLakeDatabaseInstance",
                 "parameters": [
                     {
@@ -2893,8 +2893,8 @@
                     "AI Lake - Databases",
                     "AI Lake"
                 ],
-                "summary": "(BETA) Remove a data source from an AILake Database instance",
-                "description": "(BETA) Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.",
+                "summary": "Remove a data source from an AILake Database instance",
+                "description": "Removes a data source association from an AI Lake database instance and deletes the corresponding data source from metadata-api. Fails if removing the data source would leave the instance with no data sources.",
                 "operationId": "removeAiLakeDatabaseDataSource",
                 "parameters": [
                     {
@@ -3336,8 +3336,8 @@
                     "AI Lake - Databases",
                     "AI Lake"
                 ],
-                "summary": "(BETA) Refresh an AI Lake data source",
-                "description": "(BETA) Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.",
+                "summary": "Refresh an AI Lake data source",
+                "description": "Brings the data source up to date after a load and drops its cached results. The request starts an operation. Poll the operation to see its progress. When the operation succeeds, queries return the new data after the usual cache propagation. A failed operation carries the reason in its error.",
                 "operationId": "refreshAiLakeDataSource",
                 "parameters": [
                     {

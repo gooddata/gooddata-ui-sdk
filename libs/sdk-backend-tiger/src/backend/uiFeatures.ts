@@ -90,6 +90,7 @@ export const TigerFeatureDefinitions = {
     enableCustomTooltip: booleanFeature(true),
     enableAlertOncePerInterval: booleanFeature(false),
     enableFiscalCalendars: booleanFeature(true),
+    enableCustomFiscalCalendars: booleanFeature(false),
     enableSecondGranularities: booleanFeature(true),
     enableImprovedMetricDateFilter: booleanFeature(false),
     enableDashboardFilterGroups: booleanFeature(true),

@@ -18,6 +18,7 @@ const state = vi.hoisted(() => ({ isLoading: false }));
 
 vi.mock("./Workspace/AddWorkspace.js", () => ({ AddWorkspace: () => null }));
 vi.mock("./DataSources/AddDataSource.js", () => ({ AddDataSource: () => null }));
+vi.mock("./UserGroups/AddUserGroupSelect.js", () => ({ AddUserGroupSelect: () => null }));
 
 const permissions = vi.hoisted(() => ({ initialDataSources: [] as IGrantedDataSource[] }));
 

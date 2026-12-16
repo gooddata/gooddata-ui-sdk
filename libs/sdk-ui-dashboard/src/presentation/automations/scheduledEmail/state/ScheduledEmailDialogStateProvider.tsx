@@ -9,7 +9,6 @@ import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDia
 import { useAutomationFiltersSelect } from "../../shared/automationFilters/useAutomationFiltersSelect.js";
 import { useShallowStable } from "../../shared/hooks/useShallowStable.js";
 import { useScheduleTimezone } from "../hooks/useScheduleTimezone.js";
-import { getDefaultPdfPageSize } from "../utils/pdfPageSize.js";
 
 import { getAttachmentWidgetExportFilters } from "./attachmentWidgetFilters.js";
 import { ScheduledExportActionsContextProvider } from "./ScheduledExportActionsContext.js";
@@ -25,6 +24,7 @@ import {
     type IScheduledExportDataContextValue,
     type IScheduledExportDraftContextValue,
 } from "./types.js";
+import { useScheduledEmailDialogAttachmentsInput } from "./useScheduledEmailDialogAttachmentsInput.js";
 import { useScheduledEmailDraftFilterWrites } from "./useScheduledEmailDraftFilterWrites.js";
 import { useScheduledEmailEffectiveFilters } from "./useScheduledEmailEffectiveFilters.js";
 import { useScheduledEmailExportSettings } from "./useScheduledEmailExportSettings.js";
@@ -70,7 +70,6 @@ export function ScheduledEmailDialogStateProvider({ children }: { children: Reac
 
 function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) {
     const {
-        settings,
         externalRecipient,
         features: { enableScheduledExportMultipleAttachments },
     } = useAutomationsContext();
@@ -93,8 +92,6 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
             ? { widget: dialogWidget, insight: dialogInsight }
             : undefined;
 
-    const defaultPdfPageSize = getDefaultPdfPageSize(settings?.formatLocale);
-
     const {
         editedAutomationFilters,
         setEditedAutomationFilters,
@@ -115,6 +112,8 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
         storeFiltersByDefault: !!initialWidget,
         showsWidgetExportFiltersByTab: enableScheduledExportMultipleAttachments,
     });
+
+    const attachmentsInput = useScheduledEmailDialogAttachmentsInput(storeFilters);
 
     const {
         effectiveWidgetFilters,
@@ -173,7 +172,7 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
         effectiveVisibleDashboardFilters,
         effectiveVisibleDashboardFiltersByTab,
         parametersByTabForNewAutomation,
-        defaultPdfPageSize,
+        defaultPdfPageSize: attachmentsInput.defaultPdfPageSize,
         initialAttachmentWidget,
     });
 
@@ -205,7 +204,7 @@ function LoadedScheduledEmailDialogState({ children }: { children: ReactNode }) 
         effectiveVisibleDashboardFiltersByTab,
         effectiveWidgetFilters,
         effectiveWidgetFiltersWithInsight,
-        defaultPdfPageSize,
+        attachmentsInput,
         scheduleTimezone: scheduleTimezoneState.scheduleTimezone,
         widgetExportsFollowDashboard: enableScheduledExportMultipleAttachments,
     });

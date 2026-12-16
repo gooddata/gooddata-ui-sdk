@@ -48,7 +48,6 @@ import {
     TIME_FORMAT_WITH_SEPARATOR,
     platformDateFnsFormat,
 } from "../constants/Platform.js";
-import { InputErrorMessage } from "../DateRangePicker/InputErrorMessage.js";
 import { formatAbsoluteDateRange } from "../utils/FormattingUtils.js";
 import { dateToPeriodLiteral, periodLiteralToFirstDate } from "../utils/periodLiterals.js";
 import { type StaticPeriodGranularity, resolvePeriodBoundary } from "../utils/StaticPeriodConversions.js";
@@ -401,6 +400,8 @@ export function PeriodRangePickerImpl({
     const hintId = `${idBase}-hint`;
     const startErrorId = `${idBase}-start-error`;
     const endErrorId = `${idBase}-end-error`;
+    const startTimeErrorId = `${idBase}-start-time-error`;
+    const endTimeErrorId = `${idBase}-end-time-error`;
     const startInputId = `${idBase}-start-input`;
     const endInputId = `${idBase}-end-input`;
     const inputIds = useMemo(() => ({ start: startInputId, end: endInputId }), [startInputId, endInputId]);
@@ -745,12 +746,17 @@ export function PeriodRangePickerImpl({
         );
     }, [showRangePreview, previewRange, intl, setPreviewAnnouncement]);
 
-    // Enter applies the whole range immediately unless `ignoreEnter` is set. While either side is empty or unparsable,
-    // the periods are reversed or a time field holds no time, it applies nothing and commits only its own field, the
-    // way blur does.
+    // Enter applies the whole range immediately unless `ignoreEnter` is set. With `ignoreEnter`, while either side is
+    // empty or unparsable, the periods are reversed or a time field holds no time, it applies nothing and commits only
+    // its own field, the way blur does.
     // Reads the refs rather than state because it runs from a DOM handler.
     const handleEnterCommit = useCallback(
         (side: PeriodRangeSide) => {
+            if (ignoreEnter) {
+                commitField(side);
+                return;
+            }
+
             const from = resolveSideValue("start");
             const to = resolveSideValue("end");
             const [start, end] = liveValueRef.current;
@@ -773,6 +779,7 @@ export function PeriodRangePickerImpl({
             debouncedSubmitForm();
         },
         [
+            ignoreEnter,
             resolveSideValue,
             granularity,
             weekStart,
@@ -853,108 +860,11 @@ export function PeriodRangePickerImpl({
         invalidTimes.start && !typingTimes.start && fieldErrorKind.start === undefined;
     const isEndTimeErrorShown = invalidTimes.end && !typingTimes.end && fieldErrorKind.end === undefined;
 
-    const closeCalendar = useCallback(() => setOpen(false), []);
-
-    const renderTimeField = useCallback(
-        (side: PeriodRangeSide) => (
-            <PeriodTimeField
-                id={side === "start" ? startTimeId : endTimeId}
-                label={intl.formatMessage(side === "start" ? messages.startTime : messages.endTime)}
-                value={times[side]}
-                withSeconds={isSecondsEnabled}
-                hintId={hintId}
-                errorId={side === "start" ? startErrorId : endErrorId}
-                hasError={
-                    timeErrorSide === side || (side === "start" ? isStartTimeErrorShown : isEndTimeErrorShown)
-                }
-                onFocus={closeCalendar}
-                onChange={(time) => changeTime(side, time)}
-                onCommit={() => commitTime(side)}
-                onEnter={handleTimeEnter}
-            />
-        ),
-        [
-            startTimeId,
-            endTimeId,
-            intl,
-            times,
-            isSecondsEnabled,
-            hintId,
-            startErrorId,
-            endErrorId,
-            timeErrorSide,
-            isStartTimeErrorShown,
-            isEndTimeErrorShown,
-            closeCalendar,
-            changeTime,
-            commitTime,
-            handleTimeEnter,
-        ],
-    );
-
-    const accessibility = useMemo<IPeriodRangeAccessibility>(
-        () => ({
-            start: {
-                label: intl.formatMessage(GRANULARITY_TO_FIELD_LABELS[granularity].start),
-                errorKind: fieldErrorKind.start,
-                errorId: startErrorId,
-                hintId,
-            },
-            end: {
-                label: intl.formatMessage(GRANULARITY_TO_FIELD_LABELS[granularity].end),
-                errorKind: fieldErrorKind.end,
-                errorId: endErrorId,
-                hintId,
-            },
-            onFieldStateChange: handleFieldStateChange,
-            onFieldTyped: handleFieldTyped,
-            isNonexistentDate: checkNonexistentDate,
-            onFieldCleared: handleFieldCleared,
-            isCalendarOpen: open,
-            onRequestOpen: openCalendar,
-            onEnterCommit: handleEnterCommit,
-            onEscapeCommit: handleEscapeCommit,
-            ignoreEnter,
-            renderTimeField: isTimeMode ? renderTimeField : undefined,
-        }),
-        [
-            intl,
-            granularity,
-            fieldErrorKind.start,
-            fieldErrorKind.end,
-            handleFieldStateChange,
-            handleFieldTyped,
-            checkNonexistentDate,
-            handleFieldCleared,
-            hintId,
-            startErrorId,
-            endErrorId,
-            open,
-            openCalendar,
-            handleEnterCommit,
-            handleEscapeCommit,
-            ignoreEnter,
-            isTimeMode,
-            renderTimeField,
-        ],
-    );
-
-    const getFieldErrorMessage = (side: PeriodRangeSide): string | undefined => {
+    const getDateErrorMessage = (side: PeriodRangeSide): string | undefined => {
         const kind = fieldErrorKind[side];
         switch (kind) {
             case undefined:
-                if (side === "start" ? isStartTimeErrorShown : isEndTimeErrorShown) {
-                    return intl.formatMessage(
-                        side === "start" ? messages.invalidStartTime : messages.invalidEndTime,
-                        { format: isSecondsEnabled ? "HH:MM:SS" : "HH:MM" },
-                    );
-                }
-                if (side !== timeErrorSide) {
-                    return undefined;
-                }
-                return intl.formatMessage(
-                    side === "start" ? messages.startTimeAfterEndTime : messages.endTimeBeforeStartTime,
-                );
+                return undefined;
             case "order":
                 return intl.formatMessage({ id: ORDER_ERROR_MESSAGE_ID });
             case "empty":
@@ -968,6 +878,110 @@ export function PeriodRangePickerImpl({
                 );
         }
     };
+    const startDateErrorMessage = getDateErrorMessage("start");
+    const endDateErrorMessage = getDateErrorMessage("end");
+
+    const getTimeErrorMessage = (side: PeriodRangeSide): string | undefined => {
+        if (side === "start" ? isStartTimeErrorShown : isEndTimeErrorShown) {
+            return intl.formatMessage(
+                side === "start" ? messages.invalidStartTime : messages.invalidEndTime,
+                { format: isSecondsEnabled ? "HH:MM:SS" : "HH:MM" },
+            );
+        }
+        if (side !== timeErrorSide) {
+            return undefined;
+        }
+        return intl.formatMessage(
+            side === "start" ? messages.startTimeAfterEndTime : messages.endTimeBeforeStartTime,
+        );
+    };
+    const startTimeErrorMessage = getTimeErrorMessage("start");
+    const endTimeErrorMessage = getTimeErrorMessage("end");
+
+    const closeCalendar = useCallback(() => setOpen(false), []);
+
+    const renderTimeField = useCallback(
+        (side: PeriodRangeSide) => (
+            <PeriodTimeField
+                id={side === "start" ? startTimeId : endTimeId}
+                label={intl.formatMessage(side === "start" ? messages.startTime : messages.endTime)}
+                value={times[side]}
+                withSeconds={isSecondsEnabled}
+                hintId={hintId}
+                errorId={side === "start" ? startTimeErrorId : endTimeErrorId}
+                errorText={side === "start" ? startTimeErrorMessage : endTimeErrorMessage}
+                onFocus={closeCalendar}
+                onChange={(time) => changeTime(side, time)}
+                onCommit={() => commitTime(side)}
+                onEnter={handleTimeEnter}
+            />
+        ),
+        [
+            startTimeId,
+            endTimeId,
+            intl,
+            times,
+            isSecondsEnabled,
+            hintId,
+            startTimeErrorId,
+            endTimeErrorId,
+            startTimeErrorMessage,
+            endTimeErrorMessage,
+            closeCalendar,
+            changeTime,
+            commitTime,
+            handleTimeEnter,
+        ],
+    );
+
+    const accessibility = useMemo<IPeriodRangeAccessibility>(
+        () => ({
+            start: {
+                label: intl.formatMessage(GRANULARITY_TO_FIELD_LABELS[granularity].start),
+                errorKind: fieldErrorKind.start,
+                errorMessage: startDateErrorMessage,
+                errorId: startErrorId,
+                hintId,
+            },
+            end: {
+                label: intl.formatMessage(GRANULARITY_TO_FIELD_LABELS[granularity].end),
+                errorKind: fieldErrorKind.end,
+                errorMessage: endDateErrorMessage,
+                errorId: endErrorId,
+                hintId,
+            },
+            onFieldStateChange: handleFieldStateChange,
+            onFieldTyped: handleFieldTyped,
+            isNonexistentDate: checkNonexistentDate,
+            onFieldCleared: handleFieldCleared,
+            isCalendarOpen: open,
+            onRequestOpen: openCalendar,
+            onEnterCommit: handleEnterCommit,
+            onEscapeCommit: handleEscapeCommit,
+            renderTimeField: isTimeMode ? renderTimeField : undefined,
+        }),
+        [
+            intl,
+            granularity,
+            fieldErrorKind.start,
+            fieldErrorKind.end,
+            startDateErrorMessage,
+            endDateErrorMessage,
+            handleFieldStateChange,
+            handleFieldTyped,
+            checkNonexistentDate,
+            handleFieldCleared,
+            hintId,
+            startErrorId,
+            endErrorId,
+            open,
+            openCalendar,
+            handleEnterCommit,
+            handleEscapeCommit,
+            isTimeMode,
+            renderTimeField,
+        ],
+    );
 
     // weekStart and dateFormat are workspace settings independent of display language, so Week/Day override the
     // locale's own defaults for them (see weekStartDateFnsLocale.ts); Month/Quarter/Year need no override.
@@ -1079,8 +1093,6 @@ export function PeriodRangePickerImpl({
                 ) : null}
                 {customRangeHint}
             </div>
-            <InputErrorMessage descriptionId={startErrorId} errorText={getFieldErrorMessage("start")} />
-            <InputErrorMessage descriptionId={endErrorId} errorText={getFieldErrorMessage("end")} />
             {showRangePreview && previewRange !== undefined ? (
                 <div className="gd-period-range-picker__preview s-period-range-picker-preview">
                     {intl.formatMessage({ id: "filters.staticPeriod.rangePreview" }, { range: previewRange })}

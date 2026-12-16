@@ -688,9 +688,9 @@ export interface IScheduledEmailDialogAttachmentsProps {
      */
     attachmentOptionGroups?: IScheduledEmailDialogAttachmentOptionGroup[];
     /**
-     * Sets which of the offered objects the schedule sends. A newly selected object is added as Snapshot
-     * (.pdf) for the dashboard or Snapshot (.png) for a widget, and an offered object left out is removed.
-     * Attachments that are not offered stay as they are.
+     * Sets which of the offered objects the schedule sends. A newly selected dashboard is added as
+     * Snapshot (.pdf). A new widget copies the formats of the most recently added widget. An offered
+     * object left out is removed. Attachments that are not offered stay as they are.
      */
     onAttachmentsSelect?: (attachmentIds: string[]) => void;
     /**

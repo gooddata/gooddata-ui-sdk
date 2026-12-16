@@ -22,32 +22,33 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
     // Range input
     // ---------------------------------------------------------------------------------------------
 
-    // The shared root is just a layout row now - each field renders its own bordered box below (the two
+    // The shared root is just a layout grid now - each field renders its own bordered box below (the two
     // <input>s already exist as separate DOM nodes; only the box chrome moved onto them), per the target
-    // design's two-separate-fields look. Both columns stretch to the height of the taller one.
+    // design's two-separate-fields look. Its rows are the labels, the field boxes and the errors of both
+    // fields, so both boxes stay level when only one label wraps or only one field shows an error.
     .rc-picker {
         position: relative;
-        display: flex;
-        align-items: stretch;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
         box-sizing: border-box;
         width: 100%;
-        gap: 4px;
+        column-gap: 4px;
     }
 
-    // A column of the label and the field box; the border sits on the field box only, so it doesn't wrap the label.
+    // A column of the label, the field box and the error; the border sits on the field box only.
     .rc-picker-input {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
         flex: 1 1 0;
         min-width: 0;
     }
 
-    // Fills its column above the field box, gap included, with the text at the bottom. rc-picker focuses the
-    // start field on any click outside both inputs, so every click above a box has to land on its label. It
-    // also keeps both boxes level when one label wraps.
+    // Fills its row above the field box, with the text at the bottom. rc-picker focuses the start field on any
+    // click outside both inputs, so every click above a box has to land on its label.
     &__label {
         display: flex;
-        flex: 1 0 auto;
         align-items: flex-end;
         padding-bottom: 4px;
         color: kit-variables.$gd-medium-gray;
@@ -127,8 +128,21 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         }
     }
 
+    // Holds the error of a field under its box. It is there even without an error, empty and of no height of
+    // its own, and covers the space under the box when only the other field shows an error. It takes the width
+    // of its column without adding to it, so a long error wraps instead of widening the dropdown.
+    &__error {
+        width: 0;
+        min-width: 100%;
+
+        .gd-date-range-picker-input__description {
+            width: auto;
+        }
+    }
+
     // With time, each end of the range is a row: its date field and, right after it, its time field.
     &--with-time .rc-picker {
+        display: flex;
         flex-direction: column;
         gap: 10px;
     }
@@ -137,11 +151,11 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         grid-auto-flow: column;
-        grid-template-rows: auto auto;
+        grid-template-rows: auto auto auto;
         column-gap: 10px;
     }
 
-    // Its label and field box take the second column of the row, level with those of the date.
+    // Its label, field box and error take the second column of the row, level with those of the date.
     &__time {
         display: contents;
 
@@ -474,14 +488,6 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         color: kit-variables.$gd-medium-gray;
         font-size: 12px;
         padding-top: 10px;
-    }
-
-    // The error message is shared with the classic picker, which sizes it to one input column. Here it
-    // spans both fields, like the hint. The zero width keeps a long message from widening the popup,
-    // which sizes itself to its content; min-width then stretches it to the width the fields set.
-    .gd-date-range-picker-input__description {
-        width: 0;
-        min-width: 100%;
     }
 
     // The day-level range the picked periods resolve to. The top rule is this element's own; the matching

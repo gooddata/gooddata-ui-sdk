@@ -42448,6 +42448,7 @@
                             "ENABLE_AI_DATA_OBFUSCATION",
                             "ENABLE_AI_TRACE_OBFUSCATION",
                             "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                            "ENABLE_AI_USER_ID_OBFUSCATION",
                             "ENABLE_PARTIAL_DATA_RESULTS",
                             "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                             "ENABLE_NULL_JOINS",
@@ -42464,7 +42465,8 @@
                             "QUERY_ENGINE",
                             "EMBEDDING_ORIGINS",
                             "AI_LAKE_CREDENTIAL_VENDING",
-                            "CONVERSATION_EXPLORER"
+                            "CONVERSATION_EXPLORER",
+                            "ENABLE_CA_IN_UDF"
                         ]
                     }
                 },
@@ -60844,6 +60846,7 @@
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
                                     "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                                    "ENABLE_AI_USER_ID_OBFUSCATION",
                                     "ENABLE_PARTIAL_DATA_RESULTS",
                                     "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                                     "ENABLE_NULL_JOINS",
@@ -60860,7 +60863,8 @@
                                     "QUERY_ENGINE",
                                     "EMBEDDING_ORIGINS",
                                     "AI_LAKE_CREDENTIAL_VENDING",
-                                    "CONVERSATION_EXPLORER"
+                                    "CONVERSATION_EXPLORER",
+                                    "ENABLE_CA_IN_UDF"
                                 ]
                             }
                         }
@@ -60961,6 +60965,7 @@
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
                                     "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                                    "ENABLE_AI_USER_ID_OBFUSCATION",
                                     "ENABLE_PARTIAL_DATA_RESULTS",
                                     "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                                     "ENABLE_NULL_JOINS",
@@ -60977,7 +60982,8 @@
                                     "QUERY_ENGINE",
                                     "EMBEDDING_ORIGINS",
                                     "AI_LAKE_CREDENTIAL_VENDING",
-                                    "CONVERSATION_EXPLORER"
+                                    "CONVERSATION_EXPLORER",
+                                    "ENABLE_CA_IN_UDF"
                                 ]
                             }
                         }
@@ -61103,6 +61109,7 @@
                                             "ENABLE_AI_DATA_OBFUSCATION",
                                             "ENABLE_AI_TRACE_OBFUSCATION",
                                             "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                                            "ENABLE_AI_USER_ID_OBFUSCATION",
                                             "ENABLE_PARTIAL_DATA_RESULTS",
                                             "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                                             "ENABLE_NULL_JOINS",
@@ -61119,7 +61126,8 @@
                                             "QUERY_ENGINE",
                                             "EMBEDDING_ORIGINS",
                                             "AI_LAKE_CREDENTIAL_VENDING",
-                                            "CONVERSATION_EXPLORER"
+                                            "CONVERSATION_EXPLORER",
+                                            "ENABLE_CA_IN_UDF"
                                         ]
                                     }
                                 },
@@ -61211,6 +61219,7 @@
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
                                     "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                                    "ENABLE_AI_USER_ID_OBFUSCATION",
                                     "ENABLE_PARTIAL_DATA_RESULTS",
                                     "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                                     "ENABLE_NULL_JOINS",
@@ -61227,7 +61236,8 @@
                                     "QUERY_ENGINE",
                                     "EMBEDDING_ORIGINS",
                                     "AI_LAKE_CREDENTIAL_VENDING",
-                                    "CONVERSATION_EXPLORER"
+                                    "CONVERSATION_EXPLORER",
+                                    "ENABLE_CA_IN_UDF"
                                 ]
                             }
                         }
@@ -68731,6 +68741,7 @@
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
                                     "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                                    "ENABLE_AI_USER_ID_OBFUSCATION",
                                     "ENABLE_PARTIAL_DATA_RESULTS",
                                     "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                                     "ENABLE_NULL_JOINS",
@@ -68844,6 +68855,7 @@
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
                                     "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                                    "ENABLE_AI_USER_ID_OBFUSCATION",
                                     "ENABLE_PARTIAL_DATA_RESULTS",
                                     "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                                     "ENABLE_NULL_JOINS",
@@ -72087,6 +72099,7 @@
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
                                     "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                                    "ENABLE_AI_USER_ID_OBFUSCATION",
                                     "ENABLE_PARTIAL_DATA_RESULTS",
                                     "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                                     "ENABLE_NULL_JOINS",
@@ -72200,6 +72213,7 @@
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
                                     "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                                    "ENABLE_AI_USER_ID_OBFUSCATION",
                                     "ENABLE_PARTIAL_DATA_RESULTS",
                                     "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                                     "ENABLE_NULL_JOINS",
@@ -72379,6 +72393,7 @@
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
                                     "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                                    "ENABLE_AI_USER_ID_OBFUSCATION",
                                     "ENABLE_PARTIAL_DATA_RESULTS",
                                     "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                                     "ENABLE_NULL_JOINS",
@@ -72491,6 +72506,7 @@
                                     "ENABLE_AI_DATA_OBFUSCATION",
                                     "ENABLE_AI_TRACE_OBFUSCATION",
                                     "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                                    "ENABLE_AI_USER_ID_OBFUSCATION",
                                     "ENABLE_PARTIAL_DATA_RESULTS",
                                     "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                                     "ENABLE_NULL_JOINS",
@@ -78580,6 +78596,7 @@
                             "ENABLE_AI_DATA_OBFUSCATION",
                             "ENABLE_AI_TRACE_OBFUSCATION",
                             "ENABLE_AI_PERSISTENCE_OBFUSCATION",
+                            "ENABLE_AI_USER_ID_OBFUSCATION",
                             "ENABLE_PARTIAL_DATA_RESULTS",
                             "API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE",
                             "ENABLE_NULL_JOINS",
@@ -78595,7 +78612,8 @@
                             "GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE",
                             "QUERY_ENGINE",
                             "AI_LAKE_CREDENTIAL_VENDING",
-                            "CONVERSATION_EXPLORER"
+                            "CONVERSATION_EXPLORER",
+                            "ENABLE_CA_IN_UDF"
                         ]
                     }
                 },

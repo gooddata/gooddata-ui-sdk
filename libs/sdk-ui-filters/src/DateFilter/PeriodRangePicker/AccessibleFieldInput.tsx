@@ -14,6 +14,7 @@ import {
 
 import { isArrowDownKey, isArrowKey } from "@gooddata/sdk-ui-kit";
 
+import { PeriodFieldError } from "./PeriodFieldError.js";
 import { PeriodRangeAccessibilityContext } from "./periodRangePickerAccessibility.js";
 
 interface IAccessibleFieldInputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -47,7 +48,6 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
     const onRequestOpen = accessibility?.onRequestOpen;
     const onEnterCommit = accessibility?.onEnterCommit;
     const onEscapeCommit = accessibility?.onEscapeCommit;
-    const ignoreEnter = accessibility?.ignoreEnter ?? false;
     const hasTimeField = accessibility?.renderTimeField !== undefined;
     // rc-picker sets its invalid flag only on typing and keeps it after a calendar pick replaces the text,
     // so it is trusted only while the field still holds what the user typed.
@@ -92,11 +92,20 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
     const handleKeyDown = useCallback(
         (e: KeyboardEvent<HTMLInputElement>) => {
             if (e.key === "Enter") {
+                // This Enter confirms an input method's composition, not the field.
+                if (e.nativeEvent.isComposing) {
+                    return;
+                }
                 // rc-picker would confirm the field and move focus to the other one. Enter commits in place
-                // instead, keeping the caret where the user is typing. With `ignoreEnter` blur is the only
-                // commit point.
-                if (!ignoreEnter && side) {
+                // instead, keeping the caret where the user is typing.
+                if (side) {
                     onEnterCommit?.(side);
+                }
+                // The calendar is closed the way Escape closes it. Closing it through `open` alone makes rc-picker
+                // finish the typed field as confirmed and move focus to the other one. Escape ends the interaction
+                // without moving focus, and the value is already committed just above, as it is for Escape.
+                if (isCalendarOpen) {
+                    onKeyDown?.({ ...e, key: "Escape" });
                 }
                 return;
             }
@@ -134,16 +143,7 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
                 onRequestOpen?.();
             }
         },
-        [
-            onKeyDown,
-            isCalendarOpen,
-            onRequestOpen,
-            onEnterCommit,
-            onEscapeCommit,
-            ignoreEnter,
-            side,
-            hasTimeField,
-        ],
+        [onKeyDown, isCalendarOpen, onRequestOpen, onEnterCommit, onEscapeCommit, side, hasTimeField],
     );
 
     return (
@@ -173,6 +173,7 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
                     }
                 />
             </span>
+            {field ? <PeriodFieldError id={field.errorId} errorText={field.errorMessage} /> : null}
             {side ? accessibility?.renderTimeField?.(side) : null}
         </>
     );

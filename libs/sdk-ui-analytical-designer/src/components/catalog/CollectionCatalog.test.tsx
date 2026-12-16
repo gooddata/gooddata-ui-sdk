@@ -98,15 +98,15 @@ const mixedItems = [costs, margin, revenue, region, city];
 const mixedCatalog = catalogOf(mixedItems);
 
 const allMixedRows = [
-    "Finance 0px",
-    "Revenue 16px",
-    "P&L 16px",
-    "Margin 32px",
-    "Regions 16px",
-    "City 32px",
-    "Customers 0px",
-    "Region 16px",
-    "Costs 0px",
+    "Finance 0",
+    "Revenue 1",
+    "P&L 1",
+    "Margin 2",
+    "Regions 1",
+    "City 2",
+    "Customers 0",
+    "Region 1",
+    "Costs 0",
 ];
 
 const loadedCatalog = catalogOf([costs, margin, revenue]);
@@ -128,13 +128,7 @@ describe("CollectionCatalog", () => {
     it("renders nested folders and items in server order, indented by depth", () => {
         const { container } = renderCollectionCatalog(loadedCatalog);
 
-        expect(getTreeRows(container)).toEqual([
-            "Finance 0px",
-            "Revenue 16px",
-            "P&L 16px",
-            "Margin 32px",
-            "Costs 0px",
-        ]);
+        expect(getTreeRows(container)).toEqual(["Finance 0", "Revenue 1", "P&L 1", "Margin 2", "Costs 0"]);
     });
 
     it("renders the Date row above the tree", () => {
@@ -177,11 +171,11 @@ describe("CollectionCatalog", () => {
         });
 
         expect(getTreeRows(container)).toEqual([
-            "Finance 0px",
-            "Revenue 16px",
-            "Ungrouped 0px",
-            "Costs 16px",
-            "Margin 16px",
+            "Finance 0",
+            "Revenue 1",
+            "Ungrouped 0",
+            "Costs 1",
+            "Margin 1",
         ]);
     });
 
@@ -201,12 +195,7 @@ describe("CollectionCatalog", () => {
             },
         );
 
-        expect(getTreeRows(container)).toEqual([
-            "Finance 0px",
-            "Revenue 16px",
-            "Ungrouped 0px",
-            "Costs 16px",
-        ]);
+        expect(getTreeRows(container)).toEqual(["Finance 0", "Revenue 1", "Ungrouped 0", "Costs 1"]);
     });
 
     it("renders the items of a collection that places nothing at root, sorted by title, with no header", () => {
@@ -216,19 +205,13 @@ describe("CollectionCatalog", () => {
             items: [],
         });
 
-        expect(getTreeRows(container)).toEqual(["Costs 0px", "Margin 0px", "Revenue 0px"]);
+        expect(getTreeRows(container)).toEqual(["Costs 0", "Margin 0", "Revenue 0"]);
     });
 
     it("does not show or count as hidden an unplaced item when catch-all is off", () => {
         const { container } = renderCollectionCatalog(withUnavailableProfit);
 
-        expect(getTreeRows(container)).toEqual([
-            "Finance 0px",
-            "Revenue 16px",
-            "P&L 16px",
-            "Margin 32px",
-            "Costs 0px",
-        ]);
+        expect(getTreeRows(container)).toEqual(["Finance 0", "Revenue 1", "P&L 1", "Margin 2", "Costs 0"]);
         expect(container.querySelector(".s-unavailable-items-matched")).not.toBeInTheDocument();
     });
 
@@ -257,21 +240,15 @@ describe("CollectionCatalog", () => {
         const { container } = renderCollectionCatalog(mixedCatalog, mixedCollection);
 
         clickTab(container, "metrics");
-        expect(getTreeRows(container)).toEqual([
-            "Finance 0px",
-            "Revenue 16px",
-            "P&L 16px",
-            "Margin 32px",
-            "Costs 0px",
-        ]);
+        expect(getTreeRows(container)).toEqual(["Finance 0", "Revenue 1", "P&L 1", "Margin 2", "Costs 0"]);
 
         clickTab(container, "attributes");
         expect(getTreeRows(container)).toEqual([
-            "Finance 0px",
-            "Regions 16px",
-            "City 32px",
-            "Customers 0px",
-            "Region 16px",
+            "Finance 0",
+            "Regions 1",
+            "City 2",
+            "Customers 0",
+            "Region 1",
         ]);
 
         clickTab(container, "attributes");
@@ -287,26 +264,21 @@ describe("CollectionCatalog", () => {
         it("collapses every folder level and Ungrouped when ADCatalogGroupsExpanded is off", () => {
             const { container } = renderCollectionCatalog(catalogWithUnplacedProfit, catchAllCollection);
 
-            expect(getTreeRows(container)).toEqual([
-                "Finance 0px",
-                "Customers 0px",
-                "Costs 0px",
-                "Ungrouped 0px",
-            ]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "Customers 0", "Costs 0", "Ungrouped 0"]);
 
             clickFolder(container, "Finance");
             expect(getTreeRows(container)).toEqual([
-                "Finance 0px",
-                "Revenue 16px",
-                "P&L 16px",
-                "Regions 16px",
-                "Customers 0px",
-                "Costs 0px",
-                "Ungrouped 0px",
+                "Finance 0",
+                "Revenue 1",
+                "P&L 1",
+                "Regions 1",
+                "Customers 0",
+                "Costs 0",
+                "Ungrouped 0",
             ]);
 
             clickFolder(container, "Ungrouped");
-            expect(getTreeRows(container)).toContain("Profit 16px");
+            expect(getTreeRows(container)).toContain("Profit 1");
         });
 
         it("collapses an expanded folder on click", () => {
@@ -314,12 +286,7 @@ describe("CollectionCatalog", () => {
 
             clickFolder(container, "Finance");
 
-            expect(getTreeRows(container)).toEqual([
-                "Finance 0px",
-                "Customers 0px",
-                "Region 16px",
-                "Costs 0px",
-            ]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "Customers 0", "Region 1", "Costs 0"]);
         });
 
         it("keeps a toggled folder collapsed after a catalog refresh", () => {
@@ -331,7 +298,7 @@ describe("CollectionCatalog", () => {
             dispatch(setCatalogItems(mixedItems.map((item) => ({ ...item }))));
             dispatch(setLoadingItems(false));
 
-            expect(getTreeRows(container)).toEqual(allMixedRows.filter((row) => row !== "Margin 32px"));
+            expect(getTreeRows(container)).toEqual(allMixedRows.filter((row) => row !== "Margin 2"));
         });
 
         it("keeps a toggled folder collapsed after a tab switch", () => {
@@ -339,10 +306,10 @@ describe("CollectionCatalog", () => {
             clickFolder(container, "P&L");
 
             clickTab(container, "metrics");
-            expect(getTreeRows(container)).toEqual(["Finance 0px", "Revenue 16px", "P&L 16px", "Costs 0px"]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "Revenue 1", "P&L 1", "Costs 0"]);
 
             clickTab(container, "metrics");
-            expect(getTreeRows(container)).toEqual(allMixedRows.filter((row) => row !== "Margin 32px"));
+            expect(getTreeRows(container)).toEqual(allMixedRows.filter((row) => row !== "Margin 2"));
         });
 
         it("shows the items of a collection that places nothing when ADCatalogGroupsExpanded is off", () => {
@@ -355,7 +322,7 @@ describe("CollectionCatalog", () => {
                 },
             );
 
-            expect(getTreeRows(container)).toEqual(["Costs 0px", "Margin 0px", "Revenue 0px"]);
+            expect(getTreeRows(container)).toEqual(["Costs 0", "Margin 0", "Revenue 0"]);
         });
     });
 
@@ -388,7 +355,7 @@ describe("CollectionCatalog", () => {
             },
         );
 
-        expect(getTreeRows(container)).toEqual(["Finance 0px", "Revenue 16px"]);
+        expect(getTreeRows(container)).toEqual(["Finance 0", "Revenue 1"]);
         expect(container.querySelector(".s-unavailable-items-matched")).toHaveTextContent(
             "2 unrelated data items hidden.",
         );
@@ -396,11 +363,11 @@ describe("CollectionCatalog", () => {
         dispatch(toggleUnavailableItemsVisibility(true));
 
         expect(getTreeRows(container)).toEqual([
-            "Finance 0px",
-            "Revenue 16px",
-            "Margin 16px",
-            "Budget 0px",
-            "Profit 16px",
+            "Finance 0",
+            "Revenue 1",
+            "Margin 1",
+            "Budget 0",
+            "Profit 1",
         ]);
         expect(container.querySelector(".s-unavailable-items-matched")).toHaveTextContent(
             "2 unrelated data items visible.",
@@ -413,7 +380,7 @@ describe("CollectionCatalog", () => {
 
             search(container, "marg");
 
-            expect(getTreeRows(container)).toEqual(["Finance 0px", "P&L 16px", "Margin 32px"]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "P&L 1", "Margin 2"]);
         });
 
         it("shows the whole subtree of a folder whose title matches, with sub-folders without a match collapsed", () => {
@@ -421,12 +388,7 @@ describe("CollectionCatalog", () => {
 
             search(container, "fin");
 
-            expect(getTreeRows(container)).toEqual([
-                "Finance 0px",
-                "Revenue 16px",
-                "P&L 16px",
-                "Regions 16px",
-            ]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "Revenue 1", "P&L 1", "Regions 1"]);
         });
 
         it("opens the folders on the match path when ADCatalogGroupsExpanded is off", () => {
@@ -437,7 +399,7 @@ describe("CollectionCatalog", () => {
 
             search(container, "marg");
 
-            expect(getTreeRows(container)).toEqual(["Finance 0px", "P&L 16px", "Margin 32px"]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "P&L 1", "Margin 2"]);
         });
 
         it("opens a folder collapsed before search and restores it collapsed when search is cleared", () => {
@@ -445,10 +407,10 @@ describe("CollectionCatalog", () => {
             clickFolder(container, "P&L");
 
             search(container, "marg");
-            expect(getTreeRows(container)).toEqual(["Finance 0px", "P&L 16px", "Margin 32px"]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "P&L 1", "Margin 2"]);
 
             search(container, "");
-            expect(getTreeRows(container)).toEqual(allMixedRows.filter((row) => row !== "Margin 32px"));
+            expect(getTreeRows(container)).toEqual(allMixedRows.filter((row) => row !== "Margin 2"));
         });
 
         it("toggles a folder during search until the query changes, also when the query returns", () => {
@@ -456,20 +418,20 @@ describe("CollectionCatalog", () => {
 
             search(container, "marg");
             clickFolder(container, "P&L");
-            expect(getTreeRows(container)).toEqual(["Finance 0px", "P&L 16px"]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "P&L 1"]);
 
             search(container, "margi");
-            expect(getTreeRows(container)).toEqual(["Finance 0px", "P&L 16px", "Margin 32px"]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "P&L 1", "Margin 2"]);
 
             search(container, "marg");
-            expect(getTreeRows(container)).toEqual(["Finance 0px", "P&L 16px", "Margin 32px"]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "P&L 1", "Margin 2"]);
 
             clickFolder(container, "P&L");
             search(container, "");
             expect(getTreeRows(container)).toEqual(allMixedRows);
 
             search(container, "marg");
-            expect(getTreeRows(container)).toEqual(["Finance 0px", "P&L 16px", "Margin 32px"]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "P&L 1", "Margin 2"]);
         });
 
         it("shows a matching unplaced item under an open Ungrouped header, but not the header for its title", () => {
@@ -482,7 +444,7 @@ describe("CollectionCatalog", () => {
             expect(getTreeRows(container)).toEqual([]);
 
             search(container, "prof");
-            expect(getTreeRows(container)).toEqual(["Ungrouped 0px", "Profit 16px"]);
+            expect(getTreeRows(container)).toEqual(["Ungrouped 0", "Profit 1"]);
         });
 
         it("shows the matches of a collection that places nothing at root, with no header", () => {
@@ -493,7 +455,7 @@ describe("CollectionCatalog", () => {
 
             search(container, "r");
 
-            expect(getTreeRows(container)).toEqual(["Margin 0px", "Revenue 0px"]);
+            expect(getTreeRows(container)).toEqual(["Margin 0", "Revenue 0"]);
         });
 
         it("shows the Date row only when the query matches Date", () => {
@@ -611,11 +573,11 @@ describe("CollectionCatalog", () => {
                     "1 unrelated data item hidden.",
                 );
             });
-            expect(getTreeRows(container)).toEqual(["Finance 0px", "Revenue 16px"]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "Revenue 1"]);
 
             dispatch(toggleUnavailableItemsVisibility(true));
 
-            expect(getTreeRows(container)).toEqual(["Finance 0px", "Revenue 16px", "Margin 16px"]);
+            expect(getTreeRows(container)).toEqual(["Finance 0", "Revenue 1", "Margin 1"]);
             expect(container.querySelector(".s-unavailable-items-matched")).toHaveTextContent(
                 "1 unrelated data item visible.",
             );
@@ -733,8 +695,10 @@ function getTreeRows(container: HTMLElement): string[] {
     for (const row of container.querySelectorAll<HTMLElement>(
         ".s-catalog-group, .s-catalog-item:not(.type-date)",
     )) {
-        const indent = row.closest<HTMLElement>("[style*='padding-left']").style.paddingLeft;
-        rows.push(`${row.textContent} ${indent}`);
+        const depth = row
+            .closest<HTMLElement>(".adi-catalog-tree-row")
+            .style.getPropertyValue("--adi-catalog-tree-depth");
+        rows.push(`${row.textContent} ${depth}`);
     }
     return rows;
 }

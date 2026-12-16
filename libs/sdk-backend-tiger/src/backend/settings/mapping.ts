@@ -27,10 +27,12 @@ type UnmappedTypes =
     | "ENABLE_AI_DATA_OBFUSCATION"
     | "ENABLE_AI_TRACE_OBFUSCATION"
     | "ENABLE_AI_PERSISTENCE_OBFUSCATION"
+    | "ENABLE_AI_USER_ID_OBFUSCATION"
     | "AI_LAKE_CREDENTIAL_VENDING"
     | "AUTHORIZATION_SERVER_REDIRECT_POLICY"
     | "QUERY_ENGINE"
-    | "EMBEDDING_ORIGINS";
+    | "EMBEDDING_ORIGINS"
+    | "ENABLE_CA_IN_UDF";
 
 // Only mandatory types
 type MandatoryTypes = Exclude<AllSettingsType, UnmappedTypes>;

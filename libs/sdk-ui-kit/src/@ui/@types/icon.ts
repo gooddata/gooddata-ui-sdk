@@ -226,4 +226,5 @@ export type IconType =
     | "levelUpArrow"
     | "stop"
     | "plusThin"
-    | "gauge";
+    | "gauge"
+    | "customCalendar";

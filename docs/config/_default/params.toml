@@ -52,6 +52,7 @@ addSearchTab = "gd-ui-doc"
     # Before relying on reference search in production, verify in the AddSearch
     # dashboard that the crawl scope includes /latest/api-reference/** (~12k pages
     # against the plan quota) — see theme INTEGRATION.md.
+    # customFieldVersion stays empty on purpose — see theme INTEGRATION.md, "Search".
     provider           = "addsearch"
     addSearchKey       = "2651a9f9545535cb82cf902c4727759e"
     customFieldVersion = ""

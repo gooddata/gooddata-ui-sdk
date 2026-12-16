@@ -1097,6 +1097,11 @@ export interface IFeatureFlags {
     enableFiscalCalendars?: boolean;
 
     /**
+     * Enable fiscal calendars defined in the logical data model by a mapping table.
+     */
+    enableCustomFiscalCalendars?: boolean;
+
+    /**
      * Enable second-level date granularities (second, minute of day, second of day, second of minute)
      * in the UI apps. Gates the UI surfacing only; the backend must also support time granularities and
      * the date dimension must expose the corresponding attributes.
