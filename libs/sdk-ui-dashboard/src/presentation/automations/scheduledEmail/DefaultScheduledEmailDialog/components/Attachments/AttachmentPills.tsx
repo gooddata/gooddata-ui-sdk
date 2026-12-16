@@ -4,6 +4,7 @@ import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "
 
 import { FormattedMessage, useIntl } from "react-intl";
 
+import { useAutoupdateRef } from "@gooddata/sdk-ui";
 import { Message, useIdPrefixed } from "@gooddata/sdk-ui-kit";
 
 import { AUTOMATION_ATTACHMENTS_GROUP_LABEL_ID } from "../../../../../constants/automations.js";
@@ -45,15 +46,16 @@ export function AttachmentPills({
     const canAdd = !!attachmentOptionGroups && !!onAttachmentsSelect;
 
     const fileCount = countFiles(attachments);
+    const fileCountRef = useAutoupdateRef(fileCount);
     const hasDashboard = attachments.some((attachment) => attachment.type === "dashboard");
 
     useEffect(() => () => window.clearTimeout(announcementTimeoutRef.current), []);
 
-    const announce = (message: string) => {
+    const announce = (message: string | (() => string)) => {
         window.clearTimeout(announcementTimeoutRef.current);
         setAnnouncement("");
         announcementTimeoutRef.current = window.setTimeout(
-            () => setAnnouncement(message),
+            () => setAnnouncement(typeof message === "function" ? message() : message),
             ANNOUNCEMENT_DELAY,
         );
     };
@@ -115,14 +117,11 @@ export function AttachmentPills({
         );
         const removed = attachments.filter(({ id }) => offeredIds.has(id) && !attachmentIds.includes(id));
         onAttachmentsSelect?.(attachmentIds);
-        announce(
+        // an added widget can copy several formats, so the files are counted once the schedule has them
+        announce(() =>
             intl.formatMessage(
                 { id: "scheduledEmail.attachments.announcement.selected" },
-                {
-                    added: added.length,
-                    removed: removed.length,
-                    count: fileCount - countFiles(removed) + added.length,
-                },
+                { added: added.length, removed: removed.length, count: fileCountRef.current },
             ),
         );
     };

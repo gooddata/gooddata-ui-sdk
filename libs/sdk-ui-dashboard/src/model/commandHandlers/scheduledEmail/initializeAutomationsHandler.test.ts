@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import {
     type FilterContextItem,
+    type IAutomationMetadataObject,
     type IExportDefinitionVisualizationObjectRequestPayload,
     idRef,
     newDashboardParameterizedDateFilter,
@@ -16,6 +17,7 @@ import {
 } from "@gooddata/sdk-model";
 
 import {
+    canOpenAutomationOnLoad,
     extractExportDefinitionFilters,
     removeInsightAttributeFilters,
     removeInsightMVFs,
@@ -118,5 +120,19 @@ describe("removing the insight filters", () => {
         expect(removeInsightMVFs([measureValueFilter("insight"), measureValueFilter()], insight)).toEqual([
             measureValueFilter(),
         ]);
+    });
+});
+
+describe("canOpenAutomationOnLoad", () => {
+    const automation = { createdBy: { login: "admin" } } as IAutomationMetadataObject;
+
+    it("does not open the dialog for a user who neither manages the workspace nor created it", () => {
+        expect(canOpenAutomationOnLoad(automation, { login: "viewer" }, false)).toBe(false);
+        expect(canOpenAutomationOnLoad(automation, undefined, false)).toBe(false);
+    });
+
+    it("opens the dialog for the creator and for a workspace manager", () => {
+        expect(canOpenAutomationOnLoad(automation, { login: "admin" }, false)).toBe(true);
+        expect(canOpenAutomationOnLoad(automation, { login: "viewer" }, true)).toBe(true);
     });
 });

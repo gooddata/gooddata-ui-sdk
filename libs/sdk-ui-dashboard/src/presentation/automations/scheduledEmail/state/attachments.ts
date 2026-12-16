@@ -36,6 +36,8 @@ type AutomationExportDefinition = NonNullable<
 
 type SlidesTemplateFormat = "PPTX" | "PDF_SLIDES" | "PDF";
 
+type AttachmentSettingsChange = Pick<IScheduledEmailDialogAttachmentChange, "settings" | "slidesTemplateIds">;
+
 const SLIDES_TEMPLATE_FORMATS: SlidesTemplateFormat[] = ["PPTX", "PDF_SLIDES", "PDF"];
 
 /**
@@ -130,36 +132,50 @@ export function withExportDefinitionTemplateId(
 export function withObjectExportSettings(
     automation: IAutomationMetadataObjectDefinition,
     isOfObject: (exportDefinition: AutomationExportDefinition) => boolean,
-    {
-        settings,
-        slidesTemplateIds,
-    }: Pick<IScheduledEmailDialogAttachmentChange, "settings" | "slidesTemplateIds">,
+    change: AttachmentSettingsChange,
 ): IAutomationMetadataObjectDefinition {
-    if (!settings && !slidesTemplateIds) {
+    if (!change.settings && !change.slidesTemplateIds) {
         return automation;
     }
     return {
         ...automation,
-        exportDefinitions: automation.exportDefinitions?.map((exportDefinition) => {
-            if (!isOfObject(exportDefinition)) {
-                return exportDefinition;
-            }
-            const { format } = exportDefinition.requestPayload;
-            let next = exportDefinition;
-            const formatSettings = settings && hasOwn(settings, format) ? settings[format] : undefined;
-            if (formatSettings) {
-                next = withExportDefinitionSettings(next, formatSettings);
-            }
-            if (slidesTemplateIds && isSlidesTemplateFormat(format) && hasOwn(slidesTemplateIds, format)) {
-                next = withExportDefinitionTemplateId(next, slidesTemplateIds[format]);
-            }
-            return next;
-        }),
+        exportDefinitions: automation.exportDefinitions?.map((exportDefinition) =>
+            isOfObject(exportDefinition)
+                ? withExportDefinitionChangeSettings(exportDefinition, change)
+                : exportDefinition,
+        ),
     };
 }
 
-function getWidgetFormatRestrictions(storesFilters: boolean, rules: IWidgetAttachmentRules) {
-    const { excluded, notOffered } = getWidgetAttachmentRestrictions(rules);
+/**
+ * Returns the export definition with the settings and the export template a change holds for its format.
+ */
+export function withExportDefinitionChangeSettings(
+    exportDefinition: AutomationExportDefinition,
+    { settings, slidesTemplateIds }: AttachmentSettingsChange,
+): AutomationExportDefinition {
+    const { format } = exportDefinition.requestPayload;
+    let next = exportDefinition;
+    const formatSettings = settings && hasOwn(settings, format) ? settings[format] : undefined;
+    if (formatSettings) {
+        next = withExportDefinitionSettings(next, formatSettings);
+    }
+    if (slidesTemplateIds && isSlidesTemplateFormat(format) && hasOwn(slidesTemplateIds, format)) {
+        next = withExportDefinitionTemplateId(next, slidesTemplateIds[format]);
+    }
+    return next;
+}
+
+function getWidgetFormatRestrictions(
+    insight: IInsight | undefined,
+    { rules, isDataExportSupported, storesFilters }: AttachmentFormatRulesInput,
+) {
+    const { excluded, notOffered } = getWidgetAttachmentRestrictions({
+        ...rules,
+        // an unknown insight restricts nothing here: such a widget offers only its saved formats
+        isTabularPdfSupported: !insight || insightVisualizationType(insight) === "table",
+        isDataExportSupported: !insight || isDataExportSupported(insight),
+    });
     return {
         all: ALL_WIDGET_ATTACHMENTS as ScheduledEmailDialogAttachmentFormat[],
         excluded,
@@ -209,6 +225,11 @@ export interface IScheduledEmailDialogAttachmentsInput {
     defaultPdfPageSize?: IExportDefinitionVisualizationObjectSettings["pageSize"];
 }
 
+type AttachmentFormatRulesInput = Pick<
+    IScheduledEmailDialogAttachmentsInput,
+    "rules" | "isDataExportSupported" | "storesFilters"
+>;
+
 interface IAttachmentObject {
     type: "dashboard" | "widget";
     widgetRef?: ObjRef;
@@ -248,26 +269,46 @@ export function getScheduledEmailDialogAttachments(
 function resolveAttachmentObject(
     id: string,
     exportDefinitions: AutomationExportDefinition[],
-    { dashboardTitle, dialogWidget, attachmentWidgets }: IScheduledEmailDialogAttachmentsInput,
+    input: IScheduledEmailDialogAttachmentsInput,
 ): IAttachmentObject {
     if (id === DASHBOARD_ATTACHMENT_ID) {
-        return { type: "dashboard", title: dashboardTitle, canAddFormats: true, order: -1 };
+        return { type: "dashboard", title: input.dashboardTitle, canAddFormats: true, order: -1 };
     }
 
-    const index =
-        attachmentWidgets?.findIndex(({ widget }) => getWidgetAttachmentId(widget.identifier) === id) ?? -1;
-    const attachmentWidget = index >= 0 ? attachmentWidgets?.[index] : undefined;
-    const isDialogWidget = !!dialogWidget && getWidgetAttachmentId(dialogWidget.identifier) === id;
-    const insight = attachmentWidget?.insight ?? (isDialogWidget ? dialogWidget.insight : undefined);
+    const { index, attachmentWidget, dialogWidget, insight } = findAttachmentWidget(id, input);
     const fallbackTitle = exportDefinitions[0].title || exportDefinitions[0].requestPayload.fileName;
 
     return {
         type: "widget",
-        widgetRef: attachmentWidget?.widget.ref ?? (isDialogWidget ? dialogWidget.ref : undefined),
-        title: attachmentWidget?.widget.title || (isDialogWidget ? dialogWidget.title : "") || fallbackTitle,
+        widgetRef: attachmentWidget?.widget.ref ?? dialogWidget?.ref,
+        title: attachmentWidget?.widget.title || dialogWidget?.title || fallbackTitle,
         insight,
         canAddFormats: !!insight,
-        order: index >= 0 ? index : isDialogWidget && !attachmentWidgets ? 0 : Number.MAX_SAFE_INTEGER,
+        order: index >= 0 ? index : dialogWidget && !input.attachmentWidgets ? 0 : Number.MAX_SAFE_INTEGER,
+    };
+}
+
+/**
+ * Finds the widget of an attachment among the widgets of the dashboard, with its position there, and
+ * in the widget the dialog is opened for.
+ */
+function findAttachmentWidget(
+    id: string,
+    {
+        dialogWidget,
+        attachmentWidgets,
+    }: Pick<IScheduledEmailDialogAttachmentsInput, "dialogWidget" | "attachmentWidgets">,
+) {
+    const index =
+        attachmentWidgets?.findIndex(({ widget }) => getWidgetAttachmentId(widget.identifier) === id) ?? -1;
+    const attachmentWidget = index >= 0 ? attachmentWidgets?.[index] : undefined;
+    const matchingDialogWidget =
+        dialogWidget && getWidgetAttachmentId(dialogWidget.identifier) === id ? dialogWidget : undefined;
+    return {
+        index,
+        attachmentWidget,
+        dialogWidget: matchingDialogWidget,
+        insight: attachmentWidget?.insight ?? matchingDialogWidget?.insight,
     };
 }
 
@@ -275,13 +316,9 @@ function newAttachment(
     id: string,
     exportDefinitions: AutomationExportDefinition[],
     object: IAttachmentObject,
-    {
-        rules,
-        isDataExportSupported,
-        storesFilters,
-        defaultPdfPageSize,
-    }: IScheduledEmailDialogAttachmentsInput,
+    input: IScheduledEmailDialogAttachmentsInput,
 ): IScheduledEmailDialogAttachment {
+    const { rules, defaultPdfPageSize } = input;
     const formats = exportDefinitions.map(({ requestPayload }) => requestPayload.format);
     const { all, excluded, notOffered } =
         object.type === "dashboard"
@@ -290,13 +327,7 @@ function newAttachment(
                   excluded: rules.isSlidesExportEnabled ? [] : SLIDE_DASHBOARD_ATTACHMENTS,
                   notOffered: rules.isTabularExportEnabled ? [] : TABULAR_DASHBOARD_ATTACHMENTS,
               }
-            : getWidgetFormatRestrictions(storesFilters, {
-                  ...rules,
-                  // an unknown insight restricts nothing here: such a widget offers only its saved formats
-                  isTabularPdfSupported:
-                      !object.insight || insightVisualizationType(object.insight) === "table",
-                  isDataExportSupported: !object.insight || isDataExportSupported(object.insight),
-              });
+            : getWidgetFormatRestrictions(object.insight, input);
     const { available, visibleSelected } = partitionAttachments<ScheduledEmailDialogAttachmentFormat>({
         all,
         selected: formats,
@@ -348,6 +379,52 @@ function newAttachment(
             PPTX: findTemplateId("PPTX"),
             PDF_SLIDES: findTemplateId("PDF_SLIDES"),
             PDF: findTemplateId("PDF"),
+        },
+    };
+}
+
+/**
+ * The formats, format settings and export templates a widget starts with when it is added to a
+ * scheduled export. It copies them from the most recently added widget, or from the last of the given
+ * attachments whose widget is on the dashboard when that one is not among them, and leaves out the
+ * formats it is not offered. With no format left, or with no widget to copy, it starts as Snapshot
+ * (.png). The dashboard is never copied from.
+ */
+export function getAddedWidgetAttachmentChange(
+    attachmentId: string,
+    attachments: IScheduledEmailDialogAttachment[],
+    lastAddedAttachmentId: string | undefined,
+    input: Omit<IScheduledEmailDialogAttachmentsInput, "exportDefinitions">,
+): IScheduledEmailDialogAttachmentChange {
+    // only a widget of the dashboard has a reference: one that left it is listed last and is not copied
+    const widgets = attachments.filter(({ widgetRef }) => widgetRef);
+    const source = widgets.find(({ id }) => id === lastAddedAttachmentId) ?? widgets.at(-1);
+    const { all, excluded, notOffered } = getWidgetFormatRestrictions(
+        findAttachmentWidget(attachmentId, input).insight,
+        input,
+    );
+    const offered = partitionAttachments({ all, selected: [], excluded, notOffered }).available;
+    const formats = offered.filter((format) => source?.formats.includes(format));
+    if (!source || formats.length === 0) {
+        return { formats: ["PNG"] };
+    }
+
+    const { settings, slidesTemplateIds } = source;
+    const has = (format: ScheduledEmailDialogAttachmentFormat) => formats.includes(format);
+    // a new export already inherits the delimiter and uses the default template
+    return {
+        formats,
+        settings: {
+            ...(has("XLSX") ? { XLSX: settings.XLSX } : {}),
+            ...(has("PDF_TABULAR") ? { PDF_TABULAR: settings.PDF_TABULAR } : {}),
+            ...(has("CSV") && settings.CSV.delimiter !== undefined ? { CSV: settings.CSV } : {}),
+            ...(has("CSV_RAW") && settings.CSV_RAW.delimiter !== undefined
+                ? { CSV_RAW: settings.CSV_RAW }
+                : {}),
+        },
+        slidesTemplateIds: {
+            ...(has("PPTX") && slidesTemplateIds.PPTX ? { PPTX: slidesTemplateIds.PPTX } : {}),
+            ...(has("PDF") && slidesTemplateIds.PDF ? { PDF: slidesTemplateIds.PDF } : {}),
         },
     };
 }

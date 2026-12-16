@@ -1,0 +1,11 @@
+// (C) 2026 GoodData Corporation
+
+.adi-catalog-list .adi-catalog-tree-row {
+    padding-left: calc(var(--adi-catalog-tree-depth) * var(--gd-spacing-10px));
+
+    .adi-catalog-item-wrapper,
+    .adi-catalog-group-label {
+        margin-right: var(--gd-spacing-10px);
+        margin-left: var(--gd-spacing-10px);
+    }
+}

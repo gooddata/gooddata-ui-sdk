@@ -759,6 +759,10 @@
         "text": "Attachments ({count})",
         "crowdinContext": "Label of the attachments of a scheduled export with the number of files it sends, for example 'Attachments (3)'. Keep the {count} placeholder."
     },
+    "dialogs.schedule.email.attachments.restrictedWidget": {
+        "text": "You don't have access",
+        "crowdinContext": "Shown in the scheduled export dialog in place of the title of a widget whose visualization the user may not read. Never names the object."
+    },
     "dialogs.schedule.email.title.placeholder": {
         "text": "Untitled schedule",
         "crowdinContext": "Placeholder text shown in the schedule title input field when no title has been entered"

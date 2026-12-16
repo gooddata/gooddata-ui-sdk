@@ -10,12 +10,20 @@
        generic hosted widget — a different UI from the one readers know.
 
        `addSearchTab` is the Docsy-era param name the site already sets
-       ("gd-ui-doc"); `search.customFieldVersion` narrows results to one docs
-       version (live sets it to the current release; empty = latest). */ -}}
+       ("gd-ui-doc"). Which docs version the autocomplete searches, and why the
+       script below extends the category the plugin sets, is described in
+       INTEGRATION.md, "Search". */ -}}
 {{- $s := site.Params.search -}}
 {{- if and $s (eq $s.provider "addsearch") -}}
 {{- $opts := dict "tab" (site.Params.addSearchTab | default "gd-ui-doc") -}}
-{{- with $s.customFieldVersion }}{{ $opts = merge $opts (dict "version" .) }}{{ end -}}
+{{- /* The plugin narrows by the version custom field when it gets one;
+       otherwise the script narrows to the home section's category. */ -}}
+{{- $homeSection := "" -}}
+{{- with $s.customFieldVersion -}}
+  {{- $opts = merge $opts (dict "version" .) -}}
+{{- else -}}
+  {{- $homeSection = site.Params.homeSlug -}}
+{{- end -}}
 {{- /* Positioned only at lg, so the results panel hangs off the box on desktop
        but, on phones, off the header's own relative wrapper — the box there is
        ~100px wide and the panel needs the full viewport. */ -}}
@@ -30,6 +38,16 @@
     if (!(window.jQuery && jQuery.fn.gdQuickSearch)) return;
     var root = document.getElementById("adds-container");
     jQuery(root).gdQuickSearch({{ $opts | jsonify | safeJS }});
+    // The plugin has just set the category the autocomplete searches: the
+    // site's URL path, one "<depth>x<segment>" per level
+    // ("0xwww.gooddata.ai/1xdocs/2xgooddata-ui"). That covers every indexed
+    // docs version, so go one level deeper, into the home section, before
+    // search-dialog.js loads and reads it.
+    var homeSection = {{ $homeSection | jsonify | safeJS }};
+    var category = window.autocompleteFilterCategory;
+    if (homeSection && category) {
+      window.autocompleteFilterCategory = category + "/" + category.split("/").length + "x" + homeSection;
+    }
     // addsearch-search-ui focuses the field the moment it renders it. On the
     // marketing header that is harmless; here the box is on every docs page,
     // and a focused input on load pops the keyboard on phones and steals

@@ -1,5 +1,7 @@
 // (C) 2024-2026 GoodData Corporation
 
+import { MetadataUtilities } from "@gooddata/api-client-tiger";
+import { EntitiesApi_GetAllEntitiesFiscalCalendars } from "@gooddata/api-client-tiger/endpoints/entitiesObjects";
 import {
     LayoutApi_GetLogicalModel,
     LayoutApi_SetLogicalModel,
@@ -9,9 +11,10 @@ import {
     type IDeclarativeLogicalModelOptions,
     type IWorkspaceLogicalModelService,
 } from "@gooddata/sdk-backend-spi";
-import { type IDeclarativeLogicalModel } from "@gooddata/sdk-model";
+import { type IDeclarativeLogicalModel, type IFiscalCalendar } from "@gooddata/sdk-model";
 
 import { convertDeclarativeLdm } from "../../../convertors/fromBackend/DeclarativeModelConverter.js";
+import { convertFiscalCalendar } from "../../../convertors/fromBackend/FiscalCalendarConverter.js";
 import { convertDeclarativeLdmToBackend } from "../../../convertors/toBackend/DeclarativeModelConverter.js";
 import { type TigerAuthenticatedCallGuard } from "../../../types/index.js";
 
@@ -53,6 +56,17 @@ export class TigerWorkspaceLogicalModelService implements IWorkspaceLogicalModel
                 workspaceId: this.workspace,
                 declarativeModel: { ldm: convertDeclarativeLdmToBackend(model) },
             });
+        });
+    }
+
+    getFiscalCalendars(): Promise<IFiscalCalendar[]> {
+        return this.authCall(async (client) => {
+            const response = await MetadataUtilities.getAllPagesOf(
+                client,
+                EntitiesApi_GetAllEntitiesFiscalCalendars,
+                { workspaceId: this.workspace, origin: "ALL" },
+            ).then(MetadataUtilities.mergeEntitiesResults);
+            return (response.data ?? []).map(convertFiscalCalendar);
         });
     }
 }

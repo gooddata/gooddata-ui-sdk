@@ -91,6 +91,8 @@ export const ORDER_ERROR_MESSAGE_ID = messages.endPeriodBeforeStartPeriod.id;
 export interface IPeriodRangeFieldAccessibility {
     label: string;
     errorKind: PeriodRangeFieldErrorKind;
+    /** The text of the error, present exactly when `errorKind` is. */
+    errorMessage?: string;
     errorId: string;
     hintId: string;
 }
@@ -107,12 +109,10 @@ export interface IPeriodRangeAccessibility {
     onFieldCleared: (side: PeriodRangeSide) => void;
     isCalendarOpen: boolean;
     onRequestOpen: () => void;
-    /** Invoked on an Enter keydown in a field, unless `ignoreEnter` is set. */
+    /** Invoked on an Enter keydown in a field. */
     onEnterCommit: (side: PeriodRangeSide) => void;
     /** Invoked on an Escape keydown in a field while the calendar is open, before rc-picker handles it. */
     onEscapeCommit: (side: PeriodRangeSide) => void;
-    /** Whether Enter applies nothing, as the picker's `ignoreEnter` prop says. */
-    ignoreEnter: boolean;
     /**
      * Renders the time field of a side right after its date field, so that it follows the date in the tab and
      * reading order, as it does on screen.

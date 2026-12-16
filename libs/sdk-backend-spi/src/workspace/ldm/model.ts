@@ -1,6 +1,6 @@
 // (C) 2024-2026 GoodData Corporation
 
-import { type IDeclarativeLogicalModel } from "@gooddata/sdk-model";
+import { type IDeclarativeLogicalModel, type IFiscalCalendar } from "@gooddata/sdk-model";
 
 /**
  * Interface that represents logical model date dataset.
@@ -50,4 +50,9 @@ export interface IWorkspaceLogicalModelService {
      * @param model - the new logical data model
      */
     setDeclarativeModel(model: IDeclarativeLogicalModel): Promise<void>;
+
+    /**
+     * Returns the fiscal calendars the workspace can use: its own and those it inherits from its parents.
+     */
+    getFiscalCalendars(): Promise<IFiscalCalendar[]>;
 }

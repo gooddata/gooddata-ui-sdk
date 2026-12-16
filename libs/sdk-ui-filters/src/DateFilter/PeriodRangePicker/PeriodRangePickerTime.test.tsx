@@ -406,6 +406,34 @@ describe("PeriodRangePicker with time", () => {
         expect(endTime).toHaveAttribute("aria-invalid", "true");
     });
 
+    it("shows the time order error under the time field, apart from the error of its date", () => {
+        renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-02 17:30" });
+        const [, endDate] = getDateFields();
+        const [, endTime] = getTimeFields();
+
+        fireEvent.change(endTime, { target: { value: "08:00" } });
+        fireEvent.blur(endTime);
+
+        const timeError = document.getElementById(endTime.getAttribute("aria-describedby")!);
+        expect(timeError).toHaveTextContent("Invalid end time");
+        expect(endTime.closest(".gd-period-range-picker__time")).toContainElement(timeError);
+        expect(endDate.getAttribute("aria-describedby")).not.toBe(endTime.getAttribute("aria-describedby"));
+    });
+
+    it("keeps the focus and the calendar closed on a press on the time order error", () => {
+        renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-02 17:30" });
+        const [, endTime] = getTimeFields();
+        fireEvent.change(endTime, { target: { value: "08:00" } });
+        fireEvent.blur(endTime);
+        const errorWrapper = endTime
+            .closest(".gd-period-range-picker__time")!
+            .querySelector(".gd-period-range-picker__error")!;
+
+        expect(fireEvent.mouseDown(errorWrapper)).toBe(false);
+        fireEvent.click(errorWrapper);
+        expect(isCalendarOpen()).toBe(false);
+    });
+
     it("shows the time order error in the row of a date edit that reverses the times", () => {
         renderTimePicker({ from: "2026-03-02 18:00", to: "2026-03-05 09:00" });
         const [startDate] = getDateFields();

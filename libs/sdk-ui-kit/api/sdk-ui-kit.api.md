@@ -22,6 +22,7 @@ import { CSSProperties } from 'react';
 import { CsvDelimiterPreset } from '@gooddata/sdk-model';
 import { CsvDelimiterValidationError } from '@gooddata/sdk-model';
 import { DebouncedFunc } from 'lodash-es';
+import { DeclarativeDateGranularity } from '@gooddata/sdk-model';
 import { DependencyList } from 'react';
 import { Dispatch } from 'react';
 import type { EditorState } from '@codemirror/state';
@@ -52,6 +53,7 @@ import { IDashboardParameter } from '@gooddata/sdk-model';
 import { IExecutionConfig } from '@gooddata/sdk-model';
 import { IFeatureFlags } from '@gooddata/sdk-model';
 import { IFilter } from '@gooddata/sdk-model';
+import { IFiscalCalendar } from '@gooddata/sdk-model';
 import { ILocale } from '@gooddata/sdk-ui';
 import { IMeasureSortTarget } from '@gooddata/sdk-model';
 import { IMetadataObjectBase } from '@gooddata/sdk-model';
@@ -1957,7 +1959,7 @@ export function IconTrash(input: IIconProps): JSX.Element;
 export function IconTreeMap(input: IIconProps): JSX.Element;
 
 // @internal (undocumented)
-export type IconType = "aiAgent" | "aiAgentDisabled" | "brain" | "brainDisabled" | "check" | "checkCircle" | "certification" | "plus" | "plusCircle" | "sync" | "alert" | "alertPaused" | "close" | "cross" | "edit" | "crossCircle" | "question" | "chevronUp" | "chevronRight" | "chevronDown" | "chevronLeft" | "date" | "navigateUp" | "navigateDown" | "navigateRight" | "navigateLeft" | "download" | "slack" | "expand" | "exclamationCircle" | "infoCircle" | "book" | "visible" | "invisible" | "lock" | "unlock" | "ai" | "aiFill" | "drawer" | "drawerEmpty" | "prohibited" | "dropDown" | "dropRight" | "clock" | "clockPaused" | "questionMark" | "upload" | "expandRectangle" | "file" | "number" | "code" | "user" | "userPlus" | "users" | "magic" | "tab" | "pauseCircle" | "filter" | "timer" | "mail" | "envelope" | "copy" | "duplicate" | "rain" | "earth" | "globe" | "geoCollection" | "geoCollectionUpload" | "minimize" | "shrink" | "copyright" | "ellipsis" | "pencil" | "folder" | "folderSmall" | "folderPlus" | "trash" | "arrowUp" | "arrowRight" | "arrowDown" | "arrowLeft" | "levelUp" | "undo" | "redo" | "trendDown" | "trendUp" | "save" | "minus" | "minusCircle" | "percent" | "enter" | "enterRight" | "money" | "ghost" | "warning" | "home" | "settings" | "search" | "university" | "building" | "printer" | "picture" | "visualization" | "columnGroup" | "visualizationStack" | "richText" | "dashboard" | "metric" | "fact" | "ldmAttribute" | "ldmKey" | "ldmLabel" | "sharp" | "attribute" | "horn" | "cw" | "ccw" | "table" | "directionColumn" | "directionRow" | "alignLeft" | "alignCenter" | "alignRight" | "alignTop" | "alignMiddle" | "alignBottom" | "bold" | "italic" | "imageContain" | "imageCover" | "imageFill" | "header" | "genai" | "genai2" | "explainai" | "hiddenForAi" | "box" | "ellipsisVertical" | "list" | "numberList" | "bulletList" | "drillTo" | "hierarchy" | "lineage" | "report" | "history" | "history2" | "thumbsUp" | "thumbsDown" | "send" | "visualizationArea" | "visualizationTable" | "visualizationTreemap" | "visualizationScatter" | "visualizationDonut" | "visualizationHeadline" | "visualizationColumn" | "visualizationLine" | "visualizationPyramid" | "visualizationFunnel" | "visualizationHeatmap" | "visualizationBubble" | "visualizationPie" | "visualizationBar" | "visualizationCombo" | "visualizationBullet" | "visualizationWaterfall" | "visualizationDependencywheel" | "visualizationSankey" | "visualizationPushpin" | "visualizationRepeater" | "visualizationXirr" | "link" | "externalLink" | "click" | "fileXlsx" | "filePptx" | "filePdf" | "fileImage" | "fileCsvFormatted" | "fileCsvRaw" | "aiDocument" | "recommendation" | "streamUp" | "streamDown" | "stream" | "density" | "parameter" | "pin" | "unpin" | "speechBubble" | "pieChart" | "timezone" | "sidePanelCollapse" | "sidePanel" | "sidePanelExpand" | "lineStyle" | "lineStyleSolid" | "lineStyleDashed" | "lineStyleDotted" | "lineWidth1" | "lineWidth2" | "lineWidth3" | "lineWidth4" | "linear" | "spline" | "stepped" | "heading1" | "heading2" | "heading3" | "heading4" | "heading5" | "heading6" | "paragraphLarge" | "paragraphMedium" | "paragraphSmall" | "regenerateWithAi" | "directionHorizontal" | "directionVertical" | "levelUpArrow" | "stop" | "plusThin" | "gauge";
+export type IconType = "aiAgent" | "aiAgentDisabled" | "brain" | "brainDisabled" | "check" | "checkCircle" | "certification" | "plus" | "plusCircle" | "sync" | "alert" | "alertPaused" | "close" | "cross" | "edit" | "crossCircle" | "question" | "chevronUp" | "chevronRight" | "chevronDown" | "chevronLeft" | "date" | "navigateUp" | "navigateDown" | "navigateRight" | "navigateLeft" | "download" | "slack" | "expand" | "exclamationCircle" | "infoCircle" | "book" | "visible" | "invisible" | "lock" | "unlock" | "ai" | "aiFill" | "drawer" | "drawerEmpty" | "prohibited" | "dropDown" | "dropRight" | "clock" | "clockPaused" | "questionMark" | "upload" | "expandRectangle" | "file" | "number" | "code" | "user" | "userPlus" | "users" | "magic" | "tab" | "pauseCircle" | "filter" | "timer" | "mail" | "envelope" | "copy" | "duplicate" | "rain" | "earth" | "globe" | "geoCollection" | "geoCollectionUpload" | "minimize" | "shrink" | "copyright" | "ellipsis" | "pencil" | "folder" | "folderSmall" | "folderPlus" | "trash" | "arrowUp" | "arrowRight" | "arrowDown" | "arrowLeft" | "levelUp" | "undo" | "redo" | "trendDown" | "trendUp" | "save" | "minus" | "minusCircle" | "percent" | "enter" | "enterRight" | "money" | "ghost" | "warning" | "home" | "settings" | "search" | "university" | "building" | "printer" | "picture" | "visualization" | "columnGroup" | "visualizationStack" | "richText" | "dashboard" | "metric" | "fact" | "ldmAttribute" | "ldmKey" | "ldmLabel" | "sharp" | "attribute" | "horn" | "cw" | "ccw" | "table" | "directionColumn" | "directionRow" | "alignLeft" | "alignCenter" | "alignRight" | "alignTop" | "alignMiddle" | "alignBottom" | "bold" | "italic" | "imageContain" | "imageCover" | "imageFill" | "header" | "genai" | "genai2" | "explainai" | "hiddenForAi" | "box" | "ellipsisVertical" | "list" | "numberList" | "bulletList" | "drillTo" | "hierarchy" | "lineage" | "report" | "history" | "history2" | "thumbsUp" | "thumbsDown" | "send" | "visualizationArea" | "visualizationTable" | "visualizationTreemap" | "visualizationScatter" | "visualizationDonut" | "visualizationHeadline" | "visualizationColumn" | "visualizationLine" | "visualizationPyramid" | "visualizationFunnel" | "visualizationHeatmap" | "visualizationBubble" | "visualizationPie" | "visualizationBar" | "visualizationCombo" | "visualizationBullet" | "visualizationWaterfall" | "visualizationDependencywheel" | "visualizationSankey" | "visualizationPushpin" | "visualizationRepeater" | "visualizationXirr" | "link" | "externalLink" | "click" | "fileXlsx" | "filePptx" | "filePdf" | "fileImage" | "fileCsvFormatted" | "fileCsvRaw" | "aiDocument" | "recommendation" | "streamUp" | "streamDown" | "stream" | "density" | "parameter" | "pin" | "unpin" | "speechBubble" | "pieChart" | "timezone" | "sidePanelCollapse" | "sidePanel" | "sidePanelExpand" | "lineStyle" | "lineStyleSolid" | "lineStyleDashed" | "lineStyleDotted" | "lineWidth1" | "lineWidth2" | "lineWidth3" | "lineWidth4" | "linear" | "spline" | "stepped" | "heading1" | "heading2" | "heading3" | "heading4" | "heading5" | "heading6" | "paragraphLarge" | "paragraphMedium" | "paragraphSmall" | "regenerateWithAi" | "directionHorizontal" | "directionVertical" | "levelUpArrow" | "stop" | "plusThin" | "gauge" | "customCalendar";
 
 // @internal (undocumented)
 export function IconUndo(input: IIconProps): JSX.Element;
@@ -7157,6 +7159,41 @@ export interface IUiErrorPageProps {
 }
 
 // @internal
+export interface IUiFiscalCalendarDataSource {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    title: string;
+}
+
+// @internal (undocumented)
+export interface IUiFiscalCalendarDialogCardProps {
+    calendar: IFiscalCalendar;
+    dataSources: IUiFiscalCalendarDataSource[];
+    // (undocumented)
+    dataTestId?: string;
+    errorMessage?: string;
+    generateId?: (name: string) => string;
+    getSchemata?: (dataSourceId: string) => Promise<string[]>;
+    getTables?: (dataSourceId: string, schema: string) => Promise<string[]>;
+    granularities?: DeclarativeDateGranularity[];
+    helpUrl?: string;
+    isSaving?: boolean;
+    // (undocumented)
+    mode: UiFiscalCalendarDialogMode;
+    // (undocumented)
+    onCancel: () => void;
+    // (undocumented)
+    onClose: () => void;
+    onSave: (calendar: IFiscalCalendar) => void;
+}
+
+// @internal (undocumented)
+export interface IUiFiscalCalendarDialogProps extends IUiFiscalCalendarDialogCardProps {
+    isOpen: boolean;
+}
+
+// @internal
 export interface IUiFloatingElementProps {
     // (undocumented)
     accessibilityConfig?: IAccessibilityConfigBase;
@@ -10394,6 +10431,15 @@ export const UiDropdownIconButton: ForwardRefExoticComponent<IUiDropdownIconButt
 
 // @internal
 export function UiErrorPage(input: IUiErrorPageProps): JSX.Element;
+
+// @internal
+export function UiFiscalCalendarDialog(input: IUiFiscalCalendarDialogProps): JSX.Element;
+
+// @internal
+export function UiFiscalCalendarDialogCard(input: IUiFiscalCalendarDialogCardProps): JSX.Element;
+
+// @internal
+export type UiFiscalCalendarDialogMode = "create" | "edit" | "view";
 
 // @internal
 export function UiFloatingElement(input: IUiFloatingElementProps): JSX.Element | null;

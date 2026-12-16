@@ -2,6 +2,8 @@
 
 import { useCallback, useMemo } from "react";
 
+import { useIntl } from "react-intl";
+
 import {
     type FilterContextItem,
     type IAutomationMetadataObject,
@@ -42,6 +44,7 @@ import {
 } from "../../../../model/store/tabs/layout/layoutSelectors.js";
 import { selectExportEffectiveParameters } from "../../../../model/store/tabs/parameters/parametersSelectors.js";
 import { selectActiveTabLocalIdentifier, selectTabs } from "../../../../model/store/tabs/tabsSelectors.js";
+import { selectRestrictedInsightsMap } from "../../../../model/store/unavailableObjects/unavailableObjectsSelectors.js";
 import { type ExtendedDashboardWidget, isCustomWidget } from "../../../../model/types/layoutTypes.js";
 import { getWidgetTitle } from "../../../../model/utils/dashboardItemUtils.js";
 import { getScheduleExportDisabledReason } from "../../../widget/insightMenu/DefaultDashboardInsightMenu/schedulingDisabledReason.js";
@@ -93,16 +96,21 @@ export function useBuildScheduledEmailDialogContext(
     const activeTabLocalIdentifier = useDashboardSelector(selectActiveTabLocalIdentifier);
     const widgetContexts = useDashboardSelector(selectAllTabsWidgetContexts);
     const tabs = useDashboardSelector(selectTabs);
+    const restrictedInsights = useDashboardSelector(selectRestrictedInsightsMap);
+    const intl = useIntl();
+    const restrictedTitle = intl.formatMessage({ id: "dialogs.schedule.email.attachments.restrictedWidget" });
 
     const attachmentWidgets = useMemo(
         (): IScheduledEmailDialogAttachmentWidget[] =>
             insightWidgetContexts.map(({ tab, widget }) => ({
-                widget,
+                widget: restrictedInsights.has(widget.insight)
+                    ? { ...widget, title: restrictedTitle }
+                    : widget,
                 insight: insightsMap.get(widget.insight),
                 tabId: tab.localIdentifier,
                 isOnActiveTab: tab.localIdentifier === activeTabLocalIdentifier,
             })),
-        [insightWidgetContexts, insightsMap, activeTabLocalIdentifier],
+        [insightWidgetContexts, insightsMap, activeTabLocalIdentifier, restrictedInsights, restrictedTitle],
     );
 
     const attachmentWidgetOptionGroups = useMemo(():
@@ -115,7 +123,9 @@ export function useBuildScheduledEmailDialogContext(
             return [
                 {
                     type: "widgets",
-                    options: widgetContexts.flatMap((context) => toAttachmentOption(context, insightsMap)),
+                    options: widgetContexts.flatMap((context) =>
+                        toAttachmentOption(context, insightsMap, restrictedInsights, restrictedTitle),
+                    ),
                 },
             ];
         }
@@ -125,16 +135,27 @@ export function useBuildScheduledEmailDialogContext(
             tabTitle: tab.title || undefined,
             options: widgetContexts
                 .filter((context) => context.tab.localIdentifier === tab.localIdentifier)
-                .flatMap((context) => toAttachmentOption(context, insightsMap)),
+                .flatMap((context) =>
+                    toAttachmentOption(context, insightsMap, restrictedInsights, restrictedTitle),
+                ),
         }));
-    }, [isMultipleAttachmentsEnabled, widgetContexts, insightsMap, tabs]);
+    }, [
+        isMultipleAttachmentsEnabled,
+        widgetContexts,
+        insightsMap,
+        tabs,
+        restrictedInsights,
+        restrictedTitle,
+    ]);
 
     const widgetTitle = useMemo(() => {
         if (widget) {
-            return getWidgetTitle(widget);
+            return isInsightWidget(widget) && restrictedInsights.has(widget.insight)
+                ? restrictedTitle
+                : getWidgetTitle(widget);
         }
         return undefined;
-    }, [widget]);
+    }, [widget, restrictedInsights, restrictedTitle]);
 
     const createScheduledEmail = useCommandAsPromise({
         commandCreator: createScheduledEmailCmd,
@@ -224,6 +245,8 @@ export function useBuildScheduledEmailDialogContext(
 function toAttachmentOption(
     { widget }: IWidgetTabContext,
     insightsMap: ReturnType<typeof selectInsightsMap>,
+    restrictedInsights: ReturnType<typeof selectRestrictedInsightsMap>,
+    restrictedTitle: string,
 ): IScheduledEmailDialogAttachmentOption[] {
     if (isInsightWidget(widget)) {
         const insight = insightsMap.get(widget.insight);
@@ -231,7 +254,7 @@ function toAttachmentOption(
             {
                 id: getWidgetAttachmentId(widget.identifier),
                 type: "widget",
-                title: getWidgetTitle(widget),
+                title: restrictedInsights.has(widget.insight) ? restrictedTitle : getWidgetTitle(widget),
                 visualizationType: insight ? insightVisualizationType(insight) : undefined,
                 disabledReason: getScheduleExportDisabledReason(widget, insight),
             },

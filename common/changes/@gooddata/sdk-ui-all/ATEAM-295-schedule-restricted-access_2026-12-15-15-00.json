@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-ext, sdk-ui-dashboard: A user who cannot manage a scheduled export or an alert no longer opens it from the list or from a link, and the schedule dialog shows \"You don't have access\" instead of the title of a widget the user may not read.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

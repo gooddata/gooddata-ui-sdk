@@ -85,6 +85,7 @@ function renderPicker(
     optionGroups: IScheduledEmailDialogAttachmentOptionGroup[] | undefined,
     initial: IScheduledEmailDialogAttachmentOption[] = [dashboardOption],
     props: Partial<IScheduledEmailDialogAttachmentsProps> = {},
+    toAddedAttachment = attachment,
 ) {
     const onAttachmentsSelect = vi.fn<(ids: string[]) => void>();
     const options = (optionGroups ?? []).flatMap((group) => group.options);
@@ -106,8 +107,14 @@ function renderPicker(
                         optionGroups
                             ? (ids) => {
                                   onAttachmentsSelect(ids);
-                                  setAttachments(
-                                      options.filter(({ id }) => ids.includes(id)).map(attachment),
+                                  setAttachments((current) =>
+                                      options
+                                          .filter(({ id }) => ids.includes(id))
+                                          .map(
+                                              (option) =>
+                                                  current.find(({ id }) => id === option.id) ??
+                                                  toAddedAttachment(option),
+                                          ),
                                   );
                               }
                             : undefined
@@ -290,6 +297,26 @@ describe("AttachmentPills attachment picker", () => {
         expect(onAttachmentsSelect).toHaveBeenLastCalledWith(["widget:w1", "widget:w2"]);
         releaseAnnouncements();
         expect(liveRegion()).toHaveTextContent("1 attachment removed. Attachments: 2 files");
+    });
+
+    it("announces the files of the added widgets, which can start with several formats", async () => {
+        holdAnnouncements();
+        const user = userEvent.setup();
+        const copiedFormats: IScheduledEmailDialogAttachment["formats"] = ["PNG", "XLSX"];
+        renderPicker(
+            groups([widgetOption("w1", "Return vs benchmark"), widgetOption("w2", "Gap by sector")]),
+            [dashboardOption],
+            {},
+            (option) => ({ ...attachment(option), formats: copiedFormats, visibleFormats: copiedFormats }),
+        );
+        await user.click(addButton());
+        await user.click(option("Return vs benchmark"));
+        await user.click(option("Gap by sector"));
+        await user.click(pickerAdd());
+
+        expect(screen.getByText(/^Attachments \(5\)$/)).toBeInTheDocument();
+        releaseAnnouncements();
+        expect(liveRegion()).toHaveTextContent("2 attachments added. Attachments: 5 files");
     });
 
     it("enables Add with nothing checked, which leaves the dialog without attachments", async () => {

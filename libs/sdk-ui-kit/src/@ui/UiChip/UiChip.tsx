@@ -127,6 +127,7 @@ export function UiChip({
 
     return (
         <div
+            data-testid={dataTestId ? `${dataTestId}-container` : undefined}
             className={b({
                 variant,
             })}

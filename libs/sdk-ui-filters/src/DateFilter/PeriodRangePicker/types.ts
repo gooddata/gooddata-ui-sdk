@@ -41,9 +41,9 @@ export interface IPeriodRangePickerProps {
     /** Which day a week starts on; only relevant when `granularity` is `"GDC.time.week"` or `"GDC.time.date"`. Defaults to "Sunday". */
     weekStart?: WeekStart;
     /**
-     * Makes Enter apply nothing: a date field ignores it, and a time field only reports its time, as leaving it
-     * does. Otherwise Enter applies a complete, valid range through `submitForm`, or commits the field it is
-     * pressed in. Defaults to `withoutApply`.
+     * Makes Enter apply nothing: a date field only commits itself and closes the calendar, and a time field only
+     * reports its time, as leaving either does. Otherwise Enter applies a complete, valid range through
+     * `submitForm`, or commits the field it is pressed in. Defaults to `withoutApply`.
      */
     ignoreEnter?: boolean;
     /**

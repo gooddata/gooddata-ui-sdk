@@ -4,6 +4,8 @@ import { type ChangeEvent, type KeyboardEvent, type SyntheticEvent, useEffect, u
 
 import { isArrowKey, isEnterKey } from "@gooddata/sdk-ui-kit";
 
+import { PeriodFieldError } from "./PeriodFieldError.js";
+
 export interface IPeriodTimeFieldProps {
     id: string;
     label: string;
@@ -12,7 +14,8 @@ export interface IPeriodTimeFieldProps {
     withSeconds: boolean;
     hintId: string;
     errorId: string;
-    hasError: boolean;
+    /** The time order error, when this field shows it. */
+    errorText?: string;
     onFocus: () => void;
     /** Every time typed into the field, empty while it is cleared or not complete. */
     onChange: (time: string) => void;
@@ -35,7 +38,7 @@ export function PeriodTimeField({
     withSeconds,
     hintId,
     errorId,
-    hasError,
+    errorText,
     onFocus,
     onChange,
     onCommit,
@@ -43,6 +46,7 @@ export function PeriodTimeField({
 }: IPeriodTimeFieldProps) {
     // The time input reports an empty value until every part of the time is typed, and when it is cleared.
     const [text, setText] = useState(value);
+    const hasError = errorText !== undefined;
     useEffect(() => {
         setText(value);
     }, [value]);
@@ -90,6 +94,7 @@ export function PeriodTimeField({
                     aria-describedby={hasError ? errorId : hintId}
                 />
             </span>
+            <PeriodFieldError id={errorId} errorText={errorText} />
         </div>
     );
 }

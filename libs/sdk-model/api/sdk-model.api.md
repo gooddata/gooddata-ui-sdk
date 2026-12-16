@@ -4175,6 +4175,7 @@ export interface IFeatureFlags {
     enableConditionalFormatting?: boolean;
     enableCreateVisualizationWorkspacePermission?: boolean;
     enableCustomDateFormat?: boolean;
+    enableCustomFiscalCalendars?: boolean;
     enableCustomGeoCollection?: boolean;
     // @alpha
     enableCustomTooltip?: boolean;
@@ -4324,6 +4325,12 @@ export interface IFilterContextBase {
 
 // @alpha
 export interface IFilterContextDefinition extends IFilterContextBase, Partial<IDashboardObjectIdentity> {
+}
+
+// @alpha
+export interface IFiscalCalendar extends IDeclarativeCalendar {
+    // (undocumented)
+    id: string;
 }
 
 // @public

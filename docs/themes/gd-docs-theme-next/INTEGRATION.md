@@ -95,7 +95,7 @@ Portal AddSearch — one index across gooddata.ai docs, used in every environmen
 [params.search]
   provider           = "addsearch"
   addSearchKey       = "2651a9f9545535cb82cf902c4727759e"  # live-observed 2026-07-21 — re-verify in AddSearch dashboard before shipping
-  customFieldVersion = "11.47"                             # emits <meta name="addsearch-custom-field" content="version=…"> for crawler faceting
+  customFieldVersion = ""                                  # keep empty — see "Which version the autocomplete searches" below
 ```
 
 Ops prerequisite (outside any repo): AddSearch dashboard must include `/docs/gooddata-ui/**/reference/**` in crawl scope; +8.3k pages on a ≥10k-page index → check page quota/plan.
@@ -104,6 +104,33 @@ AddSearch is the only provider. Previews and local servers point at the same hos
 index, so results deep-link to the production page rather than the preview copy — a
 known trade-off, taken because a build-time index (pagefind) needed a post-build step
 no pipeline ever ran, which left every preview with no search box at all.
+
+#### Which version the autocomplete searches
+
+The hosted index holds archived versions next to the current docs, and gooddata.ai's
+scripts (`quicksearch-plugin-v2.js`, `search-dialog.js`) search all of them unless
+told otherwise. Left alone, a query lists the same page once per indexed version.
+`search.html` narrows the header autocomplete in one of two ways:
+
+- **`customFieldVersion` empty (this site):** the autocomplete is scoped by category to
+  the home section, `<the tab's category>/<depth>x<homeSlug>`, which is
+  `0xwww.gooddata.ai/1xdocs/2xgooddata-ui/3xlatest` here. This assumes the tab's
+  category is the site root, so that `homeSlug` is the next URL segment.
+- **`customFieldVersion` set:** the plugin filters on the `version` custom field and the
+  theme emits `<meta name="addsearch-custom-field" content="version=…">`. Only pages
+  crawled with that field match, so results are empty until the crawler has re-indexed
+  the site, and again after every version bump until the next crawl.
+
+An archived version's pages search the home section too, not their own version. The
+crawler is steered to the current docs (sitemap, canonical URLs), so the index holds
+only fragments of each archived version.
+
+This covers the main result list only. The dropdown's second block, "Other
+resources", is a separate query that `search-dialog.js` builds by OR-ing every search
+tab's filter. The "All" tab has no filter, which reaches AddSearch as
+`{"or":[null,…]}` and matches the whole index, so that block can still list archived
+versions. The theme does not work around it: the fix belongs in `search-dialog.js`
+(skip tabs without a filter).
 
 Set `provider = "none"` to hide the box entirely.
 

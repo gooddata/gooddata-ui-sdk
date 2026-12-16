@@ -65,6 +65,7 @@ import {
     newDashboardExportDefinitionMetadataObjectDefinition,
     newWidgetExportDefinitionMetadataObjectDefinition,
 } from "./exportDefinitions.js";
+import { useScheduledEmailDialogAttachmentsInput } from "./useScheduledEmailDialogAttachmentsInput.js";
 import {
     type IUseScheduledEmailExportSettingsProps,
     useScheduledEmailExportSettings,
@@ -87,7 +88,10 @@ const setExportParametersByTabSpy = vi.mocked(setExportParametersByTab);
 // Fixtures
 // ---------------------------------------------------------------------------
 
-const BASE_PROPS: IUseScheduledEmailExportSettingsProps = {
+type AttachmentsInput = IUseScheduledEmailExportSettingsProps["attachmentsInput"];
+type ExportSettingsProps = Omit<IUseScheduledEmailExportSettingsProps, "attachmentsInput">;
+
+const BASE_PROPS: ExportSettingsProps = {
     editedAutomation: makeAutomation(),
     setEditedAutomation: vi.fn(),
     insight: undefined,
@@ -97,7 +101,6 @@ const BASE_PROPS: IUseScheduledEmailExportSettingsProps = {
     effectiveDashboardFiltersByTab: undefined,
     effectiveWidgetFilters: [],
     effectiveWidgetFiltersWithInsight: [],
-    defaultPdfPageSize: undefined,
 };
 
 // A generated export definition returned by the mocked factories, tagged with the requested format so
@@ -140,13 +143,15 @@ const makeOtherWidgetExportDefinition = (
 
 type AutomationUpdater = (s: IAutomationMetadataObjectDefinition) => IAutomationMetadataObjectDefinition;
 
+const ALL_FORMATS_FEATURES = { enableSlideshowExports: true, canExportTabular: true };
+
 // ---------------------------------------------------------------------------
 // Reset mocks between tests
 // ---------------------------------------------------------------------------
 
 beforeEach(() => {
     vi.clearAllMocks();
-    mockUseAutomationsContext.mockReturnValue({ settings: undefined });
+    mockUseAutomationsContext.mockReturnValue({ settings: undefined, features: ALL_FORMATS_FEATURES });
     mockUseScheduledEmailDialogContext.mockReturnValue({
         dashboardId: "dashboard-1",
         dashboardTitle: "Dashboard",
@@ -165,14 +170,24 @@ beforeEach(() => {
 // Helper
 // ---------------------------------------------------------------------------
 
-function renderExportSettingsHook(overrides: Partial<IUseScheduledEmailExportSettingsProps> = {}) {
+function renderExportSettingsHook(
+    overrides: Partial<ExportSettingsProps> = {},
+    attachmentsInputOverrides: Partial<AttachmentsInput> = {},
+) {
     const setEditedAutomation = vi.fn();
-    const props: IUseScheduledEmailExportSettingsProps = {
+    const props: ExportSettingsProps = {
         ...BASE_PROPS,
         setEditedAutomation,
         ...overrides,
     };
-    const { result } = renderHook(() => useScheduledEmailExportSettings(props));
+    const { result } = renderHook(() => {
+        // as the state provider does: the input comes from the dialog's contexts and the filters toggle
+        const attachmentsInput = useScheduledEmailDialogAttachmentsInput(!!props.storeFilters);
+        return useScheduledEmailExportSettings({
+            ...props,
+            attachmentsInput: { ...attachmentsInput, ...attachmentsInputOverrides },
+        });
+    });
     const applyLastUpdate = (stateBefore: IAutomationMetadataObjectDefinition) => {
         const updater = setEditedAutomation.mock.calls.at(-1)?.[0] as AutomationUpdater;
         return updater(stateBefore);
@@ -266,14 +281,16 @@ describe("useScheduledEmailExportSettings — onWidgetAttachmentsChange", () => 
         const existingCsv = makeWidgetExportDefinition("CSV");
         const existingXlsx = makeWidgetExportDefinition("XLSX");
 
-        const { result, setEditedAutomation, applyLastUpdate } = renderExportSettingsHook({
-            widget,
-            insight,
-            effectiveWidgetFilters: [],
-            effectiveWidgetFiltersWithInsight: [],
-            effectiveDashboardFilters: [],
-            defaultPdfPageSize: "A3",
-        });
+        const { result, setEditedAutomation, applyLastUpdate } = renderExportSettingsHook(
+            {
+                widget,
+                insight,
+                effectiveWidgetFilters: [],
+                effectiveWidgetFiltersWithInsight: [],
+                effectiveDashboardFilters: [],
+            },
+            { defaultPdfPageSize: "A3" },
+        );
 
         result.current.onWidgetAttachmentsChange(["CSV", "PNG"]);
 
@@ -687,6 +704,7 @@ describe("useScheduledEmailExportSettings — onAttachmentChange and onAttachmen
     it("gives a new widget export of a dashboard schedule at Default the dashboard's configured timezone", () => {
         mockUseAutomationsContext.mockReturnValue({
             settings: undefined,
+            features: ALL_FORMATS_FEATURES,
             exportTimezones: {
                 isTimezoneFeatureEnabled: true,
                 configuredTimezoneId: "Asia/Tokyo",
@@ -1101,5 +1119,192 @@ describe("useScheduledEmailExportSettings — the dashboard joining a schedule s
         const returned = applyLastUpdate(makeAutomation({ metadata: { visibleFiltersByTab: stored } }));
 
         expect(returned.metadata?.visibleFiltersByTab).toBe(stored);
+    });
+});
+
+describe("useScheduledEmailExportSettings — onAttachmentsSelect and the formats of new widgets", () => {
+    const attachmentWidget = (identifier: string, visualizationUrl = "local:table") => ({
+        widget: { ...widget, identifier, ref: idRef(identifier) },
+        insight: {
+            ...insight,
+            insight: { ...insight.insight, identifier: `insight-${identifier}`, visualizationUrl },
+        },
+        tabId: "tab-1",
+        isOnActiveTab: true,
+    });
+
+    const widgetExport = (
+        identifier: string,
+        format: WidgetAttachmentType,
+        requestPayloadOverrides: Parameters<typeof makeWidgetExportDefinition>[1] = {},
+    ) =>
+        makeWidgetExportDefinition(format, {
+            content: {
+                visualizationObject: `insight-${identifier}`,
+                widget: identifier,
+                dashboard: "dashboard-1",
+            },
+            ...requestPayloadOverrides,
+        });
+
+    // the picker order, which is also the pill order
+    const OFFERED = ["dashboard", "widget:a", "widget:b", "widget:c", "widget:d"];
+
+    beforeEach(() => {
+        mockUseScheduledEmailDialogContext.mockReturnValue({
+            dashboardId: "dashboard-1",
+            dashboardTitle: "Dashboard",
+            hiddenFilters: [],
+            attachmentWidgets: [
+                attachmentWidget("a"),
+                attachmentWidget("b"),
+                attachmentWidget("c", "local:bar"),
+                attachmentWidget("d"),
+            ],
+        });
+        newWidgetExportDefinitionMetadataObjectDefinitionSpy.mockImplementation(
+            ({ widget: exportWidget, format }) => widgetExport(exportWidget.identifier, format),
+        );
+    });
+
+    it("gives a widget added to a saved schedule the formats and the settings of its last widget", () => {
+        const stored = [
+            widgetExport("d", "PNG"),
+            widgetExport("d", "XLSX", { settings: { mergeHeaders: false, exportInfo: true } }),
+            widgetExport("a", "CSV"),
+        ];
+        const { result, applyLastUpdate } = renderExportSettingsHook();
+
+        result.current.onAttachmentsSelect(["widget:a", "widget:b", "widget:d"], OFFERED);
+        const returned = applyLastUpdate(makeAutomation({ exportDefinitions: stored }));
+
+        expect(returned.exportDefinitions).toEqual([
+            ...stored,
+            widgetExport("b", "PNG"),
+            widgetExport("b", "XLSX", { settings: { mergeHeaders: false, exportInfo: true } }),
+        ]);
+    });
+
+    it("gives widgets added together the formats of one widget, and the next widget those of the last of them", () => {
+        const { result, applyLastUpdate } = renderExportSettingsHook();
+
+        result.current.onAttachmentsSelect(["widget:a", "widget:b", "widget:d"], OFFERED);
+        const added = applyLastUpdate(makeAutomation({ exportDefinitions: [widgetExport("d", "CSV")] }));
+
+        expect(added.exportDefinitions).toEqual([
+            widgetExport("d", "CSV"),
+            widgetExport("a", "CSV"),
+            widgetExport("b", "CSV"),
+        ]);
+
+        result.current.onAttachmentsSelect(["widget:a", "widget:b", "widget:c", "widget:d"], OFFERED);
+        const next = applyLastUpdate(
+            makeAutomation({
+                exportDefinitions: [
+                    widgetExport("d", "CSV"),
+                    widgetExport("a", "PNG"),
+                    widgetExport("b", "PPTX"),
+                ],
+            }),
+        );
+
+        expect(next.exportDefinitions?.slice(3)).toEqual([widgetExport("c", "PPTX")]);
+    });
+
+    it("gives a widget the formats of the last widget left once the widget added before it is removed", () => {
+        const { result, applyLastUpdate } = renderExportSettingsHook();
+        const stored = [widgetExport("a", "PPTX"), widgetExport("d", "CSV")];
+
+        result.current.onAttachmentsSelect(["widget:a", "widget:b", "widget:d"], OFFERED);
+        applyLastUpdate(makeAutomation({ exportDefinitions: stored }));
+        result.current.onAttachmentsSelect(["widget:a", "widget:c", "widget:d"], OFFERED);
+
+        expect(applyLastUpdate(makeAutomation({ exportDefinitions: stored })).exportDefinitions).toEqual([
+            ...stored,
+            widgetExport("c", "CSV"),
+        ]);
+        // removed by the same Add that adds the next widget
+        expect(
+            applyLastUpdate(makeAutomation({ exportDefinitions: [...stored, widgetExport("b", "PNG")] }))
+                .exportDefinitions,
+        ).toEqual([...stored, widgetExport("c", "CSV")]);
+    });
+
+    it("adds the dashboard as Snapshot (.pdf) next to widgets and gives a widget none of its formats", () => {
+        const { result, applyLastUpdate } = renderExportSettingsHook();
+
+        result.current.onAttachmentsSelect(["dashboard", "widget:d"], OFFERED);
+        expect(
+            applyLastUpdate(makeAutomation({ exportDefinitions: [widgetExport("d", "CSV")] }))
+                .exportDefinitions,
+        ).toEqual([widgetExport("d", "CSV"), generatedDashboardExportDefinition("PDF")]);
+
+        result.current.onAttachmentsSelect(["dashboard", "widget:a"], OFFERED);
+        expect(
+            applyLastUpdate(makeAutomation({ exportDefinitions: [makeDashboardExportDefinition("XLSX")] }))
+                .exportDefinitions,
+        ).toEqual([makeDashboardExportDefinition("XLSX"), widgetExport("a", "PNG")]);
+    });
+
+    it("leaves out the formats the new widget does not support", () => {
+        const { result, applyLastUpdate } = renderExportSettingsHook();
+        const stored = [widgetExport("d", "PDF_TABULAR"), widgetExport("d", "CSV")];
+
+        result.current.onAttachmentsSelect(["widget:c", "widget:d"], OFFERED);
+
+        expect(applyLastUpdate(makeAutomation({ exportDefinitions: stored })).exportDefinitions).toEqual([
+            ...stored,
+            widgetExport("c", "CSV"),
+        ]);
+    });
+
+    it("does not copy a format the user may not export", () => {
+        mockUseAutomationsContext.mockReturnValue({
+            settings: undefined,
+            features: { ...ALL_FORMATS_FEATURES, canExportTabular: false },
+        });
+        const { result, applyLastUpdate } = renderExportSettingsHook();
+        const stored = [widgetExport("d", "PNG"), widgetExport("d", "CSV")];
+
+        result.current.onAttachmentsSelect(["widget:a", "widget:d"], OFFERED);
+
+        expect(applyLastUpdate(makeAutomation({ exportDefinitions: stored })).exportDefinitions).toEqual([
+            ...stored,
+            widgetExport("a", "PNG"),
+        ]);
+    });
+
+    it("keeps the widget to copy when a call that follows in the same handler adds no widget", () => {
+        const { result, setEditedAutomation, applyLastUpdate } = renderExportSettingsHook();
+        const stored = [widgetExport("d", "CSV")];
+
+        result.current.onAttachmentsSelect(["widget:b", "widget:d"], OFFERED);
+        result.current.onAttachmentsSelect(["dashboard", "widget:b", "widget:d"], OFFERED);
+        const [addWidget, addDashboard] = setEditedAutomation.mock.calls.map(
+            ([updater]) => updater as AutomationUpdater,
+        );
+        addDashboard(addWidget(makeAutomation({ exportDefinitions: stored })));
+
+        result.current.onAttachmentsSelect(["widget:b", "widget:c", "widget:d"], OFFERED);
+
+        expect(
+            applyLastUpdate(makeAutomation({ exportDefinitions: [...stored, widgetExport("b", "PPTX")] }))
+                .exportDefinitions,
+        ).toEqual([...stored, widgetExport("b", "PPTX"), widgetExport("c", "PPTX")]);
+    });
+
+    it("gives the same formats when React calls the updater twice", () => {
+        const { result, applyLastUpdate } = renderExportSettingsHook();
+
+        result.current.onAttachmentsSelect(["widget:a", "widget:d"], OFFERED);
+        applyLastUpdate(makeAutomation({ exportDefinitions: [widgetExport("d", "CSV")] }));
+        result.current.onAttachmentsSelect(["widget:a", "widget:b", "widget:d"], OFFERED);
+        const state = makeAutomation({
+            exportDefinitions: [widgetExport("d", "CSV"), widgetExport("a", "PNG")],
+        });
+        const first = applyLastUpdate(state);
+
+        expect(applyLastUpdate(state)).toEqual(first);
+        expect(first.exportDefinitions?.slice(2)).toEqual([widgetExport("b", "PNG")]);
     });
 });

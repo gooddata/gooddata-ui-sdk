@@ -2733,7 +2733,7 @@
                     "Observability"
                 ],
                 "summary": "(EXPERIMENTAL) List the organization's conversations",
-                "description": "Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them.",
+                "description": "Lists the AI conversations of every user in the organization, for organization admins. Evaluation runs are left out unless `mode` asks for them. While the organization's conversationExplorer setting is off, returns `explorerEnabled: false` and no conversations.",
                 "operationId": "listOrganizationConversations",
                 "parameters": [
                     {
@@ -2750,10 +2750,10 @@
                                     "type": "null"
                                 }
                             ],
-                            "description": "Start of the period; 30 days before `updatedTo` if omitted.",
+                            "description": "Start of the period, inclusive; lists conversations last updated in the period. 30 days before `updatedTo` if omitted, at most 366 days before it. A time without an offset is UTC.",
                             "title": "Updatedfrom"
                         },
-                        "description": "Start of the period; 30 days before `updatedTo` if omitted."
+                        "description": "Start of the period, inclusive; lists conversations last updated in the period. 30 days before `updatedTo` if omitted, at most 366 days before it. A time without an offset is UTC."
                     },
                     {
                         "name": "updatedTo",
@@ -2769,10 +2769,10 @@
                                     "type": "null"
                                 }
                             ],
-                            "description": "End of the period; now if omitted.",
+                            "description": "End of the period, exclusive; lists conversations last updated in the period. Now if omitted.",
                             "title": "Updatedto"
                         },
-                        "description": "End of the period; now if omitted."
+                        "description": "End of the period, exclusive; lists conversations last updated in the period. Now if omitted."
                     },
                     {
                         "name": "workspaceId",
@@ -2781,7 +2781,8 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^[^\\x00]+$"
                             },
                             "description": "Any of these workspaces.",
                             "title": "Workspaceid"
@@ -2795,12 +2796,13 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^[^\\x00]+$"
                             },
-                            "description": "Any of these agents.",
+                            "description": "Any question went to any of these agents.",
                             "title": "Agentid"
                         },
-                        "description": "Any of these agents."
+                        "description": "Any question went to any of these agents."
                     },
                     {
                         "name": "userId",
@@ -2809,7 +2811,8 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^[^\\x00]+$"
                             },
                             "description": "Any of these owners.",
                             "title": "Userid"
@@ -2829,10 +2832,10 @@
                                     "type": "null"
                                 }
                             ],
-                            "description": "Feedback given on any answer.",
+                            "description": "POSITIVE or NEGATIVE on any answer, or NONE on every answer.",
                             "title": "Feedback"
                         },
-                        "description": "Feedback given on any answer."
+                        "description": "POSITIVE or NEGATIVE on any answer, or NONE on every answer."
                     },
                     {
                         "name": "startedOn",
@@ -2841,12 +2844,13 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^(dashboard|document):[^\\x00]+$"
                             },
-                            "description": "`dashboard:<id>` or `document:<id>`.",
+                            "description": "Started on any of these: `dashboard:<id>` or `document:<id>`.",
                             "title": "Startedon"
                         },
-                        "description": "`dashboard:<id>` or `document:<id>`."
+                        "description": "Started on any of these: `dashboard:<id>` or `document:<id>`."
                     },
                     {
                         "name": "tag",
@@ -2855,7 +2859,10 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100,
+                                "pattern": "^[^\\x00]*$"
                             },
                             "description": "Any of these tags.",
                             "title": "Tag"
@@ -2869,12 +2876,13 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^[^\\x00]+$"
                             },
-                            "description": "Any of these skill names.",
+                            "description": "Any answer used any of these skills, by name.",
                             "title": "Skill"
                         },
-                        "description": "Any of these skill names."
+                        "description": "Any answer used any of these skills, by name."
                     },
                     {
                         "name": "mode",
@@ -2918,8 +2926,6 @@
                                 "-lastUpdatedAt",
                                 "name",
                                 "-name",
-                                "user",
-                                "-user",
                                 "messages",
                                 "-messages",
                                 "tokens",
@@ -2933,19 +2939,21 @@
                         "description": "A leading `-` sorts in descending order."
                     },
                     {
-                        "name": "pageSize",
+                        "name": "size",
                         "in": "query",
                         "required": false,
                         "schema": {
                             "type": "integer",
                             "maximum": 100,
                             "minimum": 1,
+                            "description": "Conversations per page.",
                             "default": 25,
-                            "title": "Pagesize"
-                        }
+                            "title": "Size"
+                        },
+                        "description": "Conversations per page."
                     },
                     {
-                        "name": "cursor",
+                        "name": "pageToken",
                         "in": "query",
                         "required": false,
                         "schema": {
@@ -2957,10 +2965,28 @@
                                     "type": "null"
                                 }
                             ],
-                            "description": "`next` from the previous page.",
-                            "title": "Cursor"
+                            "description": "`nextPageToken` from the previous page; valid only with the same `sort`.",
+                            "title": "Pagetoken"
                         },
-                        "description": "`next` from the previous page."
+                        "description": "`nextPageToken` from the previous page; valid only with the same `sort`."
+                    },
+                    {
+                        "name": "metaInclude",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Comma-separated extras; `page` adds `total`, which is counted only then.",
+                            "title": "Metainclude"
+                        },
+                        "description": "Comma-separated extras; `page` adds `total`, which is counted only then."
                     }
                 ],
                 "responses": {
@@ -2973,6 +2999,9 @@
                                 }
                             }
                         }
+                    },
+                    "400": {
+                        "description": "The page token is malformed or belongs to another sort."
                     },
                     "404": {
                         "description": "The conversation explorer feature is off."
@@ -3104,7 +3133,10 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100,
+                                "pattern": "^[^\\x00]*$"
                             },
                             "title": "Tag"
                         }
@@ -3161,6 +3193,9 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The organization's conversationExplorer setting is off."
+                    },
                     "404": {
                         "description": "The conversation explorer feature is off."
                     },
@@ -3183,6 +3218,7 @@
                     "Observability"
                 ],
                 "summary": "(EXPERIMENTAL) Get a conversation's details",
+                "description": "Returns the details of any user's conversation, including one its user deleted, until retention removes it. A field without data is null, or an empty list.",
                 "operationId": "getOrganizationConversation",
                 "parameters": [
                     {
@@ -3206,6 +3242,9 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The organization's conversationExplorer setting is off."
+                    },
                     "404": {
                         "description": "The conversation explorer feature is off, or the conversation does not exist."
                     },
@@ -3228,7 +3267,7 @@
                     "Observability"
                 ],
                 "summary": "(EXPERIMENTAL) List a conversation's items",
-                "description": "The items of any user's conversation, read only, in the shape the user's own conversation returns.",
+                "description": "Returns the items of any user's recorded conversation, read only. They have the shape the user's own conversation returns. The response includes a conversation its user deleted. Each read of another user's conversation is recorded in the audit log as AI_CONVERSATION_READ.",
                 "operationId": "listOrganizationConversationItems",
                 "parameters": [
                     {
@@ -3252,6 +3291,9 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The organization's conversationExplorer setting is off."
+                    },
                     "404": {
                         "description": "The conversation explorer feature is off, or the conversation does not exist."
                     },
@@ -3274,7 +3316,7 @@
                     "Observability"
                 ],
                 "summary": "(EXPERIMENTAL) List a conversation's reasoning steps",
-                "description": "The interaction steps of any user's conversation, read only.",
+                "description": "The interaction steps of any user's recorded conversation, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.",
                 "operationId": "listOrganizationConversationSteps",
                 "parameters": [
                     {
@@ -3297,6 +3339,9 @@
                                 }
                             }
                         }
+                    },
+                    "403": {
+                        "description": "The organization's conversationExplorer setting is off."
                     },
                     "404": {
                         "description": "The conversation explorer feature is off, or the conversation does not exist."
@@ -3354,6 +3399,9 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The organization's conversationExplorer setting is off."
+                    },
                     "404": {
                         "description": "The conversation explorer feature is off, or the conversation does not exist."
                     },
@@ -3395,6 +3443,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 100,
+                            "pattern": "^[^\\x00]*$",
                             "description": "Tag to remove; leading and trailing spaces are dropped.",
                             "title": "Tag"
                         },
@@ -3404,6 +3453,9 @@
                 "responses": {
                     "204": {
                         "description": "Successful Response"
+                    },
+                    "403": {
+                        "description": "The organization's conversationExplorer setting is off."
                     },
                     "404": {
                         "description": "The conversation explorer feature is off, or the conversation does not exist."
@@ -3627,6 +3679,7 @@
                         "type": "string",
                         "maxLength": 100,
                         "minLength": 1,
+                        "pattern": "^[^\\x00]*$",
                         "title": "Tag",
                         "description": "Tag to add; leading and trailing spaces are dropped before the length is checked."
                     }
@@ -11065,9 +11118,16 @@
                         "description": "Tags organization admins added."
                     },
                     "tokens": {
-                        "type": "integer",
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
                         "title": "Tokens",
-                        "description": "Tokens spent on the conversation's answers."
+                        "description": "Tokens spent on the conversation's answers; null when none of its answers recorded tokens."
                     },
                     "user": {
                         "$ref": "#/components/schemas/NamedRef",
@@ -11094,7 +11154,7 @@
                         },
                         "type": "array",
                         "title": "Agents",
-                        "description": "Agents that answered in the conversation; empty when only the default assistant did."
+                        "description": "Every agent asked in the conversation, in order of first use."
                     },
                     "feedback": {
                         "anyOf": [
@@ -11171,9 +11231,16 @@
                         "description": "Tags organization admins added."
                     },
                     "tokens": {
-                        "type": "integer",
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
                         "title": "Tokens",
-                        "description": "Tokens spent on the conversation's answers."
+                        "description": "Tokens spent on the conversation's answers; null when none of its answers recorded tokens."
                     },
                     "user": {
                         "$ref": "#/components/schemas/NamedRef",
@@ -11226,7 +11293,7 @@
                         "title": "Items",
                         "description": "One page of conversations, in the requested order."
                     },
-                    "next": {
+                    "nextPageToken": {
                         "anyOf": [
                             {
                                 "type": "string"
@@ -11235,18 +11302,25 @@
                                 "type": "null"
                             }
                         ],
-                        "title": "Next",
-                        "description": "Cursor of the next page; null on the last page."
+                        "title": "Nextpagetoken",
+                        "description": "Token of the next page; null on the last page."
                     },
                     "retentionDays": {
                         "type": "integer",
                         "title": "Retentiondays",
-                        "description": "How many days conversations are kept."
+                        "description": "How many days conversations are kept: the longest retention among the `workspaceId` workspaces, or across the organization and all its workspaces without `workspaceId`. It bounds the date picker; the list does not cap the period by it."
                     },
                     "total": {
-                        "type": "integer",
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
                         "title": "Total",
-                        "description": "Conversations in the organization that match the filters."
+                        "description": "Conversations in the organization that match the filters; null unless `metaInclude=page`."
                     }
                 },
                 "type": "object",
@@ -11255,7 +11329,7 @@
                     "retentionDays",
                     "total",
                     "items",
-                    "next"
+                    "nextPageToken"
                 ],
                 "title": "ExplorerConversationPage"
             },
@@ -18147,7 +18221,7 @@
                         },
                         "type": "array",
                         "title": "Skills",
-                        "description": "Skills that turned on or came back into use, sorted by name. Never empty. Each model call is compared with the previous call of the same turn. The first call of a turn is compared with the conversation's stored skills. Stored skills change only when the agent selects skills itself, never on a pinned turn. A pinned skill is reported on every turn that pins it. So is a skill added for the user's open dashboard or visualization. A stored skill comes back into use once per turn, after the turn calls its own tool. A tool is its own when no other selectable skill has it. An MCP-backed skill counts only while it is selected. The search_objects tool is always the search skill's own. So a later turn that drafts a dashboard reports dashboard_builder before its answer. With the default agent, a question answered with a chart reports no dashboard skill."
+                        "description": "Skills that turned on or came back into use, sorted by name. Never empty. Each model call is compared with the previous call of the same turn. The first call of a turn is compared with the conversation's stored skills. Stored skills change only when the agent selects skills itself, never on a pinned turn. A pinned skill is reported on every turn that pins it. So is a skill added for the user's open dashboard or visualization. A stored skill comes back into use once per turn, when the turn calls its own tool. It is reported before that tool runs. A tool is its own when no other selectable skill has it. Skills that share tools by declaration count as one owner of the tools their declaration names. The turn reports each stored skill of that owner. An MCP-backed skill counts only while it is selected. The search_objects tool is always the search skill's own. So a later turn that drafts a dashboard reports dashboard_builder before the draft tool runs. With the default agent, a question answered with a chart reports no dashboard skill."
                     },
                     "type": {
                         "type": "string",
@@ -18163,7 +18237,7 @@
                     "skills"
                 ],
                 "title": "SkillsActivatedContent",
-                "description": "Skills that became available to the agent, or came back into use, before a model call.\n\nReplay returns it with the itemId, itemIndex and createdAt it streamed with. Replay omits it\nfor a failed model call and for turns stored without skill data."
+                "description": "Skills that became available to the agent before a model call, or came back into use before a tool ran.\n\nReplay returns it with the itemId, itemIndex and createdAt it streamed with. Replay omits it\nfor a failed model call and for turns stored without skill data."
             },
             "StartedOnRef": {
                 "properties": {

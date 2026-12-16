@@ -44,14 +44,7 @@ export function DraggableCatalogListItem(props: DraggableCatalogListItemProps) {
             type: CATALOG_LIST_ITEM,
             item: () => {
                 function renderDraggedItemElement() {
-                    return (
-                        <CatalogItem
-                            {...props}
-                            bubbleHelp={false}
-                            className="adi-dragged-item"
-                            style={catalogItemStyle}
-                        />
-                    );
+                    return <CatalogItem {...props} bubbleHelp={false} className="adi-dragged-item" />;
                 }
                 dispatch<Action>(startDragCatalogItem(item));
                 return {
@@ -89,5 +82,3 @@ export function DraggableCatalogListItem(props: DraggableCatalogListItemProps) {
         </div>
     );
 }
-
-const catalogItemStyle = { margin: "0 15px 0 16px" };

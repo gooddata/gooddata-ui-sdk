@@ -1,4 +1,4 @@
-// (C) 2023-2025 GoodData Corporation
+// (C) 2023-2026 GoodData Corporation
 
 import { type ReactElement } from "react";
 
@@ -10,6 +10,7 @@ import {
     type OptionProps,
     components as ReactSelectComponents,
 } from "react-select";
+import { wrapMenuList } from "react-select-async-paginate";
 
 import { LoadingMask, Typography } from "@gooddata/sdk-ui-kit";
 
@@ -43,17 +44,17 @@ export function NoOptionsMessageRenderer(
     );
 }
 
-export function MenuListRendered(
-    props: MenuListProps<IUserGroupSelectOption | ISelectErrorOption, false>,
-): ReactElement {
-    return (
-        <ReactSelectComponents.MenuList {...props}>
-            <div className="s-user-management-dialog-menu" aria-label="Share dialog menu list">
-                {props.children}
-            </div>
-        </ReactSelectComponents.MenuList>
-    );
-}
+export const MenuListRenderer = wrapMenuList(
+    (props: MenuListProps<IUserGroupSelectOption | ISelectErrorOption, false>): ReactElement => {
+        return (
+            <ReactSelectComponents.MenuList {...props}>
+                <div className="s-user-management-dialog-menu" aria-label="Share dialog menu list">
+                    {props.children}
+                </div>
+            </ReactSelectComponents.MenuList>
+        );
+    },
+);
 
 export function InputRendered(
     props: InputProps<IUserGroupSelectOption | ISelectErrorOption, false>,

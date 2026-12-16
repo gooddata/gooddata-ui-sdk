@@ -28,8 +28,6 @@ import { useAutomationsSmallLayout } from "./useAutomationsSmallLayout.js";
 import { useUser } from "./UserContext.js";
 import { isAutomationRestricted } from "./utils.js";
 
-const isItemClickable = (automation: IAutomationMetadataObject) => !isAutomationRestricted(automation);
-
 export const useAutomationsState = ({
     type,
     scope,
@@ -49,7 +47,17 @@ export const useAutomationsState = ({
 }: IAutomationsCoreProps) => {
     const [state, setState] = useState<IAutomationsState>(AutomationsDefaultState);
     const workspace = useWorkspace();
-    const { areSettingsLoaded, isPartialRenderingEnabled, isMultipleAttachmentsEnabled } = useUser();
+    const {
+        areSettingsLoaded,
+        isPartialRenderingEnabled,
+        isMultipleAttachmentsEnabled,
+        canManageAutomation,
+    } = useUser();
+    const isItemClickable = useCallback(
+        (automation: IAutomationMetadataObject) =>
+            !isAutomationRestricted(automation) && canManageAutomation(automation),
+        [canManageAutomation],
+    );
     const selectedColumnDefinitions = useMemo(
         () =>
             customColumnDefinitions ?? getDefaultColumnDefinitions(scope, type, isMultipleAttachmentsEnabled),
@@ -262,6 +270,9 @@ export const useAutomationsState = ({
     };
 
     const handleItemClick = (item: IAutomationMetadataObject) => {
+        if (!isItemClickable(item)) {
+            return;
+        }
         editAutomation(item, workspace, item.dashboard?.id);
     };
 

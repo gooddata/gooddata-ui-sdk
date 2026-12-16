@@ -501,4 +501,9 @@ export {
     type EntitiesApiUpdateEntityPageTemplatesRequest,
     type EntitiesApiPatchEntityPageTemplatesRequest,
     type EntitiesApiDeleteEntityPageTemplatesRequest,
+    // EntitiesApi - fiscal calendars
+    EntitiesApi_GetAllEntitiesFiscalCalendars,
+    EntitiesApi_GetEntityFiscalCalendars,
+    type EntitiesApiGetAllEntitiesFiscalCalendarsRequest,
+    type EntitiesApiGetEntityFiscalCalendarsRequest,
 } from "../../generated/metadata-json-api/index.js";

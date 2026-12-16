@@ -290,6 +290,100 @@ describe("AttachmentPills", () => {
         });
     });
 
+    it("checks an unchecked format when its settings are saved, so Add keeps them", async () => {
+        const user = userEvent.setup();
+        const { onAttachmentChange } = renderPills({
+            attachments: [{ ...lineWidget, formats: ["CSV"], visibleFormats: ["CSV"] }],
+        });
+
+        await user.click(pill("Return vs benchmark"));
+        expect(checkbox("Formatted data (.xlsx)")).not.toBeChecked();
+        await user.click(settingsButton("XLSX"));
+        await user.click(checkbox("Keep attribute cells merged"));
+        await user.click(button("Save"));
+
+        expect(checkbox("Formatted data (.xlsx)")).toBeChecked();
+        await user.click(button("Add"));
+
+        expect(onAttachmentChange).toHaveBeenCalledWith("widget:w1", {
+            formats: ["XLSX", "CSV"],
+            settings: { XLSX: { mergeHeaders: false, exportInfo: true } },
+            slidesTemplateIds: undefined,
+        });
+    });
+
+    it("drops the saved settings of a format that is unchecked again", async () => {
+        const user = userEvent.setup();
+        const { onAttachmentChange } = renderPills({
+            attachments: [{ ...lineWidget, formats: ["CSV"], visibleFormats: ["CSV"] }],
+        });
+
+        await user.click(pill("Return vs benchmark"));
+        expect(checkbox("Formatted data (.xlsx)")).not.toBeChecked();
+        await user.click(settingsButton("XLSX"));
+        await user.click(checkbox("Keep attribute cells merged"));
+        await user.click(button("Save"));
+        await user.click(checkbox("Formatted data (.xlsx)"));
+        expect(checkbox("Formatted data (.xlsx)")).not.toBeChecked();
+        await user.click(checkbox("Raw data (.csv)"));
+        await user.click(button("Add"));
+
+        expect(onAttachmentChange).toHaveBeenCalledWith("widget:w1", {
+            formats: ["CSV", "CSV_RAW"],
+            settings: undefined,
+            slidesTemplateIds: undefined,
+        });
+    });
+
+    it.each(["Back", "Cancel"])("leaves an unchecked format unchecked on %s", async (action) => {
+        const user = userEvent.setup();
+        const { onAttachmentChange } = renderPills({
+            attachments: [{ ...lineWidget, formats: ["CSV"], visibleFormats: ["CSV"] }],
+        });
+
+        await user.click(pill("Return vs benchmark"));
+        await user.click(settingsButton("XLSX"));
+        await user.click(checkbox("Keep attribute cells merged"));
+        await user.click(
+            action === "Back" ? screen.getByRole("button", { name: /back/i }) : button("Cancel"),
+        );
+
+        expect(checkbox("Formatted data (.xlsx)")).not.toBeChecked();
+        expect(button("Add")).toHaveAttribute("aria-disabled", "true");
+        expect(onAttachmentChange).not.toHaveBeenCalled();
+    });
+
+    it("checks an unchecked slides format when its template is saved, so Add keeps it", async () => {
+        const user = userEvent.setup();
+        const { onAttachmentChange } = renderPills({
+            attachments: [
+                {
+                    ...dashboard,
+                    formats: ["XLSX"],
+                    visibleFormats: ["XLSX"],
+                    selectableFormats: ["PDF", "PPTX", "XLSX"],
+                },
+            ],
+            exportTemplates: [
+                { name: "Corporate", ref: idRef("template-1") },
+                { name: "Minimal", ref: idRef("template-2") },
+            ],
+        });
+
+        await user.click(pill("Portfolio overview"));
+        await user.click(settingsButton("PPTX"));
+        expect(button("Save")).toHaveAttribute("aria-disabled", "true");
+        await user.click(radio("template-2"));
+        await user.click(button("Save"));
+        await user.click(button("Add"));
+
+        expect(onAttachmentChange).toHaveBeenCalledWith("dashboard", {
+            formats: ["PPTX", "XLSX"],
+            settings: undefined,
+            slidesTemplateIds: { PPTX: "template-2" },
+        });
+    });
+
     it("saves the first slide template when no template is stored", async () => {
         const user = userEvent.setup();
         const { onAttachmentChange } = renderPills({

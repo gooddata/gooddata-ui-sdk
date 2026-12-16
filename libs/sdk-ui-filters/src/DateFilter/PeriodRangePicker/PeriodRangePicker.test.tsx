@@ -984,7 +984,7 @@ describe("PeriodRangePicker", () => {
             expect(submitForm).not.toHaveBeenCalled();
         });
 
-        it("stays inert on Enter when ignoreEnter is set", () => {
+        it("commits only its own field, without submitting, on Enter when ignoreEnter is set", () => {
             const { onRangeChange, submitForm } = renderPicker(
                 "GDC.time.date",
                 { from: undefined, to: undefined },
@@ -995,10 +995,9 @@ describe("PeriodRangePicker", () => {
             typeIntoField(startInput, "2026-03-02");
             tabToNextField(startInput, endInput);
             typeIntoField(endInput, "2026-03-10");
-            const callsBeforeEnter = onRangeChange.mock.calls.length;
             fireEvent.keyDown(startInput, { key: "Enter", code: "Enter" });
-            // Tab already committed "start" - blur commits regardless of ignoreEnter; Enter itself stays inert.
-            expect(onRangeChange).toHaveBeenCalledTimes(callsBeforeEnter);
+            expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-03-02", to: undefined });
+            expect(onRangeChange).not.toHaveBeenCalledWith({ from: "2026-03-02", to: "2026-03-10" });
             vi.runAllTimers();
             expect(submitForm).not.toHaveBeenCalled();
         });
@@ -1356,6 +1355,50 @@ describe("PeriodRangePicker", () => {
         });
     });
 
+    describe("keyboard: Enter closes the calendar", () => {
+        it.each([
+            ["without ignoreEnter", false],
+            ["with ignoreEnter", true],
+        ])(
+            "closes the calendar and keeps the typed period on Enter in an incomplete range %s",
+            async (_, ignoreEnter) => {
+                const { submitForm } = renderControlledPicker(
+                    "GDC.time.month",
+                    { from: undefined, to: undefined },
+                    ignoreEnter,
+                );
+                openPicker();
+                expect(isCalendarVisuallyOpen()).toBe(true);
+
+                const [startInput] = getFields();
+                typeIntoField(startInput, "3/2026");
+                fireEvent.keyDown(startInput, { key: "Enter", code: "Enter" });
+
+                await waitFor(() => expect(isCalendarVisuallyOpen()).toBe(false));
+                expect(startInput).toHaveValue("3/2026");
+                expect(submitForm).not.toHaveBeenCalled();
+            },
+        );
+
+        it("closes the calendar without submitting on Enter in a complete range with ignoreEnter", async () => {
+            const { submitForm } = renderControlledPicker(
+                "GDC.time.month",
+                { from: "2026-03", to: "2026-05" },
+                true,
+            );
+            openPicker();
+            expect(isCalendarVisuallyOpen()).toBe(true);
+
+            const [startInput] = getFields();
+            fireEvent.keyDown(startInput, { key: "Enter", code: "Enter" });
+
+            await waitFor(() => expect(isCalendarVisuallyOpen()).toBe(false));
+            expect(startInput).toHaveValue("3/2026");
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            expect(submitForm).not.toHaveBeenCalled();
+        });
+    });
+
     describe("calendar container", () => {
         const renderAndOpen = (shouldOverlayDatePicker?: boolean) => {
             const result = render(
@@ -1535,7 +1578,10 @@ describe("PeriodRangePicker", () => {
         });
 
         it("flags a start date typed after the end date only on the last-edited field, and Enter commits only that field", () => {
-            const { onRangeChange } = renderPicker("GDC.time.date", { from: undefined, to: undefined });
+            const { submitForm } = renderControlledPicker("GDC.time.date", {
+                from: undefined,
+                to: undefined,
+            });
             openPicker();
             const [startInput, endInput] = getFields();
             typeIntoField(startInput, "2026-03-10");
@@ -1549,8 +1595,8 @@ describe("PeriodRangePicker", () => {
             expect(startInput).toHaveAttribute("aria-invalid", "false");
             expect(endInput).toHaveAttribute("aria-invalid", "true");
             expect(describedByText(endInput)).toBe("Error: The end period can't be before the start period.");
-            expect(onRangeChange).toHaveBeenLastCalledWith({ from: undefined, to: "2026-03-01" });
-            expect(onRangeChange).not.toHaveBeenCalledWith({ from: "2026-03-10", to: "2026-03-01" });
+            expect(endInput).toHaveValue("2026-03-01");
+            expect(submitForm).not.toHaveBeenCalled();
         });
     });
 
@@ -2073,6 +2119,66 @@ describe("PeriodRangePicker", () => {
         );
     });
 
+    describe("field error placement", () => {
+        function errorOf(input: HTMLInputElement): HTMLElement | null {
+            return document.getElementById(input.getAttribute("aria-describedby") ?? "");
+        }
+
+        function errorWrapperUnder(input: HTMLInputElement): Element {
+            return input.closest(".rc-picker-input")!.querySelector(".gd-period-range-picker__error")!;
+        }
+
+        it("shows each error under its own field, not under the format hint", () => {
+            renderPicker("GDC.time.date", { from: undefined, to: undefined });
+            openPicker();
+            const [startInput, endInput] = getFields();
+            typeIntoField(startInput, "dsada");
+            tabToNextField(startInput, endInput);
+            fireEvent.blur(endInput);
+
+            const startError = errorOf(startInput)!;
+            const endError = errorOf(endInput)!;
+            expect(startError).toHaveTextContent("Invalid start date");
+            expect(endError).toHaveTextContent("Error");
+            expect(errorWrapperUnder(startInput)).toContainElement(startError);
+            expect(errorWrapperUnder(endInput)).toContainElement(endError);
+            expect(
+                document.querySelector(".gd-period-range-picker__hint ~ .s-absolute-range-error"),
+            ).toBeNull();
+        });
+
+        it("shows no error under the start field when only the end field has one", () => {
+            renderPicker("GDC.time.date", { from: undefined, to: undefined });
+            openPicker();
+            const [startInput, endInput] = getFields();
+            typeIntoField(endInput, "x");
+            fireEvent.blur(endInput);
+
+            expect(errorWrapperUnder(endInput)).toContainElement(errorOf(endInput));
+            expect(errorWrapperUnder(startInput)).toBeEmptyDOMElement();
+        });
+
+        it.each([
+            ["the error text", (endInput: HTMLInputElement) => errorOf(endInput)!],
+            [
+                "the empty space under the other field",
+                (_: HTMLInputElement, startInput: HTMLInputElement) => errorWrapperUnder(startInput),
+            ],
+        ])("keeps the focus and the calendar closed on a press on %s", (_, getTarget) => {
+            renderPicker("GDC.time.date");
+            const [startInput, endInput] = getFields();
+            typeIntoField(endInput, "x");
+            fireEvent.blur(endInput);
+            act(() => endInput.focus());
+            expect(isCalendarVisuallyOpen()).toBe(false);
+
+            pressElement(getTarget(endInput, startInput));
+
+            expect(document.activeElement).toBe(endInput);
+            expect(isCalendarVisuallyOpen()).toBe(false);
+        });
+    });
+
     describe("controlled parent round-trip", () => {
         it("keeps the untouched field's text when the other side is committed as undefined", () => {
             renderControlledPicker("GDC.time.date", { from: "2026-03-01", to: "2026-05-31" });
@@ -2105,22 +2211,19 @@ describe("PeriodRangePicker", () => {
             expect(startInput.value).toBe("2026-03-01");
         });
 
-        it("leaves Enter fully inert with ignoreEnter - the caret stays put and blur still commits", () => {
+        it("commits only the field on Enter with ignoreEnter, keeping the caret there and submitting nothing", () => {
             const { onRangeChange, submitForm } = renderControlledPicker(
                 "GDC.time.date",
                 { from: undefined, to: "2026-05-31" },
                 true,
             );
-            const [startInput, endInput] = getFields();
+            const [startInput] = getFields();
             startInput.focus();
             typeIntoField(startInput, "2026-03-02");
-            const callsBeforeEnter = onRangeChange.mock.calls.length;
             fireEvent.keyDown(startInput, { key: "Enter", code: "Enter" });
             expect(document.activeElement).toBe(startInput);
-            expect(onRangeChange).toHaveBeenCalledTimes(callsBeforeEnter);
-            expect(submitForm).not.toHaveBeenCalled();
-            tabToNextField(startInput, endInput);
             expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-03-02", to: "2026-05-31" });
+            expect(submitForm).not.toHaveBeenCalled();
         });
 
         describe("start picked from the grid, end typed as the same period", () => {
@@ -2544,6 +2647,40 @@ describe("PeriodRangePicker", () => {
             expect(onRangeChange).not.toHaveBeenCalled();
         });
 
+        it("keeps invalid text and its error when Enter closes the calendar over a valid range", async () => {
+            const { onRangeChange, submitForm } = renderControlledPicker("GDC.time.month", {
+                from: "2026-03",
+                to: "2026-05",
+            });
+            const [startInput] = getFields();
+            openField(startInput);
+            typeIntoField(startInput, "13/2026");
+            fireEvent.keyDown(startInput, { key: "Enter", code: "Enter" });
+            await settle();
+
+            expect(isCalendarVisuallyOpen()).toBe(false);
+            expect(document.activeElement).toBe(startInput);
+            expect(startInput.value).toBe("13/2026");
+            expect(startInput).toHaveAttribute("aria-invalid", "true");
+            expect(onRangeChange).not.toHaveBeenCalled();
+            expect(submitForm).not.toHaveBeenCalled();
+        });
+
+        it("neither commits nor closes the calendar on an Enter that confirms an input method composition", async () => {
+            const { onRangeChange } = renderControlledPicker("GDC.time.month", {
+                from: undefined,
+                to: undefined,
+            });
+            const [startInput] = getFields();
+            openField(startInput);
+            typeIntoField(startInput, "3/2026");
+            fireEvent.keyDown(startInput, { key: "Enter", code: "Enter", isComposing: true });
+            await settle();
+
+            expect(isCalendarVisuallyOpen()).toBe(true);
+            expect(onRangeChange).not.toHaveBeenCalled();
+        });
+
         it("keeps focus in the field when the calendar is pressed", () => {
             renderControlledPicker("GDC.time.year", { from: undefined, to: undefined });
             const [startInput] = getFields();
@@ -2558,7 +2695,7 @@ describe("PeriodRangePicker", () => {
         });
 
         it.each([true, false])(
-            "commits the start field typed and confirmed with Enter, keeping focus there (calendar open: %s)",
+            "commits the start field typed and confirmed with Enter, keeping focus there and closing the calendar (calendar opened first: %s)",
             async (calendarOpen) => {
                 const { onRangeChange, submitForm } = renderControlledPicker("GDC.time.month", {
                     from: undefined,
@@ -2574,7 +2711,7 @@ describe("PeriodRangePicker", () => {
                 await settle();
 
                 expect(document.activeElement).toBe(startInput);
-                expect(isCalendarVisuallyOpen()).toBe(calendarOpen);
+                expect(isCalendarVisuallyOpen()).toBe(false);
                 expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-05", to: undefined });
                 expect(submitForm).not.toHaveBeenCalled();
 

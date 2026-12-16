@@ -1,6 +1,9 @@
 // (C) 2026 GoodData Corporation
 
-import { act, renderHook } from "@testing-library/react";
+import { type ReactNode, createElement } from "react";
+
+import { act, renderHook as renderHookBase } from "@testing-library/react";
+import { IntlProvider } from "react-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -15,6 +18,7 @@ import {
 } from "@gooddata/sdk-model";
 
 import { type ExtendedDashboardWidget, newCustomWidget } from "../../../../model/types/layoutTypes.js";
+import enUS from "../../../localization/bundles/en-US.json" with { type: "json" };
 
 // ---------------------------------------------------------------------------
 // Hoisted mocks — must be before any import that resolves these modules
@@ -23,13 +27,16 @@ import { type ExtendedDashboardWidget, newCustomWidget } from "../../../../model
 const runCreateMock = vi.fn();
 const runSaveMock = vi.fn();
 
-const { insightWidgetContexts, widgetContexts, insights, tabs, flags } = vi.hoisted(() => ({
-    insightWidgetContexts: [] as { tab: { localIdentifier: string }; widget: IInsightWidget }[],
-    widgetContexts: [] as { tab: { localIdentifier: string }; widget: ExtendedDashboardWidget }[],
-    insights: new Map<string, IInsight>(),
-    tabs: [] as { localIdentifier: string; title?: string }[],
-    flags: { multipleAttachments: false },
-}));
+const { insightWidgetContexts, widgetContexts, insights, tabs, flags, restrictedInsights } = vi.hoisted(
+    () => ({
+        restrictedInsights: new Set<string>(),
+        insightWidgetContexts: [] as { tab: { localIdentifier: string }; widget: IInsightWidget }[],
+        widgetContexts: [] as { tab: { localIdentifier: string }; widget: ExtendedDashboardWidget }[],
+        insights: new Map<string, IInsight>(),
+        tabs: [] as { localIdentifier: string; title?: string }[],
+        flags: { multipleAttachments: false },
+    }),
+);
 
 vi.mock("@gooddata/sdk-ui", () => ({
     useBackendStrict: vi.fn(() => ({ workspace: () => ({ automations: () => ({}) }) })),
@@ -116,6 +123,15 @@ vi.mock("../../../../model/store/insights/insightsSelectors.js", () => ({
     }),
 }));
 
+vi.mock("../../../../model/store/unavailableObjects/unavailableObjectsSelectors.js", () => ({
+    selectRestrictedInsightsMap: () => ({
+        has: (ref: { identifier: string }) => restrictedInsights.has(ref.identifier),
+        get: (ref: { identifier: string }) =>
+            restrictedInsights.has(ref.identifier) ? { reason: "forbidden" } : undefined,
+    }),
+    selectUnavailableObjects: () => [],
+}));
+
 vi.mock("../../../../model/store/tabs/parameters/parametersSelectors.js", () => ({
     selectExportEffectiveParameters: vi.fn(() => () => ({})),
 }));
@@ -140,6 +156,8 @@ import {
     saveScheduledEmail as saveScheduledEmailCmd,
 } from "../../../../model/commands/scheduledEmail.js";
 import { selectExportEffectiveParameters } from "../../../../model/store/tabs/parameters/parametersSelectors.js";
+import { getScheduledEmailDialogAttachments } from "../../scheduledEmail/state/attachments.js";
+import { makeWidgetExportDefinition } from "../../scheduledEmail/tests/scheduledEmail.test.helpers.js";
 
 import { sanitizeAutomationForSave } from "./sanitizeAutomationForSave.js";
 import {
@@ -157,6 +175,11 @@ const BASE_OPTS: IUseBuildScheduledEmailDialogContextOpts = {
     notificationChannels: [],
     isLoading: false,
 };
+
+const messages = Object.fromEntries(Object.entries(enUS).map(([id, { text }]) => [id, text]));
+const IntlWrapper = ({ children }: { children?: ReactNode }) =>
+    createElement(IntlProvider, { locale: "en-US", messages }, children);
+const renderHook = <T,>(callback: () => T) => renderHookBase(callback, { wrapper: IntlWrapper });
 
 describe("useBuildScheduledEmailDialogContext", () => {
     it("exposes dashboardId and dashboardTitle from the store selectors", () => {
@@ -325,6 +348,7 @@ describe("useBuildScheduledEmailDialogContext", () => {
         ]);
         insightWidgetContexts.length = 0;
         insights.clear();
+        restrictedInsights.clear();
     });
 
     it("createScheduledEmail rejects with error when the command fails", async () => {
@@ -541,6 +565,101 @@ describe("useBuildScheduledEmailDialogContext with multiple attachments", () => 
         });
 
         expect(saveScheduledEmailCmd).toHaveBeenLastCalledWith(expect.anything(), undefined, ["widget-1"]);
+    });
+
+    describe("a widget whose visualization the user may not read", () => {
+        const RESTRICTED_TITLE = "Revenue Trend (click & drag to zoom in)";
+        const restrictedWidget = () => ({
+            ...newLocalWidget("w-restricted", "restricted"),
+            title: RESTRICTED_TITLE,
+        });
+        const arrange = () => {
+            flags.multipleAttachments = true;
+            insights.set("readable", newInsight("readable", "local:table"));
+            restrictedInsights.add("restricted");
+            const restricted = restrictedWidget();
+            const readable = { ...newLocalWidget("w-readable", "readable"), title: "Net Sales by Product" };
+            insightWidgetContexts.push(
+                { tab: { localIdentifier: "tab-1" }, widget: restricted },
+                { tab: { localIdentifier: "tab-1" }, widget: readable },
+            );
+            widgetContexts.push(
+                { tab: { localIdentifier: "tab-1" }, widget: restricted },
+                { tab: { localIdentifier: "tab-1" }, widget: readable },
+            );
+        };
+
+        afterEach(() => {
+            insightWidgetContexts.length = 0;
+        });
+
+        it("does not name the widget in the attachment picker", () => {
+            arrange();
+
+            const { result } = renderHook(() => useBuildScheduledEmailDialogContext(BASE_OPTS));
+
+            const titles = result.current.attachmentWidgetOptionGroups?.flatMap((group) =>
+                group.options.map((option) => option.title),
+            );
+            expect(titles).not.toContain(RESTRICTED_TITLE);
+            expect(titles).toContain("You don't have access");
+            expect(titles).toContain("Net Sales by Product");
+        });
+
+        it("does not name the widget in the dialog title", () => {
+            arrange();
+
+            const { result } = renderHook(() =>
+                useBuildScheduledEmailDialogContext({ ...BASE_OPTS, widget: restrictedWidget() }),
+            );
+
+            expect(result.current.widgetTitle).toBe("You don't have access");
+        });
+
+        it("keeps the title of a widget whose data alone is restricted", () => {
+            arrange();
+            restrictedInsights.clear();
+
+            const { result } = renderHook(() =>
+                useBuildScheduledEmailDialogContext({ ...BASE_OPTS, widget: restrictedWidget() }),
+            );
+
+            expect(result.current.widgetTitle).toBe(RESTRICTED_TITLE);
+        });
+
+        it("does not name the widget on the pill of a saved attachment", () => {
+            arrange();
+            const { result } = renderHook(() => useBuildScheduledEmailDialogContext(BASE_OPTS));
+
+            const attachments = getScheduledEmailDialogAttachments({
+                exportDefinitions: [
+                    {
+                        ...makeWidgetExportDefinition("PNG", {
+                            content: {
+                                visualizationObject: "restricted",
+                                widget: "w-restricted",
+                                dashboard: "dashboard-1",
+                            },
+                        }),
+                        title: RESTRICTED_TITLE,
+                    },
+                ],
+                dashboardTitle: "My Dashboard",
+                attachmentWidgets: result.current.attachmentWidgets,
+                rules: {
+                    isSlidesExportEnabled: true,
+                    isAccessibilityModeEnabled: false,
+                    isRawExportEnabled: true,
+                    isTabularExportEnabled: true,
+                },
+                isDataExportSupported: () => true,
+                storesFilters: true,
+            });
+
+            const titles = attachments.map((attachment) => attachment.title);
+            expect(titles).not.toContain(RESTRICTED_TITLE);
+            expect(titles).toContain("You don't have access");
+        });
     });
 });
 

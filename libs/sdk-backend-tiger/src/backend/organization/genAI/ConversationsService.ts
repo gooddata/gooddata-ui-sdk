@@ -35,7 +35,7 @@ function convertConversation(conversation: GenAiApiExplorerConversation): IOrgan
             name: conversation.user.name ?? undefined,
         },
         messages: conversation.messages,
-        tokens: conversation.tokens,
+        tokens: conversation.tokens ?? undefined,
         tags: conversation.tags,
         lastUpdatedAt: conversation.lastUpdatedAt,
     };
@@ -77,15 +77,17 @@ export class OrganizationConversationsService implements IOrganizationConversati
                 updatedFrom: options.updatedFrom,
                 updatedTo: options.updatedTo,
                 sort: options.sort,
-                pageSize: options.pageSize,
-                cursor: options.cursor,
+                size: options.pageSize,
+                pageToken: options.cursor,
+                // Counting the total costs a query, so only the first page asks for it.
+                ...(options.cursor === undefined && { metaInclude: "page" }),
             }),
         );
-        const { items, next, total, explorerEnabled, retentionDays } = response.data;
+        const { items, nextPageToken, total, explorerEnabled, retentionDays } = response.data;
 
         return {
             items: items.map(convertConversation),
-            next: next ?? undefined,
+            next: nextPageToken ?? undefined,
             total,
             explorerEnabled,
             retentionDays,

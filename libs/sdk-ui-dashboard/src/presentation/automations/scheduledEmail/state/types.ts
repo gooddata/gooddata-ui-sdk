@@ -170,9 +170,11 @@ export interface IScheduledExportActionsContextValue {
      */
     onAttachmentRemove: (attachmentId: string) => void;
     /**
-     * Sets which of the offered attachments the schedule sends: a selected one that is missing is added
-     * with its default format, an offered one that is not selected is removed, and the attachments that
-     * are not offered stay as they are.
+     * Sets which of the offered attachments the schedule sends: a selected one that is missing is added,
+     * an offered one that is not selected is removed, and the attachments that are not offered stay as
+     * they are. The dashboard is added as Snapshot (.pdf). A new widget copies the formats of the most
+     * recently added widget. Widgets added by one call copy the same widget, and the last of them in
+     * the order of the offered attachments is the one the next call copies.
      */
     onAttachmentsSelect: (attachmentIds: string[], offeredAttachmentIds: string[]) => void;
     /**

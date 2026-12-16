@@ -1,7 +1,5 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { type CSSProperties } from "react";
-
 import classNames from "classnames";
 import { useIntl } from "react-intl";
 import { connect } from "react-redux";
@@ -35,7 +33,6 @@ export interface ICatalogItemOwnProps {
     isDragging?: boolean;
     onMouseOver?: () => void;
     className?: string;
-    style?: CSSProperties;
 }
 
 export interface ICatalogItemDispatchProps {
@@ -73,7 +70,6 @@ export const CatalogItem = connect<
     mapDispatchToProps,
 )(function CatalogItem({
     item,
-    style = {},
     bubbleHelp = true,
     isDragging = false,
     className = "",
@@ -150,7 +146,7 @@ export const CatalogItem = connect<
     );
 
     return (
-        <div className={combinedClassName} style={style}>
+        <div className={combinedClassName}>
             {renderTitle()}
             {renderEditMetricIcon()}
             {renderBubbleHelp()}

@@ -6,7 +6,7 @@ import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
 
 import { messages } from "../../locales.js";
 import { type IGrantedUserGroup, type ISelectErrorOption, type IUserGroupSelectOption } from "../../types.js";
-import { extractUserGroupName, sortByName } from "../../utils.js";
+import { extractUserGroupName } from "../../utils.js";
 
 const createErrorOption = (intl: IntlShape): ISelectErrorOption[] => {
     return [
@@ -20,36 +20,49 @@ const createErrorOption = (intl: IntlShape): ISelectErrorOption[] => {
 
 export const loadUserGroupOptionsPromise =
     (backend: IAnalyticalBackend, organizationId: string, intl: IntlShape) =>
-    async (inputValue: string): Promise<IUserGroupSelectOption[] | ISelectErrorOption[]> => {
+    async (
+        search: string,
+        _options: unknown,
+        { page }: { page: number } = { page: 0 },
+    ): Promise<{
+        options: IUserGroupSelectOption[] | ISelectErrorOption[];
+        hasMore: boolean;
+        additional: {
+            page: number;
+        };
+    }> => {
         try {
-            return await backend
+            const result = await backend
                 .organization(organizationId)
                 .users()
-                .getUserGroups()
-                .then((userGroups) =>
-                    userGroups.filter(
-                        (userGroup) =>
-                            inputValue === "" ||
-                            extractUserGroupName(userGroup)?.toLowerCase().includes(inputValue.toLowerCase()),
-                    ),
-                )
-                .then((userGroups) =>
-                    userGroups
-                        .map((userGroup): IGrantedUserGroup => ({
-                            id: userGroup.id,
-                            title: extractUserGroupName(userGroup) ?? "",
-                        }))
-                        .sort(sortByName),
-                )
-                .then((matchingUserGroups) =>
-                    matchingUserGroups.map((userGroup) => {
-                        return {
-                            label: userGroup.title,
-                            value: userGroup,
-                        };
-                    }),
-                );
+                .getUserGroupsQuery()
+                .withFilter({ name: search })
+                .withPage(page)
+                .query();
+
+            return {
+                options: result.items.map((item) => {
+                    const userGroup: IGrantedUserGroup = {
+                        id: item.id,
+                        title: extractUserGroupName(item) ?? "",
+                    };
+                    return {
+                        label: userGroup.title,
+                        value: userGroup,
+                    };
+                }),
+                hasMore: result.offset + result.items.length < result.totalCount,
+                additional: {
+                    page: page + 1,
+                },
+            };
         } catch {
-            return createErrorOption(intl);
+            return {
+                options: createErrorOption(intl),
+                hasMore: false,
+                additional: {
+                    page: 0,
+                },
+            };
         }
     };

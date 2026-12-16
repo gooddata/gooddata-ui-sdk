@@ -1,11 +1,10 @@
 // (C) 2023-2026 GoodData Corporation
 
-import { type KeyboardEventHandler, useCallback, useEffect, useMemo, useRef } from "react";
+import { type KeyboardEventHandler, useCallback, useMemo } from "react";
 
-import debounce from "debounce-promise";
 import { useIntl } from "react-intl";
-import { type OnChangeValue, type SelectInstance } from "react-select";
-import AsyncSelect from "react-select/async";
+import { type GroupBase, type OnChangeValue } from "react-select";
+import { AsyncPaginate } from "react-select-async-paginate";
 
 import { useBackendStrict } from "@gooddata/sdk-ui";
 
@@ -24,7 +23,7 @@ import {
     GroupHeadingRenderer,
     InputRendered,
     LoadingMessageRenderer,
-    MenuListRendered,
+    MenuListRenderer,
     NoOptionsMessageRenderer,
     OptionRenderer,
 } from "./AsyncSelectComponents.js";
@@ -44,13 +43,8 @@ export function AddUserGroupSelect({
     onSelect,
 }: IAddUserGroupSelectProps) {
     const intl = useIntl();
-    const selectRef = useRef<SelectInstance<IUserGroupSelectOption | ISelectErrorOption, false>>(null);
     const backend = useBackendStrict();
     const organizationId = useOrganizationId();
-
-    useEffect(() => {
-        selectRef.current?.focus();
-    }, []);
 
     const onChange = useCallback(
         (value: OnChangeValue<IUserGroupSelectOption | ISelectErrorOption, boolean>) => {
@@ -68,10 +62,7 @@ export function AddUserGroupSelect({
     const noOptionsMessage = useMemo(() => () => intl.formatMessage(messages.searchUserGroupNoMatch), [intl]);
 
     const loadOptions = useMemo(
-        () =>
-            debounce(loadUserGroupOptionsPromise(backend, organizationId, intl), SEARCH_INTERVAL, {
-                leading: true,
-            }),
+        () => loadUserGroupOptionsPromise(backend, organizationId, intl),
         [backend, organizationId, intl],
     );
 
@@ -105,8 +96,13 @@ export function AddUserGroupSelect({
 
     return (
         <div className="gd-share-dialog-content-select s-user-management-user-group-select">
-            <AsyncSelect<IUserGroupSelectOption | ISelectErrorOption>
-                ref={selectRef}
+            <AsyncPaginate<
+                IUserGroupSelectOption | ISelectErrorOption,
+                GroupBase<IUserGroupSelectOption | ISelectErrorOption>,
+                { page: number },
+                false
+            >
+                autoFocus
                 defaultMenuIsOpen
                 classNamePrefix="gd-share-dialog"
                 components={{
@@ -117,7 +113,7 @@ export function AddUserGroupSelect({
                     GroupHeading: GroupHeadingRenderer,
                     LoadingMessage: LoadingMessageRenderer,
                     LoadingIndicator: EmptyRenderer,
-                    MenuList: MenuListRendered,
+                    MenuList: MenuListRenderer,
                     NoOptionsMessage: NoOptionsMessageRenderer,
                 }}
                 loadOptions={loadOptions}
@@ -128,6 +124,10 @@ export function AddUserGroupSelect({
                 onChange={onChange}
                 value={null}
                 filterOption={filterOption}
+                additional={{
+                    page: 0,
+                }}
+                debounceTimeout={SEARCH_INTERVAL}
             />
         </div>
     );
