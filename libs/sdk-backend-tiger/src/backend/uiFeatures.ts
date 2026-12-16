@@ -152,6 +152,7 @@ export const TigerFeatureDefinitions = {
     enableLocalizationValidations: booleanFeature(false),
     enableFeatureFlagOverrides: booleanFeature(false),
     enableCatalogCollections: booleanFeature(false),
+    enableWorkspaceDevelopmentFilter: booleanFeature(false),
 } as const;
 
 /**

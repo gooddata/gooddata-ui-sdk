@@ -169,6 +169,7 @@ export {
     useGenAiConversationsLoaded,
 } from "./hooks/useGenAiSelectors.js";
 export { useGenAiConversationStatus } from "./hooks/useGenAiConversationStatus.js";
+export { useGenAiStopResponse } from "./hooks/useGenAiStopResponse.js";
 export {
     type GenAiConversationStatus,
     type GenAiConversationAnswerStatus,

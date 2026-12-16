@@ -30,13 +30,13 @@ import { type DashboardState } from "./store/types.js";
 import {
     type DashboardConfig,
     type DashboardContext,
-    type DashboardModelCustomizationFns,
+    type PrivateDashboardContext,
 } from "./types/commonTypes.js";
 
 type DashboardTesterConfig = {
     queryServices?: IDashboardQueryService<any, any>[];
     renderingWorkerConfig?: IRenderingWorkerConfiguration;
-    customizationFns?: DashboardModelCustomizationFns;
+    customizationFns?: PrivateDashboardContext;
 };
 
 export class DashboardTester extends HeadlessDashboard {
@@ -258,7 +258,7 @@ export interface IPreloadedTesterOptions {
      *
      * Default is no customization.
      */
-    customizationFns?: DashboardModelCustomizationFns;
+    customizationFns?: PrivateDashboardContext;
 
     /**
      * Config to put on the dashboard context of a new dashboard (e.g. `initialContent`).

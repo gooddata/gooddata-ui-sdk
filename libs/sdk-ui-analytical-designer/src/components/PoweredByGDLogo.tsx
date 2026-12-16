@@ -19,7 +19,8 @@ export function PoweredByGDLogo() {
         <>
             {isPresent ? (
                 <div className="gd-powered-by-logo-wrapper" onClick={logPoweredByGDClicked}>
-                    <a href={logoLink} target="_blank" rel="noopener noreferrer" />
+                    {/* The logo is a CSS background, so the brand name is the link's only accessible text. */}
+                    <a href={logoLink} target="_blank" rel="noopener noreferrer" aria-label="GoodData" />
                 </div>
             ) : null}
         </>

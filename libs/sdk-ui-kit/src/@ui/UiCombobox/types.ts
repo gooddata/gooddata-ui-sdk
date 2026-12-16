@@ -127,8 +127,9 @@ export interface IUiComboboxState {
     isOpen: boolean;
     setIsOpen: (isOpen: boolean) => void;
     /**
-     * Drives popup visibility. Sync combobox sets it to `availableOptions.length > 0`;
-     * async sources keep it `true` so status rows (loading / error / no-match) can show.
+     * Drives popup visibility: the open popup shows its listbox only while it is true. Sync combobox
+     * sets it to `availableOptions.length > 0`; async sources keep it `true` so status rows
+     * (loading / error / no-match) can show.
      */
     shouldRenderPopup: boolean;
     /** Anchor for the popup — typically the input's outer wrapper, so the popup matches the visible field width. */
@@ -137,8 +138,9 @@ export interface IUiComboboxState {
 
     creatable: boolean;
     /**
-     * Stable id of the `<ul role="listbox">`. The input advertises it via
-     * `aria-controls`; the listbox sets it as its `id`.
+     * Stable id of the `<ul role="listbox">`. The listbox sets it as its `id`; the input names it in
+     * `aria-controls` only while the open popup shows the listbox, so that it never names an
+     * element missing from the page.
      */
     listboxId: string;
 }

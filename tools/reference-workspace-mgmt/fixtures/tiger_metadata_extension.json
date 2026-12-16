@@ -218,6 +218,17 @@
             },
             {
                 "content": {
+                    "attributeFilterConfigs": [
+                        {
+                            "displayAsLabel": {
+                                "identifier": {
+                                    "id": "label.f_activity.subject",
+                                    "type": "label"
+                                }
+                            },
+                            "localIdentifier": "4436376372e7468b81b327dca9b65ec1"
+                        }
+                    ],
                     "disableCrossFiltering": true,
                     "filterContextRef": {
                         "identifier": {
@@ -254,6 +265,7 @@
                                                     "type": "visualizationObject"
                                                 }
                                             },
+                                            "localIdentifier": "f013cc41-8347-4909-b453-da49b8a0e2bf",
                                             "properties": {},
                                             "title": "Amount",
                                             "type": "insight"
@@ -289,6 +301,7 @@
                                                     "type": "visualizationObject"
                                                 }
                                             },
+                                            "localIdentifier": "1c349549-f7f1-4d8b-a225-420bcf7b5c3a",
                                             "properties": {},
                                             "title": "Simple Sorted Table",
                                             "type": "insight"
@@ -324,6 +337,7 @@
                                                     "type": "visualizationObject"
                                                 }
                                             },
+                                            "localIdentifier": "670e3419-5450-4831-adcf-af2fc82fa489",
                                             "properties": {},
                                             "title": "Simple Sorted Table",
                                             "type": "insight"
@@ -353,6 +367,7 @@
                                                     "type": "visualizationObject"
                                                 }
                                             },
+                                            "localIdentifier": "821f6c9d-ce02-4df1-8d07-bd8699f2a30f",
                                             "properties": {},
                                             "title": "Test insight",
                                             "type": "insight"
@@ -414,6 +429,7 @@
                                                     "type": "visualizationObject"
                                                 }
                                             },
+                                            "localIdentifier": "f3ad19da-f354-4e32-ad2d-302102a16969",
                                             "properties": {},
                                             "title": "drillToAttributeUrl",
                                             "type": "insight"
@@ -425,6 +441,236 @@
                         ],
                         "type": "IDashboardLayout"
                     },
+                    "parameters": [],
+                    "tabs": [
+                        {
+                            "attributeFilterConfigs": [
+                                {
+                                    "displayAsLabel": {
+                                        "identifier": {
+                                            "id": "label.f_activity.subject",
+                                            "type": "label"
+                                        }
+                                    },
+                                    "localIdentifier": "4436376372e7468b81b327dca9b65ec1"
+                                }
+                            ],
+                            "filterContextRef": {
+                                "identifier": {
+                                    "id": "292a9f43-6562-40e4-bd06-82b07fc0e0c4",
+                                    "type": "filterContext"
+                                }
+                            },
+                            "layout": {
+                                "sections": [
+                                    {
+                                        "header": {},
+                                        "items": [
+                                            {
+                                                "size": {
+                                                    "xl": {
+                                                        "gridHeight": 8,
+                                                        "gridWidth": 2
+                                                    }
+                                                },
+                                                "type": "IDashboardLayoutItem",
+                                                "widget": {
+                                                    "dateDataSet": {
+                                                        "identifier": {
+                                                            "id": "dt_closedate_timestamp",
+                                                            "type": "dataset"
+                                                        }
+                                                    },
+                                                    "description": "",
+                                                    "drills": [],
+                                                    "ignoreDashboardFilters": [],
+                                                    "insight": {
+                                                        "identifier": {
+                                                            "id": "04b8cd47-35d6-4e82-b24d-7a98647e0374",
+                                                            "type": "visualizationObject"
+                                                        }
+                                                    },
+                                                    "localIdentifier": "f013cc41-8347-4909-b453-da49b8a0e2bf",
+                                                    "properties": {},
+                                                    "title": "Amount",
+                                                    "type": "insight"
+                                                }
+                                            }
+                                        ],
+                                        "type": "IDashboardLayoutSection"
+                                    },
+                                    {
+                                        "header": {},
+                                        "items": [
+                                            {
+                                                "size": {
+                                                    "xl": {
+                                                        "gridHeight": 22,
+                                                        "gridWidth": 12
+                                                    }
+                                                },
+                                                "type": "IDashboardLayoutItem",
+                                                "widget": {
+                                                    "dateDataSet": {
+                                                        "identifier": {
+                                                            "id": "dt_closedate_timestamp",
+                                                            "type": "dataset"
+                                                        }
+                                                    },
+                                                    "description": "",
+                                                    "drills": [],
+                                                    "ignoreDashboardFilters": [],
+                                                    "insight": {
+                                                        "identifier": {
+                                                            "id": "f615b2cd-024c-4cc8-9db9-b6f08150b0b3",
+                                                            "type": "visualizationObject"
+                                                        }
+                                                    },
+                                                    "localIdentifier": "1c349549-f7f1-4d8b-a225-420bcf7b5c3a",
+                                                    "properties": {},
+                                                    "title": "Simple Sorted Table",
+                                                    "type": "insight"
+                                                }
+                                            }
+                                        ],
+                                        "type": "IDashboardLayoutSection"
+                                    },
+                                    {
+                                        "header": {},
+                                        "items": [
+                                            {
+                                                "size": {
+                                                    "xl": {
+                                                        "gridHeight": 22,
+                                                        "gridWidth": 6
+                                                    }
+                                                },
+                                                "type": "IDashboardLayoutItem",
+                                                "widget": {
+                                                    "dateDataSet": {
+                                                        "identifier": {
+                                                            "id": "dt_closedate_timestamp",
+                                                            "type": "dataset"
+                                                        }
+                                                    },
+                                                    "description": "",
+                                                    "drills": [],
+                                                    "ignoreDashboardFilters": [],
+                                                    "insight": {
+                                                        "identifier": {
+                                                            "id": "f615b2cd-024c-4cc8-9db9-b6f08150b0b3",
+                                                            "type": "visualizationObject"
+                                                        }
+                                                    },
+                                                    "localIdentifier": "670e3419-5450-4831-adcf-af2fc82fa489",
+                                                    "properties": {},
+                                                    "title": "Simple Sorted Table",
+                                                    "type": "insight"
+                                                }
+                                            },
+                                            {
+                                                "size": {
+                                                    "xl": {
+                                                        "gridHeight": 22,
+                                                        "gridWidth": 6
+                                                    }
+                                                },
+                                                "type": "IDashboardLayoutItem",
+                                                "widget": {
+                                                    "dateDataSet": {
+                                                        "identifier": {
+                                                            "id": "dt_closedate_timestamp",
+                                                            "type": "dataset"
+                                                        }
+                                                    },
+                                                    "description": "",
+                                                    "drills": [],
+                                                    "ignoreDashboardFilters": [],
+                                                    "insight": {
+                                                        "identifier": {
+                                                            "id": "b2cfe70f-59a6-4b04-b7ca-f01c8e47df0a",
+                                                            "type": "visualizationObject"
+                                                        }
+                                                    },
+                                                    "localIdentifier": "821f6c9d-ce02-4df1-8d07-bd8699f2a30f",
+                                                    "properties": {},
+                                                    "title": "Test insight",
+                                                    "type": "insight"
+                                                }
+                                            }
+                                        ],
+                                        "type": "IDashboardLayoutSection"
+                                    },
+                                    {
+                                        "header": {},
+                                        "items": [
+                                            {
+                                                "size": {
+                                                    "xl": {
+                                                        "gridHeight": 22,
+                                                        "gridWidth": 12
+                                                    }
+                                                },
+                                                "type": "IDashboardLayoutItem",
+                                                "widget": {
+                                                    "dateDataSet": {
+                                                        "identifier": {
+                                                            "id": "dt_closedate_timestamp",
+                                                            "type": "dataset"
+                                                        }
+                                                    },
+                                                    "description": "",
+                                                    "drills": [
+                                                        {
+                                                            "localIdentifier": "c747290775824416949e0d8a31c3129f",
+                                                            "origin": {
+                                                                "attribute": {
+                                                                    "localIdentifier": "71155ff09d254ecc9265d67f5e6ee37f"
+                                                                },
+                                                                "type": "drillFromAttribute"
+                                                            },
+                                                            "target": {
+                                                                "displayForm": {
+                                                                    "identifier": {
+                                                                        "id": "label.f_opportunity.opportunity.name",
+                                                                        "type": "label"
+                                                                    }
+                                                                },
+                                                                "hyperlinkDisplayForm": {
+                                                                    "identifier": {
+                                                                        "id": "label.f_opportunity.opportunity.sfdcurl",
+                                                                        "type": "label"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "transition": "new-window",
+                                                            "type": "drillToAttributeUrl"
+                                                        }
+                                                    ],
+                                                    "ignoreDashboardFilters": [],
+                                                    "insight": {
+                                                        "identifier": {
+                                                            "id": "7837806a-a406-4dcd-a8a2-902c64587e63",
+                                                            "type": "visualizationObject"
+                                                        }
+                                                    },
+                                                    "localIdentifier": "f3ad19da-f354-4e32-ad2d-302102a16969",
+                                                    "properties": {},
+                                                    "title": "drillToAttributeUrl",
+                                                    "type": "insight"
+                                                }
+                                            }
+                                        ],
+                                        "type": "IDashboardLayoutSection"
+                                    }
+                                ],
+                                "type": "IDashboardLayout"
+                            },
+                            "localIdentifier": "366b0ab0-0aa3-46c9-a026-19df66fdb721",
+                            "parameters": [],
+                            "title": ""
+                        }
+                    ],
                     "version": "2"
                 },
                 "createdAt": "2024-03-25 12:40",
@@ -434,7 +680,7 @@
                 },
                 "description": "",
                 "id": "adb4fefa-c5ad-410e-bb2c-d6933e0ec7a0",
-                "modifiedAt": "2024-03-25 18:59",
+                "modifiedAt": "2026-12-10 18:09",
                 "modifiedBy": {
                     "id": "admin",
                     "type": "user"
@@ -947,6 +1193,7 @@
         ],
         "attributeHierarchies": [],
         "dashboardPlugins": [],
+        "exportDefinitions": [],
         "filterContexts": [
             {
                 "content": {
@@ -963,7 +1210,8 @@
                                     }
                                 },
                                 "localIdentifier": "34b4386e227544b39ed0978791b8bd50",
-                                "negativeSelection": true
+                                "negativeSelection": true,
+                                "selectionMode": "multi"
                             }
                         },
                         {
@@ -973,12 +1221,13 @@
                                 },
                                 "displayForm": {
                                     "identifier": {
-                                        "id": "label.f_activity.subject",
+                                        "id": "attr.f_activity.activity",
                                         "type": "label"
                                     }
                                 },
                                 "localIdentifier": "4436376372e7468b81b327dca9b65ec1",
-                                "negativeSelection": true
+                                "negativeSelection": true,
+                                "selectionMode": "multi"
                             }
                         }
                     ],
@@ -1046,9 +1295,9 @@
                             "dateFilter": {
                                 "from": 0,
                                 "granularity": "GDC.time.month",
+                                "localIdentifier": "0_dateFilter",
                                 "to": 0,
-                                "type": "relative",
-                                "localIdentifier": "0_dateFilter"
+                                "type": "relative"
                             }
                         }
                     ],
@@ -1065,9 +1314,9 @@
                             "dateFilter": {
                                 "from": "2010-09-10 00:00",
                                 "granularity": "GDC.time.date",
+                                "localIdentifier": "0_dateFilter",
                                 "to": "2010-11-11 23:59",
-                                "type": "absolute",
-                                "localIdentifier": "0_dateFilter"
+                                "type": "absolute"
                             }
                         },
                         {
@@ -1108,6 +1357,8 @@
                 "title": "filterContext"
             }
         ],
+        "memoryItems": [],
+        "metricExtensions": [],
         "metrics": [
             {
                 "content": {
@@ -1126,9 +1377,19 @@
                     "id": "admin",
                     "type": "user"
                 },
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "Sample XIRR"
             }
         ],
+        "parameters": [],
+        "visualizationObjectExtensions": [],
         "visualizationObjects": [
             {
                 "content": {
@@ -1175,6 +1436,14 @@
                 },
                 "description": "",
                 "id": "04b8cd47-35d6-4e82-b24d-7a98647e0374",
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "Amount"
             },
             {
@@ -1229,6 +1498,14 @@
                     "id": "admin",
                     "type": "user"
                 },
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "Sum of Days to Close"
             },
             {
@@ -1293,6 +1570,14 @@
                 },
                 "description": "",
                 "id": "7837806a-a406-4dcd-a8a2-902c64587e63",
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "drillToAttributeUrl"
             },
             {
@@ -1368,6 +1653,14 @@
                 },
                 "description": "",
                 "id": "83804893-45f6-476a-ac69-fef969a791d7",
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "my heatmap"
             },
             {
@@ -1466,6 +1759,14 @@
                 },
                 "description": "",
                 "id": "86be2337-968a-40f1-9fa4-4b3bb809da4b",
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "table"
             },
             {
@@ -1515,6 +1816,14 @@
                 },
                 "description": "",
                 "id": "986add04-6568-4834-a635-e42982650c54",
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "Sum of Probability"
             },
             {
@@ -1564,6 +1873,14 @@
                 },
                 "description": "",
                 "id": "a04af4cb-94e2-4cdb-aa21-c95bbb0b3ab8",
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "Sum of Opp. Snapshot (Date)"
             },
             {
@@ -1618,6 +1935,14 @@
                     "id": "admin",
                     "type": "user"
                 },
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "Sum of Opp. Close (Date)"
             },
             {
@@ -1677,6 +2002,14 @@
                 },
                 "description": "",
                 "id": "b2cfe70f-59a6-4b04-b7ca-f01c8e47df0a",
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "Test insight"
             },
             {
@@ -1726,6 +2059,14 @@
                 },
                 "description": "",
                 "id": "b75ccd1a-4489-44fd-8cd5-83ec122e3288",
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "Sum of Duration"
             },
             {
@@ -1818,6 +2159,14 @@
                 },
                 "description": "",
                 "id": "f615b2cd-024c-4cc8-9db9-b6f08150b0b3",
+                "permissions": [
+                    {
+                        "assigneeRule": {
+                            "type": "allWorkspaceUsers"
+                        },
+                        "name": "VIEW"
+                    }
+                ],
                 "title": "Simple Sorted Table"
             }
         ]

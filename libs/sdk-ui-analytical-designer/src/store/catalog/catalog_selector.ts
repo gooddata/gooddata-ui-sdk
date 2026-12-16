@@ -22,7 +22,10 @@ import { enableHLL, enableUnavailableItemsVisibility } from "../../selectors/fea
 import { getLocale } from "../../selectors/intl_selector.js";
 import { DateDatasetsService } from "../../services/date_datasets_service.js";
 import { type IDateDataset } from "../../typings/datasets.js";
-import { getActiveCatalogCollection } from "../catalog_collection/catalog_collection_selectors.js";
+import {
+    getActiveCatalogCollection,
+    getCatalogCollectionTypes,
+} from "../catalog_collection/catalog_collection_selectors.js";
 import { getAvailableDateDatasets } from "../date_datasets/date_datasets_selectors.js";
 import { type IAppState } from "../types.js";
 
@@ -168,11 +171,12 @@ export const getAvailableItems = createSelector(
 
 const getCollectionItemPredicate = createSelector(
     getActiveCatalogCollection,
-    (collection): CatalogItemPredicate | undefined => {
+    getCatalogCollectionTypes,
+    (collection, types): CatalogItemPredicate | undefined => {
         if (!collection) {
             return undefined;
         }
-        const isCollectionMember = createCatalogCollectionMembership(collection);
+        const isCollectionMember = createCatalogCollectionMembership(collection, types);
         return (item) => isCollectionMember(catalogItemMetadataObject(item).ref);
     },
 );

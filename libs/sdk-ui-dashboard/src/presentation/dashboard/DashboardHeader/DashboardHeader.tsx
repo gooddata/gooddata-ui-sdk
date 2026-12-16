@@ -66,7 +66,7 @@ function TopBarWrapper() {
     return <TopBar {...topBarProps} />;
 }
 
-function FilterBarWrapper() {
+export function FilterBarWrapper() {
     const filterBarProps = useFilterBarProps();
 
     return <FilterBar {...filterBarProps} />;

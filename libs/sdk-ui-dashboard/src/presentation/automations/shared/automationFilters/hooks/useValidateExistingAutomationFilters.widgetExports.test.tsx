@@ -309,3 +309,155 @@ describe("useValidateExistingAutomationFilters — a widget export on a dashboar
         expect(result.current.hiddenFilterIsMissingInSavedFilters).toBe(true);
     });
 });
+
+describe("useValidateExistingAutomationFilters — an export stored with an empty filter list (API-made schedule)", () => {
+    // An API-made schedule has no visible filters in its metadata.
+    const noVisibleFilters = { visibleFilters: undefined };
+    const withFlag = (enabled: boolean) =>
+        function FlagWrapper({ children }: { children: ReactNode }) {
+            return (
+                <AutomationsContextProvider
+                    value={{
+                        ...value,
+                        features: { ...value.features, enableScheduledExportMultipleAttachments: enabled },
+                    }}
+                >
+                    {children}
+                </AutomationsContextProvider>
+            );
+        };
+
+    it("accepts a widget export stored with an empty override", () => {
+        const { result } = renderHook(
+            () =>
+                useValidateExistingAutomationFilters({
+                    automationToEdit: widgetSchedule([], noVisibleFilters),
+                    exportWidgets: [{ widget, insight, tabId: "tab-1" }],
+                }),
+            { wrapper },
+        );
+
+        expect(result.current.isValid).toBe(true);
+    });
+
+    it("accepts a dashboard export stored with an empty override", () => {
+        const { result } = renderHook(
+            () =>
+                useValidateExistingAutomationFilters({
+                    automationToEdit: {
+                        ...widgetSchedule([], noVisibleFilters),
+                        exportDefinitions: [
+                            exportDefinition("export-2", {
+                                type: "dashboard",
+                                fileName: "Dashboard",
+                                format: "PDF",
+                                content: { dashboard: "dashboard-1", filters: [] },
+                            }),
+                        ],
+                    },
+                }),
+            { wrapper: withFlag(true) },
+        );
+
+        expect(result.current.isValid).toBe(true);
+    });
+
+    it("accepts a widget export stored without the filters field", () => {
+        const schedule = widgetSchedule([], noVisibleFilters);
+        const { result } = renderHook(
+            () =>
+                useValidateExistingAutomationFilters({
+                    automationToEdit: {
+                        ...schedule,
+                        exportDefinitions: [
+                            exportDefinition("export-1", {
+                                type: "visualizationObject",
+                                fileName: "Widget",
+                                format: "PDF",
+                                content: { visualizationObject: "insight-1", widget: "widget-1" },
+                            }),
+                        ],
+                    },
+                    exportWidgets: [{ widget, insight, tabId: "tab-1" }],
+                }),
+            { wrapper },
+        );
+
+        expect(result.current.isValid).toBe(true);
+    });
+
+    it("accepts a dashboard and a widget export stored with an empty override when attachments are on", () => {
+        const schedule = widgetSchedule([], noVisibleFilters);
+        const { result } = renderHook(
+            () =>
+                useValidateExistingAutomationFilters({
+                    automationToEdit: {
+                        ...schedule,
+                        exportDefinitions: [
+                            exportDefinition("export-2", {
+                                type: "dashboard",
+                                fileName: "Dashboard",
+                                format: "PDF",
+                                content: { dashboard: "dashboard-1", filters: [] },
+                            }),
+                            ...schedule.exportDefinitions!,
+                        ],
+                    },
+                    exportWidgets: [{ widget, insight, tabId: "tab-1" }],
+                }),
+            { wrapper: withFlag(true) },
+        );
+
+        expect(result.current.isValid).toBe(true);
+    });
+
+    it("still validates exports stored with an empty list when the schedule stores visible filters", () => {
+        const schedule = widgetSchedule([]);
+        const lockedWrapper = ({ children }: { children: ReactNode }) => (
+            <AutomationsContextProvider value={{ ...value, lockedFilters: [region] }}>
+                {children}
+            </AutomationsContextProvider>
+        );
+        const { result } = renderHook(
+            () =>
+                useValidateExistingAutomationFilters({
+                    automationToEdit: {
+                        ...schedule,
+                        exportDefinitions: [
+                            exportDefinition("export-2", {
+                                type: "dashboard",
+                                fileName: "Dashboard",
+                                format: "PDF",
+                                content: { dashboard: "dashboard-1", filters: [] },
+                            }),
+                        ],
+                    },
+                }),
+            { wrapper: lockedWrapper },
+        );
+
+        expect(result.current.isValid).toBe(false);
+    });
+
+    it("validates a dashboard export stored with an empty override when attachments are off", () => {
+        const { result } = renderHook(
+            () =>
+                useValidateExistingAutomationFilters({
+                    automationToEdit: {
+                        ...widgetSchedule([], noVisibleFilters),
+                        exportDefinitions: [
+                            exportDefinition("export-2", {
+                                type: "dashboard",
+                                fileName: "Dashboard",
+                                format: "PDF",
+                                content: { dashboard: "dashboard-1", filters: [] },
+                            }),
+                        ],
+                    },
+                }),
+            { wrapper: withFlag(false) },
+        );
+
+        expect(result.current.isValid).toBe(false);
+    });
+});

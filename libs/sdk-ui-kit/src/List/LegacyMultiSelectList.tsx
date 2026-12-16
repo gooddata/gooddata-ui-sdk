@@ -183,7 +183,7 @@ export const LegacyMultiSelectListWithIntl = function LegacyMultiSelectListWithI
             const labelClasses = cx("input-checkbox-label", "s-select-all-checkbox");
 
             const checkbox = (
-                <label role="select-all-checkbox" className={labelClasses}>
+                <label className={labelClasses}>
                     <input
                         readOnly
                         type="checkbox"
@@ -278,7 +278,7 @@ export const LegacyMultiSelectListWithIntl = function LegacyMultiSelectListWithI
             ));
 
         return (
-            <div role="list-status-bar" className="gd-list-status-bar s-list-status-bar">
+            <div role="status" className="gd-list-status-bar s-list-status-bar">
                 {attributeName}
                 {is}
                 {allOrNone}

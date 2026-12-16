@@ -180,14 +180,13 @@ export type AutomationsType = Extract<AutomationType, "alert" | "schedule">;
 // @internal
 export function buildCatalogCollectionTree<TItem extends {
     ref: ObjRef;
-    title: string;
-}>(root: ICatalogCollectionRoot, items: readonly TItem[]): ICatalogCollectionTree<TItem>;
+}>(root: ICatalogCollectionRoot, items: readonly TItem[], types: CatalogCollectionObjectType[]): CatalogCollectionTreeNode<TItem>[];
 
 // @internal
 export function canConvertToTable(insightType?: string): boolean;
 
 // @internal
-export type CatalogCollectionTreeNode<TItem> = ICatalogCollectionTreeFolder<TItem> | ICatalogCollectionPlacedObject<TItem>;
+export type CatalogCollectionTreeNode<TItem> = ICatalogCollectionTreeFolder<TItem> | ICatalogCollectionPlacedObject<TItem> | ICatalogCollectionTreeCatchAll<TItem>;
 
 export { ChartInlineVisualizationType }
 
@@ -228,7 +227,7 @@ export function convertInsightToLayerTables(insight: IInsight, options: ILayerTa
 export function convertInsightToTableDefinition(insight: IInsight, options?: GeoTableConversionOptions): IInsight;
 
 // @internal
-export function createCatalogCollectionMembership(root: ICatalogCollectionRoot): (ref: ObjRef) => boolean;
+export function createCatalogCollectionMembership(root: ICatalogCollectionRoot, types: CatalogCollectionObjectType[]): (ref: ObjRef) => boolean;
 
 // @internal (undocumented)
 export const CreateUserGroupDialog: {
@@ -546,20 +545,30 @@ export interface IAutomationsProps {
 export interface ICatalogCollectionPlacedObject<TItem> extends ICatalogCollectionObject {
     // (undocumented)
     item: TItem;
+    // (undocumented)
+    key: string;
+    // (undocumented)
+    kind: "item";
 }
 
 // @internal
-export interface ICatalogCollectionTree<TItem> {
+export interface ICatalogCollectionTreeCatchAll<TItem> {
     // (undocumented)
-    catchAll: ICatalogCollectionPlacedObject<TItem>[];
+    items: CatalogCollectionTreeNode<TItem>[];
     // (undocumented)
-    nodes: CatalogCollectionTreeNode<TItem>[];
+    key: string;
+    // (undocumented)
+    kind: "catchAll";
 }
 
 // @internal
 export interface ICatalogCollectionTreeFolder<TItem> {
     // (undocumented)
     items: CatalogCollectionTreeNode<TItem>[];
+    // (undocumented)
+    key: string;
+    // (undocumented)
+    kind: "folder";
     // (undocumented)
     ref: IdentifierRef;
     // (undocumented)
@@ -569,11 +578,13 @@ export interface ICatalogCollectionTreeFolder<TItem> {
 // @internal
 export interface ICatalogCollectionTreeSearchResult<TItem> {
     // (undocumented)
-    itemKeys: ReadonlySet<string>;
+    hasItem: (ref: ObjRef) => boolean;
+    // (undocumented)
+    itemCount: number;
     // (undocumented)
     openFolderKeys: ReadonlySet<string>;
     // (undocumented)
-    tree: ICatalogCollectionTree<TItem>;
+    tree: CatalogCollectionTreeNode<TItem>[];
 }
 
 // @internal
@@ -1498,7 +1509,7 @@ export type ScheduleAutomationsColumnName = "nextRun" | "attachments";
 // @internal
 export function searchCatalogCollectionTree<TItem extends {
     title: string;
-}>(tree: ICatalogCollectionTree<TItem>, isMatch: (candidate: {
+}>(tree: CatalogCollectionTreeNode<TItem>[], isMatch: (candidate: {
     title: string;
 }) => boolean): ICatalogCollectionTreeSearchResult<TItem>;
 

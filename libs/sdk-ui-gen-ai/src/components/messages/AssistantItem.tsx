@@ -86,7 +86,7 @@ export function AssistantItemComponent({ message, groups, isLast }: AssistantIte
             </span>
             <ReasoningIcon content={message.content} />
             <ConversationItemContents
-                role="assistant"
+                messageRole="assistant"
                 message={message}
                 groups={groups}
                 references={references}

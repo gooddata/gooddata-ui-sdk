@@ -25,15 +25,15 @@ function createComponent(customProps: Partial<IResizeOverlayProps> = {}) {
 
 describe("ResizeOverlay", () => {
     it("should render nothing when not isResizingColumnOrRow", () => {
-        createComponent();
+        const { container } = createComponent();
 
-        expect(screen.queryByRole("resize-overlay")).not.toBeInTheDocument();
+        expect(container.querySelector(".gd-resize-overlay")).not.toBeInTheDocument();
     });
 
     it("should render overlay when isResizingColumn", () => {
-        createComponent({ isResizingColumnOrRow: true });
+        const { container } = createComponent({ isResizingColumnOrRow: true });
 
-        expect(screen.getByRole("resize-overlay")).toBeInTheDocument();
+        expect(container.querySelector(".gd-resize-overlay")).toBeInTheDocument();
     });
 
     it("should render overlay with width error description when in error state", () => {

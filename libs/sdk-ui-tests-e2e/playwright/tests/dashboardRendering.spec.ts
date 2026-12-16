@@ -13,16 +13,23 @@ test.beforeEach(async ({ page }) => {
 
 test.describe("Dashboard", { additionalWindowProperties: { useSafeLocalIdentifiersForE2e: true } }, () => {
     test.describe("edit mode", {}, () => {
+        const widgetSelector = ".s-dash-item";
+
+        test.beforeEach(async ({ page }) => {
+            await visit(page, "dashboard/stage-name");
+            // Switching modes while the initial pivot result is loading can cancel its request.
+            await waitTableLoaded(page, widgetSelector);
+            await enterEditMode(page);
+            await waitTableLoaded(page, widgetSelector);
+        });
+
         test(
             "should enable the save button after resizing a column",
             {
                 tag: ["@pre-merge-integrated"],
             },
             async ({ page }) => {
-                await visit(page, "dashboard/stage-name");
-                await enterEditMode(page);
-                await waitTableLoaded(page, ".s-dash-item");
-                await resizeColumn(page, ".s-dash-item", 0, 1, 500, true);
+                await resizeColumn(page, widgetSelector, 0, 1, 500, true);
                 await assertSaveButtonEnabled(page, true);
             },
         );
@@ -33,11 +40,6 @@ test.describe("Dashboard", { additionalWindowProperties: { useSafeLocalIdentifie
                 tag: ["@pre-merge-integrated"],
             },
             async ({ page }) => {
-                const widgetSelector = ".s-dash-item";
-                await visit(page, "dashboard/stage-name");
-                await enterEditMode(page);
-                await waitTableLoaded(page, widgetSelector);
-
                 // Focus the widget to show configuration panel
                 await page.locator(`${widgetSelector} .is-selectable`).click();
 

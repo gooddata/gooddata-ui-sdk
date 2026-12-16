@@ -688,4 +688,55 @@ describe("PresetSection", () => {
             });
         });
     });
+
+    describe("Static period picked from another period", () => {
+        const pickStaticPeriod = (customProps: Partial<IPresetsSectionProps>) => {
+            const onChange = vi.fn();
+            const { getByLabelText } = renderPresetSection({
+                dateDataset: dateDataset1,
+                onChange,
+                ...customProps,
+            });
+
+            fireEvent.click(getByLabelText("Period"));
+            fireEvent.click(document.querySelector(".s-preset-absolute-form")!);
+
+            return onChange;
+        };
+
+        it("starts empty when the tabs of whole periods are shown", () => {
+            const onChange = pickStaticPeriod({ isAbsoluteGranularityEnabled: true });
+
+            expect(onChange).toHaveBeenCalledWith({
+                filterOption: {
+                    localIdentifier: STATIC_PERIOD_FILTER_OPTION.localIdentifier,
+                    type: "absoluteForm",
+                    name: STATIC_PERIOD_FILTER_OPTION.name,
+                    visible: STATIC_PERIOD_FILTER_OPTION.visible,
+                },
+                excludeCurrentPeriod: false,
+            });
+        });
+
+        it("keeps the default range when the date dataset offers no tab of whole periods", () => {
+            const onChange = pickStaticPeriod({
+                isAbsoluteGranularityEnabled: true,
+                dateDatasetRefsWithGranularities: [],
+            });
+
+            expect(onChange).toHaveBeenCalledWith({
+                filterOption: STATIC_PERIOD_FILTER_OPTION,
+                excludeCurrentPeriod: false,
+            });
+        });
+
+        it("keeps the default range without the setting", () => {
+            const onChange = pickStaticPeriod({});
+
+            expect(onChange).toHaveBeenCalledWith({
+                filterOption: STATIC_PERIOD_FILTER_OPTION,
+                excludeCurrentPeriod: false,
+            });
+        });
+    });
 });

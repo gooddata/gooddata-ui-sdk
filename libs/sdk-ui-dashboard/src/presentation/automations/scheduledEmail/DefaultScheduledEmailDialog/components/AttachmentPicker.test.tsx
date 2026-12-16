@@ -243,6 +243,48 @@ describe("AttachmentPills attachment picker", () => {
         ).toEqual(["Dashboard", "Overview", "Untitled tab", "Detail"]);
     });
 
+    it("draws a divider only after the Dashboard group when the dashboard has tabs", async () => {
+        renderPicker(tabbedGroups);
+        await userEvent.click(addButton());
+
+        const dividers = Array.from(picker()!.querySelectorAll(".gd-attachment-picker__divider"));
+        expect(dividers).toHaveLength(1);
+        expect(dividers[0].parentElement?.previousElementSibling?.textContent).toBe(
+            "DashboardPortfolio overview",
+        );
+    });
+
+    it("draws no divider between the tab groups left by a search that hides the Dashboard group", async () => {
+        renderPicker([
+            { type: "dashboard", options: [dashboardOption] },
+            {
+                type: "widgets",
+                tabId: "tab-1",
+                tabTitle: "Overview",
+                options: [widgetOption("a1", "Sales a1"), widgetOption("a2", "Sales a2")],
+            },
+            {
+                type: "widgets",
+                tabId: "tab-2",
+                tabTitle: "Detail",
+                options: [widgetOption("b1", "Sales b1"), widgetOption("b2", "Other b2")],
+            },
+            {
+                type: "widgets",
+                tabId: "tab-3",
+                tabTitle: "More",
+                options: [widgetOption("c1", "Other c1"), widgetOption("c2", "Other c2")],
+            },
+            { type: "widgets", tabId: "tab-4", tabTitle: "Last", options: [widgetOption("d1", "Other d1")] },
+        ]);
+        await userEvent.click(addButton());
+        await userEvent.type(screen.getByTestId("attachment-picker-search"), "Sales");
+
+        expect(picker()!.querySelectorAll("[role='group']")).toHaveLength(2);
+        expect(picker()).not.toHaveTextContent("Portfolio overview");
+        expect(picker()!.querySelector(".gd-attachment-picker__divider")).toBeNull();
+    });
+
     it("adds widgets of several tabs with one Add", async () => {
         holdAnnouncements();
         const user = userEvent.setup();

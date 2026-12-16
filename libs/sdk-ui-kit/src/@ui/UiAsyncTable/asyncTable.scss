@@ -321,12 +321,6 @@
         margin-left: auto;
     }
 
-    &__dropdown-item-container {
-        &--underlined {
-            margin-top: -10px;
-        }
-    }
-
     &__dropdown-item {
         display: flex;
         align-items: center;
@@ -379,13 +373,17 @@
         margin-left: var(--gd-spacing-5px);
     }
 
+    // The "All" option row keeps 10px for the line: 4px above it, the line, 5px below it.
     &__dropdown-item-divider.gd-content-divider {
-        margin: 0 var(--gd-spacing-10px);
+        margin: 4px var(--gd-spacing-10px) var(--gd-spacing-5px);
     }
 
     &__filter-bottom {
-        margin-top: -10px;
         padding: 0 var(--gd-spacing-10px) var(--gd-spacing-10px) var(--gd-spacing-10px);
+    }
+
+    &__filter-bottom-divider.gd-content-divider {
+        margin-top: 0;
     }
 
     &__filter-error {

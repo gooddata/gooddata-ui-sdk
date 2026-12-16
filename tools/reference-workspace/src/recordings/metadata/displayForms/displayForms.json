@@ -1,5 +1,6 @@
 {
     "label.f_activity.subject": { "elementCount": 10 },
+    "attr.f_activity.activity": { "elementCount": 10 },
     "label.f_product.product.name": {},
     "attr.f_product.product": {},
     "f_owner.department_id": {},

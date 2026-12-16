@@ -7,6 +7,7 @@ import { type ObjRef, type SortDirection } from "@gooddata/sdk-model";
 import { type IAccessibilityConfigBase } from "../../typings/accessibility.js";
 import { type IconType } from "../@types/icon.js";
 import { type ThemeColor } from "../@types/themeColors.js";
+import { type IUiButtonProps } from "../UiButton/UiButton.js";
 
 /**
  * Variant for UiAsyncTable component.
@@ -168,7 +169,45 @@ export interface IUiAsyncTableFilter {
     onItemsSelect: (options: Array<IUiAsyncTableFilterOption>) => void;
     selected?: Array<IUiAsyncTableFilterOption>;
     isMultiSelect?: boolean;
+    /**
+     * Adds an "All" option on top of a single-select filter. Picking it selects nothing, and the filter then
+     * reads "All". A multi-select filter always has its own "All" option.
+     */
+    hasAllOption?: boolean;
+    /**
+     * Shows the filter as a button with these props instead of a chip. The button is small and secondary,
+     * with an arrow after its label, unless the props say otherwise.
+     */
+    buttonProps?: UiAsyncTableFilterButtonProps;
 }
+
+/**
+ * Props of the button that shows a filter. The filter sets the button's label, click and open state itself,
+ * and the parts of its accessibility config that describe the list it opens.
+ *
+ * @internal
+ */
+export type UiAsyncTableFilterButtonProps = Pick<
+    IUiButtonProps,
+    | "id"
+    | "size"
+    | "variant"
+    | "iconBefore"
+    | "iconBeforeSize"
+    | "iconAfter"
+    | "iconAfterSize"
+    | "disableIconAnimation"
+    | "badgeAfter"
+    | "isDisabled"
+    | "isPending"
+    | "tooltip"
+    | "maxWidth"
+    | "dataId"
+    | "dataTestId"
+    | "tabIndex"
+    | "autoFocus"
+    | "accessibilityConfig"
+>;
 
 /**
  * @internal

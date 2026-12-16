@@ -1,12 +1,13 @@
 // (C) 2026 GoodData Corporation
 
-import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactElement, type ReactNode, useRef } from "react";
 
 import { FormattedMessage, useIntl } from "react-intl";
 
 import { useAutoupdateRef } from "@gooddata/sdk-ui";
 import { Message, useIdPrefixed } from "@gooddata/sdk-ui-kit";
 
+import { useDelayedAnnouncement } from "../../../../../../_staging/accessibility/useDelayedAnnouncement.js";
 import { AUTOMATION_ATTACHMENTS_GROUP_LABEL_ID } from "../../../../../constants/automations.js";
 import {
     type IScheduledEmailDialogAttachmentChange,
@@ -15,9 +16,6 @@ import {
 
 import { AddAttachmentButton } from "./AddAttachmentButton.js";
 import { AttachmentPill } from "./AttachmentPill.js";
-
-// A screen reader drops a polite message that changes while focus moves, so announce after the focus move.
-const ANNOUNCEMENT_DELAY = 500;
 
 const countFiles = (attachments: IScheduledEmailDialogAttachmentsProps["attachments"]) =>
     attachments.reduce((count, attachment) => count + attachment.formats.length, 0);
@@ -39,8 +37,7 @@ export function AttachmentPills({
     const intl = useIntl();
     const listRef = useRef<HTMLUListElement>(null);
     const warningRef = useRef<HTMLDivElement>(null);
-    const [announcement, setAnnouncement] = useState("");
-    const announcementTimeoutRef = useRef<number | undefined>(undefined);
+    const [announcement, announce] = useDelayedAnnouncement();
     const addButtonId = useIdPrefixed("attachment-add");
     const warningId = useIdPrefixed("attachment-warning");
     const canAdd = !!attachmentOptionGroups && !!onAttachmentsSelect;
@@ -48,17 +45,6 @@ export function AttachmentPills({
     const fileCount = countFiles(attachments);
     const fileCountRef = useAutoupdateRef(fileCount);
     const hasDashboard = attachments.some((attachment) => attachment.type === "dashboard");
-
-    useEffect(() => () => window.clearTimeout(announcementTimeoutRef.current), []);
-
-    const announce = (message: string | (() => string)) => {
-        window.clearTimeout(announcementTimeoutRef.current);
-        setAnnouncement("");
-        announcementTimeoutRef.current = window.setTimeout(
-            () => setAnnouncement(typeof message === "function" ? message() : message),
-            ANNOUNCEMENT_DELAY,
-        );
-    };
 
     const handleChange = (attachmentId: string, change: IScheduledEmailDialogAttachmentChange) => {
         const attachment = attachments.find(({ id }) => id === attachmentId);

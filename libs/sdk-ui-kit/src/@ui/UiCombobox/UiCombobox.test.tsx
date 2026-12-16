@@ -917,6 +917,51 @@ describe("UiCombobox", () => {
         });
     });
 
+    describe("listbox reference", () => {
+        it("names no listbox while the popup is closed", () => {
+            render(<TestCombobox options={options} />);
+            const input = screen.getByRole("combobox");
+
+            expect(input).not.toHaveAttribute("aria-controls");
+
+            fireEvent.keyDown(input, { code: "ArrowDown" });
+            fireEvent.keyDown(input, { code: "Escape" });
+
+            expect(input).not.toHaveAttribute("aria-controls");
+        });
+
+        it("names the shown listbox while the popup is open", () => {
+            render(<TestCombobox options={options} />);
+            const input = screen.getByRole("combobox");
+
+            fireEvent.keyDown(input, { code: "ArrowDown" });
+
+            expect(input).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
+        });
+
+        it("names no listbox when no option matches and there is no empty message", () => {
+            render(<RegionCombobox options={regionOptions} />);
+            const input = screen.getByRole("combobox");
+
+            fireEvent.change(input, { target: { value: "mars" } });
+
+            expect(input).not.toHaveAttribute("aria-controls");
+        });
+
+        it("shows only the empty message, with no listbox to name, when no option matches", () => {
+            render(<RegionCombobox options={regionOptions} emptyMessage="No region matches" />);
+            const input = screen.getByRole("combobox");
+
+            fireEvent.change(input, { target: { value: "mars" } });
+
+            expect(
+                screen.getByText("No region matches", { selector: ".gd-ui-kit-combobox__empty-message" }),
+            ).toBeVisible();
+            expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+            expect(input).not.toHaveAttribute("aria-controls");
+        });
+    });
+
     describe("select-like input", () => {
         function pickIreland() {
             const input = screen.getByRole("combobox");

@@ -38,7 +38,14 @@ export function useRowsCalculator(
     );
 }
 
-function determineRows(element: Element) {
+/**
+ * The items of the rows below the first one: the ones that the collapsed filter bar hides.
+ */
+export function getItemsOfHiddenRows(element: Element): HTMLElement[] {
+    return determineRows(element).slice(1).flat();
+}
+
+function determineRows(element: Element): HTMLElement[][] {
     const children = Array.prototype.slice.call(element.childNodes);
     let last = Number.MIN_SAFE_INTEGER;
 

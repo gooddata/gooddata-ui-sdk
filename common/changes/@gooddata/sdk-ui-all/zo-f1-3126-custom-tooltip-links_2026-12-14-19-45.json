@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-charts: Links in the custom tooltip of a chart work with the keyboard, mouse and touch. The custom tooltip stays open while the pointer moves onto it, and on touch devices the first tap on a drillable point shows its custom tooltip and the second tap drills. With the accessible tooltip, a point reached by keyboard shows its tooltip at once.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

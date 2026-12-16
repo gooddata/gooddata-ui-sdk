@@ -85,6 +85,8 @@ export function DraggableDateFilter({
                     "dash-filter-is-edit-mode": isInEditMode,
                     "is-dragging": isDragging,
                 })}
+                // A draggable element without a role is a group without a name for a screen reader.
+                role="none"
                 ref={dragRef as unknown as Ref<HTMLDivElement> | undefined}
             >
                 <FilterComponent

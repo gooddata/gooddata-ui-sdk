@@ -2,6 +2,7 @@
 
 import {
     type CatalogCollectionNode,
+    type CatalogCollectionObjectType,
     type ICatalogCollectionRoot,
     type IdentifierRef,
     type ObjRef,
@@ -15,19 +16,26 @@ import {
  *
  * @internal
  */
-export function createCatalogCollectionMembership(root: ICatalogCollectionRoot): (ref: ObjRef) => boolean {
+export function createCatalogCollectionMembership(
+    root: ICatalogCollectionRoot,
+    types: CatalogCollectionObjectType[],
+): (ref: ObjRef) => boolean {
     const placedKeys = new Set<string>();
     addPlacedKeys(root.items, placedKeys);
-    return (ref) => isTypedIdentifierRef(ref) && (root.catchAll || placedKeys.has(serializeObjRef(ref)));
+    return (ref) =>
+        isCollectionObjectRef(ref, types) && (root.catchAll || placedKeys.has(serializeObjRef(ref)));
 }
 
 /**
- * Type guard for an identifier ref that has a type.
+ * Type guard for an identifier ref of one of the given types.
  *
  * @internal
  */
-export function isTypedIdentifierRef(ref: ObjRef): ref is Required<IdentifierRef> {
-    return isIdentifierRef(ref) && ref.type !== undefined;
+export function isCollectionObjectRef(
+    ref: ObjRef,
+    types: CatalogCollectionObjectType[],
+): ref is Required<IdentifierRef> {
+    return isIdentifierRef(ref) && types.some((type) => type === ref.type);
 }
 
 function addPlacedKeys(nodes: CatalogCollectionNode[], placedKeys: Set<string>): void {

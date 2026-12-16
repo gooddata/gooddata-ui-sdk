@@ -24,7 +24,7 @@ export function CalculationListItem({ title, icon, info, isSelected, onClick }: 
         <div className={classNames} onClick={onClick}>
             <span className={`gd-list-icon ${icon}`} />
             <span>{title}</span>
-            <div role="item-info" className="gd-list-item-bubble s-list-item-info">
+            <div className="gd-list-item-bubble s-list-item-info">
                 <BubbleHoverTrigger
                     tagName="div"
                     showDelay={SHOW_DELAY_DEFAULT}

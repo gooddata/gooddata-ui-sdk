@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { type ColorFormats } from "tinycolor2";
 import { describe, expect, it } from "vitest";
 
@@ -24,8 +24,8 @@ function renderHueColorPicker(options?: Partial<IHueColorPickerProps>) {
 
 describe("HueColorPicker", () => {
     it("should render Hue color picker with proper pointer", () => {
-        renderHueColorPicker();
+        const { container } = renderHueColorPicker();
 
-        expect(screen.getByRole("hue-picker")).toBeInTheDocument();
+        expect(container.querySelector(".s-hue-picker")).toBeInTheDocument();
     });
 });

@@ -4297,6 +4297,7 @@ export interface IFeatureFlags {
     enableVisualizationPermissions?: boolean;
     enableWeekForAbsoluteDateFilterGranularity?: boolean;
     enableWidgetExportPdf?: boolean;
+    enableWorkspaceDevelopmentFilter?: boolean;
     enableWorkspaceSettingsAppHeaderMenuItem?: boolean;
     // @alpha
     productionFeatures?: IProductionFeaturesConfig;

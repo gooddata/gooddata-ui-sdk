@@ -113,6 +113,9 @@ export const messages = defineMessages({
     attachmentsGroupWidgets: {
         id: "automations.attachments.group.widgets",
     },
+    attachmentsGroupUntitledTab: {
+        id: "automations.attachments.group.untitledTab",
+    },
     attachmentsFormatsLabel: {
         id: "automations.attachments.formats.ariaLabel",
     },

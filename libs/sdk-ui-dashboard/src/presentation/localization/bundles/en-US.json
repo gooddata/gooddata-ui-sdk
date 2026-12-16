@@ -171,13 +171,13 @@
         "text": "Show less",
         "crowdinContext": "Link text to collapse the expanded filter list"
     },
-    "filterBar.filterListAutoExpanded": {
-        "text": "Filter list has been auto-expanded",
-        "crowdinContext": "Screen reader announcement when the filter bar is automatically expanded to show all filters on keyboard focus."
+    "filterBar.filtersShown": {
+        "text": "{count, plural, one {# more filter shown} other {# more filters shown}}",
+        "crowdinContext": "Screen reader announcement after the 'Show all' button of the dashboard filter bar is pressed, telling how many more filters became visible. Uses pluralization based on the number of filters."
     },
-    "filterBar.filterListAutoCollapsed": {
-        "text": "Filter list has been auto-collapsed",
-        "crowdinContext": "Screen reader announcement when the filter bar is automatically collapsed to show fewer filters on keyboard focus out."
+    "filterBar.filtersHidden": {
+        "text": "{count, plural, one {# filter hidden} other {# filters hidden}}",
+        "crowdinContext": "Screen reader announcement after the 'Show less' button of the dashboard filter bar is pressed, telling how many filters were hidden. Uses pluralization based on the number of filters."
     },
     "filterBar.unappliedFiltersNotification": {
         "text": "<link>Apply filters</link> to see updated data.",

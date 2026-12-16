@@ -168,6 +168,66 @@ describe("OrganizationConversationsService", () => {
         });
     });
 
+    it("sends every filter to the list", async () => {
+        vi.mocked(GenAiApi_ListOrganizationConversations).mockResolvedValue(
+            pageResponse({
+                items: [],
+                nextPageToken: null,
+                total: 0,
+                explorerEnabled: true,
+                retentionDays: 365,
+            }),
+        );
+
+        await new OrganizationConversationsService(authCall).list({
+            workspaceIds: ["sales", "marketing"],
+            agentIds: ["analyst"],
+            userIds: ["petr.kaspar"],
+            skills: ["dashboard_builder"],
+            tags: ["needs review"],
+            feedback: "negative",
+            search: "revenue",
+        });
+
+        expect(GenAiApi_ListOrganizationConversations).toHaveBeenCalledWith({}, BASE_PATH, {
+            workspaceId: ["sales", "marketing"],
+            agentId: ["analyst"],
+            userId: ["petr.kaspar"],
+            skill: ["dashboard_builder"],
+            tag: ["needs review"],
+            feedback: "NEGATIVE",
+            search: "revenue",
+            metaInclude: "page",
+        });
+    });
+
+    it("sends the same filters to the summary", async () => {
+        const metric = { value: 0, previous: null, series: [] };
+        vi.mocked(GenAiApi_GetOrganizationConversationSummary).mockResolvedValue(
+            summaryResponse({ activeConversations: metric, activeUsers: metric, newUsers: metric }),
+        );
+
+        await new OrganizationConversationsService(authCall).getSummary({
+            workspaceIds: ["sales"],
+            agentIds: ["analyst"],
+            userIds: ["petr.kaspar"],
+            skills: ["dashboard_builder"],
+            tags: ["needs review"],
+            feedback: "none",
+            search: "revenue",
+        });
+
+        expect(GenAiApi_GetOrganizationConversationSummary).toHaveBeenCalledWith({}, BASE_PATH, {
+            workspaceId: ["sales"],
+            agentId: ["analyst"],
+            userId: ["petr.kaspar"],
+            skill: ["dashboard_builder"],
+            tag: ["needs review"],
+            feedback: "NONE",
+            search: "revenue",
+        });
+    });
+
     it("reads a conversation with its workspace and turns null names into undefined", async () => {
         const detail: GenAiApiExplorerConversationDetail = {
             id: "conversation-1",

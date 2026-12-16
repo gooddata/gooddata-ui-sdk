@@ -7,7 +7,7 @@ import { buildTooltipLocalizedStrings } from "@gooddata/sdk-ui-vis-commons";
 import { type IChartConfig } from "../../../../interfaces/chartConfig.js";
 import { type ICustomTooltipRuntime, type IUnsafeHighchartsTooltipPoint } from "../../../typings/unsafe.js";
 
-import { getCustomTooltipSection } from "./section.js";
+import { getCustomTooltipContent, getCustomTooltipSection } from "./section.js";
 
 const GROUPING_TAGS = new Set(["DIV", "UL", "OL"]);
 const SENTENCE_END_REGEX = /[.!?:;…]$/;
@@ -16,7 +16,7 @@ interface IDescribedPoint extends IUnsafeHighchartsTooltipPoint {
     graphic?: { element?: Element };
 }
 
-interface IDescribedChart {
+export interface IDescribedChart {
     container?: HTMLElement;
     options?: { accessibility?: { enabled?: boolean }; tooltip?: { enabled?: boolean } };
     series?: readonly { points?: readonly IDescribedPoint[] }[];
@@ -83,7 +83,7 @@ export function setupCustomTooltipDescription(
     const container = chart.container;
     if (
         !container ||
-        !chartConfig?.customTooltip?.enabled ||
+        !getCustomTooltipContent(chartConfig) ||
         chart.options?.accessibility?.enabled === false ||
         chart.options?.tooltip?.enabled === false
     ) {

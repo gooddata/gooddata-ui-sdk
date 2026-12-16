@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "comment": "sdk-ui-dashboard: Fixed Shift+Tab into the dashboard filter bar always landing on the last filter, even after leaving the bar from one in the middle. Tab and Shift+Tab now return to the filter that had focus last, or to the first filter if none had it yet.",
+            "type": "none",
+            "packageName": "@gooddata/sdk-ui-all"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "matej.pavlik@gooddata.com"
+}

@@ -43,7 +43,7 @@ function renderContent(message: IChatConversationLocalItem, slots?: IGenAIAssist
                 <CustomizationProvider slots={slots}>
                     <ConversationItemContents
                         message={message}
-                        role={message.role === "user" ? "user" : "assistant"}
+                        messageRole={message.role === "user" ? "user" : "assistant"}
                         groups={[]}
                         references={[]}
                         isLoading={false}
@@ -220,7 +220,7 @@ function renderReasoning(
                     message={message}
                     groups={currentGroups}
                     references={[]}
-                    role="assistant"
+                    messageRole="assistant"
                     isLoading={isLoading}
                 />
             </CustomizationProvider>

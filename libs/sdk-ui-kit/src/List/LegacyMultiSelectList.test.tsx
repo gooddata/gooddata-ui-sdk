@@ -159,7 +159,7 @@ describe("LegacyMultiSelectList", () => {
                 isSearching: false,
             });
 
-            expect(screen.getByRole("select-all-checkbox")).not.toHaveClass("disabled");
+            expect(screen.getAllByRole("checkbox")[0].closest("label")).not.toHaveClass("disabled");
         });
 
         describe("selection footer info", () => {
@@ -173,7 +173,7 @@ describe("LegacyMultiSelectList", () => {
                     tagName: "Attribute",
                 });
 
-                expect(screen.getByRole("list-status-bar").textContent?.replace(/\xA0/g, " ")).toBe(
+                expect(screen.getByRole("status").textContent?.replace(/\xA0/g, " ")).toBe(
                     "Attribute is All",
                 );
             });
@@ -186,7 +186,7 @@ describe("LegacyMultiSelectList", () => {
                     isSearching: false,
                     tagName: "Attribute",
                 });
-                expect(screen.getByRole("list-status-bar").textContent?.replace(/\xA0/g, " ")).toBe(
+                expect(screen.getByRole("status").textContent?.replace(/\xA0/g, " ")).toBe(
                     "Attribute is (None)",
                 );
             });
@@ -200,7 +200,7 @@ describe("LegacyMultiSelectList", () => {
                     tagName: "Attribute",
                 });
 
-                expect(screen.getByRole("list-status-bar").textContent?.replace(/\xA0/g, " ")).toBe(
+                expect(screen.getByRole("status").textContent?.replace(/\xA0/g, " ")).toBe(
                     `Attribute is ${firstItem.title}`,
                 );
             });
@@ -215,7 +215,7 @@ describe("LegacyMultiSelectList", () => {
                     tagName: "Attribute",
                 });
 
-                expect(screen.getByRole("list-status-bar").textContent?.replace(/\xA0/g, " ")).toBe(
+                expect(screen.getByRole("status").textContent?.replace(/\xA0/g, " ")).toBe(
                     `Attribute is All except ${firstItem.title}`,
                 );
             });
@@ -230,7 +230,7 @@ describe("LegacyMultiSelectList", () => {
                     tagName: "Attribute",
                 });
 
-                expect(screen.getByRole("list-status-bar").textContent?.replace(/\xA0/g, " ")).toBe(
+                expect(screen.getByRole("status").textContent?.replace(/\xA0/g, " ")).toBe(
                     `Attribute is All except ${firstItem.title}, ${secondItem.title} (2)`,
                 );
             });
@@ -245,7 +245,7 @@ describe("LegacyMultiSelectList", () => {
                     tagName: "Attribute",
                 });
 
-                expect(screen.getByRole("list-status-bar").textContent?.replace(/\xA0/g, " ")).toBe(
+                expect(screen.getByRole("status").textContent?.replace(/\xA0/g, " ")).toBe(
                     `Attribute is ${firstItem.title}, ${secondItem.title} (2)`,
                 );
             });
@@ -259,7 +259,7 @@ describe("LegacyMultiSelectList", () => {
                     isSearching: false,
                     tagName: "Attribute",
                 });
-                expect(screen.getByRole("list-status-bar").textContent?.replace(/\xA0/g, " ")).toBe(
+                expect(screen.getByRole("status").textContent?.replace(/\xA0/g, " ")).toBe(
                     `Attribute is ${firstItem.title}, N/A (2)`,
                 );
             });

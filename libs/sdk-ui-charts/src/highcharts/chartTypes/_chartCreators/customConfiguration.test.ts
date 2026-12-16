@@ -1046,6 +1046,40 @@ describe("getCustomizedConfiguration", () => {
         });
     });
 
+    describe("tooltip with custom content", () => {
+        const followingChartOptions = {
+            ...chartOptions,
+            actions: { tooltip: () => "" },
+            data: getData([{ y: 100 }, { y: 101 }]),
+            type: VisualizationTypes.COLUMN,
+            yAxisProps: { max: "50" },
+        };
+
+        it("should stay open when the pointer moves onto it", () => {
+            const result = getCustomizedConfiguration(
+                makeCtx({
+                    chartOptions: followingChartOptions,
+                    chartConfig: {
+                        customTooltip: { enabled: true, content: "[Details](https://example.com)" },
+                    },
+                }),
+            );
+
+            expect(result.tooltip).toMatchObject({ stickOnContact: true, followPointer: false });
+        });
+
+        it.each([
+            ["disabled", { enabled: false, content: "[Details](https://example.com)" }],
+            ["empty", { enabled: true, content: "" }],
+        ])("should keep the default behavior when the custom tooltip is %s", (_, customTooltip) => {
+            const result = getCustomizedConfiguration(
+                makeCtx({ chartOptions: followingChartOptions, chartConfig: { customTooltip } }),
+            );
+
+            expect(result.tooltip).toMatchObject({ stickOnContact: false, followPointer: true });
+        });
+    });
+
     describe("tooltip position", () => {
         it("should be positioned by relative position", () => {
             const highchartContext: any = {

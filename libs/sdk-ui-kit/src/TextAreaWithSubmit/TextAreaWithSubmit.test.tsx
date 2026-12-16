@@ -12,7 +12,7 @@ function renderTextAreaWithSubmit(options: ITextAreaWithSubmitProps) {
 }
 
 const clickToEnableEditing = async () => {
-    await userEvent.click(screen.getByRole("editable-label"));
+    await userEvent.click(screen.getByRole("textbox"));
 };
 
 describe("TextAreaWithSubmit", () => {

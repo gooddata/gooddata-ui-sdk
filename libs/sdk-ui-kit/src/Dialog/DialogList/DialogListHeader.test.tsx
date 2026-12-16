@@ -14,9 +14,9 @@ describe("DialogListHeader", () => {
     it("should call onClick when clicked on button", async () => {
         const buttonTitle = "Add";
         const onButtonClickMock = vi.fn();
-        createComponent({ onButtonClick: onButtonClickMock, buttonTitle });
+        const { container } = createComponent({ onButtonClick: onButtonClickMock, buttonTitle });
 
-        expect(screen.getByRole("dialog-list-header")).toBeInTheDocument();
+        expect(container.querySelector(".s-dialog-list-header")).toBeInTheDocument();
 
         await userEvent.click(screen.getByText(buttonTitle));
         await waitFor(() => {

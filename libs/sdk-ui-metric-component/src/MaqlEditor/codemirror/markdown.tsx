@@ -12,7 +12,11 @@ export interface IRenderedMarkdown {
 }
 
 const components = {
-    a: (props: ComponentProps<"a">) => <a {...props} target="_blank" rel="noreferrer" />,
+    a: ({ children, ...props }: ComponentProps<"a">) => (
+        <a {...props} target="_blank" rel="noreferrer">
+            {children}
+        </a>
+    ),
 };
 
 /**

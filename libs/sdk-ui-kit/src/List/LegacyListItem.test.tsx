@@ -42,7 +42,7 @@ describe("LegacyListItem", () => {
         });
 
         expect(screen.queryByText("Hello world!")).not.toBeInTheDocument();
-        expect(screen.getByRole("list-item-separator")).toBeInTheDocument();
+        expect(screen.getByRole("separator")).toBeInTheDocument();
     });
 
     it("should render header if item type is 'header'", () => {
@@ -57,7 +57,5 @@ describe("LegacyListItem", () => {
         });
 
         expect(screen.getByText(`${headerTitle}`)).toBeInTheDocument();
-
-        expect(screen.getByRole("list-item-header")).toBeInTheDocument();
     });
 });

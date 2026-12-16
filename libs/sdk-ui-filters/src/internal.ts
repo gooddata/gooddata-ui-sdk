@@ -8,6 +8,7 @@ export { convertLocale } from "./DateFilter/utils/dateFnsLocale.js";
 // imports only this list.
 export { WeekRangeList } from "./DateFilter/WeekRangeList/WeekRangeList.js";
 export { AbsoluteDateFilterForm } from "./DateFilter/AbsoluteDateFilterForm/AbsoluteDateFilterForm.js";
+export { getInitialAbsoluteFormOption } from "./DateFilter/AbsoluteDateFilterForm/conversions.js";
 export { RelativeDateFilterForm } from "./DateFilter/RelativeDateFilterForm/RelativeDateFilterForm.js";
 export { createGranularityTabsKeyboardHandler } from "./DateFilter/accessibility/keyboardNavigation.js";
 export { ExcludeCurrentPeriodToggle } from "./DateFilter/ExcludeCurrentPeriodToggle/ExcludeCurrentPeriodToggle.js";

@@ -64,7 +64,11 @@ import { canComboChartBeStackedInPercent } from "../comboChart/comboChartOptions
 
 import { HOVER_BRIGHTNESS, MINIMUM_HC_SAFE_BRIGHTNESS } from "./commonConfiguration.js";
 import { type IConfiguratorContext } from "./configuratorContext.js";
-import { getCustomTooltipSection, getCustomTooltipSeparator } from "./customTooltip/section.js";
+import {
+    getCustomTooltipContent,
+    getCustomTooltipSection,
+    getCustomTooltipSeparator,
+} from "./customTooltip/section.js";
 import {
     formatAsPercent,
     getLabelsStyling,
@@ -706,13 +710,15 @@ function getTooltipConfiguration({
     const chartType = chartOptions.type;
     const { stacking } = chartOptions;
 
+    // the pointer can move onto the tooltip to select its text or use the links of its custom content
+    const isTooltipHoverable =
+        Boolean(chartConfig?.enableAccessibleTooltip) || Boolean(getCustomTooltipContent(chartConfig));
     const followPointer = isOneOfTypes(chartType, supportedTooltipFollowPointerChartTypes)
         ? {
-              followPointer:
-                  shouldFollowPointer(chartOptions) && !(chartConfig?.enableAccessibleTooltip ?? false),
+              followPointer: shouldFollowPointer(chartOptions) && !isTooltipHoverable,
           }
         : {
-              followPointer: chartConfig?.enableAccessibleTooltip ? false : undefined, // undefined means use HCH default behavior
+              followPointer: isTooltipHoverable ? false : undefined, // undefined means use HCH default behavior
           };
 
     return tooltipAction
@@ -736,7 +742,7 @@ function getTooltipConfiguration({
                   enabled: chartConfig?.tooltip?.enabled ?? true,
                   className: chartConfig?.tooltip?.className,
                   style: { zIndex: chartConfig?.tooltip?.zIndex ?? DEFAULT_TOOLTIP_Z_INDEX },
-                  stickOnContact: chartConfig?.enableAccessibleTooltip ?? false,
+                  stickOnContact: isTooltipHoverable,
                   ...followPointer,
               },
           }

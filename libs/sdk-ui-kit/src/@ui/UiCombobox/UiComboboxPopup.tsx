@@ -12,11 +12,12 @@ export interface IUiComboboxPopupProps {
     children?: ReactNode;
     style?: CSSProperties;
     /**
-     * Shown as a row in the open popup, after the children, when no option is available.
+     * Shown as a row in the open popup when no option is available. The children show only while the
+     * combobox state's `shouldRenderPopup` is true, so that no empty listbox stays beside the message.
      *
      * @remarks
      * A screen reader announces it, as the focus stays in the input.
-     * Without it, the open popup shows only while the combobox state's `shouldRenderPopup` is true.
+     * Without it, the open popup shows only while `shouldRenderPopup` is true.
      * `UiCombobox` sets that only while an option is available, so its popup hides when none is. An
      * async source such as `UiAutocomplete` keeps it true while open, so its popup stays to show its
      * loading, error and no-match rows.
@@ -57,7 +58,7 @@ export function UiComboboxPopup({ children, style, emptyMessage }: IUiComboboxPo
                 {/* Prevent input blur on listbox option mousedown so the click
                 lands while the popup is still open. */}
                 <div onMouseDown={(event) => event.preventDefault()}>
-                    {children}
+                    {shouldRenderPopup ? children : null}
                     {showEmptyMessage ? <div className={e("empty-message")}>{emptyMessage}</div> : null}
                 </div>
             </UiFloatingPanel>

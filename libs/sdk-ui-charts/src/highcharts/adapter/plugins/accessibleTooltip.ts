@@ -3,6 +3,7 @@
 /*
  Accessible tooltip behavior:
  - Delay tooltip updates when moving across points (grace period)
+ - Update at once for points reached by keyboard
  - Delay tooltip hide when leaving chart area
  - Freeze tooltip when hovered; no point activation while over tooltip
  - Per-chart state; safe for multiple charts on page
@@ -146,6 +147,18 @@ export function initAccessibleTooltipPluginOnce(Highcharts: any): void {
             bindTooltipHoverEvents(this);
 
             const nextPoint = Array.isArray(pointsOrPoint) ? pointsOrPoint[0] : pointsOrPoint;
+
+            // Keyboard navigation comes with a plain object instead of the browser event. Its point shows
+            // at once, so the tooltip and its links always belong to the focused point.
+            if (!(event instanceof Event)) {
+                if (state.activationTimer) {
+                    clearTimeout(state.activationTimer);
+                    state.activationTimer = null;
+                }
+                state.pendingPoint = null;
+                state.currentPoint = nextPoint ?? null;
+                return proceed.call(this, pointsOrPoint, event);
+            }
 
             if (state.isFrozen) {
                 return; // do not update while interacting with tooltip

@@ -42,6 +42,7 @@ vi.mock("../../../contexts/AutomationsContext.js", () => ({
             dashboardParametersByTab: {},
         },
         tabIds: [],
+        features: { enableScheduledExportMultipleAttachments: false },
         widgetLocalIdToTabIdMap: {},
     }),
 }));

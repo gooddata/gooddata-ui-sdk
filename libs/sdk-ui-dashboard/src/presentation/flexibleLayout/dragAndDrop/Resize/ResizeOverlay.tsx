@@ -100,7 +100,7 @@ export function ResizeOverlay(props: IResizeOverlayProps) {
 
     return (
         <>
-            <div role="resize-overlay" className={classes} />
+            <div className={classes} />
             {isInError ? errorText : null}
         </>
     );

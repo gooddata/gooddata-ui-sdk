@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { type IWorkspaceCatalogFactoryOptions } from "@gooddata/sdk-backend-spi";
 import {
+    type CatalogCollectionObjectType,
     type CatalogItem,
     type ICatalogAttributeHierarchy,
     type ICatalogCollectionResolution,
@@ -31,11 +32,7 @@ import { backend } from "../../backend.js";
 import { MEASURES } from "../../constants/bucket.js";
 import { LOCAL_BAR } from "../../constants/visualization_types.js";
 import { getProjectId } from "../../selectors/bootstrap_selector.js";
-import {
-    enableComputedAttributes,
-    enableDateRangeParameters,
-    enableParameters,
-} from "../../selectors/feature_flag_selector.js";
+import { enableDateRangeParameters, enableParameters } from "../../selectors/feature_flag_selector.js";
 import { getInsightWithBucketsViaMd } from "../../selectors/insight_selectors.js";
 import { getIntlMessagesForLocale, getLocale } from "../../selectors/intl_selector.js";
 import { getTagsConfiguration, isTagsConfigurationChanged } from "../../selectors/route_selector.js";
@@ -58,6 +55,7 @@ import {
     setLoadingItems,
 } from "../../store/catalog/catalog_store_actions.js";
 import { setCatalogCollectionResolution } from "../../store/catalog_collection/catalog_collection_actions.js";
+import { getCatalogCollectionTypes } from "../../store/catalog_collection/catalog_collection_selectors.js";
 import { getFeatureFlagsState } from "../../store/feature_flags/feature_flags_selectors.js";
 import { routeParamsChanged } from "../../store/router/router_actions.js";
 import { getCatalogMeasure } from "../../tests/catalog.test.helpers.js";
@@ -280,7 +278,7 @@ describe("Catalog sagas", () => {
                 .provide([
                     [select(getProjectId), projectId],
                     [select(getFeatureFlagsState), {}],
-                    [select(enableComputedAttributes), false],
+                    [select(getCatalogCollectionTypes), ["attribute", "fact", "measure"]],
                     [call(loadCatalogItemsAndGroups), dynamic(loadItemsAndGroups)],
                     [matchers.call.fn(loadCatalogCollection), dynamic(() => collection.promise)],
                     [call(loadDateDatasetsWithAllDates), undefined],
@@ -302,29 +300,21 @@ describe("Catalog sagas", () => {
     describe("loadCatalogCollectionResolution", () => {
         const projectId = "projectID";
         const settings: ISettings = { enableCatalogCollections: true };
+        const types: CatalogCollectionObjectType[] = ["attribute", "fact", "measure"];
         const resolution: ICatalogCollectionResolution = {
             activeCollection: { ref: idRef("collection"), title: "Collection", items: [], catchAll: false },
             availableCollections: [{ ref: idRef("collection"), title: "Collection" }],
         };
 
-        it.each([
-            { isComputedAttributesEnabled: false, types: ["attribute", "fact", "measure"] },
-            {
-                isComputedAttributesEnabled: true,
-                types: ["attribute", "computedAttribute", "fact", "measure"],
-            },
-        ])(
-            "asks for types $types when enableComputedAttributes is $isComputedAttributesEnabled",
-            async ({ isComputedAttributesEnabled, types }) => {
-                const loadCollection = vi.fn((_options: ILoadCatalogCollectionOptions) => resolution);
+        it("asks for the catalog collection types", async () => {
+            const loadCollection = vi.fn((_options: ILoadCatalogCollectionOptions) => resolution);
 
-                await loadResolutionWith(loadCollection, isComputedAttributesEnabled).run();
+            await loadResolutionWith(loadCollection).run();
 
-                const [{ backend: usedBackend, ...options }] = loadCollection.mock.calls[0];
-                expect(usedBackend).toBe(backend);
-                expect(options).toEqual({ workspace: projectId, surface: "adContextPanel", types, settings });
-            },
-        );
+            const [{ backend: usedBackend, ...options }] = loadCollection.mock.calls[0];
+            expect(usedBackend).toBe(backend);
+            expect(options).toEqual({ workspace: projectId, surface: "adContextPanel", types, settings });
+        });
 
         it("stores the resolution with one put and no reset before it", async () => {
             const { effects } = await loadResolutionWith(() => resolution).run();
@@ -340,12 +330,11 @@ describe("Catalog sagas", () => {
 
         function loadResolutionWith(
             loadCollection: (options: ILoadCatalogCollectionOptions) => ICatalogCollectionResolution | null,
-            isComputedAttributesEnabled = false,
         ) {
             return expectSaga(loadCatalogCollectionResolution).provide([
                 [select(getProjectId), projectId],
                 [select(getFeatureFlagsState), settings],
-                [select(enableComputedAttributes), isComputedAttributesEnabled],
+                [select(getCatalogCollectionTypes), types],
                 [
                     matchers.call.fn(loadCatalogCollection),
                     dynamic(({ args: [options] }: { args: [ILoadCatalogCollectionOptions] }) =>

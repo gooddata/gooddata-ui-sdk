@@ -124,6 +124,7 @@ export const UiComboboxInput = forwardRef<HTMLInputElement, IUiComboboxInputProp
             activeOption,
             selectedOption,
             clear,
+            shouldRenderPopup,
             listboxId,
         } = useComboboxState();
 
@@ -232,7 +233,8 @@ export const UiComboboxInput = forwardRef<HTMLInputElement, IUiComboboxInputProp
                     ariaExpanded: isOpen,
                     ariaActiveDescendant: activeOption?.id,
                     ariaHaspopup: "listbox",
-                    ariaControls: listboxId,
+                    // `UiComboboxPopup` renders the listbox only while open and `shouldRenderPopup`.
+                    ariaControls: isOpen && shouldRenderPopup ? listboxId : undefined,
                 }}
             />
         );

@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "comment": "reference-workspace: Fixed the recording of the empty dashboard: its `ref` now matches its identifier and it has an empty layout. Tests can load it as recorded, without overriding either.",
+            "type": "none",
+            "packageName": "@gooddata/sdk-ui-all"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "matej.pavlik@gooddata.com"
+}

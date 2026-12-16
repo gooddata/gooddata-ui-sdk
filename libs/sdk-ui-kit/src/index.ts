@@ -1202,6 +1202,7 @@ export type {
     IUiAsyncTableColumn,
     IUiAsyncTableFilter,
     IUiAsyncTableFilterOption,
+    UiAsyncTableFilterButtonProps,
     IUiAsyncTableBulkAction,
     UiAsyncTableMenuRenderer,
     IUiAsyncTableTitleProps,
@@ -1233,6 +1234,12 @@ export { UiTags } from "./@ui/UiTags/UiTags.js";
 export type { IUiTagsProps, IUiTagDef } from "./@ui/UiTags/types.js";
 
 export { UiTag, type UiTagProps, type IUiTagAccessibilityConfig } from "./@ui/UiTag/UiTag.js";
+
+export {
+    UiMultiValueInput,
+    type IUiMultiValueInputProps,
+    type IUiMultiValueInputAccessibilityConfig,
+} from "./@ui/UiMultiValueInput/UiMultiValueInput.js";
 
 export { UiPopover, type IUiPopoverProps } from "./@ui/UiPopover/UiPopover.js";
 export { portalRootAttributes } from "./@ui/@utils/portalRoot.js";

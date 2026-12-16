@@ -21,7 +21,7 @@ type ConversationItemContentsProps = {
     message: IChatConversationLocalItem;
     groups: IChatMessagesGroup[];
     references: TextContentObject[];
-    role: "user" | "assistant" | "tool";
+    messageRole: "user" | "assistant" | "tool";
     isLoading: boolean;
     isLast?: boolean;
 };
@@ -30,7 +30,7 @@ export function ConversationItemContents({
     message,
     groups,
     references,
-    role,
+    messageRole,
     isLoading,
     isLast,
 }: ConversationItemContentsProps) {
@@ -51,7 +51,7 @@ export function ConversationItemContents({
         return (
             <MessageTextContentComponent
                 text={content.text}
-                useMarkdown={role !== "user"}
+                useMarkdown={messageRole !== "user"}
                 objects={[...(content.objects ?? []), ...references]}
                 isLoading={isLoading}
             />

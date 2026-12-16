@@ -1267,6 +1267,10 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
+    readonly enableWorkspaceDevelopmentFilter: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
 };
 
 // @alpha (undocumented)

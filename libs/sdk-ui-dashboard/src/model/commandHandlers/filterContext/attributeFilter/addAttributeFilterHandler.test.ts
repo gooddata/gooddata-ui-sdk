@@ -105,7 +105,9 @@ describe("addAttributeFilterHandler", () => {
 
         const attributeFilterConfigsModeMap = selectAttributeFilterConfigsModeMap(Tester.state());
 
+        // the dashboard already has a config (display label) for one of its filters, in the default mode
         expect(Array.from(attributeFilterConfigsModeMap.values())).toEqual([
+            DashboardAttributeFilterConfigModeValues.ACTIVE,
             DashboardAttributeFilterConfigModeValues.READONLY,
         ]);
     });

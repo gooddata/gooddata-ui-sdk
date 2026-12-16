@@ -24,7 +24,8 @@ import { supportedDualAxesChartTypes } from "../_chartOptions/chartCapabilities.
 import { formatValueForTooltip } from "../_chartOptions/tooltip.js";
 import { decodeHtmlEntities, isOneOfTypes } from "../_util/common.js";
 
-import { setupCustomTooltipDescription } from "./customTooltip/description.js";
+import { setupCustomTooltipAccessibility } from "./customTooltip/accessibility.js";
+import { shouldShowTooltipBeforeDrill } from "./customTooltip/touchDrill.js";
 import { processDrillablePointAccessibility } from "./drillablePointAccessibility.js";
 import { chartClick } from "./drilldownEventing.js";
 import { setupDrilldown } from "./setupDrilldownToParentAttribute.js";
@@ -589,7 +590,7 @@ function getThemedConfiguration(
             events: {
                 afterGetContainer(this: any) {
                     handleTooltipOffScreen(this.renderTo);
-                    setupCustomTooltipDescription(this, config, chartOptions?.customTooltipRuntime, intl);
+                    setupCustomTooltipAccessibility(this, config, chartOptions?.customTooltipRuntime, intl);
                     // Stack on top of any existing render handlers (addEvent does not replace).
                     (Highcharts as any).addEvent(this, "render", () => {
                         processStackLabelAccessibility(this, chartOptions, config, intl);
@@ -622,6 +623,9 @@ function registerDrilldownHandler(configuration: any, chartOptions: any, drillCo
         configuration,
         "chart.events.drilldown",
         function chartDrilldownHandler(this: any, event: DrilldownEventObject) {
+            if (shouldShowTooltipBeforeDrill(event)) {
+                return;
+            }
             this.tooltip?.hide();
             chartClick(drillConfig, event, this.container, this.id, chartOptions.type);
         },

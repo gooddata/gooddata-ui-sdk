@@ -2617,8 +2617,15 @@ export interface IOrganizationConversationDetail extends IOrganizationConversati
 
 // @alpha
 export interface IOrganizationConversationsFilter {
+    agentIds?: string[];
+    feedback?: OrganizationConversationsFeedback;
+    search?: string;
+    skills?: string[];
+    tags?: string[];
     updatedFrom?: string;
     updatedTo?: string;
+    userIds?: string[];
+    workspaceIds?: string[];
 }
 
 // @alpha
@@ -4134,6 +4141,9 @@ export class NotImplemented extends AnalyticalBackendError {
 export class NotSupported extends AnalyticalBackendError {
     constructor(message: string);
 }
+
+// @alpha
+export type OrganizationConversationsFeedback = "positive" | "negative" | "none";
 
 // @alpha
 export type OrganizationConversationsSort = "lastUpdatedAt" | "-lastUpdatedAt" | "name" | "-name" | "messages" | "-messages" | "tokens" | "-tokens";
