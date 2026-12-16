@@ -303,9 +303,10 @@ describe("initialize dashboard handler", () => {
             const displayForms = selectAttributeFilterDisplayForms(Tester.state());
 
             // no need for in-depth checking; just verify that the display forms are there
-            // and there is expected number of them (equal to number of attr filters)
+            // and there is expected number of them (one per attr filter, plus the label that
+            // one of the filters is displayed as)
             expect(displayForms).not.toEqual([]);
-            expect(displayForms.length).toBe(2);
+            expect(displayForms.length).toBe(3);
         });
 
         it("should store the original persisted dashboard", () => {

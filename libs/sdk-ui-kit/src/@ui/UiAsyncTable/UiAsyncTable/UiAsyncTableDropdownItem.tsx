@@ -20,7 +20,7 @@ export function UiAsyncTableDropdownItem({
     accessibilityConfig,
 }: UiAsyncTableDropdownItemProps) {
     return (
-        <div className={e("dropdown-item-container", { underlined: isUnderlined ?? false })}>
+        <div className={e("dropdown-item-container")}>
             <div
                 id={id}
                 className={e("dropdown-item", {

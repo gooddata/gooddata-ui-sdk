@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-/* THIS FILE WAS AUTO-GENERATED USING MOCK HANDLING TOOL; YOU SHOULD NOT EDIT THIS FILE; GENERATE TIME: 2026-11-11T14:44:27.755Z; */
+/* THIS FILE WAS AUTO-GENERATED USING MOCK HANDLING TOOL; YOU SHOULD NOT EDIT THIS FILE; GENERATE TIME: 2026-12-10T18:15:13.342Z; */
 
 import fp_004031cbc9081950b7284311b004fe11_dataView_all from "./uiTestScenarios/executions/004031cbc9081950b7284311b004fe11/dataView_all.json" with { type: "json" };
 import fp_004031cbc9081950b7284311b004fe11_definition from "./uiTestScenarios/executions/004031cbc9081950b7284311b004fe11/definition.json" with { type: "json" };
@@ -3634,6 +3634,14 @@ const df_user_id_username = {
     elements: df_user_id_username_elements,
     obj: df_user_id_username_obj,
     req: df_user_id_username_req,
+};
+import df_attr_f_activity_activity_elements from "./metadata/displayForms/attr.f_activity.activity/elements.json" with { type: "json" };
+import df_attr_f_activity_activity_obj from "./metadata/displayForms/attr.f_activity.activity/obj.json" with { type: "json" };
+import df_attr_f_activity_activity_req from "./metadata/displayForms/attr.f_activity.activity/request.json" with { type: "json" };
+const df_attr_f_activity_activity = {
+    elements: df_attr_f_activity_activity_elements,
+    obj: df_attr_f_activity_activity_obj,
+    req: df_attr_f_activity_activity_req,
 };
 
 import i_AreaChart_0229f24b92f336871eeb04e1e16c4e68_obj from "./uiTestScenarios/insights/AreaChart.0229f24b92f336871eeb04e1e16c4e68/obj.json" with { type: "json" };
@@ -9972,14 +9980,14 @@ const catalog = { items: catalog_items, groups: catalog_groups };
 import visClasses_items from "./metadata/visClasses/items.json" with { type: "json" };
 const visClasses = { items: visClasses_items };
 
-import dash_adb4fefa_c5ad_410e_bb2c_d6933e0ec7a0_obj from "./metadata/dashboards/adb4fefa-c5ad-410e-bb2c-d6933e0ec7a0/obj.json" with { type: "json" };
-const dash_adb4fefa_c5ad_410e_bb2c_d6933e0ec7a0 = { obj: dash_adb4fefa_c5ad_410e_bb2c_d6933e0ec7a0_obj };
 import dash_e6473e57_1914_46ec_9cb9_5611f1298100_obj from "./metadata/dashboards/e6473e57-1914-46ec-9cb9-5611f1298100/obj.json" with { type: "json" };
 const dash_e6473e57_1914_46ec_9cb9_5611f1298100 = { obj: dash_e6473e57_1914_46ec_9cb9_5611f1298100_obj };
 import dash_44a9d0ed_8a06_4ffd_b16c_6281707acfcf_obj from "./metadata/dashboards/44a9d0ed-8a06-4ffd-b16c-6281707acfcf/obj.json" with { type: "json" };
 const dash_44a9d0ed_8a06_4ffd_b16c_6281707acfcf = { obj: dash_44a9d0ed_8a06_4ffd_b16c_6281707acfcf_obj };
 import dash_emptyDashboard_obj from "./metadata/dashboards/emptyDashboard/obj.json" with { type: "json" };
 const dash_emptyDashboard = { obj: dash_emptyDashboard_obj };
+import dash_adb4fefa_c5ad_410e_bb2c_d6933e0ec7a0_obj from "./metadata/dashboards/adb4fefa-c5ad-410e-bb2c-d6933e0ec7a0/obj.json" with { type: "json" };
+const dash_adb4fefa_c5ad_410e_bb2c_d6933e0ec7a0 = { obj: dash_adb4fefa_c5ad_410e_bb2c_d6933e0ec7a0_obj };
 
 import collectionItems_0fb8ef7c99a0027b6349442a66b84d43_result from "./uiTestScenarios/collectionItems/0fb8ef7c99a0027b6349442a66b84d43/result.json" with { type: "json" };
 const collectionItems_0fb8ef7c99a0027b6349442a66b84d43 =
@@ -10339,6 +10347,7 @@ export const Recordings: RecordingIndex = {
             df_label_f_account_account_name,
             df_user_id,
             df_user_id_username,
+            df_attr_f_activity_activity,
         },
         insights: {
             i_AreaChart_0229f24b92f336871eeb04e1e16c4e68,
@@ -11972,10 +11981,10 @@ export const Recordings: RecordingIndex = {
             i_Xirr_feb8ea5ece361cf1c5681654f085f9a5,
         },
         dashboards: {
-            dash_adb4fefa_c5ad_410e_bb2c_d6933e0ec7a0,
             dash_e6473e57_1914_46ec_9cb9_5611f1298100,
             dash_44a9d0ed_8a06_4ffd_b16c_6281707acfcf,
             dash_emptyDashboard,
+            dash_adb4fefa_c5ad_410e_bb2c_d6933e0ec7a0,
         },
     },
     collectionItems: {

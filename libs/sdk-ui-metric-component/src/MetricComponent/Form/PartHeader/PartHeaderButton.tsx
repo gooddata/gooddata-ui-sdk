@@ -75,14 +75,14 @@ export function PartHeaderButton({
                 tabIndex={-1}
                 onClick={() => !disabled && onClick?.()}
             >
-                {iconLeft && <span className={cx("gd-button-icon", iconLeft)} role="button-icon"></span>}
+                {iconLeft && <span className={cx("gd-button-icon", iconLeft)} aria-hidden="true"></span>}
                 {!!elementIconLeft && (
-                    <span className={cx("gd-button-icon")} role="button-icon">
+                    <span className={cx("gd-button-icon")} aria-hidden="true">
                         {elementIconLeft}
                     </span>
                 )}
                 {value && <span className="gd-button-text">{value}</span>}
-                {iconRight && <span className={cx("gd-button-icon", iconRight)} role="button-icon"></span>}
+                {iconRight && <span className={cx("gd-button-icon", iconRight)} aria-hidden="true"></span>}
             </button>
             {!disabled && Boolean(tooltip) && (
                 <Bubble className="bubble-primary" alignPoints={[{ align: "bc tr" }]}>

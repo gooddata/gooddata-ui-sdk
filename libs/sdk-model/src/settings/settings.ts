@@ -1426,4 +1426,12 @@ export interface IFeatureFlags {
      * Enable catalog collections: admin-defined folder trees of catalog objects shown in built-in surfaces.
      */
     enableCatalogCollections?: boolean;
+
+    /**
+     * Enable setting the values of a workspace data filter when the filter is created.
+     *
+     * @remarks
+     * Disabled by default.
+     */
+    enableWorkspaceDevelopmentFilter?: boolean;
 }

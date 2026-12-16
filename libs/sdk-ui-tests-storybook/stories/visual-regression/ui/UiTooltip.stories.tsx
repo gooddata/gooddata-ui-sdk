@@ -179,6 +179,7 @@ function ContentWithButtons({ isDisabled }: { isDisabled: boolean }) {
         <div>
             <img
                 src={tooltipImage}
+                alt='The "Clear cache" option in the overflow menu, between "Edit" and "Delete"'
                 style={{
                     width: "200px",
                     height: "auto",

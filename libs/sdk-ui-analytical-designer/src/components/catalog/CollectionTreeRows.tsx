@@ -2,8 +2,7 @@
 
 import { type CSSProperties, type ReactNode } from "react";
 
-import { isCatalogCollectionFolder, serializeObjRef } from "@gooddata/sdk-model";
-import { type CatalogCollectionTreeNode, type ICatalogCollectionTree } from "@gooddata/sdk-ui-ext";
+import { type CatalogCollectionTreeNode } from "@gooddata/sdk-ui-ext";
 
 import { type IOrganizedCatalogItem } from "../../typings/catalog.js";
 
@@ -11,10 +10,8 @@ import { CatalogGroup } from "./CatalogGroup.js";
 import { type ICatalogListRow } from "./CatalogList.js";
 import { CatalogListItemContainer } from "./item/CatalogListItemContainer.js";
 
-export const CATCH_ALL_KEY = "catalogCollectionCatchAll";
-
 interface ICollectionTreeRowsInput {
-    tree: ICatalogCollectionTree<IOrganizedCatalogItem>;
+    tree: CatalogCollectionTreeNode<IOrganizedCatalogItem>[];
     catchAllTitle: string;
     isFolderExpanded: (folderKey: string) => boolean;
     onFolderExpandChange: (folderKey: string, isExpanded: boolean) => void;
@@ -28,23 +25,24 @@ export function createCollectionTreeRows({
 }: ICollectionTreeRowsInput): ICatalogListRow[] {
     const rows: ICatalogListRow[] = [];
 
-    function appendNodeRows(
-        nodes: CatalogCollectionTreeNode<IOrganizedCatalogItem>[],
-        depth: number,
-        parentKey: string,
-    ) {
+    function appendNodeRows(nodes: CatalogCollectionTreeNode<IOrganizedCatalogItem>[], depth: number) {
         for (const node of nodes) {
-            if (isCatalogCollectionFolder(node)) {
-                appendFolderRows(serializeObjRef(node.ref), node.title, node.items, depth);
-            } else {
+            if (node.kind === "item") {
                 rows.push({
-                    key: `${parentKey}_${serializeObjRef(node.ref)}`,
+                    key: node.key,
                     element: (
                         <CollectionTreeRow depth={depth}>
                             <CatalogListItemContainer item={node.item} />
                         </CollectionTreeRow>
                     ),
                 });
+            } else {
+                appendFolderRows(
+                    node.key,
+                    node.kind === "folder" ? node.title : catchAllTitle,
+                    node.items,
+                    depth,
+                );
             }
         }
     }
@@ -71,14 +69,11 @@ export function createCollectionTreeRows({
             ),
         });
         if (isExpanded) {
-            appendNodeRows(items, depth + 1, key);
+            appendNodeRows(items, depth + 1);
         }
     }
 
-    appendNodeRows(tree.nodes, 0, "");
-    if (tree.catchAll.length > 0) {
-        appendFolderRows(CATCH_ALL_KEY, catchAllTitle, tree.catchAll, 0);
-    }
+    appendNodeRows(tree, 0);
     return rows;
 }
 

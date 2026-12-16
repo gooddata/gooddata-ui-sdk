@@ -1,13 +1,12 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useState } from "react";
-
 import cx from "classnames";
 import moment, { type Moment } from "moment/moment.js";
 
-import { isArrowKey, isEnterKey, useId } from "@gooddata/sdk-ui-kit";
+import { useId } from "@gooddata/sdk-ui-kit";
 
 import { TIME_FORMAT, TIME_FORMAT_WITH_SECONDS } from "../constants/Platform.js";
+import { useTimeField } from "../utils/useTimeField.js";
 
 import { InputErrorMessage } from "./InputErrorMessage.js";
 import { type IInputAccessibilityConfig, type ITime } from "./types.js";
@@ -53,58 +52,21 @@ export function TimeInput({
     withSeconds = false,
 }: ITimeInputProps) {
     const timeFormat = withSeconds ? TIME_FORMAT_WITH_SECONDS : TIME_FORMAT;
-    const formattedValue = stringifyTime(value, withSeconds);
-    const [stringValue, setStringValue] = useState<string>(formattedValue ?? "");
-
-    // Keep the field in sync when the incoming value or the time format (minute vs. second precision) changes
-    // while the input stays mounted — e.g. seconds availability flips after switching the date dataset in an
-    // open filter. Keyed on the formatted string (a primitive) so it only fires on real content/format changes.
-    useEffect(() => {
-        setStringValue(formattedValue ?? "");
-    }, [formattedValue]);
+    const toTime = (text: string) => asTime(moment(text, timeFormat), withSeconds);
 
     const inputLabelId = useId();
     const inputErrorId = useId();
 
     const hasError = errorText !== undefined;
 
-    const onInputChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => {
-            const newValue = event.target.value;
-            setStringValue(newValue);
-
-            const time = moment(newValue, timeFormat);
-
-            // commit changed value when time is valid but only once, then it is reported again only on blur,
-            // in mobile view the value is reported as you type
-            if ((time.isValid() && hasError) || isMobile) {
-                onChange(asTime(time, withSeconds));
-            }
-        },
-        [onChange, hasError, isMobile, timeFormat, withSeconds],
-    );
-
-    const onSubmit = useCallback(
-        (shouldSubmitForm: boolean) => {
-            const time = moment(stringValue, timeFormat);
-            onChange(asTime(time, withSeconds), shouldSubmitForm);
-        },
-        [onChange, stringValue, timeFormat, withSeconds],
-    );
-
-    // report changed value when focus is removed from the field
-    const onTimeInputBlur = useCallback(() => onSubmit(false), [onSubmit]);
-
-    const onTimeInputKeyDown = useCallback(
-        (e: KeyboardEvent<HTMLInputElement>) => {
-            if (isEnterKey(e) && !withoutApply) {
-                onSubmit(true);
-            } else if (isArrowKey(e)) {
-                e.stopPropagation(); // allow navigation in the input
-            }
-        },
-        [withoutApply, onSubmit],
-    );
+    const timeFieldProps = useTimeField({
+        value: stringifyTime(value, withSeconds) ?? "",
+        withSeconds,
+        // A valid time clears the error at once. On mobile the time is reported as it is typed.
+        shouldCommitOnChange: (text) => isMobile || (hasError && toTime(text) !== undefined),
+        onCommit: (text, trigger) => onChange(toTime(text), trigger === "enter"),
+        ignoreEnter: withoutApply,
+    });
 
     return (
         <div className="gd-date-range-column gd-date-range-column--with-time">
@@ -122,14 +84,9 @@ export function TimeInput({
             >
                 <span className="gd-icon-clock" aria-hidden="true" />
                 <input
-                    type="time"
+                    {...timeFieldProps}
                     className="input-text"
                     aria-label={accessibilityConfig.ariaLabel}
-                    onChange={onInputChange}
-                    onBlur={onTimeInputBlur}
-                    onKeyDown={onTimeInputKeyDown}
-                    value={stringValue}
-                    {...(withSeconds ? { step: 1 } : {})}
                     aria-labelledby={inputLabelId}
                     aria-describedby={errorText ? inputErrorId : accessibilityConfig.inputHintId}
                     {...(errorText ? { "aria-invalid": true } : {})}

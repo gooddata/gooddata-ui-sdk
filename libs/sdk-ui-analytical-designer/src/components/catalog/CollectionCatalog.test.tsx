@@ -157,8 +157,8 @@ describe("CollectionCatalog", () => {
         expect(container.querySelector(".s-unavailable-items-matched")).not.toBeInTheDocument();
     });
 
-    it("renders unplaced items under an Ungrouped header after the folders, sorted by title", () => {
-        const { container } = renderCollectionCatalog(catalogOf([revenue, margin, costs]), {
+    it("renders unplaced items under an Ungrouped header after the folders, in catalog order", () => {
+        const { container } = renderCollectionCatalog(catalogOf([costs, margin, revenue]), {
             ...collection,
             catchAll: true,
             items: [
@@ -198,8 +198,8 @@ describe("CollectionCatalog", () => {
         expect(getTreeRows(container)).toEqual(["Finance 0", "Revenue 1", "Ungrouped 0", "Costs 1"]);
     });
 
-    it("renders the items of a collection that places nothing at root, sorted by title, with no header", () => {
-        const { container } = renderCollectionCatalog(catalogOf([revenue, margin, costs]), {
+    it("renders the items of a collection that places nothing at root, in catalog order, with no header", () => {
+        const { container } = renderCollectionCatalog(catalogOf([costs, margin, revenue]), {
             ...collection,
             catchAll: true,
             items: [],
@@ -314,7 +314,7 @@ describe("CollectionCatalog", () => {
 
         it("shows the items of a collection that places nothing when ADCatalogGroupsExpanded is off", () => {
             const { container } = renderCollectionCatalog(
-                catalogOf([revenue, margin, costs], { ADCatalogGroupsExpanded: false }),
+                catalogOf([costs, margin, revenue], { ADCatalogGroupsExpanded: false }),
                 {
                     ...collection,
                     catchAll: true,
@@ -449,7 +449,7 @@ describe("CollectionCatalog", () => {
 
         it("shows the matches of a collection that places nothing at root, with no header", () => {
             const { container } = renderCollectionCatalog(
-                catalogOf([revenue, margin, costs], { ADCatalogGroupsExpanded: false }),
+                catalogOf([costs, margin, revenue], { ADCatalogGroupsExpanded: false }),
                 { ...collection, catchAll: true, items: [] },
             );
 

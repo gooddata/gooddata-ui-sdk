@@ -25,6 +25,15 @@ import { findRelativeDateFilterOptionByValue, findRelativeDateFilterOptionIndexB
 // https://github.com/microsoft/TypeScript/issues/52086#issuecomment-1385978414
 const Downshift = defaultImport(DefaultDownshift);
 
+// Downshift copies its root props (combobox role and state) onto the returned wrapper element, and the
+// wrapper's own props win. The combobox semantics belong on the input, so the wrapper clears them.
+const ROOT_WITHOUT_COMBOBOX_SEMANTICS = {
+    role: undefined,
+    "aria-expanded": undefined,
+    "aria-haspopup": undefined,
+    "aria-labelledby": undefined,
+};
+
 const MENU_OVERLAY_ALIGN_POINTS: IAlignPoint[] = [
     { align: "bl tl", offset: { x: 0, y: 1 } },
     { align: "tl bl", offset: { x: 0, y: -1 } },
@@ -225,10 +234,7 @@ export function RelativeRangeDynamicSelect({
                     <div
                         className={cx("gd-dynamic-select", className)}
                         style={style}
-                        role={undefined}
-                        aria-expanded={undefined}
-                        aria-haspopup={undefined}
-                        aria-labelledby={undefined}
+                        {...ROOT_WITHOUT_COMBOBOX_SEMANTICS}
                         onKeyDown={(e) => {
                             if (isOpen && e.key !== "Tab") {
                                 e.stopPropagation();

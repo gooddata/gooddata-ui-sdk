@@ -6,13 +6,12 @@ import cx from "classnames";
 import { FormattedMessage, useIntl } from "react-intl";
 
 import { ValidationContextStore } from "@gooddata/sdk-ui";
-import { Checkbox, Input, UiLink, isEnterKey, useIdPrefixed } from "@gooddata/sdk-ui-kit";
+import { Checkbox, Input, UiLink, UiMultiValueInput, isEnterKey, useIdPrefixed } from "@gooddata/sdk-ui-kit";
 
 import { useAttributeFilterDropdownHeader } from "../../hooks/useAttributeFilterDropdownHeader.js";
 import { isAllOperator, isMatchOperator } from "../../textFilterOperatorUtils.js";
 import { AttributeFilterDropdownHeader } from "../Dropdown/AttributeFilterDropdownHeader.js";
 
-import { ArbitraryValuesInput } from "./ArbitraryValuesInput.js";
 import { ArbitraryValuesTooltip } from "./ArbitraryValuesTooltip.js";
 import { TextFilterOperatorDropdown } from "./TextFilterOperatorDropdown.js";
 import { TextFilterStateSummary } from "./TextFilterStateSummary.js";
@@ -160,22 +159,22 @@ export function TextFilterBody(props: ITextFilterBodyProps) {
                             </div>
 
                             {isArbitraryOperator ? (
-                                <ArbitraryValuesInput
+                                <UiMultiValueInput
                                     values={values}
                                     onValuesChange={onValuesChange}
                                     onBlur={onValuesBlur}
-                                    hasEmptyError={hasValuesEmptyError}
-                                    hasValuesLimitReachedWarning={hasValuesLimitReachedWarning}
-                                    hasValuesLimitExceededError={hasValuesLimitExceededError}
+                                    hasError={hasValuesEmptyError || hasValuesLimitExceededError}
+                                    hasWarning={hasValuesLimitReachedWarning}
                                     placeholder={arbitraryValuePlaceholder}
-                                    disabled={disabled}
-                                    emptyValueDisplay={`(${intl.formatMessage({ id: "empty_value" })})`}
+                                    isDisabled={disabled}
+                                    emptyValueLabel={`(${intl.formatMessage({ id: "empty_value" })})`}
                                     autocompleteOptions={autocompleteOptions}
                                     hasMoreAutocompleteOptions={hasMoreAutocompleteOptions}
                                     onAutocompleteSearch={onAutocompleteSearch}
                                     isAutocompleteLoading={isAutocompleteLoading}
                                     inputId={valuesInputId}
-                                    ariaDescribedBy={describedByFromValidation}
+                                    accessibilityConfig={{ ariaDescribedBy: describedByFromValidation }}
+                                    dataTestId="text-filter-values-input"
                                 />
                             ) : (
                                 <Input

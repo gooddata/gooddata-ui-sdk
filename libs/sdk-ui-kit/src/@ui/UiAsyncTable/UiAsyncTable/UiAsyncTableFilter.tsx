@@ -8,7 +8,7 @@ import { useDebouncedState } from "@gooddata/sdk-ui";
 
 import { ContentDivider } from "../../../Dialog/ContentDivider.js";
 import { Dropdown } from "../../../Dropdown/Dropdown.js";
-import { DropdownList } from "../../../Dropdown/DropdownList.js";
+import { DEFAULT_ITEM_HEIGHT, DropdownList } from "../../../Dropdown/DropdownList.js";
 import { Message } from "../../../Messages/Message.js";
 import { UiButton } from "../../UiButton/UiButton.js";
 import { UiChip } from "../../UiChip/UiChip.js";
@@ -18,8 +18,8 @@ import { messages } from "../locales.js";
 import { type IUiAsyncTableFilterOption, type IUiAsyncTableFilterProps } from "../types.js";
 
 import {
+    FILTER_ALL_OPTION_DIVIDER_HEIGHT,
     FILTER_CHIP_MAX_WIDTH,
-    FILTER_ITEMS_OFFSET,
     FILTER_OPTION_ALL_VALUE,
     SCROLLBAR_WIDTH,
 } from "./constants.js";
@@ -43,15 +43,32 @@ export function UiAsyncTableFilter(props: IUiAsyncTableFilterProps) {
         onCancelFactory,
     } = useAsyncTableFilterState(props);
 
-    const { isMultiSelect, isFiltersTooLarge, variant, isMobileView, width, label, onChipReset } = props;
+    const {
+        isMultiSelect,
+        isFiltersTooLarge,
+        variant,
+        isMobileView,
+        width,
+        label,
+        onChipReset,
+        buttonProps,
+    } = props;
     const isSmall = variant === "small";
 
-    const chipMaxWidth = useMemo(() => {
+    const triggerMaxWidth = useMemo(() => {
         if (isSmall && isMobileView && width) {
             return width - SCROLLBAR_WIDTH;
         }
         return isSmall ? FILTER_CHIP_MAX_WIDTH : undefined;
     }, [isSmall, isMobileView, width]);
+
+    const getItemHeight = useCallback(
+        (index: number) =>
+            isAllOption(filteredOptions[index])
+                ? DEFAULT_ITEM_HEIGHT + FILTER_ALL_OPTION_DIVIDER_HEIGHT
+                : DEFAULT_ITEM_HEIGHT,
+        [filteredOptions],
+    );
 
     const dropdownId = getFilterDropdownId(label);
     const dropdownListId = `${dropdownId}-list`;
@@ -59,21 +76,42 @@ export function UiAsyncTableFilter(props: IUiAsyncTableFilterProps) {
     return (
         <div className={e("filter")}>
             <Dropdown
-                renderButton={({ toggleDropdown, isOpen }) => (
-                    <UiChip
-                        label={labelWithSelected}
-                        maxWidth={chipMaxWidth}
-                        isDeletable={!!onChipReset}
-                        onDelete={onChipReset}
-                        onClick={() => toggleDropdown()}
-                        isActive={isOpen}
-                        accessibilityConfig={{
-                            isExpanded: isOpen,
-                            popupId: dropdownId,
-                            popupType: "dialog",
-                        }}
-                    />
-                )}
+                renderButton={({ toggleDropdown, isOpen }) =>
+                    buttonProps ? (
+                        <UiButton
+                            size="small"
+                            variant="secondary"
+                            iconAfter="navigateDown"
+                            maxWidth={triggerMaxWidth}
+                            {...buttonProps}
+                            type="button"
+                            label={labelWithSelected}
+                            onClick={() => toggleDropdown()}
+                            isSelected={isOpen}
+                            accessibilityConfig={{
+                                iconAriaHidden: true,
+                                ...buttonProps.accessibilityConfig,
+                                ariaExpanded: isOpen,
+                                ariaControls: isOpen ? dropdownId : undefined,
+                                ariaHaspopup: "dialog",
+                            }}
+                        />
+                    ) : (
+                        <UiChip
+                            label={labelWithSelected}
+                            maxWidth={triggerMaxWidth}
+                            isDeletable={!!onChipReset}
+                            onDelete={onChipReset}
+                            onClick={() => toggleDropdown()}
+                            isActive={isOpen}
+                            accessibilityConfig={{
+                                isExpanded: isOpen,
+                                popupId: dropdownId,
+                                popupType: "dialog",
+                            }}
+                        />
+                    )
+                }
                 alignPoints={[{ align: "bl tl" }, { align: "tl bl" }]}
                 renderBody={({ closeDropdown }) => (
                     <UiAutofocus>
@@ -81,14 +119,15 @@ export function UiAsyncTableFilter(props: IUiAsyncTableFilterProps) {
                             <DropdownList<IUiAsyncTableFilterOption>
                                 id={dropdownListId}
                                 items={filteredOptions}
-                                renderItem={({ item, isFirst }) => (
+                                itemHeightGetter={getItemHeight}
+                                renderItem={({ item }) => (
                                     <UiAsyncTableDropdownItem
                                         label={item.label ?? String(item.value)}
                                         secondaryLabel={item.secondaryLabel}
                                         onClick={() => onItemClick(item, closeDropdown)}
                                         isSelected={isItemSelected(item)}
                                         isMultiSelect={isMultiSelect}
-                                        isUnderlined={isFirst}
+                                        isUnderlined={isAllOption(item)}
                                     />
                                 )}
                                 showSearch
@@ -96,14 +135,14 @@ export function UiAsyncTableFilter(props: IUiAsyncTableFilterProps) {
                                 searchString={searchValue}
                                 searchFieldSize="small"
                                 onSearch={setSearchValue}
-                                containerPadding={FILTER_ITEMS_OFFSET}
                                 onKeyDownSelect={(item) => onItemClick(item, closeDropdown)}
-                                onKeyDownConfirm={onApplyFactory(closeDropdown)}
+                                // Without it, Enter picks the highlighted option, as Space does.
+                                onKeyDownConfirm={isMultiSelect ? onApplyFactory(closeDropdown) : undefined}
                                 closeDropdown={closeDropdown}
                             />
                             {isMultiSelect ? (
                                 <div className={e("filter-bottom")}>
-                                    <ContentDivider />
+                                    <ContentDivider className={e("filter-bottom-divider")} />
                                     <div className={e("filter-buttons")}>
                                         <UiButton
                                             label={intl.formatMessage(messages["filterOptionCancel"])}
@@ -146,6 +185,7 @@ function useAsyncTableFilterState({
     selected,
     onItemsSelect,
     isMultiSelect,
+    hasAllOption,
     label,
 }: IUiAsyncTableFilterProps) {
     const intl = useIntl();
@@ -163,18 +203,22 @@ function useAsyncTableFilterState({
         const filteredOptions = options.filter((option) =>
             (option.label ?? "").toLowerCase().includes(searchLowerCased),
         );
-        if (isMultiSelect && filteredOptions.length > 0) {
+        const allLabel = intl.formatMessage(messages["filterOptionAll"]);
+        // Kept when nothing matches, so a picked value can always be cleared.
+        if (hasAllOption && !isMultiSelect) {
+            return [{ value: FILTER_OPTION_ALL_VALUE, label: allLabel }, ...filteredOptions];
+        }
+        if (filteredOptions.length === 0) {
+            return filteredOptions;
+        }
+        if (isMultiSelect) {
             return [
-                {
-                    value: FILTER_OPTION_ALL_VALUE,
-                    label: intl.formatMessage(messages["filterOptionAll"]),
-                    secondaryLabel: `(${options.length})`,
-                },
+                { value: FILTER_OPTION_ALL_VALUE, label: allLabel, secondaryLabel: `(${options.length})` },
                 ...filteredOptions,
             ];
         }
         return filteredOptions;
-    }, [options, debouncedSearchValue, isMultiSelect, intl]);
+    }, [options, debouncedSearchValue, isMultiSelect, hasAllOption, intl]);
 
     const isAllSelected = useMemo(() => {
         return checkedItems.size === options.length;
@@ -191,7 +235,7 @@ function useAsyncTableFilterState({
     const onItemClick = useCallback(
         (item: IUiAsyncTableFilterOption, closeDropdown: () => void) => {
             if (isMultiSelect) {
-                if (item.value === FILTER_OPTION_ALL_VALUE) {
+                if (isAllOption(item)) {
                     onSelectAll();
                     return;
                 }
@@ -205,7 +249,7 @@ function useAsyncTableFilterState({
                     return newCheckedItems;
                 });
             } else {
-                onItemsSelect([item]);
+                onItemsSelect(isAllOption(item) ? [] : [item]);
                 closeDropdown();
             }
         },
@@ -215,10 +259,13 @@ function useAsyncTableFilterState({
     const isItemSelected = useCallback(
         (item: IUiAsyncTableFilterOption) => {
             if (isMultiSelect) {
-                if (item.value === FILTER_OPTION_ALL_VALUE) {
+                if (isAllOption(item)) {
                     return isAllSelected;
                 }
                 return checkedItems.has(item.value);
+            }
+            if (isAllOption(item)) {
+                return !selected?.length;
             }
             return selected?.some((selectedItem) => selectedItem.value === item.value);
         },
@@ -248,14 +295,17 @@ function useAsyncTableFilterState({
     }, [selected, checkedItems]);
 
     const labelWithSelected = useMemo(() => {
+        // A single-select filter with its own "All" option selects nothing for it.
+        const isAll =
+            hasAllOption && !isMultiSelect ? !selected?.length : selected?.length === options.length;
         let selectedLabels;
-        if (selected?.length === options.length) {
+        if (isAll) {
             selectedLabels = intl.formatMessage(messages["filterOptionAll"]);
         } else {
             selectedLabels = selected?.map((item) => item.label).join(", ");
         }
         return `${label}: ${selectedLabels}`;
-    }, [label, selected, options, intl]);
+    }, [label, selected, options, hasAllOption, isMultiSelect, intl]);
 
     const onApplyFactory = useCallback(
         (closeDropdown: () => void) => () => {
@@ -284,4 +334,8 @@ function useAsyncTableFilterState({
         onApplyFactory,
         onCancelFactory,
     };
+}
+
+function isAllOption(item: IUiAsyncTableFilterOption | undefined) {
+    return item?.value === FILTER_OPTION_ALL_VALUE;
 }

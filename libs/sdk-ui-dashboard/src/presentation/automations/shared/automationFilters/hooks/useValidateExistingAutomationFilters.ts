@@ -122,16 +122,32 @@ function shouldSkipValidation(
     widget: ExtendedDashboardWidget | undefined,
     savedDashboardFilters: FilterContextItem[] | undefined,
     savedDashboardFiltersByTab: Record<string, FilterContextItem[]> | undefined,
+    emptyListIsUnfiltered: boolean,
 ): boolean {
     if (!automationToEdit) {
         return true;
     }
     // Handle case, when dashboard scheduled export filters are not saved (undefined === always use latest dashboard filters in the scheduled export)
+    // An empty list means an unfiltered export. Neither has a stored filter to validate.
     // Also do not validate widgets that are not insight widgets
     if (widget) {
         return !isInsightWidget(widget);
     }
-    return typeof savedDashboardFilters === "undefined" && typeof savedDashboardFiltersByTab === "undefined";
+    const { visibleFilters, visibleFiltersByTab } = automationToEdit.metadata ?? {};
+    // with the multiple attachments flag off, an empty list is validated as before
+    const hasNoVisibleFilters = emptyListIsUnfiltered && !visibleFilters && !visibleFiltersByTab;
+    return (
+        isStoredWithoutFilters(savedDashboardFilters, hasNoVisibleFilters) &&
+        Object.values(savedDashboardFiltersByTab ?? {}).every((filters) =>
+            isStoredWithoutFilters(filters, hasNoVisibleFilters),
+        )
+    );
+}
+
+// An empty list is unfiltered. Only a schedule that stores no visible filters (made through the API) has
+// nothing to validate: the dialog also saves [] when every chosen filter is All, and it still has to warn on drift.
+function isStoredWithoutFilters(filters: unknown[] | undefined, hasNoVisibleFilters: boolean): boolean {
+    return !filters || (filters.length === 0 && hasNoVisibleFilters);
 }
 
 function hasMatchingPerTabFormat(
@@ -243,6 +259,7 @@ export function useValidateExistingAutomationFilters({
         },
         tabIds,
         widgetLocalIdToTabIdMap: widgetTabMap,
+        features: { enableScheduledExportMultipleAttachments },
     } = useAutomationsContext();
 
     // A widget export covers exactly the widget's current tab, so its stored overrides must live under
@@ -287,6 +304,7 @@ export function useValidateExistingAutomationFilters({
         dashboardFiltersByTab,
         selectionTypeMap,
         selectionTypeMapByTab,
+        emptyListIsUnfiltered: enableScheduledExportMultipleAttachments,
     });
 
     // Parameter staleness is resolved at this single hook boundary and folded into the filter result
@@ -313,6 +331,8 @@ interface IFilterValidationInput {
     dashboardFiltersByTab: IAutomationFiltersPerTabData[];
     selectionTypeMap?: Map<string, DashboardAttributeFilterSelectionType | undefined>;
     selectionTypeMapByTab?: Record<string, Map<string, DashboardAttributeFilterSelectionType | undefined>>;
+    /** Whether an empty stored filter list of a schedule without visible filters is left unvalidated (multiple attachments flag). */
+    emptyListIsUnfiltered?: boolean;
 }
 
 /**
@@ -369,6 +389,7 @@ function resolveSelectionValidation(
         dashboardFiltersByTab,
         selectionTypeMap,
         selectionTypeMapByTab,
+        emptyListIsUnfiltered = false,
     }: IFilterValidationInput,
     savedDashboardFilters: FilterContextItem[] | undefined,
     savedDashboardFiltersByTab: Record<string, FilterContextItem[]> | undefined,
@@ -382,7 +403,15 @@ function resolveSelectionValidation(
         getAutomationVisualizationFilters(automationToEdit);
     const savedAlertFilters = getAutomationAlertFilters(automationToEdit);
 
-    if (shouldSkipValidation(automationToEdit, widget, savedDashboardFilters, savedDashboardFiltersByTab)) {
+    if (
+        shouldSkipValidation(
+            automationToEdit,
+            widget,
+            savedDashboardFilters,
+            savedDashboardFiltersByTab,
+            emptyListIsUnfiltered,
+        )
+    ) {
         return defaultValidState;
     }
 
@@ -458,8 +487,9 @@ function resolveSelectionValidation(
 }
 
 /**
- * Validates each widget export that stores filters against its own widget, as a widget automation is
- * validated. An export whose widget is no longer on the dashboard is left out.
+ * Validates each widget export that stores at least one filter against its own widget, as a widget
+ * automation is validated. An empty list exports the data unfiltered, so there is nothing to validate.
+ * An export whose widget is no longer on the dashboard is left out.
  */
 function validateWidgetExportFilters({
     automationToEdit,
@@ -487,7 +517,7 @@ function validateWidgetExportFilters({
         const { requestPayload } = exportDefinition;
         if (
             !isExportDefinitionVisualizationObjectRequestPayload(requestPayload) ||
-            !requestPayload.content.filters
+            isStoredWithoutFilters(requestPayload.content.filters, !visibleFilters && !visibleFiltersByTab)
         ) {
             return [];
         }

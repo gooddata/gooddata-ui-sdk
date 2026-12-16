@@ -233,7 +233,9 @@ function AttachmentsGroup({ group, hasDivider }: { group: IAutomationAttachmentG
             ? intl.formatMessage(messages.attachmentsGroupDashboard)
             : group.kind === "widgets"
               ? intl.formatMessage(messages.attachmentsGroupWidgets)
-              : group.title;
+              : group.title?.trim()
+                ? group.title
+                : intl.formatMessage(messages.attachmentsGroupUntitledTab);
 
     return (
         <div className={e("group", { divided: hasDivider })}>

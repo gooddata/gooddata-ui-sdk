@@ -1,11 +1,11 @@
-// (C) 2007-2025 GoodData Corporation
+// (C) 2007-2026 GoodData Corporation
 
 import { type ReactNode, memo, useCallback, useMemo } from "react";
 
 import cx from "classnames";
 import { type ColorFormats } from "tinycolor2";
 
-import { SATURATION_ARRAY, getColorStyle } from "../utils.js";
+import { SATURATION_ARRAY, getColorStyle, getHexFromHslColor } from "../utils.js";
 
 export interface IColorPickerMatrixProps {
     initColor: ColorFormats.HSL;
@@ -62,14 +62,23 @@ const ColorPickerRow = memo(function ColorPickerRow({
                 l: lightness,
             };
 
+            const selectColor = handleColorClick(newColor);
+
             return (
                 <div
-                    role="color"
+                    role="button"
+                    aria-label={getHexFromHslColor(newColor)}
                     tabIndex={-1}
                     key={lightness + saturation}
                     className={getCellClassNames(newColor)}
                     style={getColorStyle(newColor)}
-                    onClick={handleColorClick(newColor)}
+                    onClick={selectColor}
+                    onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            selectColor();
+                        }
+                    }}
                 />
             );
         });

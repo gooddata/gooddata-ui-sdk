@@ -34,7 +34,7 @@ export function UserItemComponent({ message, isLast, groups }: UserItemProps) {
                 {intl.formatMessage({ id: "gd.gen-ai.message.label.user" })}
             </span>
             <ConversationItemContents
-                role="user"
+                messageRole="user"
                 groups={groups}
                 message={message}
                 references={references}

@@ -1987,6 +1987,10 @@
         "text": "Widgets",
         "crowdinContext": "Heading above the dashboard widgets in the list of attachments of a scheduled export"
     },
+    "automations.attachments.group.untitledTab": {
+        "text": "Untitled tab",
+        "crowdinContext": "Heading above the widgets of a dashboard tab that has no name in the list of attachments of a scheduled export. Use the same translation as the default name of an untitled tab in the dashboard tab bar."
+    },
     "automations.attachments.formats.ariaLabel": {
         "text": "{count, plural, one {# format} other {# formats}}: {formats}",
         "crowdinContext": "Screen reader name of the button that shows the file formats of an attachment sent in several formats. {formats} is a comma-separated list of format names, e.g. '2 formats: Snapshot (.png), Formatted data (.xlsx)'. Follow this guide for pluralization per locale https://formatjs.github.io/docs/core-concepts/icu-syntax#plural-format"

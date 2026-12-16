@@ -4,6 +4,7 @@ import {
     type GenAiApiExplorerConversation,
     type GenAiApiExplorerConversationDetail,
     type GenAiApiExplorerMetric,
+    type GenAiApiListOrganizationConversationsRequest,
     GenAiApi_GetOrganizationConversation,
     GenAiApi_GetOrganizationConversationSummary,
     GenAiApi_ListOrganizationConversationItems,
@@ -19,6 +20,7 @@ import {
     type IOrganizationConversationsPage,
     type IOrganizationConversationsService,
     type IOrganizationConversationsSummary,
+    type OrganizationConversationsFeedback,
     isChatConversationError,
 } from "@gooddata/sdk-backend-spi";
 
@@ -53,6 +55,29 @@ function convertConversationDetail(
     };
 }
 
+const FEEDBACK: Record<
+    OrganizationConversationsFeedback,
+    NonNullable<GenAiApiListOrganizationConversationsRequest["feedback"]>
+> = {
+    positive: "POSITIVE",
+    negative: "NEGATIVE",
+    none: "NONE",
+};
+
+function convertFilter(filter: IOrganizationConversationsFilter) {
+    return {
+        updatedFrom: filter.updatedFrom,
+        updatedTo: filter.updatedTo,
+        workspaceId: filter.workspaceIds,
+        agentId: filter.agentIds,
+        userId: filter.userIds,
+        skill: filter.skills,
+        tag: filter.tags,
+        feedback: filter.feedback === undefined ? undefined : FEEDBACK[filter.feedback],
+        search: filter.search,
+    };
+}
+
 function convertMetric(metric: GenAiApiExplorerMetric): IOrganizationConversationsMetric {
     return {
         value: metric.value,
@@ -74,8 +99,7 @@ export class OrganizationConversationsService implements IOrganizationConversati
     async list(options: IOrganizationConversationsListOptions = {}): Promise<IOrganizationConversationsPage> {
         const response = await this.authCall((client) =>
             GenAiApi_ListOrganizationConversations(client.axios, client.basePath, {
-                updatedFrom: options.updatedFrom,
-                updatedTo: options.updatedTo,
+                ...convertFilter(options),
                 sort: options.sort,
                 size: options.pageSize,
                 pageToken: options.cursor,
@@ -98,10 +122,7 @@ export class OrganizationConversationsService implements IOrganizationConversati
         filter: IOrganizationConversationsFilter = {},
     ): Promise<IOrganizationConversationsSummary> {
         const response = await this.authCall((client) =>
-            GenAiApi_GetOrganizationConversationSummary(client.axios, client.basePath, {
-                updatedFrom: filter.updatedFrom,
-                updatedTo: filter.updatedTo,
-            }),
+            GenAiApi_GetOrganizationConversationSummary(client.axios, client.basePath, convertFilter(filter)),
         );
         const { activeConversations, activeUsers, newUsers } = response.data;
 

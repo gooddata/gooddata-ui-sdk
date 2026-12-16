@@ -44,14 +44,14 @@ describe("FilterLabel", () => {
     it("should render filter label title and selection", () => {
         const title = "Attribute";
         const selection = "A, B, C";
-        renderFilterLabel({
+        const { container } = renderFilterLabel({
             title,
             selection,
             selectionSize: 100,
         });
         const expectedText = `${title}: ${selection}`;
 
-        expect(screen.getByRole("attribute-filter-label")).toHaveTextContent(expectedText);
+        expect(container.querySelector(".s-attribute-filter-label")).toHaveTextContent(expectedText);
     });
 
     it("should render filter label title and All", () => {
@@ -80,14 +80,16 @@ describe("FilterLabel", () => {
     it("should render date filter selection", () => {
         const title = "Date (created)";
         const selection = "This year";
-        renderFilterLabel({
+        const { container } = renderFilterLabel({
             title,
             selection,
             isDate: true,
             selectionSize: 100,
         });
 
-        expect(screen.getByRole("attribute-filter-label")).toHaveTextContent(`${title}: ${selection}`);
+        expect(container.querySelector(".s-attribute-filter-label")).toHaveTextContent(
+            `${title}: ${selection}`,
+        );
     });
 
     it("should update selection label", () => {
@@ -96,7 +98,7 @@ describe("FilterLabel", () => {
 
         const newSelection = "Item B, Item C, Item D";
 
-        const { rerender } = renderFilterLabel({
+        const { container, rerender } = renderFilterLabel({
             title,
             selection,
             selectionSize: 100,
@@ -106,6 +108,8 @@ describe("FilterLabel", () => {
 
         rerender(<Wrapped title={title} selection={newSelection} selectionSize={100} />);
 
-        expect(screen.getByRole("attribute-filter-label")).toHaveTextContent(`${title}: ${newSelection}`);
+        expect(container.querySelector(".s-attribute-filter-label")).toHaveTextContent(
+            `${title}: ${newSelection}`,
+        );
     });
 });

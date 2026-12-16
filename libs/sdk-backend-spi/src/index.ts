@@ -264,6 +264,7 @@ export type {
     IOrganizationConversationsPage,
     IOrganizationConversationsService,
     IOrganizationConversationsSummary,
+    OrganizationConversationsFeedback,
     OrganizationConversationsSort,
     IOrganizationGenAIService,
 } from "./organization/genAI/index.js";

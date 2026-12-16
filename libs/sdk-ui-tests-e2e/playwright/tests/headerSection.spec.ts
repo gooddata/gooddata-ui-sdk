@@ -162,6 +162,8 @@ test.describe(
 
                     // Click outside to dismiss limit message
                     await titleWrapper0.click({ position: { x: 0, y: 0 } });
+                    // The click moves focus off the textarea for a moment; an Escape sent then is lost.
+                    await expect(titleTextarea0).toBeFocused();
                     await page.keyboard.press("Escape");
 
                     // Assert limit message is gone

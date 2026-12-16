@@ -398,5 +398,50 @@ describe("DateRangePicker", () => {
                 expect(onRangeChange).toHaveBeenCalledWith({ ...getDefaultRange(), to: expectedResult });
             },
         );
+
+        it("should apply the range on Enter in a time field", () => {
+            vi.useFakeTimers();
+            try {
+                const onRangeChange = vi.fn();
+                const submitForm = vi.fn();
+                renderComponent({ onRangeChange, submitForm, isTimeEnabled: true });
+                const input = screen.getAllByDisplayValue("00:00")[0];
+                fireEvent.change(input, { target: { value: "11:00" } });
+                fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+                vi.runAllTimers();
+
+                expect(onRangeChange).toHaveBeenCalledWith({
+                    ...getDefaultRange(),
+                    from: new Date(2019, 4, 5, 11, 0),
+                });
+                expect(submitForm).toHaveBeenCalledTimes(1);
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it("should ignore Enter in a time field without an Apply button", () => {
+            const onRangeChange = vi.fn();
+            const submitForm = vi.fn();
+            renderComponent({ onRangeChange, submitForm, isTimeEnabled: true, withoutApply: true });
+            const input = screen.getAllByDisplayValue("00:00")[0];
+            fireEvent.change(input, { target: { value: "11:00" } });
+            fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+
+            expect(onRangeChange).not.toHaveBeenCalled();
+            expect(submitForm).not.toHaveBeenCalled();
+        });
+
+        it("should report a time as it is typed on mobile", () => {
+            const onRangeChange = vi.fn();
+            renderComponent({ onRangeChange, isTimeEnabled: true, isMobile: true });
+            const input = screen.getAllByDisplayValue("00:00")[1];
+            fireEvent.change(input, { target: { value: "16:00" } });
+
+            expect(onRangeChange).toHaveBeenCalledWith({
+                ...getDefaultRange(),
+                to: new Date(2019, 4, 15, 16, 0),
+            });
+        });
     });
 });

@@ -17,6 +17,16 @@ import { resolveReferencesFromPoint } from "./referenceResolver.js";
 import { buildPointKey } from "./tooltipLookup.js";
 
 /**
+ * Returns the custom tooltip content, or undefined when the custom tooltip is disabled.
+ *
+ * @internal
+ */
+export function getCustomTooltipContent(chartConfig?: IChartConfig): string | undefined {
+    const customTooltip = chartConfig?.customTooltip;
+    return customTooltip?.enabled ? customTooltip.content : undefined;
+}
+
+/**
  * @internal
  */
 export function getCustomTooltipSection(
@@ -25,8 +35,8 @@ export function getCustomTooltipSection(
     chartConfig?: IChartConfig,
     customTooltipRuntime?: ICustomTooltipRuntime,
 ): string {
-    const customTooltip = chartConfig?.customTooltip;
-    if (!customTooltip?.enabled || !customTooltip.content) {
+    const content = getCustomTooltipContent(chartConfig);
+    if (!content) {
         return "";
     }
 
@@ -44,7 +54,7 @@ export function getCustomTooltipSection(
     // Precedence: hovered point > chart-wide lookup > external. The chart-wide
     // lookup fills refs the hovered point lacks — siblings and null cells (F1-2510).
     return composeCustomTooltipSectionHtml(
-        customTooltip.content,
+        content,
         { ...chartValues, ...pointLocal },
         externalValues,
         localizedStrings,
@@ -55,12 +65,7 @@ export function getCustomTooltipSection(
  * @internal
  */
 export function getCustomTooltipSeparator(chartConfig?: IChartConfig): string {
-    const customTooltip = chartConfig?.customTooltip;
-    if (!customTooltip?.enabled || !customTooltip.content) {
-        return "";
-    }
-
-    if (customTooltip.placement === "replace") {
+    if (!getCustomTooltipContent(chartConfig) || chartConfig?.customTooltip?.placement === "replace") {
         return "";
     }
 

@@ -41,6 +41,7 @@ export function UiLink({
     href,
     onClick,
     tabIndex,
+    children,
     ...rest
 }: IUiLinkProps) {
     const className = b({ variant, flipUnderline, fullWidth, isDisabled });
@@ -55,7 +56,9 @@ export function UiLink({
                 data-testid={dataTestId}
                 aria-disabled={ariaDisabled}
                 tabIndex={effectiveTabIndex}
-            />
+            >
+                {children}
+            </span>
         );
     }
 
@@ -72,6 +75,8 @@ export function UiLink({
             onClick={handleClick}
             aria-disabled={ariaDisabled}
             tabIndex={effectiveTabIndex}
-        />
+        >
+            {children}
+        </a>
     );
 }

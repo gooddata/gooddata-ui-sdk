@@ -175,7 +175,7 @@ export function AttachmentPicker({
                                     : `widgets-${group.tabId ?? groupIndex}`
                             }
                         >
-                            {groupIndex > 0 ? (
+                            {groupIndex > 0 && visibleGroups[groupIndex - 1].group.type === "dashboard" ? (
                                 <ContentDivider className="gd-attachment-picker__divider" />
                             ) : null}
                             <AttachmentPickerGroup

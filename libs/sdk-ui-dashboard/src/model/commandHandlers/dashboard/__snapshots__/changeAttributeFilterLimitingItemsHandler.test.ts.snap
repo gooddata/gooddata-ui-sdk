@@ -60,7 +60,7 @@ exports[`changeAttributeFilterLimitingItemsHandler > should set the limiting ite
         "uris": [],
       },
       "displayForm": {
-        "identifier": "label.f_activity.subject",
+        "identifier": "attr.f_activity.activity",
         "type": "displayForm",
       },
       "localIdentifier": "4436376372e7468b81b327dca9b65ec1",

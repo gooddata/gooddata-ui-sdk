@@ -10,6 +10,7 @@ import { ignore } from "./configurations/ignore.js";
 import { importEsm } from "./configurations/import-esm.js";
 import { importX } from "./configurations/import-x.js";
 import { jsdoc } from "./configurations/jsdoc.js";
+import { jsxA11y } from "./configurations/jsx-a11y.js";
 import { noBarrelFiles } from "./configurations/no-barrel-files.js";
 import { noOnlyTests } from "./configurations/no-only-tests.js";
 import { playwright } from "./configurations/playwright.js";
@@ -44,18 +45,28 @@ export const commonVariants: Record<string, IConfiguration[]> = {
     esm: [esm, importEsm], // used for this lib
     "esm-vitest": [esm, importEsm, vitest, noOnlyTests], // for @gooddata/util and most AAC libs
     "esm-vitest-rtl": [esm, importEsm, vitest, testingLibraryDom, noOnlyTests], // for @gooddata/util and MAQL language server
-    react: [browserEnv, esm, react, reactHooks], // for gdc-host-application
-    "react-vitest": [browserEnv, esm, react, reactHooks, vitest, noOnlyTests], // for gdc-ui libs
-    "react-vitest-rtl": [browserEnv, esm, react, reactHooks, vitest, testingLibraryReact, noOnlyTests], // for gdc-ui libs
+    react: [browserEnv, esm, react, reactHooks, jsxA11y], // for gdc-host-application
+    "react-vitest": [browserEnv, esm, react, reactHooks, jsxA11y, vitest, noOnlyTests], // for gdc-ui libs
+    "react-vitest-rtl": [
+        browserEnv,
+        esm,
+        react,
+        reactHooks,
+        jsxA11y,
+        vitest,
+        testingLibraryReact,
+        noOnlyTests,
+    ], // for gdc-ui libs
     "esm-playwright": [browserEnv, esm, importEsm, playwright, chaiFriendly, noOnlyTests], // for gdc e2e libs
-    "esm-react": [browserEnv, esm, react, reactHooks, importEsm], // for most react libs
-    "esm-react-storybook": [browserEnv, esm, react, reactHooks, importEsm, storybook], // for sdk-ui-tests-storybook
-    "esm-react-vitest": [browserEnv, esm, react, reactHooks, importEsm, vitest, noOnlyTests], // for most sdk react libs with vitest
+    "esm-react": [browserEnv, esm, react, reactHooks, jsxA11y, importEsm], // for most react libs
+    "esm-react-storybook": [browserEnv, esm, react, reactHooks, jsxA11y, importEsm, storybook], // for sdk-ui-tests-storybook
+    "esm-react-vitest": [browserEnv, esm, react, reactHooks, jsxA11y, importEsm, vitest, noOnlyTests], // for most sdk react libs with vitest
     "esm-react-vitest-rtl": [
         browserEnv,
         esm,
         react,
         reactHooks,
+        jsxA11y,
         importEsm,
         vitest,
         testingLibraryReact,

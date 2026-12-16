@@ -1,8 +1,8 @@
 // (C) 2026 GoodData Corporation
 
-import { type ChangeEvent, type KeyboardEvent, type SyntheticEvent, useEffect, useState } from "react";
+import { type SyntheticEvent } from "react";
 
-import { isArrowKey, isEnterKey } from "@gooddata/sdk-ui-kit";
+import { useTimeField } from "../utils/useTimeField.js";
 
 import { PeriodFieldError } from "./PeriodFieldError.js";
 
@@ -44,30 +44,19 @@ export function PeriodTimeField({
     onCommit,
     onEnter,
 }: IPeriodTimeFieldProps) {
-    // The time input reports an empty value until every part of the time is typed, and when it is cleared.
-    const [text, setText] = useState(value);
     const hasError = errorText !== undefined;
-    useEffect(() => {
-        setText(value);
-    }, [value]);
-
-    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-        setText(event.target.value);
-        onChange(event.target.value);
-    };
-
-    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (isEnterKey(event)) {
+    const timeFieldProps = useTimeField({
+        value,
+        withSeconds,
+        onTextChange: onChange,
+        onCommit: (text, trigger) => {
             onCommit();
             // A cleared or half-typed time is not a time to apply.
-            if (text) {
+            if (trigger === "enter" && text) {
                 onEnter();
             }
-        } else if (isArrowKey(event)) {
-            // The arrows change the part of the time under the caret, not the focus in the dropdown.
-            event.stopPropagation();
-        }
-    };
+        },
+    });
 
     return (
         <div
@@ -81,15 +70,10 @@ export function PeriodTimeField({
             <span className="gd-period-range-picker__field">
                 <span className="gd-icon-clock" aria-hidden="true" />
                 <input
+                    {...timeFieldProps}
                     id={id}
-                    type="time"
                     className="s-period-range-picker-time"
-                    step={withSeconds ? 1 : undefined}
-                    value={text}
-                    onChange={handleChange}
                     onFocus={onFocus}
-                    onBlur={onCommit}
-                    onKeyDown={handleKeyDown}
                     aria-invalid={hasError}
                     aria-describedby={hasError ? errorId : hintId}
                 />

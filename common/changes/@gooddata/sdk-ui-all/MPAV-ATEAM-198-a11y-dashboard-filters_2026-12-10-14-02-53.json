@@ -1,0 +1,11 @@
+{
+    "changes": [
+        {
+            "comment": "sdk-ui-dashboard: Connected the \"Show all\" button of the dashboard filter bar to the toolbar it expands through `aria-controls`, and made it reachable with Tab in Safari.",
+            "type": "none",
+            "packageName": "@gooddata/sdk-ui-all"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all",
+    "email": "matej.pavlik.work@gmail.com"
+}

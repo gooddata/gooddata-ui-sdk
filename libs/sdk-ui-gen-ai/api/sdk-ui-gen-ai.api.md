@@ -1355,4 +1355,7 @@ export function useGenAiCurrentConversation(): IChatConversationLocal | undefine
 // @public
 export function useGenAiDispatcher(): EnhancedStore["dispatch"];
 
+// @alpha
+export function useGenAiStopResponse(): () => void;
+
 ```

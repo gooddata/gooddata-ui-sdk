@@ -2161,29 +2161,29 @@
         "text": "Help",
         "crowdinContext": "Accessible label for the help icon next to the Values input in text attribute filter."
     },
-    "attributeFilter.text.values.removeTagAriaLabel": {
+    "multiValueInput.removeTagAriaLabel": {
         "text": "Remove {value}",
-        "crowdinContext": "Accessible label for the remove button on a value tag in text attribute filter. {value} is the displayed value being removed."
+        "crowdinContext": "Accessible label of the button that removes a value from the multi value input. {value} is the value. Example: 'Remove Email'."
     },
-    "attributeFilter.text.autocomplete.listLabel": {
+    "multiValueInput.autocomplete.listLabel": {
         "text": "Suggestions",
-        "crowdinContext": "Accessible label for the autocomplete suggestions listbox in the text attribute filter values input."
+        "crowdinContext": "Accessible label for the autocomplete suggestions listbox of the multi value input."
     },
-    "attributeFilter.text.autocomplete.announcement.results": {
+    "multiValueInput.autocomplete.announcement.results": {
         "text": "{count, plural, one {# suggestion available} other {# suggestions available}}",
-        "crowdinContext": "Screen reader announcement after the autocomplete suggestions load in the text attribute filter values input. {count} is the number of suggestions. Example: '3 suggestions available'."
+        "crowdinContext": "Screen reader announcement after the autocomplete suggestions load in the multi value input. {count} is the number of suggestions. Example: '3 suggestions available'."
     },
-    "attributeFilter.text.autocomplete.announcement.resultsMore": {
+    "multiValueInput.autocomplete.announcement.resultsMore": {
         "text": "{count, plural, other {More than # suggestions available. Type more to narrow them.}}",
-        "crowdinContext": "Screen reader announcement after the autocomplete suggestions load in the text attribute filter values input, when only the first part of the matching values is loaded. {count} is the number of loaded suggestions. Example: 'More than 500 suggestions available. Type more to narrow them.'"
+        "crowdinContext": "Screen reader announcement after the autocomplete suggestions load in the multi value input, when only the first part of the matching values is loaded. {count} is the number of loaded suggestions. Example: 'More than 500 suggestions available. Type more to narrow them.'"
     },
-    "attributeFilter.text.autocomplete.announcement.noResults": {
+    "multiValueInput.autocomplete.announcement.noResults": {
         "text": "No suggestions",
-        "crowdinContext": "Screen reader announcement when the autocomplete finds no suggestions for the typed text in the text attribute filter values input."
+        "crowdinContext": "Screen reader announcement when the autocomplete finds no suggestions for the typed text in the multi value input."
     },
-    "attributeFilter.text.autocomplete.announcement.noResultsMore": {
+    "multiValueInput.autocomplete.announcement.noResultsMore": {
         "text": "No suggestions loaded. Type more to see other matching values.",
-        "crowdinContext": "Screen reader announcement in the text attribute filter values input when all loaded suggestions are already selected, but more matching values exist that are not loaded."
+        "crowdinContext": "Screen reader announcement in the multi value input when all loaded suggestions are already selected, but more matching values exist that are not loaded."
     },
     "attributeFilter.text.values.clearAll": {
         "text": "Clear",
@@ -2193,17 +2193,17 @@
         "text": "Clear all values",
         "crowdinContext": "Accessible label for the Clear action in text filter values input."
     },
-    "attributeFilter.text.values": {
+    "multiValueInput.valuesGroupLabel": {
         "text": "Values ({count})",
-        "crowdinContext": "Label for values selection in text filters, with count of selected values"
+        "crowdinContext": "Screen reader label of the group of entered values in the multi value input, with count of the values. Example: 'Values (3)'."
     },
-    "attributeFilter.text.values.announcement.valueAdded": {
+    "multiValueInput.announcement.valueAdded": {
         "text": "Values {values} added.",
-        "crowdinContext": "Live region announcement when values are added in text filter values input. Example: 'Values 2, 3, 4, 5 added.'"
+        "crowdinContext": "Live region announcement when values are added in the multi value input. Example: 'Values 2, 3, 4, 5 added.'"
     },
-    "attributeFilter.text.values.announcement.valueRemoved": {
+    "multiValueInput.announcement.valueRemoved": {
         "text": "Value {value} removed.",
-        "crowdinContext": "Screen reader announcement when a text filter value is removed. Example: 'Value Email removed.'"
+        "crowdinContext": "Screen reader announcement when a value is removed from the multi value input. Example: 'Value Email removed.'"
     },
     "attributeFilter.details.infoButtonLabel": {
         "text": "Show attribute details",

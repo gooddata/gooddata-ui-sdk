@@ -3,6 +3,7 @@
 import { type Ref, useCallback, useState } from "react";
 
 import classNames from "classnames";
+import { useIntl } from "react-intl";
 import { useSelector } from "react-redux";
 
 import { type IAnalyticalDesignerEditorHeaderProps } from "../embedding/editorHeaderSlotTypes.js";
@@ -29,8 +30,10 @@ interface IEditorHeaderProps {
  * flow its own controls start.
  */
 export function EditorHeader({ containerRef }: IEditorHeaderProps) {
+    const intl = useIntl();
     const slots = useAdSlots();
     const context = useEditorHeaderContext();
+    const untitledTitle = intl.formatMessage({ id: "dialogs.savingUntitledReportConfirmation.placeholder" });
     const isEnhancedInsightPickerEnabled = useSelector(enableEnhancedInsightPicker);
 
     const [isTimezoneDialogOpen, setIsTimezoneDialogOpen] = useState(false);
@@ -56,7 +59,8 @@ export function EditorHeader({ containerRef }: IEditorHeaderProps) {
             })}
         >
             <CatalogSidebarRestoreToggle />
-            <h1 className="s-adi-application-title" />
+            {/* The visible title is an editable label, so the page heading carries it for screen readers. */}
+            <h1 className="s-adi-application-title sr-only">{context.title || untitledTitle}</h1>
             <div className="adi-editor-header-content">
                 {renderSlot(slots.EditorHeader, DefaultEditorHeader, headerProps)}
             </div>

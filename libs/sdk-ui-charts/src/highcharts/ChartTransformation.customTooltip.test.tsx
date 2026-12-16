@@ -13,9 +13,13 @@ import { ChartTransformation, type IChartTransformationProps } from "./ChartTran
 
 const WrappedChartTransformation = withIntlForTest(ChartTransformation);
 
-function createProps(content: string): IChartTransformationProps {
+function createProps(content: string, enableAccessibleTooltip = false): IChartTransformationProps {
     return {
-        config: { type: "column", customTooltip: { enabled: true, content, placement: "above" } },
+        config: {
+            type: "column",
+            customTooltip: { enabled: true, content, placement: "above" },
+            enableAccessibleTooltip,
+        },
         dataView: localDataView(BarChartWith3MetricsAndViewByAttribute),
         drillableItems: [],
         locale: "en-US",
@@ -54,4 +58,17 @@ describe("ChartTransformation custom tooltip description", () => {
         rerender(<WrappedChartTransformation {...createProps("")} />);
         expect(focusPointAndGetDescription(container, 2)).toBeNull();
     });
+
+    it.each([false, true])(
+        "describes points by a custom tooltip turned on after the chart is shown, accessible tooltip %s",
+        (enableAccessibleTooltip) => {
+            const { container, rerender } = render(
+                <WrappedChartTransformation {...createProps("", enableAccessibleTooltip)} />,
+            );
+            expect(focusPointAndGetDescription(container, 0)).toBeNull();
+
+            rerender(<WrappedChartTransformation {...createProps("Tier: Gold", enableAccessibleTooltip)} />);
+            expect(focusPointAndGetDescription(container, 1)).toBe("Tier: Gold.");
+        },
+    );
 });

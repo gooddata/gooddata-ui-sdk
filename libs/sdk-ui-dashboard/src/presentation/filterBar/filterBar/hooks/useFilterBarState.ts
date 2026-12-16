@@ -36,6 +36,7 @@ export function useFilterBarState() {
         rows,
         scrollable,
         height: innerHeight + BorderWidth,
+        contentHeight: innerHeight,
         isFilterBarExpanded,
         setCalculatedRows,
         setFilterBarExpanded,

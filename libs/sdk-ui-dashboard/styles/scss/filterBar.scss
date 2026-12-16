@@ -575,7 +575,9 @@ $attribute-filter-drag-handle-left: 10px;
     display: flex;
     align-items: start;
     justify-content: center;
-    height: 100%;
+    // follows the height of .dash-filters-visible without its bottom border
+    max-height: calc(50vh - 1px);
+    transition: height variables.$transition-length;
     // the tertiary "My views" button has no side padding, this keeps it aligned
     // with the .dash-header-options-button in the top bar
     padding-right: 10px;

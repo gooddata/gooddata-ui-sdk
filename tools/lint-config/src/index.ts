@@ -15,6 +15,7 @@ export { headersPlugin, headersRules } from "./configurations/headers.js";
 export { importEsmPlugin, importEsmRules } from "./configurations/import-esm.js";
 export { importXOverrides, importXRules } from "./configurations/import-x.js";
 export { jsDocOverrideFiles, jsdocRules } from "./configurations/jsdoc.js";
+export { jsxA11yRules, jsxA11yRulesNativeSupported } from "./configurations/jsx-a11y.js";
 export {
     noBarrelFilesOverrides,
     noBarrelFilesPlugin,

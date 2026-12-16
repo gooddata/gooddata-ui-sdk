@@ -46,7 +46,7 @@ export function DialogListHeader({
     const onClick = useCallback(() => !buttonDisabled && onButtonClick?.(), [buttonDisabled, onButtonClick]);
 
     return (
-        <div role="dialog-list-header" className={headerClassNames}>
+        <div className={headerClassNames}>
             {title ? (
                 <div>
                     <Typography tagName="h3">{title}</Typography>

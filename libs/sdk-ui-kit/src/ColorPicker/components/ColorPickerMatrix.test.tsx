@@ -26,7 +26,7 @@ describe("ColorPickerMatrix", () => {
     it("should render 24 color cells based on initial color from lightest to darkest", () => {
         renderColorPickerMatrix();
 
-        const colors = screen.getAllByRole("color");
+        const colors = screen.getAllByRole("button");
         expect(colors).toHaveLength(24);
         expect(colors[0]).toHaveStyle({ backgroundColor: "hsl(3, 10%, 70%)" });
         expect(colors[23]).toHaveStyle({ backgroundColor: "hsl(3, 100%, 30%)" });
@@ -41,7 +41,7 @@ describe("ColorPickerMatrix", () => {
         };
         renderColorPickerMatrix({ onColorSelected: selectColorMock });
 
-        const colors = screen.getAllByRole("color");
+        const colors = screen.getAllByRole("button");
         fireEvent.click(colors[0]);
 
         expect(selectColorMock).toHaveBeenCalledTimes(1);

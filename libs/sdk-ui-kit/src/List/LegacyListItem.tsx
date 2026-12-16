@@ -1,4 +1,4 @@
-// (C) 2020-2025 GoodData Corporation
+// (C) 2020-2026 GoodData Corporation
 
 import { type ElementType, type ReactElement } from "react";
 
@@ -19,16 +19,12 @@ export function LegacyListItem<T>({ item = {} as T, listItemClass }: ILegacyList
     const itemType = (item as any)?.source?.type ?? null;
 
     if (itemType === "separator") {
-        return <div role="list-item-separator" className="gd-list-item gd-list-item-separator" />;
+        return <div role="separator" className="gd-list-item gd-list-item-separator" />;
     }
 
     if (itemType === "header") {
         const itemTitle = (item as any)?.source?.title ?? null;
-        return (
-            <div role="list-item-header" className="gd-list-item gd-list-item-header">
-                {itemTitle}
-            </div>
-        );
+        return <div className="gd-list-item gd-list-item-header">{itemTitle}</div>;
     }
 
     return <ListItemComponent {...item} />;

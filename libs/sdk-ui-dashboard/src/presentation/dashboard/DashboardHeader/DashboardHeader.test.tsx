@@ -1,13 +1,14 @@
 // (C) 2026 GoodData Corporation
 
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { PointerEventsCheckLevel, userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import { render } from "../../../../test/render.js";
+import { loadDashboard, render } from "../../../../test/render.js";
 import { MOBILE_VIEWPORT, TABLET_VIEWPORT } from "../../../../test/viewport.js";
+import { SimpleDashboardWithReferences } from "../../../tests/SimpleDashboard.test.helpers.js";
 
-import { DashboardHeader, DashboardTabsWrapper } from "./DashboardHeader.js";
+import { DashboardHeader, DashboardTabsWrapper, FilterBarWrapper } from "./DashboardHeader.js";
 
 type SetupState = NonNullable<Parameters<typeof render>[1]>["state"];
 
@@ -191,5 +192,170 @@ describe("DashboardHeader", () => {
         await user.keyboard("{Escape}");
 
         expect(screen.getByRole("button", { name: "More actions" })).toHaveFocus();
+    });
+});
+
+describe("FilterBarWrapper", () => {
+    it("should describe the `Apply` button by its tooltip", async () => {
+        // Note that every dashboard has a 'Date range' filter by default, even an empty one.
+        const { user } = render(<FilterBarWrapper />, {
+            state: {
+                config: { config: { settings: { dashboardFiltersApplyMode: { mode: "ALL_AT_ONCE" } } } },
+            },
+        });
+
+        await user.click(screen.getByRole("button", { name: /Date range/ }));
+        await user.click(await screen.findByRole("option", { name: "This year" }));
+
+        expect(screen.getByRole("button", { name: "Apply", description: "Apply all filters" })).toBeVisible();
+    });
+
+    it("should include the `Apply` and `My views` buttons in the `Filters` region", async () => {
+        // Note that every dashboard has a 'Date range' filter by default, even an empty one.
+        const { user } = render(<FilterBarWrapper />, {
+            state: {
+                config: { config: { settings: { dashboardFiltersApplyMode: { mode: "ALL_AT_ONCE" } } } },
+            },
+        });
+
+        await user.click(screen.getByRole("button", { name: /Date range/ }));
+        await user.click(await screen.findByRole("option", { name: "This year" }));
+
+        const filters = screen.getByRole("region", { name: "Filters" });
+        /**
+         * NOTE: The "Show all" button should be asserted here as well. However, its visibility depends on
+         * layout checks in the code, and happy-dom (unlike e.g. Vitest Browser Mode) does no layout. Hence
+         * it is impossible to assert this without mocking an implementation details. For that reason "Show all"
+         * is asserted in e2e tests.
+         */
+        expect(within(filters).getByRole("button", { name: "Apply" })).toBeVisible();
+        expect(within(filters).getByRole("button", { name: "My views" })).toBeVisible();
+    });
+
+    it("should enter the filters on Tab after `Apply`", async () => {
+        // Note that the simple dashboard renders 'Date range', 'Department' and 'Activity' filters.
+        const { user } = render(<FilterBarWrapper />, {
+            dashboard: await loadDashboard(SimpleDashboardWithReferences.dashboard),
+            state: {
+                config: { config: { settings: { dashboardFiltersApplyMode: { mode: "ALL_AT_ONCE" } } } },
+            },
+        });
+
+        await user.click(screen.getByRole("button", { name: /Date range/ }));
+        await user.click(await screen.findByRole("option", { name: "This year" }));
+        await user.click(screen.getByRole("button", { name: "Apply", description: "Apply all filters" }));
+
+        expect(screen.getByRole("region", { name: "Filters" })).toHaveFocus();
+
+        await user.tab();
+
+        expect(screen.getByRole("button", { name: /Date range/ })).toHaveFocus();
+    });
+
+    it("should be a single Tab stop: Tab and Shift+Tab from any filter leave the bar", async () => {
+        // Note that the simple dashboard renders 'Date range', 'Department' and 'Activity' filters.
+        const { user } = render(
+            <>
+                <button>Previous</button>
+                <FilterBarWrapper />
+            </>,
+            { dashboard: await loadDashboard(SimpleDashboardWithReferences.dashboard) },
+        );
+
+        await user.tab();
+        await user.tab();
+
+        expect(screen.getByRole("button", { name: /Date range/ })).toHaveFocus();
+
+        await user.keyboard("{ArrowRight}");
+
+        expect(screen.getByRole("button", { name: /Department/ })).toHaveFocus();
+
+        // The bar itself moves focus out: no stop on another filter
+        await user.tab();
+
+        expect(screen.getByRole("button", { name: "My views" })).toHaveFocus();
+
+        // Shift+Tab enters the bar once and the next Shift+Tab leaves it
+        await user.tab({ shift: true });
+
+        expect(screen.getByRole("button", { name: /Department/ })).toHaveFocus();
+
+        await user.tab({ shift: true });
+
+        expect(screen.getByRole("button", { name: "Previous" })).toHaveFocus();
+
+        // Shift+Tab from a filter in the middle leaves the bar as well
+        await user.tab();
+
+        expect(screen.getByRole("button", { name: /Department/ })).toHaveFocus();
+
+        await user.tab({ shift: true });
+
+        expect(screen.getByRole("button", { name: "Previous" })).toHaveFocus();
+    });
+
+    it("should reach the reset button with the arrow keys", async () => {
+        // Note that every dashboard has a 'Date range' filter by default, even an empty one.
+        const { user } = render(<FilterBarWrapper />, {
+            state: {
+                config: { config: { settings: { dashboardFiltersApplyMode: { mode: "ALL_AT_ONCE" } } } },
+            },
+        });
+
+        await user.click(screen.getByRole("button", { name: /Date range/ }));
+        await user.click(await screen.findByRole("option", { name: "This year" }));
+        await user.click(screen.getByRole("button", { name: "Apply" }));
+        await user.tab();
+
+        expect(screen.getByRole("button", { name: /Date range/ })).toHaveFocus();
+
+        await user.keyboard("{ArrowRight}");
+
+        expect(screen.getByRole("button", { name: "Reset all to defaults" })).toHaveFocus();
+    });
+
+    it("should return to the previously focused filter when re-entering the bar with Shift+Tab", async () => {
+        // Note that the simple dashboard renders 'Date range', 'Department' and 'Activity' filters.
+        const { user } = render(<FilterBarWrapper />, {
+            dashboard: await loadDashboard(SimpleDashboardWithReferences.dashboard),
+        });
+
+        await user.tab();
+        await user.keyboard("{ArrowRight}");
+        // Leaves the bar from the 'Department' filter and comes back
+        await user.tab();
+        await user.tab({ shift: true });
+
+        expect(screen.getByRole("button", { name: /Department/ })).toHaveFocus();
+    });
+
+    it("should return to the previously focused filter when re-entering the bar forwards with Tab", async () => {
+        // Note that the simple dashboard renders 'Date range', 'Department' and 'Activity' filters.
+        const { user } = render(<FilterBarWrapper />, {
+            dashboard: await loadDashboard(SimpleDashboardWithReferences.dashboard),
+        });
+
+        await user.tab();
+        await user.keyboard("{ArrowRight}");
+        // Leaves the bar backwards from the 'Department' filter and comes back
+        await user.tab({ shift: true });
+        await user.tab();
+
+        expect(screen.getByRole("button", { name: /Department/ })).toHaveFocus();
+    });
+
+    it("should land on the first filter when entering the bar with Shift+Tab for the first time", async () => {
+        // Note that the simple dashboard renders 'Date range', 'Department' and 'Activity' filters.
+        const { user } = render(<FilterBarWrapper />, {
+            dashboard: await loadDashboard(SimpleDashboardWithReferences.dashboard),
+        });
+
+        // Place focus on the "My Views" button
+        await user.click(screen.getByRole("button", { name: "My views" }));
+        await user.click(screen.getByRole("button", { name: "My views" }));
+        await user.tab({ shift: true });
+
+        expect(screen.getByRole("button", { name: /Date range/ })).toHaveFocus();
     });
 });

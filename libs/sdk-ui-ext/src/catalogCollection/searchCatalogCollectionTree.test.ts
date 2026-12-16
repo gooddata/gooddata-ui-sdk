@@ -2,13 +2,13 @@
 
 import { describe, expect, it } from "vitest";
 
-import { idRef, serializeObjRef } from "@gooddata/sdk-model";
+import { type ObjRef, idRef } from "@gooddata/sdk-model";
 
 import {
     type CatalogCollectionTreeNode,
     type ICatalogCollectionPlacedObject,
-    type ICatalogCollectionTree,
     type ICatalogCollectionTreeFolder,
+    buildCatalogCollectionTree,
 } from "./buildCatalogCollectionTree.js";
 import { searchCatalogCollectionTree } from "./searchCatalogCollectionTree.js";
 
@@ -20,30 +20,40 @@ function folder(
     title: string,
     items: CatalogCollectionTreeNode<ITestItem>[],
 ): ICatalogCollectionTreeFolder<ITestItem> {
-    return { ref: idRef(title, "catalogCollection"), title, items };
-}
-
-function key(folderTitle: string): string {
-    return serializeObjRef(idRef(folderTitle, "catalogCollection"));
+    return { kind: "folder", key: title, ref: idRef(title, "catalogCollection"), title, items };
 }
 
 function placed(title: string): ICatalogCollectionPlacedObject<ITestItem> {
-    return { ref: { identifier: title, type: "attribute" }, item: { title } };
+    return { kind: "item", key: title, ref: { identifier: title, type: "attribute" }, item: { title } };
 }
 
-function itemKey(title: string): string {
-    return serializeObjRef(placed(title).ref);
+function itemRef(title: string): ObjRef {
+    return idRef(title, "attribute");
 }
 
 function tree(
     nodes: CatalogCollectionTreeNode<ITestItem>[],
-    catchAll: ICatalogCollectionPlacedObject<ITestItem>[] = [],
-): ICatalogCollectionTree<ITestItem> {
-    return { nodes, catchAll };
+    catchAllItems: ICatalogCollectionPlacedObject<ITestItem>[] = [],
+): CatalogCollectionTreeNode<ITestItem>[] {
+    return catchAllItems.length > 0
+        ? [...nodes, { kind: "catchAll", key: "catchAll", items: catchAllItems }]
+        : nodes;
 }
 
-function search(source: ICatalogCollectionTree<ITestItem>, query: string) {
-    return searchCatalogCollectionTree(source, (candidate) =>
+function collectItemKeys(nodes: CatalogCollectionTreeNode<ITestItem>[]): string[] {
+    const keys: string[] = [];
+    for (const node of nodes) {
+        if (node.kind === "item") {
+            keys.push(node.key);
+        } else {
+            keys.push(...collectItemKeys(node.items));
+        }
+    }
+    return keys;
+}
+
+function search(nodes: CatalogCollectionTreeNode<ITestItem>[], query: string) {
+    return searchCatalogCollectionTree(nodes, (candidate) =>
         candidate.title.toLowerCase().includes(query.toLowerCase()),
     );
 }
@@ -94,6 +104,36 @@ describe("searchCatalogCollectionTree", () => {
         );
     });
 
+    it("should count once an item that the built tree has in two folders under two keys", () => {
+        const city = { ref: idRef("city", "attribute"), title: "City" };
+        const nodes = buildCatalogCollectionTree(
+            {
+                ref: idRef("root", "catalogCollection"),
+                title: "Root",
+                catchAll: false,
+                items: [
+                    {
+                        ref: idRef("sales", "catalogCollection"),
+                        title: "Sales",
+                        items: [{ ref: { identifier: "city", type: "attribute" } }],
+                    },
+                    {
+                        ref: idRef("region", "catalogCollection"),
+                        title: "Region",
+                        items: [{ ref: { identifier: "city", type: "attribute" } }],
+                    },
+                ],
+            },
+            [city],
+            ["attribute"],
+        );
+
+        const result = search(nodes, "city");
+
+        expect(new Set(collectItemKeys(result.tree)).size).toBe(2);
+        expect(result.itemCount).toBe(1);
+    });
+
     it("should match the catch-all items one by one", () => {
         const source = tree(
             [folder("Sales", [placed("Amount")])],
@@ -102,6 +142,13 @@ describe("searchCatalogCollectionTree", () => {
 
         expect(search(source, "cust").tree).toEqual(tree([], [placed("Customers category")]));
         expect(search(source, "ungrouped").tree).toEqual(tree([]));
+    });
+
+    it("should open the catch-all only when one of its items matches", () => {
+        const source = tree([folder("Sales", [placed("Amount")])], [placed("Margin")]);
+
+        expect(search(source, "margin").openFolderKeys).toEqual(new Set(["catchAll"]));
+        expect(search(source, "amount").openFolderKeys).toEqual(new Set(["Sales"]));
     });
 
     it("should filter the root items of a flat collection", () => {
@@ -116,7 +163,7 @@ describe("searchCatalogCollectionTree", () => {
             "city",
         );
 
-        expect(result.openFolderKeys).toEqual(new Set([key("Sales"), key("Region")]));
+        expect(result.openFolderKeys).toEqual(new Set(["Sales", "Region"]));
     });
 
     it("should open the sub-folders of a matching folder only when they match or hold a match", () => {
@@ -134,10 +181,10 @@ describe("searchCatalogCollectionTree", () => {
         );
 
         expect(result.tree).toEqual(tree([customers], [placed("Customers category")]));
-        expect(result.openFolderKeys).toEqual(new Set([key("Customers"), key("Location"), key("Accounts")]));
+        expect(result.openFolderKeys).toEqual(new Set(["Customers", "Location", "Accounts", "catchAll"]));
     });
 
-    it("should collect the keys of the matching items in folders, at root and in the catch-all", () => {
+    it("should count and find the matching items in folders, at root and in the catch-all", () => {
         const result = search(
             tree(
                 [folder("Sales", [folder("Region", [placed("City"), placed("Amount")])]), placed("Capital")],
@@ -146,12 +193,15 @@ describe("searchCatalogCollectionTree", () => {
             "c",
         );
 
-        expect(result.itemKeys).toEqual(
-            new Set([itemKey("City"), itemKey("Capital"), itemKey("Customers category")]),
-        );
+        expect(result.itemCount).toBe(3);
+        expect(result.hasItem(itemRef("City"))).toBe(true);
+        expect(result.hasItem(itemRef("Capital"))).toBe(true);
+        expect(result.hasItem(itemRef("Customers category"))).toBe(true);
+        expect(result.hasItem(itemRef("Amount"))).toBe(false);
+        expect(result.hasItem(itemRef("Margin"))).toBe(false);
     });
 
-    it("should collect the keys of all items under a matching folder, once per item", () => {
+    it("should count and find all items under a matching folder, once per item", () => {
         const result = search(
             tree([
                 folder("Region", [placed("City"), folder("Geo", [placed("Latitude"), placed("City")])]),
@@ -160,8 +210,11 @@ describe("searchCatalogCollectionTree", () => {
             "region",
         );
 
-        expect(result.openFolderKeys).not.toContain(key("Geo"));
-        expect(result.itemKeys).toEqual(new Set([itemKey("City"), itemKey("Latitude")]));
+        expect(result.openFolderKeys).not.toContain("Geo");
+        expect(result.itemCount).toBe(2);
+        expect(result.hasItem(itemRef("City"))).toBe(true);
+        expect(result.hasItem(itemRef("Latitude"))).toBe(true);
+        expect(result.hasItem(itemRef("Amount"))).toBe(false);
     });
 
     it("should keep and open a matching folder nested under a folder that does not match", () => {
@@ -170,6 +223,6 @@ describe("searchCatalogCollectionTree", () => {
         const result = search(tree([folder("Sales", [region, placed("Amount")])]), "region");
 
         expect(result.tree).toEqual(tree([folder("Sales", [region])]));
-        expect(result.openFolderKeys).toEqual(new Set([key("Sales"), key("Region")]));
+        expect(result.openFolderKeys).toEqual(new Set(["Sales", "Region"]));
     });
 });

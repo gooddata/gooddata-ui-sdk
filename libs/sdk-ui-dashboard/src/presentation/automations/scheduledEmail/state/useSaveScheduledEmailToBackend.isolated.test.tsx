@@ -576,6 +576,7 @@ describe("useSaveScheduledEmailToBackend — stored 'all values' filters", () =>
         async function saveWithWrittenExports(
             writtenExportIds: string[],
             automation: IAutomationMetadataObject | IAutomationMetadataObjectDefinition = existingAutomation,
+            emptyFilterIds: string[] = [],
         ) {
             draftState.widget = undefined;
             draftState.multipleAttachments = true;
@@ -591,6 +592,11 @@ describe("useSaveScheduledEmailToBackend — stored 'all values' filters", () =>
                     xlsxDefinition("widget-a"),
                     xlsxDefinition("widget-b"),
                 ];
+                definitions.forEach((definition) => {
+                    if (emptyFilterIds.includes(definition.id)) {
+                        definition.requestPayload.content.filters = [];
+                    }
+                });
                 markWritten(...definitions.filter((definition) => writtenExportIds.includes(definition.id)));
                 const { result } = renderSaveHook({
                     ...automation,
@@ -617,6 +623,17 @@ describe("useSaveScheduledEmailToBackend — stored 'all values' filters", () =>
         it("keeps the stored filters of the exports whose filters the dialog did not write", async () => {
             const { definitions, saved } = await saveWithWrittenExports([]);
 
+            expect(saved).toEqual(definitions);
+        });
+
+        it("keeps an empty filter list of an export the dialog did not write", async () => {
+            const { definitions, saved } = await saveWithWrittenExports([], existingAutomation, [
+                "xlsx-widget-a",
+                "pdf-dash",
+            ]);
+
+            expect(saved[0].requestPayload.content.filters).toEqual([]);
+            expect(saved[1].requestPayload.content.filters).toEqual([]);
             expect(saved).toEqual(definitions);
         });
 

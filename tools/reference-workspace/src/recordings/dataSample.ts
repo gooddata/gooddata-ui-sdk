@@ -1,7 +1,8 @@
 // (C) 2026 GoodData Corporation
 
-/* THIS FILE WAS AUTO-GENERATED USING MOCK HANDLING TOOL; YOU SHOULD NOT EDIT THIS FILE; GENERATE TIME: 2026-11-11T14:44:27.755Z; */
+/* THIS FILE WAS AUTO-GENERATED USING MOCK HANDLING TOOL; YOU SHOULD NOT EDIT THIS FILE; GENERATE TIME: 2026-12-10T18:15:13.342Z; */
 
+import df_attr_f_activity_activity from "./metadata/displayForms/attr.f_activity.activity/elements.json" with { type: "json" };
 import df_attr_f_product_product from "./metadata/displayForms/attr.f_product.product/elements.json" with { type: "json" };
 import df_attr_f_stage_stagename from "./metadata/displayForms/attr.f_stage.stagename/elements.json" with { type: "json" };
 import df_f_opportunitysnapshot_forecastcategory_id from "./metadata/displayForms/f_opportunitysnapshot.forecastcategory_id/elements.json" with { type: "json" };
@@ -15,6 +16,18 @@ import df_user_id_username from "./metadata/displayForms/user_id.username/elemen
 import df_user_id from "./metadata/displayForms/user_id/elements.json" with { type: "json" };
 
 export const DataSamples = {
+    Activity: {
+        $1: df_attr_f_activity_activity[0],
+        $10: df_attr_f_activity_activity[1],
+        $100: df_attr_f_activity_activity[2],
+        $1000: df_attr_f_activity_activity[3],
+        $10000: df_attr_f_activity_activity[4],
+        $100000: df_attr_f_activity_activity[5],
+        $100001: df_attr_f_activity_activity[6],
+        $100002: df_attr_f_activity_activity[7],
+        $100003: df_attr_f_activity_activity[8],
+        $100004: df_attr_f_activity_activity[9],
+    },
     Department: { DirectSales: df_f_owner_department_id[0], InsideSales: df_f_owner_department_id[1] },
     ForecastCategory: {
         Exclude: df_f_opportunitysnapshot_forecastcategory_id[0],

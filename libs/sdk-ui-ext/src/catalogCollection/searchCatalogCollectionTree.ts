@@ -1,22 +1,19 @@
 // (C) 2026 GoodData Corporation
 
-import { isCatalogCollectionFolder, serializeObjRef } from "@gooddata/sdk-model";
+import { type ObjRef, serializeObjRef } from "@gooddata/sdk-model";
 
-import {
-    type CatalogCollectionTreeNode,
-    type ICatalogCollectionPlacedObject,
-    type ICatalogCollectionTree,
-} from "./buildCatalogCollectionTree.js";
+import { type CatalogCollectionTreeNode } from "./buildCatalogCollectionTree.js";
 
 /**
- * Catalog collection tree with only the search matches, the keys of the folders to open, and the keys of its items.
+ * Catalog collection tree with only the search matches, the keys of the folders to open, and the matching objects.
  *
  * @internal
  */
 export interface ICatalogCollectionTreeSearchResult<TItem> {
-    tree: ICatalogCollectionTree<TItem>;
+    tree: CatalogCollectionTreeNode<TItem>[];
     openFolderKeys: ReadonlySet<string>;
-    itemKeys: ReadonlySet<string>;
+    itemCount: number;
+    hasItem: (ref: ObjRef) => boolean;
 }
 
 /**
@@ -25,7 +22,7 @@ export interface ICatalogCollectionTreeSearchResult<TItem> {
  * @internal
  */
 export function searchCatalogCollectionTree<TItem extends { title: string }>(
-    tree: ICatalogCollectionTree<TItem>,
+    tree: CatalogCollectionTreeNode<TItem>[],
     isMatch: (candidate: { title: string }) => boolean,
 ): ICatalogCollectionTreeSearchResult<TItem> {
     const openFolderKeys = new Set<string>();
@@ -38,11 +35,11 @@ export function searchCatalogCollectionTree<TItem extends { title: string }>(
         const result: CatalogCollectionTreeNode<TItem>[] = [];
         let hasMatch = false;
         for (const node of nodes) {
-            if (isCatalogCollectionFolder(node)) {
-                const isTitleMatch = isMatch(node);
+            if (node.kind !== "item") {
+                const isTitleMatch = node.kind === "folder" && isMatch(node);
                 const children = searchNodes(node.items, keepAll || isTitleMatch);
                 if (isTitleMatch || children.hasMatch) {
-                    openFolderKeys.add(serializeObjRef(node.ref));
+                    openFolderKeys.add(node.key);
                     hasMatch = true;
                 }
                 if (children.nodes.length > 0) {
@@ -60,17 +57,10 @@ export function searchCatalogCollectionTree<TItem extends { title: string }>(
         return { nodes: result, hasMatch };
     }
 
-    const matchingNodes = searchNodes(tree.nodes, false).nodes;
-    const matchingCatchAll: ICatalogCollectionPlacedObject<TItem>[] = [];
-    for (const placedObject of tree.catchAll) {
-        if (isMatch(placedObject.item)) {
-            matchingCatchAll.push(placedObject);
-            itemKeys.add(serializeObjRef(placedObject.ref));
-        }
-    }
     return {
-        tree: { nodes: matchingNodes, catchAll: matchingCatchAll },
+        tree: searchNodes(tree, false).nodes,
         openFolderKeys,
-        itemKeys,
+        itemCount: itemKeys.size,
+        hasItem: (ref) => itemKeys.has(serializeObjRef(ref)),
     };
 }

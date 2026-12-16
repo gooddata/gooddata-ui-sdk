@@ -1,0 +1,207 @@
+// (C) 2026 GoodData Corporation
+
+@use "../../../styles/scss/variables";
+@use "../../../styles/scss/mixins";
+@use "../../../styles/scss/Form/mixins" as form-mixins;
+
+.gd-ui-kit-multi-value-input {
+    $root: &;
+
+    display: flex;
+    flex-direction: column;
+    position: relative;
+
+    &__container {
+        border: 1px solid var(--gd-palette-complementary-4);
+        border-radius: 3px;
+        background-color: var(--gd-palette-complementary-0);
+        min-height: 38px;
+
+        &:focus-within {
+            border-color: var(--gd-palette-primary-base);
+        }
+
+        // When values exist: chips framed on top, input below touching
+        &--hasValues {
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+
+            #{$root}__chips-frame {
+                padding: 7px 5px;
+                max-height: 120px;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                border-bottom: 1px solid var(--gd-palette-complementary-4);
+                border-radius: 3px 3px 0 0;
+            }
+
+            #{$root}__input-frame {
+                padding: 0 7px;
+            }
+        }
+
+        &--hasWarning {
+            border-color: var(--gd-palette-warning-base);
+
+            &:focus-within {
+                border-color: var(--gd-palette-warning-base);
+            }
+
+            &#{$root}__container--hasValues #{$root}__chips-frame {
+                border-bottom-color: var(--gd-palette-warning-base);
+            }
+
+            &#{$root}__container--isEmpty #{$root}__input .gd-input-field {
+                border-color: var(--gd-palette-warning-base);
+
+                &:focus,
+                &:focus-visible {
+                    border-color: var(--gd-palette-warning-base);
+                }
+            }
+        }
+
+        &--hasError {
+            border-color: var(--gd-palette-error-base);
+
+            &:focus-within {
+                border-color: var(--gd-palette-error-base);
+            }
+
+            &#{$root}__container--hasValues #{$root}__chips-frame {
+                border-bottom-color: var(--gd-palette-error-base);
+            }
+
+            &#{$root}__container--isEmpty #{$root}__input .gd-input-field {
+                border-color: var(--gd-palette-error-base);
+
+                &:focus,
+                &:focus-visible {
+                    border-color: var(--gd-palette-error-base);
+                }
+            }
+        }
+
+        // When there are no values the text field draws the border itself
+        &--isEmpty {
+            border: none;
+            min-height: auto;
+            background: transparent;
+
+            &:focus-within {
+                border-color: transparent;
+            }
+
+            #{$root}__input .gd-input-field {
+                @include form-mixins.gd-input-base;
+                @include form-mixins.gd-input-small-base;
+                @include mixins.border-radius(3px);
+                border: 1px solid var(--gd-palette-complementary-4);
+                box-shadow: inset 0 1px 2px 0 rgba(31, 53, 74, 0.15);
+
+                &:focus,
+                &:focus-visible {
+                    outline: none;
+                    border-color: var(--gd-palette-primary-base);
+                }
+
+                &::placeholder {
+                    color: var(--gd-palette-complementary-5);
+                }
+            }
+        }
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+
+    &__input-frame {
+        &--isStandalone {
+            padding: 0;
+        }
+    }
+
+    &__input {
+        flex: 1;
+        min-width: 120px;
+        display: block;
+
+        .gd-input-field {
+            border: none;
+            outline: none;
+            padding: 4px 0;
+            font-size: 13px;
+            background: transparent;
+            box-shadow: none;
+
+            &:focus-visible {
+                outline: none;
+            }
+
+            &::placeholder {
+                color: var(--gd-palette-complementary-6);
+            }
+        }
+
+        .gd-input-field:disabled {
+            cursor: not-allowed;
+        }
+    }
+
+    &__autocomplete {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        list-style: none;
+        margin: 0;
+        padding: 6px 0;
+        background-color: var(--gd-palette-complementary-0);
+        border: 1px solid var(--gd-palette-complementary-3);
+        border-radius: 3px;
+        box-shadow: 0 2px 20px 0 rgb(20 56 93 / 20%);
+        max-height: 200px;
+        overflow: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    &__autocomplete-item {
+        padding: 5px 10px;
+        font-size: 12px;
+        line-height: 18px;
+        cursor: pointer;
+        color: var(--gd-palette-complementary-8);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        strong {
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-style: solid;
+            color: inherit;
+        }
+
+        &:hover,
+        &--isActive {
+            background-color: var(--gd-palette-complementary-2);
+        }
+    }
+
+    &__autocomplete-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 10px;
+        min-height: 28px;
+        cursor: default;
+        pointer-events: none;
+    }
+}

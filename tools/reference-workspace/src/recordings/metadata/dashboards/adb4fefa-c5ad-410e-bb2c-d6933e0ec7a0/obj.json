@@ -1,6 +1,13 @@
 {
     "dashboard": {
+        "attributeFilterConfigs": [
+            {
+                "displayAsLabel": { "identifier": "label.f_activity.subject", "type": "displayForm" },
+                "localIdentifier": "4436376372e7468b81b327dca9b65ec1"
+            }
+        ],
         "created": "2024-03-25 12:40",
+        "dataSets": [],
         "description": "",
         "disableCrossFiltering": true,
         "filterContext": {
@@ -18,7 +25,7 @@
                 {
                     "attributeFilter": {
                         "attributeElements": { "uris": [] },
-                        "displayForm": { "identifier": "label.f_activity.subject", "type": "displayForm" },
+                        "displayForm": { "identifier": "attr.f_activity.activity", "type": "displayForm" },
                         "localIdentifier": "4436376372e7468b81b327dca9b65ec1",
                         "negativeSelection": true,
                         "selectionMode": "multi"
@@ -45,17 +52,18 @@
                                 "dateDataSet": { "identifier": "dt_closedate_timestamp", "type": "dataSet" },
                                 "description": "",
                                 "drills": [],
-                                "identifier": "1a5e4886-dfee-4e23-8e54-887ad0ddd5a9_widget-0",
+                                "identifier": "f013cc41-8347-4909-b453-da49b8a0e2bf",
                                 "ignoreDashboardFilters": [],
                                 "insight": {
                                     "identifier": "04b8cd47-35d6-4e82-b24d-7a98647e0374",
                                     "type": "insight"
                                 },
+                                "localIdentifier": "f013cc41-8347-4909-b453-da49b8a0e2bf",
                                 "properties": {},
-                                "ref": { "identifier": "1a5e4886-dfee-4e23-8e54-887ad0ddd5a9_widget-0" },
+                                "ref": { "identifier": "f013cc41-8347-4909-b453-da49b8a0e2bf" },
                                 "title": "Amount",
                                 "type": "insight",
-                                "uri": "1a5e4886-dfee-4e23-8e54-887ad0ddd5a9_widget-0"
+                                "uri": "f013cc41-8347-4909-b453-da49b8a0e2bf"
                             }
                         }
                     ],
@@ -71,17 +79,18 @@
                                 "dateDataSet": { "identifier": "dt_closedate_timestamp", "type": "dataSet" },
                                 "description": "",
                                 "drills": [],
-                                "identifier": "ece9382c-cce1-4168-ac91-8e2ee93866f3_widget-1",
+                                "identifier": "1c349549-f7f1-4d8b-a225-420bcf7b5c3a",
                                 "ignoreDashboardFilters": [],
                                 "insight": {
                                     "identifier": "f615b2cd-024c-4cc8-9db9-b6f08150b0b3",
                                     "type": "insight"
                                 },
+                                "localIdentifier": "1c349549-f7f1-4d8b-a225-420bcf7b5c3a",
                                 "properties": {},
-                                "ref": { "identifier": "ece9382c-cce1-4168-ac91-8e2ee93866f3_widget-1" },
+                                "ref": { "identifier": "1c349549-f7f1-4d8b-a225-420bcf7b5c3a" },
                                 "title": "Simple Sorted Table",
                                 "type": "insight",
-                                "uri": "ece9382c-cce1-4168-ac91-8e2ee93866f3_widget-1"
+                                "uri": "1c349549-f7f1-4d8b-a225-420bcf7b5c3a"
                             }
                         }
                     ],
@@ -97,17 +106,18 @@
                                 "dateDataSet": { "identifier": "dt_closedate_timestamp", "type": "dataSet" },
                                 "description": "",
                                 "drills": [],
-                                "identifier": "2395fd80-e4f7-4170-bd24-dabb8cc8d4ee_widget-2",
+                                "identifier": "670e3419-5450-4831-adcf-af2fc82fa489",
                                 "ignoreDashboardFilters": [],
                                 "insight": {
                                     "identifier": "f615b2cd-024c-4cc8-9db9-b6f08150b0b3",
                                     "type": "insight"
                                 },
+                                "localIdentifier": "670e3419-5450-4831-adcf-af2fc82fa489",
                                 "properties": {},
-                                "ref": { "identifier": "2395fd80-e4f7-4170-bd24-dabb8cc8d4ee_widget-2" },
+                                "ref": { "identifier": "670e3419-5450-4831-adcf-af2fc82fa489" },
                                 "title": "Simple Sorted Table",
                                 "type": "insight",
-                                "uri": "2395fd80-e4f7-4170-bd24-dabb8cc8d4ee_widget-2"
+                                "uri": "670e3419-5450-4831-adcf-af2fc82fa489"
                             }
                         },
                         {
@@ -117,17 +127,18 @@
                                 "dateDataSet": { "identifier": "dt_closedate_timestamp", "type": "dataSet" },
                                 "description": "",
                                 "drills": [],
-                                "identifier": "3c5f8773-4fb4-4b26-8c1e-feffc3896b67_widget-3",
+                                "identifier": "821f6c9d-ce02-4df1-8d07-bd8699f2a30f",
                                 "ignoreDashboardFilters": [],
                                 "insight": {
                                     "identifier": "b2cfe70f-59a6-4b04-b7ca-f01c8e47df0a",
                                     "type": "insight"
                                 },
+                                "localIdentifier": "821f6c9d-ce02-4df1-8d07-bd8699f2a30f",
                                 "properties": {},
-                                "ref": { "identifier": "3c5f8773-4fb4-4b26-8c1e-feffc3896b67_widget-3" },
+                                "ref": { "identifier": "821f6c9d-ce02-4df1-8d07-bd8699f2a30f" },
                                 "title": "Test insight",
                                 "type": "insight",
-                                "uri": "3c5f8773-4fb4-4b26-8c1e-feffc3896b67_widget-3"
+                                "uri": "821f6c9d-ce02-4df1-8d07-bd8699f2a30f"
                             }
                         }
                     ],
@@ -165,17 +176,18 @@
                                         "type": "drillToAttributeUrl"
                                     }
                                 ],
-                                "identifier": "04ef30c7-450c-490a-aece-540a1011d199_widget-4",
+                                "identifier": "f3ad19da-f354-4e32-ad2d-302102a16969",
                                 "ignoreDashboardFilters": [],
                                 "insight": {
                                     "identifier": "7837806a-a406-4dcd-a8a2-902c64587e63",
                                     "type": "insight"
                                 },
+                                "localIdentifier": "f3ad19da-f354-4e32-ad2d-302102a16969",
                                 "properties": {},
-                                "ref": { "identifier": "04ef30c7-450c-490a-aece-540a1011d199_widget-4" },
+                                "ref": { "identifier": "f3ad19da-f354-4e32-ad2d-302102a16969" },
                                 "title": "drillToAttributeUrl",
                                 "type": "insight",
-                                "uri": "04ef30c7-450c-490a-aece-540a1011d199_widget-4"
+                                "uri": "f3ad19da-f354-4e32-ad2d-302102a16969"
                             }
                         }
                     ],
@@ -184,15 +196,234 @@
             ],
             "type": "IDashboardLayout"
         },
+        "parameters": [],
         "ref": { "identifier": "adb4fefa-c5ad-410e-bb2c-d6933e0ec7a0", "type": "analyticalDashboard" },
         "shareStatus": "shared",
+        "tabs": [
+            {
+                "attributeFilterConfigs": [
+                    {
+                        "displayAsLabel": { "identifier": "label.f_activity.subject", "type": "displayForm" },
+                        "localIdentifier": "4436376372e7468b81b327dca9b65ec1"
+                    }
+                ],
+                "filterContext": {
+                    "description": "",
+                    "filters": [
+                        {
+                            "attributeFilter": {
+                                "attributeElements": { "uris": [] },
+                                "displayForm": {
+                                    "identifier": "f_owner.department_id",
+                                    "type": "displayForm"
+                                },
+                                "localIdentifier": "34b4386e227544b39ed0978791b8bd50",
+                                "negativeSelection": true,
+                                "selectionMode": "multi"
+                            }
+                        },
+                        {
+                            "attributeFilter": {
+                                "attributeElements": { "uris": [] },
+                                "displayForm": {
+                                    "identifier": "attr.f_activity.activity",
+                                    "type": "displayForm"
+                                },
+                                "localIdentifier": "4436376372e7468b81b327dca9b65ec1",
+                                "negativeSelection": true,
+                                "selectionMode": "multi"
+                            }
+                        }
+                    ],
+                    "identifier": "292a9f43-6562-40e4-bd06-82b07fc0e0c4",
+                    "ref": { "identifier": "292a9f43-6562-40e4-bd06-82b07fc0e0c4", "type": "filterContext" },
+                    "title": "filterContext",
+                    "uri": "/api/v1/entities/workspaces/referenceworkspace/filterContexts/292a9f43-6562-40e4-bd06-82b07fc0e0c4"
+                },
+                "layout": {
+                    "sections": [
+                        {
+                            "header": {},
+                            "items": [
+                                {
+                                    "size": { "xl": { "gridHeight": 8, "gridWidth": 2 } },
+                                    "type": "IDashboardLayoutItem",
+                                    "widget": {
+                                        "dateDataSet": {
+                                            "identifier": "dt_closedate_timestamp",
+                                            "type": "dataSet"
+                                        },
+                                        "description": "",
+                                        "drills": [],
+                                        "identifier": "f013cc41-8347-4909-b453-da49b8a0e2bf",
+                                        "ignoreDashboardFilters": [],
+                                        "insight": {
+                                            "identifier": "04b8cd47-35d6-4e82-b24d-7a98647e0374",
+                                            "type": "insight"
+                                        },
+                                        "localIdentifier": "f013cc41-8347-4909-b453-da49b8a0e2bf",
+                                        "properties": {},
+                                        "ref": { "identifier": "f013cc41-8347-4909-b453-da49b8a0e2bf" },
+                                        "title": "Amount",
+                                        "type": "insight",
+                                        "uri": "f013cc41-8347-4909-b453-da49b8a0e2bf"
+                                    }
+                                }
+                            ],
+                            "type": "IDashboardLayoutSection"
+                        },
+                        {
+                            "header": {},
+                            "items": [
+                                {
+                                    "size": { "xl": { "gridHeight": 22, "gridWidth": 12 } },
+                                    "type": "IDashboardLayoutItem",
+                                    "widget": {
+                                        "dateDataSet": {
+                                            "identifier": "dt_closedate_timestamp",
+                                            "type": "dataSet"
+                                        },
+                                        "description": "",
+                                        "drills": [],
+                                        "identifier": "1c349549-f7f1-4d8b-a225-420bcf7b5c3a",
+                                        "ignoreDashboardFilters": [],
+                                        "insight": {
+                                            "identifier": "f615b2cd-024c-4cc8-9db9-b6f08150b0b3",
+                                            "type": "insight"
+                                        },
+                                        "localIdentifier": "1c349549-f7f1-4d8b-a225-420bcf7b5c3a",
+                                        "properties": {},
+                                        "ref": { "identifier": "1c349549-f7f1-4d8b-a225-420bcf7b5c3a" },
+                                        "title": "Simple Sorted Table",
+                                        "type": "insight",
+                                        "uri": "1c349549-f7f1-4d8b-a225-420bcf7b5c3a"
+                                    }
+                                }
+                            ],
+                            "type": "IDashboardLayoutSection"
+                        },
+                        {
+                            "header": {},
+                            "items": [
+                                {
+                                    "size": { "xl": { "gridHeight": 22, "gridWidth": 6 } },
+                                    "type": "IDashboardLayoutItem",
+                                    "widget": {
+                                        "dateDataSet": {
+                                            "identifier": "dt_closedate_timestamp",
+                                            "type": "dataSet"
+                                        },
+                                        "description": "",
+                                        "drills": [],
+                                        "identifier": "670e3419-5450-4831-adcf-af2fc82fa489",
+                                        "ignoreDashboardFilters": [],
+                                        "insight": {
+                                            "identifier": "f615b2cd-024c-4cc8-9db9-b6f08150b0b3",
+                                            "type": "insight"
+                                        },
+                                        "localIdentifier": "670e3419-5450-4831-adcf-af2fc82fa489",
+                                        "properties": {},
+                                        "ref": { "identifier": "670e3419-5450-4831-adcf-af2fc82fa489" },
+                                        "title": "Simple Sorted Table",
+                                        "type": "insight",
+                                        "uri": "670e3419-5450-4831-adcf-af2fc82fa489"
+                                    }
+                                },
+                                {
+                                    "size": { "xl": { "gridHeight": 22, "gridWidth": 6 } },
+                                    "type": "IDashboardLayoutItem",
+                                    "widget": {
+                                        "dateDataSet": {
+                                            "identifier": "dt_closedate_timestamp",
+                                            "type": "dataSet"
+                                        },
+                                        "description": "",
+                                        "drills": [],
+                                        "identifier": "821f6c9d-ce02-4df1-8d07-bd8699f2a30f",
+                                        "ignoreDashboardFilters": [],
+                                        "insight": {
+                                            "identifier": "b2cfe70f-59a6-4b04-b7ca-f01c8e47df0a",
+                                            "type": "insight"
+                                        },
+                                        "localIdentifier": "821f6c9d-ce02-4df1-8d07-bd8699f2a30f",
+                                        "properties": {},
+                                        "ref": { "identifier": "821f6c9d-ce02-4df1-8d07-bd8699f2a30f" },
+                                        "title": "Test insight",
+                                        "type": "insight",
+                                        "uri": "821f6c9d-ce02-4df1-8d07-bd8699f2a30f"
+                                    }
+                                }
+                            ],
+                            "type": "IDashboardLayoutSection"
+                        },
+                        {
+                            "header": {},
+                            "items": [
+                                {
+                                    "size": { "xl": { "gridHeight": 22, "gridWidth": 12 } },
+                                    "type": "IDashboardLayoutItem",
+                                    "widget": {
+                                        "dateDataSet": {
+                                            "identifier": "dt_closedate_timestamp",
+                                            "type": "dataSet"
+                                        },
+                                        "description": "",
+                                        "drills": [
+                                            {
+                                                "localIdentifier": "c747290775824416949e0d8a31c3129f",
+                                                "origin": {
+                                                    "attribute": {
+                                                        "localIdentifier": "71155ff09d254ecc9265d67f5e6ee37f"
+                                                    },
+                                                    "type": "drillFromAttribute"
+                                                },
+                                                "target": {
+                                                    "displayForm": {
+                                                        "identifier": "label.f_opportunity.opportunity.name",
+                                                        "type": "displayForm"
+                                                    },
+                                                    "hyperlinkDisplayForm": {
+                                                        "identifier": "label.f_opportunity.opportunity.sfdcurl",
+                                                        "type": "displayForm"
+                                                    }
+                                                },
+                                                "transition": "new-window",
+                                                "type": "drillToAttributeUrl"
+                                            }
+                                        ],
+                                        "identifier": "f3ad19da-f354-4e32-ad2d-302102a16969",
+                                        "ignoreDashboardFilters": [],
+                                        "insight": {
+                                            "identifier": "7837806a-a406-4dcd-a8a2-902c64587e63",
+                                            "type": "insight"
+                                        },
+                                        "localIdentifier": "f3ad19da-f354-4e32-ad2d-302102a16969",
+                                        "properties": {},
+                                        "ref": { "identifier": "f3ad19da-f354-4e32-ad2d-302102a16969" },
+                                        "title": "drillToAttributeUrl",
+                                        "type": "insight",
+                                        "uri": "f3ad19da-f354-4e32-ad2d-302102a16969"
+                                    }
+                                }
+                            ],
+                            "type": "IDashboardLayoutSection"
+                        }
+                    ],
+                    "type": "IDashboardLayout"
+                },
+                "localIdentifier": "366b0ab0-0aa3-46c9-a026-19df66fdb721",
+                "parameters": [],
+                "title": ""
+            }
+        ],
         "tags": [],
         "title": "Simple dashboard",
         "type": "IDashboard",
-        "updated": "2024-03-25 18:59",
+        "updated": "2026-12-10 18:09",
         "uri": "/api/v1/entities/workspaces/referenceworkspace/analyticalDashboards/adb4fefa-c5ad-410e-bb2c-d6933e0ec7a0"
     },
     "references": {
+        "dataSets": [],
         "insights": [
             {
                 "insight": {
@@ -457,6 +688,7 @@
                 }
             }
         ],
-        "plugins": []
+        "plugins": [],
+        "unavailable": []
     }
 }

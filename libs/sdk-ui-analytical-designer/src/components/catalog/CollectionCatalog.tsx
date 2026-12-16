@@ -3,10 +3,12 @@
 import { useMemo } from "react";
 
 import { useIntl } from "react-intl";
+import { useSelector } from "react-redux";
 
-import { type ICatalogCollectionRoot, serializeObjRef } from "@gooddata/sdk-model";
+import { type ICatalogCollectionRoot } from "@gooddata/sdk-model";
 import { buildCatalogCollectionTree, searchCatalogCollectionTree } from "@gooddata/sdk-ui-ext";
 
+import { getCatalogCollectionTypes } from "../../store/catalog_collection/catalog_collection_selectors.js";
 import { type IOrganizedCatalogItem } from "../../typings/catalog.js";
 
 import { CatalogList } from "./CatalogList.js";
@@ -65,10 +67,10 @@ function useCollectionSearchResults(
     const { tree, openFolderKeys } = catalogSearch.shouldUnavailableItemsBeVisible
         ? allSearch
         : availableSearch;
-    const hiddenItemsCount = allSearch.itemKeys.size - availableSearch.itemKeys.size;
+    const hiddenItemsCount = allSearch.itemCount - availableSearch.itemCount;
     const relatedItems = useMemo(
-        () => listProps.relatedItems.filter((item) => !allSearch.itemKeys.has(serializeObjRef(item.ref))),
-        [listProps.relatedItems, allSearch.itemKeys],
+        () => listProps.relatedItems.filter((item) => !allSearch.hasItem(item.ref)),
+        [listProps.relatedItems, allSearch],
     );
 
     return {
@@ -84,7 +86,11 @@ function useCollectionTreeSearch(
     items: ReadonlyArray<IOrganizedCatalogItem>,
     query: string,
 ) {
-    const tree = useMemo(() => buildCatalogCollectionTree(collection, items), [collection, items]);
+    const types = useSelector(getCatalogCollectionTypes);
+    const tree = useMemo(
+        () => buildCatalogCollectionTree(collection, items, types),
+        [collection, items, types],
+    );
     return useMemo(
         () => searchCatalogCollectionTree(tree, createCatalogSearchPredicate(query)),
         [tree, query],

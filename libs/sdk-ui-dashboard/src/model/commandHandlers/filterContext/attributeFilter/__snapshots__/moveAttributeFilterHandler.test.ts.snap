@@ -53,7 +53,7 @@ exports[`moveAttributeFilterHandler > should set the attribute selection in stat
       "uris": [],
     },
     "displayForm": {
-      "identifier": "label.f_activity.subject",
+      "identifier": "attr.f_activity.activity",
       "type": "displayForm",
     },
     "localIdentifier": Any<String>,

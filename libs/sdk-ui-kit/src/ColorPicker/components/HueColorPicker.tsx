@@ -1,4 +1,4 @@
-// (C) 2007-2025 GoodData Corporation
+// (C) 2007-2026 GoodData Corporation
 
 /**
  * Copyright (c) 2015 Case Sandberg
@@ -82,7 +82,6 @@ export const HueColorPicker = memo(function HueColorPicker({ initColor, onChange
 
     return (
         <div
-            role="hue-picker"
             className="hue-picker hue-horizontal s-hue-picker"
             ref={hueContainer}
             onMouseDown={handleMouseDown}

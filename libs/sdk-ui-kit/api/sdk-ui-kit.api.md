@@ -6251,6 +6251,8 @@ export interface IUiAsyncTableEmptyStateProps {
 
 // @internal (undocumented)
 export interface IUiAsyncTableFilter {
+    buttonProps?: UiAsyncTableFilterButtonProps;
+    hasAllOption?: boolean;
     // (undocumented)
     isMultiSelect?: boolean;
     // (undocumented)
@@ -8016,6 +8018,29 @@ export interface IUiModalDialogProps {
     size?: UiModalDialogSize;
     variant?: "default" | "confirmation";
     width?: number;
+}
+
+// @internal (undocumented)
+export type IUiMultiValueInputAccessibilityConfig = Pick<IAccessibilityConfigBase, "ariaLabelledBy" | "ariaDescribedBy">;
+
+// @internal
+export interface IUiMultiValueInputProps {
+    accessibilityConfig?: IUiMultiValueInputAccessibilityConfig;
+    autocompleteOptions?: string[];
+    autoFocus?: boolean;
+    dataTestId?: string;
+    emptyValueLabel?: string;
+    hasError?: boolean;
+    hasMoreAutocompleteOptions?: boolean;
+    hasWarning?: boolean;
+    inputId?: string;
+    isAutocompleteLoading?: boolean;
+    isDisabled?: boolean;
+    onAutocompleteSearch?: (searchString: string) => void;
+    onBlur?: FocusEventHandler<HTMLInputElement>;
+    onValuesChange?: (values: Array<string | null>) => void;
+    placeholder?: string;
+    values: Array<string | null>;
 }
 
 // @internal (undocumented)
@@ -10279,6 +10304,9 @@ export function UiAsyncTableEmptyState(input: IUiAsyncTableEmptyStateProps): JSX
 // @internal (undocumented)
 export function UiAsyncTableFilter(props: IUiAsyncTableFilterProps): JSX.Element;
 
+// @internal
+export type UiAsyncTableFilterButtonProps = Pick<IUiButtonProps, "id" | "size" | "variant" | "iconBefore" | "iconBeforeSize" | "iconAfter" | "iconAfterSize" | "disableIconAnimation" | "badgeAfter" | "isDisabled" | "isPending" | "tooltip" | "maxWidth" | "dataId" | "dataTestId" | "tabIndex" | "autoFocus" | "accessibilityConfig">;
+
 // @internal (undocumented)
 export const UiAsyncTableMenuColumnWidth = 55;
 
@@ -10545,6 +10573,9 @@ export function UiModalDialog(input: IUiModalDialogProps): JSX.Element | null;
 
 // @internal
 export type UiModalDialogSize = "default" | "large";
+
+// @internal
+export function UiMultiValueInput(props: IUiMultiValueInputProps): JSX.Element;
 
 // @internal (undocumented)
 export function UiNavigationBypass(input: IUiNavigationBypassProps): JSX.Element;

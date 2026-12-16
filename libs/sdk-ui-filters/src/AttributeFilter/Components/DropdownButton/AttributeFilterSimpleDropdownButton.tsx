@@ -1,4 +1,4 @@
-// (C) 2022-2025 GoodData Corporation
+// (C) 2022-2026 GoodData Corporation
 
 import cx from "classnames";
 import { useIntl } from "react-intl";
@@ -107,7 +107,7 @@ export function AttributeFilterSimpleDropdownButtonWithSelection({
                         ) : null}
                     </div>
                 </span>
-                <span className={icoClassNames} role="button-icon"></span>
+                <span className={icoClassNames} aria-hidden="true"></span>
             </button>
         </div>
     );

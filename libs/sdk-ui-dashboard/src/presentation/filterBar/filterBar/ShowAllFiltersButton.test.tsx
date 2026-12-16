@@ -39,22 +39,21 @@ describe("ShowAllFiltersButton", () => {
         expect(button).not.toHaveAttribute("aria-hidden");
     });
 
-    it("toggles with Enter and Space and keeps focus on the same button", async () => {
+    it("toggles with Enter and Space and replaces the button element", async () => {
         renderButton();
         const user = userEvent.setup();
 
-        const button = screen.getByRole("button", { name: "Show all" });
-        button.focus();
+        const showAll = screen.getByRole("button", { name: "Show all" });
+        showAll.focus();
 
         await user.keyboard("{Enter}");
-        expect(screen.getByRole("button", { name: "Show less" })).toBe(button);
-        expect(button).toHaveAttribute("aria-expanded", "true");
-        expect(button).toHaveFocus();
+        const showLess = screen.getByRole("button", { name: "Show less" });
+        expect(showLess).not.toBe(showAll);
+        expect(showLess).toHaveAttribute("aria-expanded", "true");
 
+        showLess.focus();
         await user.keyboard(" ");
-        expect(screen.getByRole("button", { name: "Show all" })).toBe(button);
-        expect(button).toHaveAttribute("aria-expanded", "false");
-        expect(button).toHaveFocus();
+        expect(screen.getByRole("button", { name: "Show all" })).toHaveAttribute("aria-expanded", "false");
     });
 
     it("renders nothing when not visible", () => {

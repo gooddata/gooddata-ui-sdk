@@ -1,4 +1,5 @@
-// (C) 2019-2025 GoodData Corporation
+// (C) 2019-2026 GoodData Corporation
+
 import { type IDrillEventIntersectionElement } from "@gooddata/sdk-ui";
 
 import { type DrilldownEventObject, type Point } from "../../lib/index.js";
@@ -11,6 +12,6 @@ export interface IHighchartsPointObject extends Point {
     target?: number; // is missing in HCH's interface
 }
 
-export function isGroupHighchartsDrillEvent(event: DrilldownEventObject): boolean {
+export function isGroupHighchartsDrillEvent(event: Pick<DrilldownEventObject, "points">): boolean {
     return !!event.points;
 }

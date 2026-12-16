@@ -5,7 +5,6 @@ import { useCallback, useState } from "react";
 import { useSelector } from "react-redux";
 
 import { getCatalogGroupsExpanded } from "../../../selectors/feature_flag_selector.js";
-import { CATCH_ALL_KEY } from "../CollectionTreeRows.js";
 
 export function useCollectionExpand(query: string, openFolderKeys: ReadonlySet<string>) {
     const defaultExpanded = useSelector(getCatalogGroupsExpanded);
@@ -23,8 +22,7 @@ export function useCollectionExpand(query: string, openFolderKeys: ReadonlySet<s
 
     const isFolderExpanded = useCallback(
         (folderKey: string) =>
-            toggles[folderKey] ??
-            (isSearch ? folderKey === CATCH_ALL_KEY || openFolderKeys.has(folderKey) : defaultExpanded),
+            toggles[folderKey] ?? (isSearch ? openFolderKeys.has(folderKey) : defaultExpanded),
         [toggles, isSearch, openFolderKeys, defaultExpanded],
     );
 

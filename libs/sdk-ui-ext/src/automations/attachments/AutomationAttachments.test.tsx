@@ -44,6 +44,25 @@ const layoutWithTabs: IAttachmentsDashboardLayout = {
     restrictedInsightIds: [],
 };
 
+const layoutWithUntitledTab: IAttachmentsDashboardLayout = {
+    tabs: [
+        { id: "t1", title: "Overview", widgetIds: ["w1"] },
+        { id: "t2", title: "", widgetIds: ["w2"] },
+    ],
+    widgetVisualizationTypes: {},
+    visualizationTypes: {},
+    restrictedWidgetIds: [],
+    restrictedInsightIds: [],
+};
+
+const layoutWithBlankTab: IAttachmentsDashboardLayout = {
+    ...layoutWithUntitledTab,
+    tabs: [
+        { id: "t1", title: "Overview", widgetIds: ["w1"] },
+        { id: "t2", title: "   ", widgetIds: ["w2"] },
+    ],
+};
+
 const layoutWithoutTabs: IAttachmentsDashboardLayout = {
     tabs: [{ id: "", title: "", widgetIds: ["w1", "w2"] }],
     widgetVisualizationTypes: {},
@@ -222,6 +241,26 @@ describe("AutomationAttachments", () => {
         const dialog = await screen.findByRole("dialog", { name: "Attachments (5)" });
         await waitFor(() => expect(headings(dialog)).toEqual(["Dashboard", "Overview", "Regions"]));
         expect(itemsOf(dialog, "Regions")).toHaveLength(1);
+    });
+
+    it("names the group of a tab without a title as in the tab bar", async () => {
+        const { user } = renderAttachments(portfolioPack, loaderOf(layoutWithUntitledTab));
+
+        await user.click(screen.getByRole("button", { name: "5 attachments. Show attachments" }));
+
+        const dialog = await screen.findByRole("dialog", { name: "Attachments (5)" });
+        await waitFor(() => expect(headings(dialog)).toEqual(["Dashboard", "Overview", "Untitled tab"]));
+        expect(itemsOf(dialog, "Untitled tab")).toHaveLength(1);
+    });
+
+    it("names the group of a tab with a blank title like item lines with a blank title", async () => {
+        const { user } = renderAttachments(portfolioPack, loaderOf(layoutWithBlankTab));
+
+        await user.click(screen.getByRole("button", { name: "5 attachments. Show attachments" }));
+
+        const dialog = await screen.findByRole("dialog", { name: "Attachments (5)" });
+        await waitFor(() => expect(headings(dialog)).toEqual(["Dashboard", "Overview", "Untitled tab"]));
+        expect(itemsOf(dialog, "Untitled tab")).toHaveLength(1);
     });
 
     it("names the widget of a widget schedule", async () => {

@@ -284,12 +284,17 @@ interface IRichTextViewProps {
 
 const imageStyle = { maxWidth: "100%" };
 
-function ImageComponent(props: ImgHTMLAttributes<HTMLImageElement>) {
-    return <img style={imageStyle} {...props} />;
+function ImageComponent({ alt = "", ...props }: ImgHTMLAttributes<HTMLImageElement>) {
+    // Markdown authors supply alt via `![alt](src)`; without it the image is treated as decorative.
+    return <img style={imageStyle} alt={alt} {...props} />;
 }
 
-function AnchorComponent(props: AnchorHTMLAttributes<HTMLAnchorElement>) {
-    return <a target="_blank" rel="noopener noreferrer" {...props} />;
+function AnchorComponent({ children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
+    return (
+        <a target="_blank" rel="noopener noreferrer" {...props}>
+            {children}
+        </a>
+    );
 }
 
 function RichTextView({

@@ -66,7 +66,7 @@ export {
 export {
     type CatalogCollectionTreeNode,
     type ICatalogCollectionPlacedObject,
-    type ICatalogCollectionTree,
+    type ICatalogCollectionTreeCatchAll,
     type ICatalogCollectionTreeFolder,
     buildCatalogCollectionTree,
 } from "./catalogCollection/buildCatalogCollectionTree.js";

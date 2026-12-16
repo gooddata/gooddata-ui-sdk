@@ -90,7 +90,7 @@ export const FilterLabel: NamedExoticComponent<IFilterLabelProps> = memo(functio
     }, [selection, isAllSelected]);
 
     return (
-        <div role="attribute-filter-label" className="adi-attribute-filter-label s-attribute-filter-label">
+        <div className="adi-attribute-filter-label s-attribute-filter-label">
             <span className="label" ref={labelRef}>
                 {renderTitle}
                 {renderSelectedElements}

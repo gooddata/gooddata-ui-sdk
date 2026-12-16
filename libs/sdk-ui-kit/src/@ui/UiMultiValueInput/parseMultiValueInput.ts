@@ -4,15 +4,16 @@
  * Parses comma-separated and newline-separated input into a list of values.
  * Supports double-quoted strings for values that contain commas.
  * Use backslash to escape a quote character (\") or a backslash itself (\\), both inside and outside quotes.
- * When a value equals emptyValueDisplay (e.g. "(empty value)"), it is converted to null.
+ * When emptyValueLabel is provided and a value equals it (e.g. "(empty value)"), it is converted to null.
+ * Without emptyValueLabel, no value is converted to null.
  * When a value is an explicit empty quoted string (""), it is stored as an empty string.
  *
  * @param input - Raw input string (e.g. `"Berlin, Prague, (empty value)"` or `"Berlin\nPrague"`)
- * @param emptyValueDisplay - Localized string for empty value (e.g. "(empty value)"). When a parsed token equals this, result is null.
+ * @param emptyValueLabel - Optional localized string for empty value (e.g. "(empty value)"). When a parsed token equals this, result is null.
  * @returns Array of parsed values (strings or null)
  * @internal
  */
-export function parseArbitraryValues(input: string, emptyValueDisplay: string): Array<string | null> {
+export function parseMultiValueInput(input: string, emptyValueLabel?: string): Array<string | null> {
     const result: Array<string | null> = [];
     let current = "";
     let inQuotes = false;
@@ -53,7 +54,7 @@ export function parseArbitraryValues(input: string, emptyValueDisplay: string): 
             hadQuotes = true;
             inQuotes = true;
         } else if (isDelimiterCharacter(char)) {
-            pushValue(result, current, hadQuotes, emptyValueDisplay);
+            pushValue(result, current, hadQuotes, emptyValueLabel);
             current = "";
             hadQuotes = false;
         } else {
@@ -61,7 +62,7 @@ export function parseArbitraryValues(input: string, emptyValueDisplay: string): 
         }
     }
 
-    pushValue(result, current, hadQuotes, emptyValueDisplay);
+    pushValue(result, current, hadQuotes, emptyValueLabel);
 
     return result;
 }
@@ -70,11 +71,11 @@ function pushValue(
     result: Array<string | null>,
     raw: string,
     hadQuotes: boolean,
-    emptyValueDisplay: string,
+    emptyValueLabel: string | undefined,
 ): void {
     const trimmed = raw.trim();
     if (trimmed) {
-        result.push(trimmed === emptyValueDisplay ? null : trimmed);
+        result.push(trimmed === emptyValueLabel ? null : trimmed);
     } else if (hadQuotes) {
         // User typed "" explicitly — store as real empty string
         result.push("");

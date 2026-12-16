@@ -72,7 +72,18 @@ export type OrganizationConversationsSort =
     | "-tokens";
 
 /**
+ * Feedback the user gave on a conversation's answers: positive or negative on any answer, or none on every answer.
+ *
+ * @alpha
+ */
+export type OrganizationConversationsFeedback = "positive" | "negative" | "none";
+
+/**
  * Filter of the organization's AI conversations, shared by the list and its summary.
+ *
+ * @remarks
+ * The conditions combine: a conversation matches when it meets all of them. Within one list, such as
+ * `workspaceIds`, it matches any of the values. An omitted or empty list does not narrow the conversations.
  *
  * @alpha
  */
@@ -86,6 +97,41 @@ export interface IOrganizationConversationsFilter {
      * End of the period, as an ISO 8601 date-time. The backend uses the current time when omitted.
      */
     updatedTo?: string;
+
+    /**
+     * Workspaces the conversations belong to.
+     */
+    workspaceIds?: string[];
+
+    /**
+     * Agents that answered at least one question of the conversation.
+     */
+    agentIds?: string[];
+
+    /**
+     * Users who own the conversations.
+     */
+    userIds?: string[];
+
+    /**
+     * Names of skills at least one answer of the conversation used.
+     */
+    skills?: string[];
+
+    /**
+     * Tags organization admins added to the conversations.
+     */
+    tags?: string[];
+
+    /**
+     * Feedback the user gave on the conversation's answers.
+     */
+    feedback?: OrganizationConversationsFeedback;
+
+    /**
+     * Words that must all appear in the conversation's name or in one of its questions or answers.
+     */
+    search?: string;
 }
 
 /**

@@ -2,13 +2,13 @@
 
 import Highcharts from "highcharts/esm/highcharts.js";
 import "highcharts/esm/modules/accessibility.js";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { createIntlMock } from "@gooddata/sdk-ui";
 
 import { getPointValueDescription } from "./commonConfiguration.js";
 import { getHighchartsOptions } from "./highChartsCreators.js";
-import { makeCtx } from "./highchartsOptions.test.utils.js";
+import { makeCtx, makeDrillConfig } from "./highchartsOptions.test.utils.js";
 
 describe("getPointValueDescription", () => {
     const intl = createIntlMock();
@@ -52,27 +52,33 @@ describe("getPointValueDescription", () => {
     });
 });
 
-describe("custom tooltip description of a Highcharts chart", () => {
+function createCustomTooltipChart(onDrill = vi.fn<() => void>()) {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const { chart: chartOptions } = getHighchartsOptions(
+        makeCtx({
+            chartOptions: { type: "column", data: { series: [] } },
+            chartConfig: {
+                type: "column",
+                customTooltip: { enabled: true, content: "Tier: Gold", placement: "above" },
+            },
+            drillConfig: makeDrillConfig({ onDrill }),
+        }),
+    );
+    const chart = new Highcharts.Chart(host, {
+        chart: { events: chartOptions?.events },
+        series: [{ type: "column", data: [1, 2] }],
+    });
+    onTestFinished(() => {
+        chart.destroy();
+        host.remove();
+    });
+    return chart;
+}
+
+describe("custom tooltip of a Highcharts chart", () => {
     it("describes the focused data point by the custom tooltip text", () => {
-        const host = document.createElement("div");
-        document.body.appendChild(host);
-        const { chart: chartOptions } = getHighchartsOptions(
-            makeCtx({
-                chartOptions: { type: "column", data: { series: [] } },
-                chartConfig: {
-                    type: "column",
-                    customTooltip: { enabled: true, content: "Tier: Gold", placement: "above" },
-                },
-            }),
-        );
-        const chart = new Highcharts.Chart(host, {
-            chart: { events: chartOptions?.events },
-            series: [{ type: "column", data: [1, 2] }],
-        });
-        onTestFinished(() => {
-            chart.destroy();
-            host.remove();
-        });
+        const chart = createCustomTooltipChart();
         // happy-dom does not lay out the chart, so the point does not get its element drawn
         const point = chart.series[0].points[1];
         point.graphic = chart.renderer.rect(0, 0, 10, 10).attr({ tabindex: -1 }).add();
@@ -81,5 +87,51 @@ describe("custom tooltip description of a Highcharts chart", () => {
 
         const descriptionId = point.graphic.element.getAttribute("aria-describedby");
         expect(descriptionId && document.getElementById(descriptionId)?.textContent).toBe("Tier: Gold.");
+    });
+
+    it("moves focus from the focused data point to the link in its custom tooltip on Tab", () => {
+        const chart = createCustomTooltipChart();
+        const point = chart.series[0].points[1];
+        point.graphic = chart.renderer.rect(0, 0, 10, 10).attr({ tabindex: -1 }).add();
+        point.highlight();
+        // happy-dom does not lay out the chart, so Highcharts cannot show the tooltip of the point
+        const tooltipContainer = document.createElement("div");
+        tooltipContainer.innerHTML = '<a href="https://example.com">Details</a>';
+        document.body.appendChild(tooltipContainer);
+        onTestFinished(() => tooltipContainer.remove());
+        Object.assign(chart.tooltip, { isHidden: false, container: tooltipContainer });
+
+        point.graphic.element.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }),
+        );
+
+        expect(document.activeElement?.textContent).toBe("Details");
+    });
+
+    it("shows the custom tooltip of a tapped drillable point before it drills", () => {
+        const onDrill = vi.fn<() => void>();
+        const chart = createCustomTooltipChart(onDrill);
+        const point = chart.series[0].points[1];
+        const tapToDrill = () => {
+            chart.container.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" }));
+            // happy-dom does not lay out the chart, so Highcharts cannot show the tooltip on touchstart
+            chart.hoverPoint = point;
+            Object.assign(chart.tooltip, { isHidden: false });
+            Highcharts.fireEvent(chart, "drilldown", { point, originalEvent: new MouseEvent("click") });
+        };
+
+        // drill events are debounced
+        vi.useFakeTimers();
+        onTestFinished(() => {
+            vi.useRealTimers();
+        });
+
+        tapToDrill();
+        vi.runAllTimers();
+        expect(onDrill).not.toHaveBeenCalled();
+
+        tapToDrill();
+        vi.runAllTimers();
+        expect(onDrill).toHaveBeenCalledTimes(1);
     });
 });

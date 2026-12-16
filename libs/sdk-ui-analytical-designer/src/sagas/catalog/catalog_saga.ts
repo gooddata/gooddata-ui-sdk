@@ -79,6 +79,7 @@ import {
     toggleUnavailableItemsVisibility,
 } from "../../store/catalog/catalog_store_actions.js";
 import { setCatalogCollectionResolution } from "../../store/catalog_collection/catalog_collection_actions.js";
+import { getCatalogCollectionTypes } from "../../store/catalog_collection/catalog_collection_selectors.js";
 import { getFeatureFlagsState } from "../../store/feature_flags/feature_flags_selectors.js";
 import { loadDetailParts } from "../../utils/catalog_details_loader_api.js";
 import { getRouteParams } from "../../utils/location.js";
@@ -264,17 +265,13 @@ export function* loadCatalogItemsAndGroups() {
 export function* loadCatalogCollectionResolution() {
     const projectId: ReturnType<typeof getProjectId> = yield select(getProjectId);
     const settings: ReturnType<typeof getFeatureFlagsState> = yield select(getFeatureFlagsState);
-    const isComputedAttributesEnabled: ReturnType<typeof enableComputedAttributes> =
-        yield select(enableComputedAttributes);
+    const types: ReturnType<typeof getCatalogCollectionTypes> = yield select(getCatalogCollectionTypes);
 
     const resolution: SagaReturnType<typeof loadCatalogCollection> = yield call(loadCatalogCollection, {
         backend,
         workspace: projectId,
         surface: "adContextPanel",
-        // The backend rejects the whole request for computedAttribute when the flag is off.
-        types: isComputedAttributesEnabled
-            ? ["attribute", "computedAttribute", "fact", "measure"]
-            : ["attribute", "fact", "measure"],
+        types,
         settings,
     });
 

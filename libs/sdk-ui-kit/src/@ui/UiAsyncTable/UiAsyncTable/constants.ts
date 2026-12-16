@@ -28,7 +28,8 @@ export const MENU_COLUMN_WIDTH_LARGE = 65;
 export const SKELETON_ITEM_HEIGHT = 14;
 export const SKELETON_ITEM_GAP = 0;
 
-export const FILTER_ITEMS_OFFSET = 10;
+// The "All" option row is taller, to make room for the line under it.
+export const FILTER_ALL_OPTION_DIVIDER_HEIGHT = 10;
 
 /**
  * @internal

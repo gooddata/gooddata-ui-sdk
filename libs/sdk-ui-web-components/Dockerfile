@@ -5,6 +5,15 @@
 # !!! Do not change base image to Alpine flavors due to compliance reasons !!!
 FROM 020413372491.dkr.ecr.us-east-1.amazonaws.com/pullthrough/docker.io/nginx/nginx-unprivileged:1.31.10@sha256:7927738224266bab96cffa83e8dd1c97c9a31322195671c3654323dd240a8f77
 
+# publish-docker-image.sh passes the ISO week here. A new week invalidates the build cache,
+# so apt-get upgrade runs again and picks up fixed OS packages of the pinned base image.
+ARG OS_PACKAGES_REFRESHED=unset
+USER 0
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && \
+    apt-get clean -y && \
+    rm -rf /var/lib/apt/lists/*
+
 # BEGIN OF Mastercard security compliance - do not alter or remove
 USER 0
 RUN /usr/bin/rm -rf /etc/crontab /etc/cron.d /etc/cron.hourly /etc/cron.daily /etc/cron.weekly /etc/cron.monthly ; \

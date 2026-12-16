@@ -28,6 +28,7 @@ import {
     isUiAbsoluteGranularityDateFilterForm,
     isUiPeriodPreset,
 } from "@gooddata/sdk-ui-filters";
+import { getInitialAbsoluteFormOption } from "@gooddata/sdk-ui-filters/internal";
 
 import { type IDecoratedDateDataset } from "../../../../models/decorated_date_dataset.js";
 import { type IDateDatasetRefWithGranularities } from "../../../../typings/datasets.js";
@@ -238,6 +239,12 @@ export function PresetsSection({
                 onUserChange({ filterOption: correctedOption, excludeCurrentPeriod: false });
             } else if (isStaticPeriodOption(newlySelectedPreset) && isStaticPeriodOption(openedOption)) {
                 onUserChange({ filterOption: openedOption, excludeCurrentPeriod: false });
+            } else if (isAbsoluteDateFilterForm(newlySelectedPreset)) {
+                const initialOption = getInitialAbsoluteFormOption({
+                    absoluteForm: newlySelectedPreset,
+                    granularityTabsShown: absoluteGranularities.length > 0,
+                });
+                onUserChange({ filterOption: initialOption, excludeCurrentPeriod: false });
             } else {
                 onUserChange({ filterOption: newlySelectedPreset, excludeCurrentPeriod: false });
             }

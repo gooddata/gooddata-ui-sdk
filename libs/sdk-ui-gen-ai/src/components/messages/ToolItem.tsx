@@ -30,7 +30,7 @@ export function ToolItemComponent(_: ToolItemProps) {
     //             {intl.formatMessage({ id: "gd.gen-ai.message.label.tool" })}
     //         </span>
     //         <ConversationItemContents
-    //             role="tool"
+    //             messageRole="tool"
     //             isLast={isLast}
     //             message={message}
     //             references={references}
