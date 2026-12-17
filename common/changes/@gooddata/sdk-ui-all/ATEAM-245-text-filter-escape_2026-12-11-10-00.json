@@ -1,1 +1,0 @@
-{"changes":[{"packageName":"@gooddata/sdk-ui-all","comment":"sdk-ui-filters: Pressing Escape in the values field of the text attribute filter now closes only the suggestion list and keeps the filter open.","type":"none"}],"packageName":"@gooddata/sdk-ui-all"}

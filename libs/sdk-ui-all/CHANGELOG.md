@@ -1,6 +1,175 @@
 # Change Log - @gooddata/sdk-ui-all
 
-This log was last generated on Thu, 10 Dec 2026 12:28:52 GMT and should not be manually modified.
+This log was last generated on Thu, 17 Dec 2026 09:07:38 GMT and should not be manually modified.
+
+## 11.73.0
+
+Thu, 17 Dec 2026 09:07:38 GMT
+
+### Updates
+
+- sdk-ui-kit: The full-text tooltip of a truncated label now also opens when its focusable parent gets keyboard focus, stays open while the pointer is over it, and closes with Escape.
+- sdk-ui-dashboard: The General and Filters tabs of the scheduled export dialog now control a tab panel that screen readers announce with the tab name.
+- sdk-ui-gen-ai: Closing Recent conversations returns focus to its button, selecting a conversation moves focus to the message input, and Escape closes only the list or the open action menu.
+- sdk-ui-gen-ai: The AI Assistant side panel is a named landmark, and its triggers announce a dialog only when the assistant opens as a dialog.
+- sdk-ui-kit: Virtual lists and dropdown lists without an explicit role are now exposed to assistive technology as a list of list items.
+- sdk-ui-kit: Keyboard users can now Tab through a popover opened from a drawer.
+- sdk-ui-ext: The attachments list of a scheduled export no longer shows the name of a widget when the dashboard references identify its visualization as one the user may not see.
+- sdk-ui-ext: The attachments list of a scheduled export now names an export stored with an empty title by the widget title in the dashboard, else by its file name, else as Untitled.
+- sdk-ui-dashboard: Saving a scheduled export no longer removes "all values" attribute filters from the exports of other widgets or the dashboard that the dialog does not edit.
+- sdk-ui-dashboard: With multiple attachments, saving an edited scheduled export keeps the "all values" attribute filters of the exports whose filters the dialog did not change.
+- gdc-home-ui: The actions menu of a user group and the bulk "Choose an action…" menu in Users & groups can now be used with the keyboard: the group button has an accessible name, arrow keys move between items, Enter activates an item, Escape closes the menu and returns focus to its button, and disabled items are announced as disabled.
+- sdk-ui-kit: Nested controls in paged virtual list rows now retain their native keyboard activation behavior, such as the data source actions menu button.
+- sdk-ui-dashboard: Applying a measure value filter now returns keyboard focus to the filter button.
+- sdk-ui-dashboard: A measure value filter with a deleted metric keeps keyboard focus on its button when the dropdown closes, and screen readers announce the error reason. sdk-ui-kit: UiControlButton accepts ariaDescribedBy; BubbleHoverTrigger hides its bubble when it gets disabled.
+- sdk-ui-kit: The AI Assistant button in the app header is named "AI Assistant" in both states, so screen readers announce its expanded state without an "Open" action.
+- sdk-ui-filters: Pressing Escape in the values field of the text attribute filter now closes only the suggestion list and keeps the filter open.
+- sdk-ui-kit: Tooltip-style buttons are no longer dimmed at rest and show a thicker underline on hover and focus.
+- sdk-ui-ext: Escape now closes the user and user group dialogs, and focus returns to the control that opened them or their Add dialogs.
+- sdk-ui-ext: The user dialog focus test waits until the dialog is shown before it looks for the Add to group button.
+- gdc-home-ui: The actions menu of a data source can now be used with the keyboard: its button announces that it opens a menu, arrow keys move between items, Enter activates an item, Escape closes the menu and returns focus to its button, and focus returns to the button after the Edit and Delete dialogs close. The list of data sources is a named list and no longer adds an unnamed tab stop. The data source actions tutorial comes right after its row's actions button in the Tab order, Got it returns focus to that button, and Learn more says that it opens a new tab. sdk-ui-kit: In UiPagedVirtualList, Escape, Enter and Space in a control inside a row no longer move focus to the list, and arrows, Home and End stay with a nested text field.
+- sdk-ui-kit: HeaderDataMenu buttons now expose the selected item to assistive technologies with aria-pressed.
+- sdk-backend-tiger: A scheduled export with a widget slide export created through the API without metadata.widget can now be saved from the schedule dialog.
+- sdk-ui-dashboard: In the scheduled export dialog, the first slide template can now be saved for an attachment that has no template stored.
+- sdk-ui-kit: Chips show their chevron and remove state on keyboard focus, and the scheduled export attachment pills no longer truncate short names or open their formats popover off-screen.
+- sdk-ui-kit: Expandable chips reserve the chevron space at rest, so hover or keyboard focus no longer truncates their label.
+- sdk-ui-dashboard: The accessible name of a scheduled export attachment now names every format the schedule sends, including formats hidden by workspace settings.
+- sdk-ui-dashboard: Screen readers now announce the new attachment count after an attachment is removed, added or changed in the scheduled export dialog.
+- sdk-ui-dashboard: The Create destination links in the scheduled export dialog and the alert tooltip now open the Alerts & exports settings page.
+- sdk-ui-ext, sdk-ui-dashboard: A user who cannot manage a scheduled export or an alert no longer opens it from the list or from a link, and the schedule dialog shows "You don't have access" instead of the title of a widget the user may not read.
+- sdk-ui-dashboard: Saving settings or a template for an unchecked attachment format in scheduled exports now checks that format, so the choice is applied.
+- sdk-ui-gen-ai: The new useGenAiStopResponse hook stops the running answer of the current conversation.
+- sdk-ui-dashboard: Editing a dashboard schedule whose export stores an empty filter list and no saved visible-filter metadata, such as one created through the API, no longer warns about invalid filters, and saving it keeps the export unfiltered. Schedules opened from a single widget still validate their filters.
+- sdk-ui-dashboard: The Add attachments picker of a scheduled export shows a divider only after the Dashboard group, not between the tab groups.
+- sdk-ui-kit: UiMultiValueInput accepts autoFocus.
+- sdk-ui-kit: New UiMultiValueInput, moved from the text filter's values input; its messages are now multiValueInput.*.
+- sdk-model, sdk-backend-tiger: New enableWorkspaceDevelopmentFilter feature flag, off by default.
+- sdk-embedding: Day, relative and All time date filters carry emptyValueHandling in setFilterContext, filterContextChanged and drill.
+- sdk-ui-analytical-designer: With `enableCatalogCollections` on and an active catalog collection, the catalog panel shows the fields in the folders of the collection.
+- sdk-model: Add `isCatalogCollectionFolder` and make `CatalogCollectionNode` generic over the object type.
+- sdk-ui-analytical-designer: With an active catalog collection, the catalog panel follows its `catchAll` setting. Fields in no folder show under "Ungrouped" when it is on and are hidden when it is off.
+- sdk-ui-analytical-designer: Collapse and search the folders of a catalog collection in the catalog panel
+- sdk-ui-dashboard: Stopped the dashboard filter bar from auto-expanding on keyboard focus.
+- sdk-ui-dashboard: Described the "Apply" button of the dashboard filter bar with its tooltip through `aria-describedby`.
+- sdk-ui-dashboard: Widened the "Filters" region to the whole dashboard filter bar, so that it includes the "Apply", "My views" and "Show all" buttons.
+- sdk-ui-dashboard: Connected the "Show all" button of the dashboard filter bar to the toolbar it expands through `aria-controls`, and made it reachable with Tab in Safari.
+- reference-workspace: Re-recorded the "Simple dashboard" with its Activity filter moved from the Subject label to the primary label of the attribute (Subject stays the label it shows), and added a recording of that primary label. The filter bar of this dashboard now renders in tests without the "displayForm is not primary" migration warning.
+- reference-workspace: Fixed the recording of the empty dashboard: its `ref` now matches its identifier and it has an empty layout. Tests can load it as recorded, without overriding either.
+- sdk-ui-dashboard: Fixed Shift+Tab into the dashboard filter bar always landing on the last filter, even after leaving the bar from one in the middle. Tab and Shift+Tab now return to the filter that had focus last, or to the first filter if none had it yet.
+- sdk-ui-dashboard: Hid the filters clipped by the collapsed dashboard filter bar from keyboard and assistive technology.
+- sdk-ui-dashboard: Moved focus to the first newly shown filter after "Show all" and announced the number of filters shown or hidden.
+- sdk-ui-dashboard: Fixed the collapsed dashboard filter bar staying on the row it was scrolled to.
+- sdk-ui-dashboard: Moved the "Show all" button of the dashboard filter bar before the "Apply" and "My views" buttons in the Tab order.
+- sdk-ui-dashboard: Fixed screen reader announcements of the dashboard filter bar: Tab into the bar, the "Show all" toggle, and draggable filters.
+- sdk-ui-dashboard: The dashboard filter bar keeps the focus on a newly added filter and keeps a filter dropdown open when its filter wraps to a hidden row.
+- sdk-ui-gen-ai: Keep the Send button disabled until the assistant agent is ready.
+- sdk-ui-dashboard: The "all" tab of the visualization list in dashboard edit mode keeps showing all visualizations after the search is cleared.
+- sdk-ui-ext: The "Add to group" picker in the user dialogs now searches user groups on the server and loads them page by page.
+- sdk-ui-filters: The error message of a static period in the date filter spans the full width of the popup instead of the start field only.
+- sdk-ui-filters: Close the calendar of a static period field on Enter, also when the filters are applied all at once.
+- sdk-ui-web-components: The nginx Docker image now upgrades its OS packages at build time, so it picks up Debian security fixes without a new base image.
+- sdk-ui-ext: The attachments list of a scheduled export now names the widgets of a tab without a title "Untitled tab" instead of showing an empty heading.
+- sdk-ui-kit: Disabled buttons stay focusable; they use `aria-disabled` instead of the native `disabled` attribute.
+- api-client-tiger, sdk-backend-tiger, sdk-backend-spi: Stop re-exporting the report export calls from `endpoints/export`; the v1 Publisher service's `exportDocumentToPdf` is deprecated and throws `NotSupported` on Tiger.
+- sdk-model, sdk-backend-tiger, sdk-pluggable-application-model, sdk-ui-theme-provider, api-client-tiger: Unversioned publisher types name the v2 types, the theme has no `reports` section, and the report export operations are removed.
+- sdk-model, sdk-backend-spi, sdk-backend-base, sdk-backend-tiger, sdk-backend-mockingbird, sdk-code-convertors, sdk-pluggable-application-model, sdk-ui-gen-ai: Remove the v1 Publisher types, the `publisher()` service, the `aac-v1` document format and the v1 code convertors.
+- sdk-model, sdk-backend-tiger, sdk-ui-kit, sdk-ui-vis-commons, sdk-ui-pivot, sdk-ui-charts, sdk-ui-geo: Charts, tables and map tooltips work inside a parent scaled with a CSS `transform`; add the `enablePublisherVisualizationScaling` feature flag.
+- sdk-ui-catalog: The as-code editor for metrics, computed attributes and parameters marks a YAML syntax error while you type, and the message names the line, the column and the reason.
+- sdk-ui-kit: UiChip now exposes test IDs for its container, label and chevron when dataTestId is set.
+- sdk-ui-filters: The period range picker shows each field's error under that field.
+- sdk-ui-filters: With the granularity tabs of the static period shown, the Days tab of a date filter without a static range starts empty like the other tabs instead of showing the last month.
+- sdk-ui-analytical-designer: With the granularity tabs of the static period shown, picking the static period in a date filter or a metric date filter starts with the Days tab empty instead of showing the last month.
+- sdk-ui-gen-ai, sdk-backend-tiger, sdk-model: Include unsaved dashboard visualizations and their references in the AI assistant context.
+- sdk-ui-filters: The Days tab of the static period picker gets a start and an end time, with seconds when enabled, and a range preview.
+- sdk-backend-tiger, sdk-model, sdk-ui-dashboard: The Static period tabs of dashboard date filters can be set by absoluteForm.granularities in the dateFilterConfig setting. Without it, the tabs still follow the granularities of the relative form.
+- sdk-ui-analytical-designer: In the static and relative period of the date filter, Home and End move the focus to the first and last granularity tab and the arrow keys to the next and previous one, as in the dashboard date filter.
+- sdk-ui-filters: The calendar of the static period follows the design: the values of the shown page are bold and its title is not, the picked ends are square and the end under the pointer is shown as picked. A focused field has a single border.
+- sdk-ui-filters: The new `ignoreEnter` prop of PeriodRangePicker makes Enter in its fields apply nothing. PeriodRangePicker's `withoutApply` prop is deprecated; it still sets `ignoreEnter` when that is not given.
+- sdk-ui-analytical-designer: Picking the static or relative period of the date filter again after the other one, or after a preset, shows the range the filter was opened with instead of the default one.
+- sdk-ui-filters: Opening the static or relative period of the date filter again after the other one, or after a preset, shows the range the filter was opened with instead of the default one. A static period field that is cleared keeps its value when switching granularity tabs and back.
+- sdk-ui-filters: A start or end time of the static period that is left cleared or half-typed stays as it is, shows an error under it and keeps Apply disabled until a full time is typed, instead of showing the previous time again.
+- sdk-ui-filters: The time fields of the static period and of the classic date range share their behaviour through one hook. Neither field changes.
+- Custom fiscal calendars: added the enableCustomFiscalCalendars feature flag, IFiscalCalendar (sdk-model) with IWorkspaceLogicalModelService.getFiscalCalendars (sdk-backend-spi, sdk-backend-tiger) and the internal UiFiscalCalendarDialog (sdk-ui-kit).
+- sdk-model: new dashboardFilterGranularity returns the granularity of a dashboard date filter.
+- sdk-ui-charts: In a combo chart, clicking a line point that overlaps a column data label now selects and drills the line point instead of the column.
+- sdk-ui-kit: Add `ariaInvalid` to the `@internal` accessibility config of `DropdownButton` and `Button`
+- sdk-ui-kit: Read a toast to a screen reader also when its message has bold or other tagged parts, such as "<b>Success.</b> The destination has been saved.", and drop the screen reader's copy of a toast when the toast closes.
+- sdk-ui-ext: A long word in an automation's icon popover, such as an ARN in the "Export failed" text, now wraps inside the popover instead of running out of it.
+- sdk-ui-dashboard: a scheduled export to an Amazon S3 destination is saved without recipients. Before, it was saved with its creator as the only recipient. Moved to e-mail or a webhook, such a schedule starts with its creator as the recipient, or with the signed-in user on a destination that allows only that user.
+- sdk-ui-ext: the Automations page leaves the Recipients count of a schedule to an Amazon S3 destination empty. Before, it showed 0 or 1.
+- sdk-model: automations carry the custom dashboard URL and dashboard link visibility of their notification channel.
+- sdk-backend-tiger: read the custom dashboard URL and dashboard link visibility of the notification channel included with an automation.
+- sdk-ui: in embedded mode, dashboard links of automations use the notification channel's custom dashboard URL, and none when the channel hides dashboard links. An external recipient gets no link from a channel whose dashboard link is internal-only or hidden.
+- sdk-ui-ext: the automations list passes each automation's notification channel to the dashboard and widget link builders.
+- sdk-ui-dashboard: the alerts and scheduled exports dialogs link dashboards through the notification channel's custom dashboard URL when embedded.
+- sdk-ui-kit: a table column decides whether its text link opens in a new tab, through the new getTextHrefTarget.
+- sdk-ui-kit: UiComboboxInput sets aria-controls only while its popup shows the listbox, so that a closed combobox no longer points a screen reader at a missing element.
+- sdk-ui-kit: UiCombobox options can show a muted secondary text, such as a code, that the search also matches, and can sit under group headings. UiCombobox can take a controlled selected option, tell the parent which option the user picks and keep an option highlighted while open, and UiComboboxPopup can show and announce a message when no option matches. UiComboboxInput can show the selected option like the value of a select, with a clear button and a chevron, and UiTextInput can show a muted secondary text after its value. The new UiAwsRegionCombobox picks an AWS region by its name or code, or takes the code of a region it does not list. It and UiComboboxInput can take the small size of UiTextInput. Accessibility configs can mark a field required.
+- sdk-ui: English texts of the AWS region picker of sdk-ui-kit.
+- sdk-ui-kit: The `@internal` `Tabs` follow a `selectedTabId` that the parent changes after the first render. Add an opt-in `keyboardNavigation` to the `@internal` `DialogList` that makes each row and its delete icon a tab stop operated by Enter or Space, read by a screen reader as a list of rows with buttons
+- sdk-ui-dashboard: Behind the enableScheduledExportMultipleAttachments feature flag, the attachment picker of a scheduled export lists the widgets of every tab of a dashboard with tabs, in one group per tab under the tab name, so one schedule can send widgets from several tabs. A widget on a tab that is not open gets every format of its type, Raw data (.csv) included, and its exports save the filters of its own tab. New @beta API: tabId on IScheduledEmailDialogAttachmentOptionGroup. With the flag off, the dialog shows the same fields as before. The saved raw data (.csv) query changes with the flag on and off. Creating a scheduled export, and saving one with the widget listed in rawExportWidgetIds, prepares the query also for a widget on another tab, always from the current filters and parameter values of that tab and never from the result of an earlier visit of the tab; a save without rawExportWidgetIds still prepares only the widgets of the open tab. An export that stores the parameters of several tabs applies those of the widget's tab only: an emptied entry of that tab drops the parameter values of the widget, and a tab without an entry keeps them. An export that stores filters, an empty list included, runs with the stored filters on top of the filters of the visualization, and with all time on the widget's date data set unless a date filter is stored for it.
+- sdk-ui-dashboard: Behind the enableScheduledExportMultipleAttachments feature flag, a widget added to a scheduled export in the attachment picker starts with the formats and the format settings of the most recently added widget, or of the last widget of the schedule that is still on the dashboard when no widget was added yet or that one was removed. Widgets added together copy the same widget. Formats the new widget does not support are left out, and a widget left with no format starts as Snapshot (.png), as does the first widget of a schedule. The dashboard still starts as Snapshot (.pdf). The onAttachmentsSelect action of the dialog state follows the same rule. The screen reader announcement after Add counts the files the added widgets start with. With the flag off, the default dialog is unchanged.
+- sdk-backend-spi, sdk-backend-tiger, sdk-backend-base: Add an optional filter to `getDocuments` of the Publisher V2 service
+- sdk-ui-kit: Clear the pending UiDrawer transition timers when the drawer unmounts or toggles.
+- sdk-ui-kit: UiControlButton and FilterGroupItem accept ariaDescription and expose it as the accessible description of the button.
+- sdk-ui-filters: AttributeFilterDropdownButton accepts ariaDescription and passes it to the button. FilterGroup accepts getAriaDescription and passes its result to the buttons of the filters in the group.
+- sdk-ui-dashboard: The linked-filter note of a dependent attribute filter is the description of its button, not a part of its name. Filters and widgets that cannot be dragged no longer show as an unnamed group to screen readers.
+- sdk-ui-kit: In a dropdown list with a menu role, the inner list keeps its presentation role and is no longer focusable, so the menu items are direct children of the menu in the accessibility tree. The menu element is now the Tab stop and handles the arrow keys. Escape closes the table bulk-actions menu and returns focus to its button.
+- sdk-ui-kit: Tab out of a popover in a drawer no longer stops on the popover opener first. A popover renders inside the closest container marked with portalRootAttributes, or in the body if there is none.
+- sdk-ui-kit: Keep the Tab stop of a standalone segmented control that mounts while its overlay is still hidden.
+- create-pluggable-module: Projects scaffolded with `npm init @gooddata/pluggable-module` outside a workspace now install, build and lint with npm. They use TypeScript 6, link the harness to the module by path, and install both projects.
+- sdk-backend-tiger: Save a scheduled XLSX visualization export with a widget and only dashboard filters as a dashboard tabular export, with the automation's dashboard when it has none of its own; PDF_TABULAR exports also take the automation's dashboard. Save other XLSX visualization exports as the tabular exports they are stored as, with their stored settings and execution filters, instead of failing the save or dropping the filters. XLSX tabular exports store dashboard filters as execution filters. Stored XLSX execution filters stay execution filters when any of them is not a dashboard filter, so a save keeps all of them.
+- sdk-ui-dashboard: A scheduled CSV or XLSX attachment without a widget identifier now gets the filters of the schedule, also from the dialog of a widget. It takes the filters of the first widget in tab and layout order that shows its insight, merged with the insight filters, and only when it belongs to the dashboard of the schedule.
+- sdk-ui-kit: HeaderDataMenu keeps its buttons mounted, so the pressed view button keeps focus.
+- sdk-ui-kit: Let Overlay and Dropdown render into a given container element, and let InvertableSelectSearchBar take an accessible label.
+- sdk-ui-kit: Let a dialog take focus from a text field on open with the new stealFocusFrom property, so a confirmation opened from a form field gets focus. A focus manager with disabled autofocus no longer moves focus.
+- sdk-ui-filters: Announce the number of autocomplete suggestions, that more exist than loaded, or that there are none, to screen readers in the text attribute filter values input.
+- sdk-ui-ext: Close the user and user group dialogs on Escape while they load. Make the data source permission control a keyboard-operable menu button: arrow keys move between permissions, Enter or Space picks one, and focus returns to the button.
+- sdk-ui-ext: State the position of each item in the automation row actions menu, so screen readers announce the right item count.
+- sdk-ui-kit: Keep the content of a dialog mounted when its accessibilityConfig.isModal changes, so the content keeps its state and focus position.
+- sdk-ui-dashboard: Return focus to the scheduled export or alert list after its edit dialog closes, and to Create new after the alert create dialog closes, not to the Close dialog button.
+- sdk-ui-kit: Hyperlink sets rel="noopener noreferrer" on its links that open in a new tab.
+- sdk-ui-analytical-designer: A code comment in the bootstrap error service reads correctly again.
+- sdk-ui-dashboard: Save the trigger interval the alert dialog shows when the trigger is set to once per interval, so the alert no longer notifies on every evaluation.
+- sdk-backend-spi, sdk-backend-tiger, sdk-backend-base: Workspace settings read the format locale stored on the workspace itself, without the inherited value (`getFormatLocale`).
+- sdk-ui-kit: New `UiToggle` switch. `UiConfigEditor` takes content at the start of its toolbar and places its language switcher at the start or the end. `UiListbox` items show a trailing text, for example a sample value.
+- sdk-ui, sdk-ui-kit, sdk-ui-charts, sdk-ui-ext, sdk-ui-geo, sdk-ui-pivot, catalog-export: Remove the unused `custom-event` module declarations.
+- sdk-ui-gen-ai: GenAIAssistant gets an inputVariant prop with a prominent input appearance, calls onModeChange, and the new useGenAiConversationStatus hook reports the last question and the state of its answer.
+- sdk-ui-kit: UiIcon has the gauge icon. sdk-ui-gen-ai: setSelectedEffortAction is exported, and GenAIStandaloneInput reports its effort through onEffortSet.
+- sdk-ui-kit: add internal UiActionCard, UiActionRow and UiStackedDisclosure, a large UiTextInput with an error message, an xlarge UiButton, and the alpha radius, elevation and motion sections of ITheme
+- sdk-ui-all: Add the conversationExplorer organization setting to ISettings and setConversationExplorer to the organization settings service.
+- sdk-ui-all: Add the conversationRetentionDays setting to ISettings and remove getConversationRetentionDays from the organization settings service.
+- sdk-ui-all: Add setConversationRetentionDays, deleteConversationRetentionDays and getConversationRetentionDays to the workspace settings service.
+- sdk-ui-all: Add getConversations to the organization gen-AI service to list the AI conversations of all users in the organization.
+- sdk-ui-all: Add getSummary to the organization conversations service for the active conversations, active users and new users in a period, compared with the previous period.
+- sdk-ui-all: Filter the organization's conversation list and summary by workspace, agent, user, skill, tag and feedback, and search it; a table filter can show as a button instead of a chip, and a single-select one can offer an "All" option.
+- sdk-ui-gen-ai: Add an internal read-only view of a stored conversation that shows its messages as the assistant does, without the prompt, feedback or follow-up suggestions.
+- sdk-ui-all: Let an organization's conversations service read one conversation of any user, with its workspace and its items.
+- sdk-ui-all: Read where an organization's conversation started, its agents, start time and feedback, and add or remove its tags.
+- sdk-ui-all: Let the organization's conversation list load its later pages and count its conversations on the first page only; a conversation's tokens are optional and it cannot be sorted by user.
+- sdk-ui-gen-ai: The context chooser tooltip opens below or above the item when it fits on neither side.
+- sdk-ui-gen-ai: A chart saved from the AI chat keeps showing its data instead of an endless loading indicator.
+- sdk-ui-dashboard: An unmounted Dashboard no longer calls onStateChange.
+- sdk-ui-gen-ai: test id for e2e tests on the chip of the open dashboard or document in the chat input (gen-ai-ambient-context-chip, its eye button gen-ai-ambient-context-chip-action-button)
+- sdk-ui-dashboard: An embedded dashboard with many tabs now fits a container narrower than the browser window, and its header buttons and the All tabs button stay visible.
+- sdk-backend-tiger: `enableDonutDataLabels` is on by default, so pie and donut charts get the data label position setting when the backend does not set the flag.
+- sdk-ui-charts: Screen readers announce the custom tooltip text of a chart data point after the point itself when the point gets focus. A chart now updates when only its custom tooltip changes.
+- sdk-ui-charts: Links in the custom tooltip of a chart work with the keyboard, mouse and touch. The custom tooltip stays open while the pointer moves onto it, and on touch devices the first tap on a drillable point shows its custom tooltip and the second tap drills. With the accessible tooltip, a point reached by keyboard shows its tooltip at once.
+- sdk-ui-dashboard: Drill to URL events send a date filter with a date range parameter as the days the range covers.
+- sdk-embedding: KdDrillToUrlFilters can hold IParameterizedDateFilter, which is potentially breaking.
+- sdk-ui-analytical-designer: Analytical Designer sends a date filter with a date range parameter in its filterContextChanged and drill events.
+- sdk-embedding: VisualizationObjectDateFilter can hold IVisualizationObjectParameterizedDateFilter, which is potentially breaking, the date filter accessors read it, and IParameterizedDateFilter has an alpha mode.
+- sdk-model: The API reference describes date filters that use a date range parameter.
+- sdk-ui-dashboard: The API reference of the date filter selectors and events describes date filters that use a date range parameter.
+- sdk-backend-spi: PreviousPeriodOpenRangeError reports a metric compared with its previous period over a date range without a start or an end. It can carry the response body and the trace ID.
+- sdk-backend-tiger: The OPEN_ENDED_RANGE_IN_POP_MEASURE execution error becomes PreviousPeriodOpenRangeError with the response body and the trace ID.
+- sdk-ui: Visualizations explain that a comparison with the previous period needs a date range with a start and an end.
+- sdk-ui-charts: Repeater shows the message of the error its execution fails with instead of the generic one.
+- sdk-ui-pivot: PivotTableNext shows the message of the error its execution fails with instead of the generic one.
+- sdk-ui-dashboard: Widgets explain that a comparison with the previous period needs a date range with a start and an end.
+- sdk-ui-analytical-designer: Analytical Designer explains that a comparison with the previous period needs a date range with a start and an end, and shows the trace ID of the request.
+- sdk-ui-filters: Show the range of a date range parameter in the date filter on keyboard focus and on tap, not only on mouse hover.
+- sdk-ui-dashboard: Drill to URL events send a date filter with a date range parameter that has a start and no end as its days up to the end of the period of the execution timestamp of the dashboard or, without one, of the period of the drill time. A period that starts after that period or is shorter than a day still comes as the reference to the parameter.
 
 ## 11.72.0
 

@@ -1416,6 +1416,7 @@ export {
     UiModalDialog,
     type IUiModalDialogProps,
     type UiModalDialogSize,
+    type UiModalDialogSizing,
 } from "./@ui/UiModalDialog/UiModalDialog.js";
 export {
     UiSearchableSelect,

@@ -51,6 +51,43 @@ describe("UiModalDialog", () => {
         expect(screen.getByTestId("probe").closest("[style*='z-index']")).toHaveStyle({ zIndex });
     });
 
+    it("sets the width inline with the content sizing", () => {
+        render(
+            <UiModalDialog isOpen width={480} onClose={() => {}}>
+                <div>content</div>
+            </UiModalDialog>,
+        );
+
+        const card = screen.getByRole("dialog");
+        expect(card.style.width).toBe("480px");
+        expect(card).not.toHaveClass("gd-ui-kit-modal-dialog__card--isResponsive");
+    });
+
+    it("gives the width to the stylesheet with the responsive sizing", () => {
+        render(
+            <UiModalDialog isOpen width={480} sizing="responsive" onClose={() => {}}>
+                <div>content</div>
+            </UiModalDialog>,
+        );
+
+        const card = screen.getByRole("dialog");
+        expect(card.style.width).toBe("");
+        expect(card.style.getPropertyValue("--modal-dialog-width")).toBe("480px");
+        expect(card).toHaveClass("gd-ui-kit-modal-dialog__card--isResponsive");
+    });
+
+    it("ignores the responsive sizing when fullscreen", () => {
+        render(
+            <UiModalDialog isOpen isFullscreen sizing="responsive" onClose={() => {}}>
+                <div>content</div>
+            </UiModalDialog>,
+        );
+
+        const card = screen.getByRole("dialog");
+        expect(card.style.getPropertyValue("--modal-dialog-width")).toBe("");
+        expect(card).not.toHaveClass("gd-ui-kit-modal-dialog__card--isResponsive");
+    });
+
     it("portals the content out of the caller's DOM subtree", () => {
         const { container } = render(
             <UiModalDialog isOpen onClose={() => {}}>

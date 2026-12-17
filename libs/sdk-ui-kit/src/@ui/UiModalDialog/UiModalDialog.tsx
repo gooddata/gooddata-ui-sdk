@@ -1,6 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 import {
+    type CSSProperties,
     type KeyboardEvent as ReactKeyboardEvent,
     type MouseEvent as ReactMouseEvent,
     type ReactNode,
@@ -76,6 +77,17 @@ export function useUiDialogContext(): IUiDialogContext | null {
 export type UiModalDialogSize = "default" | "large";
 
 /**
+ * How the `width` of the dialog sizes its card.
+ *
+ * - `content`: `width` is the width of the content. The card adds its padding to it.
+ * - `responsive`: `width` is the outer width of the card. In a viewport of 600 px or less,
+ *   the card takes the viewport width minus 16 px on each side.
+ *
+ * @internal
+ */
+export type UiModalDialogSizing = "content" | "responsive";
+
+/**
  * @internal
  */
 export interface IUiModalDialogProps {
@@ -96,6 +108,8 @@ export interface IUiModalDialogProps {
     onClose: () => void;
     /** Card width in px. Defaults to 540. Ignored when `isFullscreen` is set. */
     width?: number;
+    /** How `width` sizes the card. Defaults to `content`. Ignored when `isFullscreen` is set. */
+    sizing?: UiModalDialogSizing;
     /** The size of the header: its title and close button. Ignored when `isFullscreen` is set. */
     size?: UiModalDialogSize;
     /** Initial keyboard focus target. Defaults to the first tabbable element. */
@@ -132,6 +146,7 @@ export function UiModalDialog({
     isOpen,
     onClose,
     width,
+    sizing,
     size,
     initialFocus,
     closeOnOutsideClick,
@@ -148,6 +163,7 @@ export function UiModalDialog({
             variant={variant}
             onClose={onClose}
             width={width}
+            sizing={sizing}
             size={size}
             initialFocus={initialFocus}
             closeOnOutsideClick={closeOnOutsideClick}
@@ -161,6 +177,19 @@ export function UiModalDialog({
     );
 }
 
+function getCardStyle(
+    width: number,
+    isFullscreen: boolean,
+    isResponsive: boolean,
+): CSSProperties | undefined {
+    if (isFullscreen) {
+        return undefined;
+    }
+    // An inline width has priority over the stylesheet. The responsive card gets its width
+    // as a variable, so the stylesheet can replace it in a narrow viewport.
+    return isResponsive ? ({ "--modal-dialog-width": `${width}px` } as CSSProperties) : { width };
+}
+
 /**
  * Inner body — only mounted while the modal is open so the z-index slot is
  * reserved for the open lifetime only. Splitting this out matters because
@@ -171,6 +200,7 @@ function OpenModalDialog({
     variant = "default",
     onClose,
     width = 540,
+    sizing = "content",
     size = "default",
     initialFocus,
     closeOnOutsideClick = false,
@@ -183,6 +213,7 @@ function OpenModalDialog({
     variant?: IUiModalDialogProps["variant"];
     onClose: () => void;
     width?: number;
+    sizing?: UiModalDialogSizing;
     size?: UiModalDialogSize;
     initialFocus?: RefObject<HTMLElement | null>;
     closeOnOutsideClick?: boolean;
@@ -280,6 +311,8 @@ function OpenModalDialog({
         [onClose, refs],
     );
 
+    const isResponsive = sizing === "responsive" && !isFullscreen;
+
     const ariaLabelledBy =
         accessibilityConfig?.ariaLabelledBy ?? (accessibilityConfig?.ariaLabel ? undefined : titleId);
 
@@ -340,8 +373,8 @@ function OpenModalDialog({
                         <div
                             ref={setFloatingRef}
                             id={id}
-                            className={e("card", { variant, isFullscreen })}
-                            style={isFullscreen ? undefined : { width }}
+                            className={e("card", { variant, isFullscreen, isResponsive })}
+                            style={getCardStyle(width, isFullscreen, isResponsive)}
                             role={accessibilityConfig?.role ?? "dialog"}
                             aria-modal="true"
                             aria-label={accessibilityConfig?.ariaLabel}

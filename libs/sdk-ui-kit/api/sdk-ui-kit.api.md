@@ -8019,6 +8019,7 @@ export interface IUiModalDialogProps {
     isOpen: boolean;
     onClose: () => void;
     size?: UiModalDialogSize;
+    sizing?: UiModalDialogSizing;
     variant?: "default" | "confirmation";
     width?: number;
 }
@@ -10576,6 +10577,9 @@ export function UiModalDialog(input: IUiModalDialogProps): JSX.Element | null;
 
 // @internal
 export type UiModalDialogSize = "default" | "large";
+
+// @internal
+export type UiModalDialogSizing = "content" | "responsive";
 
 // @internal
 export function UiMultiValueInput(props: IUiMultiValueInputProps): JSX.Element;
