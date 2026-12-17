@@ -188,7 +188,10 @@ export interface IOrganizationSettingsService {
     /**
      * Sets fiscal calendar for organization.
      *
-     * @param fiscalYear - fiscal year configuration including month offset and optional prefixes.
+     * @param fiscalYear - fiscal year configuration: either a month offset or the identifier of a custom
+     *  fiscal calendar (`defaultCalendar`), with optional prefixes. Use `isFiscalYearMonthOffset` and
+     *  `isFiscalYearDefaultCalendar` from `@gooddata/sdk-model` to tell them apart. A custom calendar can
+     *  be set only when custom fiscal calendars are enabled.
      *
      * @returns promise
      */

@@ -34,7 +34,10 @@ export function DialogList({
 
     return (
         <div className={classNames}>
-            <div className="gd-dialog-list" role={keyboardNavigation ? "list" : undefined}>
+            <div
+                className="gd-dialog-list"
+                role={keyboardNavigation || ListItemComponent === DialogListItemBasic ? "list" : undefined}
+            >
                 {items.map((item) => (
                     <ListItemComponent
                         key={item.id}

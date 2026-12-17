@@ -525,6 +525,18 @@ describe("RecipientsSelect", () => {
         expect(combobox()).toHaveAttribute("aria-expanded", "false");
     });
 
+    it("shows the recipients of an automation that the user may not change without a way to remove them", () => {
+        const { query } = createUsersQueryStub(async () => []);
+        const onChange = vi.fn();
+        const jane = userRecipient("jane.id", "jane@example.com", "Jane Roe");
+        renderComponent(createBackend(query), { value: [jane], onChange, isReadOnly: true });
+
+        expect(combobox()).toBeDisabled();
+        expect(screen.getByText("Jane Roe")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Remove Jane Roe/, hidden: true })).toBeNull();
+        expect(document.querySelector(".gd-recipients__multi-value__remove")).toBeNull();
+    });
+
     it("forgets the focused recipient once focus is back in the search input", () => {
         const { query } = createUsersQueryStub(async () => []);
         const onChange = vi.fn();

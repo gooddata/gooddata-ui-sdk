@@ -113,6 +113,7 @@ function ReasoningItemsGroup({ classNames, group, previousGroup, children }: IRe
                 <div
                     className="gd-gen-ai-chat__messages__conversation-group--content"
                     data-testid="gen-ai-reasoning-group-content"
+                    aria-live="off"
                 >
                     {children}
                 </div>

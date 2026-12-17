@@ -159,10 +159,25 @@ WeekMondayStart.parameters = {
     screenshots: openedScreenshot,
 } satisfies IStoryParameters;
 
+// Opens the calendar from the keyboard, with the active cell on the end field's period.
+const keyboardScreenshot: IStoryParameters["screenshots"] = {
+    "opened-keyboard": {
+        readySelector: { selector: ".screenshot-target", state: State.Attached },
+        keyPressSelector: {
+            selector: '.s-period-range-picker input[date-range="end"]',
+            keyPress: "Alt+ArrowDown",
+        },
+        delay: { postOperation: 200 },
+    },
+};
+
 export function Month() {
     return <PeriodRangePickerExample granularity="GDC.time.month" />;
 }
-Month.parameters = { kind: "month", screenshots: openedScreenshot } satisfies IStoryParameters;
+Month.parameters = {
+    kind: "month",
+    screenshots: { ...openedScreenshot, ...keyboardScreenshot },
+} satisfies IStoryParameters;
 
 export function Quarter() {
     return <PeriodRangePickerExample granularity="GDC.time.quarter" />;

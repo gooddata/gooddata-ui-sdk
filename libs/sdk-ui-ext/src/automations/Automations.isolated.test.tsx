@@ -16,13 +16,11 @@ import { type IAutomationsProps } from "./types.js";
 
 const listed = vi.hoisted((): { automations: IAutomationMetadataObject[] } => ({ automations: [] }));
 
-const permissions = vi.hoisted(() => ({ canManageProject: undefined as boolean | undefined }));
-
 const service = vi.hoisted(() => ({
     promiseGetAutomationsQuery: () =>
         Promise.resolve({ items: listed.automations, totalCount: listed.automations.length }),
     promiseGetCurrentUser: () => Promise.resolve({ login: "user", email: "user@example.com" }),
-    promiseCanManageWorkspace: () => Promise.resolve({ canManageProject: permissions.canManageProject }),
+    promiseCanManageWorkspace: () => Promise.resolve(undefined),
     promiseGetUsers: () => Promise.resolve([]),
     promiseGetDashboards: () => Promise.resolve([]),
     promiseGetWorkspaces: () => Promise.resolve([]),
@@ -86,7 +84,6 @@ describe("Automations columns", () => {
 describe("Automations by destination", () => {
     afterEach(() => {
         listed.automations = [];
-        permissions.canManageProject = undefined;
     });
 
     const schedule = (
@@ -186,51 +183,20 @@ describe("Automations by destination", () => {
         expect(await bulkMenuItems([emailSchedule.title])).toContain("Unsubscribe");
     });
 
-    describe("opening a schedule by its name", () => {
-        const foreignSchedule: IAutomationMetadataObject = {
-            ...schedule("Foreign schedule", "smtp"),
-            createdBy: {
-                ref: idRef("admin", "user"),
-                login: "admin",
-                email: "admin@example.com",
+    it("opens a schedule that the user cannot manage by its name, for viewing", async () => {
+        const editAutomation = vi.fn();
+        listed.automations = [
+            {
+                ...schedule("Foreign schedule", "smtp"),
+                createdBy: { ref: idRef("admin", "user"), login: "admin", email: "admin@example.com" },
             },
-        };
+        ];
+        const { loadSettings } = await renderList({ editAutomation });
+        loadSettings({});
+        await screen.findByText("Foreign schedule");
 
-        it("does not open the edit dialog for a user who cannot manage the schedule", async () => {
-            const editAutomation = vi.fn();
-            listed.automations = [foreignSchedule];
-            const { loadSettings } = await renderList({ editAutomation });
-            loadSettings({});
-            await screen.findByText(foreignSchedule.title);
+        await userEvent.click(screen.getByText("Foreign schedule"));
 
-            await userEvent.click(screen.getByText(foreignSchedule.title));
-
-            expect(editAutomation).not.toHaveBeenCalled();
-        });
-
-        it("opens the edit dialog for a workspace manager who did not create the schedule", async () => {
-            const editAutomation = vi.fn();
-            permissions.canManageProject = true;
-            listed.automations = [foreignSchedule];
-            const { loadSettings } = await renderList({ editAutomation });
-            loadSettings({});
-            await screen.findByText(foreignSchedule.title);
-
-            await userEvent.click(screen.getByText(foreignSchedule.title));
-
-            expect(editAutomation).toHaveBeenCalledTimes(1);
-        });
-
-        it("opens the edit dialog for the creator of the schedule", async () => {
-            const editAutomation = vi.fn();
-            listed.automations = [emailSchedule];
-            const { loadSettings } = await renderList({ editAutomation });
-            loadSettings({});
-            await screen.findByText(emailSchedule.title);
-
-            await userEvent.click(screen.getByText(emailSchedule.title));
-
-            expect(editAutomation).toHaveBeenCalledTimes(1);
-        });
+        expect(editAutomation).toHaveBeenCalledTimes(1);
     });
 });

@@ -8,9 +8,13 @@
 #                 on every patch release of respective branch
 
 [[versions]]
-    version = "11.73"
+    version = "11.74"
     dirpath = "latest"
     url = "/latest/"
+[[versions]]
+    dirpath = "11.73"
+    url = "/11.73/"
+    version = "11.73"
 [[versions]]
     dirpath = "11.72"
     url = "/11.72/"
@@ -99,7 +103,3 @@
     dirpath = "11.51"
     url = "/11.51/"
     version = "11.51"
-[[versions]]
-    dirpath = "11.50"
-    url = "/11.50/"
-    version = "11.50"

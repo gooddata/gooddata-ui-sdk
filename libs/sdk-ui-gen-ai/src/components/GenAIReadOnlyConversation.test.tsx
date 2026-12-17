@@ -1,10 +1,11 @@
 // (C) 2026 GoodData Corporation
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { recordedBackend } from "@gooddata/sdk-backend-mockingbird";
 import { type IChatConversationItem } from "@gooddata/sdk-backend-spi";
+import { idRef } from "@gooddata/sdk-model";
 
 import { type IGenAIConversationLoader } from "../store/sideEffects/conversationReadOnly.js";
 
@@ -26,6 +27,35 @@ const ANSWER: IChatConversationItem = {
     createdAt: 2,
     role: "assistant",
     content: { type: "text", text: "Sales were $24.3 M." },
+};
+
+const DASHBOARD_ANSWER: IChatConversationItem = {
+    type: "item",
+    id: "dashboard-answer",
+    responseId: "response-1",
+    createdAt: 2,
+    role: "assistant",
+    content: {
+        type: "multipart",
+        parts: [
+            {
+                type: "dashboard",
+                insights: [],
+                dashboard: {
+                    type: "IDashboard",
+                    ref: idRef("budget-dashboard"),
+                    uri: "/dashboard/budget-dashboard",
+                    identifier: "budget-dashboard",
+                    title: "Budget dashboard",
+                    description: "",
+                    created: "2026-01-01",
+                    updated: "2026-01-01",
+                    tags: [],
+                    shareStatus: "private",
+                },
+            },
+        ],
+    },
 };
 
 const UNANSWERED_CLARIFYING_QUESTION: IChatConversationItem = {
@@ -85,6 +115,19 @@ describe("GenAIReadOnlyConversation", () => {
 
         expect(await screen.findByText("Sales were $24.3 M.")).toBeInTheDocument();
         expect(screen.queryByText("Which region?")).toBeNull();
+    });
+
+    it("cannot open a dashboard and says why", async () => {
+        renderConversation({ loadItems: async () => [QUESTION, DASHBOARD_ANSWER] });
+
+        const open = await screen.findByRole("button", { name: "Open" });
+        expect(open).toHaveAttribute("aria-disabled", "true");
+
+        fireEvent.mouseEnter(open.parentElement!);
+
+        expect(await screen.findByRole("tooltip")).toHaveTextContent(
+            "Opening isn't supported in the conversation explorer.",
+        );
     });
 
     it("does not greet the reader of an empty conversation", async () => {

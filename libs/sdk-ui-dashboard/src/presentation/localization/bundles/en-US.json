@@ -3697,6 +3697,10 @@
         "text": "Export",
         "crowdinContext": "Export to file with XLSX extension."
     },
+    "insightMenu.options": {
+        "text": "Options",
+        "crowdinContext": "Accessible name of the list of actions in the More actions menu of a dashboard widget. The menu's dialog is already named after the widget, so this is a short generic word."
+    },
     "insightMenu.restrictedWidget.options": {
         "text": "Restricted visualization options",
         "crowdinContext": "Accessible name of the menu of a visualization the user has no access to; it must not name the visualization."

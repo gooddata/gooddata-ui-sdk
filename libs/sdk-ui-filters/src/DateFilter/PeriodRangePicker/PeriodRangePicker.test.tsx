@@ -2,24 +2,22 @@
 
 import { type ReactNode, useState } from "react";
 
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Overlay } from "@gooddata/sdk-ui-kit";
 
 import { IntlDecorator } from "../DateRangePicker/IntlDecorators.js";
 
+import { getYearPageStart } from "./periodGridNavigation.js";
 import { PeriodRangePicker } from "./PeriodRangePicker.js";
 // The rendering cases below target the implementation directly rather than the lazy `PeriodRangePicker`
 // wrapper, so they stay synchronous; the wrapper itself is covered by the "lazy wrapper" case.
-import {
-    DATE_FNS_PICKER_FORMATS,
-    PREVIEW_ANNOUNCEMENT_DELAY,
-    PeriodRangePickerImpl,
-} from "./PeriodRangePickerImpl.js";
+import { PeriodRangePickerImpl } from "./PeriodRangePickerImpl.js";
+import { DATE_FNS_PICKER_FORMATS } from "./pickerLocale.js";
 import { ANNOUNCEMENT_LIFETIME } from "./PreviewAnnouncer.js";
 import { type IPeriodRange, type PeriodRangePickerGranularity } from "./types.js";
-import { getYearPageStart } from "./YearRangePanel.js";
+import { PREVIEW_ANNOUNCEMENT_DELAY } from "./usePeriodRangePreview.js";
 
 const granularities: PeriodRangePickerGranularity[] = [
     "GDC.time.date",
@@ -870,6 +868,155 @@ describe("PeriodRangePicker", () => {
         });
     });
 
+    describe("calendar grid", () => {
+        beforeEach(() => {
+            vi.setSystemTime(new Date(2026, 2, 25));
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        function gridNames(): string[] {
+            return screen.getAllByRole("grid").map((grid) => grid.getAttribute("aria-label") ?? "");
+        }
+
+        function selectedCellNames(grid: HTMLElement): string[] {
+            return within(grid)
+                .getAllByRole("gridcell")
+                .filter((cell) => cell.getAttribute("aria-selected") === "true")
+                .map((cell) => cell.getAttribute("aria-label") ?? "");
+        }
+
+        function expectNoFocusablePanel(): void {
+            expect(document.querySelectorAll(".rc-picker-panel").length).toBeGreaterThan(0);
+            expect(document.querySelectorAll(".rc-picker-panel[tabindex]")).toHaveLength(0);
+        }
+
+        it.each(granularities)("keeps the %s panels out of the tab order", (granularity) => {
+            renderPicker(granularity);
+            openPicker();
+            expectNoFocusablePanel();
+        });
+
+        it.each([
+            ["GDC.time.date", ["March 2026", "April 2026"], "2026-03-15", "2026-03-15"],
+            ["GDC.time.month", ["2026", "2027"], "Jan 2026", "1/2026"],
+            ["GDC.time.quarter", ["2026", "2027"], "Q1/2026", "Q1/2026"],
+            ["GDC.time.year", ["2019 – 2033"], "2026", "2026"],
+        ] as const)("names the %s grids and their cells", (granularity, names, cellName, cellTitle) => {
+            renderPicker(granularity);
+            openPicker();
+            expect(gridNames()).toEqual(names);
+            const cell = within(screen.getByRole("grid", { name: names[0] })).getByRole("gridcell", {
+                name: cellName,
+            });
+            expect(cell).toHaveAttribute("title", cellTitle);
+        });
+
+        it.each([
+            ["GDC.time.date", { from: "2026-03-02", to: "2026-03-04" }, "March 2026"],
+            ["GDC.time.month", { from: "2026-03", to: "2026-05" }, "2026"],
+            ["GDC.time.quarter", { from: "2026-2", to: "2026-3" }, "2026"],
+            ["GDC.time.year", { from: "2025", to: "2027" }, "2019 – 2033"],
+        ] as const)(
+            "marks the %s cells of the selected range as selected",
+            (granularity, range, gridName) => {
+                renderPicker(granularity, range);
+                openPicker();
+                const grid = screen.getByRole("grid", { name: gridName });
+                expect(grid).toHaveAttribute("aria-multiselectable", "true");
+                const expected = {
+                    "GDC.time.date": ["2026-03-02", "2026-03-03", "2026-03-04"],
+                    "GDC.time.month": ["Mar 2026", "Apr 2026", "May 2026"],
+                    "GDC.time.quarter": ["Q2/2026", "Q3/2026"],
+                    "GDC.time.year": ["2025", "2026", "2027"],
+                }[granularity];
+                expect(selectedCellNames(grid)).toEqual(expected);
+                expect(grid.querySelectorAll('[aria-selected="false"]')).toHaveLength(0);
+            },
+        );
+
+        it.each([
+            [".rc-picker-month-btn", "2026", "Mar 2026"],
+            [".rc-picker-year-btn", "2019 – 2033", "2026"],
+        ])(
+            "highlights the range but marks nothing selected in the grid the Day picker's %s opens",
+            (button, gridName, rangeStart) => {
+                renderPicker("GDC.time.date", { from: "2026-03-02", to: "2026-05-10" });
+                openPicker();
+                fireEvent.click(document.querySelector(button)!);
+                const grid = screen.getByRole("grid", { name: gridName });
+                expect(grid).not.toHaveAttribute("aria-multiselectable");
+                expect(within(grid).getByRole("gridcell", { name: rangeStart })).toHaveClass(
+                    "rc-picker-cell-range-start",
+                );
+                expect(grid.querySelectorAll("[aria-selected]")).toHaveLength(0);
+            },
+        );
+
+        it("keeps the panels out of the tab order after a month is picked in the Day picker's month view", () => {
+            renderPicker("GDC.time.date");
+            openPicker();
+            fireEvent.click(document.querySelector(".rc-picker-month-btn")!);
+            expectNoFocusablePanel();
+            clickCell("6/2026");
+            expect(gridNames()).toEqual(["June 2026", "July 2026"]);
+            expectNoFocusablePanel();
+        });
+
+        it("heads the day columns with the short weekday names", () => {
+            renderPicker("GDC.time.date");
+            openPicker();
+            const grid = screen.getByRole("grid", { name: "March 2026" });
+            expect(grid.querySelector("thead")).not.toHaveAttribute("aria-hidden");
+            expect(
+                within(grid)
+                    .getAllByRole("columnheader")
+                    .map((header) => header.textContent),
+            ).toEqual(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]);
+        });
+
+        it("starts the day grid a week earlier when the month would otherwise open on its own second day", () => {
+            // March 2026 begins on a Sunday, so the Monday-aligned week would start on March 2.
+            renderPicker("GDC.time.date", undefined, false, "Monday");
+            openPicker();
+            const cells = within(screen.getByRole("grid", { name: "March 2026" })).getAllByRole("gridcell");
+            expect(cells[0]).toHaveAccessibleName("2026-02-23");
+            expect(cells).toHaveLength(42);
+        });
+
+        it("picks a day shown outside its own month", () => {
+            const { onRangeChange } = renderPicker("GDC.time.date");
+            openPicker();
+            const grid = screen.getByRole("grid", { name: "March 2026" });
+            fireEvent.click(within(grid).getByRole("gridcell", { name: "2026-04-01" }));
+            fireEvent.click(within(grid).getByRole("gridcell", { name: "2026-04-02" }));
+            expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-04-01", to: "2026-04-02" });
+        });
+
+        it("pages both Day grids with the header arrows", () => {
+            renderPicker("GDC.time.date");
+            openPicker();
+            const [firstHeader, secondHeader] = Array.from(document.querySelectorAll(".rc-picker-header"));
+            fireEvent.click(within(secondHeader as HTMLElement).getByRole("button", { name: "Next month" }));
+            expect(gridNames()).toEqual(["April 2026", "May 2026"]);
+            fireEvent.click(within(firstHeader as HTMLElement).getByRole("button", { name: "Last year" }));
+            expect(gridNames()).toEqual(["April 2025", "May 2025"]);
+        });
+
+        it.each(["GDC.time.month", "GDC.time.quarter"] as const)(
+            "pages both %s grids by a year with the header arrows",
+            (granularity) => {
+                renderPicker(granularity);
+                openPicker();
+                const secondHeader = document.querySelectorAll(".rc-picker-header")[1] as HTMLElement;
+                fireEvent.click(within(secondHeader).getByRole("button", { name: "Next year" }));
+                expect(gridNames()).toEqual(["2027", "2028"]);
+            },
+        );
+    });
+
     describe("ignoreEnter", () => {
         beforeEach(() => {
             vi.useFakeTimers();
@@ -1061,14 +1208,14 @@ describe("PeriodRangePicker", () => {
         // jsdom has no native <input type="date">-style calendar UI, so typing is exercised directly against
         // the rc-picker <input> elements rather than through openPicker()'s click-driven cell selection.
 
-        it("never shows a calendar panel while typing and tabbing through a full range via keyboard only", () => {
+        it("never shows a calendar panel while typing, only after Tab moves focus to the next field", () => {
             renderPicker("GDC.time.date", { from: undefined, to: undefined });
             const [startInput, endInput] = getFields();
             startInput.focus();
             typeIntoField(startInput, "2026-03-02");
-            tabToNextField(startInput, endInput);
-            typeIntoField(endInput, "2026-03-10");
             expect(document.querySelector(".rc-picker-panel-container")).toBeNull();
+            tabToNextField(startInput, endInput);
+            expect(document.querySelector(".rc-picker-panel-container")).toBeInTheDocument();
         });
 
         it("commits a typed range after Tab-advancing from the start field to the end field", () => {
@@ -1512,8 +1659,10 @@ describe("PeriodRangePicker", () => {
             (granularity, startLabel, endLabel) => {
                 renderPicker(granularity);
                 const [startInput, endInput] = getFields();
-                expect(screen.getByRole("textbox", { name: startLabel })).toBe(startInput);
-                expect(screen.getByRole("textbox", { name: endLabel })).toBe(endInput);
+                // The week fields keep rc-picker's own week grid, which the keyboard cannot move through.
+                const role = granularity === "GDC.time.week" ? "textbox" : "combobox";
+                expect(screen.getByRole(role, { name: startLabel })).toBe(startInput);
+                expect(screen.getByRole(role, { name: endLabel })).toBe(endInput);
             },
         );
 
@@ -2762,7 +2911,8 @@ describe("PeriodRangePicker", () => {
             ["GDC.time.year", "end", { from: "2025", to: "2026" }, "20", "2028"],
             ["GDC.time.month", "start", { from: "2026-03", to: "2026-05" }, "13/2026", "1/2026"],
             ["GDC.time.month", "end", { from: "2026-03", to: "2026-05" }, "13/2026", "6/2026"],
-            ["GDC.time.date", "start", { from: "2026-03-01", to: "2026-05-31" }, "garbage", "2026-03-10"],
+            // Reopened over the unparsable start, the calendar shows the end date's page.
+            ["GDC.time.date", "start", { from: "2026-03-01", to: "2026-05-31" }, "garbage", "2026-04-10"],
         ] as const;
 
         function renderWithValidity(granularity: PeriodRangePickerGranularity, range: IPeriodRange) {
@@ -2838,6 +2988,769 @@ describe("PeriodRangePicker", () => {
             expect(onValidityChange).toHaveBeenLastCalledWith(false);
             fireEvent.blur(startInput);
             expect(describedByText(startInput)).toContain("Invalid start year");
+        });
+    });
+
+    describe("keyboard in the open calendar", () => {
+        const MONTH_RANGE: IPeriodRange = { from: "2026-03", to: "2026-05" };
+
+        beforeEach(() => {
+            vi.setSystemTime(new Date(2026, 2, 25));
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        function focusField(input: HTMLInputElement): void {
+            act(() => input.focus());
+        }
+
+        function press(input: HTMLInputElement, key: string, init: Partial<KeyboardEventInit> = {}): boolean {
+            return fireEvent.keyDown(input, { key, code: key, ...init });
+        }
+
+        function openWithKeyboard(input: HTMLInputElement): void {
+            focusField(input);
+            press(input, "ArrowDown", { altKey: true });
+        }
+
+        function clickField(input: HTMLInputElement): void {
+            fireEvent.mouseDown(input);
+            focusField(input);
+            fireEvent.click(input);
+        }
+
+        /** The active cell, which must be in the document whenever the field points at one. */
+        function activeCellTitle(input: HTMLInputElement): string | undefined {
+            const id = input.getAttribute("aria-activedescendant");
+            if (!id) {
+                return undefined;
+            }
+            const cell = document.getElementById(id);
+            expect(cell).toBeInTheDocument();
+            expect(cell).toHaveClass("gd-period-range-picker__cell--active");
+            return cell!.getAttribute("title") ?? undefined;
+        }
+
+        function gridLabels(): string[] {
+            return screen.getAllByRole("grid").map((grid) => grid.getAttribute("aria-label") ?? "");
+        }
+
+        function cell(title: string): Element {
+            const element = document.querySelector(`[title="${title}"]`);
+            expect(element).toBeInTheDocument();
+            return element!;
+        }
+
+        async function settle(): Promise<void> {
+            await act(async () => {
+                await new Promise((resolve) => setTimeout(resolve, 10));
+            });
+        }
+
+        it("opens with Alt+Down on the field's period, as a combobox pointing at its cell", () => {
+            renderPicker("GDC.time.month", MONTH_RANGE);
+            const [startInput] = getFields();
+            expect(startInput).toHaveAttribute("aria-expanded", "false");
+            openWithKeyboard(startInput);
+            expect(startInput).toHaveAttribute("role", "combobox");
+            expect(startInput).toHaveAttribute("aria-haspopup", "grid");
+            expect(startInput).toHaveAttribute("aria-expanded", "true");
+            expect(activeCellTitle(startInput)).toBe("3/2026");
+            const panels = document.getElementById(startInput.getAttribute("aria-controls")!);
+            expect(panels).toContainElement(cell("3/2026") as HTMLElement);
+        });
+
+        it("picks the next period with Right and Enter, keeping focus and applying nothing", async () => {
+            const { onRangeChange, submitForm } = renderControlledPicker("GDC.time.month", MONTH_RANGE);
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            press(startInput, "ArrowRight");
+            expect(activeCellTitle(startInput)).toBe("4/2026");
+            press(startInput, "Enter");
+            await settle();
+            expect(startInput.value).toBe("4/2026");
+            expect(isCalendarVisuallyOpen()).toBe(false);
+            expect(document.activeElement).toBe(startInput);
+            expect(startInput).not.toHaveAttribute("aria-activedescendant");
+            expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-04", to: "2026-05" });
+            expect(submitForm).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ["now when both fields are empty", "start", { from: undefined, to: undefined }, "3/2026"],
+            ["the other field's period when the field is empty", "end", { from: "2020-03" }, "3/2020"],
+        ] as const)("starts on %s", (_name, side, range, expected) => {
+            renderPicker("GDC.time.month", range);
+            const [startInput, endInput] = getFields();
+            const input = side === "start" ? startInput : endInput;
+            openWithKeyboard(input);
+            expect(activeCellTitle(input)).toBe(expected);
+        });
+
+        it.each([
+            ["GDC.time.month", MONTH_RANGE, "13/2026", "5/2026"],
+            ["GDC.time.year", { from: "2025", to: "2040" }, "20", "2040"],
+        ] as const)(
+            "starts a %s field with unparsable text on the other field's period, on its page",
+            (granularity, range, text, expected) => {
+                renderPicker(granularity, range);
+                const [startInput] = getFields();
+                focusField(startInput);
+                typeIntoField(startInput, text);
+                press(startInput, "ArrowDown", { altKey: true });
+                expect(activeCellTitle(startInput)).toBe(expected);
+            },
+        );
+
+        it("moves through both panels and pages past them", () => {
+            renderPicker("GDC.time.month", { from: "2026-11", to: "2027-02" });
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            expect(gridLabels()).toEqual(["2026", "2027"]);
+            press(startInput, "ArrowRight");
+            press(startInput, "ArrowRight");
+            expect(activeCellTitle(startInput)).toBe("1/2027");
+            expect(gridLabels()).toEqual(["2026", "2027"]);
+            press(startInput, "ArrowDown");
+            press(startInput, "ArrowDown");
+            press(startInput, "ArrowDown");
+            press(startInput, "ArrowDown");
+            expect(activeCellTitle(startInput)).toBe("1/2028");
+            expect(gridLabels()).toEqual(["2027", "2028"]);
+            press(startInput, "PageUp");
+            press(startInput, "PageUp");
+            press(startInput, "ArrowUp");
+            expect(activeCellTitle(startInput)).toBe("10/2025");
+            expect(gridLabels()).toEqual(["2025", "2026"]);
+        });
+
+        it("moves days across month ends and by years, cutting February 29", () => {
+            renderPicker("GDC.time.date", { from: "2028-02-29", to: "2028-03-31" });
+            const [startInput, endInput] = getFields();
+            openWithKeyboard(startInput);
+            press(startInput, "PageDown");
+            expect(activeCellTitle(startInput)).toBe("2029-02-28");
+            press(startInput, "ArrowRight");
+            expect(activeCellTitle(startInput)).toBe("2029-03-01");
+
+            press(startInput, "Escape");
+            openWithKeyboard(endInput);
+            press(endInput, "ArrowRight");
+            expect(activeCellTitle(endInput)).toBe("2028-04-01");
+        });
+
+        it.each([
+            ["GDC.time.quarter", { from: "2026-2", to: "2026-3" }, "PageDown", "Q2/2027"],
+            ["GDC.time.year", { from: "2026", to: "2027" }, "PageDown", "2041"],
+            ["GDC.time.year", { from: "2026", to: "2027" }, "Home", "2024"],
+            ["GDC.time.year", { from: "2026", to: "2027" }, "End", "2028"],
+            ["GDC.time.month", { from: "2026-05", to: "2026-06" }, "Home", "4/2026"],
+            ["GDC.time.month", { from: "2026-05", to: "2026-06" }, "End", "6/2026"],
+        ] as const)("moves a %s grid from %o with %s to %s", (granularity, range, key, expected) => {
+            renderPicker(granularity, range);
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            press(startInput, key);
+            expect(activeCellTitle(startInput)).toBe(expected);
+        });
+
+        it("pages years by 15", () => {
+            renderPicker("GDC.time.year", { from: "2026", to: "2027" });
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            press(startInput, "PageDown");
+            expect(gridLabels()).toEqual(["2034 – 2048"]);
+        });
+
+        it.each([
+            ["Sunday", "Home", "2026-03-08"],
+            ["Sunday", "End", "2026-03-14"],
+            ["Monday", "Home", "2026-03-09"],
+            ["Monday", "End", "2026-03-15"],
+        ] as const)("goes to the row edge of a week starting on %s with %s", (weekStart, key, expected) => {
+            renderPicker("GDC.time.date", { from: "2026-03-11", to: "2026-03-20" }, false, weekStart);
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            press(startInput, key);
+            expect(activeCellTitle(startInput)).toBe(expected);
+        });
+
+        it("gives the arrows back to the caret once the field is typed into, until Down", () => {
+            renderPicker("GDC.time.month", MONTH_RANGE);
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            typeIntoField(startInput, "4/2026");
+            expect(startInput).not.toHaveAttribute("aria-activedescendant");
+            expect(press(startInput, "ArrowLeft")).toBe(true);
+            expect(press(startInput, "ArrowUp")).toBe(true);
+            expect(startInput).not.toHaveAttribute("aria-activedescendant");
+            expect(press(startInput, "ArrowDown")).toBe(false);
+            expect(activeCellTitle(startInput)).toBe("4/2026");
+        });
+
+        it("keeps the arrows for the caret while the calendar is closed", () => {
+            renderPicker("GDC.time.month", MONTH_RANGE);
+            const [startInput] = getFields();
+            focusField(startInput);
+            expect(press(startInput, "ArrowDown")).toBe(true);
+            expect(isCalendarVisuallyOpen()).toBe(false);
+        });
+
+        it("sets the active cell when the field is clicked", () => {
+            renderPicker("GDC.time.month", MONTH_RANGE);
+            const [startInput] = getFields();
+            clickField(startInput);
+            expect(activeCellTitle(startInput)).toBe("3/2026");
+        });
+
+        it("moves the active cell with the mouse, but does not create one after typing", () => {
+            renderPicker("GDC.time.month", MONTH_RANGE);
+            const [startInput] = getFields();
+            clickField(startInput);
+            fireEvent.mouseMove(cell("7/2026"));
+            expect(activeCellTitle(startInput)).toBe("7/2026");
+            press(startInput, "ArrowRight");
+            expect(activeCellTitle(startInput)).toBe("8/2026");
+
+            typeIntoField(startInput, "4/2026");
+            fireEvent.mouseMove(cell("9/2026"));
+            expect(startInput).not.toHaveAttribute("aria-activedescendant");
+        });
+
+        it("closes with Escape without picking", async () => {
+            const { onRangeChange } = renderPicker("GDC.time.month", MONTH_RANGE);
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            press(startInput, "ArrowRight");
+            press(startInput, "Escape");
+            await waitFor(() => expect(isCalendarVisuallyOpen()).toBe(false));
+            expect(startInput.value).toBe("3/2026");
+            expect(startInput).not.toHaveAttribute("aria-activedescendant");
+            expect(onRangeChange).not.toHaveBeenCalledWith(expect.objectContaining({ from: "2026-04" }));
+        });
+
+        it("moves the active cell to the end field's period on Tab, picking nothing in the start field", () => {
+            const { onRangeChange } = renderPicker("GDC.time.month", { from: "2020-01", to: "2026-06" });
+            const [startInput, endInput] = getFields();
+            openWithKeyboard(startInput);
+            press(startInput, "ArrowRight");
+            tabToNextField(startInput, endInput);
+            expect(startInput).not.toHaveAttribute("aria-activedescendant");
+            expect(activeCellTitle(endInput)).toBe("6/2026");
+            expect(onRangeChange).not.toHaveBeenCalledWith(expect.objectContaining({ from: "2020-02" }));
+        });
+
+        it("has no active cell in a panel that only navigates, and sets it again back in the own panel", () => {
+            renderPicker("GDC.time.date", { from: "2026-03-01", to: "2026-03-20" });
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            fireEvent.click(document.querySelector(".rc-picker-month-btn")!);
+            expect(startInput).not.toHaveAttribute("aria-activedescendant");
+            expect(press(startInput, "ArrowLeft")).toBe(true);
+            expect(press(startInput, "ArrowDown")).toBe(true);
+            expect(startInput).not.toHaveAttribute("aria-activedescendant");
+
+            fireEvent.click(cell("3/2026"));
+            expect(activeCellTitle(startInput)).toBe("2026-03-01");
+        });
+
+        it("sets the active cell to the period picked while navigating, which rc-picker writes to the field", () => {
+            renderPicker("GDC.time.date", { from: "2026-03-01", to: "2026-03-20" });
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            fireEvent.click(document.querySelector(".rc-picker-month-btn")!);
+            fireEvent.click(cell("6/2026"));
+            expect(gridLabels()).toEqual(["June 2026", "July 2026"]);
+            expect(startInput.value).toBe("2026-06-01");
+            expect(activeCellTitle(startInput)).toBe("2026-06-01");
+        });
+
+        it("keeps the active cell after a field switch from a panel that only navigates", () => {
+            renderPicker("GDC.time.month", MONTH_RANGE);
+            const [startInput, endInput] = getFields();
+            openWithKeyboard(startInput);
+            fireEvent.click(document.querySelector(".rc-picker-year-btn")!);
+            expect(startInput).not.toHaveAttribute("aria-activedescendant");
+            tabToNextField(startInput, endInput);
+            expect(activeCellTitle(endInput)).toBe("5/2026");
+            press(endInput, "ArrowRight");
+            expect(activeCellTitle(endInput)).toBe("6/2026");
+        });
+
+        it("picks with Enter also without an Apply button", async () => {
+            const { onRangeChange } = renderControlledPicker("GDC.time.month", MONTH_RANGE, true);
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            press(startInput, "ArrowRight");
+            press(startInput, "Enter");
+            await settle();
+            expect(startInput.value).toBe("4/2026");
+            expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-04", to: "2026-05" });
+            expect(isCalendarVisuallyOpen()).toBe(false);
+        });
+
+        it("keeps the week fields as they are", () => {
+            renderPicker("GDC.time.week");
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            expect(startInput).not.toHaveAttribute("role");
+            expect(startInput).not.toHaveAttribute("aria-activedescendant");
+            expect(press(startInput, "ArrowDown")).toBe(true);
+            expect(press(startInput, "ArrowLeft")).toBe(true);
+        });
+
+        describe("Enter on the field's own period", () => {
+            it("applies the range, as Enter without the calendar", async () => {
+                const { submitForm } = renderControlledPicker("GDC.time.month", MONTH_RANGE);
+                const [startInput] = getFields();
+                clickField(startInput);
+                press(startInput, "Enter");
+                await settle();
+                expect(submitForm).toHaveBeenCalledTimes(1);
+            });
+
+            it("applies the range when the arrows return to it", async () => {
+                const { submitForm } = renderControlledPicker("GDC.time.month", MONTH_RANGE);
+                const [startInput] = getFields();
+                clickField(startInput);
+                press(startInput, "ArrowRight");
+                press(startInput, "ArrowLeft");
+                press(startInput, "Enter");
+                await settle();
+                expect(submitForm).toHaveBeenCalledTimes(1);
+            });
+
+            it("only closes the calendar without an Apply button", async () => {
+                const { onRangeChange, submitForm } = renderControlledPicker(
+                    "GDC.time.month",
+                    MONTH_RANGE,
+                    true,
+                );
+                const [startInput] = getFields();
+                clickField(startInput);
+                press(startInput, "Enter");
+                await settle();
+                expect(isCalendarVisuallyOpen()).toBe(false);
+                for (const [calledRange] of onRangeChange.mock.calls) {
+                    expect(calledRange).toEqual(MONTH_RANGE);
+                }
+                expect(submitForm).not.toHaveBeenCalled();
+            });
+
+            it("keeps focus in a typed field without an Apply button", async () => {
+                const { onRangeChange } = renderControlledPicker("GDC.time.month", MONTH_RANGE, true);
+                const [startInput] = getFields();
+                clickField(startInput);
+                typeIntoField(startInput, "4/2026");
+                press(startInput, "ArrowDown");
+                expect(activeCellTitle(startInput)).toBe("4/2026");
+                press(startInput, "Enter");
+                await settle();
+                expect(isCalendarVisuallyOpen()).toBe(false);
+                expect(document.activeElement).toBe(startInput);
+                expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-04", to: "2026-05" });
+            });
+
+            it("picks the period an empty field starts on, applying nothing", async () => {
+                const { onRangeChange, submitForm } = renderControlledPicker("GDC.time.month", {
+                    to: "2026-05",
+                });
+                const [startInput] = getFields();
+                clickField(startInput);
+                expect(activeCellTitle(startInput)).toBe("5/2026");
+                press(startInput, "Enter");
+                await settle();
+                expect(startInput.value).toBe("5/2026");
+                expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-05", to: "2026-05" });
+                expect(submitForm).not.toHaveBeenCalled();
+            });
+        });
+
+        describe("after a mouse pick", () => {
+            it("has no active cell when the end period is not on the page, and Enter applies", async () => {
+                const { onRangeChange, submitForm } = renderControlledPicker("GDC.time.month", {
+                    from: "2020-01",
+                    to: "2026-06",
+                });
+                const [startInput, endInput] = getFields();
+                clickField(startInput);
+                pressCell("3/2020");
+                await settle();
+                expect(document.activeElement).toBe(endInput);
+                // The committed start reloads rc-picker, which then moves the page to the end period itself.
+                expect(gridLabels()).toEqual(["2025", "2026"]);
+                expect(endInput).not.toHaveAttribute("aria-activedescendant");
+                press(endInput, "Enter");
+                await settle();
+                expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2020-03", to: "2026-06" });
+                expect(submitForm).toHaveBeenCalledTimes(1);
+            });
+
+            it("shows the end period with Down", async () => {
+                renderControlledPicker("GDC.time.month", { from: "2020-01", to: "2026-06" });
+                const [startInput, endInput] = getFields();
+                clickField(startInput);
+                pressCell("3/2020");
+                await settle();
+                press(endInput, "ArrowDown");
+                expect(activeCellTitle(endInput)).toBe("6/2026");
+            });
+
+            it("sets the active cell to the end period when it is on the page", async () => {
+                renderControlledPicker("GDC.time.month", { from: "2020-01", to: "2021-08" });
+                const [startInput, endInput] = getFields();
+                clickField(startInput);
+                pressCell("3/2020");
+                await settle();
+                expect(activeCellTitle(endInput)).toBe("8/2021");
+            });
+
+            it("picks the end period with the keyboard", async () => {
+                const { onRangeChange } = renderControlledPicker("GDC.time.month", {
+                    from: "2020-01",
+                    to: "2021-08",
+                });
+                const [startInput, endInput] = getFields();
+                clickField(startInput);
+                pressCell("3/2020");
+                await settle();
+                press(endInput, "ArrowRight");
+                press(endInput, "Enter");
+                await settle();
+                expect(endInput.value).toBe("9/2021");
+                expect(document.activeElement).toBe(endInput);
+                expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2020-03", to: "2021-09" });
+            });
+        });
+
+        it("picks the active cell, not the typed period, after typing and Down, then moves focus on", async () => {
+            const { onRangeChange } = renderControlledPicker("GDC.time.month", {
+                from: "2026-01",
+                to: "2026-05",
+            });
+            const [startInput] = getFields();
+            clickField(startInput);
+            typeIntoField(startInput, "3/2026");
+            press(startInput, "ArrowDown");
+            press(startInput, "ArrowRight");
+            press(startInput, "Enter");
+            await settle();
+            expect(startInput.value).toBe("4/2026");
+            // Closing submits rc-picker's typing round, which moves focus to the other field.
+            expect(document.activeElement).toBe(getFields()[1]);
+            expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-04", to: "2026-05" });
+        });
+
+        it("drops the mouse preview on a keyboard move", async () => {
+            const { onRangeChange } = renderControlledPicker("GDC.time.month", MONTH_RANGE);
+            const [startInput] = getFields();
+            clickField(startInput);
+            fireEvent.mouseEnter(cell("9/2026"));
+            expect(startInput.value).toBe("9/2026");
+            press(startInput, "ArrowRight");
+            expect(startInput.value).toBe("3/2026");
+            press(startInput, "Enter");
+            await settle();
+            expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-04", to: "2026-05" });
+        });
+
+        it("drops the mouse preview when Down sets the active cell", () => {
+            renderControlledPicker("GDC.time.month", MONTH_RANGE);
+            const [startInput] = getFields();
+            clickField(startInput);
+            typeIntoField(startInput, "4/2026");
+            fireEvent.mouseEnter(cell("9/2026"));
+            press(startInput, "ArrowDown");
+            expect(startInput.value).toBe("4/2026");
+        });
+
+        it.each([
+            ["GDC.time.month", { from: "2026-03", to: "2026-08" }, "3/202", "8/2026", 5, "3/2026"],
+            [
+                "GDC.time.date",
+                { from: "2026-02-10", to: "2026-02-20" },
+                "2026-02-31",
+                "2026-02-20",
+                10,
+                "2026-02-10",
+            ],
+        ] as const)(
+            "rewrites unparsable %s text with a picked period equal to the last one parsed",
+            async (granularity, range, text, firstActive, leftCount, picked) => {
+                const onValidityChange = vi.fn();
+                const { onRangeChange } = renderControlledPicker(
+                    granularity,
+                    range,
+                    false,
+                    undefined,
+                    onValidityChange,
+                );
+                const [startInput] = getFields();
+                clickField(startInput);
+                typeIntoField(startInput, text);
+                press(startInput, "ArrowDown");
+                expect(activeCellTitle(startInput)).toBe(firstActive);
+                for (let i = 0; i < leftCount; i++) {
+                    press(startInput, "ArrowLeft");
+                }
+                expect(activeCellTitle(startInput)).toBe(picked);
+                onValidityChange.mockClear();
+                press(startInput, "Enter");
+                await settle();
+                expect(startInput.value).toBe(picked);
+                expect(startInput).toHaveAttribute("aria-invalid", "false");
+                expect(isCalendarVisuallyOpen()).toBe(false);
+                // Closing submits rc-picker's typing round once more, with the same range.
+                expect(onRangeChange).toHaveBeenCalled();
+                for (const [calledRange] of onRangeChange.mock.calls) {
+                    expect(calledRange).toEqual(range);
+                }
+                expect(onValidityChange).not.toHaveBeenCalledWith(false);
+                expect(onValidityChange).toHaveBeenLastCalledWith(true);
+            },
+        );
+
+        it("lets the page follow a typed period", () => {
+            renderPicker("GDC.time.month", MONTH_RANGE);
+            const [startInput] = getFields();
+            openWithKeyboard(startInput);
+            typeIntoField(startInput, "3/2030");
+            expect(startInput).not.toHaveAttribute("aria-activedescendant");
+            expect(gridLabels()).toEqual(["2030", "2031"]);
+        });
+
+        describe("opening on Tab", () => {
+            let before: HTMLButtonElement;
+            let after: HTMLButtonElement;
+
+            beforeEach(() => {
+                before = document.createElement("button");
+                after = document.createElement("button");
+                document.body.prepend(before);
+                document.body.append(after);
+            });
+
+            afterEach(() => {
+                before.remove();
+                after.remove();
+            });
+
+            function tab(from: HTMLElement, to: HTMLElement, shiftKey = false): void {
+                fireEvent.keyDown(from, { key: "Tab", code: "Tab", shiftKey });
+                act(() => to.focus());
+            }
+
+            function tabInto(input: HTMLInputElement, shiftKey = false): void {
+                const from = shiftKey ? after : before;
+                act(() => from.focus());
+                tab(from, input, shiftKey);
+            }
+
+            function expectOpenOn(input: HTMLInputElement, title: string): void {
+                expect(input).toHaveAttribute("aria-expanded", "true");
+                expect(isCalendarVisuallyOpen()).toBe(true);
+                expect(activeCellTitle(input)).toBe(title);
+            }
+
+            it("opens on the current period when Tab moves focus into an empty start field", () => {
+                renderPicker("GDC.time.month", { from: undefined, to: undefined });
+                const [startInput] = getFields();
+                tabInto(startInput);
+                expectOpenOn(startInput, "3/2026");
+            });
+
+            it("opens on the field's period when Shift+Tab moves focus into the end field", () => {
+                renderPicker("GDC.time.month", { from: "2026-03", to: "2026-08" });
+                const [, endInput] = getFields();
+                tabInto(endInput, true);
+                expectOpenOn(endInput, "8/2026");
+            });
+
+            it("does not open on focus that Tab did not move", async () => {
+                renderPicker("GDC.time.month", MONTH_RANGE);
+                const [startInput] = getFields();
+                focusField(startInput);
+                expect(startInput).toHaveAttribute("aria-expanded", "false");
+                act(() => after.focus());
+                fireEvent.keyDown(after, { key: "Tab", code: "Tab" });
+                await settle();
+                focusField(startInput);
+                expect(startInput).toHaveAttribute("aria-expanded", "false");
+            });
+
+            it("keeps the calendar open when Tab and Shift+Tab move between typed fields", async () => {
+                const { onRangeChange } = renderControlledPicker("GDC.time.month", {
+                    from: undefined,
+                    to: undefined,
+                });
+                const [startInput, endInput] = getFields();
+                tabInto(startInput);
+                typeIntoField(startInput, "3/2026");
+                tab(startInput, endInput);
+                expectOpenOn(endInput, "3/2026");
+                tab(endInput, startInput, true);
+                expectOpenOn(startInput, "3/2026");
+                expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-03", to: undefined });
+                press(startInput, "ArrowDown", { altKey: true });
+                expect(activeCellTitle(startInput)).toBe("3/2026");
+                press(startInput, "ArrowRight");
+                press(startInput, "Enter");
+                await settle();
+                expect(startInput.value).toBe("4/2026");
+                expect(isCalendarVisuallyOpen()).toBe(false);
+                expect(document.activeElement).toBe(startInput);
+            });
+
+            it("keeps the calendar open on the focused field's period while Tab moves between the fields", () => {
+                const { onRangeChange } = renderPicker("GDC.time.month", { from: "2020-01", to: "2026-06" });
+                const [startInput, endInput] = getFields();
+                clickField(startInput);
+                tab(startInput, endInput);
+                expectOpenOn(endInput, "6/2026");
+                tab(endInput, startInput, true);
+                expectOpenOn(startInput, "1/2020");
+                tab(startInput, endInput);
+                expectOpenOn(endInput, "6/2026");
+                for (const [calledRange] of onRangeChange.mock.calls) {
+                    expect(calledRange).toEqual({ from: "2020-01", to: "2026-06" });
+                }
+            });
+
+            it("opens the end field after Escape in the start field", async () => {
+                renderPicker("GDC.time.month", { from: "2020-01", to: "2026-06" });
+                const [startInput, endInput] = getFields();
+                clickField(startInput);
+                press(startInput, "ArrowRight");
+                press(startInput, "Escape");
+                await waitFor(() => expect(isCalendarVisuallyOpen()).toBe(false));
+                tab(startInput, endInput);
+                expectOpenOn(endInput, "6/2026");
+                expect(startInput.value).toBe("1/2020");
+            });
+
+            it("does not open the end field that a pick after typing moves focus to", async () => {
+                renderControlledPicker("GDC.time.month", { from: "2026-01", to: "2026-05" });
+                const [startInput, endInput] = getFields();
+                tabInto(startInput);
+                typeIntoField(startInput, "3/2026");
+                press(startInput, "ArrowDown");
+                press(startInput, "ArrowRight");
+                press(startInput, "Enter");
+                await settle();
+                expect(document.activeElement).toBe(endInput);
+                expect(isCalendarVisuallyOpen()).toBe(false);
+                expect(endInput).toHaveAttribute("aria-expanded", "false");
+            });
+
+            it("keeps the week fields closed", () => {
+                renderPicker("GDC.time.week");
+                const [startInput] = getFields();
+                tabInto(startInput);
+                expect(isCalendarVisuallyOpen()).toBe(false);
+            });
+
+            it("shows the page of years with the field's year", () => {
+                renderPicker("GDC.time.year", { from: "2001", to: "2026" });
+                const [startInput] = getFields();
+                tabInto(startInput);
+                expectOpenOn(startInput, "2001");
+            });
+
+            it("applies the range on Enter", async () => {
+                const { submitForm } = renderControlledPicker("GDC.time.month", MONTH_RANGE);
+                const [startInput] = getFields();
+                tabInto(startInput);
+                press(startInput, "Enter");
+                await settle();
+                expect(submitForm).toHaveBeenCalledTimes(1);
+            });
+
+            it("only closes the calendar on Enter without an Apply button", async () => {
+                const { onRangeChange, submitForm } = renderControlledPicker(
+                    "GDC.time.month",
+                    MONTH_RANGE,
+                    true,
+                );
+                const [startInput] = getFields();
+                tabInto(startInput);
+                press(startInput, "Enter");
+                await settle();
+                expect(isCalendarVisuallyOpen()).toBe(false);
+                for (const [calledRange] of onRangeChange.mock.calls) {
+                    expect(calledRange).toEqual(MONTH_RANGE);
+                }
+                expect(submitForm).not.toHaveBeenCalled();
+            });
+
+            it("picks the other field's period into an empty field on Enter, and the next Enter applies", async () => {
+                const { onRangeChange, submitForm } = renderControlledPicker("GDC.time.month", {
+                    from: "2026-03",
+                });
+                const [startInput, endInput] = getFields();
+                tabInto(startInput);
+                tab(startInput, endInput);
+                expectOpenOn(endInput, "3/2026");
+                press(endInput, "Enter");
+                await settle();
+                expect(endInput.value).toBe("3/2026");
+                expect(isCalendarVisuallyOpen()).toBe(false);
+                expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-03", to: "2026-03" });
+                expect(submitForm).not.toHaveBeenCalled();
+                press(endInput, "Enter");
+                await settle();
+                expect(submitForm).toHaveBeenCalledTimes(1);
+            });
+
+            it("does not open on focus from code right after Tab leaves the picker", () => {
+                renderPicker("GDC.time.month", MONTH_RANGE);
+                const [startInput, endInput] = getFields();
+                focusField(endInput);
+                act(() => {
+                    fireEvent.keyDown(endInput, { key: "Tab", code: "Tab" });
+                    after.focus();
+                    startInput.focus();
+                });
+                expect(startInput).toHaveAttribute("aria-expanded", "false");
+            });
+        });
+
+        describe("a page moved by the mouse", () => {
+            function clickHeader(selector: string): void {
+                fireEvent.click(document.querySelector(selector)!);
+            }
+
+            it("keeps the active cell while it is shown", () => {
+                renderPicker("GDC.time.month", MONTH_RANGE);
+                const [startInput] = getFields();
+                clickField(startInput);
+                clickHeader(".rc-picker-header-super-prev-btn");
+                expect(gridLabels()).toEqual(["2025", "2026"]);
+                expect(activeCellTitle(startInput)).toBe("3/2026");
+            });
+
+            it("drops the active cell once it is not shown, and Down brings it back", () => {
+                renderPicker("GDC.time.month", MONTH_RANGE);
+                const [startInput] = getFields();
+                clickField(startInput);
+                clickHeader(".rc-picker-header-super-next-btn");
+                clickHeader(".rc-picker-header-super-next-btn");
+                expect(gridLabels()).toEqual(["2028", "2029"]);
+                expect(startInput).not.toHaveAttribute("aria-activedescendant");
+                expect(press(startInput, "ArrowRight")).toBe(true);
+                press(startInput, "ArrowDown");
+                expect(activeCellTitle(startInput)).toBe("3/2026");
+                expect(gridLabels()).toEqual(["2026", "2027"]);
+            });
+
+            it("drops the active cell on the next page of years", () => {
+                renderPicker("GDC.time.year", { from: "2025", to: "2026" });
+                const [startInput] = getFields();
+                clickField(startInput);
+                clickHeader(".rc-picker-header-next-btn");
+                expect(startInput).not.toHaveAttribute("aria-activedescendant");
+            });
         });
     });
 });

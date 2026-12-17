@@ -15,6 +15,7 @@ import {
 import { isArrowDownKey, isArrowKey } from "@gooddata/sdk-ui-kit";
 
 import { PeriodFieldError } from "./PeriodFieldError.js";
+import { isPeriodGridKey } from "./periodGridNavigation.js";
 import { PeriodRangeAccessibilityContext } from "./periodRangePickerAccessibility.js";
 
 interface IAccessibleFieldInputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -49,6 +50,14 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
     const onEnterCommit = accessibility?.onEnterCommit;
     const onEscapeCommit = accessibility?.onEscapeCommit;
     const hasTimeField = accessibility?.renderTimeField !== undefined;
+    const isGridNavigable = accessibility?.isGridNavigable ?? false;
+    const isNavigationPanel = accessibility?.isNavigationPanel ?? false;
+    const activeCellId =
+        side && accessibility?.activeCell?.side === side ? accessibility.activeCell.id : undefined;
+    const onActivateGrid = accessibility?.onActivateGrid;
+    const onMoveActiveCell = accessibility?.onMoveActiveCell;
+    const onSelectActiveCell = accessibility?.onSelectActiveCell;
+    const onDeactivateGrid = accessibility?.onDeactivateGrid;
     // rc-picker sets its invalid flag only on typing and keeps it after a calendar pick replaces the text,
     // so it is trusted only while the field still holds what the user typed.
     const [typedText, setTypedText] = useState<string>();
@@ -75,6 +84,8 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
     const handleChange = useCallback(
         (e: ChangeEvent<HTMLInputElement>) => {
             setTypedText(e.target.value);
+            // Typing gives the arrows back to the caret.
+            onDeactivateGrid?.();
             if (side) {
                 onFieldTyped?.(side);
             }
@@ -83,14 +94,47 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
                 onFieldCleared?.(side);
             }
         },
-        [onChange, side, onFieldTyped, onFieldCleared],
+        [onChange, side, onFieldTyped, onFieldCleared, onDeactivateGrid],
     );
 
-    // rc-picker's own key handling (forwarded as onKeyDown) must still run first; stopping propagation
+    // While the calendar grid has an active cell, the arrow, Page and Home/End keys move it, and Enter picks it.
+    // Otherwise rc-picker's own key handling (forwarded as onKeyDown) runs first; stopping propagation
     // afterwards for arrow/Home/End keys - without preventDefault - lets the browser move the caret normally
     // instead of DateFilterBody/DateFilterCore treating it as back/roving-focus navigation.
     const handleKeyDown = useCallback(
         (e: KeyboardEvent<HTMLInputElement>) => {
+            if (side && activeCellId !== undefined && e.key === "Enter") {
+                e.preventDefault();
+                if (onSelectActiveCell?.(side)) {
+                    return;
+                }
+            }
+            // Down arrow sets the active cell to the field's period, Alt+Down also while there is one.
+            if (
+                side &&
+                isGridNavigable &&
+                isCalendarOpen &&
+                !isNavigationPanel &&
+                isArrowDownKey(e) &&
+                (e.altKey || activeCellId === undefined)
+            ) {
+                e.preventDefault();
+                e.stopPropagation();
+                onActivateGrid?.(side);
+                return;
+            }
+            if (
+                activeCellId !== undefined &&
+                isPeriodGridKey(e.key) &&
+                !e.altKey &&
+                !e.ctrlKey &&
+                !e.metaKey
+            ) {
+                e.preventDefault();
+                e.stopPropagation();
+                onMoveActiveCell?.(e.key);
+                return;
+            }
             if (e.key === "Enter") {
                 // This Enter confirms an input method's composition, not the field.
                 if (e.nativeEvent.isComposing) {
@@ -137,13 +181,27 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
             // rc-picker silently swallows every "open" request while the field is being typed into, so opening
             // the calendar via keyboard has to be detected explicitly here rather than relying on rc-picker's
             // own onOpenChange. Alt+ArrowDown rather than plain ArrowDown: it matches the ARIA combobox pattern's
-            // "open the popup without moving focus" binding, and leaves bare ArrowUp/ArrowDown free to move
-            // the caret inside the field, which is what the stopPropagation above is there to preserve.
+            // "open the popup without moving focus" binding, and leaves bare ArrowDown to the caret while the
+            // calendar is closed.
             if (!isCalendarOpen && e.altKey && isArrowDownKey(e)) {
                 onRequestOpen?.();
             }
         },
-        [onKeyDown, isCalendarOpen, onRequestOpen, onEnterCommit, onEscapeCommit, side, hasTimeField],
+        [
+            onKeyDown,
+            isCalendarOpen,
+            onRequestOpen,
+            onEnterCommit,
+            onEscapeCommit,
+            side,
+            hasTimeField,
+            activeCellId,
+            isGridNavigable,
+            isNavigationPanel,
+            onActivateGrid,
+            onMoveActiveCell,
+            onSelectActiveCell,
+        ],
     );
 
     return (
@@ -163,6 +221,15 @@ export const AccessibleFieldInput = forwardRef<HTMLInputElement, IAccessibleFiel
                     ref={ref}
                     {...restProps}
                     date-range={side}
+                    {...(field && isGridNavigable
+                        ? {
+                              role: "combobox",
+                              "aria-haspopup": "grid" as const,
+                              "aria-expanded": isCalendarOpen,
+                              "aria-controls": isCalendarOpen ? accessibility?.panelsId : undefined,
+                              "aria-activedescendant": activeCellId,
+                          }
+                        : {})}
                     onChange={handleChange}
                     onKeyDown={handleKeyDown}
                     // Follows the shown error rather than `hasParseError`, which changes on every keystroke: a

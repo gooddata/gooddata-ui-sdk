@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 import { configureStore } from "@reduxjs/toolkit";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { Provider } from "react-redux";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -101,6 +101,7 @@ function renderCard({
     linkHandler = vi.fn(),
     canManage = false,
     canCreateDocument = true,
+    readOnly,
 }: {
     saved?: string | null;
     baseDocumentId?: string | null;
@@ -119,6 +120,7 @@ function renderCard({
     linkHandler?: (event: LinkHandlerEvent) => string | undefined;
     canManage?: boolean;
     canCreateDocument?: boolean;
+    readOnly?: boolean;
 } = {}) {
     const store = configureStore({
         reducer: {
@@ -175,6 +177,7 @@ function renderCard({
                         allowNativeLinks={allowNativeLinks}
                         canManage={canManage}
                         canCreateDocument={canCreateDocument}
+                        readOnly={readOnly}
                     >
                         <ConversationPublisherDocumentContent message={message} part={shownPart} />
                     </ConfigProvider>
@@ -550,5 +553,48 @@ describe("ConversationPublisherDocumentContent", () => {
         expect(await screen.findByRole("tooltip")).toHaveTextContent(
             "Documents can't be opened from the agent preview.",
         );
+    });
+
+    describe("in a read conversation", () => {
+        it.each([
+            ["a new document", {}],
+            ["a saved document", { saved: "d1" }],
+            ["a change to a saved document", { baseDocumentId: "d1" }],
+        ])("shows %s, but cannot open it", (_description, options) => {
+            const { linkHandler } = renderCard({ ...options, readOnly: true });
+
+            expect(screen.getByText("Northwind H1")).toBeTruthy();
+            expectDisabled(linkHandler);
+        });
+
+        it("cannot open the document with native links either", () => {
+            const location = { href: "" };
+            Object.defineProperty(window, "location", { configurable: true, value: location });
+            renderCard({ allowNativeLinks: true, readOnly: true });
+
+            fireEvent.click(openButton());
+
+            expect(location.href).toBe("");
+        });
+
+        it("says why the document cannot open, on hover", async () => {
+            renderCard({ readOnly: true });
+
+            fireEvent.mouseEnter(openButton().parentElement!);
+
+            expect(await screen.findByRole("tooltip")).toHaveTextContent(
+                "Opening isn't supported in the conversation explorer.",
+            );
+        });
+
+        it("says why the document cannot open, on keyboard focus", async () => {
+            renderCard({ readOnly: true });
+
+            act(() => openButton().focus());
+
+            expect(await screen.findByRole("tooltip")).toHaveTextContent(
+                "Opening isn't supported in the conversation explorer.",
+            );
+        });
     });
 });

@@ -53,6 +53,11 @@ export interface IAutomationDialogHeaderProps {
      * Called on every title change with the new value. The dialog validates the title itself.
      */
     onChange: (value: string) => void;
+
+    /**
+     * Whether the title is shown read-only, because the user may not change the automation.
+     */
+    isReadOnly?: boolean;
 }
 
 /**
@@ -180,6 +185,11 @@ export interface IAutomationDialogRecipientsProps {
      * When set, the only addable recipient is this external address.
      */
     externalRecipientOverride?: string;
+
+    /**
+     * Whether the recipients are shown read-only, because the user may not change the automation.
+     */
+    isReadOnly?: boolean;
 }
 
 /**
@@ -243,6 +253,11 @@ export interface IAutomationDialogActionBarProps {
      * Label of the delete button. Present with {@link IAutomationDialogActionBarProps.onDelete}.
      */
     deleteButtonText?: string;
+
+    /**
+     * Whether the automation is shown read-only, because the user may not change it. Hides the submit button.
+     */
+    isReadOnly?: boolean;
 }
 
 /**

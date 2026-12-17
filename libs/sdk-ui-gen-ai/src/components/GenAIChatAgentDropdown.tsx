@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { useCallback, useEffect, useMemo } from "react";
+import { type KeyboardEvent, useCallback, useEffect, useMemo } from "react";
 
 import cx from "classnames";
 import { defineMessages, useIntl } from "react-intl";
@@ -11,13 +11,13 @@ import {
     DefaultUiMenuInteractiveItemWrapper,
     Dropdown,
     type IUiMenuGroupItemProps,
-    type IUiMenuInteractiveItem,
     type IUiMenuInteractiveItemWrapperProps,
     type IUiMenuItem,
     UiButton,
     UiIcon,
     UiMenu,
     UiSubmenuHeader,
+    getItemInteractiveParent,
     typedUiMenuContextStore,
     useIdPrefixed,
 } from "@gooddata/sdk-ui-kit";
@@ -28,8 +28,8 @@ import type { RootState } from "../store/types.js";
 
 import { useCustomization } from "./CustomizationContext.js";
 import {
-    GenAIChatReasoningMenuRow,
-    REASONING_MENU_ITEM_ID,
+    type EffortOptionMenuItemData,
+    ReasoningMenuItemContent,
     type ReasoningMenuItemData,
     useReasoningMenuItems,
     useSelectedReasoningLabel,
@@ -53,10 +53,13 @@ const msgs = defineMessages({
     closeAgents: {
         id: "gd.gen-ai.close",
     },
+    back: {
+        id: "gd.gen-ai.reasoning.back",
+    },
 });
 
 type AgentMenuItemData = {
-    interactive: { type: "agent"; agent: GenAIAgent } | ReasoningMenuItemData;
+    interactive: { type: "agent"; agent: GenAIAgent } | ReasoningMenuItemData | EffortOptionMenuItemData;
 };
 
 export type GenAIChatAgentDropdownProps = {
@@ -100,7 +103,6 @@ export function GenAIChatAgentDropdown({
     const reasoningItems = useReasoningMenuItems({
         enabled: reasoningEnabled,
         selectedEffort,
-        onSelectEffort,
     });
     const reasoningValueLabel = useSelectedReasoningLabel(selectedEffort, "short");
     const agentsTitleId = useIdPrefixed("agents-menu-title");
@@ -109,13 +111,12 @@ export function GenAIChatAgentDropdown({
 
     const AgentMenuItemWrapper = useCallback(
         (props: IUiMenuInteractiveItemWrapperProps<AgentMenuItemData>) => {
-            if (props.item.id === REASONING_MENU_ITEM_ID) {
+            if (props.item.data?.type === "reasoning") {
                 return (
-                    <GenAIChatReasoningMenuRow
-                        item={
-                            props.item as unknown as IUiMenuInteractiveItem<{
-                                interactive: ReasoningMenuItemData;
-                            }>
+                    <DefaultUiMenuInteractiveItemWrapper
+                        {...props}
+                        Component={
+                            ReasoningMenuItemContent as unknown as IUiMenuInteractiveItemWrapperProps<AgentMenuItemData>["Component"]
                         }
                     />
                 );
@@ -278,6 +279,9 @@ export function GenAIChatAgentDropdown({
                                 if (item.data.type === "agent") {
                                     onSelectAgent(item.data.agent.id, { showChangeEvent: true });
                                     closeDropdown();
+                                } else if (item.data.type === "effort") {
+                                    onSelectEffort?.(item.data.effort);
+                                    closeDropdown();
                                 }
                             }}
                         />
@@ -303,16 +307,33 @@ function AgentsGroupItem({ item, titleId }: IUiMenuGroupItemProps<AgentMenuItemD
 
 function AgentMenuHeader({ titleId }: { titleId: string }) {
     const intl = useIntl();
-    const { useContextStore, createSelector } = typedUiMenuContextStore();
+    const { useContextStore, createSelector } = typedUiMenuContextStore<AgentMenuItemData>();
     const onClose = useContextStore(createSelector((ctx) => ctx.onClose));
+    const items = useContextStore(createSelector((ctx) => ctx.items));
+    const focusedItem = useContextStore(createSelector((ctx) => ctx.focusedItem));
+    const setFocusedId = useContextStore(createSelector((ctx) => ctx.setFocusedId));
+    const parentItem = focusedItem ? getItemInteractiveParent(items, focusedItem.id) : undefined;
+
+    // The header renders outside the role="menu" element, so Escape there would reach the Dropdown body
+    // and close the whole popover. Go back one level instead, like Escape in the list does.
+    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (parentItem && event.key === "Escape") {
+            event.stopPropagation();
+            setFocusedId(parentItem.id);
+        }
+    };
 
     return (
-        <UiSubmenuHeader
-            title={intl.formatMessage(msgs.agent)}
-            titleId={titleId}
-            height="medium"
-            onClose={onClose}
-            closeAriaLabel={intl.formatMessage(msgs.closeAgents)}
-        />
+        <div style={{ display: "contents" }} onKeyDown={onKeyDown}>
+            <UiSubmenuHeader
+                title={parentItem?.stringTitle ?? intl.formatMessage(msgs.agent)}
+                titleId={titleId}
+                height="medium"
+                onBack={parentItem ? () => setFocusedId(parentItem.id) : undefined}
+                backAriaLabel={parentItem ? intl.formatMessage(msgs.back) : undefined}
+                onClose={onClose}
+                closeAriaLabel={intl.formatMessage(msgs.closeAgents)}
+            />
+        </div>
     );
 }

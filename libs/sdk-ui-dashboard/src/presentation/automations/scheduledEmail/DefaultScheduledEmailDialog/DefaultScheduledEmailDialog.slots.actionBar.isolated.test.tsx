@@ -83,6 +83,7 @@ const SCHEDULED_EXPORT_TO_EDIT: IAutomationMetadataObject = {
     production: true,
     deprecated: false,
     unlisted: false,
+    createdBy: AUTOMATIONS_CONTEXT.currentUser,
 };
 const EDIT_MODE_CONTEXT = {
     ...SCHEDULED_EMAIL_DIALOG_CONTEXT,

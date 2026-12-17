@@ -49,6 +49,7 @@ export interface ITextFilterOperatorDropdownProps {
 }
 
 const operatorMessages = defineMessages({
+    condition: { id: "attributeFilter.text.condition" },
     all: { id: "attributeFilter.operator.all" },
     is: { id: "attributeFilter.operator.is" },
     isNot: { id: "attributeFilter.operator.isNot" },
@@ -198,7 +199,13 @@ export function TextFilterOperatorDropdown(props: ITextFilterOperatorDropdownPro
                                 handleOperatorSelect(item.data.value);
                             }}
                             onClose={closeDropdown}
-                            ariaAttributes={ariaAttributes as UiListboxAriaAttributes}
+                            ariaAttributes={
+                                {
+                                    ...ariaAttributes,
+                                    "aria-labelledby": undefined,
+                                    "aria-label": intl.formatMessage(operatorMessages.condition),
+                                } as UiListboxAriaAttributes
+                            }
                             InteractiveItemComponent={({ item, isSelected, onSelect, isFocused }) => {
                                 return (
                                     <SingleSelectListItem
@@ -215,8 +222,9 @@ export function TextFilterOperatorDropdown(props: ITextFilterOperatorDropdownPro
                                 return (
                                     <SingleSelectListItem
                                         type="separator"
+                                        // a separator is not a valid child of a listbox
                                         accessibilityConfig={{
-                                            role: "separator",
+                                            role: "presentation",
                                         }}
                                         className="gd-text-filter-operator-dropdown__divider"
                                     />

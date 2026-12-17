@@ -5,6 +5,7 @@ import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { DialogList } from "./DialogList.js";
+import { DialogListItemBasic } from "./DialogListItemBasic.js";
 import { type IDialogListProps } from "./typings.js";
 
 describe("DialogList", () => {
@@ -29,7 +30,50 @@ describe("DialogList", () => {
                 { id: "1", title: "1" },
             ],
         });
-        expect(screen.getAllByRole("dialog-list-item")).toHaveLength(2);
+        expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(2);
+    });
+
+    describe("list semantics without keyboard navigation", () => {
+        const ariaRoles = new Set(["list", "listitem", "button"]);
+
+        it("exposes the items as a list of listitems with only valid ARIA roles", () => {
+            const { container } = createComponent({
+                items: [
+                    { id: "a", title: "A" },
+                    { id: "b", title: "B" },
+                    { id: "c", title: "C" },
+                ],
+                onItemDelete: vi.fn(),
+            });
+
+            expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(3);
+            const roles = Array.from(container.querySelectorAll("[role]")).map((e) => e.getAttribute("role"));
+            expect(roles.filter((role) => !ariaRoles.has(role!))).toEqual([]);
+        });
+
+        it("keeps list semantics when DialogListItemBasic is supplied explicitly", () => {
+            createComponent({
+                items: [
+                    { id: "a", title: "A" },
+                    { id: "b", title: "B" },
+                ],
+                itemComponent: DialogListItemBasic,
+            });
+
+            expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(2);
+        });
+
+        it("keeps a custom item component out of list semantics", () => {
+            createComponent({
+                items: [
+                    { id: "a", title: "A" },
+                    { id: "b", title: "B" },
+                ],
+                itemComponent: ({ item }) => <div>{item.title}</div>,
+            });
+
+            expect(screen.queryByRole("list")).toBeNull();
+        });
     });
 
     describe("keyboard navigation", () => {

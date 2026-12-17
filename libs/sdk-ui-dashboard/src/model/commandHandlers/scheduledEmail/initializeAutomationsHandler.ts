@@ -120,18 +120,6 @@ import { extractAutomationParameterChanges } from "./automationParametersRestore
 import { loadDashboardUserAutomations, loadWorkspaceAutomationsCount } from "./loadAutomations.js";
 import { loadNotificationChannels } from "./loadNotificationChannels.js";
 
-/**
- * Only a workspace manager or the creator of the automation may open its dialog, as from the list.
- * @internal
- */
-export function canOpenAutomationOnLoad(
-    automation: IAutomationMetadataObject,
-    user: { login?: string } | undefined,
-    canManageWorkspace: boolean,
-): boolean {
-    return canManageWorkspace || (!!user?.login && automation.createdBy?.login === user.login);
-}
-
 export function* initializeAutomationsHandler(
     ctx: DashboardContext,
     _cmd: IInitializeAutomations,
@@ -411,12 +399,7 @@ export function* initializeAutomationsHandler(
                 yield call(changeParameterValuesHandler, ctx, changeParameterValues(change));
             }
 
-            if (
-                targetAutomation &&
-                openAutomationOnLoad &&
-                !isAutomationRestricted(targetAutomation) &&
-                canOpenAutomationOnLoad(targetAutomation, user, canManageAutomations)
-            ) {
+            if (targetAutomation && openAutomationOnLoad && !isAutomationRestricted(targetAutomation)) {
                 const widgetRef = targetWidget && idRef(targetWidget);
 
                 if (targetAutomation.alert) {

@@ -3029,6 +3029,7 @@ export interface IAutomationDialogActionBarProps {
     deleteButtonText?: string;
     helpLinkHref?: string;
     helpLinkText?: string;
+    isReadOnly?: boolean;
     isSaving: boolean;
     isSubmitDisabled: boolean;
     onCancel: () => void;
@@ -3078,6 +3079,7 @@ export interface IAutomationDialogFormFieldProps {
 
 // @beta
 export interface IAutomationDialogHeaderProps {
+    isReadOnly?: boolean;
     isSecondaryTitleVisible?: boolean;
     onChange: (value: string) => void;
     placeholder: string;
@@ -3092,6 +3094,7 @@ export interface IAutomationDialogRecipientsProps {
     allowExternalRecipients?: boolean;
     allowOnlyLoggedUserRecipients?: boolean;
     externalRecipientOverride?: string;
+    isReadOnly?: boolean;
     loggedUser?: IAutomationRecipient;
     maxRecipients?: number;
     notificationChannelId?: string;

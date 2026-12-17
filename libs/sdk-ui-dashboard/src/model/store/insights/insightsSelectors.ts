@@ -5,6 +5,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import { type IRawExportCustomOverride, type IRawExportCustomOverrides } from "@gooddata/sdk-backend-spi";
 import {
     type ICatalogAttribute,
+    type ICatalogMeasure,
     type IInsight,
     type IInsightDefinition,
     type IInsightWidget,
@@ -22,6 +23,7 @@ import {
     measureLocalId,
     measureTitle,
 } from "@gooddata/sdk-model";
+import { ignoreTitlesForSimpleMeasures } from "@gooddata/sdk-ui";
 
 import { type ObjRefMap, newInsightMap } from "../../../_staging/metadata/objRefMap.js";
 import { createMemoizedSelector } from "../_infra/selectors.js";
@@ -170,6 +172,58 @@ export const selectInsightByWidgetRef: (ref: ObjRef | undefined) => DashboardSel
     });
 
 /**
+ * Measure titles sent as raw-export overrides.
+ *
+ * An alias wins. Otherwise the title follows {@link ignoreTitlesForSimpleMeasures}, the same
+ * rule charts use: an unaliased simple measure that is not ad-hoc takes the current catalogue
+ * title, so a metric renamed after the insight was saved exports under that title. That clearing
+ * applies only when the catalogue has a current title. A metric left out of the dashboard
+ * catalogue, for example by object-availability tags, keeps the title stored on the insight.
+ * Stored titles also stay for ad-hoc, derived, and arithmetic measures, and for every measure when
+ * the insight has a measure-level date filter.
+ */
+function resolveRawExportMeasureOverrides(
+    insight: IInsightDefinition,
+    catalogMeasures: ICatalogMeasure[],
+): Record<string, IRawExportCustomOverride> {
+    const storedTitles = new Map(
+        insightMeasures(insight).map((measure) => [measureLocalId(measure), measureTitle(measure)]),
+    );
+
+    return insightMeasures(ignoreTitlesForSimpleMeasures(insight)).reduce(
+        (overrides, measure) => {
+            const localId = measureLocalId(measure);
+
+            // Alias wins over the stored title. Derived measures without a rename are covered
+            // here as well, once fillMissingTitles has run.
+            const titleFromInsightMeasure = measureAlias(measure) || measureTitle(measure);
+            if (titleFromInsightMeasure) {
+                overrides[localId] = {
+                    title: titleFromInsightMeasure,
+                };
+                return overrides;
+            }
+
+            // ignoreTitlesForSimpleMeasures clears the stored title of an unaliased simple measure
+            // so this lookup can supply the metric's current title. The dashboard catalogue can omit
+            // that metric; keep the title stored on the original insight in that case.
+            const catalogMeasure = catalogMeasures.find((m) =>
+                areObjRefsEqual(m.measure.ref, measureItem(measure)),
+            );
+            const title = catalogMeasure?.measure.title || storedTitles.get(localId);
+            if (title) {
+                overrides[localId] = {
+                    title,
+                };
+            }
+
+            return overrides;
+        },
+        {} as Record<string, IRawExportCustomOverride>,
+    );
+}
+
+/**
  * Selects raw export custom measure overrides for insight by ref.
  *
  * @privateRemarks
@@ -177,8 +231,10 @@ export const selectInsightByWidgetRef: (ref: ObjRef | undefined) => DashboardSel
  * the custom title that should be used when raw exporting the insight.
  * The order of precedence is:
  * 1. If the measure has an alias in the insight definition, use that.
- * 2. If the measure has a title in the insight definition, use that.
- * 3. Use the title of the measure from the catalog.
+ * 2. If the measure still has a title after ignoreTitlesForSimpleMeasures, use that.
+ *    An insight with a measure-level date filter skips that clearing.
+ * 3. If the metric is in the catalogue, use its current title.
+ * 4. Use the title stored on the original insight. A metric missing from the catalogue keeps it.
  *
  * @alpha
  * @deprecated This selector does not fill in missing titles for derived and arithmetic measures.
@@ -196,38 +252,7 @@ const selectRawExportMeasureOverridesForInsightByRef: (
                     return undefined;
                 }
 
-                return insightMeasures(insight).reduce(
-                    (overrides, measure) => {
-                        const localId = measureLocalId(measure);
-
-                        // first, try getting the title from the insight itself,
-                        // giving precedence to the alias over the title.
-                        // this should also cover the case of derived measures without renames,
-                        // because they have been processed by fillMissingTitles
-                        const titleFromInsightMeasure = measureAlias(measure) || measureTitle(measure);
-                        if (titleFromInsightMeasure) {
-                            overrides[localId] = {
-                                title: titleFromInsightMeasure,
-                            };
-                            return overrides;
-                        }
-
-                        // otherwise, get it from the catalog.
-                        // we only need to look at the measures, any fact-based measures should have the title set in the
-                        // insight itself
-                        const catalogMeasure = catalogMeasures.find((m) =>
-                            areObjRefsEqual(m.measure.ref, measureItem(measure)),
-                        );
-                        if (catalogMeasure) {
-                            overrides[localId] = {
-                                title: catalogMeasure.measure.title,
-                            };
-                        }
-
-                        return overrides;
-                    },
-                    {} as Record<string, IRawExportCustomOverride>,
-                );
+                return resolveRawExportMeasureOverrides(insight, catalogMeasures);
             },
         );
     },
@@ -241,8 +266,10 @@ const selectRawExportMeasureOverridesForInsightByRef: (
  * the custom title that should be used when raw exporting the insight.
  * The order of precedence is:
  * 1. If the measure has an alias in the insight definition, use that.
- * 2. If the measure has a title in the insight definition, use that.
- * 3. Use the title of the measure from the catalog.
+ * 2. If the measure still has a title after ignoreTitlesForSimpleMeasures, use that.
+ *    An insight with a measure-level date filter skips that clearing.
+ * 3. If the metric is in the catalogue, use its current title.
+ * 4. Use the title stored on the original insight. A metric missing from the catalogue keeps it.
  *
  * @alpha
  */
@@ -256,38 +283,7 @@ const selectRawExportMeasureOverridesForInsight: (
             }
 
             // the insight needs to have missing titles for derived and arithmetic measures already filled
-            return insightMeasures(insight).reduce(
-                (overrides, measure) => {
-                    const localId = measureLocalId(measure);
-
-                    // first, try getting the title from the insight itself,
-                    // giving precedence to the alias over the title.
-                    // this should also cover the case of derived measures without renames,
-                    // because they have been processed by fillMissingTitles
-                    const titleFromInsightMeasure = measureAlias(measure) || measureTitle(measure);
-                    if (titleFromInsightMeasure) {
-                        overrides[localId] = {
-                            title: titleFromInsightMeasure,
-                        };
-                        return overrides;
-                    }
-
-                    // otherwise, get it from the catalog.
-                    // we only need to look at the measures, any fact-based measures should have the title set in the
-                    // insight itself
-                    const catalogMeasure = catalogMeasures.find((m) =>
-                        areObjRefsEqual(m.measure.ref, measureItem(measure)),
-                    );
-                    if (catalogMeasure) {
-                        overrides[localId] = {
-                            title: catalogMeasure.measure.title,
-                        };
-                    }
-
-                    return overrides;
-                },
-                {} as Record<string, IRawExportCustomOverride>,
-            );
+            return resolveRawExportMeasureOverrides(insight, catalogMeasures);
         });
     },
 );

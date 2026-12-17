@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { idRef, newDashboardParameterizedDateFilter } from "@gooddata/sdk-model";
+import { type IDashboardDateFilter, idRef, newDashboardParameterizedDateFilter } from "@gooddata/sdk-model";
 
 import { toUpsertDateFilterPayload } from "./tabSyncRules.js";
 
@@ -33,6 +33,29 @@ describe("toUpsertDateFilterPayload", () => {
             parameter,
             dataSet,
             emptyValueHandling: "include",
+        });
+    });
+
+    it("writes the old absolute filter as days whatever granularity it has", () => {
+        const dataSet = idRef("closed", "dataSet");
+        const filter: IDashboardDateFilter = {
+            dateFilter: {
+                type: "absolute",
+                granularity: "GDC.time.month",
+                from: "2011-05-15",
+                to: "2011-10-10",
+                dataSet,
+                localIdentifier: "common",
+            },
+        };
+
+        expect(toUpsertDateFilterPayload(filter)).toEqual({
+            type: "absolute",
+            granularity: "GDC.time.date",
+            from: "2011-05-15",
+            to: "2011-10-10",
+            dataSet,
+            localIdentifier: "common",
         });
     });
 });

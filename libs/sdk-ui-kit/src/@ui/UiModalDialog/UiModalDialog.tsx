@@ -267,6 +267,15 @@ function OpenModalDialog({
         [refs],
     );
 
+    // The element to return focus to on close. `FloatingFocusManager` notes the focused element in a layout
+    // effect, after React has already focused an `autoFocus` child of the card while committing it, so it
+    // would note that child and lose the focus to <body> when the card unmounts. The element focused when the
+    // dialog first renders is the one that opened it.
+    const [openerRef] = useState(() => {
+        const focused = document.activeElement;
+        return { current: focused instanceof HTMLElement && focused !== document.body ? focused : null };
+    });
+
     const dismiss = useDismiss(context, {
         enabled: closeOnOutsideClick,
         outsidePressEvent: "mousedown",
@@ -369,6 +378,7 @@ function OpenModalDialog({
                         context={context}
                         initialFocus={initialFocus ?? initialFocusTarget}
                         getInsideElements={getInsideElements}
+                        returnFocus={openerRef.current ? openerRef : true}
                     >
                         <div
                             ref={setFloatingRef}

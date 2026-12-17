@@ -10,7 +10,7 @@ related_pages:
 description: Understand @alpha, @beta, @public, and @internal API stability annotations used across GoodData.UI packages.
 ai_generated_description: true
 type: docs
-weight: 104
+weight: 105
 section: Integrations
 subsection: Platform
 aliases:

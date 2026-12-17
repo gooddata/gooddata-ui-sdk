@@ -1,6 +1,6 @@
 {
     "name": "@gooddata/eslint-config",
-    "version": "11.74.0-alpha.0",
+    "version": "11.74.0",
     "license": "MIT",
     "author": "GoodData",
     "repository": {
@@ -259,7 +259,7 @@
         "react-dom": "19.1.1",
         "storybook": "^10.6.5",
         "typescript": "7.0.2",
-        "vite-node": "5.3.0"
+        "vite-node": "6.0.0"
     },
     "peerDependencies": {
         "@typescript-eslint/eslint-plugin": "8.58.0",

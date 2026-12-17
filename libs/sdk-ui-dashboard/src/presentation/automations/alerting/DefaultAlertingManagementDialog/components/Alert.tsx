@@ -152,7 +152,6 @@ export function Alert({
         <div
             className={cx(
                 b({
-                    readonly: !canEdit,
                     isFocused: !!focusedAction,
                     isFocusedSelectItem: focusedAction === SELECT_ITEM_ACTION || focusedAction === "item",
                     isActive: isDropdownOpen,
@@ -160,7 +159,7 @@ export function Alert({
                 "s-alert",
             )}
         >
-            <div className={e("content")} onClick={canEdit ? onEdit : undefined}>
+            <div className={e("content")} onClick={onEdit}>
                 <div className={cx(e("icon-container"))}>
                     <div className={cx(e("icon", { invalid: !isValid }))}>
                         {isValid ? (isPaused ? iconPaused : iconActive) : iconError}

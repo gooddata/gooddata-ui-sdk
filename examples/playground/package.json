@@ -1,6 +1,6 @@
 {
     "name": "@gooddata/playground",
-    "version": "11.74.0-alpha.0",
+    "version": "11.74.0",
     "private": true,
     "description": "GoodData.UI SDK - Developer Playground",
     "license": "LicenseRef-LICENSE",
@@ -65,7 +65,7 @@
         "eslint-plugin-tsdoc": "0.5.4",
         "lodash-es": "^4.17.23",
         "maplibre-gl": "6.10.0",
-        "npm-run-all": "4.1.5",
+        "npm-run-all2": "8.0.4",
         "oxfmt": "0.68.0",
         "oxlint": "1.83.0",
         "oxlint-plugin-eslint": "1.82.0",
@@ -77,7 +77,7 @@
         "ts-invariant": "0.10.3",
         "tslib": "2.8.1",
         "typescript": "7.0.2",
-        "vite": "8.3.5"
+        "vite": "8.3.7"
     },
     "dependenciesInfo": "This is package is SDk tool and is not distributed all dependencies must be defined as devDependencies due to FOSSA automated report generation"
 }

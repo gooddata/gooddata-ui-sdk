@@ -1402,6 +1402,12 @@ export {
     type IUiFiscalCalendarDialogProps,
 } from "./@ui/UiFiscalCalendarDialog/UiFiscalCalendarDialog.js";
 export {
+    FISCAL_CALENDAR_GRANULARITY_ROWS,
+    getFiscalCalendarGranularityPreview,
+    type FiscalCalendarGranularityKind,
+    type IFiscalCalendarGranularityRow,
+} from "./@ui/UiFiscalCalendarDialog/fiscalCalendarGranularities.js";
+export {
     UiFiscalCalendarDialogCard,
     type IUiFiscalCalendarDialogCardProps,
     type IUiFiscalCalendarDataSource,

@@ -1,5 +1,7 @@
 // (C) 2026 GoodData Corporation
 
+import { StrictMode } from "react";
+
 import { configureStore } from "@reduxjs/toolkit";
 import { renderHook } from "@testing-library/react";
 import { runSaga } from "redux-saga";
@@ -144,5 +146,23 @@ describe("useInitializeDashboardStore lifecycle", () => {
         expect(rootSagaTask.isCancelled()).toBe(true);
         expect(second.result.current).toBe(replacement);
         expect(replacement.rootSagaTask.cancel).not.toHaveBeenCalled();
+    });
+
+    it("cancels every store it created when StrictMode replays effects", () => {
+        const cancel = vi.fn();
+        createStore.mockReset();
+        createStore.mockImplementation(() => ({
+            store: { dispatch: vi.fn() },
+            rootSagaTask: { cancel },
+        }));
+        const backend = dummyBackend();
+        const { unmount } = renderHook(
+            () => useInitializeDashboardStore({ backend, workspace: "test-workspace" }),
+            { wrapper: StrictMode },
+        );
+
+        unmount();
+
+        expect(cancel).toHaveBeenCalledTimes(createStore.mock.calls.length);
     });
 });

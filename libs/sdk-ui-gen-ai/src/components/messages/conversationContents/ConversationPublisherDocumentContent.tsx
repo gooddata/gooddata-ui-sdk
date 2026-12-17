@@ -3,7 +3,7 @@
 import { type KeyboardEvent, type MouseEvent } from "react";
 
 import cx from "classnames";
-import { useIntl } from "react-intl";
+import { defineMessages, useIntl } from "react-intl";
 import { useSelector } from "react-redux";
 
 import { type IChatConversationPublisherDocumentContentV2 } from "@gooddata/sdk-backend-spi";
@@ -24,6 +24,11 @@ import {
     publisherDocumentTargetId,
 } from "../../../utils.js";
 import { useConfig } from "../../ConfigContext.js";
+
+const messages = defineMessages({
+    readOnlyOpenUnsupported: { id: "gd.gen-ai.readOnly.openUnsupported" },
+    previewOnly: { id: "gd.gen-ai.publisherDocument.previewOnly" },
+});
 
 export type ConversationPublisherDocumentContentProps = {
     message: IChatConversationLocalItem;
@@ -67,8 +72,14 @@ export function ConversationPublisherDocumentContent({
     const targetDocumentId = publisherDocumentTargetId({ saved, baseDocumentId });
     const isDraftOfOpenDocument = targetDocumentId !== undefined && targetDocumentId === openDocumentV2Id;
     // The publisher app cannot read an agent preview's conversation, so the document cannot open from there.
+    // A read conversation cannot open it either: the editor would continue the conversation.
+    const blockedMessage = config.readOnly
+        ? messages.readOnlyOpenUnsupported
+        : isPreview
+          ? messages.previewOnly
+          : undefined;
     const itemUrl =
-        (config.canCreateDocument || isDraftOfOpenDocument) && !isPreview
+        (config.canCreateDocument || isDraftOfOpenDocument) && !blockedMessage
             ? getPublisherDocumentItemUrl({
                   workspaceId,
                   saved,
@@ -135,7 +146,7 @@ export function ConversationPublisherDocumentContent({
                 </div>
                 <div className="gd-gen-ai-chat__conversation__item__content-publisherDocument-item-buttons">
                     <UiTooltip
-                        disabled={!isPreview}
+                        disabled={!blockedMessage}
                         triggerBy={["hover", "focus"]}
                         arrowPlacement="bottom"
                         optimalPlacement
@@ -147,7 +158,7 @@ export function ConversationPublisherDocumentContent({
                                 onClick={handleOpen}
                             />
                         }
-                        content={intl.formatMessage({ id: "gd.gen-ai.publisherDocument.previewOnly" })}
+                        content={blockedMessage ? intl.formatMessage(blockedMessage) : null}
                     />
                 </div>
             </div>

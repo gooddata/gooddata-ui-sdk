@@ -334,11 +334,13 @@ describe("ConversationVisualizationContent - VisualizationMenu slot", () => {
     function renderContent({
         slots,
         canAnalyze = true,
+        readOnly,
         linkHandler,
         part = mockPart,
     }: {
         slots?: IGenAIAssistantSlots;
         canAnalyze?: boolean;
+        readOnly?: boolean;
         linkHandler?: (event: LinkHandlerEvent) => string | undefined;
         part?: IChatConversationMultipartLocalPart;
     }) {
@@ -379,7 +381,7 @@ describe("ConversationVisualizationContent - VisualizationMenu slot", () => {
             return (
                 <Provider store={store}>
                     <WorkspaceProvider workspace="test-workspace">
-                        <ConfigProvider canAnalyze={canAnalyze} linkHandler={linkHandler}>
+                        <ConfigProvider canAnalyze={canAnalyze} readOnly={readOnly} linkHandler={linkHandler}>
                             <IntlProvider locale="en" messages={messages}>
                                 <CustomizationProvider slots={slots}>{children}</CustomizationProvider>
                             </IntlProvider>
@@ -419,6 +421,13 @@ describe("ConversationVisualizationContent - VisualizationMenu slot", () => {
     beforeEach(() => {
         saveCheck.visualisationSaved = false;
         visualisationMock.props = undefined;
+    });
+
+    it.each([false, true])("offers no menu in a read conversation (saved: %s)", (saved) => {
+        saveCheck.visualisationSaved = saved;
+        renderContent({ readOnly: true });
+
+        expect(screen.queryByTestId("gen-ai-visualization-menu-button")).toBeNull();
     });
 
     describe("ConversationVisualizationBody slot", () => {

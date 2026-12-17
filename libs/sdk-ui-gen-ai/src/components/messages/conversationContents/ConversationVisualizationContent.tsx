@@ -339,7 +339,8 @@ function VisualisationMenu({
     const toggleTableOrig = intl.formatMessage({ id: "gd.gen-ai.visualisation.toggle.original" });
 
     const items = useMemo((): IGenAIAssistantVisualizationMenuItem[] => {
-        if (!config.canAnalyze) {
+        // Every item saves the chart or links to it, which a read conversation must not offer.
+        if (!config.canAnalyze || config.readOnly) {
             return [];
         }
 
@@ -399,6 +400,7 @@ function VisualisationMenu({
         });
     }, [
         config.canAnalyze,
+        config.readOnly,
         intl,
         isVisualisationSaved,
         scenario,

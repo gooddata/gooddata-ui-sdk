@@ -1143,6 +1143,10 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
+    readonly enableAiMetadataTranslation: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
     readonly enableDashboardSidebarResize: {
         type: "BOOLEAN";
         defaultValue: boolean;
@@ -1268,6 +1272,10 @@ export const TigerFeatureDefinitions: {
         defaultValue: boolean;
     };
     readonly enableWorkspaceDevelopmentFilter: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
+    readonly enableLdmModelerV2: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };

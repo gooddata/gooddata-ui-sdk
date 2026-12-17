@@ -225,4 +225,31 @@ describe("UiModalDialog", () => {
         );
         await waitFor(() => expect(screen.getByText("first")).toHaveFocus());
     });
+
+    it("returns the focus to the element that opened it when it closes", async () => {
+        function Opener() {
+            const [isOpen, setIsOpen] = useState(false);
+            return (
+                <>
+                    <button onClick={() => setIsOpen(true)}>open</button>
+                    <UiModalDialog isOpen={isOpen} onClose={() => setIsOpen(false)}>
+                        <button>first</button>
+                        <button autoFocus onClick={() => setIsOpen(false)}>
+                            keep
+                        </button>
+                    </UiModalDialog>
+                </>
+            );
+        }
+        render(<Opener />);
+        const opener = screen.getByText("open");
+        opener.focus();
+        fireEvent.click(opener);
+        await waitFor(() => expect(screen.getByText("keep")).toHaveFocus());
+
+        fireEvent.click(screen.getByText("keep"));
+
+        expect(screen.queryByText("keep")).not.toBeInTheDocument();
+        await waitFor(() => expect(opener).toHaveFocus());
+    });
 });

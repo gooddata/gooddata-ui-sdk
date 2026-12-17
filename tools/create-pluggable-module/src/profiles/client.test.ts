@@ -235,12 +235,12 @@ describe("clientProfile", () => {
 
         it("pins typescript to the version the lint toolchain supports", () => {
             const after = clientProfile.transformPackageJson(
-                { devDependencies: { typescript: "7.0.2", vite: "8.3.5" } },
+                { devDependencies: { typescript: "7.0.2", vite: "8.3.7" } },
                 mockCtx(),
             );
             expect(after["devDependencies"]).toEqual({
                 typescript: CLIENT_TYPESCRIPT_VERSION,
-                vite: "8.3.5",
+                vite: "8.3.7",
             });
         });
 

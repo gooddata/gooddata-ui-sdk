@@ -38,6 +38,8 @@ import type {
 import type { IFilterBaseOptions } from "../../common/filtering.js";
 import type { IPagedResource } from "../../common/paging.js";
 
+import type { IMetadataTranslationService } from "./metadataTranslation.js";
+
 /**
  * LLM provider active for a workspace.
  * @internal
@@ -102,6 +104,12 @@ export interface IGenAIService {
      * @internal
      */
     getSemanticQuality(): ISemanticQualityService;
+
+    /**
+     * Get the AI translation of the workspace metadata.
+     * @internal
+     */
+    getMetadataTranslation(): IMetadataTranslationService;
 
     /**
      * Get check if LLM is configured.
@@ -191,10 +199,16 @@ export interface ITakeawayInstructions {
 }
 
 /**
- * Context of an AI takeaway that may fail to load.
+ * Part of an agent's context that may fail to load while it writes a takeaway or a summary.
  * @beta
  */
-export type TakeawayContextPart = "memory" | "knowledge";
+export type GenAIAgentContextPart = "memory" | "knowledge";
+
+/**
+ * Alias of {@link GenAIAgentContextPart}.
+ * @beta
+ */
+export type TakeawayContextPart = GenAIAgentContextPart;
 
 /**
  * Response payload for an AI takeaway.
@@ -220,7 +234,7 @@ export interface ITakeawayResult {
     /**
      * Context that did not fully load. The takeaway is written from what did load.
      */
-    contextOmitted: TakeawayContextPart[];
+    contextOmitted: GenAIAgentContextPart[];
 }
 
 /**
@@ -272,8 +286,20 @@ export interface IDashboardSummaryRequest {
      */
     visualizations?: string[] | null;
     /**
-     * Filter context to apply when generating the summary. `null` means use all dashboard filters.
-     * Omit to let the backend decide.
+     * Visualizations to leave out of the summary, applied after `visualizations` and `tabId` select what
+     * to summarize. Each one the summary would otherwise cover comes back among the excluded
+     * visualizations with the code `EXCLUDED_BY_CALLER`.
+     */
+    excludeVisualizations?: string[];
+    /**
+     * Dashboard filters to summarize under, replacing the dashboard's saved filters.
+     *
+     * - Omit or `null`: apply the saved filters.
+     * - `[]`: apply no filters.
+     *
+     * Each visualization applies these filters the way its widget applies dashboard filters,
+     * so a filter the widget ignores is skipped. Copy `localIdentifier` from the dashboard's filter.
+     * A date filter without `dataSet` is the common date filter; send at most one.
      */
     filterContext?: FilterContextItem[] | null;
     /**
@@ -285,6 +311,10 @@ export interface IDashboardSummaryRequest {
      * Use it as an additional prompt.
      */
     formatHint?: string | null;
+    /**
+     * Identifier of the agent that writes the summary. Omit to summarize without an agent.
+     */
+    agentId?: string;
 }
 
 /**
@@ -297,11 +327,35 @@ export interface IDashboardSummaryIncludedVisualization {
 }
 
 /**
+ * Why a visualization was left out of an AI summary. More values can be added, so treat an unknown one
+ * as `EXECUTION_FAILED`.
+ *
+ * - `NOT_FOUND`: the visualization does not exist or is not available to AI.
+ * - `REJECTED`: its execution was refused, for example for an invalid filter.
+ * - `TIMED_OUT`: its execution did not finish in time.
+ * - `EXECUTION_FAILED`: its execution failed.
+ * - `EXCLUDED_BY_CALLER`: the request listed it in `excludeVisualizations`.
+ *
+ * @beta
+ */
+export type DashboardSummaryExclusionCode =
+    | "NOT_FOUND"
+    | "REJECTED"
+    | "TIMED_OUT"
+    | "EXECUTION_FAILED"
+    | "EXCLUDED_BY_CALLER"
+    | (string & {});
+
+/**
  * A visualization excluded from the AI dashboard summary, along with the reason.
  * @beta
  */
 export interface IDashboardSummaryExcludedVisualization {
     visualizationId: string;
+    code: DashboardSummaryExclusionCode;
+    /**
+     * Why the visualization was left out, in English. Read `code` to branch on it.
+     */
     reason: string;
     title?: string | null;
 }
@@ -320,6 +374,20 @@ export interface IDashboardSummary {
      * Identifier of the dashboard tab the summary was generated for, when a tab was requested.
      */
     tabId?: string;
+    /**
+     * True when no included visualization has data for the filters. No summary is written then, so branch
+     * on this flag, not on the `summary` text.
+     */
+    noData: boolean;
+    /**
+     * Identifier of the agent that wrote the summary. Absent when no agent was used.
+     */
+    agentId?: string;
+    /**
+     * Agent context that did not fully load. The summary is written from what did load.
+     * Empty without an agent.
+     */
+    contextOmitted: GenAIAgentContextPart[];
 }
 
 /**

@@ -121,6 +121,7 @@ export const TigerFeatureDefinitions = {
     enableGenAiInteractionIntelligence_timeline: booleanFeature(false),
     enableAiLlmAnthropicProvider: booleanFeature(false),
     enableAiLlmGooddataProvider: booleanFeature(false),
+    enableAiMetadataTranslation: booleanFeature(false),
     enableDashboardSidebarResize: booleanFeature(true),
     enableDashboardCanvasScroll: booleanFeature(false),
     enableCollapsibleLeftSidebar: booleanFeature(true),
@@ -153,6 +154,7 @@ export const TigerFeatureDefinitions = {
     enableFeatureFlagOverrides: booleanFeature(false),
     enableCatalogCollections: booleanFeature(false),
     enableWorkspaceDevelopmentFilter: booleanFeature(false),
+    enableLdmModelerV2: booleanFeature(false),
 } as const;
 
 /**
