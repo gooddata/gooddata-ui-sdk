@@ -1,1 +1,0 @@
-{"changes": [{"packageName": "@gooddata/sdk-ui-all", "comment": "sdk-ui-dashboard: The Add attachments picker of a scheduled export shows a divider only after the Dashboard group, not between the tab groups.", "type": "none"}], "packageName": "@gooddata/sdk-ui-all"}

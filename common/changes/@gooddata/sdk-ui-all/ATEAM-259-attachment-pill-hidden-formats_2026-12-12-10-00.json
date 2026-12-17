@@ -1,1 +1,0 @@
-{"changes": [{"packageName": "@gooddata/sdk-ui-all", "comment": "sdk-ui-dashboard: The accessible name of a scheduled export attachment now names every format the schedule sends, including formats hidden by workspace settings.", "type": "none"}], "packageName": "@gooddata/sdk-ui-all"}

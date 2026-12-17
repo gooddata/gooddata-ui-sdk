@@ -61,7 +61,7 @@ interface IPlacedLabel extends ILabelledPoint, IBoxEntry {}
 const movedLabels = new WeakMap<IComboLabel, IMovedLabel>();
 const hiddenLabels = new WeakSet<IComboLabel>();
 
-function isLineOrAreaSeries(series: IComboSeries): boolean {
+export function isLineOrAreaSeries(series: IComboSeries): boolean {
     const type = convertToChartType(series.type ?? "") ?? undefined;
     return isLineChart(type) || isAreaChart(type);
 }
@@ -71,7 +71,7 @@ function getVisibleSeries(chart: IComboChart): IComboSeries[] {
 }
 
 // the text box Highcharts compares in hideOverlappingLabels
-function getLabelBox(label: IComboLabel): IRectBySize | undefined {
+export function getLabelBox(label: IComboLabel): IRectBySize | undefined {
     const { alignAttr, parentGroup } = label;
     if (!alignAttr || !parentGroup || label.visibility === "hidden" || parentGroup.opacity === 0) {
         return undefined;

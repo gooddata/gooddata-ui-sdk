@@ -60,6 +60,16 @@
             }
         }
 
+        &--isResponsive {
+            box-sizing: border-box;
+            width: var(--modal-dialog-width);
+
+            @media (max-width: 600px) {
+                width: calc(100vw - 2 * var(--gd-spacing-16px));
+                max-width: none;
+            }
+        }
+
         &--variant-confirmation {
             box-sizing: border-box;
             border: 1px solid var(--gd-modal-borderColor);

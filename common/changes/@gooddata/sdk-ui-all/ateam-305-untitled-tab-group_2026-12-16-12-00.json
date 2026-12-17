@@ -1,1 +1,0 @@
-{"changes":[{"packageName":"@gooddata/sdk-ui-all","comment":"sdk-ui-ext: The attachments list of a scheduled export now names the widgets of a tab without a title \"Untitled tab\" instead of showing an empty heading.","type":"none"}],"packageName":"@gooddata/sdk-ui-all"}
