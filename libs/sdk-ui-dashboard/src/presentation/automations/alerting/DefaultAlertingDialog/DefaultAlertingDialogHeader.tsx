@@ -29,6 +29,7 @@ export const DefaultAlertingDialogHeader = forwardRef<HTMLInputElement, IAlertin
             secondaryTitleIcon,
             onChange,
             onCancel,
+            isReadOnly,
         } = props;
 
         const { formatMessage } = useIntl();
@@ -117,6 +118,7 @@ export const DefaultAlertingDialogHeader = forwardRef<HTMLInputElement, IAlertin
                             className={inputHeaderClasses}
                             onBlur={handleBlur}
                             value={title}
+                            readOnly={isReadOnly}
                             placeholder={placeholder}
                             onChange={handleOnChange}
                             autoComplete="off"

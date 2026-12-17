@@ -117,10 +117,15 @@ const SCHEDULE_TITLE = "Monthly finance export";
 const ATTACHMENTS_SELECTOR = ".s-notifications-channels-attachments";
 const FOCUSABLE_SELECTOR = "button, input, textarea, select, [tabindex]:not([tabindex='-1'])";
 
-// shows the "Use the same attachments for all recipients" checkbox, so the tests can see it go
+// shows the "Use the same attachments for all recipients" checkbox, so the tests can see it go; the
+// signed-in user manages the workspace, so the schedules of others open for editing
 const EVALUATION_MODE_CONTEXT: IAutomationsContextValue = {
     ...AUTOMATIONS_CONTEXT,
-    features: { ...AUTOMATIONS_CONTEXT.features, enableAutomationEvaluationMode: true },
+    features: {
+        ...AUTOMATIONS_CONTEXT.features,
+        enableAutomationEvaluationMode: true,
+        canManageWorkspace: true,
+    },
 };
 
 const createScheduledEmail = vi.fn<IScheduledEmailDialogContextValue["createScheduledEmail"]>();

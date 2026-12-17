@@ -148,6 +148,23 @@ describe("EditableLabel", () => {
             expect(screen.getByTestId("editable-label")).toHaveFocus();
         });
 
+        it("should return focus to the label when user confirms with the enter key", async () => {
+            const onSubmit = vi.fn();
+            await renderEditableLabelAndClickIn({ onSubmit });
+
+            const textbox = await screen.findByRole("textbox");
+            await waitFor(() => expect(textbox).toHaveFocus());
+            await userEvent.clear(textbox);
+            await userEvent.paste("bbb");
+            fireEvent.keyDown(textbox, { key: "Enter", keyCode: 13, which: 13 });
+
+            expect(onSubmit).toHaveBeenCalledWith("bbb");
+            await waitFor(() => {
+                expect(screen.getByTestId("editable-label")).not.toHaveClass("is-editing");
+            });
+            expect(screen.getByTestId("editable-label")).toHaveFocus();
+        });
+
         it("should trim value when user enters only spaces", async () => {
             const onSubmit = vi.fn();
             await renderEditableLabelAndClickIn({ onSubmit });

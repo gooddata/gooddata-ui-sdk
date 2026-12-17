@@ -33,7 +33,7 @@ A **pivot table** expands a regular (flat) table: you can reorganize and summari
 This page documents `PivotTableNext`, the pivot table component built on AG Grid Enterprise. It replaces the original `PivotTable` component.
 
 {{% alert color="warning" title="Note" %}}
-In the next major version, `PivotTableNext` replaces the legacy `PivotTable` component, and the `Next` suffixes are dropped from the component and type names.
+In version 12.0, the old `PivotTable` is removed. `PivotTableNext` takes its place and is named `PivotTable`.
 {{% /alert %}}
 
 ## Buckets
@@ -245,6 +245,8 @@ import { newTotal } from "@gooddata/sdk-model";
 See [Table totals](../../data-layer/execution/table-totals/) for the total types.
 
 ## Migrate from PivotTable
+
+Version 12.0 removes the old `PivotTable`. `PivotTableNext` takes its place and is named `PivotTable`. See [Prepare for GoodData.UI 12](../../integrations/platform/prepare-for-version-12/).
 
 To move from the original `PivotTable` to `PivotTableNext`:
 

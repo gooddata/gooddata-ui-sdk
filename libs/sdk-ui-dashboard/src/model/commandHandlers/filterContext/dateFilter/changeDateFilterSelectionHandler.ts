@@ -68,7 +68,8 @@ export function* changeDateFilterSelectionHandler(
           }
         : {
               type: cmd.payload.type,
-              granularity: cmd.payload.granularity,
+              // The old absolute filter selects days.
+              granularity: cmd.payload.type === "absolute" ? "GDC.time.date" : cmd.payload.granularity,
               from: cmd.payload.from,
               to: cmd.payload.to,
               dataSet: cmd.payload.dataSet,

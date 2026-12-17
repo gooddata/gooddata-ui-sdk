@@ -157,6 +157,18 @@ describe("changeDateFilterSelectionHandler", () => {
         expect(selectFilterContextDateFilter(Tester.state())).toBeUndefined();
     });
 
+    it("stores the old absolute filter as days whatever granularity the command has", async () => {
+        Tester.dispatch(changeDateFilterSelection("absolute", "GDC.time.month", "2011-05-15", "2011-10-10"));
+        await Tester.waitFor("GDC.DASH/EVT.FILTER_CONTEXT.CHANGED");
+
+        expect(selectFilterContextDateFilter(Tester.state())?.dateFilter).toMatchObject({
+            type: "absolute",
+            granularity: "GDC.time.date",
+            from: "2011-05-15",
+            to: "2011-10-10",
+        });
+    });
+
     describe("when filters persist across tabs", () => {
         const filterContextChangedCount = () =>
             Tester.emittedEventsDigest().filter(
@@ -277,6 +289,27 @@ describe("changeDateFilterSelectionHandler", () => {
             expect(event.payload).toEqual({ filter: weekFilter, dateFilterOptionLocalId: "ABSOLUTE_FORM" });
             expect(event.correlationId).toBe(TestCorrelation);
             expect(eventTypes()).not.toContain("GDC.DASH/EVT.FILTER_CONTEXT.DATE_FILTER.SELECTION_CHANGED");
+        });
+
+        it("stores the old absolute filter as days whatever granularity the filter has", async () => {
+            await Tester.dispatchAndWaitFor(
+                changeDateFilterSelectionOfAnyType({
+                    dateFilter: {
+                        type: "absolute",
+                        granularity: "GDC.time.week_us",
+                        from: "2011-05-15",
+                        to: "2011-10-10",
+                    },
+                }),
+                "GDC.DASH/EVT.FILTER_CONTEXT.CHANGED",
+            );
+
+            expect(selectFilterContextDateFilter(Tester.state())?.dateFilter).toMatchObject({
+                type: "absolute",
+                granularity: "GDC.time.date",
+                from: "2011-05-15",
+                to: "2011-10-10",
+            });
         });
 
         it("emits both events for the old type", async () => {

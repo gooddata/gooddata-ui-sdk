@@ -8,6 +8,7 @@ import { UiIcon } from "@gooddata/sdk-ui-kit";
 
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
+import { useIsAutomationReadOnly } from "../../shared/hooks/useIsAutomationReadOnly.js";
 import { type IAutomationDialogActionBarProps } from "../../shared/slots/types.js";
 import {
     type IScheduledEmailDialogDestinationProps,
@@ -64,10 +65,11 @@ export function useScheduledEmailDialogHeaderProps({
         isSecondaryTitleVisible,
         features: { enableScheduledExportMultipleAttachments },
     } = useAutomationsContext();
-    const { widget, widgetTitle, dashboardTitle } = useScheduledEmailDialogContext();
+    const { widget, widgetTitle, dashboardTitle, scheduledExportToEdit } = useScheduledEmailDialogContext();
     const { editedAutomation } = useScheduledExportDraft();
     const { onTitleChange } = useScheduledExportActions();
     const { isParentValid } = useScheduledExportDialogValidity();
+    const isReadOnly = useIsAutomationReadOnly(scheduledExportToEdit);
 
     const { secondaryTitle, secondaryTitleIcon } = useMemo(() => {
         if (widget) {
@@ -116,6 +118,7 @@ export function useScheduledEmailDialogHeaderProps({
         // with several attachments, the attachments section shows what the schedule sends
         isSecondaryTitleVisible:
             isSecondaryTitleVisible && !enableScheduledExportMultipleAttachments ? isParentValid : undefined,
+        isReadOnly,
     };
 }
 
@@ -217,11 +220,12 @@ export function useScheduledEmailDialogRecipientsProps({
 }: IUseScheduledEmailDialogRecipientsPropsInput): IScheduledEmailDialogRecipientsProps {
     const { maxAutomationsRecipients, externalRecipient: externalRecipientOverride } =
         useAutomationsContext();
-    const { notificationChannels } = useScheduledEmailDialogContext();
+    const { notificationChannels, scheduledExportToEdit } = useScheduledEmailDialogContext();
     const { editedAutomation } = useScheduledExportDraft();
     const { onRecipientsChange } = useScheduledExportActions();
     const { defaultUser } = useScheduledExportData();
     const { allowExternalRecipients, allowOnlyLoggedUserRecipients } = useScheduledExportDialogValidity();
+    const isReadOnly = useIsAutomationReadOnly(scheduledExportToEdit);
 
     return {
         loggedUser: defaultUser,
@@ -235,6 +239,7 @@ export function useScheduledEmailDialogRecipientsProps({
         notificationChannelId: editedAutomation.notificationChannel,
         onKeyDownSubmit,
         externalRecipientOverride,
+        isReadOnly,
     };
 }
 
@@ -302,19 +307,20 @@ export function useScheduledEmailDialogActionBarProps({
     const { isWhiteLabeled, isExecutionTimestampMode } = useAutomationsContext();
     const { scheduledExportToEdit } = useScheduledEmailDialogContext();
     const { isSubmitDisabled } = useScheduledExportDialogValidity();
+    const isReadOnly = useIsAutomationReadOnly(scheduledExportToEdit);
 
     const helpTextId = isMobileView()
         ? defineMessage({ id: "dialogs.schedule.email.footer.title.short" }).id
         : defineMessage({ id: "dialogs.schedule.email.footer.title" }).id;
 
     return {
-        cancelButtonText: intl.formatMessage({ id: "cancel" }),
+        cancelButtonText: intl.formatMessage({ id: isReadOnly ? "close" : "cancel" }),
         submitButtonText: scheduledExportToEdit
             ? intl.formatMessage({ id: "dialogs.schedule.email.save" })
             : intl.formatMessage({ id: "dialogs.schedule.email.create" }),
         onCancel: () => onCancel?.(),
         onSubmit,
-        isSubmitDisabled: isSubmitDisabled || isSaving || isExecutionTimestampMode,
+        isSubmitDisabled: isSubmitDisabled || isSaving || isExecutionTimestampMode || isReadOnly,
         isSaving,
         submitButtonTooltipText: isExecutionTimestampMode
             ? intl.formatMessage({ id: "dialogs.schedule.email.save.executionTimestampMode" })
@@ -326,11 +332,12 @@ export function useScheduledEmailDialogActionBarProps({
                   helpLinkHref:
                       "https://www.gooddata.com/docs/cloud/create-dashboards/automation/scheduled-exports/#ScheduleExportsinDashboards-ScheduleExport",
               }),
-        ...(scheduledExportToEdit && onDelete
+        ...(scheduledExportToEdit && onDelete && !isReadOnly
             ? {
                   deleteButtonText: intl.formatMessage({ id: "delete" }),
                   onDelete,
               }
             : {}),
+        isReadOnly,
     };
 }

@@ -21,6 +21,7 @@ import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
 
 import { isExportDefinitionOfDialogObject } from "./exportDefinitions.js";
+import { withOldAbsoluteDateFiltersAsDays } from "./scheduledExportDateFilters.js";
 import {
     getScheduledExportDestinationFields,
     toSavedAutomation,
@@ -199,7 +200,9 @@ function sanitizeAutomation(
         );
     }
 
-    return automation;
+    // Ensures every old absolute date filter of the schedule has the day granularity, in all its exports,
+    // also those the dialog did not write.
+    return withOldAbsoluteDateFiltersAsDays(automation);
 }
 
 /**

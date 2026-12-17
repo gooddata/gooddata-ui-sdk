@@ -24,6 +24,8 @@ import {
 import { DASHBOARD_DIALOG_OVERS_Z_INDEX } from "../../../constants/zIndex.js";
 import { useAlertingDialogContext } from "../../contexts/AlertingDialogContext.js";
 import { ApplyCurrentFiltersConfirmDialog } from "../../shared/automationFilters/components/ApplyLatestFiltersConfirmDialog.js";
+import { AutomationReadOnlyFieldset } from "../../shared/components/AutomationReadOnlyFieldset.js";
+import { useIsAutomationReadOnly } from "../../shared/hooks/useIsAutomationReadOnly.js";
 import { DefaultAutomationDialogActionBar } from "../../shared/slots/DefaultAutomationDialogActionBar.js";
 import { ALERTING_DIALOG_ID } from "../DefaultAlertingDialog/constants.js";
 import { DefaultAlertingDialogHeader } from "../DefaultAlertingDialog/DefaultAlertingDialogHeader.js";
@@ -114,6 +116,7 @@ function LoadedAlertingDialogShell({
     const dialogTitleRef = useRef<HTMLInputElement | null>(null);
 
     const { alertToEdit } = useAlertingDialogContext();
+    const isReadOnly = useIsAutomationReadOnly(alertToEdit);
 
     const [alertToDelete, setAlertToDelete] = useState<IAutomationMetadataObject | null>(null);
 
@@ -129,8 +132,9 @@ function LoadedAlertingDialogShell({
 
     const { validationErrorMessage, isInvalidConnectionToInsight } = useAlertDialogValidity();
 
-    const [isApplyCurrentFiltersDialogOpen, setIsApplyCurrentFiltersDialogOpen] =
-        useState(!automationIsValid);
+    const [isApplyCurrentFiltersDialogOpen, setIsApplyCurrentFiltersDialogOpen] = useState(
+        !isReadOnly && !automationIsValid,
+    );
 
     const headerDefaultProps = useAlertingDialogHeaderProps({ onCancel, ref: dialogTitleRef });
     const actionBarDefaultProps = useAlertingDialogActionBarProps({
@@ -220,9 +224,13 @@ function LoadedAlertingDialogShell({
                                 {intl.formatMessage({ id: "dialogs.alert.accessibility.label.title" })}
                             </h2>
                             <ScrollablePanel className="gd-notifications-channel-dialog-content-wrapper gd-notification-channel-dialog-with-automation-filters">
-                                {topContent}
+                                <AutomationReadOnlyFieldset isReadOnly={isReadOnly}>
+                                    {topContent}
+                                </AutomationReadOnlyFieldset>
                                 <div className="gd-divider-with-margin" />
-                                {children}
+                                <AutomationReadOnlyFieldset isReadOnly={isReadOnly}>
+                                    {children}
+                                </AutomationReadOnlyFieldset>
                                 {warningMessage ? (
                                     <Message
                                         type="warning"
@@ -241,7 +249,9 @@ function LoadedAlertingDialogShell({
                                         {datapoint.message}
                                     </Message>
                                 ))}
-                                {bottomContent}
+                                <AutomationReadOnlyFieldset isReadOnly={isReadOnly}>
+                                    {bottomContent}
+                                </AutomationReadOnlyFieldset>
                             </ScrollablePanel>
                         </ConfirmDialogBase>
                     </ValidationContextStore>

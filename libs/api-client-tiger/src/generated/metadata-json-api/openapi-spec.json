@@ -34683,7 +34683,7 @@
                     "actions"
                 ],
                 "summary": "Resolve the catalog collection to open",
-                "description": "Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.",
+                "description": "Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to. The collection that opens is the first available one in this order. First, the collection named in `collection`. Second, the default of `surface` in the workspace. Third, the default of `surface` in the nearest parent workspace that has one. Last, the first collection by title. A `collection` or a default that is not available for the requested object types is ignored without an error.",
                 "operationId": "resolveCatalogCollection",
                 "parameters": [
                     {
@@ -34743,6 +34743,277 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/CatalogCollectionResolution"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/cancel": {
+            "post": {
+                "tags": [
+                    "Localization",
+                    "actions"
+                ],
+                "summary": "(EXPERIMENTAL) Cancel an AI translation job.",
+                "description": "(EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Ends a queued, running or previewed job. Its drafts are not saved.",
+                "operationId": "cancelTranslationJob",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "jobId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationJob"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Minimal permission required to use this endpoint."
+                }
+            }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/translations/jobs": {
+            "get": {
+                "tags": [
+                    "Localization",
+                    "actions"
+                ],
+                "summary": "(EXPERIMENTAL) List the AI translation jobs of the workspace.",
+                "description": "(EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.",
+                "operationId": "listTranslationJobs",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/TranslationJob"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Minimal permission required to use this endpoint."
+                }
+            },
+            "post": {
+                "tags": [
+                    "Localization",
+                    "actions"
+                ],
+                "summary": "(EXPERIMENTAL) Translate the workspace metadata with AI.",
+                "description": "(EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Queues one job per language. A job translates the texts that the workspace owns and then waits in PREVIEW until an admin saves it. A language that already has an active job answers 409.",
+                "operationId": "createTranslationJobs",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TranslationJobRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/TranslationJob"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Minimal permission required to use this endpoint."
+                }
+            }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/catalogCollections/setDefault": {
+            "post": {
+                "tags": [
+                    "Catalog Collections",
+                    "actions"
+                ],
+                "summary": "Set or remove the default catalog collection of a surface",
+                "description": "Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.",
+                "operationId": "setCatalogCollectionDefault",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetCatalogCollectionDefaultRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content",
+                        "content": {}
+                    }
+                }
+            }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}": {
+            "get": {
+                "tags": [
+                    "Localization",
+                    "actions"
+                ],
+                "summary": "(EXPERIMENTAL) Get an AI translation job.",
+                "description": "(EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the status and the progress of the job.",
+                "operationId": "getTranslationJob",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "jobId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationJob"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Minimal permission required to use this endpoint."
+                }
+            }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/catalogCollections/defaults": {
+            "get": {
+                "tags": [
+                    "Catalog Collections",
+                    "actions"
+                ],
+                "summary": "Get the default catalog collections",
+                "description": "Returns the stored default catalog collections of the workspace and of its parents. The defaults are ordered by surface. The first default of a surface is the one of the nearest workspace. The list is the stored configuration. The resolve operation can open a different collection. It ignores a default that is not available for the requested object types.",
+                "operationId": "getCatalogCollectionDefaults",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "origin",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "description": "The workspaces whose default catalog collections to return: the workspace (NATIVE), its parents (PARENTS) or both (ALL).",
+                            "default": "ALL",
+                            "enum": [
+                                "NATIVE",
+                                "PARENTS",
+                                "ALL"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CatalogCollectionDefaults"
                                 }
                             }
                         }
@@ -36664,6 +36935,44 @@
                     "version": "v1"
                 }
             },
+            "CatalogCollectionDefaultOriginObject": {
+                "required": [
+                    "originId",
+                    "originType"
+                ],
+                "type": "object",
+                "properties": {
+                    "originId": {
+                        "type": "string",
+                        "description": "The ID of the workspace that sets the default."
+                    },
+                    "originType": {
+                        "type": "string",
+                        "description": "NATIVE when the requested workspace sets the default, PARENT when it inherits it.",
+                        "enum": [
+                            "NATIVE",
+                            "PARENT"
+                        ]
+                    }
+                },
+                "description": "The workspace that sets a default catalog collection."
+            },
+            "CatalogCollectionDefaults": {
+                "required": [
+                    "defaults"
+                ],
+                "type": "object",
+                "properties": {
+                    "defaults": {
+                        "type": "array",
+                        "description": "The defaults ordered by surface. The defaults of one surface start with the one of the nearest workspace.",
+                        "items": {
+                            "$ref": "#/components/schemas/CatalogCollectionSurfaceDefault"
+                        }
+                    }
+                },
+                "description": "The default catalog collections of a workspace."
+            },
             "CatalogCollectionFolderNode": {
                 "required": [
                     "id",
@@ -36774,6 +37083,28 @@
                     }
                 },
                 "description": "The catalog collection that a surface opens, and the collections that the user can switch to."
+            },
+            "CatalogCollectionSurfaceDefault": {
+                "required": [
+                    "collection",
+                    "origin",
+                    "surface"
+                ],
+                "type": "object",
+                "properties": {
+                    "collection": {
+                        "$ref": "#/components/schemas/DeclarativeCatalogCollectionIdentifier"
+                    },
+                    "origin": {
+                        "$ref": "#/components/schemas/CatalogCollectionDefaultOriginObject"
+                    },
+                    "surface": {
+                        "type": "string",
+                        "description": "The key of the surface.",
+                        "example": "dashboardNavigation"
+                    }
+                },
+                "description": "The catalog collection that a surface opens by default."
             },
             "ColumnOverride": {
                 "required": [
@@ -39040,6 +39371,13 @@
                             "$ref": "#/components/schemas/DeclarativeAttributeHierarchy"
                         }
                     },
+                    "catalogCollectionDefaults": {
+                        "type": "array",
+                        "description": "The default catalog collections that the workspace sets, one for each surface.",
+                        "items": {
+                            "$ref": "#/components/schemas/DeclarativeCatalogCollectionDefault"
+                        }
+                    },
                     "catalogCollections": {
                         "type": "array",
                         "description": "A list of catalog collections and their folders available in the model.",
@@ -39606,6 +39944,26 @@
                     }
                 },
                 "description": "A catalog collection or a folder of a catalog collection."
+            },
+            "DeclarativeCatalogCollectionDefault": {
+                "required": [
+                    "collection",
+                    "surface"
+                ],
+                "type": "object",
+                "properties": {
+                    "collection": {
+                        "$ref": "#/components/schemas/DeclarativeCatalogCollectionIdentifier"
+                    },
+                    "surface": {
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "type": "string",
+                        "description": "The key of the surface.",
+                        "example": "dashboardNavigation"
+                    }
+                },
+                "description": "The catalog collection that a surface opens by default in the workspace."
             },
             "DeclarativeCatalogCollectionIdentifier": {
                 "required": [
@@ -40635,7 +40993,8 @@
                         ]
                     }
                 },
-                "description": "An export definition identifier."
+                "description": "Deprecated. Define exports inline on the automation instead.",
+                "deprecated": true
             },
             "DeclarativeExportTemplate": {
                 "required": [
@@ -78879,6 +79238,25 @@
                 "description": "Settings for section slide.",
                 "nullable": true
             },
+            "SetCatalogCollectionDefaultRequest": {
+                "required": [
+                    "surface"
+                ],
+                "type": "object",
+                "properties": {
+                    "collection": {
+                        "$ref": "#/components/schemas/DeclarativeCatalogCollectionIdentifier"
+                    },
+                    "surface": {
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "type": "string",
+                        "description": "The key of the surface.",
+                        "example": "dashboardNavigation"
+                    }
+                },
+                "description": "A request to set or remove the default catalog collection of a workspace for one surface."
+            },
             "SetCertificationRequest": {
                 "required": [
                     "id",
@@ -79583,6 +79961,177 @@
                     }
                 },
                 "description": "Available telemetry services."
+            },
+            "TranslationJob": {
+                "required": [
+                    "createdAt",
+                    "jobId",
+                    "language",
+                    "overwrite",
+                    "progress",
+                    "status",
+                    "switchMetadataLocale"
+                ],
+                "type": "object",
+                "properties": {
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "failureReason": {
+                        "type": "string",
+                        "description": "Why the job failed. Set only for a FAILED job.",
+                        "enum": [
+                            "TRANSLATION_FAILED",
+                            "TRANSLATION_UNAVAILABLE",
+                            "GOODDATA_AI_REQUIRED",
+                            "PLANNING_FAILED"
+                        ]
+                    },
+                    "finishedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "jobId": {
+                        "type": "string"
+                    },
+                    "language": {
+                        "type": "string"
+                    },
+                    "overwrite": {
+                        "type": "boolean"
+                    },
+                    "progress": {
+                        "$ref": "#/components/schemas/TranslationJobProgress"
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "QUEUED, RUNNING, PREVIEW, COMPLETED, CANCELLED or FAILED.",
+                        "enum": [
+                            "QUEUED",
+                            "RUNNING",
+                            "PREVIEW",
+                            "COMPLETED",
+                            "CANCELLED",
+                            "FAILED"
+                        ]
+                    },
+                    "switchMetadataLocale": {
+                        "type": "boolean",
+                        "description": "Saving this translation switches the workspace's metadata language to it."
+                    }
+                },
+                "description": "(EXPERIMENTAL) An AI translation of the workspace metadata into one language."
+            },
+            "TranslationJobObjectProgress": {
+                "required": [
+                    "done",
+                    "objectType",
+                    "total"
+                ],
+                "type": "object",
+                "properties": {
+                    "done": {
+                        "type": "integer",
+                        "description": "Objects that have no pending text.",
+                        "format": "int32"
+                    },
+                    "objectType": {
+                        "type": "string",
+                        "description": "The type of the objects, such as metric or analyticalDashboard."
+                    },
+                    "total": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "description": "Counts of the objects of one type in a job."
+            },
+            "TranslationJobProgress": {
+                "required": [
+                    "ambiguous",
+                    "objects",
+                    "pending",
+                    "skipped",
+                    "total",
+                    "translated"
+                ],
+                "type": "object",
+                "properties": {
+                    "ambiguous": {
+                        "type": "integer",
+                        "description": "Translated texts that the AI review flagged. They need a review.",
+                        "format": "int32"
+                    },
+                    "objects": {
+                        "type": "array",
+                        "description": "The objects of the job by type. An object is done when none of its texts is pending.",
+                        "items": {
+                            "$ref": "#/components/schemas/TranslationJobObjectProgress"
+                        }
+                    },
+                    "pending": {
+                        "type": "integer",
+                        "description": "Texts that are not translated yet.",
+                        "format": "int32"
+                    },
+                    "skipped": {
+                        "type": "integer",
+                        "description": "Texts left untranslated, each with a reason.",
+                        "format": "int32"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "translated": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "description": "Counts of the texts of a job by their state."
+            },
+            "TranslationJobRequest": {
+                "required": [
+                    "languages"
+                ],
+                "type": "object",
+                "properties": {
+                    "languages": {
+                        "type": "array",
+                        "description": "Languages to translate into, as language tags with a region or a script. One job per language.",
+                        "example": [
+                            "de-DE",
+                            "fr-FR"
+                        ],
+                        "items": {
+                            "type": "string",
+                            "description": "Languages to translate into, as language tags with a region or a script. One job per language.",
+                            "example": "[\"de-DE\",\"fr-FR\"]"
+                        }
+                    },
+                    "metadataLocale": {
+                        "type": "string",
+                        "description": "One of the languages. When its translation is saved, the workspace switches its metadata language to it. Leave it out to keep the current metadata language.",
+                        "nullable": true,
+                        "example": "de-DE"
+                    },
+                    "overwrite": {
+                        "type": "boolean",
+                        "description": "Translate also the texts that already have a translation.",
+                        "default": false
+                    },
+                    "uiLocale": {
+                        "type": "string",
+                        "description": "Language of the review notes, as a language tag. The default is en-US.",
+                        "example": "en-US"
+                    }
+                },
+                "description": "(EXPERIMENTAL) A request to translate the workspace metadata with AI."
             },
             "UserAssignee": {
                 "required": [

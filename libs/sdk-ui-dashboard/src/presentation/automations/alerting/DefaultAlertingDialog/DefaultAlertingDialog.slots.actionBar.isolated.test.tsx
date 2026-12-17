@@ -8,6 +8,7 @@ import { type ISlotProps } from "@gooddata/sdk-ui-kit";
 
 import { type useValidateExistingAutomationFilters } from "../../shared/automationFilters/hooks/useValidateExistingAutomationFilters.js";
 import { type IAutomationDialogActionBarProps } from "../../shared/slots/types.js";
+import { CURRENT_USER } from "../../tests/shared.test.helpers.js";
 import { type useAlertSupportedMetrics } from "../state/useAlertSupportedMetrics.js";
 import { ALERTING_DIALOG_CONTEXT, SENTINEL_MEASURE } from "../tests/alerting.test.helpers.js";
 import { BlockProviders, VALID_FILTERS_RESULT } from "../tests/alertingBlocks.test.helpers.js";
@@ -86,6 +87,7 @@ const ALERT_TO_EDIT: IAutomationMetadataObject = {
     production: true,
     deprecated: false,
     unlisted: false,
+    createdBy: CURRENT_USER,
 };
 const EDIT_MODE_CONTEXT = { ...ALERTING_DIALOG_CONTEXT, alertToEdit: ALERT_TO_EDIT };
 

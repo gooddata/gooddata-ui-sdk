@@ -23,6 +23,8 @@ import { DASHBOARD_DIALOG_OVERS_Z_INDEX } from "../../../constants/zIndex.js";
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
 import { useScheduledEmailDialogContext } from "../../contexts/ScheduledEmailDialogContext.js";
 import { ApplyCurrentFiltersConfirmDialog } from "../../shared/automationFilters/components/ApplyLatestFiltersConfirmDialog.js";
+import { AutomationReadOnlyFieldset } from "../../shared/components/AutomationReadOnlyFieldset.js";
+import { useIsAutomationReadOnly } from "../../shared/hooks/useIsAutomationReadOnly.js";
 import { DefaultAutomationDialogActionBar } from "../../shared/slots/DefaultAutomationDialogActionBar.js";
 import { DefaultScheduledEmailDialogFilters } from "../DefaultScheduledEmailDialog/components/DefaultScheduledEmailDialogFilters.js";
 import { DefaultScheduledEmailDialogHeader } from "../DefaultScheduledEmailDialog/components/DefaultScheduledEmailDialogHeader.js";
@@ -145,6 +147,7 @@ function LoadedScheduledEmailDialogShell({
 
     const { tabIds } = useAutomationsContext();
     const { widget, scheduledExportToEdit } = useScheduledEmailDialogContext();
+    const isReadOnly = useIsAutomationReadOnly(scheduledExportToEdit);
 
     const handleScheduleDeleteSuccess = (scheduledEmail: IAutomationMetadataObject) => {
         onDeleteSuccess?.(scheduledEmail);
@@ -162,7 +165,7 @@ function LoadedScheduledEmailDialogShell({
 
     // a stale schedule timezone repairs through the same consent dialog as stale filters
     const [isApplyCurrentFiltersDialogOpen, setIsApplyCurrentFiltersDialogOpen] = useState(
-        !automationIsValid || scheduleTimezoneIsStale,
+        !isReadOnly && (!automationIsValid || scheduleTimezoneIsStale),
     );
 
     const { returnFocusTo } = useScheduleEmailDialogAccessibility();
@@ -333,7 +336,9 @@ function LoadedScheduledEmailDialogShell({
                                     "gd-notification-channel-dialog-with-tabs",
                                 )}
                             >
-                                {topContent}
+                                <AutomationReadOnlyFieldset isReadOnly={isReadOnly}>
+                                    {topContent}
+                                </AutomationReadOnlyFieldset>
                                 <div className="gd-divider-with-margin" />
                                 {selectedTabId === "filters" ? (
                                     <div
@@ -347,7 +352,9 @@ function LoadedScheduledEmailDialogShell({
                                                 : undefined
                                         }
                                     >
-                                        {filtersTab}
+                                        <AutomationReadOnlyFieldset isReadOnly={isReadOnly}>
+                                            {filtersTab}
+                                        </AutomationReadOnlyFieldset>
                                     </div>
                                 ) : (
                                     <div
@@ -367,7 +374,9 @@ function LoadedScheduledEmailDialogShell({
                                                 })}
                                             </Message>
                                         ) : null}
-                                        {children}
+                                        <AutomationReadOnlyFieldset isReadOnly={isReadOnly}>
+                                            {children}
+                                        </AutomationReadOnlyFieldset>
                                         {errorMessage ? (
                                             <Message
                                                 type="error"
@@ -396,7 +405,9 @@ function LoadedScheduledEmailDialogShell({
                                             ))}
                                     </div>
                                 )}
-                                {bottomContent}
+                                <AutomationReadOnlyFieldset isReadOnly={isReadOnly}>
+                                    {bottomContent}
+                                </AutomationReadOnlyFieldset>
                             </ScrollablePanel>
                         </ConfirmDialogBase>
                     </ValidationContextStore>

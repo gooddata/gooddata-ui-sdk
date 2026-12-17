@@ -12,7 +12,7 @@ related_pages:
 description: Review officially supported frameworks (React, Web Components) plus Angular, Next.js, and Vue guides, with an external reference for SvelteKit.
 ai_generated_description: true
 type: docs
-weight: 103
+weight: 104
 section: Integrations
 subsection: Platform
 aliases:

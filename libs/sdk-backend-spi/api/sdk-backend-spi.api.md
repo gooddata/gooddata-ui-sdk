@@ -312,6 +312,9 @@ export class ContractExpired extends AnalyticalBackendError {
     constructor(message: string, cause?: Error);
 }
 
+// @beta
+export type DashboardSummaryExclusionCode = "NOT_FOUND" | "REJECTED" | "TIMED_OUT" | "EXECUTION_FAILED" | "EXCLUDED_BY_CALLER" | (string & {});
+
 // @public
 export class DataTooLargeError extends AnalyticalBackendError {
     constructor(message: string, cause?: Error,
@@ -359,6 +362,9 @@ export type FiltersByTab = {
 
 // @public
 export type FilterWithResolvableElements = IAttributeFilter | IRelativeDateFilter;
+
+// @beta
+export type GenAIAgentContextPart = "memory" | "knowledge";
 
 // @internal
 export type GenAIAnswerOutput = "text" | "visualization" | "dashboard" | "report" | "keyDriverAnalysis" | "whatIf" | "searchResults" | "clarifyingQuestions" | "alertProposal";
@@ -1311,10 +1317,13 @@ export type IDashboardsQueryResult = IPagedResource<IListedDashboard>;
 
 // @beta
 export interface IDashboardSummary {
+    agentId?: string;
+    contextOmitted: GenAIAgentContextPart[];
     // (undocumented)
     filterContext: FilterContextItem[];
     // (undocumented)
     generatedAt: string;
+    noData: boolean;
     // (undocumented)
     summary: string;
     tabId?: string;
@@ -1327,6 +1336,7 @@ export interface IDashboardSummary {
 // @beta
 export interface IDashboardSummaryExcludedVisualization {
     // (undocumented)
+    code: DashboardSummaryExclusionCode;
     reason: string;
     // (undocumented)
     title?: string | null;
@@ -1344,8 +1354,10 @@ export interface IDashboardSummaryIncludedVisualization {
 
 // @beta
 export interface IDashboardSummaryRequest {
+    agentId?: string;
     // (undocumented)
     dashboardId: string;
+    excludeVisualizations?: string[];
     filterContext?: FilterContextItem[] | null;
     formatHint?: string | null;
     tabId?: string | null;
@@ -1833,6 +1845,8 @@ export interface IGenAIService {
     getLlmConfigured(): Promise<boolean>;
     // @internal
     getMemoryItems(): IMemoryItemsService;
+    // @internal
+    getMetadataTranslation(): IMetadataTranslationService;
     // @internal
     getSemanticQuality(): ISemanticQualityService;
     getSemanticSearchQuery(): ISemanticSearchQuery;
@@ -2402,6 +2416,104 @@ export interface IMemoryItemsService {
     getMemoryItemsQuery(): IMemoryItemsQuery;
     patch(id: string, item: Partial<IMemoryItemDefinition>): Promise<IMemoryItemMetadataObject>;
     update(id: string, item: IMemoryItemDefinition): Promise<IMemoryItemMetadataObject>;
+}
+
+// @internal
+export interface IMetadataTranslationJob {
+    // (undocumented)
+    createdAt: string;
+    failureReason?: MetadataTranslationFailure;
+    // (undocumented)
+    finishedAt?: string;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    language: string;
+    // (undocumented)
+    overwrite: boolean;
+    // (undocumented)
+    progress: IMetadataTranslationProgress;
+    // (undocumented)
+    startedAt?: string;
+    // (undocumented)
+    status: MetadataTranslationJobStatus;
+    switchMetadataLocale: boolean;
+}
+
+// @internal
+export interface IMetadataTranslationObjectProgress {
+    done: number;
+    objectType: string;
+    // (undocumented)
+    total: number;
+}
+
+// @internal
+export interface IMetadataTranslationProgress {
+    ambiguous: number;
+    objects?: IMetadataTranslationObjectProgress[];
+    pending: number;
+    skipped: number;
+    // (undocumented)
+    total: number;
+    // (undocumented)
+    translated: number;
+}
+
+// @internal
+export interface IMetadataTranslationRequest {
+    languages: string[];
+    metadataLocale?: string;
+    overwrite?: boolean;
+    uiLocale?: string;
+}
+
+// @internal
+export interface IMetadataTranslationReview {
+    texts: IMetadataTranslationText[];
+    total: number;
+}
+
+// @internal
+export interface IMetadataTranslationService {
+    cancelJob(jobId: string): Promise<IMetadataTranslationJob>;
+    getDraftCsv(jobId: string): Promise<string>;
+    getDraftXliff(jobId: string): Promise<string>;
+    // (undocumented)
+    getJob(jobId: string): Promise<IMetadataTranslationJob>;
+    getJobs(): Promise<IMetadataTranslationJob[]>;
+    // (undocumented)
+    getReview(jobId: string): Promise<IMetadataTranslationReview>;
+    getTranslationsXliff(language: string): Promise<string>;
+    importXliff(xliff: string): Promise<void>;
+    saveJob(jobId: string): Promise<IMetadataTranslationJob>;
+    // (undocumented)
+    startJobs(request: IMetadataTranslationRequest): Promise<IMetadataTranslationJob[]>;
+}
+
+// @internal
+export interface IMetadataTranslationText {
+    // (undocumented)
+    field: "TITLE" | "DESCRIPTION" | "TAG" | "FREE_FORM";
+    // (undocumented)
+    id: number;
+    jsonPath?: string;
+    // (undocumented)
+    objectId: string;
+    // (undocumented)
+    objectTitle?: string;
+    // (undocumented)
+    objectType: string;
+    // (undocumented)
+    reason?: string;
+    reasonCode?: string;
+    // (undocumented)
+    sourceText: string;
+    // (undocumented)
+    status: MetadataTranslationTextStatus;
+    suggestion?: string;
+    tagIndex: number;
+    translation?: string;
 }
 
 // @beta
@@ -3333,7 +3445,7 @@ export interface ITakeawayRequest {
 // @beta
 export interface ITakeawayResult {
     agentId: string;
-    contextOmitted: TakeawayContextPart[];
+    contextOmitted: GenAIAgentContextPart[];
     generatedAt: string;
     noData: boolean;
     takeaway: string | null;
@@ -4077,6 +4189,15 @@ export type LocalizationTranslationState = "missing" | "available" | "variant" |
 // @alpha
 export type LocalizationUsageSource = "USER" | "WORKSPACE" | "PARENT" | "ORGANIZATION" | "ENVIRONMENT" | "DEFAULT";
 
+// @internal
+export type MetadataTranslationFailure = "TRANSLATION_FAILED" | "TRANSLATION_UNAVAILABLE" | "GOODDATA_AI_REQUIRED" | "PLANNING_FAILED";
+
+// @internal
+export type MetadataTranslationJobStatus = "QUEUED" | "RUNNING" | "PREVIEW" | "COMPLETED" | "CANCELLED" | "FAILED";
+
+// @internal
+export type MetadataTranslationTextStatus = "PENDING" | "TRANSLATED" | "AMBIGUOUS" | "SKIPPED";
+
 // @public
 export class NoDataError extends AnalyticalBackendError {
     constructor(message: string, dataView?: IDataView, cause?: Error);
@@ -4165,7 +4286,7 @@ export type SupportedInsightReferenceTypes = Exclude<InsightReferenceTypes, "dis
 export type SupportedWidgetReferenceTypes = Exclude<ObjectType, "fact" | "attribute" | "displayForm" | "dataSet" | "tag" | "insight" | "variable" | "colorPalette" | "attributeHierarchy">;
 
 // @beta
-export type TakeawayContextPart = "memory" | "knowledge";
+export type TakeawayContextPart = GenAIAgentContextPart;
 
 // @public
 export class TimeoutError extends AnalyticalBackendError {

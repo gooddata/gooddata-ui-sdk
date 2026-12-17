@@ -18,7 +18,9 @@ export type ConfigContext = {
     inputPlaceholder?: string;
     inputVariant?: GenAIAssistantInputVariant;
     /**
-     * A stored conversation is only read: nothing that would continue or change it is offered.
+     * A stored conversation is only read: nothing that would continue or change it, or save from it,
+     * is offered, and such controls are hidden. Open on a dashboard or document card is the exception:
+     * as the card's main action it stays visible but disabled, with a tooltip saying why.
      */
     readOnly?: boolean;
 };

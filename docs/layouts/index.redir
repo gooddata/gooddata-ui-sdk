@@ -4,8 +4,9 @@
 /docs/ {{ printf "%s/" .Site.Params.homeSlug | absURL }} 301!
 # The versions archive moved from its own top-level section into the reference.
 {{ with index (where .Site.Pages "Params.versions_archive" true) 0 }}/versions/ {{ .Permalink }} 301!{{ end }}
-/11.73/ {{ "latest/" | absURL }} 301!
-/11.73.0/ {{ "latest/" | absURL }} 301!
+/11.74/ {{ "latest/" | absURL }} 301!
+/11.74.0/ {{ "latest/" | absURL }} 301!
+/11.73.0/ {{ "11.73/" | absURL }} 301!
 /11.72.0/ {{ "11.72/" | absURL }} 301!
 /11.71.0/ {{ "11.71/" | absURL }} 301!
 /11.70.0/ {{ "11.70/" | absURL }} 301!

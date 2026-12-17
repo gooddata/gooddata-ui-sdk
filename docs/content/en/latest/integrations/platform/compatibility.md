@@ -52,6 +52,8 @@ GoodData.UI is versioned and usually released together with GoodData Cloud. If y
 | 8             | End-of-Support      | October 8, 2020    | July 27, 2023      | October 18, 2024   |
 | 7             | End-of-Support      | May 21, 2019       | October 8, 2020    | March 31, 2022     |
 
+Version 12.0, planned for the end of January 2027, removes the old `PivotTable`. `PivotTableNext` takes its place and is named `PivotTable`. The release also removes the Mapbox geo chart and APIs marked `@deprecated` in version 11. See [Prepare for GoodData.UI 12](../prepare-for-version-12/).
+
 ## GoodData Legacy
 
 GoodData Legacy (the deprecated GoodData Platform) is supported only by GoodData.UI version 9. Stay on version 9 and don't upgrade to version 10 or higher. From version 10 onwards, GoodData.UI supports only GoodData Cloud and GoodData.CN.

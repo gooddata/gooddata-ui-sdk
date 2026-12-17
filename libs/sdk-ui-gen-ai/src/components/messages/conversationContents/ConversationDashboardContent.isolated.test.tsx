@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 import { configureStore } from "@reduxjs/toolkit";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { Provider } from "react-redux";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -43,7 +43,7 @@ afterEach(() => {
     }
 });
 
-function renderCard(allowNativeLinks: boolean) {
+function renderCard({ allowNativeLinks, readOnly }: { allowNativeLinks: boolean; readOnly?: boolean }) {
     const store = configureStore({ reducer: { messages: messagesSliceReducer } });
     store.dispatch(
         setCurrentConversationAction({
@@ -63,7 +63,11 @@ function renderCard(allowNativeLinks: boolean) {
         <Provider store={store}>
             <IntlProvider locale="en-US" messages={DEFAULT_MESSAGES["en-US"]}>
                 <WorkspaceProvider workspace="workspace-1">
-                    <ConfigProvider allowNativeLinks={allowNativeLinks} linkHandler={linkHandler}>
+                    <ConfigProvider
+                        allowNativeLinks={allowNativeLinks}
+                        linkHandler={linkHandler}
+                        readOnly={readOnly}
+                    >
                         <ConversationDashboardContent
                             dashboard={dashboard}
                             part={part}
@@ -75,23 +79,28 @@ function renderCard(allowNativeLinks: boolean) {
         </Provider>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Open" }));
     return { linkHandler, location };
 }
+
+const openButton = () => screen.getByRole("button", { name: "Open" });
 
 const expectedUrl =
     "/workspace/workspace-1/dashboards/#/new-dashboard/?aibuilder=budget-dashboard&conversationId=server-conversation-id";
 
 describe("ConversationDashboardContent", () => {
     it("uses the persistent conversation ID for native navigation", () => {
-        const { location, linkHandler } = renderCard(true);
+        const { location, linkHandler } = renderCard({ allowNativeLinks: true });
+
+        fireEvent.click(openButton());
 
         expect(location.href).toBe(expectedUrl);
         expect(linkHandler).not.toHaveBeenCalled();
     });
 
     it("keeps local and backend IDs separate in delegated links while using the backend ID in the URL", () => {
-        const { linkHandler } = renderCard(false);
+        const { linkHandler } = renderCard({ allowNativeLinks: false });
+
+        fireEvent.click(openButton());
 
         expect(linkHandler).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -100,5 +109,47 @@ describe("ConversationDashboardContent", () => {
                 threadId: "server-conversation-id",
             }),
         );
+    });
+
+    it.each([true, false])(
+        "cannot open the dashboard from a read conversation (native links: %s)",
+        (allowNativeLinks) => {
+            const { location, linkHandler } = renderCard({ allowNativeLinks, readOnly: true });
+
+            expect(openButton()).toHaveAttribute("aria-disabled", "true");
+            fireEvent.click(openButton());
+
+            expect(location.href).toBe("");
+            expect(linkHandler).not.toHaveBeenCalled();
+        },
+    );
+
+    it("says why the dashboard cannot open from a read conversation, on hover", async () => {
+        renderCard({ allowNativeLinks: false, readOnly: true });
+
+        fireEvent.mouseEnter(openButton().parentElement!);
+
+        expect(await screen.findByRole("tooltip")).toHaveTextContent(
+            "Opening isn't supported in the conversation explorer.",
+        );
+    });
+
+    it("says why the dashboard cannot open from a read conversation, on keyboard focus", async () => {
+        renderCard({ allowNativeLinks: false, readOnly: true });
+
+        act(() => openButton().focus());
+
+        expect(await screen.findByRole("tooltip")).toHaveTextContent(
+            "Opening isn't supported in the conversation explorer.",
+        );
+    });
+
+    it("has no tooltip on the dashboard outside a read conversation", () => {
+        renderCard({ allowNativeLinks: false });
+
+        fireEvent.mouseEnter(openButton().parentElement!);
+        act(() => openButton().focus());
+
+        expect(screen.queryByRole("tooltip")).toBeNull();
     });
 });

@@ -108,6 +108,25 @@ describe("PeriodRangePicker with time", () => {
         await waitFor(() => expect(isCalendarOpen()).toBe(false));
     });
 
+    it("closes the calendar on Tab to a time field and opens it on Tab to the next date field", async () => {
+        renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+        const [startDate, endDate] = getDateFields();
+        const [startTime] = getTimeFields();
+
+        fireEvent.click(startDate);
+        await waitFor(() => expect(isCalendarOpen()).toBe(true));
+        fireEvent.keyDown(startDate, { key: "Tab", code: "Tab" });
+        act(() => startTime.focus());
+        await waitFor(() => expect(isCalendarOpen()).toBe(false));
+        fireEvent.keyDown(startTime, { key: "Tab", code: "Tab" });
+        act(() => endDate.focus());
+        await act(async () => {
+            await new Promise((resolve) => setTimeout(resolve, 50));
+        });
+        expect(isCalendarOpen()).toBe(true);
+        expect(endDate).toHaveAttribute("aria-expanded", "true");
+    });
+
     it("shows seconds when they are enabled", () => {
         renderTimePicker(
             { from: "2026-03-02 09:00:15", to: "2026-03-10 17:30:45" },
@@ -552,5 +571,21 @@ describe("PeriodRangePicker with time", () => {
 
             expect(previewText()).toBeUndefined();
         });
+    });
+
+    it("picks a day from the calendar with the keyboard and keeps its time", async () => {
+        const { onRangeChange } = renderTimePicker({ from: "2026-03-02 09:00", to: "2026-03-10 17:30" });
+        const [startDate] = getDateFields();
+
+        act(() => startDate.focus());
+        fireEvent.keyDown(startDate, { key: "ArrowDown", altKey: true });
+        fireEvent.keyDown(startDate, { key: "ArrowRight" });
+        fireEvent.keyDown(startDate, { key: "Enter" });
+
+        await waitFor(() => expect(isCalendarOpen()).toBe(false));
+        expect(startDate.value).toBe("2026-03-03");
+        expect(getTimeValues()).toEqual(["09:00", "17:30"]);
+        expect(document.activeElement).toBe(startDate);
+        expect(onRangeChange).toHaveBeenLastCalledWith({ from: "2026-03-03 09:00", to: "2026-03-10 17:30" });
     });
 });

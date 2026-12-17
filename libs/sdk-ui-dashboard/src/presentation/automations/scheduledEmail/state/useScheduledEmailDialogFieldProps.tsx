@@ -16,6 +16,7 @@ import {
     type IScheduledEmailDialogAttachmentOptionGroup,
     useScheduledEmailDialogContext,
 } from "../../contexts/ScheduledEmailDialogContext.js";
+import { useIsAutomationReadOnly } from "../../shared/hooks/useIsAutomationReadOnly.js";
 import {
     type IScheduledEmailDialogAttachmentsProps,
     type IScheduledEmailDialogDashboardAttachmentsProps,
@@ -130,15 +131,16 @@ export interface IUseScheduledEmailDialogSubjectPropsInput {
 export function useScheduledEmailDialogSubjectProps({
     onKeyDownSubmit,
 }: IUseScheduledEmailDialogSubjectPropsInput): IScheduledEmailDialogSubjectProps {
-    const { dashboardTitle } = useScheduledEmailDialogContext();
+    const { dashboardTitle, scheduledExportToEdit } = useScheduledEmailDialogContext();
     const { editedAutomation } = useScheduledExportDraft();
     const { onSubjectChange } = useScheduledExportActions();
     const { isSubmitDisabled } = useScheduledExportDialogValidity();
+    const isReadOnly = useIsAutomationReadOnly(scheduledExportToEdit);
 
     return {
         dashboardTitle,
         editedAutomation,
-        isSubmitDisabled,
+        isSubmitDisabled: isSubmitDisabled || isReadOnly,
         onChange: onSubjectChange,
         onKeyDownSubmit,
     };

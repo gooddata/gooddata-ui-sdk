@@ -7,6 +7,7 @@ import { type IAutomationMetadataObject, idRef } from "@gooddata/sdk-model";
 import { type ISlotProps } from "@gooddata/sdk-ui-kit";
 
 import { type IAutomationDialogActionBarProps } from "../../shared/slots/types.js";
+import { CURRENT_USER } from "../../tests/shared.test.helpers.js";
 import { type IAlertDialogValidity } from "../state/types.js";
 import { ALERTING_DIALOG_CONTEXT, SENTINEL_MEASURE } from "../tests/alerting.test.helpers.js";
 import { BlockProviders, VALID_FILTERS_RESULT } from "../tests/alertingBlocks.test.helpers.js";
@@ -82,8 +83,13 @@ const ALERT_TO_EDIT: IAutomationMetadataObject = {
     production: true,
     deprecated: false,
     unlisted: false,
+    createdBy: CURRENT_USER,
 };
 const EDIT_MODE_CONTEXT = { ...ALERTING_DIALOG_CONTEXT, alertToEdit: ALERT_TO_EDIT };
+const READ_ONLY_CONTEXT = {
+    ...ALERTING_DIALOG_CONTEXT,
+    alertToEdit: { ...ALERT_TO_EDIT, createdBy: { ref: idRef("admin"), login: "admin" } },
+};
 
 const noop = () => {};
 
@@ -283,6 +289,72 @@ describe("AlertingDialogShell", () => {
         );
         fireEvent.click(getByTestId("cancel-delete"));
         expect(queryByTestId("delete-confirm")).toBeNull();
+    });
+
+    it.each([
+        { outcome: "enables", who: "the creator", dialogContext: EDIT_MODE_CONTEXT, canSave: true },
+        {
+            outcome: "disables",
+            who: "a user who may only view it",
+            dialogContext: READ_ONLY_CONTEXT,
+            canSave: false,
+        },
+    ])("$outcome Save of a custom action bar for a valid alert and $who", ({ dialogContext, canSave }) => {
+        const seen: IAutomationDialogActionBarProps[] = [];
+        function WrappingActionBar({ Default, defaultProps }: ISlotProps<IAutomationDialogActionBarProps>) {
+            seen.push(defaultProps);
+            return <Default {...defaultProps} />;
+        }
+        renderShell({ slots: { ActionBar: WrappingActionBar } }, dialogContext);
+        expect(seen.at(-1)?.isSubmitDisabled).toBe(!canSave);
+    });
+
+    it.each([
+        {
+            outcome: "keeps enabled",
+            who: "the creator",
+            dialogContext: EDIT_MODE_CONTEXT,
+            matcher: "toBeEnabled" as const,
+        },
+        {
+            outcome: "disables",
+            who: "a user who may only view it",
+            dialogContext: READ_ONLY_CONTEXT,
+            matcher: "toBeDisabled" as const,
+        },
+    ])("$outcome custom topContent and bottomContent for $who", ({ dialogContext, matcher }) => {
+        const { getByTestId } = renderShell(
+            { topContent: <button data-testid="top" />, bottomContent: <button data-testid="bottom" /> },
+            dialogContext,
+        );
+        expect(getByTestId("top"))[matcher]();
+        expect(getByTestId("bottom"))[matcher]();
+    });
+
+    describe("an alert of someone else, for a user who does not manage the workspace", () => {
+        it("shows the alert read-only: Close without Save and Delete, a read-only title, disabled fields", () => {
+            const { baseElement, getByTestId } = renderShell(
+                { children: <button data-testid="child">Metric</button> },
+                READ_ONLY_CONTEXT,
+            );
+            const footer = baseElement.querySelector(FOOTER_SELECTOR) as HTMLElement;
+            expect(within(footer).getByText("Close")).toBeInTheDocument();
+            expect(within(footer).queryByText("Save")).toBeNull();
+            expect(within(footer).queryByText("Delete")).toBeNull();
+            expect(baseElement.querySelector(TITLE_INPUT_SELECTOR)).toHaveAttribute("readonly");
+            expect(getByTestId("child")).toBeDisabled();
+        });
+
+        it("skips the stale-filters confirmation", () => {
+            mockUseValidateExistingAutomationFilters.mockReturnValue({
+                ...VALID_FILTERS_RESULT,
+                isValid: false,
+                filtersAreStale: true,
+            });
+            const { baseElement, getByTestId } = renderShell(undefined, READ_ONLY_CONTEXT);
+            expect(baseElement.querySelector(DIALOG_SELECTOR)).not.toBeNull();
+            expect(getByTestId("child")).toBeInTheDocument();
+        });
     });
 
     it("throws outside the alerting dialog providers", () => {

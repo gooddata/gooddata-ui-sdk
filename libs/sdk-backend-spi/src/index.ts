@@ -160,6 +160,8 @@ export {
     type ITakeawayInstructions,
     type ITakeawayResult,
     type TakeawayContextPart,
+    type GenAIAgentContextPart,
+    type DashboardSummaryExclusionCode,
     type IAnalyticsCatalogService,
     type IAnalyticsCatalogTags,
     type IAnalyticsCatalogCreatedBy,
@@ -245,6 +247,18 @@ export {
     isChatConversationPublisherDocumentContentV2,
     isChatConversationClarifyingQuestionsContent,
 } from "./workspace/genAI/index.js";
+export type {
+    IMetadataTranslationJob,
+    IMetadataTranslationObjectProgress,
+    IMetadataTranslationProgress,
+    IMetadataTranslationRequest,
+    IMetadataTranslationReview,
+    IMetadataTranslationService,
+    IMetadataTranslationText,
+    MetadataTranslationFailure,
+    MetadataTranslationJobStatus,
+    MetadataTranslationTextStatus,
+} from "./workspace/genAI/metadataTranslation.js";
 
 export type {
     IOrganizationAIObservabilityMetric,

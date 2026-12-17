@@ -948,6 +948,30 @@ $min-content-height: 110px;
     }
 }
 
+.gd-automation-dialog-read-only {
+    display: contents;
+
+    :disabled {
+        cursor: default;
+    }
+
+    .gd-button-primary:disabled,
+    .gd-button-secondary:disabled {
+        @include mixins.active-states-and-self {
+            color: kit-variables.$gd-color-disabled;
+            background: kit-variables.$gd-color-light;
+            border-color: kit-variables.$gd-border-color;
+            box-shadow: none;
+
+            &::before,
+            &::after,
+            .gd-button-icon {
+                color: kit-variables.$gd-color-disabled;
+            }
+        }
+    }
+}
+
 .gd-divider-with-margin {
     margin-top: 0;
     margin-bottom: $vertical-space;

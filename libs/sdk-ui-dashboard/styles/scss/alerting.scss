@@ -101,10 +101,6 @@
         background-color: kit-variables.$is-focused-background;
     }
 
-    &--readonly {
-        cursor: default;
-    }
-
     &__content {
         flex-grow: 1;
         display: flex;

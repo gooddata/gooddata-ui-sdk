@@ -71,16 +71,19 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
             border-color: kit-variables.$gd-color-state-blank;
         }
 
-        // rc-picker toggles `.rc-picker-focused` on the shared root, not per field box - drive each box's own
-        // focus ring off whichever of its own input actually has focus instead.
-        &:focus-within {
-            border-color: kit-variables.$gd-palette-primary-base;
-        }
-
         // rc-picker marks the shared root invalid whenever EITHER side is invalid, so the root alone can't
         // tell which field the error belongs to; the per-field state lives on that input's own aria-invalid.
         &:has(input[aria-invalid="true"]) {
             border-color: kit-variables.$gd-input-text-border-error;
+        }
+
+        // The box of a focused input shows the focus ring of the other inputs of the product (`.input-text`).
+        &:has(> input:focus-visible) {
+            outline: 1px auto kit-variables.$gd-input-text-border-outline;
+        }
+
+        &:has(> input[aria-invalid="true"]:focus-visible) {
+            outline-color: kit-variables.$gd-input-text-border-error-outline;
         }
 
         > input {
@@ -102,6 +105,11 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
             font-size: inherit;
             text-overflow: ellipsis;
             cursor: pointer;
+
+            // The global reset brings the browser's ring back on a focused input; its box shows the focus.
+            &:focus-visible {
+                outline: none;
+            }
 
             &::placeholder {
                 color: kit-variables.$gd-color-state-blank;
@@ -177,7 +185,7 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
     }
 
     // rc-picker underlines the active field with a bar of its own. Each field box already shows its focus
-    // with its border, as the other inputs of the product do, so the bar would draw a second one.
+    // with its ring, as the other inputs of the product do, so the bar would draw a second one.
     .rc-picker-active-bar {
         display: none;
     }
@@ -218,9 +226,38 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         align-items: stretch;
     }
 
+    // Wraps the panel layout only to reach its panels from script, so it adds no box of its own.
+    .gd-period-range-picker__panels {
+        display: contents;
+    }
+
     .rc-picker-panels {
         display: flex;
         flex-wrap: nowrap;
+    }
+
+    // Two panels side by side page together, so the first hides the forward buttons and the second the
+    // backward ones. They stay in the layout so that the header text does not shift.
+    .rc-picker-panels > .rc-picker-panel:first-child {
+        .rc-picker-date-panel,
+        .rc-picker-month-panel,
+        .rc-picker-quarter-panel {
+            .rc-picker-header-next-btn,
+            .rc-picker-header-super-next-btn {
+                visibility: hidden;
+            }
+        }
+    }
+
+    .rc-picker-panels > .rc-picker-panel:last-child {
+        .rc-picker-date-panel,
+        .rc-picker-month-panel,
+        .rc-picker-quarter-panel {
+            .rc-picker-header-prev-btn,
+            .rc-picker-header-super-prev-btn {
+                visibility: hidden;
+            }
+        }
     }
 
     .rc-picker-panel {
@@ -235,6 +272,12 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         display: none;
     }
 
+    // The days view moves by a month only.
+    .rc-picker-date-panel .rc-picker-header-super-prev-btn,
+    .rc-picker-date-panel .rc-picker-header-super-next-btn {
+        display: none;
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Panel header
     // ---------------------------------------------------------------------------------------------
@@ -244,25 +287,23 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
         align-items: center;
         padding: 0 0 6px;
 
+        // Like the arrows of the classic DateRangePicker.
         > button {
+            display: flex;
             flex: none;
+            align-items: center;
+            justify-content: center;
             min-width: 24px;
             height: 24px;
             padding: 0;
             border: 0;
-            border-radius: $period-picker-radius;
             background: transparent;
-            color: kit-variables.$gd-color-state-blank;
-            font-size: 14px;
-            line-height: 24px;
+            color: kit-variables.$gd-palette-primary-base;
             cursor: pointer;
-            transition:
-                color 0.2s,
-                background 0.2s;
+            transition: color 0.2s;
 
             &:hover {
-                color: kit-variables.$gd-color-text;
-                background: kit-variables.$is-focused-background;
+                color: kit-variables.$gd-color-state-blank;
             }
         }
 
@@ -370,6 +411,24 @@ $period-picker-shadow: 0 2px 5px 0 var(--gd-shadow-color-from-theme, rgba(31, 53
             border-radius: 0;
             background: kit-variables.$gd-palette-primary-base;
             color: kit-variables.$gd-color-text-light;
+        }
+
+        // The cell the keyboard moves, shown as a hovered one. On the range it keeps the range's colors and
+        // gets an outline instead, which also replaces the outline of today.
+        &.gd-period-range-picker__cell--active > .rc-picker-cell-inner {
+            background: kit-variables.$is-focused-background;
+        }
+
+        &-in-range.gd-period-range-picker__cell--active > .rc-picker-cell-inner {
+            background: kit-variables.$gd-palette-primary-dimmed;
+            box-shadow: inset 0 0 0 1px kit-variables.$gd-palette-primary-base;
+        }
+
+        &-selected.gd-period-range-picker__cell--active > .rc-picker-cell-inner,
+        &-range-start.gd-period-range-picker__cell--active > .rc-picker-cell-inner,
+        &-range-end.gd-period-range-picker__cell--active > .rc-picker-cell-inner {
+            background: kit-variables.$gd-palette-primary-base;
+            box-shadow: inset 0 0 0 1px kit-variables.$gd-color-text-light;
         }
 
         &-disabled {

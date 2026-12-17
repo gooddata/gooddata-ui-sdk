@@ -2,6 +2,81 @@
     "name": "@gooddata/sdk-ui-all",
     "entries": [
         {
+            "version": "11.74.0",
+            "tag": "@gooddata/sdk-ui-all_v11.74.0",
+            "date": "Thu, 17 Dec 2026 14:54:08 GMT",
+            "comments": {
+                "none": [
+                    {
+                        "comment": "sdk-ui-dashboard: The More actions menu of a dashboard widget now has its own short accessible name, so screen readers read the widget title only once."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: The Reasoning effort option in the AI Assistant agent menu is now a menu item with a submenu that works with the keyboard and screen readers."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: After you choose Stay or Run anyway in the replace key driver analysis confirmation, keyboard focus moves to the key driver analysis dialog instead of the top of the page."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: The Condition dropdown of the text attribute filter now exposes only its options to screen readers and is announced as \"Condition\"."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: DialogList now exposes its items to screen readers as a list of list items and no longer uses invalid ARIA roles."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: The internal UiModalDialog has a responsive sizing. Its width is the outer width of the card, and the card fills a narrow viewport with a 16 px margin."
+                    },
+                    {
+                        "comment": "sdk-backend-tiger: summarizeDashboard sends filterContext items in the dashboard filter shape /summary accepts, so a call with filters no longer fails with 422, and returns the applied filters as sdk-model items. sdk-backend-spi: IDashboardSummaryRequest takes excludeVisualizations and agentId; IDashboardSummary has noData, contextOmitted and agentId, and each excluded visualization has a code."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: Screen readers announce the static period calendar panels as named grids, and the panels are no longer tab stops."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: A period can be picked in the static period calendar with the keyboard."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: Tab into a static period field opens its calendar."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: Split the static period picker into modules, with no change in behavior."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: the dashboard model stores the old absolute date filter always with the `GDC.time.date` granularity, even when the command or the filter carries another one."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: Closing a modal dialog now returns focus to the control that opened it, even when the dialog moves focus to one of its own buttons. For example, choosing \"Keep editing\" in the \"Discard changes?\" dialog puts focus back on the Cancel button of the dataset details drawer. It is announced to screen readers, and Tab no longer jumps out of the drawer to the page header."
+                    },
+                    {
+                        "comment": "sdk-ui-kit: Editable labels return keyboard focus to the label after a new value is confirmed with Enter, so keyboard and screen reader users stay in place (for example inside the \"Dataset details\" drawer in the LDM modeler) and hear the label announced instead of silence."
+                    },
+                    {
+                        "comment": "sdk-ui-filters: The calendar of the static period moves with the same arrows in every view, as the design asks: the days move by a month, the months and quarters by a year. The arrows take the primary color and turn grey on hover, like the arrows of the classic date range picker."
+                    },
+                    {
+                        "comment": "sdk-model, sdk-backend-spi: BREAKING: IFiscalYear is now either IFiscalYearMonthOffset or IFiscalYearDefaultCalendar (a custom fiscal calendar, { defaultCalendar }), so settings.fiscalYear.monthOffset and the prefixes no longer compile. Check isFiscalYearMonthOffset(settings.fiscalYear) before reading monthOffset, and isFiscalYearDefaultCalendar for a custom fiscal calendar. The argument of setFiscalCalendar accepts both shapes."
+                    },
+                    {
+                        "comment": "sdk-backend-spi: IGenAIService has a new internal getMetadataTranslation() service that translates the metadata of a workspace with AI. sdk-model: new enableAiMetadataTranslation feature flag."
+                    },
+                    {
+                        "comment": "sdk-ui-ext, sdk-ui-dashboard: A user who can see a scheduled export or an alert but cannot change it opens it read-only, from the list or from a link, and the schedule dialog shows \"You don't have access\" instead of the title of a widget the user may not read."
+                    },
+                    {
+                        "comment": "sdk-model: add enableLdmModelerV2 feature flag"
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: In the read-only view of a stored conversation, Open on dashboard and document cards is disabled, with a tooltip saying opening isn't supported in the conversation explorer, and the chart menu (Save, Open in Analyze, Copy link) is hidden."
+                    },
+                    {
+                        "comment": "sdk-ui-gen-ai: Expanding Reasoning is no longer announced as a new message."
+                    },
+                    {
+                        "comment": "sdk-ui-dashboard: A Dashboard switched away while loading no longer calls onStateChange with the left dashboard's state."
+                    }
+                ]
+            }
+        },
+        {
             "version": "11.73.0",
             "tag": "@gooddata/sdk-ui-all_v11.73.0",
             "date": "Thu, 17 Dec 2026 09:07:38 GMT",

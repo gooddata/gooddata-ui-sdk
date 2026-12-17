@@ -1500,7 +1500,7 @@ describe("v2 Publisher granularities as code", () => {
         },
     );
 
-    it("stores WEEK in an absolute document date filter as the US week", () => {
+    it("stores a full date range under WEEK in a document date filter as days", () => {
         const written = {
             ...writtenDocument,
             content: {
@@ -1519,8 +1519,16 @@ describe("v2 Publisher granularities as code", () => {
 
         const stored = yamlPublisherDocumentToDeclarativeV2(written);
 
-        expect(granularitiesIn(stored)).toContain("GDC.time.week_us");
-        expect(granularitiesIn(stored)).not.toContain("GDC.time.week");
+        expect(stored.content.filters).toEqual([
+            expect.objectContaining({
+                dateFilter: expect.objectContaining({
+                    type: "absolute",
+                    granularity: "GDC.time.date",
+                    from: "2026-01-05",
+                    to: "2026-01-11",
+                }),
+            }),
+        ]);
         expect(validateDeclarativePublisherEntityV2(stored, "document")).toEqual([]);
     });
 

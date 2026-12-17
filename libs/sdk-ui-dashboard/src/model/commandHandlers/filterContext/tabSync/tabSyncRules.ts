@@ -266,7 +266,8 @@ function findAppliedDateFilter(
 }
 
 /**
- * The upsert payload that writes the date filter.
+ * The upsert payload that writes the date filter. The old absolute filter selects days, so its payload
+ * always has the day granularity.
  *
  * @internal
  */
@@ -307,7 +308,7 @@ export function toUpsertDateFilterPayload(filter: DashboardDateFilterOfAnyType):
     }
     return {
         type,
-        granularity,
+        granularity: type === "absolute" ? "GDC.time.date" : granularity,
         from,
         to,
         ...(boundedFilter ? { boundedFilter } : {}),

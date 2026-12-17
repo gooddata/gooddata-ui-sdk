@@ -628,6 +628,12 @@ export const findInteractiveItem: <T extends IUiMenuItemData = object>(items: IU
 // @internal
 export const findItem: <T extends IUiMenuItemData = object>(items: IUiMenuItem<T>[], predicate: (item: IUiMenuItem<T>) => boolean) => IUiMenuItem<T> | undefined;
 
+// @internal
+export const FISCAL_CALENDAR_GRANULARITY_ROWS: IFiscalCalendarGranularityRow[];
+
+// @internal
+export type FiscalCalendarGranularityKind = "year" | "chronological" | "cyclical";
+
 // @internal (undocumented)
 export const FlexDimensions: ForwardRefExoticComponent<IFlexDimensionsProps & RefAttributes<IFlexDimensionsHandle>>;
 
@@ -715,6 +721,9 @@ export function getDateTimeConfig(date: string, options?: IDateTimeConfigOptions
 
 // @internal (undocumented)
 export const getDefaultEmbedTypeOptions: (embedType: EmbedType) => EmbedOptionsType;
+
+// @internal
+export function getFiscalCalendarGranularityPreview(row: IFiscalCalendarGranularityRow, prefix: string, year?: number): string;
 
 // @internal
 export const getFocusableElements: (element?: HTMLElement | null, includeHidden?: boolean) => {
@@ -2994,6 +3003,22 @@ export interface IFilterLabelProps {
 export interface IFilterLabelState {
     // (undocumented)
     hasEllipsis: boolean;
+}
+
+// @internal
+export interface IFiscalCalendarGranularityRow {
+    // (undocumented)
+    defaultPrefix: string;
+    // (undocumented)
+    granularity: DeclarativeDateGranularity;
+    // (undocumented)
+    group: "year" | "semester" | "quarter" | "period" | "week" | "day";
+    isRequired?: boolean;
+    // (undocumented)
+    kind: FiscalCalendarGranularityKind;
+    lastValue?: number;
+    // (undocumented)
+    title: MessageDescriptor;
 }
 
 // @internal

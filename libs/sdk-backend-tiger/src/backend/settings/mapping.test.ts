@@ -32,4 +32,16 @@ describe("settings mapping", () => {
     it("should keep an empty formats map of DATE_FORMAT_OVERRIDE content", () => {
         expect(unwrapSettingContent({ formats: {} })).toEqual({ formats: {} });
     });
+
+    it("should map FISCAL_YEAR to fiscalYear", () => {
+        expect(mapTypeToKey("FISCAL_YEAR")).toBe("fiscalYear");
+    });
+
+    it("should keep both shapes of FISCAL_YEAR content, with the prefixes next to either", () => {
+        const monthOffset = { monthOffset: 3, yearPrefix: "FY", quarterPrefix: "Q", monthPrefix: "P" };
+        const customCalendar = { defaultCalendar: "retail_454", yearPrefix: "FY" };
+
+        expect(unwrapSettingContent(monthOffset)).toEqual(monthOffset);
+        expect(unwrapSettingContent(customCalendar)).toEqual(customCalendar);
+    });
 });

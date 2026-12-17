@@ -3,12 +3,12 @@
 import { type KeyboardEvent, type MouseEvent, useMemo } from "react";
 
 import cx from "classnames";
-import { useIntl } from "react-intl";
+import { defineMessages, useIntl } from "react-intl";
 import { useSelector } from "react-redux";
 
 import type { IDashboard, IInsight } from "@gooddata/sdk-model";
 import { useWorkspaceStrict } from "@gooddata/sdk-ui";
-import { UiButton, UiIcon } from "@gooddata/sdk-ui-kit";
+import { UiButton, UiIcon, UiTooltip } from "@gooddata/sdk-ui-kit";
 
 import type { IChatConversationLocalItem, IChatConversationMultipartLocalPart } from "../../../model.js";
 import { conversationSelector } from "../../../store/messages/messagesSelectors.js";
@@ -16,6 +16,10 @@ import { getDashboardHref } from "../../../utils.js";
 import { type DashboardProposalOpenEvent, useConfig } from "../../ConfigContext.js";
 
 import { useDashboardSaveCheck } from "./useSaveCheck.js";
+
+const messages = defineMessages({
+    readOnlyOpenUnsupported: { id: "gd.gen-ai.readOnly.openUnsupported" },
+});
 
 export type ConversationDashboardContentProps = {
     message: IChatConversationLocalItem;
@@ -36,8 +40,11 @@ export function ConversationDashboardContent(props: ConversationDashboardContent
     const { dashboardCheckLoading, dashboardSaved } = useDashboardSaveCheck(part, dashboard, true);
     const isDashboardSaved = dashboardSaved && part.saved;
 
+    // The draft opens in an editor tied to its conversation, which a reader must not continue.
+    const blockedMessage = config.readOnly ? messages.readOnlyOpenUnsupported : undefined;
+
     const handleOpenDashboard = useMemo(() => {
-        if (!dashboard) {
+        if (!dashboard || blockedMessage) {
             return undefined;
         }
 
@@ -73,7 +80,7 @@ export function ConversationDashboardContent(props: ConversationDashboardContent
                 } satisfies DashboardProposalOpenEvent);
             }
         };
-    }, [dashboard, insights, config, workspaceId, conversation]);
+    }, [dashboard, blockedMessage, insights, config, workspaceId, conversation]);
 
     const classNames = cx(
         "gd-gen-ai-chat__conversation__item__content",
@@ -109,16 +116,25 @@ export function ConversationDashboardContent(props: ConversationDashboardContent
                     </div>
                 </div>
                 <div className="gd-gen-ai-chat__conversation__item__content-dashboard-item-buttons">
-                    <UiButton
-                        label={
-                            isDashboardSaved
-                                ? intl.formatMessage({ id: "gd.gen-ai.dashboard.edit-dashboard" })
-                                : intl.formatMessage({ id: "gd.gen-ai.dashboard.open-dashboard" })
+                    <UiTooltip
+                        disabled={!blockedMessage}
+                        triggerBy={["hover", "focus"]}
+                        arrowPlacement="bottom"
+                        optimalPlacement
+                        anchor={
+                            <UiButton
+                                label={
+                                    isDashboardSaved
+                                        ? intl.formatMessage({ id: "gd.gen-ai.dashboard.edit-dashboard" })
+                                        : intl.formatMessage({ id: "gd.gen-ai.dashboard.open-dashboard" })
+                                }
+                                variant="secondary"
+                                onClick={handleOpenDashboard}
+                                isLoading={dashboardCheckLoading}
+                                isDisabled={dashboardCheckLoading || !handleOpenDashboard}
+                            />
                         }
-                        variant="secondary"
-                        onClick={handleOpenDashboard}
-                        isLoading={dashboardCheckLoading}
-                        isDisabled={dashboardCheckLoading}
+                        content={blockedMessage ? intl.formatMessage(blockedMessage) : null}
                     />
                 </div>
             </div>

@@ -239,6 +239,8 @@ export const EditableLabel = forwardRef<HTMLDivElement, IEditableLabelProps>((pr
 
         if (isSubmit) {
             onSubmitHandler();
+            // The textarea that has the focus goes away; the label takes it back (not on blur: focus went elsewhere).
+            setShouldRestoreFocus(true);
         }
         if (isCancel) {
             onCancelHandler();

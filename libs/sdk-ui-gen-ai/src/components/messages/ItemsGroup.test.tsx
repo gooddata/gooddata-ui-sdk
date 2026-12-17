@@ -66,6 +66,7 @@ describe("ItemsGroup", () => {
         expect(screen.queryByTestId("gen-ai-reasoning-group-content")).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "Thinking process" }));
         expect(screen.getByTestId("gen-ai-reasoning-group-content")).toHaveTextContent(summary);
+        expect(screen.getByTestId("gen-ai-reasoning-group-content")).toHaveAttribute("aria-live", "off");
         expect(screen.getAllByRole("status")).toHaveLength(1);
     });
 
