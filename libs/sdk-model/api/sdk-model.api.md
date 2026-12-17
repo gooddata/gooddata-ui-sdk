@@ -4083,6 +4083,7 @@ export interface IFeatureFlags {
     enableAIDataSetting?: boolean;
     enableAiLlmAnthropicProvider?: boolean;
     enableAiLlmGooddataProvider?: boolean;
+    enableAiMetadataTranslation?: boolean;
     enableAiOnData?: boolean;
     enableAlertOncePerInterval?: boolean;
     // @deprecated
@@ -4168,6 +4169,7 @@ export interface IFeatureFlags {
     enableImmediateAttributeFilterDisplayAsLabelMigration?: boolean;
     enableImprovedMetricDateFilter?: boolean;
     enableImprovedRankingFilter?: boolean;
+    enableLdmModelerV2?: boolean;
     enableLineChartStyling?: boolean;
     enableLocalizationOverview?: boolean;
     enableLocalizationValidations?: boolean;
@@ -4266,7 +4268,15 @@ export interface IFiscalCalendar extends IDeclarativeCalendar {
 }
 
 // @public
-export interface IFiscalYear {
+export type IFiscalYear = IFiscalYearMonthOffset | IFiscalYearDefaultCalendar;
+
+// @public
+export interface IFiscalYearDefaultCalendar {
+    defaultCalendar: string;
+}
+
+// @public
+export interface IFiscalYearMonthOffset {
     monthOffset: number;
     monthPrefix?: string;
     quarterPrefix?: string;
@@ -7641,6 +7651,12 @@ export function isFilterOfAnyType(obj: unknown): obj is IFilter;
 
 // @alpha (undocumented)
 export const isFiscalGranularity: (g: string | undefined) => boolean;
+
+// @public
+export function isFiscalYearDefaultCalendar(fiscalYear: unknown): fiscalYear is IFiscalYearDefaultCalendar;
+
+// @public
+export function isFiscalYearMonthOffset(fiscalYear: unknown): fiscalYear is IFiscalYearMonthOffset;
 
 // @alpha (undocumented)
 export const isGenericGranularity: (g: string | undefined) => boolean;

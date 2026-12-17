@@ -104,61 +104,115 @@ describe("dashboard conversion", () => {
         });
 
         it.each([
-            ["WEEK", "GDC.time.week"],
-            ["MONTH", "GDC.time.month"],
-            ["QUARTER", "GDC.time.quarter"],
-            ["YEAR", "GDC.time.year"],
-            ["WEEK_US", "GDC.time.week_us"],
-            ["FISCAL_YEAR", "GDC.time.fiscal_year"],
-            ["FISCAL_QUARTER", "GDC.time.fiscal_quarter"],
-            ["FISCAL_MONTH", "GDC.time.fiscal_month"],
-        ])("round-trips a full date under %s as the absolute date filter", (granularity, stored) => {
+            "WEEK",
+            "MONTH",
+            "QUARTER",
+            "YEAR",
+            "WEEK_US",
+            "FISCAL_YEAR",
+            "FISCAL_QUARTER",
+            "FISCAL_MONTH",
+        ])(
+            "reads a full date under %s as the absolute date filter of those days, and writes no granularity",
+            (granularity) => {
+                const input = makeDashboard({
+                    filters: {
+                        period: {
+                            type: "date_filter",
+                            date: "order_date",
+                            granularity,
+                            from: "2026-01-01",
+                            to: "2026-03-31",
+                        },
+                    } as any,
+                });
+
+                const { dashboard, filterContext } = yamlDashboardToDeclarative(emptyEntities, input);
+
+                expect((filterContext!.content as { filters: unknown[] }).filters).toEqual([
+                    {
+                        dateFilter: {
+                            localIdentifier: "period",
+                            type: "absolute",
+                            granularity: "GDC.time.date",
+                            from: "2026-01-01",
+                            to: "2026-03-31",
+                            dataSet: { identifier: { id: "order_date", type: "dataset" } },
+                        },
+                    },
+                ]);
+
+                const { json } = declarativeDashboardToYaml(
+                    emptyFromEntities,
+                    dashboard,
+                    filterContext ? [filterContext] : [],
+                );
+                expect(json.filters?.["period"]).toEqual({
+                    type: "date_filter",
+                    date: "order_date",
+                    from: "2026-01-01",
+                    to: "2026-03-31",
+                });
+            },
+        );
+
+        it("writes an absolute date filter stored with an 11.62.0 granularity as days, and keeps it on a relative one", () => {
             const input = makeDashboard({
                 filters: {
-                    period: {
+                    period: { type: "date_filter", from: "2011-05-08", to: "2011-05-21" },
+                    last_month: {
                         type: "date_filter",
                         date: "order_date",
-                        granularity,
-                        from: "2026-01-01",
-                        to: "2026-03-31",
+                        granularity: "MONTH",
+                        from: -1,
+                        to: -1,
                     },
                 } as any,
             });
-
             const { dashboard, filterContext } = yamlDashboardToDeclarative(emptyEntities, input);
-
-            expect((filterContext!.content as { filters: unknown[] }).filters).toEqual([
-                {
-                    dateFilter: {
-                        localIdentifier: "period",
-                        type: "absolute",
-                        granularity: stored,
-                        from: "2026-01-01",
-                        to: "2026-03-31",
-                        dataSet: { identifier: { id: "order_date", type: "dataset" } },
-                    },
+            const content = filterContext!.content as {
+                filters: Array<{ dateFilter: Record<string, unknown> }>;
+            };
+            // The shape 11.62.0 saved: the old absolute filter with a granularity and days in from/to.
+            const stored = {
+                ...filterContext!,
+                content: {
+                    ...content,
+                    filters: content.filters.map((filter) =>
+                        filter.dateFilter["type"] === "absolute"
+                            ? { dateFilter: { ...filter.dateFilter, granularity: "GDC.time.week" } }
+                            : filter,
+                    ),
                 },
-            ]);
+            };
 
-            const { json } = declarativeDashboardToYaml(
-                emptyFromEntities,
-                dashboard,
-                filterContext ? [filterContext] : [],
-            );
+            const { json } = declarativeDashboardToYaml(emptyFromEntities, dashboard, [stored]);
+
             expect(json.filters?.["period"]).toEqual({
                 type: "date_filter",
-                granularity,
+                from: "2011-05-08",
+                to: "2011-05-21",
+            });
+            expect(json.filters?.["last_month"]).toEqual({
+                type: "date_filter",
+                granularity: "MONTH",
                 date: "order_date",
-                from: "2026-01-01",
-                to: "2026-03-31",
+                from: -1,
+                to: -1,
             });
         });
 
-        it("keeps an hour range on the absolute date filter", () => {
+        it("keeps an hour range on the absolute date filter as datetimes", () => {
             const filters = {
                 hours: {
                     type: "date_filter",
                     granularity: "HOUR",
+                    from: "2026-01-01 08:00",
+                    to: "2026-01-01 18:00",
+                },
+                // As a clone writes it now.
+                times: {
+                    type: "date_filter",
                     from: "2026-01-01 08:00",
                     to: "2026-01-01 18:00",
                 },
@@ -171,7 +225,16 @@ describe("dashboard conversion", () => {
                     dateFilter: {
                         localIdentifier: "hours",
                         type: "absolute",
-                        granularity: "GDC.time.hour",
+                        granularity: "GDC.time.date",
+                        from: "2026-01-01 08:00",
+                        to: "2026-01-01 18:00",
+                    },
+                },
+                {
+                    dateFilter: {
+                        localIdentifier: "times",
+                        type: "absolute",
+                        granularity: "GDC.time.date",
                         from: "2026-01-01 08:00",
                         to: "2026-01-01 18:00",
                     },

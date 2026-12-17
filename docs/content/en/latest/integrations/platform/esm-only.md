@@ -9,7 +9,7 @@ related_pages:
   - /docs/integrations/platform/supported-frameworks
   - /docs/getting-started/installation
 type: docs
-weight: 102
+weight: 103
 section: Integrations
 subsection: Platform
 ---

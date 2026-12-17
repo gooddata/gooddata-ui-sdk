@@ -118,21 +118,26 @@ export class ActionsApi extends MetadataBaseApi implements ActionsApiInterface {
     allPlatformUsage(options?: AxiosRequestConfig): AxiosPromise<PlatformUsage[]>;
     attributePermissions(requestParameters: ActionsApiAttributePermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<AttributePermissions>;
     availableAssignees(requestParameters: ActionsApiAvailableAssigneesRequest, options?: AxiosRequestConfig): AxiosPromise<AvailableAssignees>;
+    cancelTranslationJob(requestParameters: ActionsApiCancelTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
     checkEntityOverrides(requestParameters: ActionsApiCheckEntityOverridesRequest, options?: AxiosRequestConfig): AxiosPromise<IdentifierDuplications[]>;
     cleanTranslations(requestParameters: ActionsApiCleanTranslationsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     computedAttributePermissions(requestParameters: ActionsApiComputedAttributePermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<ComputedAttributePermissions>;
     createdBy(requestParameters: ActionsApiCreatedByRequest, options?: AxiosRequestConfig): AxiosPromise<AfmAnalyticsCatalogCreatedBy>;
+    createTranslationJobs(requestParameters: ActionsApiCreateTranslationJobsRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob[]>;
     dashboardPermissions(requestParameters: ActionsApiDashboardPermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<DashboardPermissions>;
     deleteOrganizationAutomations(requestParameters: ActionsApiDeleteOrganizationAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteWorkspaceAutomations(requestParameters: ActionsApiDeleteWorkspaceAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     factPermissions(requestParameters: ActionsApiFactPermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<FactPermissions>;
     generateLogicalModel(requestParameters: ActionsApiGenerateLogicalModelRequest, options?: AxiosRequestConfig): AxiosPromise<DeclarativeModel>;
+    getCatalogCollectionDefaults(requestParameters: ActionsApiGetCatalogCollectionDefaultsRequest, options?: AxiosRequestConfig): AxiosPromise<CatalogCollectionDefaults>;
     getDependentEntitiesGraph(requestParameters: ActionsApiGetDependentEntitiesGraphRequest, options?: AxiosRequestConfig): AxiosPromise<DependentEntitiesResponse>;
     getDependentEntitiesGraphFromEntryPoints(requestParameters: ActionsApiGetDependentEntitiesGraphFromEntryPointsRequest, options?: AxiosRequestConfig): AxiosPromise<DependentEntitiesResponse>;
+    getTranslationJob(requestParameters: ActionsApiGetTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
     getTranslationTags(requestParameters: ActionsApiGetTranslationTagsRequest, options?: AxiosRequestConfig): AxiosPromise<string[]>;
     inheritedEntityConflicts(requestParameters: ActionsApiInheritedEntityConflictsRequest, options?: AxiosRequestConfig): AxiosPromise<IdentifierDuplications[]>;
     inheritedEntityPrefixes(requestParameters: ActionsApiInheritedEntityPrefixesRequest, options?: AxiosRequestConfig): AxiosPromise<string[]>;
     labelPermissions(requestParameters: ActionsApiLabelPermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<LabelPermissions>;
+    listTranslationJobs(requestParameters: ActionsApiListTranslationJobsRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob[]>;
     // (undocumented)
     listWorkspaceUserGroups(requestParameters: ActionsApiListWorkspaceUserGroupsRequest, options?: AxiosRequestConfig): AxiosPromise<WorkspaceUserGroups>;
     // (undocumented)
@@ -170,6 +175,7 @@ export class ActionsApi extends MetadataBaseApi implements ActionsApiInterface {
     resolveRequestedEntitlements(requestParameters: ActionsApiResolveRequestedEntitlementsRequest, options?: AxiosRequestConfig): AxiosPromise<ApiEntitlement[]>;
     resolveSettingsWithoutWorkspace(requestParameters: ActionsApiResolveSettingsWithoutWorkspaceRequest, options?: AxiosRequestConfig): AxiosPromise<ResolvedSetting[]>;
     retrieveTranslations(requestParameters: ActionsApiRetrieveTranslationsRequest, options?: AxiosRequestConfig): AxiosPromise<Xliff>;
+    setCatalogCollectionDefault(requestParameters: ActionsApiSetCatalogCollectionDefaultRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     setCertification(requestParameters: ActionsApiSetCertificationRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     setTranslations(requestParameters: ActionsApiSetTranslationsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     switchActiveIdentityProvider(requestParameters: ActionsApiSwitchActiveIdentityProviderRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
@@ -529,6 +535,12 @@ export interface ActionsApiCancelFlowsRequest {
 }
 
 // @public
+export interface ActionsApiCancelTranslationJobRequest {
+    readonly jobId: string;
+    readonly workspaceId: string;
+}
+
+// @public
 export interface ActionsApiChangeAnalysisRequest {
     readonly changeAnalysisRequest: AfmChangeAnalysisRequest;
     readonly workspaceId: string;
@@ -630,6 +642,12 @@ export { ActionsApiCreatedByRequest }
 export { ActionsApiCreatedByRequest as GenAiApiCreatedByRequest }
 
 // @public
+export interface ActionsApiCreateTranslationJobsRequest {
+    readonly translationJobRequest: TranslationJobRequest;
+    readonly workspaceId: string;
+}
+
+// @public
 export interface ActionsApiCustomGeoCollectionStagingUploadRequest {
     readonly file: File;
 }
@@ -711,6 +729,12 @@ export interface ActionsApiGenerateTitleRequest {
 }
 
 // @public
+export interface ActionsApiGetCatalogCollectionDefaultsRequest {
+    readonly origin?: 'NATIVE' | 'PARENTS' | 'ALL';
+    readonly workspaceId: string;
+}
+
+// @public
 export interface ActionsApiGetDataSourceSchemataRequest {
     readonly dataSourceId: string;
 }
@@ -732,6 +756,12 @@ interface ActionsApiGetQualityIssuesRequest {
 }
 export { ActionsApiGetQualityIssuesRequest as AfmActionsApiGetQualityIssuesRequest }
 export { ActionsApiGetQualityIssuesRequest as GenAiApiGetQualityIssuesRequest }
+
+// @public
+export interface ActionsApiGetTranslationJobRequest {
+    readonly jobId: string;
+    readonly workspaceId: string;
+}
 
 // @public
 export interface ActionsApiGetTranslationTagsRequest {
@@ -772,21 +802,26 @@ export interface ActionsApiInterface {
     allPlatformUsage(options?: AxiosRequestConfig): AxiosPromise<Array<PlatformUsage>>;
     attributePermissions(requestParameters: ActionsApiAttributePermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<AttributePermissions>;
     availableAssignees(requestParameters: ActionsApiAvailableAssigneesRequest, options?: AxiosRequestConfig): AxiosPromise<AvailableAssignees>;
+    cancelTranslationJob(requestParameters: ActionsApiCancelTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
     checkEntityOverrides(requestParameters: ActionsApiCheckEntityOverridesRequest, options?: AxiosRequestConfig): AxiosPromise<Array<IdentifierDuplications>>;
     cleanTranslations(requestParameters: ActionsApiCleanTranslationsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     computedAttributePermissions(requestParameters: ActionsApiComputedAttributePermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<ComputedAttributePermissions>;
     createdBy(requestParameters: ActionsApiCreatedByRequest, options?: AxiosRequestConfig): AxiosPromise<AfmAnalyticsCatalogCreatedBy>;
+    createTranslationJobs(requestParameters: ActionsApiCreateTranslationJobsRequest, options?: AxiosRequestConfig): AxiosPromise<Array<TranslationJob>>;
     dashboardPermissions(requestParameters: ActionsApiDashboardPermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<DashboardPermissions>;
     deleteOrganizationAutomations(requestParameters: ActionsApiDeleteOrganizationAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     deleteWorkspaceAutomations(requestParameters: ActionsApiDeleteWorkspaceAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     factPermissions(requestParameters: ActionsApiFactPermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<FactPermissions>;
     generateLogicalModel(requestParameters: ActionsApiGenerateLogicalModelRequest, options?: AxiosRequestConfig): AxiosPromise<DeclarativeModel>;
+    getCatalogCollectionDefaults(requestParameters: ActionsApiGetCatalogCollectionDefaultsRequest, options?: AxiosRequestConfig): AxiosPromise<CatalogCollectionDefaults>;
     getDependentEntitiesGraph(requestParameters: ActionsApiGetDependentEntitiesGraphRequest, options?: AxiosRequestConfig): AxiosPromise<DependentEntitiesResponse>;
     getDependentEntitiesGraphFromEntryPoints(requestParameters: ActionsApiGetDependentEntitiesGraphFromEntryPointsRequest, options?: AxiosRequestConfig): AxiosPromise<DependentEntitiesResponse>;
+    getTranslationJob(requestParameters: ActionsApiGetTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
     getTranslationTags(requestParameters: ActionsApiGetTranslationTagsRequest, options?: AxiosRequestConfig): AxiosPromise<Array<string>>;
     inheritedEntityConflicts(requestParameters: ActionsApiInheritedEntityConflictsRequest, options?: AxiosRequestConfig): AxiosPromise<Array<IdentifierDuplications>>;
     inheritedEntityPrefixes(requestParameters: ActionsApiInheritedEntityPrefixesRequest, options?: AxiosRequestConfig): AxiosPromise<Array<string>>;
     labelPermissions(requestParameters: ActionsApiLabelPermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<LabelPermissions>;
+    listTranslationJobs(requestParameters: ActionsApiListTranslationJobsRequest, options?: AxiosRequestConfig): AxiosPromise<Array<TranslationJob>>;
     // (undocumented)
     listWorkspaceUserGroups(requestParameters: ActionsApiListWorkspaceUserGroupsRequest, options?: AxiosRequestConfig): AxiosPromise<WorkspaceUserGroups>;
     // (undocumented)
@@ -824,6 +859,7 @@ export interface ActionsApiInterface {
     resolveRequestedEntitlements(requestParameters: ActionsApiResolveRequestedEntitlementsRequest, options?: AxiosRequestConfig): AxiosPromise<Array<ApiEntitlement>>;
     resolveSettingsWithoutWorkspace(requestParameters: ActionsApiResolveSettingsWithoutWorkspaceRequest, options?: AxiosRequestConfig): AxiosPromise<Array<ResolvedSetting>>;
     retrieveTranslations(requestParameters: ActionsApiRetrieveTranslationsRequest, options?: AxiosRequestConfig): AxiosPromise<Xliff>;
+    setCatalogCollectionDefault(requestParameters: ActionsApiSetCatalogCollectionDefaultRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     setCertification(requestParameters: ActionsApiSetCertificationRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     setTranslations(requestParameters: ActionsApiSetTranslationsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
     switchActiveIdentityProvider(requestParameters: ActionsApiSwitchActiveIdentityProviderRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
@@ -887,6 +923,11 @@ export interface ActionsApiListLlmProviderModelsByIdRequest {
 // @public
 export interface ActionsApiListLlmProviderModelsRequest {
     readonly listLlmProviderModelsRequest: ListLlmProviderModelsRequest;
+}
+
+// @public
+export interface ActionsApiListTranslationJobsRequest {
+    readonly workspaceId: string;
 }
 
 // @public
@@ -1191,6 +1232,12 @@ export interface ActionsApiScanSqlRequest {
 export interface ActionsApiScanStatisticsRequest {
     readonly dataSourceId: string;
     readonly tableStatisticsRequest: TableStatisticsRequest;
+}
+
+// @public
+export interface ActionsApiSetCatalogCollectionDefaultRequest {
+    readonly setCatalogCollectionDefaultRequest: SetCatalogCollectionDefaultRequest;
+    readonly workspaceId: string;
 }
 
 // @public
@@ -14601,6 +14648,20 @@ export interface CalendarTableReference {
 }
 
 // @public
+export interface CatalogCollectionDefaultOriginObject {
+    'originId': string;
+    'originType': CatalogCollectionDefaultOriginObjectOriginTypeEnum;
+}
+
+// @public (undocumented)
+export type CatalogCollectionDefaultOriginObjectOriginTypeEnum = 'NATIVE' | 'PARENT';
+
+// @public
+export interface CatalogCollectionDefaults {
+    'defaults': Array<CatalogCollectionSurfaceDefault>;
+}
+
+// @public
 export interface CatalogCollectionFolderNode {
     'id': string;
     'items': Array<CatalogCollectionNode>;
@@ -14632,6 +14693,15 @@ export interface CatalogCollectionResolution {
     // (undocumented)
     'activeCollection': ActiveCatalogCollection | null;
     'availableCollections': Array<AvailableCatalogCollection>;
+}
+
+// @public
+export interface CatalogCollectionSurfaceDefault {
+    // (undocumented)
+    'collection': DeclarativeCatalogCollectionIdentifier;
+    // (undocumented)
+    'origin': CatalogCollectionDefaultOriginObject;
+    'surface': string;
 }
 
 // @public
@@ -17864,6 +17934,7 @@ export interface DeclarativeAnalyticsLayer {
     'analyticalDashboardExtensions'?: Array<DeclarativeAnalyticalDashboardExtension>;
     'analyticalDashboards'?: Array<DeclarativeAnalyticalDashboard>;
     'attributeHierarchies'?: Array<DeclarativeAttributeHierarchy>;
+    'catalogCollectionDefaults'?: Array<DeclarativeCatalogCollectionDefault>;
     'catalogCollections'?: Array<DeclarativeCatalogCollection>;
     'computedAttributes'?: Array<DeclarativeComputedAttribute>;
     'dashboardPlugins'?: Array<DeclarativeDashboardPlugin>;
@@ -18003,6 +18074,13 @@ export interface DeclarativeCatalogCollection {
     'root'?: DeclarativeCatalogCollectionIdentifier;
     'tags'?: Array<string>;
     'title': string;
+}
+
+// @public
+export interface DeclarativeCatalogCollectionDefault {
+    // (undocumented)
+    'collection': DeclarativeCatalogCollectionIdentifier;
+    'surface': string;
 }
 
 // @public
@@ -49090,6 +49168,13 @@ export interface SectionSlideTemplate {
 export function setAxiosAuthorizationToken(axios: AxiosInstance, token: string | undefined): void;
 
 // @public
+export interface SetCatalogCollectionDefaultRequest {
+    // (undocumented)
+    'collection'?: DeclarativeCatalogCollectionIdentifier;
+    'surface': string;
+}
+
+// @public
 export interface SetCertificationRequest {
     'id': string;
     'message'?: string | null;
@@ -49863,6 +49948,61 @@ export interface TotalResultHeader {
 
 // @public (undocumented)
 type TotalType = "sum" | "avg" | "max" | "min" | "nat" | "med";
+
+// @public
+export interface TranslationJob {
+    // (undocumented)
+    'createdAt': string;
+    'failureReason'?: TranslationJobFailureReasonEnum;
+    // (undocumented)
+    'finishedAt'?: string;
+    // (undocumented)
+    'jobId': string;
+    // (undocumented)
+    'language': string;
+    // (undocumented)
+    'overwrite': boolean;
+    // (undocumented)
+    'progress': TranslationJobProgress;
+    // (undocumented)
+    'startedAt'?: string;
+    'status': TranslationJobStatusEnum;
+    'switchMetadataLocale': boolean;
+}
+
+// @public (undocumented)
+export type TranslationJobFailureReasonEnum = 'TRANSLATION_FAILED' | 'TRANSLATION_UNAVAILABLE' | 'GOODDATA_AI_REQUIRED' | 'PLANNING_FAILED';
+
+// @public
+export interface TranslationJobObjectProgress {
+    'done': number;
+    'objectType': string;
+    // (undocumented)
+    'total': number;
+}
+
+// @public
+export interface TranslationJobProgress {
+    'ambiguous': number;
+    'objects': Array<TranslationJobObjectProgress>;
+    'pending': number;
+    'skipped': number;
+    // (undocumented)
+    'total': number;
+    // (undocumented)
+    'translated': number;
+}
+
+// @public
+export interface TranslationJobRequest {
+    'languages': Array<string>;
+    'metadataLocale'?: string | null;
+    'overwrite'?: boolean;
+    'uiLocale'?: string;
+}
+
+// @public (undocumented)
+export type TranslationJobStatusEnum = 'QUEUED' | 'RUNNING' | 'PREVIEW' | 'COMPLETED' | 'CANCELLED' | 'FAILED';
 
 // @public
 export class TranslationsApi extends MetadataBaseApi implements TranslationsApiInterface {

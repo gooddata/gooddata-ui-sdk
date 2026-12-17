@@ -225,6 +225,88 @@ describe("findMissingDateFilterItems", () => {
     });
 });
 
+describe("findMissingDateFilterItems on filters on days with a time", () => {
+    const datasetRef = idRef(DATASET, "dataSet");
+    const days = (from: string, to: string, localId = "days") =>
+        newAbsoluteDateFilter(datasetRef, `2026-01-16 ${from}`, `2026-01-17 ${to}`, localId);
+    const missing = (granularity: string): IMissingDateFilterItem => ({
+        datasetTitle: "Estimated delivery date",
+        identifier: DATASET,
+        granularity,
+    });
+    const metaWith = (...dateTypes: string[]): IDateDatasetsMeta => ({
+        items: [
+            dateDataset(
+                DATASET,
+                dateTypes.map((dateType) => dateAttribute(`${DATASET}.${dateType}`, dateType)),
+            ),
+        ],
+    });
+
+    it.each([
+        ["09:00:15", "17:00:45", "GDC.time.second"],
+        ["09:00", "17:00", "GDC.time.minute"],
+        ["00:00", "00:00", "GDC.time.minute"],
+        ["00:00", "23:58", "GDC.time.minute"],
+        ["00:30", "23:59", "GDC.time.minute"],
+        ["9:0", "23:59", "GDC.time.minute"],
+        ["00:00:00", "23:59:00", "GDC.time.second"],
+        ["00:00:15", "23:59:59", "GDC.time.second"],
+    ])("reports %s to %s on a dataset without the granularity", (from, to, granularity) => {
+        const expected = [missing(granularity)];
+
+        expect(find(insightWith([days(from, to)]), meta)).toEqual(expected);
+        expect(find(insightWith([], [measureWith("m1", [days(from, to)])]), meta)).toEqual(expected);
+    });
+
+    it.each([
+        ["00:00", "23:59"],
+        ["00:00:00", "23:59:59"],
+        ["00:00", "23:59:59"],
+        ["00:00:00", "23:59"],
+        ["0:0", "23:59"],
+    ])("never reports whole days, %s to %s", (from, to) => {
+        expect(find(insightWith([days(from, to)]), meta)).toEqual([]);
+        expect(find(insightWith([], [measureWith("m1", [days(from, to)])]), meta)).toEqual([]);
+    });
+
+    it("leaves a time on one edge only and edges of different precision to the backend", () => {
+        const fromOnlyDay = newAbsoluteDateFilter(datasetRef, "2026-01-16", "2026-01-16 17:00:45", "one");
+        const toOnlyDay = newAbsoluteDateFilter(datasetRef, "2026-01-16 00:00", "2026-01-17", "two");
+        const mixed = days("09:00", "17:00:30", "mixed");
+
+        expect(find(insightWith([fromOnlyDay, toOnlyDay, mixed]), meta)).toEqual([]);
+    });
+
+    it("ignores a time of another form", () => {
+        const hoursOnly = newAbsoluteDateFilter(datasetRef, "2026-01-16 09", "2026-01-17 17", "hours");
+        const isoTime = newAbsoluteDateFilter(datasetRef, "2026-01-16T09:00", "2026-01-17T17:00", "iso");
+
+        expect(find(insightWith([hoursOnly, isoTime]), meta)).toEqual([]);
+    });
+
+    it("reports nothing when the dataset has the granularity", () => {
+        const insight = insightWith([days("09:00", "17:00"), days("09:00:15", "17:00:45", "seconds")]);
+
+        expect(find(insight, metaWith("GDC.time.minute", "GDC.time.second"))).toEqual([]);
+    });
+
+    it("needs the second for a time with seconds even when the dataset has the minute", () => {
+        const insight = insightWith([days("09:00", "17:00"), days("09:00:15", "17:00:45", "seconds")]);
+
+        expect(find(insight, metaWith("GDC.time.minute"))).toEqual([missing("GDC.time.second")]);
+    });
+
+    it("reports the second needed by the filter bar and a metric once", () => {
+        const insight = insightWith(
+            [days("09:00:15", "17:00:45")],
+            [measureWith("m1", [days("08:00:00", "18:00:00", "metric-days")])],
+        );
+
+        expect(find(insight, meta)).toEqual([missing("GDC.time.second")]);
+    });
+});
+
 describe("MissingInsightItemsError", () => {
     it("carries the missing items and is recognized by its guard", () => {
         const error = new MissingInsightItemsError([missingMinuteOfHour, missingHour]);

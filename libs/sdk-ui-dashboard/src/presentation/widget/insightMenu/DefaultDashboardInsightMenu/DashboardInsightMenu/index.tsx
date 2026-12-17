@@ -240,7 +240,8 @@ export function DashboardInsightMenuBody({
     const menuLabel = showTitle
         ? undefined
         : intl.formatMessage({ id: "insightMenu.restrictedWidget.options" });
-    // names both the dialog and the menu; a shown submenu is named by its own title
+    // names both the dialog and the menu when there is no title or a submenu is open; with the title shown,
+    // the dialog is named by the title and the menu by a short label, so the title is read once
     const label = submenuTitle ?? menuLabel;
 
     // The element that opened the menu, kept from before the menu took the focus.
@@ -283,7 +284,7 @@ export function DashboardInsightMenuBody({
                     ariaAttributes={
                         label
                             ? { id: menuId, "aria-label": label }
-                            : { id: menuId, "aria-labelledby": menuLabelId }
+                            : { id: menuId, "aria-label": intl.formatMessage({ id: "insightMenu.options" }) }
                     }
                     onSelect={handleSelect}
                     onLevelChange={handleSubmenuOpen}

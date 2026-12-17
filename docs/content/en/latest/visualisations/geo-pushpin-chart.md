@@ -102,6 +102,7 @@ const config: IGeoPushpinChartConfig = {
 - The legacy Mapbox-based implementation is still available as `LegacyGeoPushpinChart`. `MapboxTokenProvider` is relevant only for it.
 - The `mapboxToken` config option is deprecated and ignored by the MapLibre-based `GeoPushpinChart`.
 - `InsightView` renders a saved pushpin visualization with the legacy implementation when the workspace setting `enableNewGeoPushpin` is `false`. That chart needs a Mapbox token. On GoodData Cloud and GoodData.CN, the setting is `true` by default.
+- Version 12.0 removes `LegacyGeoPushpinChart` and the Mapbox token APIs. See [Prepare for GoodData.UI 12](../../integrations/platform/prepare-for-version-12/).
 {{% /alert %}}
 
 ## Limits

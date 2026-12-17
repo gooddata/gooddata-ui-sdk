@@ -1050,8 +1050,8 @@ function filterDisplayForm(using: string | undefined) {
 }
 
 /**
- * A full date under WEEK, MONTH, QUARTER, YEAR, WEEK_US or a fiscal granularity is the absolute date
- * filter with that granularity, as the base clone wrote it. `fullDatePeriods: "reject"` refuses it.
+ * A full date under WEEK, MONTH, QUARTER, YEAR, WEEK_US or a fiscal granularity, as an older clone wrote it, is
+ * the absolute date filter of those days, stored without that granularity. `fullDatePeriods: "reject"` refuses it.
  *
  * @internal
  */
@@ -1256,7 +1256,10 @@ export function yamlFilterContextToDeclarative(
                     dateFilter: {
                         localIdentifier: key,
                         type: isAbsoluteDateFilter ? "absolute" : "relative",
-                        granularity: convertGranularity(filter["granularity"] ?? "DAY"),
+                        // The absolute filter selects days or datetimes; a granularity its YAML names is not stored.
+                        granularity: isAbsoluteDateFilter
+                            ? "GDC.time.date"
+                            : convertGranularity(filter["granularity"] ?? "DAY"),
                         ...(filter["from"] === undefined ? {} : { from: filter["from"] }),
                         ...(filter["to"] === undefined ? {} : { to: filter["to"] }),
                         ...(filter["date"]

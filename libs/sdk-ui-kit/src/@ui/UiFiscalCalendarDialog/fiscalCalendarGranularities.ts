@@ -10,11 +10,15 @@ import { fiscalCalendarGroupMessages, getFiscalCalendarGranularityMessage } from
  * How a granularity numbers its values, which decides what its preview shows:
  * the year itself, a value that carries its year (chronological), or the range of values that repeat
  * within the parent period (cyclical).
+ *
+ * @internal
  */
 export type FiscalCalendarGranularityKind = "year" | "chronological" | "cyclical";
 
 /**
  * One granularity row of the calendar dialog.
+ *
+ * @internal
  */
 export interface IFiscalCalendarGranularityRow {
     granularity: DeclarativeDateGranularity;
@@ -32,6 +36,8 @@ export interface IFiscalCalendarGranularityRow {
  * Example of the labels a granularity gets with the given prefix: "Y2026" for the year, "Q1 2026" for
  * a chronological granularity, "YQ1–YQ4" for a cyclical one. The year shown is the current one unless
  * another is given.
+ *
+ * @internal
  */
 export function getFiscalCalendarGranularityPreview(
     row: IFiscalCalendarGranularityRow,
@@ -49,6 +55,11 @@ export function getFiscalCalendarGranularityPreview(
 }
 
 // The design shows 11 rows; the "of year" and "day of …" rows follow the same scheme, pending design confirmation.
+/**
+ * All granularity rows of a fiscal calendar, in the order the dialog lists them.
+ *
+ * @internal
+ */
 export const FISCAL_CALENDAR_GRANULARITY_ROWS: IFiscalCalendarGranularityRow[] = [
     {
         granularity: "FISCAL_YEAR",

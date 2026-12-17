@@ -1,6 +1,9 @@
 // (C) 2024-2026 GoodData Corporation
 
-import { SmartFunctionsAi_ResolveLlmProviders } from "@gooddata/api-client-tiger";
+import {
+    type ITigerFilterContextItem,
+    SmartFunctionsAi_ResolveLlmProviders,
+} from "@gooddata/api-client-tiger";
 import {
     type GenAiApiGenerateTakeawayRequest,
     type GenAiApiGenerateTakeawayResponse,
@@ -21,6 +24,7 @@ import type {
     IGenAIService,
     IKnowledgeDocumentsService,
     IMemoryItemsService,
+    IMetadataTranslationService,
     ISemanticQualityService,
     ISemanticSearchQuery,
     ITakeawayRequest,
@@ -30,6 +34,10 @@ import type {
 import { type IFilter } from "@gooddata/sdk-model";
 
 import { type DateNormalizer } from "../../../convertors/fromBackend/dateFormatting/types.js";
+import {
+    convertSdkFiltersToTiger,
+    convertTigerToSdkFilters,
+} from "../../../convertors/shared/storedFilterConverter.js";
 import { convertFilter } from "../../../convertors/toBackend/afm/FilterConverter.js";
 import { type TigerAuthenticatedCallGuard } from "../../../types/index.js";
 
@@ -37,6 +45,7 @@ import { AnalyticsCatalogService } from "./AnalyticsCatalogService.js";
 import { ChatConversationsService } from "./ChatConversations.js";
 import { KnowledgeDocumentsService } from "./KnowledgeDocumentsService.js";
 import { MemoryItemsService } from "./MemoryItemsService.js";
+import { MetadataTranslationService } from "./MetadataTranslationService.js";
 import { SemanticQualityService } from "./SemanticQualityService.js";
 import { SemanticSearchQuery } from "./SemanticSearchQuery.js";
 
@@ -49,6 +58,10 @@ export class GenAIService implements IGenAIService {
 
     getChatConversations(options?: { isPreview?: boolean }): IChatConversations {
         return new ChatConversationsService(this.authCall, this.workspaceId, this.dateNormalizer, options);
+    }
+
+    getMetadataTranslation(): IMetadataTranslationService {
+        return new MetadataTranslationService(this.authCall, this.workspaceId);
     }
 
     getSemanticSearchQuery(): ISemanticSearchQuery {
@@ -101,15 +114,24 @@ export class GenAIService implements IGenAIService {
             aiSummarizeRequest.visualizations = request.visualizations;
         }
         if (request.filterContext !== undefined) {
-            // Cast bridges our SPI filter model to the generated union type.
             aiSummarizeRequest.filterContext =
-                request.filterContext as GenAiApiSummarizeRequest["filterContext"];
+                request.filterContext === null
+                    ? null
+                    : (convertSdkFiltersToTiger(
+                          request.filterContext,
+                      ) as GenAiApiSummarizeRequest["filterContext"]);
         }
         if (request.tabId !== undefined) {
             aiSummarizeRequest.tabId = request.tabId;
         }
         if (request.formatHint !== undefined) {
             aiSummarizeRequest.formatHint = request.formatHint;
+        }
+        if (request.excludeVisualizations !== undefined) {
+            aiSummarizeRequest.excludeVisualizations = request.excludeVisualizations;
+        }
+        if (request.agentId !== undefined) {
+            aiSummarizeRequest.agentId = request.agentId;
         }
 
         const response = await this.authCall((client) =>
@@ -124,7 +146,7 @@ export class GenAIService implements IGenAIService {
             ),
         );
 
-        return convertSummaryResponse(response.data);
+        return convertDashboardSummaryResponse(response.data);
     }
 
     async summarizeVisualizations(
@@ -158,7 +180,7 @@ export class GenAIService implements IGenAIService {
             ),
         );
 
-        return convertSummaryResponse(response.data);
+        return convertVisualizationsSummaryResponse(response.data);
     }
 
     async generateTakeaway(
@@ -207,23 +229,39 @@ function convertSummaryFilters(filters: IFilter[]) {
         .filter(Boolean) as GenAiApiSummarizeVisualizationsRequest["filterContext"];
 }
 
-function convertSummaryResponse(
-    data: GenAiApiSummarizeResponse | GenAiApiSummarizeDashboardResponse,
-): IDashboardSummary {
+function convertDashboardSummaryResponse(data: GenAiApiSummarizeDashboardResponse): IDashboardSummary {
+    return {
+        ...convertSummaryBase(data),
+        filterContext: convertTigerToSdkFilters(data.filterContext as unknown as ITigerFilterContextItem[]),
+        contextOmitted: data.contextOmitted,
+        agentId: data.agentId ?? undefined,
+    };
+}
+
+function convertVisualizationsSummaryResponse(data: GenAiApiSummarizeResponse): IDashboardSummary {
+    return {
+        ...convertSummaryBase(data),
+        filterContext: data.filterContext as unknown as IDashboardSummary["filterContext"],
+        contextOmitted: [],
+    };
+}
+
+function convertSummaryBase(data: GenAiApiSummarizeResponse | GenAiApiSummarizeDashboardResponse) {
     return {
         summary: data.summary,
-        filterContext: data.filterContext as unknown as IDashboardSummary["filterContext"],
         visualizationsIncluded: data.visualizationsIncluded.map((v) => ({
             visualizationId: v.visualizationId,
             title: v.title,
         })),
         visualizationsExcluded: data.visualizationsExcluded.map((v) => ({
             visualizationId: v.visualizationId,
+            code: v.code,
             reason: v.reason,
             title: v.title,
         })),
         generatedAt: data.generatedAt,
         tabId: data.tabId ?? undefined,
+        noData: data.noData,
     };
 }
 

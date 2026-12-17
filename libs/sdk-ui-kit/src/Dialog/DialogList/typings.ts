@@ -75,8 +75,9 @@ export interface IDialogListProps<T extends IDialogListItem = IDialogListItem> {
     onItemDelete?: (item: T) => void;
     /**
      * When set, Tab reaches each row and then its delete icon, and Enter or Space opens or deletes.
-     * A screen reader reads the rows as a list, so an `itemComponent` then gives its root the
-     * listitem role. Without it, the rows work with the mouse only.
+     * The list always has the list role with the default item component. With a custom
+     * `itemComponent`, the list role is set only when this is set, and the item component then
+     * gives its root the listitem role. Without it, the rows work with the mouse only.
      */
     keyboardNavigation?: IDialogListKeyboardNavigation<T>;
 }

@@ -20,10 +20,23 @@ import {
 } from "../types.js";
 
 import { ScheduledEmailDialogShell } from "./ScheduledEmailDialogShell.js";
+import { ScheduledEmailDialogSubject } from "./ScheduledEmailDialogSubject.js";
 
-const { mockUseValidateExistingAutomationFilters } = vi.hoisted(() => ({
+const { mockUseValidateExistingAutomationFilters, validity } = vi.hoisted(() => ({
     mockUseValidateExistingAutomationFilters: vi.fn(),
+    validity: { isFormValid: false },
 }));
+
+// an opened schedule equals its stored version, which alone keeps Save disabled
+vi.mock("../state/useScheduledExportDialogValidity.js", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../state/useScheduledExportDialogValidity.js")>();
+    return {
+        useScheduledExportDialogValidity: () => {
+            const result = actual.useScheduledExportDialogValidity();
+            return validity.isFormValid ? { ...result, isSubmitDisabled: false } : result;
+        },
+    };
+});
 
 vi.mock("../../shared/automationFilters/hooks/useValidateExistingAutomationFilters.js", () => ({
     useValidateExistingAutomationFilters: mockUseValidateExistingAutomationFilters,
@@ -60,6 +73,8 @@ vi.mock("../DefaultScheduledEmailManagementDialog/components/DeleteScheduleConfi
 const DIALOG_SELECTOR = ".s-gd-notifications-channels-dialog";
 const CONTENT_SELECTOR = ".gd-notifications-channel-dialog-content-wrapper";
 const TITLE_INPUT_SELECTOR = ".s-gd-notifications-channels-dialog-title input";
+const SUBJECT_INPUT_SELECTOR = ".s-gd-notifications-channels-dialog-subject input";
+const ENTER = { key: "Enter", code: "Enter", keyCode: 13 };
 const FOOTER_SELECTOR = ".gd-dialog-footer";
 const FILTERS_SELECTOR = ".s-gd-notifications-channels-dialog-automation-filters";
 const ERROR_MESSAGE_SELECTOR = ".gd-notifications-channels-dialog-error";
@@ -75,13 +90,19 @@ const SCHEDULE_TO_EDIT: IAutomationMetadataObject = {
     production: true,
     deprecated: false,
     unlisted: false,
+    createdBy: AUTOMATIONS_CONTEXT.currentUser,
 };
 const EDIT_MODE_CONTEXT = { ...SCHEDULED_EMAIL_DIALOG_CONTEXT, scheduledExportToEdit: SCHEDULE_TO_EDIT };
+const READ_ONLY_CONTEXT = {
+    ...SCHEDULED_EMAIL_DIALOG_CONTEXT,
+    scheduledExportToEdit: { ...SCHEDULE_TO_EDIT, createdBy: { ref: idRef("admin"), login: "admin" } },
+};
 
 const noop = () => {};
 
 beforeEach(() => {
     vi.clearAllMocks();
+    validity.isFormValid = false;
     mockUseValidateExistingAutomationFilters.mockReturnValue(VALID_FILTERS_RESULT);
 });
 
@@ -379,6 +400,93 @@ describe("ScheduledEmailDialogShell", () => {
         expect(onDeleteSuccess).not.toHaveBeenCalled();
         expect(getByTestId("child")).toBeInTheDocument();
         expect(within(footer).getByText("Save")).toBeInTheDocument();
+    });
+
+    it.each([
+        { outcome: "saves", who: "the creator", dialogContext: EDIT_MODE_CONTEXT, canSave: true },
+        {
+            outcome: "does not save",
+            who: "a user who may only view it",
+            dialogContext: READ_ONLY_CONTEXT,
+            canSave: false,
+        },
+    ])(
+        "$outcome a valid schedule for $who: Enter in the title or the subject, Save of a custom action bar",
+        ({ dialogContext, canSave }) => {
+            validity.isFormValid = true;
+            const onSubmit = vi.fn();
+            const seen: IAutomationDialogActionBarProps[] = [];
+            function WrappingActionBar({
+                Default,
+                defaultProps,
+            }: ISlotProps<IAutomationDialogActionBarProps>) {
+                seen.push(defaultProps);
+                return <Default {...defaultProps} />;
+            }
+            const { baseElement } = renderShell(
+                {
+                    onSubmit,
+                    slots: { ActionBar: WrappingActionBar },
+                    children: <ScheduledEmailDialogSubject onKeyDownSubmit={onSubmit} />,
+                },
+                dialogContext,
+            );
+            for (const selector of [TITLE_INPUT_SELECTOR, SUBJECT_INPUT_SELECTOR]) {
+                fireEvent.keyDown(baseElement.querySelector(selector) as HTMLElement, ENTER);
+            }
+            expect(onSubmit).toHaveBeenCalledTimes(canSave ? 2 : 0);
+            expect(seen.at(-1)?.isSubmitDisabled).toBe(!canSave);
+        },
+    );
+
+    it.each([
+        {
+            outcome: "keeps enabled",
+            who: "the creator",
+            dialogContext: EDIT_MODE_CONTEXT,
+            matcher: "toBeEnabled" as const,
+        },
+        {
+            outcome: "disables",
+            who: "a user who may only view it",
+            dialogContext: READ_ONLY_CONTEXT,
+            matcher: "toBeDisabled" as const,
+        },
+    ])("$outcome custom topContent and bottomContent for $who", ({ dialogContext, matcher }) => {
+        const { getByTestId } = renderShell(
+            { topContent: <button data-testid="top" />, bottomContent: <button data-testid="bottom" /> },
+            dialogContext,
+        );
+        expect(getByTestId("top"))[matcher]();
+        expect(getByTestId("bottom"))[matcher]();
+    });
+
+    describe("a schedule of someone else, for a user who does not manage the workspace", () => {
+        it("shows the schedule read-only: Close without Save and Delete, a read-only title, disabled fields", async () => {
+            const { baseElement, getByTestId } = renderShell(
+                { children: <button data-testid="child">Recipients</button> },
+                READ_ONLY_CONTEXT,
+            );
+            const footer = baseElement.querySelector(FOOTER_SELECTOR) as HTMLElement;
+            expect(within(footer).getByText("Close")).toBeInTheDocument();
+            expect(within(footer).queryByText("Save")).toBeNull();
+            expect(within(footer).queryByText("Delete")).toBeNull();
+            expect(baseElement.querySelector(TITLE_INPUT_SELECTOR)).toHaveAttribute("readonly");
+            expect(getByTestId("child")).toBeDisabled();
+
+            await selectTab(baseElement, /filters/i);
+            expect(baseElement.querySelector(FILTERS_SELECTOR)?.closest("fieldset")).toBeDisabled();
+        });
+
+        it("skips the stale-filters confirmation", () => {
+            mockUseValidateExistingAutomationFilters.mockReturnValue({
+                ...VALID_FILTERS_RESULT,
+                isValid: false,
+            });
+            const { baseElement, getByTestId } = renderShell(undefined, READ_ONLY_CONTEXT);
+            expect(baseElement.querySelector(DIALOG_SELECTOR)).not.toBeNull();
+            expect(getByTestId("child")).toBeInTheDocument();
+        });
     });
 
     it("throws outside the scheduled-email dialog providers", () => {

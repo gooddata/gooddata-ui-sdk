@@ -8,6 +8,7 @@ import { UiIcon } from "@gooddata/sdk-ui-kit";
 
 import { useAlertingDialogContext } from "../../contexts/AlertingDialogContext.js";
 import { useAutomationsContext } from "../../contexts/AutomationsContext.js";
+import { useIsAutomationReadOnly } from "../../shared/hooks/useIsAutomationReadOnly.js";
 import {
     type IAutomationDialogActionBarProps,
     type IAutomationDialogDestinationProps,
@@ -54,10 +55,11 @@ export function useAlertingDialogHeaderProps({
 }: IUseAlertingDialogHeaderPropsInput): AlertingDialogHeaderDefaultProps {
     const intl = useIntl();
     const { isSecondaryTitleVisible } = useAutomationsContext();
-    const { widgetTitle } = useAlertingDialogContext();
+    const { widgetTitle, alertToEdit } = useAlertingDialogContext();
     const { editedAutomation } = useAlertDraft();
     const { onTitleChange } = useAlertActions();
     const { isParentValid } = useAlertDialogValidity();
+    const isReadOnly = useIsAutomationReadOnly(alertToEdit);
 
     const secondaryTitleIcon = useMemo(
         () => (
@@ -84,6 +86,7 @@ export function useAlertingDialogHeaderProps({
         secondaryTitle: widgetTitle,
         secondaryTitleIcon,
         isSecondaryTitleVisible: isSecondaryTitleVisible ? isParentValid : undefined,
+        isReadOnly,
     };
 }
 
@@ -149,11 +152,12 @@ export function useAlertingDialogDestinationProps(): IAutomationDialogDestinatio
 export function useAlertingDialogRecipientsProps(): IAutomationDialogRecipientsProps {
     const { maxAutomationsRecipients, externalRecipient: externalRecipientOverride } =
         useAutomationsContext();
-    const { notificationChannels } = useAlertingDialogContext();
+    const { notificationChannels, alertToEdit } = useAlertingDialogContext();
     const { editedAutomation } = useAlertDraft();
     const { onRecipientsChange } = useAlertActions();
     const { defaultUser } = useAlertData();
     const { allowExternalRecipients, allowOnlyLoggedUserRecipients } = useAlertSelectedValues();
+    const isReadOnly = useIsAutomationReadOnly(alertToEdit);
 
     return {
         loggedUser: defaultUser,
@@ -166,6 +170,7 @@ export function useAlertingDialogRecipientsProps(): IAutomationDialogRecipientsP
         notificationChannels,
         notificationChannelId: editedAutomation?.notificationChannel,
         externalRecipientOverride,
+        isReadOnly,
     };
 }
 
@@ -213,19 +218,20 @@ export function useAlertingDialogActionBarProps({
     const { isWhiteLabeled, isExecutionTimestampMode } = useAutomationsContext();
     const { alertToEdit } = useAlertingDialogContext();
     const { isSubmitDisabled } = useAlertDialogValidity();
+    const isReadOnly = useIsAutomationReadOnly(alertToEdit);
 
     const helpTextId = isMobileView()
         ? defineMessage({ id: "dialogs.alerting.footer.title.short" }).id
         : defineMessage({ id: "dialogs.alerting.footer.title" }).id;
 
     return {
-        cancelButtonText: intl.formatMessage({ id: "cancel" }),
+        cancelButtonText: intl.formatMessage({ id: isReadOnly ? "close" : "cancel" }),
         submitButtonText: alertToEdit
             ? intl.formatMessage({ id: "save" })
             : intl.formatMessage({ id: "create" }),
         onCancel: () => onCancel?.(),
         onSubmit,
-        isSubmitDisabled: isSubmitDisabled || isSaving || isExecutionTimestampMode,
+        isSubmitDisabled: isSubmitDisabled || isSaving || isExecutionTimestampMode || isReadOnly,
         isSaving,
         submitButtonTooltipText: isExecutionTimestampMode
             ? intl.formatMessage({ id: "dialogs.alert.save.executionTimestampMode" })
@@ -236,11 +242,12 @@ export function useAlertingDialogActionBarProps({
                   helpLinkText: intl.formatMessage({ id: helpTextId }),
                   helpLinkHref: "https://www.gooddata.com/docs/cloud/create-dashboards/automation/alerts/",
               }),
-        ...(alertToEdit && onDelete
+        ...(alertToEdit && onDelete && !isReadOnly
             ? {
                   deleteButtonText: intl.formatMessage({ id: "delete" }),
                   onDelete,
               }
             : {}),
+        isReadOnly,
     };
 }

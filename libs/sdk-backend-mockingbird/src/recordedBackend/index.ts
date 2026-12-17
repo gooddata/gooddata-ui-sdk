@@ -577,6 +577,9 @@ function recordedWorkspace(
                 getActiveLlmProvider() {
                     throw new NotSupported("not supported");
                 },
+                getMetadataTranslation() {
+                    throw new NotSupported("not supported");
+                },
                 getMemoryItems: () => {
                     throw new NotSupported("not supported");
                 },

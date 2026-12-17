@@ -1,6 +1,6 @@
 // (C) 2021-2026 GoodData Corporation
 
-import { useEffect, useRef, useState } from "react";
+import { type MutableRefObject, useEffect, useRef, useState } from "react";
 
 import { type Action } from "@reduxjs/toolkit";
 
@@ -54,29 +54,27 @@ function dispatchDeinitialized(dashboardStore: IReduxedDashboardStore | null, in
 }
 
 function useNotifyDeinitializedOnUnmount(
-    dashboardStore: IReduxedDashboardStore | null,
+    dashboardStoreRef: MutableRefObject<IReduxedDashboardStore | null>,
     initProps: InitProps,
 ): void {
-    // we need to keep these in refs to be able to access them from the "componentDidUnmount" effect
-    // otherwise, by the time we get to that effect these would be null
-    const dashboardStoreRef = useRef(dashboardStore);
     const initPropsRef = useRef(initProps);
 
     useEffect(() => {
-        dashboardStoreRef.current = dashboardStore;
         initPropsRef.current = initProps;
     });
 
     useEffect(() => {
-        // Restart saga listeners when effects reconnect.
-        // This does not resume initialization cancelled during cleanup.
-        dashboardStoreRef.current?.startRootSaga();
         return () => {
             dispatchDeinitialized(dashboardStoreRef.current, initPropsRef.current);
             // A disconnected store must not finish initialization and notify shared event handlers.
-            dashboardStoreRef.current?.rootSagaTask.cancel();
+            try {
+                dashboardStoreRef.current?.rootSagaTask.cancel();
+                // oxlint-disable-next-line no-empty
+            } catch {}
+            // Effects replayed before the next render (StrictMode) must create a new store.
+            dashboardStoreRef.current = null;
         };
-    }, []);
+    }, [dashboardStoreRef]);
 }
 
 function enrichConfig(
@@ -107,6 +105,7 @@ export const useInitializeDashboardStore = (
     const agGridToken = useAgGridToken(props.config?.agGridToken);
     const { client: clientId, dataProduct: dataProductId } = useClientWorkspaceIdentifiers() ?? {};
     const [dashboardStore, setDashboardStore] = useState<IReduxedDashboardStore | null>(null);
+    const ownedStoreRef = useRef<IReduxedDashboardStore | null>(null);
     const dashboardRef = isDashboard(dashboard) ? dashboard.ref : dashboard;
     const currentInitProps: InitProps = {
         backend,
@@ -119,7 +118,7 @@ export const useInitializeDashboardStore = (
     };
     const previousInitProps = usePrevious(currentInitProps);
 
-    useNotifyDeinitializedOnUnmount(dashboardStore, currentInitProps);
+    useNotifyDeinitializedOnUnmount(ownedStoreRef, currentInitProps);
 
     useEffect(() => {
         if (dashboardStore && !props.preloadedState) {
@@ -129,18 +128,19 @@ export const useInitializeDashboardStore = (
 
     // oxlint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
-        if (!shallowEqualObjects(previousInitProps, currentInitProps) || !dashboardStore) {
-            if (dashboardStore) {
+        const ownedStore = ownedStoreRef.current;
+        if (!shallowEqualObjects(previousInitProps, currentInitProps) || !ownedStore) {
+            if (ownedStore) {
                 // Trigger the deinitialize event, we are going to initialize a whole ne store right away
                 // Use the previousInitProps: we want to notify the dashboard being discarded, not the new one.
-                dispatchDeinitialized(dashboardStore, previousInitProps);
+                dispatchDeinitialized(ownedStore, previousInitProps);
 
                 // When props are different and dashboardStore is already initialized or initializing,
                 // cancel all running sagas.
                 // In some cases (eg., re-initialization caused by a call from the event handler),
                 // this can lead to an error, but it should be safe to ignore it.
                 try {
-                    dashboardStore.rootSagaTask.cancel();
+                    ownedStore.rootSagaTask.cancel();
                     // oxlint-disable-next-line no-empty
                 } catch {}
             }
@@ -197,6 +197,7 @@ export const useInitializeDashboardStore = (
                     ) as Action,
                 );
             }
+            ownedStoreRef.current = newDashboardStore;
             setDashboardStore(newDashboardStore);
         }
     });

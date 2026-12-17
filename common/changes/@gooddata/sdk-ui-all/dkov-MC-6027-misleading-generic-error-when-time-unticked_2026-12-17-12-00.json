@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "gdc-analytical-designer: An insight whose days filter has a time the date dataset can no longer filter by names the missing Minute or Second granularity instead of asking to reload the page.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

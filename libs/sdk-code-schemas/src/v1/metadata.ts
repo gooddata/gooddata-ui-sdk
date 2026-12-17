@@ -3121,7 +3121,7 @@ export interface DashboardDateFilterWithoutBounds {
     type: "date_filter" | "attribute_filter" | "text_filter" | "metric_value_filter" | "filter_group";
 }
 /**
- * A dashboard date filter over full dates. from and to are YYYY-MM-DD, or a datetime for SECOND, MINUTE and HOUR. Any granularity, including WEEK, MONTH, QUARTER and YEAR, still takes a full date here. Period literals (2026-05, 2026-03, 2026-1, 2026) on those four granularities are a different filter.
+ * A dashboard date filter over days or datetimes. from and to are YYYY-MM-DD, YYYY-MM-DD HH:mm or YYYY-MM-DD HH:mm:ss. A granularity is ignored. Period literals (2026-05, 2026-03, 2026-1, 2026) on WEEK, MONTH, QUARTER or YEAR are a different filter.
  */
 export interface DashboardAbsoluteDateFilter {
     type: "date_filter" | "attribute_filter" | "text_filter" | "metric_value_filter" | "filter_group";

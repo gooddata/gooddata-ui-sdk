@@ -9,6 +9,7 @@ import type { ISeparators } from "@gooddata/sdk-model";
 import { KdaProvider } from "../providers/Kda.js";
 import type { IKdaDefinition, IKdaDialogProps } from "../types.js";
 
+import { focusKdaDialog } from "./focusKdaDialog.js";
 import { KdaDialog } from "./KdaDialog.js";
 import { KdaDialogArbiter } from "./KdaDialogArbiter.js";
 import { KdaReplaceConfirmationDialog } from "./KdaReplaceConfirmationDialog.js";
@@ -104,7 +105,7 @@ export function KdaDialogController({
         if (activeDefinition) {
             onRequestedDefinitionChange?.(activeDefinition);
         }
-        focusTitleElement(titleId);
+        focusKdaDialog(titleId);
     }, [activeDefinition, onRequestedDefinitionChange, titleId]);
 
     const onConfirmReplace = useCallback(() => {
@@ -114,7 +115,7 @@ export function KdaDialogController({
         setActiveDefinition(pendingDefinition);
         setPendingDefinition(undefined);
         onRequestedDefinitionChange?.(pendingDefinition);
-        focusTitleElement(titleId);
+        focusKdaDialog(titleId);
     }, [onRequestedDefinitionChange, pendingDefinition, titleId]);
 
     if (!activeDefinition) {
@@ -138,11 +139,4 @@ export function KdaDialogController({
             </KdaProvider>
         </>
     );
-}
-
-function focusTitleElement(titleElementId: string) {
-    const titleElement = document.getElementById(titleElementId);
-    if (titleElement) {
-        titleElement.focus();
-    }
 }

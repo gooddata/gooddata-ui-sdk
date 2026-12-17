@@ -35,6 +35,7 @@ export const DefaultScheduledEmailDialogHeader = forwardRef<
         onChange,
         onTitleKeyDown,
         onBack,
+        isReadOnly,
     } = props;
 
     const { formatMessage } = useIntl();
@@ -123,6 +124,7 @@ export const DefaultScheduledEmailDialogHeader = forwardRef<
                         className={inputHeaderClasses}
                         onBlur={handleBlur}
                         value={title}
+                        readOnly={isReadOnly}
                         placeholder={placeholder}
                         onChange={handleOnChange}
                         onKeyDown={onTitleKeyDown}

@@ -3,14 +3,16 @@
 import { type PropsWithChildren } from "react";
 
 import { configureStore } from "@reduxjs/toolkit";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { Provider } from "react-redux";
 import { describe, expect, it, vi } from "vitest";
 
+import { type IUserWorkspaceSettings } from "@gooddata/sdk-backend-spi";
+
 import { en_US } from "../localization/bundles/en-US.localization-bundle.js";
 import { type GenAIAgent, type IChatConversationLocal } from "../model.js";
-import { chatWindowSliceReducer } from "../store/chatWindow/chatWindowSlice.js";
+import { chatWindowSliceReducer, setSettingsAction } from "../store/chatWindow/chatWindowSlice.js";
 
 import { CustomizationProvider } from "./CustomizationProvider.js";
 import { GenAIChatAgentDropdown, type GenAIChatAgentDropdownProps } from "./GenAIChatAgentDropdown.js";
@@ -160,5 +162,154 @@ describe("GenAIChatAgentDropdown selection", () => {
         fireEvent.click(await screen.findByRole("menuitemradio", { name: "Support" }));
 
         expect(onSelectAgent).toHaveBeenCalledExactlyOnceWith("support", { showChangeEvent: true });
+    });
+});
+
+describe("GenAIChatAgentDropdown reasoning menu item", () => {
+    async function renderWithReasoning() {
+        const store = configureStore({ reducer: { chatWindow: chatWindowSliceReducer } });
+        store.dispatch(
+            setSettingsAction({ settings: { enableGenAiReasoningEffort: true } as IUserWorkspaceSettings }),
+        );
+        const onSelectEffort = vi.fn();
+        render(
+            <Provider store={store}>
+                <IntlProvider locale="en" messages={messages}>
+                    <CustomizationProvider>
+                        <GenAIChatAgentDropdown
+                            agents={agents}
+                            selectedAgentId="sales"
+                            onSelectAgent={vi.fn()}
+                            selectedEffort="MEDIUM"
+                            onSelectEffort={onSelectEffort}
+                        />
+                    </CustomizationProvider>
+                </IntlProvider>
+            </Provider>,
+        );
+        fireEvent.click(screen.getByTestId("agent_dropdown_button"));
+        const menu = await screen.findByRole("menu");
+        return { menu, onSelectEffort };
+    }
+
+    function focusReasoning(menu: HTMLElement) {
+        fireEvent.keyDown(menu, { key: "End", code: "End" });
+    }
+
+    it("makes the reasoning row a menuitem with a submenu that aria-activedescendant points to", async () => {
+        const { menu } = await renderWithReasoning();
+        focusReasoning(menu);
+
+        const activeId = menu.getAttribute("aria-activedescendant");
+        expect(activeId).toBeTruthy();
+        const active = document.getElementById(activeId!);
+        expect(active).not.toBeNull();
+        expect(active).toHaveAttribute("role", "menuitem");
+        expect(active).toHaveAttribute("aria-haspopup", "menu");
+        expect(
+            within(menu).getByRole("menuitem", { name: "Reasoning effort: Thinking." }),
+        ).toBeInTheDocument();
+    });
+
+    function press(menu: HTMLElement, key: string) {
+        fireEvent.keyDown(menu, { key, code: key });
+    }
+
+    it.each(["Enter", "ArrowRight"])("opens Quick and Thinking as menuitemradio on %s", async (key) => {
+        const { menu } = await renderWithReasoning();
+        focusReasoning(menu);
+        press(menu, key);
+
+        expect(screen.queryByTestId("agent_dropdown_menu")).not.toBeNull();
+        expect(screen.getByRole("menuitemradio", { name: /Thinking/ })).toHaveAttribute(
+            "aria-checked",
+            "true",
+        );
+        expect(screen.getByRole("menuitemradio", { name: /Quick/ })).toHaveAttribute("aria-checked", "false");
+        expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
+        expect(screen.getByText("Reasoning effort")).toBeInTheDocument();
+        expect(screen.queryByRole("menuitemradio", { name: "Sales" })).toBeNull();
+    });
+
+    it("selects an effort with the keyboard", async () => {
+        const { menu, onSelectEffort } = await renderWithReasoning();
+        focusReasoning(menu);
+        press(menu, "ArrowRight");
+        press(menu, "Enter");
+
+        expect(onSelectEffort).toHaveBeenCalledExactlyOnceWith("LOW");
+        await waitFor(() => expect(screen.queryByTestId("agent_dropdown_menu")).toBeNull());
+    });
+
+    it("returns to Reasoning with ArrowLeft and with Back", async () => {
+        const { menu } = await renderWithReasoning();
+        focusReasoning(menu);
+        press(menu, "ArrowRight");
+        press(menu, "ArrowLeft");
+
+        const reasoningId = screen
+            .getByRole("menuitem", { name: "Reasoning effort: Thinking." })
+            .getAttribute("id");
+        expect(reasoningId).toBeTruthy();
+        expect(menu.getAttribute("aria-activedescendant")).toBe(reasoningId);
+
+        press(menu, "ArrowRight");
+        fireEvent.click(screen.getByRole("button", { name: "Back" }));
+
+        const backMenu = screen.getByRole("menu");
+        expect(backMenu.getAttribute("aria-activedescendant")).toBe(reasoningId);
+        expect(document.activeElement).toBe(backMenu);
+    });
+
+    it("goes back on Escape in the submenu and closes and focuses the trigger on the top level", async () => {
+        const { menu } = await renderWithReasoning();
+        focusReasoning(menu);
+        press(menu, "ArrowRight");
+        press(menu, "Escape");
+
+        const reasoningId = screen
+            .getByRole("menuitem", { name: "Reasoning effort: Thinking." })
+            .getAttribute("id");
+        expect(menu.getAttribute("aria-activedescendant")).toBe(reasoningId);
+        expect(screen.queryByTestId("agent_dropdown_menu")).not.toBeNull();
+
+        press(menu, "Escape");
+        await waitFor(() => expect(screen.queryByTestId("agent_dropdown_menu")).toBeNull());
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId("agent_dropdown_button")));
+    });
+
+    it("goes back on Escape while the Back button has focus, without closing the popover", async () => {
+        const { menu } = await renderWithReasoning();
+        focusReasoning(menu);
+        press(menu, "ArrowRight");
+
+        const back = screen.getByRole("button", { name: "Back" });
+        back.focus();
+        expect(document.activeElement).toBe(back);
+        press(back, "Escape");
+
+        const reasoningId = screen
+            .getByRole("menuitem", { name: "Reasoning effort: Thinking." })
+            .getAttribute("id");
+        const backMenu = screen.getByRole("menu");
+        expect(backMenu.getAttribute("aria-activedescendant")).toBe(reasoningId);
+        expect(document.activeElement).toBe(backMenu);
+        expect(screen.queryByTestId("agent_dropdown_menu")).not.toBeNull();
+    });
+
+    it("keeps the option descriptions for screen readers", async () => {
+        const { menu } = await renderWithReasoning();
+        focusReasoning(menu);
+        press(menu, "ArrowRight");
+
+        expect(screen.getByRole("menuitemradio", { name: /Quick/ })).toHaveTextContent(
+            "Fast answers for everyday questions like finding and building visualizations.",
+        );
+    });
+
+    it("has no role=none wrapper or nested button inside the menu", async () => {
+        const { menu } = await renderWithReasoning();
+        expect(menu.querySelector('[role="none"]')).toBeNull();
+        expect(menu.querySelector("button")).toBeNull();
     });
 });

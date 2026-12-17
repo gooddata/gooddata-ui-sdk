@@ -2,8 +2,9 @@
 
 import { type ReactNode, createContext } from "react";
 
-import { defineMessages } from "react-intl";
+import { type IntlShape, type MessageDescriptor, defineMessages } from "react-intl";
 
+import { type PeriodGridKey } from "./periodGridNavigation.js";
 import { type PeriodRangePickerGranularity } from "./types.js";
 
 export type PeriodRangeSide = "start" | "end";
@@ -47,6 +48,20 @@ const messages = defineMessages({
     invalidStartYear: { id: "filters.staticPeriod.errors.invalidStartYear" },
     invalidEndYear: { id: "filters.staticPeriod.errors.invalidEndYear" },
     endPeriodBeforeStartPeriod: { id: "filters.staticPeriod.errors.endPeriodBeforeStartPeriod" },
+    startTimeAfterEndTime: { id: "filters.staticPeriod.errors.startTimeAfterEndTime" },
+    endTimeBeforeStartTime: { id: "filters.staticPeriod.errors.endTimeBeforeStartTime" },
+    invalidStartTime: { id: "filters.staticPeriod.errors.invalidStartTime" },
+    invalidEndTime: { id: "filters.staticPeriod.errors.invalidEndTime" },
+    dateFrom: { id: "filters.staticPeriod.dateFrom" },
+    dateTo: { id: "filters.staticPeriod.dateTo" },
+    weekFrom: { id: "filters.staticPeriod.weekFrom" },
+    weekTo: { id: "filters.staticPeriod.weekTo" },
+    monthFrom: { id: "filters.staticPeriod.monthFrom" },
+    monthTo: { id: "filters.staticPeriod.monthTo" },
+    quarterFrom: { id: "filters.staticPeriod.quarterFrom" },
+    quarterTo: { id: "filters.staticPeriod.quarterTo" },
+    yearFrom: { id: "filters.staticPeriod.yearFrom" },
+    yearTo: { id: "filters.staticPeriod.yearTo" },
 });
 
 type MessageIdPair = Record<PeriodRangeSide, string>;
@@ -56,7 +71,7 @@ type MessageIdPair = Record<PeriodRangeSide, string>;
  * field the same way its label does. Kept as a `Record` (rather than an if/else chain) so TypeScript enforces
  * completeness: adding a new granularity without adding it here is a compile error.
  */
-export const EMPTY_MESSAGE_IDS: Record<PeriodRangePickerGranularity, MessageIdPair> = {
+const EMPTY_MESSAGE_IDS: Record<PeriodRangePickerGranularity, MessageIdPair> = {
     "GDC.time.date": { start: messages.emptyStartDate.id, end: messages.emptyEndDate.id },
     "GDC.time.week": { start: messages.emptyStartWeek.id, end: messages.emptyEndWeek.id },
     "GDC.time.month": { start: messages.emptyStartMonth.id, end: messages.emptyEndMonth.id },
@@ -68,7 +83,7 @@ export const EMPTY_MESSAGE_IDS: Record<PeriodRangePickerGranularity, MessageIdPa
  * Maps each granularity to the start/end message id pair shown for its unparseable field, which names the
  * format to type.
  */
-export const INVALID_MESSAGE_IDS: Record<PeriodRangePickerGranularity, MessageIdPair> = {
+const INVALID_MESSAGE_IDS: Record<PeriodRangePickerGranularity, MessageIdPair> = {
     "GDC.time.date": { start: messages.invalidStartDate.id, end: messages.invalidEndDate.id },
     "GDC.time.week": { start: messages.invalidStartWeek.id, end: messages.invalidEndWeek.id },
     "GDC.time.month": { start: messages.invalidStartMonth.id, end: messages.invalidEndMonth.id },
@@ -77,7 +92,7 @@ export const INVALID_MESSAGE_IDS: Record<PeriodRangePickerGranularity, MessageId
 };
 
 /** The start/end message id pair for a Day field holding a date that does not exist, such as 2/29/2026. */
-export const NONEXISTENT_DATE_MESSAGE_IDS: MessageIdPair = {
+const NONEXISTENT_DATE_MESSAGE_IDS: MessageIdPair = {
     start: messages.nonexistentStartDate.id,
     end: messages.nonexistentEndDate.id,
 };
@@ -86,7 +101,18 @@ export const NONEXISTENT_DATE_MESSAGE_IDS: MessageIdPair = {
  * The order error concerns both fields at once, so one message that names no unit serves every granularity
  * and either side.
  */
-export const ORDER_ERROR_MESSAGE_ID = messages.endPeriodBeforeStartPeriod.id;
+const ORDER_ERROR_MESSAGE_ID = messages.endPeriodBeforeStartPeriod.id;
+
+export const GRANULARITY_TO_FIELD_LABELS: Record<
+    PeriodRangePickerGranularity,
+    Record<PeriodRangeSide, MessageDescriptor>
+> = {
+    "GDC.time.date": { start: messages.dateFrom, end: messages.dateTo },
+    "GDC.time.week": { start: messages.weekFrom, end: messages.weekTo },
+    "GDC.time.month": { start: messages.monthFrom, end: messages.monthTo },
+    "GDC.time.quarter": { start: messages.quarterFrom, end: messages.quarterTo },
+    "GDC.time.year": { start: messages.yearFrom, end: messages.yearTo },
+};
 
 export interface IPeriodRangeFieldAccessibility {
     label: string;
@@ -118,6 +144,23 @@ export interface IPeriodRangeAccessibility {
      * reading order, as it does on screen.
      */
     renderTimeField?: (side: PeriodRangeSide) => ReactNode;
+    /** Whether the fields are comboboxes whose calendar grid the keyboard moves through. False for weeks. */
+    isGridNavigable: boolean;
+    /** Whether the calendar shows a panel of another period type, which only navigates. */
+    isNavigationPanel: boolean;
+    /** The field the active cell belongs to, the focused one, and the cell's id. */
+    activeCell?: { side: PeriodRangeSide; id: string };
+    /** The id of the element holding the calendar panels. */
+    panelsId: string;
+    /** Sets the active cell to the field's period. */
+    onActivateGrid: (side: PeriodRangeSide) => void;
+    onMoveActiveCell: (key: PeriodGridKey) => void;
+    /**
+     * Picks the period of the active cell into the field. Returns false on the field's own period, which Enter
+     * then handles as without an active cell.
+     */
+    onSelectActiveCell: (side: PeriodRangeSide) => boolean;
+    onDeactivateGrid: () => void;
 }
 
 /**
@@ -163,10 +206,67 @@ export function resolveFieldErrorKind({
 }
 
 /**
- * Whether a given error kind should block Apply/submission.
+ * The error text under the date field of a side, or undefined when the field shows no error.
  */
-export function isBlockingFieldError(kind: PeriodRangeFieldErrorKind): boolean {
-    return kind === "empty" || kind === "invalid" || kind === "nonexistent" || kind === "order";
+export function getDateErrorMessage(
+    intl: IntlShape,
+    {
+        side,
+        kind,
+        granularity,
+        displayFormat,
+    }: {
+        side: PeriodRangeSide;
+        kind: PeriodRangeFieldErrorKind;
+        granularity: PeriodRangePickerGranularity;
+        displayFormat: string;
+    },
+): string | undefined {
+    switch (kind) {
+        case undefined:
+            return undefined;
+        case "order":
+            return intl.formatMessage({ id: ORDER_ERROR_MESSAGE_ID });
+        case "empty":
+            return intl.formatMessage({ id: EMPTY_MESSAGE_IDS[granularity][side] });
+        case "nonexistent":
+            return intl.formatMessage({ id: NONEXISTENT_DATE_MESSAGE_IDS[side] });
+        case "invalid":
+            return intl.formatMessage(
+                { id: INVALID_MESSAGE_IDS[granularity][side] },
+                { format: displayFormat },
+            );
+    }
+}
+
+/**
+ * The error text under the time field of a side, or undefined when the field shows no error.
+ */
+export function getTimeErrorMessage(
+    intl: IntlShape,
+    {
+        side,
+        isInvalidTimeShown,
+        hasTimeOrderError,
+        isSecondsEnabled,
+    }: {
+        side: PeriodRangeSide;
+        isInvalidTimeShown: boolean;
+        hasTimeOrderError: boolean;
+        isSecondsEnabled: boolean;
+    },
+): string | undefined {
+    if (isInvalidTimeShown) {
+        return intl.formatMessage(side === "start" ? messages.invalidStartTime : messages.invalidEndTime, {
+            format: isSecondsEnabled ? "HH:MM:SS" : "HH:MM",
+        });
+    }
+    if (!hasTimeOrderError) {
+        return undefined;
+    }
+    return intl.formatMessage(
+        side === "start" ? messages.startTimeAfterEndTime : messages.endTimeBeforeStartTime,
+    );
 }
 
 /**

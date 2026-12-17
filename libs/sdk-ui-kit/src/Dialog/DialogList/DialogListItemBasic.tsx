@@ -80,14 +80,12 @@ export function DialogListItemBasic({
 
     const isItemButton = !!keyboardNavigation && !isDisabled && isClickable;
     const isDeleteIconButton = !!keyboardNavigation && !isDisabled;
-    // A list without keyboard navigation keeps its old roles, which are not ARIA roles.
-    const legacyRole = (role: string) => (keyboardNavigation ? undefined : role);
 
     const deleteButton = showDeleteButton ? (
         <div className="gd-dialog-list-item-delete">
             <BubbleHoverTrigger showDelay={0} hideDelay={0}>
                 <span
-                    role={isDeleteIconButton ? "button" : legacyRole("icon-delete")}
+                    role={isDeleteIconButton ? "button" : undefined}
                     tabIndex={isDeleteIconButton ? 0 : undefined}
                     aria-label={
                         isDeleteIconButton ? keyboardNavigation.getDeleteButtonLabel(item) : undefined
@@ -108,13 +106,13 @@ export function DialogListItemBasic({
     ) : null;
 
     return (
-        <div role={keyboardNavigation ? "listitem" : "dialog-list-item"} className={rootClassNames}>
+        <div role="listitem" className={rootClassNames}>
             {/* The row lays out from the right, so the delete icon comes first. From the keyboard it
                 follows the row, in reading order. */}
             {keyboardNavigation ? null : deleteButton}
             {action ? <div className="gd-dialog-list-item-action">{action}</div> : null}
             <div
-                role={isItemButton ? "button" : legacyRole("dialog-list-item-content")}
+                role={isItemButton ? "button" : undefined}
                 id={keyboardNavigation?.getItemElementId(item)}
                 tabIndex={isItemButton ? 0 : undefined}
                 className="gd-dialog-list-item-content s-dialog-list-item-content"

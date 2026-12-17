@@ -269,11 +269,11 @@ export type DashboardFiltersApplyMode = { mode: "INDIVIDUAL" } | { mode: "ALL_AT
 export type WeekStart = "Sunday" | "Monday";
 
 /**
- * Fiscal year calendar configuration
+ * Fiscal year that starts in a month of the standard calendar.
  *
  * @public
  */
-export interface IFiscalYear {
+export interface IFiscalYearMonthOffset {
     /**
      * Month offset from January (0 = January, 1 = February, ..., -1 = December of previous year, etc.)
      */
@@ -290,6 +290,50 @@ export interface IFiscalYear {
      * Prefix for fiscal month/period labels (e.g. "P")
      */
     monthPrefix?: string;
+}
+
+/**
+ * Fiscal year defined by a custom fiscal calendar of the workspace.
+ * The labels use the prefixes defined by the calendar itself.
+ *
+ * @public
+ */
+export interface IFiscalYearDefaultCalendar {
+    /**
+     * Identifier of the custom fiscal calendar to use.
+     */
+    defaultCalendar: string;
+}
+
+/**
+ * Fiscal year calendar configuration: either a month offset, or a custom fiscal calendar.
+ * Use {@link isFiscalYearMonthOffset} and {@link isFiscalYearDefaultCalendar} to tell them apart.
+ *
+ * @public
+ */
+export type IFiscalYear = IFiscalYearMonthOffset | IFiscalYearDefaultCalendar;
+
+/**
+ * Determines whether the fiscal year is defined by a month offset.
+ *
+ * @param fiscalYear - fiscal year configuration to check
+ *
+ * @public
+ */
+export function isFiscalYearMonthOffset(fiscalYear: unknown): fiscalYear is IFiscalYearMonthOffset {
+    return typeof (fiscalYear as IFiscalYearMonthOffset | undefined)?.monthOffset === "number";
+}
+
+/**
+ * Determines whether the fiscal year is defined by a custom fiscal calendar.
+ *
+ * @param fiscalYear - fiscal year configuration to check
+ *
+ * @public
+ */
+export function isFiscalYearDefaultCalendar(fiscalYear: unknown): fiscalYear is IFiscalYearDefaultCalendar {
+    const defaultCalendar = (fiscalYear as IFiscalYearDefaultCalendar | undefined)?.defaultCalendar;
+    return typeof defaultCalendar === "string" && defaultCalendar !== "";
 }
 
 /**
@@ -1333,6 +1377,11 @@ export interface IFeatureFlags {
     enablePublisherVisualizationScaling?: boolean;
 
     /**
+     * Enables the reimplemented LDM modeler (React Flow canvas, details in a side drawer).
+     */
+    enableLdmModelerV2?: boolean;
+
+    /**
      * Enable AI takeaways in the Business Briefing reports application: generating them and their instructions.
      *
      * @remarks
@@ -1398,6 +1447,14 @@ export interface IFeatureFlags {
      * Enabled by default.
      */
     enableLocalizationOverview?: boolean;
+
+    /**
+     * Enable translating the metadata of a workspace with AI in the workspace localization settings.
+     *
+     * @remarks
+     * Disabled by default.
+     */
+    enableAiMetadataTranslation?: boolean;
 
     /**
      * Enable the option of setting user language in the user menu.

@@ -1293,8 +1293,11 @@ function declarativeDateFilterToYaml(filter: IDashboardDateFilter, errorContext?
 
     dateFilter.add(new Pair("type", "date_filter"));
 
-    // A filter stored through the API can lack granularity; the reader takes a missing one as DAY.
-    const gran = parseGranularity(filter.dateFilter.granularity ?? "GDC.time.date");
+    // The absolute filter selects days or datetimes, whatever granularity an older save left on it. A filter
+    // stored through the API can lack granularity; the reader takes a missing one as DAY.
+    const gran = isRelativeDashboardDateFilter(filter)
+        ? parseGranularity(filter.dateFilter.granularity ?? "GDC.time.date")
+        : "DAY";
     if (gran !== "DAY") {
         dateFilter.add(new Pair("granularity", gran));
     }

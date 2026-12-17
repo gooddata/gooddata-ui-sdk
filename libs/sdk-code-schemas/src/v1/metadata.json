@@ -5348,7 +5348,7 @@
         "dashboardAbsoluteDateFilter": {
             "type": "object",
             "title": "Dashboard absolute date filter",
-            "description": "A dashboard date filter over full dates. from and to are YYYY-MM-DD, or a datetime for SECOND, MINUTE and HOUR. Any granularity, including WEEK, MONTH, QUARTER and YEAR, still takes a full date here. Period literals (2026-05, 2026-03, 2026-1, 2026) on those four granularities are a different filter.",
+            "description": "A dashboard date filter over days or datetimes. from and to are YYYY-MM-DD, YYYY-MM-DD HH:mm or YYYY-MM-DD HH:mm:ss. A granularity is ignored. Period literals (2026-05, 2026-03, 2026-1, 2026) on WEEK, MONTH, QUARTER or YEAR are a different filter.",
             "properties": {
                 "title": { "type": "string", "description": "Optional title of the filter" },
                 "type": { "type": "string", "enum": ["date_filter"] },
@@ -5356,12 +5356,12 @@
                 "from": {
                     "type": "string",
                     "pattern": "^([0-9]{4})-([0-9]{2})-([0-9]{2})(?: ([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?)?$",
-                    "description": "A period start as YYYY-MM-DD, or YYYY-MM-DD HH:mm for hour/minute, or YYYY-MM-DD HH:mm:ss for hour/minute/second granularities"
+                    "description": "A start as YYYY-MM-DD, YYYY-MM-DD HH:mm or YYYY-MM-DD HH:mm:ss"
                 },
                 "to": {
                     "type": "string",
                     "pattern": "^([0-9]{4})-([0-9]{2})-([0-9]{2})(?: ([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?)?$",
-                    "description": "A period end as YYYY-MM-DD, or YYYY-MM-DD HH:mm for hour/minute, or YYYY-MM-DD HH:mm:ss for hour/minute/second granularities"
+                    "description": "An end as YYYY-MM-DD, YYYY-MM-DD HH:mm or YYYY-MM-DD HH:mm:ss"
                 },
                 "mode": {
                     "type": "string",

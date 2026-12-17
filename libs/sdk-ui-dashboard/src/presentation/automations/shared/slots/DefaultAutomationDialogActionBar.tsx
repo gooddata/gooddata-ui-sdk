@@ -63,6 +63,7 @@ export function DefaultAutomationDialogActionBar({
     helpLinkHref,
     onDelete,
     deleteButtonText,
+    isReadOnly,
 }: IAutomationDialogActionBarProps) {
     return (
         <ConfirmDialogFooter
@@ -82,6 +83,7 @@ export function DefaultAutomationDialogActionBar({
             onSubmit={onSubmit}
             isSubmitDisabled={isSubmitDisabled}
             submitButtonTooltipText={submitButtonTooltipText}
+            hideSubmitButton={isReadOnly}
             isPositive
         />
     );

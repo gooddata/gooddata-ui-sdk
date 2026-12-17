@@ -19,7 +19,7 @@ describe("DialogListItemBasic", () => {
             onClick: onClickMock,
         });
 
-        await userEvent.click(screen.getByRole("dialog-list-item-content"));
+        await userEvent.click(screen.getByText("title"));
         await waitFor(() => {
             expect(onClickMock).toHaveBeenCalledTimes(1);
         });
@@ -32,7 +32,7 @@ describe("DialogListItemBasic", () => {
             onClick: onClickMock,
         });
 
-        await userEvent.click(screen.getByRole("dialog-list-item-content"));
+        await userEvent.click(screen.getByText("title"));
         await waitFor(() => {
             expect(onClickMock).toHaveBeenCalledTimes(0);
         });
@@ -45,7 +45,7 @@ describe("DialogListItemBasic", () => {
             onClick: onClickMock,
         });
 
-        await userEvent.click(screen.getByRole("dialog-list-item-content"));
+        await userEvent.click(screen.getByText("title"));
         await waitFor(() => {
             expect(onClickMock).toHaveBeenCalledTimes(0);
         });
@@ -53,27 +53,37 @@ describe("DialogListItemBasic", () => {
 
     it("should call onDelete when clicked on delete icon", async () => {
         const onDeleteMock = vi.fn();
-        createComponent({ item: { id: "id", title: "title" }, onDelete: onDeleteMock });
+        const { container } = createComponent({ item: { id: "id", title: "title" }, onDelete: onDeleteMock });
 
-        await userEvent.click(screen.getByRole("icon-delete"));
+        await userEvent.click(container.querySelector(".s-dialog-list-item-delete-icon")!);
         await waitFor(() => {
             expect(onDeleteMock).toHaveBeenCalledTimes(1);
         });
     });
 
     it("should not createComponent delete icon for disabled item", () => {
-        createComponent({
+        const { container } = createComponent({
             item: { id: "id", title: "title", isDisabled: true },
         });
 
-        expect(screen.queryByRole("icon-delete")).not.toBeInTheDocument();
+        expect(container.querySelector(".s-dialog-list-item-delete-icon")).toBeNull();
     });
 
     it("should not createComponent delete icon for non-deletable item", () => {
-        createComponent({
+        const { container } = createComponent({
             item: { id: "id", title: "title", isDeletable: false },
         });
 
-        expect(screen.queryByRole("icon-delete")).not.toBeInTheDocument();
+        expect(container.querySelector(".s-dialog-list-item-delete-icon")).toBeNull();
+    });
+
+    it("uses no role on the content and the delete icon without keyboard navigation", () => {
+        const { container } = createComponent({
+            item: { id: "id", title: "title" },
+            onDelete: vi.fn(),
+        });
+
+        expect(screen.getByRole("listitem")).toBeInTheDocument();
+        expect(container.querySelectorAll("[role]")).toHaveLength(1);
     });
 });

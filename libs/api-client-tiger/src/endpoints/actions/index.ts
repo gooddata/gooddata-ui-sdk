@@ -115,6 +115,20 @@ export {
     type ActionsApiWorkspaceLocalizationUsageUsersRequest,
     ActionsApi_RetrieveTranslations,
     type ActionsApiRetrieveTranslationsRequest,
+    ActionsApi_SetTranslations,
+    type ActionsApiSetTranslationsRequest,
+    type Xliff,
+    ActionsApi_CreateTranslationJobs,
+    type ActionsApiCreateTranslationJobsRequest,
+    ActionsApi_ListTranslationJobs,
+    type ActionsApiListTranslationJobsRequest,
+    ActionsApi_GetTranslationJob,
+    type ActionsApiGetTranslationJobRequest,
+    ActionsApi_CancelTranslationJob,
+    type ActionsApiCancelTranslationJobRequest,
+    type TranslationJob,
+    type TranslationJobRequest,
+    type TranslationJobProgress,
 } from "../../generated/metadata-json-api/index.js";
 
 // Execution Result API

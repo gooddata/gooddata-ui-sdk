@@ -10,7 +10,7 @@ related_pages:
   - /docs/integrations/platform/api-maturity
   - /docs/data-layer/data-model/export-catalog
 type: docs
-weight: 105
+weight: 106
 section: Integrations
 subsection: Platform
 legacy_path: architecture/architecture_overview/limitations

@@ -6,14 +6,11 @@ import { type MessageDescriptor, defineMessages, useIntl } from "react-intl";
 
 import { type GenAIChatEffort } from "@gooddata/sdk-model";
 import {
-    Dropdown,
-    type IUiMenuInteractiveItemWrapperProps,
+    type IUiMenuInteractiveItemProps,
     type IUiMenuItem,
     UiIcon,
-    UiMenu,
     UiSubmenuHeader,
     typedUiMenuContextStore,
-    useIdPrefixed,
 } from "@gooddata/sdk-ui-kit";
 
 import { SUPPORTED_EFFORTS, type SupportedEffort } from "./utils/effortSelection.js";
@@ -49,17 +46,24 @@ const msgs = defineMessages({
 });
 
 /**
- * Menu-item payload for the reasoning row. Carries the current value and the change callback so the
- * custom wrapper can render the nested Dropdown without the agent dropdown wiring it per-render.
+ * Menu-item payload for the reasoning row. Carries the current value shown in the row.
  * @internal
  */
 export type ReasoningMenuItemData = {
     type: "reasoning";
     selectedEffort: GenAIChatEffort;
-    onSelectEffort?: (effort: GenAIChatEffort) => void;
 };
 
-export const REASONING_MENU_ITEM_ID = "reasoning";
+/**
+ * Menu-item payload for a reasoning-effort option inside the reasoning submenu of the agent menu.
+ * @internal
+ */
+export type EffortOptionMenuItemData = {
+    type: "effort";
+    effort: GenAIChatEffort;
+};
+
+const REASONING_MENU_ITEM_ID = "reasoning";
 
 /**
  * Which wording the reasoning options use.
@@ -103,37 +107,55 @@ export function useSelectedReasoningLabel(
 }
 
 /**
- * Builds the items appended at the bottom of the agent menu: a separator and the "Reasoning" row.
- * Returns an empty array when the feature is disabled.
+ * Builds the items appended at the bottom of the agent menu: a separator and the "Reasoning" row
+ * with the effort options as its submenu. Returns an empty array when the feature is disabled.
  * @internal
  */
 export function useReasoningMenuItems({
     enabled,
     selectedEffort,
-    onSelectEffort,
 }: {
     enabled: boolean;
     selectedEffort: GenAIChatEffort;
-    onSelectEffort?: (effort: GenAIChatEffort) => void;
-}): IUiMenuItem<{ interactive: ReasoningMenuItemData }>[] {
+}): IUiMenuItem<{ interactive: ReasoningMenuItemData | EffortOptionMenuItemData }>[] {
     const intl = useIntl();
+    const valueLabel = useSelectedReasoningLabel(selectedEffort, "short");
+    const options = useReasoningOptionItems(selectedEffort, "short");
 
     return useMemo(() => {
         if (!enabled) {
             return [];
         }
 
+        const reasoningLabel = intl.formatMessage(msgs.reasoning);
+
         return [
             { type: "separator", id: "reasoning-separator" },
             {
                 type: "interactive",
                 id: REASONING_MENU_ITEM_ID,
-                stringTitle: intl.formatMessage(msgs.reasoning),
+                stringTitle: reasoningLabel,
                 isDisabled: false,
-                data: { type: "reasoning", selectedEffort, onSelectEffort },
+                data: { type: "reasoning", selectedEffort },
+                ariaAttributes: {
+                    "aria-label": intl.formatMessage(msgs.reasoningRowAriaLabel, {
+                        effort: valueLabel ?? reasoningLabel,
+                    }),
+                },
+                subItems: options.flatMap((option) =>
+                    option.type === "interactive"
+                        ? [
+                              {
+                                  ...option,
+                                  subItems: undefined,
+                                  data: { type: "effort" as const, effort: option.data.effort },
+                              },
+                          ]
+                        : [],
+                ),
             },
         ];
-    }, [enabled, selectedEffort, onSelectEffort, intl]);
+    }, [enabled, selectedEffort, valueLabel, options, intl]);
 }
 
 /**
@@ -206,75 +228,19 @@ export function ReasoningEffortMenuHeader({ titleId }: { titleId: string }) {
 }
 
 /**
- * The "Reasoning" row rendered inside the agent menu. It is a self-contained Dropdown whose trigger
- * is the row and whose body is the effort options — opened as its own overlay on the left of the row.
+ * Content of the "Reasoning" row in the agent menu: title, the selected value and the submenu arrow.
  * @internal
  */
-export function GenAIChatReasoningMenuRow({
+export function ReasoningMenuItemContent({
     item,
-}: IUiMenuInteractiveItemWrapperProps<{ interactive: ReasoningMenuItemData }>) {
-    const intl = useIntl();
-    const { selectedEffort, onSelectEffort } = item.data;
-    const reasoningLabel = intl.formatMessage(msgs.reasoning);
-    const valueLabel = useSelectedReasoningLabel(selectedEffort, "short");
-    const options = useReasoningOptionItems(selectedEffort, "short");
-    const { useContextStore, createSelector } = typedUiMenuContextStore<{
-        interactive: ReasoningMenuItemData;
-    }>();
-    const closeParentMenu = useContextStore(createSelector((ctx) => ctx.onClose));
-    const reasoningTriggerId = useIdPrefixed("reasoning-row-trigger");
-    const reasoningRowAriaLabel = intl.formatMessage(msgs.reasoningRowAriaLabel, {
-        effort: valueLabel ?? reasoningLabel,
-    });
+}: IUiMenuInteractiveItemProps<{ interactive: ReasoningMenuItemData }>) {
+    const valueLabel = useSelectedReasoningLabel(item.data.selectedEffort, "short");
 
     return (
-        <li role="none" className="gd-gen-ai-chat__reasoning-row">
-            <Dropdown
-                alignPoints={[
-                    { align: "tr tl", offset: { x: -4, y: 0 } },
-                    { align: "tl tr", offset: { x: 4, y: 0 } },
-                ]}
-                closeOnEscape
-                fullscreenOnMobile={false}
-                autofocusOnOpen
-                returnFocusTo={reasoningTriggerId}
-                accessibilityConfig={{}}
-                renderButton={({ isOpen, toggleDropdown }) => (
-                    <button
-                        type="button"
-                        id={reasoningTriggerId}
-                        className="gd-gen-ai-chat__reasoning-row__button"
-                        aria-label={reasoningRowAriaLabel}
-                        aria-haspopup="menu"
-                        aria-expanded={isOpen}
-                        onClick={toggleDropdown}
-                    >
-                        <span className="gd-gen-ai-chat__reasoning-row__title">{reasoningLabel}</span>
-                        {valueLabel ? (
-                            <span className="gd-gen-ai-chat__reasoning-row__value">{valueLabel}</span>
-                        ) : null}
-                        <i className="gd-icon-navigateright" />
-                    </button>
-                )}
-                renderBody={({ closeDropdown, ariaAttributes }) => (
-                    <UiMenu<EffortMenuItemData>
-                        dataTestId="reasoning_dropdown_menu"
-                        items={options}
-                        size="small"
-                        minWidth={200}
-                        maxWidth={260}
-                        containerTopPadding="small"
-                        containerBottomPadding="small"
-                        ariaAttributes={ariaAttributes}
-                        onClose={closeDropdown}
-                        onSelect={(option) => {
-                            onSelectEffort?.(option.data.effort);
-                            closeDropdown();
-                            closeParentMenu?.();
-                        }}
-                    />
-                )}
-            />
-        </li>
+        <div className="gd-ui-kit-menu__item">
+            <span className="gd-ui-kit-menu__item-title">{item.stringTitle}</span>
+            {valueLabel ? <span className="gd-gen-ai-chat__reasoning-row__value">{valueLabel}</span> : null}
+            <i className="gd-icon-navigateright" />
+        </div>
     );
 }

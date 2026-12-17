@@ -319,6 +319,10 @@
         "text": "Reasoning effort: {effort}.",
         "crowdinContext": "Accessibility label for the reasoning-effort row in the agents dialog"
     },
+    "gd.gen-ai.reasoning.back": {
+        "text": "Back",
+        "crowdinContext": "Accessibility label for the button that returns from the reasoning-effort options to the agent list in the AI chatbot agent dropdown"
+    },
     "gd.gen-ai.reasoning.quick": {
         "text": "Quick",
         "crowdinContext": "Option in the AI chatbot reasoning selector for a quick, concise answer, shown next to the agent name"
@@ -646,6 +650,10 @@
     "gd.gen-ai.publisherDocument.previewOnly": {
         "text": "Documents can't be opened from the agent preview. Save the agent and open them from the AI Assistant.",
         "crowdinContext": "Tooltip on the disabled Open button of the document card in the agent preview chat in AI Hub, where the document the agent created cannot be opened."
+    },
+    "gd.gen-ai.readOnly.openUnsupported": {
+        "text": "Opening isn't supported in the conversation explorer.",
+        "crowdinContext": "Tooltip on the disabled Open button of a dashboard or document card when an organization admin reads a user's AI conversation in the conversation explorer in AI Hub."
     },
     "gd.gen-ai.publisherDocument.unavailable": {
         "text": "The document is unavailable.",

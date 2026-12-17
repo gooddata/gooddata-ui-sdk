@@ -849,6 +849,32 @@ export interface CalendarTableReference {
 }
 
 /**
+ * The workspace that sets a default catalog collection.
+ */
+export interface CatalogCollectionDefaultOriginObject {
+    /**
+     * The ID of the workspace that sets the default.
+     */
+    'originId': string;
+    /**
+     * NATIVE when the requested workspace sets the default, PARENT when it inherits it.
+     */
+    'originType': CatalogCollectionDefaultOriginObjectOriginTypeEnum;
+}
+
+export type CatalogCollectionDefaultOriginObjectOriginTypeEnum = 'NATIVE' | 'PARENT';
+
+/**
+ * The default catalog collections of a workspace.
+ */
+export interface CatalogCollectionDefaults {
+    /**
+     * The defaults ordered by surface. The defaults of one surface start with the one of the nearest workspace.
+     */
+    'defaults': Array<CatalogCollectionSurfaceDefault>;
+}
+
+/**
  * A folder of a catalog collection with the items that the user can see.
  */
 export interface CatalogCollectionFolderNode {
@@ -908,6 +934,18 @@ export interface CatalogCollectionResolution {
      * The top-level collections of the workspace and of its parents that hold any requested object type. They are ordered by title.
      */
     'availableCollections': Array<AvailableCatalogCollection>;
+}
+
+/**
+ * The catalog collection that a surface opens by default.
+ */
+export interface CatalogCollectionSurfaceDefault {
+    'collection': DeclarativeCatalogCollectionIdentifier;
+    'origin': CatalogCollectionDefaultOriginObject;
+    /**
+     * The key of the surface.
+     */
+    'surface': string;
 }
 
 /**
@@ -1990,6 +2028,10 @@ export interface DeclarativeAnalyticsLayer {
      */
     'attributeHierarchies'?: Array<DeclarativeAttributeHierarchy>;
     /**
+     * The default catalog collections that the workspace sets, one for each surface.
+     */
+    'catalogCollectionDefaults'?: Array<DeclarativeCatalogCollectionDefault>;
+    /**
      * A list of catalog collections and their folders available in the model.
      */
     'catalogCollections'?: Array<DeclarativeCatalogCollection>;
@@ -2269,6 +2311,17 @@ export interface DeclarativeCatalogCollection {
 
 export type DeclarativeCatalogCollectionObjectTypesEnum = 'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard';
 export type DeclarativeCatalogCollectionOrderModeEnum = 'ASCENDING' | 'DESCENDING' | 'MANUAL';
+
+/**
+ * The catalog collection that a surface opens by default in the workspace.
+ */
+export interface DeclarativeCatalogCollectionDefault {
+    'collection': DeclarativeCatalogCollectionIdentifier;
+    /**
+     * The key of the surface.
+     */
+    'surface': string;
+}
 
 /**
  * A catalog collection identifier.
@@ -2792,7 +2845,7 @@ export interface DeclarativeExportDefinition {
 }
 
 /**
- * An export definition identifier.
+ * Deprecated. Define exports inline on the automation instead.
  */
 export interface DeclarativeExportDefinitionIdentifier {
     /**
@@ -20940,6 +20993,17 @@ export interface SectionSlideTemplate {
 }
 
 /**
+ * A request to set or remove the default catalog collection of a workspace for one surface.
+ */
+export interface SetCatalogCollectionDefaultRequest {
+    'collection'?: DeclarativeCatalogCollectionIdentifier;
+    /**
+     * The key of the surface.
+     */
+    'surface': string;
+}
+
+/**
  * Request to set or clear the certification of a workspace entity.
  */
 export interface SetCertificationRequest {
@@ -21326,6 +21390,95 @@ export interface TelemetryContext {
 export interface TelemetryServices {
     'matomo'?: MatomoService;
     'openTelemetry'?: OpenTelemetryService;
+}
+
+/**
+ * (EXPERIMENTAL) An AI translation of the workspace metadata into one language.
+ */
+export interface TranslationJob {
+    'createdAt': string;
+    /**
+     * Why the job failed. Set only for a FAILED job.
+     */
+    'failureReason'?: TranslationJobFailureReasonEnum;
+    'finishedAt'?: string;
+    'jobId': string;
+    'language': string;
+    'overwrite': boolean;
+    'progress': TranslationJobProgress;
+    'startedAt'?: string;
+    /**
+     * QUEUED, RUNNING, PREVIEW, COMPLETED, CANCELLED or FAILED.
+     */
+    'status': TranslationJobStatusEnum;
+    /**
+     * Saving this translation switches the workspace\'s metadata language to it.
+     */
+    'switchMetadataLocale': boolean;
+}
+
+export type TranslationJobFailureReasonEnum = 'TRANSLATION_FAILED' | 'TRANSLATION_UNAVAILABLE' | 'GOODDATA_AI_REQUIRED' | 'PLANNING_FAILED';
+export type TranslationJobStatusEnum = 'QUEUED' | 'RUNNING' | 'PREVIEW' | 'COMPLETED' | 'CANCELLED' | 'FAILED';
+
+/**
+ * Counts of the objects of one type in a job.
+ */
+export interface TranslationJobObjectProgress {
+    /**
+     * Objects that have no pending text.
+     */
+    'done': number;
+    /**
+     * The type of the objects, such as metric or analyticalDashboard.
+     */
+    'objectType': string;
+    'total': number;
+}
+
+/**
+ * Counts of the texts of a job by their state.
+ */
+export interface TranslationJobProgress {
+    /**
+     * Translated texts that the AI review flagged. They need a review.
+     */
+    'ambiguous': number;
+    /**
+     * The objects of the job by type. An object is done when none of its texts is pending.
+     */
+    'objects': Array<TranslationJobObjectProgress>;
+    /**
+     * Texts that are not translated yet.
+     */
+    'pending': number;
+    /**
+     * Texts left untranslated, each with a reason.
+     */
+    'skipped': number;
+    'total': number;
+    'translated': number;
+}
+
+/**
+ * (EXPERIMENTAL) A request to translate the workspace metadata with AI.
+ */
+export interface TranslationJobRequest {
+    /**
+     * Languages to translate into, as language tags with a region or a script. One job per language.
+     */
+    'languages': Array<string>;
+    /**
+     * One of the languages. When its translation is saved, the workspace switches its metadata language to it. Leave it out to keep the current metadata language.
+     */
+    'metadataLocale'?: string | null;
+    /**
+     * Translate also the texts that already have a translation.
+     */
+    'overwrite'?: boolean;
+    /**
+     * Language of the review notes, as a language tag. The default is en-US.
+     */
+    'uiLocale'?: string;
 }
 
 /**
@@ -22605,6 +22758,58 @@ export async function ActionsApiAxiosParamCreator_AvailableAssignees(
 
 // ActionsApi FP - ActionsApiAxiosParamCreator
 /**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Ends a queued, running or previewed job. Its drafts are not saved.
+ * @summary (EXPERIMENTAL) Cancel an AI translation job.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_CancelTranslationJob(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('cancelTranslationJob', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('cancelTranslationJob', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/cancel`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
  * Finds entities with given ID in hierarchy (e.g. to check possible future conflicts).
  * @summary Finds entities with given ID in hierarchy.
  * @param {string} workspaceId 
@@ -22777,6 +22982,71 @@ export async function ActionsApiAxiosParamCreator_ComputedAttributePermissions(
         ...headersFromBaseOptions,
         ...options.headers,
     };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Queues one job per language. A job translates the texts that the workspace owns and then waits in PREVIEW until an admin saves it. A language that already has an active job answers 409.
+ * @summary (EXPERIMENTAL) Translate the workspace metadata with AI.
+ * @param {string} workspaceId 
+ * @param {TranslationJobRequest} translationJobRequest 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_CreateTranslationJobs(
+    workspaceId: string, translationJobRequest: TranslationJobRequest, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('createTranslationJobs', 'workspaceId', workspaceId)
+    // verify required parameter 'translationJobRequest' is not null or undefined
+    assertParamExists('createTranslationJobs', 'translationJobRequest', translationJobRequest)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    const consumes = [
+        'application/json'
+    ];
+    // use application/json if present, otherwise fallback to the first one
+    localVarHeaderParameter['Content-Type'] = consumes.includes('application/json')
+        ? 'application/json'
+        : consumes[0];
+
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+    const needsSerialization =
+        typeof translationJobRequest !== "string" ||
+        localVarRequestOptions.headers["Content-Type"] === "application/json";
+    localVarRequestOptions.data = needsSerialization
+        ? JSON.stringify(translationJobRequest !== undefined ? translationJobRequest : {})
+        : translationJobRequest || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -23130,6 +23400,59 @@ export async function ActionsApiAxiosParamCreator_GenerateLogicalModel(
 
 // ActionsApi FP - ActionsApiAxiosParamCreator
 /**
+ * Returns the stored default catalog collections of the workspace and of its parents. The defaults are ordered by surface. The first default of a surface is the one of the nearest workspace. The list is the stored configuration. The resolve operation can open a different collection. It ignores a default that is not available for the requested object types.
+ * @summary Get the default catalog collections
+ * @param {string} workspaceId 
+ * @param {'NATIVE' | 'PARENTS' | 'ALL'} [origin] 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_GetCatalogCollectionDefaults(
+    workspaceId: string, origin?: 'NATIVE' | 'PARENTS' | 'ALL', 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('getCatalogCollectionDefaults', 'workspaceId', workspaceId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/catalogCollections/defaults`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+    if (origin !== undefined) {
+        localVarQueryParameter['origin'] = origin;
+    }
+
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
  * Computes the dependent entities graph
  * @summary Computes the dependent entities graph
  * @param {string} workspaceId 
@@ -23233,6 +23556,58 @@ export async function ActionsApiAxiosParamCreator_GetDependentEntitiesGraphFromE
     localVarRequestOptions.data = needsSerialization
         ? JSON.stringify(dependentEntitiesRequest !== undefined ? dependentEntitiesRequest : {})
         : dependentEntitiesRequest || "";
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the status and the progress of the job.
+ * @summary (EXPERIMENTAL) Get an AI translation job.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_GetTranslationJob(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('getTranslationJob', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('getTranslationJob', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
 
     return {
         url: toPathString(localVarUrlObj),
@@ -23407,6 +23782,54 @@ export async function ActionsApiAxiosParamCreator_LabelPermissions(
     const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/labels/{labelId}/permissions`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"labelId"}}`, encodeURIComponent(String(labelId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
+ * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
+ * @param {string} workspaceId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_ListTranslationJobs(
+    workspaceId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('listTranslationJobs', 'workspaceId', workspaceId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
     const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
     let baseOptions;
@@ -25307,7 +25730,7 @@ export async function ActionsApiAxiosParamCreator_ResolveAllSettingsWithoutWorks
 
 // ActionsApi FP - ActionsApiAxiosParamCreator
 /**
- * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+ * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to. The collection that opens is the first available one in this order. First, the collection named in `collection`. Second, the default of `surface` in the workspace. Third, the default of `surface` in the nearest parent workspace that has one. Last, the first collection by title. A `collection` or a default that is not available for the requested object types is ignored without an error.
  * @summary Resolve the catalog collection to open
  * @param {string} workspaceId 
  * @param {Array<'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard'>} objectTypes The object types that the surface shows.
@@ -25554,6 +25977,71 @@ export async function ActionsApiAxiosParamCreator_RetrieveTranslations(
     localVarRequestOptions.data = needsSerialization
         ? JSON.stringify(localeRequest !== undefined ? localeRequest : {})
         : localeRequest || "";
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
+ * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
+ * @summary Set or remove the default catalog collection of a surface
+ * @param {string} workspaceId 
+ * @param {SetCatalogCollectionDefaultRequest} setCatalogCollectionDefaultRequest 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_SetCatalogCollectionDefault(
+    workspaceId: string, setCatalogCollectionDefaultRequest: SetCatalogCollectionDefaultRequest, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('setCatalogCollectionDefault', 'workspaceId', workspaceId)
+    // verify required parameter 'setCatalogCollectionDefaultRequest' is not null or undefined
+    assertParamExists('setCatalogCollectionDefault', 'setCatalogCollectionDefaultRequest', setCatalogCollectionDefaultRequest)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/catalogCollections/setDefault`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    const consumes = [
+        'application/json'
+    ];
+    // use application/json if present, otherwise fallback to the first one
+    localVarHeaderParameter['Content-Type'] = consumes.includes('application/json')
+        ? 'application/json'
+        : consumes[0];
+
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+    const needsSerialization =
+        typeof setCatalogCollectionDefaultRequest !== "string" ||
+        localVarRequestOptions.headers["Content-Type"] === "application/json";
+    localVarRequestOptions.data = needsSerialization
+        ? JSON.stringify(setCatalogCollectionDefaultRequest !== undefined ? setCatalogCollectionDefaultRequest : {})
+        : setCatalogCollectionDefaultRequest || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -26958,6 +27446,32 @@ export async function ActionsApi_AvailableAssignees(
 
 // ActionsApi Api FP
 /**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Ends a queued, running or previewed job. Its drafts are not saved.
+ * @summary (EXPERIMENTAL) Cancel an AI translation job.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiCancelTranslationJobRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_CancelTranslationJob(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiCancelTranslationJobRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<TranslationJob> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_CancelTranslationJob(
+        requestParameters.workspaceId, requestParameters.jobId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
  * Finds entities with given ID in hierarchy (e.g. to check possible future conflicts).
  * @summary Finds entities with given ID in hierarchy.
  * @param {AxiosInstance} axios Axios instance.
@@ -27027,6 +27541,32 @@ export async function ActionsApi_ComputedAttributePermissions(
 ): AxiosPromise<ComputedAttributePermissions> {
     const localVarAxiosArgs = await ActionsApiAxiosParamCreator_ComputedAttributePermissions(
         requestParameters.workspaceId, requestParameters.computedAttributeId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Queues one job per language. A job translates the texts that the workspace owns and then waits in PREVIEW until an admin saves it. A language that already has an active job answers 409.
+ * @summary (EXPERIMENTAL) Translate the workspace metadata with AI.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiCreateTranslationJobsRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_CreateTranslationJobs(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiCreateTranslationJobsRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<Array<TranslationJob>> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_CreateTranslationJobs(
+        requestParameters.workspaceId, requestParameters.translationJobRequest, 
         options || {},
         configuration,
     );
@@ -27192,6 +27732,32 @@ export async function ActionsApi_GenerateLogicalModel(
 
 // ActionsApi Api FP
 /**
+ * Returns the stored default catalog collections of the workspace and of its parents. The defaults are ordered by surface. The first default of a surface is the one of the nearest workspace. The list is the stored configuration. The resolve operation can open a different collection. It ignores a default that is not available for the requested object types.
+ * @summary Get the default catalog collections
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiGetCatalogCollectionDefaultsRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_GetCatalogCollectionDefaults(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiGetCatalogCollectionDefaultsRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<CatalogCollectionDefaults> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_GetCatalogCollectionDefaults(
+        requestParameters.workspaceId, requestParameters.origin, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
  * Computes the dependent entities graph
  * @summary Computes the dependent entities graph
  * @param {AxiosInstance} axios Axios instance.
@@ -27235,6 +27801,32 @@ export async function ActionsApi_GetDependentEntitiesGraphFromEntryPoints(
 ): AxiosPromise<DependentEntitiesResponse> {
     const localVarAxiosArgs = await ActionsApiAxiosParamCreator_GetDependentEntitiesGraphFromEntryPoints(
         requestParameters.workspaceId, requestParameters.dependentEntitiesRequest, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the status and the progress of the job.
+ * @summary (EXPERIMENTAL) Get an AI translation job.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiGetTranslationJobRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_GetTranslationJob(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiGetTranslationJobRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<TranslationJob> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_GetTranslationJob(
+        requestParameters.workspaceId, requestParameters.jobId, 
         options || {},
         configuration,
     );
@@ -27339,6 +27931,32 @@ export async function ActionsApi_LabelPermissions(
 ): AxiosPromise<LabelPermissions> {
     const localVarAxiosArgs = await ActionsApiAxiosParamCreator_LabelPermissions(
         requestParameters.workspaceId, requestParameters.labelId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
+ * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiListTranslationJobsRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_ListTranslationJobs(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiListTranslationJobsRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<Array<TranslationJob>> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_ListTranslationJobs(
+        requestParameters.workspaceId, 
         options || {},
         configuration,
     );
@@ -28148,7 +28766,7 @@ export async function ActionsApi_ResolveAllSettingsWithoutWorkspace(
 
 // ActionsApi Api FP
 /**
- * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+ * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to. The collection that opens is the first available one in this order. First, the collection named in `collection`. Second, the default of `surface` in the workspace. Third, the default of `surface` in the nearest parent workspace that has one. Last, the first collection by title. A `collection` or a default that is not available for the requested object types is ignored without an error.
  * @summary Resolve the catalog collection to open
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -28243,6 +28861,32 @@ export async function ActionsApi_RetrieveTranslations(
 ): AxiosPromise<Xliff> {
     const localVarAxiosArgs = await ActionsApiAxiosParamCreator_RetrieveTranslations(
         requestParameters.workspaceId, requestParameters.localeRequest, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
+ * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
+ * @summary Set or remove the default catalog collection of a surface
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiSetCatalogCollectionDefaultRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_SetCatalogCollectionDefault(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiSetCatalogCollectionDefaultRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<void> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_SetCatalogCollectionDefault(
+        requestParameters.workspaceId, requestParameters.setCatalogCollectionDefaultRequest, 
         options || {},
         configuration,
     );
@@ -28866,6 +29510,16 @@ export interface ActionsApiInterface {
     availableAssignees(requestParameters: ActionsApiAvailableAssigneesRequest, options?: AxiosRequestConfig): AxiosPromise<AvailableAssignees>;
 
     /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Ends a queued, running or previewed job. Its drafts are not saved.
+     * @summary (EXPERIMENTAL) Cancel an AI translation job.
+     * @param {ActionsApiCancelTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    cancelTranslationJob(requestParameters: ActionsApiCancelTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
+
+    /**
      * Finds entities with given ID in hierarchy (e.g. to check possible future conflicts).
      * @summary Finds entities with given ID in hierarchy.
      * @param {ActionsApiCheckEntityOverridesRequest} requestParameters Request parameters.
@@ -28894,6 +29548,16 @@ export interface ActionsApiInterface {
      * @memberof ActionsApiInterface
      */
     computedAttributePermissions(requestParameters: ActionsApiComputedAttributePermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<ComputedAttributePermissions>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Queues one job per language. A job translates the texts that the workspace owns and then waits in PREVIEW until an admin saves it. A language that already has an active job answers 409.
+     * @summary (EXPERIMENTAL) Translate the workspace metadata with AI.
+     * @param {ActionsApiCreateTranslationJobsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    createTranslationJobs(requestParameters: ActionsApiCreateTranslationJobsRequest, options?: AxiosRequestConfig): AxiosPromise<Array<TranslationJob>>;
 
     /**
      * Returns a list of Users who created any object for this workspace
@@ -28956,6 +29620,16 @@ export interface ActionsApiInterface {
     generateLogicalModel(requestParameters: ActionsApiGenerateLogicalModelRequest, options?: AxiosRequestConfig): AxiosPromise<DeclarativeModel>;
 
     /**
+     * Returns the stored default catalog collections of the workspace and of its parents. The defaults are ordered by surface. The first default of a surface is the one of the nearest workspace. The list is the stored configuration. The resolve operation can open a different collection. It ignores a default that is not available for the requested object types.
+     * @summary Get the default catalog collections
+     * @param {ActionsApiGetCatalogCollectionDefaultsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    getCatalogCollectionDefaults(requestParameters: ActionsApiGetCatalogCollectionDefaultsRequest, options?: AxiosRequestConfig): AxiosPromise<CatalogCollectionDefaults>;
+
+    /**
      * Computes the dependent entities graph
      * @summary Computes the dependent entities graph
      * @param {ActionsApiGetDependentEntitiesGraphRequest} requestParameters Request parameters.
@@ -28974,6 +29648,16 @@ export interface ActionsApiInterface {
      * @memberof ActionsApiInterface
      */
     getDependentEntitiesGraphFromEntryPoints(requestParameters: ActionsApiGetDependentEntitiesGraphFromEntryPointsRequest, options?: AxiosRequestConfig): AxiosPromise<DependentEntitiesResponse>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the status and the progress of the job.
+     * @summary (EXPERIMENTAL) Get an AI translation job.
+     * @param {ActionsApiGetTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    getTranslationJob(requestParameters: ActionsApiGetTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
 
     /**
      * Provides a list of effective translation tags.
@@ -29014,6 +29698,16 @@ export interface ActionsApiInterface {
      * @memberof ActionsApiInterface
      */
     labelPermissions(requestParameters: ActionsApiLabelPermissionsRequest, options?: AxiosRequestConfig): AxiosPromise<LabelPermissions>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
+     * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
+     * @param {ActionsApiListTranslationJobsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    listTranslationJobs(requestParameters: ActionsApiListTranslationJobsRequest, options?: AxiosRequestConfig): AxiosPromise<Array<TranslationJob>>;
 
     /**
      * 
@@ -29320,7 +30014,7 @@ export interface ActionsApiInterface {
     resolveAllSettingsWithoutWorkspace(requestParameters: ActionsApiResolveAllSettingsWithoutWorkspaceRequest, options?: AxiosRequestConfig): AxiosPromise<Array<ResolvedSetting>>;
 
     /**
-     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to. The collection that opens is the first available one in this order. First, the collection named in `collection`. Second, the default of `surface` in the workspace. Third, the default of `surface` in the nearest parent workspace that has one. Last, the first collection by title. A `collection` or a default that is not available for the requested object types is ignored without an error.
      * @summary Resolve the catalog collection to open
      * @param {ActionsApiResolveCatalogCollectionRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -29358,6 +30052,16 @@ export interface ActionsApiInterface {
      * @memberof ActionsApiInterface
      */
     retrieveTranslations(requestParameters: ActionsApiRetrieveTranslationsRequest, options?: AxiosRequestConfig): AxiosPromise<Xliff>;
+
+    /**
+     * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
+     * @summary Set or remove the default catalog collection of a surface
+     * @param {ActionsApiSetCatalogCollectionDefaultRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    setCatalogCollectionDefault(requestParameters: ActionsApiSetCatalogCollectionDefaultRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * Set or clear the certification (e.g. CERTIFIED) of a workspace entity. Requires MANAGE permission.
@@ -29643,6 +30347,27 @@ export interface ActionsApiAvailableAssigneesRequest {
 }
 
 /**
+ * Request parameters for cancelTranslationJob operation in ActionsApi.
+ * @export
+ * @interface ActionsApiCancelTranslationJobRequest
+ */
+export interface ActionsApiCancelTranslationJobRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiCancelTranslationJob
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiCancelTranslationJob
+     */
+    readonly jobId: string
+}
+
+/**
  * Request parameters for checkEntityOverrides operation in ActionsApi.
  * @export
  * @interface ActionsApiCheckEntityOverridesRequest
@@ -29703,6 +30428,27 @@ export interface ActionsApiComputedAttributePermissionsRequest {
      * @memberof ActionsApiComputedAttributePermissions
      */
     readonly computedAttributeId: string
+}
+
+/**
+ * Request parameters for createTranslationJobs operation in ActionsApi.
+ * @export
+ * @interface ActionsApiCreateTranslationJobsRequest
+ */
+export interface ActionsApiCreateTranslationJobsRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiCreateTranslationJobs
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {TranslationJobRequest}
+     * @memberof ActionsApiCreateTranslationJobs
+     */
+    readonly translationJobRequest: TranslationJobRequest
 }
 
 /**
@@ -29818,6 +30564,27 @@ export interface ActionsApiGenerateLogicalModelRequest {
 }
 
 /**
+ * Request parameters for getCatalogCollectionDefaults operation in ActionsApi.
+ * @export
+ * @interface ActionsApiGetCatalogCollectionDefaultsRequest
+ */
+export interface ActionsApiGetCatalogCollectionDefaultsRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiGetCatalogCollectionDefaults
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {'NATIVE' | 'PARENTS' | 'ALL'}
+     * @memberof ActionsApiGetCatalogCollectionDefaults
+     */
+    readonly origin?: 'NATIVE' | 'PARENTS' | 'ALL'
+}
+
+/**
  * Request parameters for getDependentEntitiesGraph operation in ActionsApi.
  * @export
  * @interface ActionsApiGetDependentEntitiesGraphRequest
@@ -29850,6 +30617,27 @@ export interface ActionsApiGetDependentEntitiesGraphFromEntryPointsRequest {
      * @memberof ActionsApiGetDependentEntitiesGraphFromEntryPoints
      */
     readonly dependentEntitiesRequest: DependentEntitiesRequest
+}
+
+/**
+ * Request parameters for getTranslationJob operation in ActionsApi.
+ * @export
+ * @interface ActionsApiGetTranslationJobRequest
+ */
+export interface ActionsApiGetTranslationJobRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiGetTranslationJob
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiGetTranslationJob
+     */
+    readonly jobId: string
 }
 
 /**
@@ -29913,6 +30701,20 @@ export interface ActionsApiLabelPermissionsRequest {
      * @memberof ActionsApiLabelPermissions
      */
     readonly labelId: string
+}
+
+/**
+ * Request parameters for listTranslationJobs operation in ActionsApi.
+ * @export
+ * @interface ActionsApiListTranslationJobsRequest
+ */
+export interface ActionsApiListTranslationJobsRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiListTranslationJobs
+     */
+    readonly workspaceId: string
 }
 
 /**
@@ -30679,6 +31481,27 @@ export interface ActionsApiRetrieveTranslationsRequest {
 }
 
 /**
+ * Request parameters for setCatalogCollectionDefault operation in ActionsApi.
+ * @export
+ * @interface ActionsApiSetCatalogCollectionDefaultRequest
+ */
+export interface ActionsApiSetCatalogCollectionDefaultRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiSetCatalogCollectionDefault
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {SetCatalogCollectionDefaultRequest}
+     * @memberof ActionsApiSetCatalogCollectionDefault
+     */
+    readonly setCatalogCollectionDefaultRequest: SetCatalogCollectionDefaultRequest
+}
+
+/**
  * Request parameters for setCertification operation in ActionsApi.
  * @export
  * @interface ActionsApiSetCertificationRequest
@@ -31195,6 +32018,18 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
     }
 
     /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Ends a queued, running or previewed job. Its drafts are not saved.
+     * @summary (EXPERIMENTAL) Cancel an AI translation job.
+     * @param {ActionsApiCancelTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public cancelTranslationJob(requestParameters: ActionsApiCancelTranslationJobRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_CancelTranslationJob(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
      * Finds entities with given ID in hierarchy (e.g. to check possible future conflicts).
      * @summary Finds entities with given ID in hierarchy.
      * @param {ActionsApiCheckEntityOverridesRequest} requestParameters Request parameters.
@@ -31228,6 +32063,18 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
      */
     public computedAttributePermissions(requestParameters: ActionsApiComputedAttributePermissionsRequest, options?: AxiosRequestConfig) {
         return ActionsApi_ComputedAttributePermissions(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Queues one job per language. A job translates the texts that the workspace owns and then waits in PREVIEW until an admin saves it. A language that already has an active job answers 409.
+     * @summary (EXPERIMENTAL) Translate the workspace metadata with AI.
+     * @param {ActionsApiCreateTranslationJobsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public createTranslationJobs(requestParameters: ActionsApiCreateTranslationJobsRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_CreateTranslationJobs(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -31303,6 +32150,18 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
     }
 
     /**
+     * Returns the stored default catalog collections of the workspace and of its parents. The defaults are ordered by surface. The first default of a surface is the one of the nearest workspace. The list is the stored configuration. The resolve operation can open a different collection. It ignores a default that is not available for the requested object types.
+     * @summary Get the default catalog collections
+     * @param {ActionsApiGetCatalogCollectionDefaultsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public getCatalogCollectionDefaults(requestParameters: ActionsApiGetCatalogCollectionDefaultsRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_GetCatalogCollectionDefaults(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
      * Computes the dependent entities graph
      * @summary Computes the dependent entities graph
      * @param {ActionsApiGetDependentEntitiesGraphRequest} requestParameters Request parameters.
@@ -31324,6 +32183,18 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
      */
     public getDependentEntitiesGraphFromEntryPoints(requestParameters: ActionsApiGetDependentEntitiesGraphFromEntryPointsRequest, options?: AxiosRequestConfig) {
         return ActionsApi_GetDependentEntitiesGraphFromEntryPoints(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the status and the progress of the job.
+     * @summary (EXPERIMENTAL) Get an AI translation job.
+     * @param {ActionsApiGetTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public getTranslationJob(requestParameters: ActionsApiGetTranslationJobRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_GetTranslationJob(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -31372,6 +32243,18 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
      */
     public labelPermissions(requestParameters: ActionsApiLabelPermissionsRequest, options?: AxiosRequestConfig) {
         return ActionsApi_LabelPermissions(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
+     * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
+     * @param {ActionsApiListTranslationJobsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public listTranslationJobs(requestParameters: ActionsApiListTranslationJobsRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_ListTranslationJobs(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -31741,7 +32624,7 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
     }
 
     /**
-     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to. The collection that opens is the first available one in this order. First, the collection named in `collection`. Second, the default of `surface` in the workspace. Third, the default of `surface` in the nearest parent workspace that has one. Last, the first collection by title. A `collection` or a default that is not available for the requested object types is ignored without an error.
      * @summary Resolve the catalog collection to open
      * @param {ActionsApiResolveCatalogCollectionRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -31786,6 +32669,18 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
      */
     public retrieveTranslations(requestParameters: ActionsApiRetrieveTranslationsRequest, options?: AxiosRequestConfig) {
         return ActionsApi_RetrieveTranslations(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
+     * @summary Set or remove the default catalog collection of a surface
+     * @param {ActionsApiSetCatalogCollectionDefaultRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public setCatalogCollectionDefault(requestParameters: ActionsApiSetCatalogCollectionDefaultRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_SetCatalogCollectionDefault(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -50759,6 +51654,59 @@ export async function CatalogCollectionsApiAxiosParamCreator_GetAllEntitiesCatal
 
 // CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
 /**
+ * Returns the stored default catalog collections of the workspace and of its parents. The defaults are ordered by surface. The first default of a surface is the one of the nearest workspace. The list is the stored configuration. The resolve operation can open a different collection. It ignores a default that is not available for the requested object types.
+ * @summary Get the default catalog collections
+ * @param {string} workspaceId 
+ * @param {'NATIVE' | 'PARENTS' | 'ALL'} [origin] 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function CatalogCollectionsApiAxiosParamCreator_GetCatalogCollectionDefaults(
+    workspaceId: string, origin?: 'NATIVE' | 'PARENTS' | 'ALL', 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('getCatalogCollectionDefaults', 'workspaceId', workspaceId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/catalogCollections/defaults`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+    if (origin !== undefined) {
+        localVarQueryParameter['origin'] = origin;
+    }
+
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
+/**
  * 
  * @summary Get a Catalog Collection
  * @param {string} workspaceId 
@@ -50911,7 +51859,7 @@ export async function CatalogCollectionsApiAxiosParamCreator_PatchEntityCatalogC
 
 // CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
 /**
- * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+ * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to. The collection that opens is the first available one in this order. First, the collection named in `collection`. Second, the default of `surface` in the workspace. Third, the default of `surface` in the nearest parent workspace that has one. Last, the first collection by title. A `collection` or a default that is not available for the requested object types is ignored without an error.
  * @summary Resolve the catalog collection to open
  * @param {string} workspaceId 
  * @param {Array<'attribute' | 'computedAttribute' | 'fact' | 'metric' | 'analyticalDashboard'>} objectTypes The object types that the surface shows.
@@ -51041,6 +51989,71 @@ export async function CatalogCollectionsApiAxiosParamCreator_SearchEntitiesCatal
     localVarRequestOptions.data = needsSerialization
         ? JSON.stringify(entitySearchBody !== undefined ? entitySearchBody : {})
         : entitySearchBody || "";
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// CatalogCollectionsApi FP - CatalogCollectionsApiAxiosParamCreator
+/**
+ * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
+ * @summary Set or remove the default catalog collection of a surface
+ * @param {string} workspaceId 
+ * @param {SetCatalogCollectionDefaultRequest} setCatalogCollectionDefaultRequest 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function CatalogCollectionsApiAxiosParamCreator_SetCatalogCollectionDefault(
+    workspaceId: string, setCatalogCollectionDefaultRequest: SetCatalogCollectionDefaultRequest, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('setCatalogCollectionDefault', 'workspaceId', workspaceId)
+    // verify required parameter 'setCatalogCollectionDefaultRequest' is not null or undefined
+    assertParamExists('setCatalogCollectionDefault', 'setCatalogCollectionDefaultRequest', setCatalogCollectionDefaultRequest)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/catalogCollections/setDefault`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    const consumes = [
+        'application/json'
+    ];
+    // use application/json if present, otherwise fallback to the first one
+    localVarHeaderParameter['Content-Type'] = consumes.includes('application/json')
+        ? 'application/json'
+        : consumes[0];
+
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+    const needsSerialization =
+        typeof setCatalogCollectionDefaultRequest !== "string" ||
+        localVarRequestOptions.headers["Content-Type"] === "application/json";
+    localVarRequestOptions.data = needsSerialization
+        ? JSON.stringify(setCatalogCollectionDefaultRequest !== undefined ? setCatalogCollectionDefaultRequest : {})
+        : setCatalogCollectionDefaultRequest || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -51210,6 +52223,32 @@ export async function CatalogCollectionsApi_GetAllEntitiesCatalogCollections(
 
 // CatalogCollectionsApi Api FP
 /**
+ * Returns the stored default catalog collections of the workspace and of its parents. The defaults are ordered by surface. The first default of a surface is the one of the nearest workspace. The list is the stored configuration. The resolve operation can open a different collection. It ignores a default that is not available for the requested object types.
+ * @summary Get the default catalog collections
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {CatalogCollectionsApiGetCatalogCollectionDefaultsRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function CatalogCollectionsApi_GetCatalogCollectionDefaults(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: CatalogCollectionsApiGetCatalogCollectionDefaultsRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<CatalogCollectionDefaults> {
+    const localVarAxiosArgs = await CatalogCollectionsApiAxiosParamCreator_GetCatalogCollectionDefaults(
+        requestParameters.workspaceId, requestParameters.origin, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// CatalogCollectionsApi Api FP
+/**
  * 
  * @summary Get a Catalog Collection
  * @param {AxiosInstance} axios Axios instance.
@@ -51262,7 +52301,7 @@ export async function CatalogCollectionsApi_PatchEntityCatalogCollections(
 
 // CatalogCollectionsApi Api FP
 /**
- * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+ * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to. The collection that opens is the first available one in this order. First, the collection named in `collection`. Second, the default of `surface` in the workspace. Third, the default of `surface` in the nearest parent workspace that has one. Last, the first collection by title. A `collection` or a default that is not available for the requested object types is ignored without an error.
  * @summary Resolve the catalog collection to open
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -51305,6 +52344,32 @@ export async function CatalogCollectionsApi_SearchEntitiesCatalogCollections(
 ): AxiosPromise<JsonApiCatalogCollectionOutList> {
     const localVarAxiosArgs = await CatalogCollectionsApiAxiosParamCreator_SearchEntitiesCatalogCollections(
         requestParameters.workspaceId, requestParameters.entitySearchBody, requestParameters.origin, requestParameters.xGDCVALIDATERELATIONS, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// CatalogCollectionsApi Api FP
+/**
+ * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
+ * @summary Set or remove the default catalog collection of a surface
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {CatalogCollectionsApiSetCatalogCollectionDefaultRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function CatalogCollectionsApi_SetCatalogCollectionDefault(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: CatalogCollectionsApiSetCatalogCollectionDefaultRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<void> {
+    const localVarAxiosArgs = await CatalogCollectionsApiAxiosParamCreator_SetCatalogCollectionDefault(
+        requestParameters.workspaceId, requestParameters.setCatalogCollectionDefaultRequest, 
         options || {},
         configuration,
     );
@@ -51375,6 +52440,16 @@ export interface CatalogCollectionsApiInterface {
     getAllEntitiesCatalogCollections(requestParameters: CatalogCollectionsApiGetAllEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
 
     /**
+     * Returns the stored default catalog collections of the workspace and of its parents. The defaults are ordered by surface. The first default of a surface is the one of the nearest workspace. The list is the stored configuration. The resolve operation can open a different collection. It ignores a default that is not available for the requested object types.
+     * @summary Get the default catalog collections
+     * @param {CatalogCollectionsApiGetCatalogCollectionDefaultsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CatalogCollectionsApiInterface
+     */
+    getCatalogCollectionDefaults(requestParameters: CatalogCollectionsApiGetCatalogCollectionDefaultsRequest, options?: AxiosRequestConfig): AxiosPromise<CatalogCollectionDefaults>;
+
+    /**
      * 
      * @summary Get a Catalog Collection
      * @param {CatalogCollectionsApiGetEntityCatalogCollectionsRequest} requestParameters Request parameters.
@@ -51395,7 +52470,7 @@ export interface CatalogCollectionsApiInterface {
     patchEntityCatalogCollections(requestParameters: CatalogCollectionsApiPatchEntityCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutDocument>;
 
     /**
-     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to. The collection that opens is the first available one in this order. First, the collection named in `collection`. Second, the default of `surface` in the workspace. Third, the default of `surface` in the nearest parent workspace that has one. Last, the first collection by title. A `collection` or a default that is not available for the requested object types is ignored without an error.
      * @summary Resolve the catalog collection to open
      * @param {CatalogCollectionsApiResolveCatalogCollectionRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -51413,6 +52488,16 @@ export interface CatalogCollectionsApiInterface {
      * @memberof CatalogCollectionsApiInterface
      */
     searchEntitiesCatalogCollections(requestParameters: CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig): AxiosPromise<JsonApiCatalogCollectionOutList>;
+
+    /**
+     * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
+     * @summary Set or remove the default catalog collection of a surface
+     * @param {CatalogCollectionsApiSetCatalogCollectionDefaultRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CatalogCollectionsApiInterface
+     */
+    setCatalogCollectionDefault(requestParameters: CatalogCollectionsApiSetCatalogCollectionDefaultRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
@@ -51550,6 +52635,27 @@ export interface CatalogCollectionsApiGetAllEntitiesCatalogCollectionsRequest {
      * @memberof CatalogCollectionsApiGetAllEntitiesCatalogCollections
      */
     readonly metaInclude?: Array<'origin' | 'page' | 'all' | 'ALL'>
+}
+
+/**
+ * Request parameters for getCatalogCollectionDefaults operation in CatalogCollectionsApi.
+ * @export
+ * @interface CatalogCollectionsApiGetCatalogCollectionDefaultsRequest
+ */
+export interface CatalogCollectionsApiGetCatalogCollectionDefaultsRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof CatalogCollectionsApiGetCatalogCollectionDefaults
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {'NATIVE' | 'PARENTS' | 'ALL'}
+     * @memberof CatalogCollectionsApiGetCatalogCollectionDefaults
+     */
+    readonly origin?: 'NATIVE' | 'PARENTS' | 'ALL'
 }
 
 /**
@@ -51714,6 +52820,27 @@ export interface CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest {
 }
 
 /**
+ * Request parameters for setCatalogCollectionDefault operation in CatalogCollectionsApi.
+ * @export
+ * @interface CatalogCollectionsApiSetCatalogCollectionDefaultRequest
+ */
+export interface CatalogCollectionsApiSetCatalogCollectionDefaultRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof CatalogCollectionsApiSetCatalogCollectionDefault
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {SetCatalogCollectionDefaultRequest}
+     * @memberof CatalogCollectionsApiSetCatalogCollectionDefault
+     */
+    readonly setCatalogCollectionDefaultRequest: SetCatalogCollectionDefaultRequest
+}
+
+/**
  * Request parameters for updateEntityCatalogCollections operation in CatalogCollectionsApi.
  * @export
  * @interface CatalogCollectionsApiUpdateEntityCatalogCollectionsRequest
@@ -51799,6 +52926,18 @@ export class CatalogCollectionsApi extends BaseAPI implements CatalogCollections
     }
 
     /**
+     * Returns the stored default catalog collections of the workspace and of its parents. The defaults are ordered by surface. The first default of a surface is the one of the nearest workspace. The list is the stored configuration. The resolve operation can open a different collection. It ignores a default that is not available for the requested object types.
+     * @summary Get the default catalog collections
+     * @param {CatalogCollectionsApiGetCatalogCollectionDefaultsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CatalogCollectionsApi
+     */
+    public getCatalogCollectionDefaults(requestParameters: CatalogCollectionsApiGetCatalogCollectionDefaultsRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionsApi_GetCatalogCollectionDefaults(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
      * 
      * @summary Get a Catalog Collection
      * @param {CatalogCollectionsApiGetEntityCatalogCollectionsRequest} requestParameters Request parameters.
@@ -51823,7 +52962,7 @@ export class CatalogCollectionsApi extends BaseAPI implements CatalogCollections
     }
 
     /**
-     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to.
+     * Returns the catalog collection that opens for the requested object types. The collection is a tree of folders and of references to the objects that the user can see. Also returns the collections that the user can switch to. The collection that opens is the first available one in this order. First, the collection named in `collection`. Second, the default of `surface` in the workspace. Third, the default of `surface` in the nearest parent workspace that has one. Last, the first collection by title. A `collection` or a default that is not available for the requested object types is ignored without an error.
      * @summary Resolve the catalog collection to open
      * @param {CatalogCollectionsApiResolveCatalogCollectionRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -51844,6 +52983,18 @@ export class CatalogCollectionsApi extends BaseAPI implements CatalogCollections
      */
     public searchEntitiesCatalogCollections(requestParameters: CatalogCollectionsApiSearchEntitiesCatalogCollectionsRequest, options?: AxiosRequestConfig) {
         return CatalogCollectionsApi_SearchEntitiesCatalogCollections(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
+     * @summary Set or remove the default catalog collection of a surface
+     * @param {CatalogCollectionsApiSetCatalogCollectionDefaultRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CatalogCollectionsApi
+     */
+    public setCatalogCollectionDefault(requestParameters: CatalogCollectionsApiSetCatalogCollectionDefaultRequest, options?: AxiosRequestConfig) {
+        return CatalogCollectionsApi_SetCatalogCollectionDefault(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -157549,6 +158700,223 @@ export class LlmProviderControllerApi extends BaseAPI implements LlmProviderCont
 
 // LocalizationApi FP - LocalizationApiAxiosParamCreator
 /**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Ends a queued, running or previewed job. Its drafts are not saved.
+ * @summary (EXPERIMENTAL) Cancel an AI translation job.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApiAxiosParamCreator_CancelTranslationJob(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('cancelTranslationJob', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('cancelTranslationJob', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/cancel`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// LocalizationApi FP - LocalizationApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Queues one job per language. A job translates the texts that the workspace owns and then waits in PREVIEW until an admin saves it. A language that already has an active job answers 409.
+ * @summary (EXPERIMENTAL) Translate the workspace metadata with AI.
+ * @param {string} workspaceId 
+ * @param {TranslationJobRequest} translationJobRequest 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApiAxiosParamCreator_CreateTranslationJobs(
+    workspaceId: string, translationJobRequest: TranslationJobRequest, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('createTranslationJobs', 'workspaceId', workspaceId)
+    // verify required parameter 'translationJobRequest' is not null or undefined
+    assertParamExists('createTranslationJobs', 'translationJobRequest', translationJobRequest)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    const consumes = [
+        'application/json'
+    ];
+    // use application/json if present, otherwise fallback to the first one
+    localVarHeaderParameter['Content-Type'] = consumes.includes('application/json')
+        ? 'application/json'
+        : consumes[0];
+
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+    const needsSerialization =
+        typeof translationJobRequest !== "string" ||
+        localVarRequestOptions.headers["Content-Type"] === "application/json";
+    localVarRequestOptions.data = needsSerialization
+        ? JSON.stringify(translationJobRequest !== undefined ? translationJobRequest : {})
+        : translationJobRequest || "";
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// LocalizationApi FP - LocalizationApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the status and the progress of the job.
+ * @summary (EXPERIMENTAL) Get an AI translation job.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApiAxiosParamCreator_GetTranslationJob(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('getTranslationJob', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('getTranslationJob', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// LocalizationApi FP - LocalizationApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
+ * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
+ * @param {string} workspaceId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApiAxiosParamCreator_ListTranslationJobs(
+    workspaceId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('listTranslationJobs', 'workspaceId', workspaceId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// LocalizationApi FP - LocalizationApiAxiosParamCreator
+/**
  * (BETA) Lists the workspaces behind one entry of the organization localization issues, sorted by name.
  * @summary (BETA) Workspaces with a localization issue.
  * @param {'METADATA_MISSING_TRANSLATION' | 'METADATA_LANGUAGE_MISMATCH' | 'METADATA_UNUSED_TRANSLATION'} type The type of the issue.
@@ -158349,6 +159717,110 @@ export async function LocalizationApiAxiosParamCreator_WorkspaceLocalizationUsag
 
 // LocalizationApi Api FP
 /**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Ends a queued, running or previewed job. Its drafts are not saved.
+ * @summary (EXPERIMENTAL) Cancel an AI translation job.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {LocalizationApiCancelTranslationJobRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApi_CancelTranslationJob(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: LocalizationApiCancelTranslationJobRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<TranslationJob> {
+    const localVarAxiosArgs = await LocalizationApiAxiosParamCreator_CancelTranslationJob(
+        requestParameters.workspaceId, requestParameters.jobId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// LocalizationApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Queues one job per language. A job translates the texts that the workspace owns and then waits in PREVIEW until an admin saves it. A language that already has an active job answers 409.
+ * @summary (EXPERIMENTAL) Translate the workspace metadata with AI.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {LocalizationApiCreateTranslationJobsRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApi_CreateTranslationJobs(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: LocalizationApiCreateTranslationJobsRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<Array<TranslationJob>> {
+    const localVarAxiosArgs = await LocalizationApiAxiosParamCreator_CreateTranslationJobs(
+        requestParameters.workspaceId, requestParameters.translationJobRequest, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// LocalizationApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the status and the progress of the job.
+ * @summary (EXPERIMENTAL) Get an AI translation job.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {LocalizationApiGetTranslationJobRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApi_GetTranslationJob(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: LocalizationApiGetTranslationJobRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<TranslationJob> {
+    const localVarAxiosArgs = await LocalizationApiAxiosParamCreator_GetTranslationJob(
+        requestParameters.workspaceId, requestParameters.jobId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// LocalizationApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
+ * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {LocalizationApiListTranslationJobsRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApi_ListTranslationJobs(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: LocalizationApiListTranslationJobsRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<Array<TranslationJob>> {
+    const localVarAxiosArgs = await LocalizationApiAxiosParamCreator_ListTranslationJobs(
+        requestParameters.workspaceId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// LocalizationApi Api FP
+/**
  * (BETA) Lists the workspaces behind one entry of the organization localization issues, sorted by name.
  * @summary (BETA) Workspaces with a localization issue.
  * @param {AxiosInstance} axios Axios instance.
@@ -158690,6 +160162,46 @@ export async function LocalizationApi_WorkspaceLocalizationUsageUsers(
  */
 export interface LocalizationApiInterface {
     /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Ends a queued, running or previewed job. Its drafts are not saved.
+     * @summary (EXPERIMENTAL) Cancel an AI translation job.
+     * @param {LocalizationApiCancelTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApiInterface
+     */
+    cancelTranslationJob(requestParameters: LocalizationApiCancelTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Queues one job per language. A job translates the texts that the workspace owns and then waits in PREVIEW until an admin saves it. A language that already has an active job answers 409.
+     * @summary (EXPERIMENTAL) Translate the workspace metadata with AI.
+     * @param {LocalizationApiCreateTranslationJobsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApiInterface
+     */
+    createTranslationJobs(requestParameters: LocalizationApiCreateTranslationJobsRequest, options?: AxiosRequestConfig): AxiosPromise<Array<TranslationJob>>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the status and the progress of the job.
+     * @summary (EXPERIMENTAL) Get an AI translation job.
+     * @param {LocalizationApiGetTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApiInterface
+     */
+    getTranslationJob(requestParameters: LocalizationApiGetTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
+     * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
+     * @param {LocalizationApiListTranslationJobsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApiInterface
+     */
+    listTranslationJobs(requestParameters: LocalizationApiListTranslationJobsRequest, options?: AxiosRequestConfig): AxiosPromise<Array<TranslationJob>>;
+
+    /**
      * (BETA) Lists the workspaces behind one entry of the organization localization issues, sorted by name.
      * @summary (BETA) Workspaces with a localization issue.
      * @param {LocalizationApiOrganizationLocalizationIssueWorkspacesRequest} requestParameters Request parameters.
@@ -158817,6 +160329,83 @@ export interface LocalizationApiInterface {
      */
     workspaceLocalizationUsageUsers(requestParameters: LocalizationApiWorkspaceLocalizationUsageUsersRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationUsageUsers>;
 
+}
+
+/**
+ * Request parameters for cancelTranslationJob operation in LocalizationApi.
+ * @export
+ * @interface LocalizationApiCancelTranslationJobRequest
+ */
+export interface LocalizationApiCancelTranslationJobRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiCancelTranslationJob
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiCancelTranslationJob
+     */
+    readonly jobId: string
+}
+
+/**
+ * Request parameters for createTranslationJobs operation in LocalizationApi.
+ * @export
+ * @interface LocalizationApiCreateTranslationJobsRequest
+ */
+export interface LocalizationApiCreateTranslationJobsRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiCreateTranslationJobs
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {TranslationJobRequest}
+     * @memberof LocalizationApiCreateTranslationJobs
+     */
+    readonly translationJobRequest: TranslationJobRequest
+}
+
+/**
+ * Request parameters for getTranslationJob operation in LocalizationApi.
+ * @export
+ * @interface LocalizationApiGetTranslationJobRequest
+ */
+export interface LocalizationApiGetTranslationJobRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiGetTranslationJob
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiGetTranslationJob
+     */
+    readonly jobId: string
+}
+
+/**
+ * Request parameters for listTranslationJobs operation in LocalizationApi.
+ * @export
+ * @interface LocalizationApiListTranslationJobsRequest
+ */
+export interface LocalizationApiListTranslationJobsRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiListTranslationJobs
+     */
+    readonly workspaceId: string
 }
 
 /**
@@ -159218,6 +160807,54 @@ export interface LocalizationApiWorkspaceLocalizationUsageUsersRequest {
  * @extends {BaseAPI}
  */
 export class LocalizationApi extends BaseAPI implements LocalizationApiInterface {
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Ends a queued, running or previewed job. Its drafts are not saved.
+     * @summary (EXPERIMENTAL) Cancel an AI translation job.
+     * @param {LocalizationApiCancelTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApi
+     */
+    public cancelTranslationJob(requestParameters: LocalizationApiCancelTranslationJobRequest, options?: AxiosRequestConfig) {
+        return LocalizationApi_CancelTranslationJob(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Queues one job per language. A job translates the texts that the workspace owns and then waits in PREVIEW until an admin saves it. A language that already has an active job answers 409.
+     * @summary (EXPERIMENTAL) Translate the workspace metadata with AI.
+     * @param {LocalizationApiCreateTranslationJobsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApi
+     */
+    public createTranslationJobs(requestParameters: LocalizationApiCreateTranslationJobsRequest, options?: AxiosRequestConfig) {
+        return LocalizationApi_CreateTranslationJobs(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the status and the progress of the job.
+     * @summary (EXPERIMENTAL) Get an AI translation job.
+     * @param {LocalizationApiGetTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApi
+     */
+    public getTranslationJob(requestParameters: LocalizationApiGetTranslationJobRequest, options?: AxiosRequestConfig) {
+        return LocalizationApi_GetTranslationJob(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
+     * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
+     * @param {LocalizationApiListTranslationJobsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApi
+     */
+    public listTranslationJobs(requestParameters: LocalizationApiListTranslationJobsRequest, options?: AxiosRequestConfig) {
+        return LocalizationApi_ListTranslationJobs(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
     /**
      * (BETA) Lists the workspaces behind one entry of the organization localization issues, sorted by name.
      * @summary (BETA) Workspaces with a localization issue.

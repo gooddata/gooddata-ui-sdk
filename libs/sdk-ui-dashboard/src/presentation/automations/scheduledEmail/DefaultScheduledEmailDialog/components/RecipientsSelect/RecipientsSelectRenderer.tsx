@@ -227,6 +227,11 @@ export interface IRecipientsSelectRendererProps {
      * Override recipients with an external recipient
      */
     externalRecipientOverride?: string;
+
+    /**
+     * Shows the recipients without letting the user change them.
+     */
+    isReadOnly?: boolean;
 }
 
 interface IRecipientsSelectRendererState {
@@ -240,6 +245,7 @@ export const RecipientsSelectRenderer = memo(function RecipientsSelectRenderer(
 ) {
     const {
         isMulti,
+        isReadOnly,
         options,
         value,
         maxRecipients,
@@ -386,6 +392,9 @@ export const RecipientsSelectRenderer = memo(function RecipientsSelectRenderer(
 
     const renderMultiValueRemove = useCallback(
         (props: MultiValueRemoveProps<IAutomationRecipient>): ReactElement | null => {
+            if (isReadOnly) {
+                return null;
+            }
             const modifiedProps = {
                 ...props,
                 innerProps: {
@@ -396,7 +405,7 @@ export const RecipientsSelectRenderer = memo(function RecipientsSelectRenderer(
             };
             return <MultiValueRemove {...modifiedProps} />;
         },
-        [],
+        [isReadOnly],
     );
 
     const renderLoadingIcon = useCallback((menuProps: MenuProps<any, boolean>): ReactElement => {
@@ -483,16 +492,18 @@ export const RecipientsSelectRenderer = memo(function RecipientsSelectRenderer(
                 options.invalidLoggedUser ||
                 !options.hasEmail;
 
-            const ariaLabel = options.email
-                ? intl.formatMessage(
-                      { id: "dialogs.schedule.email.userAndEmail.remove" },
-                      { name: label, email: options.email },
-                  )
-                : intl.formatMessage({ id: "dialogs.schedule.email.user.remove" }, { name: label });
+            const ariaLabel = isReadOnly
+                ? undefined
+                : options.email
+                  ? intl.formatMessage(
+                        { id: "dialogs.schedule.email.userAndEmail.remove" },
+                        { name: label, email: options.email },
+                    )
+                  : intl.formatMessage({ id: "dialogs.schedule.email.user.remove" }, { name: label });
 
             const recipientElement = (
                 <div
-                    role="button"
+                    role={isReadOnly ? undefined : "button"}
                     ref={(el) => {
                         if (el) {
                             recipientRefs.current.set(recipientIndex, el);
@@ -541,7 +552,7 @@ export const RecipientsSelectRenderer = memo(function RecipientsSelectRenderer(
                 />
             );
         },
-        [getStyle, state.focusedRecipientIndex, intl],
+        [getStyle, state.focusedRecipientIndex, intl, isReadOnly],
     );
 
     const renderMultiValueContainer = useCallback(
@@ -968,7 +979,7 @@ export const RecipientsSelectRenderer = memo(function RecipientsSelectRenderer(
                         // Options arrive pre-filtered (server search, or the owner's options memo).
                         filterOption={null}
                         isClearable={false}
-                        isDisabled={!isMulti}
+                        isDisabled={!isMulti || isReadOnly}
                         isMulti={isMulti}
                         onChange={
                             // using as any as it would be too tricky to type properly

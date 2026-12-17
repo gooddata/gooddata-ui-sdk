@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-code-convertors: The absolute date filter of a dashboard or a document selects days or datetimes, so it is read from and written to YAML without a granularity. A granularity the YAML names, or one an older save left on the filter, is ignored. sdk-code-schemas: the YAML schema describes that filter the same way.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

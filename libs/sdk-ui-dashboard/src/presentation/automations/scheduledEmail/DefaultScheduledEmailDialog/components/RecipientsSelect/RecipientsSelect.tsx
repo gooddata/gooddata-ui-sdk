@@ -86,6 +86,11 @@ interface IRecipientsSelectProps {
      * Override recipients with an external recipient
      */
     externalRecipientOverride?: string;
+
+    /**
+     * Shows the recipients without letting the user change them.
+     */
+    isReadOnly?: boolean;
 }
 
 export function RecipientsSelect({
@@ -103,6 +108,7 @@ export function RecipientsSelect({
     showLabel = true,
     onKeyDownSubmit,
     externalRecipientOverride,
+    isReadOnly,
 }: IRecipientsSelectProps) {
     const isServerSearch = !externalRecipientOverride && !allowOnlyLoggedUserRecipients;
     const { search, users, usersError, isLoading, onSearch, onActivate } = useWorkspaceUsersSearch({
@@ -167,6 +173,7 @@ export function RecipientsSelect({
                 showLabel={showLabel}
                 onKeyDownSubmit={onKeyDownSubmit}
                 externalRecipientOverride={externalRecipientOverride}
+                isReadOnly={isReadOnly}
             />
             {/* After the field, so screen readers do not stop on it between the label and the recipients. */}
             <UiSearchResultsAnnouncement
