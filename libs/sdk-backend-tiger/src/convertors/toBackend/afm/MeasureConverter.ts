@@ -74,7 +74,7 @@ function convertMeasureDefinition(definition: IMeasureDefinitionType): MeasureDe
     } else if (isInlineMeasureDefinition(definition)) {
         return convertInlineMeasureDefinition(definition);
     } else {
-        throw Error("The measure definition is not supported: " + JSON.stringify(definition));
+        throw new Error("The measure definition is not supported: " + JSON.stringify(definition));
     }
 }
 

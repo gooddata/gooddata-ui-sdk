@@ -29,6 +29,24 @@ describe("UiFocusTrap", () => {
         expect(screen.getByText("first")).toHaveFocus();
     });
 
+    it("stops on a disabled button at its start and wraps around it", () => {
+        render(
+            <UiFocusTrap>
+                <button aria-disabled="true">disabled first</button>
+                <button>last</button>
+            </UiFocusTrap>,
+        );
+        const disabledFirst = screen.getByText("disabled first");
+        const last = screen.getByText("last");
+        last.focus();
+
+        fireEvent.keyDown(last, { key: "Tab", code: "Tab" });
+        expect(disabledFirst).toHaveFocus();
+
+        fireEvent.keyDown(disabledFirst, { key: "Tab", code: "Tab", shiftKey: true });
+        expect(last).toHaveFocus();
+    });
+
     it("keeps focus that an element hands over to its own child", () => {
         render(
             <UiFocusTrap focusCheckFn={defaultFocusCheckFn}>

@@ -116,7 +116,7 @@ export const functionDescriptions: CompletionDescription[] = Object.entries(func
 
 function snippetArgs(count: number): string {
     return labelArgs(
-        Array.from(Array(count)).map((_v, idx) => `$${idx + 1}`),
+        Array.from({ length: count }, (_v, idx) => `$${idx + 1}`),
         undefined,
         ")$0",
     );

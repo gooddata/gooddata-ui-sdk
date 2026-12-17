@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { fileURLToPath } from "url";
+import { fileURLToPath } from "node:url";
 
 import type { PlaywrightTestInstance } from "./playwright-types.js";
 

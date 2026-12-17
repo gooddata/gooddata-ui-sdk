@@ -1,6 +1,7 @@
-// (C) 2025 GoodData Corporation
+// (C) 2025-2026 GoodData Corporation
 
 @use "../../../styles/scss/variables";
+@use "../@utils/disabledButton";
 
 $tag_font_size: 12px;
 $tag_border_width: 1px;
@@ -136,14 +137,21 @@ $tag_large_gap: 5px;
         padding: 0;
         margin: 0;
 
-        &:disabled {
+        #{$root}__icon-delete {
+            display: flex;
+        }
+    }
+
+    // A span label carries the same modifier but has no disabled look.
+    &__trigger:where(button) {
+        $disabled: "#{$root}__trigger--isDisabled";
+
+        @include disabledButton.when-disabled($disabled) {
             cursor: default;
             color: variables.$gd-color-disabled;
         }
 
-        #{$root}__icon-delete {
-            display: flex;
-        }
+        @include disabledButton.forced-colors($disabled);
     }
 
     &__delete {

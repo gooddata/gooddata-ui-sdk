@@ -331,12 +331,6 @@ export function bucketsTotals(buckets: IBucket[]): ITotal[];
 export function bucketTotals(bucket: IBucket): ITotal[];
 
 // @alpha
-export const BuiltInPublisherSlotTypes: string[];
-
-// @alpha
-export const BuiltInPublisherSlotTypesV1: string[];
-
-// @alpha
 export const BuiltInWidgetTypes: string[];
 
 // @alpha
@@ -775,68 +769,8 @@ export function defaultDimensionsGenerator(definition: IExecutionDefinition): ID
 // @public
 export const DefaultLocale: ILocale;
 
-// @alpha
-export const DefaultPublisherHeadingType: PublisherHeadingTypeV1;
-
-// @alpha
-export const DefaultPublisherHeadingTypeV1: PublisherHeadingTypeV1;
-
-// @alpha
-export const DefaultPublisherPageFormat: PublisherPageFormatV1;
-
-// @alpha
-export const DefaultPublisherPageFormatV1: PublisherPageFormatV1;
-
 // @alpha (undocumented)
 export const DefaultPublisherPageSizeV2: PublisherPageSizeV2;
-
-// @alpha
-export const DefaultPublisherPageTemplateCover: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherPageTemplateCoverV1: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherPageTemplatePortraitCover: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherPageTemplatePortraitCoverV1: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherPageTemplatePortraitSection: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherPageTemplatePortraitSectionV1: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherPageTemplatePortraitSummary: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherPageTemplatePortraitSummaryV1: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherPageTemplates: readonly IPublisherPageTemplateV1[];
-
-// @alpha
-export const DefaultPublisherPageTemplateSection: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherPageTemplateSectionV1: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherPageTemplatesV1: readonly IPublisherPageTemplateV1[];
-
-// @alpha
-export const DefaultPublisherPageTemplateViz6TextLeft: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherPageTemplateViz6TextLeftV1: IPublisherPageTemplateV1;
-
-// @alpha
-export const DefaultPublisherParagraphType: PublisherParagraphTypeV1;
-
-// @alpha
-export const DefaultPublisherParagraphTypeV1: PublisherParagraphTypeV1;
 
 // @public
 export function defFingerprint(def: IExecutionDefinition): string;
@@ -1220,9 +1154,6 @@ export function getPluggableApplicationLocalizedTitle(app: PluggableApplicationR
 
 // @alpha
 export const getPublisherTextPlaceholders: typeof getPublisherTextPlaceholdersV2;
-
-// @alpha
-export function getPublisherTextPlaceholdersV1(text: string): string[];
 
 // @alpha
 export function getPublisherTextPlaceholdersV2(text: string): string[];
@@ -4500,14 +4431,6 @@ export interface IGenAIObjectReferenceGroup {
 }
 
 // @internal
-export interface IGenAIPublisherDocumentContext {
-    definition?: IPublisherDocumentDefinitionV1;
-    draftRef?: string;
-    ref?: ObjRef;
-    title?: string;
-}
-
-// @internal
 export interface IGenAIPublisherDocumentContextV2 {
     definition?: IPublisherDocumentDefinitionV2;
     pages?: IGenAIPublisherDocumentPage[];
@@ -4538,7 +4461,6 @@ export type IGenAISuggestion = {
 // @internal
 export interface IGenAIUIContext {
     dashboard?: IGenAIDashboardContext;
-    publisherDocument?: IGenAIPublisherDocumentContext;
     publisherDocumentV2?: IGenAIPublisherDocumentContextV2;
 }
 
@@ -6228,24 +6150,6 @@ export interface IPublisherAbsolutePeriodV2 {
     type: "absolute";
 }
 
-// @alpha
-export type IPublisherAiTextSource = IPublisherAiTextSourceV1;
-
-// @alpha
-export interface IPublisherAiTextSourceV1 {
-    content?: string;
-    generatedAt?: string;
-    prompt: string;
-    // (undocumented)
-    type: "ai";
-}
-
-// @alpha
-export type IPublisherAttributeFilterConfig = IPublisherAttributeFilterConfigV1;
-
-// @alpha
-export type IPublisherAttributeFilterConfigV1 = Pick<IDashboardAttributeFilterConfig, "localIdentifier" | "displayAsLabel">;
-
 // @alpha (undocumented)
 export interface IPublisherAxisDisplayV2 {
     // (undocumented)
@@ -6328,14 +6232,6 @@ export interface IPublisherBorderStyleV2 {
 export type IPublisherBoxStyle = IPublisherBoxStyleV2;
 
 // @alpha
-export interface IPublisherBoxStyleV1 {
-    // (undocumented)
-    background?: PublisherBackgroundV1;
-    borderRadius?: number;
-    padding?: number;
-}
-
-// @alpha
 export interface IPublisherBoxStyleV2 extends IPublisherBackgroundStyleV2, IPublisherPaddingStyleV2, IPublisherBorderStyleV2, IPublisherCornerStyleV2, IPublisherShadowStyleV2 {
     opacity?: PublisherOpacityV2;
 }
@@ -6366,16 +6262,6 @@ export interface IPublisherChartStyleV2 {
     plotLineColor?: PublisherColorValueV2;
     // (undocumented)
     textColor?: PublisherColorValueV2;
-}
-
-// @alpha
-export type IPublisherColorBackground = IPublisherColorBackgroundV1;
-
-// @alpha
-export interface IPublisherColorBackgroundV1 {
-    color: string;
-    // (undocumented)
-    type: "color";
 }
 
 // @alpha (undocumented)
@@ -6422,26 +6308,6 @@ export interface IPublisherDataSetRefV2 {
 export type IPublisherDocument = IPublisherDocumentV2;
 
 // @alpha
-export type IPublisherDocumentBase = IPublisherDocumentBaseV1;
-
-// @alpha
-export interface IPublisherDocumentBaseV1 {
-    content: IPublisherDocumentContentV1;
-    // (undocumented)
-    description?: string;
-    periodEnd: PublisherDateStringV1;
-    periodStart: PublisherDateStringV1;
-    // (undocumented)
-    tags?: string[];
-    // (undocumented)
-    title: string;
-    variableValues?: Record<string, string>;
-}
-
-// @alpha
-export type IPublisherDocumentContent = IPublisherDocumentContentV1;
-
-// @alpha
 export interface IPublisherDocumentContentBaseV2 {
     // (undocumented)
     attributeFilterConfigs?: IDashboardAttributeFilterConfig[];
@@ -6461,16 +6327,6 @@ export interface IPublisherDocumentContentSetSectionsOptionsV2 {
     sections: IPublisherSectionV2[];
 }
 
-// @alpha
-export interface IPublisherDocumentContentV1 {
-    attributeFilterConfigs?: IPublisherAttributeFilterConfigV1[];
-    filters?: FilterContextItem[];
-    pages: IPublisherDocumentPageV1[];
-    takeawaysInstruction?: string;
-    variables?: IPublisherVariableDefinitionV1[];
-    version: "1";
-}
-
 // @alpha (undocumented)
 export interface IPublisherDocumentDefaultsV2 {
     pageSize?: PublisherPageSizeV2;
@@ -6483,13 +6339,6 @@ export interface IPublisherDocumentDefaultsV2 {
 
 // @alpha
 export type IPublisherDocumentDefinition = IPublisherDocumentDefinitionV2;
-
-// @alpha
-export interface IPublisherDocumentDefinitionV1 extends IPublisherDocumentBaseV1 {
-    ref?: ObjRef;
-    // (undocumented)
-    type: "report";
-}
 
 // @alpha
 export interface IPublisherDocumentDefinitionV2 extends IPublisherEntityDefinitionBaseV2 {
@@ -6509,11 +6358,6 @@ export interface IPublisherDocumentPagesContentV2 extends IPublisherDocumentCont
     pages: IPublisherDocumentPageV2[];
     // (undocumented)
     sections?: never;
-}
-
-// @alpha
-export interface IPublisherDocumentPageV1 extends IPublisherPageBodyV1 {
-    localIdentifier: string;
 }
 
 // @alpha
@@ -6542,21 +6386,6 @@ export type IPublisherDocumentTemplate = IPublisherDocumentTemplateV2;
 export type IPublisherDocumentTemplateDefinition = IPublisherDocumentTemplateDefinitionV2;
 
 // @alpha
-export interface IPublisherDocumentTemplateDefinitionV1 {
-    // (undocumented)
-    content: IPublisherDocumentContentV1;
-    // (undocumented)
-    description?: string;
-    ref?: ObjRef;
-    // (undocumented)
-    tags?: string[];
-    // (undocumented)
-    title: string;
-    // (undocumented)
-    type: "reportTemplate";
-}
-
-// @alpha
 export interface IPublisherDocumentTemplateDefinitionV2 extends IPublisherEntityDefinitionBaseV2 {
     // (undocumented)
     content: PublisherDocumentContentV2;
@@ -6565,21 +6394,7 @@ export interface IPublisherDocumentTemplateDefinitionV2 extends IPublisherEntity
 }
 
 // @alpha
-export interface IPublisherDocumentTemplateV1 extends IPublisherDocumentTemplateDefinitionV1, IAuditableDates, IAuditableUsers {
-    isLocked?: boolean;
-    // (undocumented)
-    ref: ObjRef;
-}
-
-// @alpha
 export interface IPublisherDocumentTemplateV2 extends IPublisherDocumentTemplateDefinitionV2, IPublisherEntityMetadataV2 {
-    // (undocumented)
-    ref: ObjRef;
-}
-
-// @alpha
-export interface IPublisherDocumentV1 extends IPublisherDocumentDefinitionV1, IAuditableDates, IAuditableUsers {
-    isLocked?: boolean;
     // (undocumented)
     ref: ObjRef;
 }
@@ -6611,26 +6426,6 @@ export interface IPublisherEntityMetadataV2 extends IAuditableDates, IAuditableU
     ref: ObjRef;
 }
 
-// @alpha
-export type IPublisherHeadingSlot = IPublisherHeadingSlotV1;
-
-// @alpha
-export interface IPublisherHeadingSlotV1 extends IPublisherSlotBaseV1 {
-    source?: PublisherTextSourceV1;
-    // (undocumented)
-    style?: IPublisherHeadingStyleV1;
-    // (undocumented)
-    type: "heading";
-}
-
-// @alpha
-export type IPublisherHeadingStyle = IPublisherHeadingStyleV1;
-
-// @alpha
-export interface IPublisherHeadingStyleV1 extends IPublisherTextStyleV1 {
-    type?: PublisherHeadingTypeV1;
-}
-
 // @alpha (undocumented)
 export interface IPublisherHeadingWidgetV2 extends IPublisherWidgetBaseV2 {
     level?: PublisherHeadingLevelV2;
@@ -6654,41 +6449,6 @@ export interface IPublisherHeadlineStyleV2 {
     secondaryValueColor?: PublisherColorValueV2;
     // (undocumented)
     secondaryValueSize?: PublisherPxV2;
-}
-
-// @alpha
-export type IPublisherImageBackground = IPublisherImageBackgroundV1;
-
-// @alpha
-export interface IPublisherImageBackgroundV1 {
-    slotId: string;
-    // (undocumented)
-    type: "image";
-}
-
-// @alpha
-export type IPublisherImageSlot = IPublisherImageSlotV1;
-
-// @alpha
-export interface IPublisherImageSlotV1 extends IPublisherSlotBaseV1 {
-    // (undocumented)
-    altText?: string;
-    fit?: PublisherImageFitV1;
-    source?: PublisherImageSourceV1;
-    style?: IPublisherImageStyleV1;
-    // (undocumented)
-    type: "image";
-}
-
-// @alpha
-export type IPublisherImageStyle = IPublisherImageStyleV1;
-
-// @alpha
-export interface IPublisherImageStyleV1 {
-    // (undocumented)
-    horizontalAlign?: PublisherContentAlignmentV1;
-    // (undocumented)
-    verticalAlign?: PublisherContentAlignmentV1;
 }
 
 // @alpha (undocumented)
@@ -6725,37 +6485,6 @@ export interface IPublisherInheritedTextStyleV2 {
     verticalAlign?: PublisherVerticalAlignV2;
 }
 
-// @alpha
-export type IPublisherLayoutNodeBase = IPublisherLayoutNodeBaseV1;
-
-// @alpha
-export interface IPublisherLayoutNodeBaseV1 {
-    weight?: number;
-}
-
-// @alpha
-export type IPublisherLayoutSection = IPublisherLayoutSectionV1;
-
-// @alpha
-export interface IPublisherLayoutSectionV1 extends IPublisherLayoutNodeBaseV1 {
-    // (undocumented)
-    children: PublisherLayoutNodeV1[];
-    direction: "row" | "column";
-    style?: IPublisherBoxStyleV1;
-    // (undocumented)
-    type: "section";
-}
-
-// @alpha
-export type IPublisherLayoutSlotRef = IPublisherLayoutSlotRefV1;
-
-// @alpha
-export interface IPublisherLayoutSlotRefV1 extends IPublisherLayoutNodeBaseV1 {
-    slotId: string;
-    // (undocumented)
-    type: "slotRef";
-}
-
 // @alpha (undocumented)
 export interface IPublisherPaddingStyleV2 {
     // (undocumented)
@@ -6774,16 +6503,6 @@ export interface IPublisherPaddingStyleV2 {
 export type IPublisherPageBody = IPublisherPageBodyV2;
 
 // @alpha
-export interface IPublisherPageBodyV1 {
-    filters?: FilterContextItem[];
-    format?: PublisherPageFormatV1;
-    kind?: "cover" | "section" | "content";
-    layout: PublisherLayoutNodeV1;
-    slots: PublisherSlotV1[];
-    style?: IPublisherBoxStyleV1;
-}
-
-// @alpha
 export interface IPublisherPageBodyV2 {
     // (undocumented)
     filters?: FilterContextItem[];
@@ -6798,17 +6517,6 @@ export interface IPublisherPageBodyV2 {
     style?: IPublisherPageStyleV2;
 }
 
-// @alpha
-export type IPublisherPageBodyValidationIssue = IPublisherPageBodyValidationIssueV1;
-
-// @alpha
-export interface IPublisherPageBodyValidationIssueV1 {
-    // (undocumented)
-    message: string;
-    // (undocumented)
-    severity: "error" | "warning";
-}
-
 // @alpha (undocumented)
 export interface IPublisherPageStyleV2 extends IPublisherBackgroundStyleV2, IPublisherPaddingStyleV2, IPublisherTextStyleV2 {
     gap?: PublisherGapValueV2;
@@ -6818,30 +6526,7 @@ export interface IPublisherPageStyleV2 extends IPublisherBackgroundStyleV2, IPub
 export type IPublisherPageTemplate = IPublisherPageTemplateV2;
 
 // @alpha
-export type IPublisherPageTemplateContent = IPublisherPageTemplateContentV1;
-
-// @alpha
-export interface IPublisherPageTemplateContentV1 extends IPublisherPageBodyV1 {
-    version: "1";
-}
-
-// @alpha
 export type IPublisherPageTemplateDefinition = IPublisherPageTemplateDefinitionV2;
-
-// @alpha
-export interface IPublisherPageTemplateDefinitionV1 {
-    // (undocumented)
-    content: IPublisherPageTemplateContentV1;
-    // (undocumented)
-    description?: string;
-    ref?: ObjRef;
-    // (undocumented)
-    tags?: string[];
-    // (undocumented)
-    title: string;
-    // (undocumented)
-    type: "reportPageLayout";
-}
 
 // @alpha
 export interface IPublisherPageTemplateDefinitionV2 extends IPublisherEntityDefinitionBaseV2 {
@@ -6852,38 +6537,10 @@ export interface IPublisherPageTemplateDefinitionV2 extends IPublisherEntityDefi
 }
 
 // @alpha
-export interface IPublisherPageTemplateV1 extends IPublisherPageTemplateDefinitionV1, IAuditableDates, IAuditableUsers {
-    isDefault?: boolean;
-    isLocked?: boolean;
-    // (undocumented)
-    ref: ObjRef;
-}
-
-// @alpha
 export interface IPublisherPageTemplateV2 extends IPublisherPageTemplateDefinitionV2, IPublisherEntityMetadataV2 {
     isDefault?: boolean;
     // (undocumented)
     ref: ObjRef;
-}
-
-// @alpha
-export type IPublisherParagraphSlot = IPublisherParagraphSlotV1;
-
-// @alpha
-export interface IPublisherParagraphSlotV1 extends IPublisherSlotBaseV1 {
-    source?: PublisherTextSourceV1;
-    // (undocumented)
-    style?: IPublisherParagraphStyleV1;
-    // (undocumented)
-    type: "paragraph";
-}
-
-// @alpha
-export type IPublisherParagraphStyle = IPublisherParagraphStyleV1;
-
-// @alpha
-export interface IPublisherParagraphStyleV1 extends IPublisherTextStyleV1 {
-    type?: PublisherParagraphTypeV1;
 }
 
 // @alpha
@@ -6921,36 +6578,6 @@ export interface IPublisherShadowStyleV2 {
     shadowSpread?: number;
     shadowX?: number;
     shadowY?: number;
-}
-
-// @alpha
-export type IPublisherSlotBase = IPublisherSlotBaseV1;
-
-// @alpha
-export interface IPublisherSlotBaseV1 {
-    localIdentifier: string;
-    placeholder?: IPublisherSlotPlaceholderV1;
-    // (undocumented)
-    type: string;
-}
-
-// @alpha
-export type IPublisherSlotPlaceholder = IPublisherSlotPlaceholderV1;
-
-// @alpha
-export interface IPublisherSlotPlaceholderV1 {
-    hint?: string;
-    required?: boolean;
-}
-
-// @alpha
-export type IPublisherStaticTextSource = IPublisherStaticTextSourceV1;
-
-// @alpha
-export interface IPublisherStaticTextSourceV1 {
-    content: string;
-    // (undocumented)
-    type: "static";
 }
 
 // @alpha (undocumented)
@@ -7001,22 +6628,7 @@ export interface IPublisherTakeawayWidgetV2 extends IPublisherWidgetBaseV2 {
 }
 
 // @alpha
-export type IPublisherTextSlot = IPublisherTextSlotV1;
-
-// @alpha
-export type IPublisherTextSlotV1 = IPublisherHeadingSlotV1 | IPublisherParagraphSlotV1;
-
-// @alpha
 export type IPublisherTextStyle = IPublisherTextStyleV2;
-
-// @alpha
-export interface IPublisherTextStyleV1 extends IPublisherBoxStyleV1 {
-    color?: string;
-    // (undocumented)
-    horizontalAlign?: PublisherContentAlignmentV1;
-    // (undocumented)
-    verticalAlign?: PublisherContentAlignmentV1;
-}
 
 // @alpha (undocumented)
 export interface IPublisherTextStyleV2 extends IPublisherInheritedTextStyleV2 {
@@ -7061,18 +6673,6 @@ export interface IPublisherValidationIssueV2 {
 }
 
 // @alpha
-export type IPublisherVariableDefinition = IPublisherVariableDefinitionV1;
-
-// @alpha
-export interface IPublisherVariableDefinitionV1 {
-    defaultValue?: string;
-    // (undocumented)
-    description?: string;
-    name: string;
-    title?: string;
-}
-
-// @alpha
 export interface IPublisherVisualizationDisplayV2 {
     // (undocumented)
     dataLabels?: {
@@ -7105,24 +6705,6 @@ export interface IPublisherVisualizationRefV2 {
     identifier: string;
     // (undocumented)
     type: "insight";
-}
-
-// @alpha
-export type IPublisherVisualizationSlot = IPublisherVisualizationSlotV1;
-
-// @alpha
-export interface IPublisherVisualizationSlotV1 extends IPublisherSlotBaseV1 {
-    dateDataSet?: ObjRef;
-    filters?: FilterContextItem[];
-    ignoredFilters?: IDashboardFilterReference[];
-    ignoreReportPeriod?: boolean;
-    insight?: ObjRef;
-    properties?: VisualizationProperties;
-    // (undocumented)
-    showTitle?: boolean;
-    title?: string;
-    // (undocumented)
-    type: "visualization";
 }
 
 // @alpha (undocumented)
@@ -8317,12 +7899,6 @@ export function isPublisherAbsoluteGranularityPeriodV2(obj: unknown): obj is IPu
 // @alpha (undocumented)
 export function isPublisherAbsolutePeriodV2(obj: unknown): obj is IPublisherAbsolutePeriodV2;
 
-// @alpha
-export const isPublisherColorBackground: typeof isPublisherColorBackgroundV1;
-
-// @alpha
-export function isPublisherColorBackgroundV1(obj: unknown): obj is IPublisherColorBackgroundV1;
-
 // @alpha (undocumented)
 export function isPublisherColumnV2(obj: unknown): obj is IPublisherContainerV2 & {
     type: "column";
@@ -8335,13 +7911,7 @@ export function isPublisherContainerV2(obj: unknown): obj is IPublisherContainer
 export const isPublisherDocument: typeof isPublisherDocumentV2;
 
 // @alpha
-export function isPublisherDocumentContentV1(obj: unknown): obj is IPublisherDocumentContentV1;
-
-// @alpha
 export const isPublisherDocumentDefinition: typeof isPublisherDocumentDefinitionV2;
-
-// @alpha
-export function isPublisherDocumentDefinitionV1(obj: unknown): obj is IPublisherDocumentDefinitionV1;
 
 // @alpha (undocumented)
 export function isPublisherDocumentDefinitionV2(obj: unknown): obj is IPublisherDocumentDefinitionV2;
@@ -8361,20 +7931,11 @@ export const isPublisherDocumentTemplate: typeof isPublisherDocumentTemplateV2;
 // @alpha
 export const isPublisherDocumentTemplateDefinition: typeof isPublisherDocumentTemplateDefinitionV2;
 
-// @alpha
-export function isPublisherDocumentTemplateDefinitionV1(obj: unknown): obj is IPublisherDocumentTemplateDefinitionV1;
-
 // @alpha (undocumented)
 export function isPublisherDocumentTemplateDefinitionV2(obj: unknown): obj is IPublisherDocumentTemplateDefinitionV2;
 
-// @alpha
-export function isPublisherDocumentTemplateV1(obj: unknown): obj is IPublisherDocumentTemplateV1;
-
 // @alpha (undocumented)
 export function isPublisherDocumentTemplateV2(obj: unknown): obj is IPublisherDocumentTemplateV2;
-
-// @alpha
-export function isPublisherDocumentV1(obj: unknown): obj is IPublisherDocumentV1;
 
 // @alpha (undocumented)
 export function isPublisherDocumentV2(obj: unknown): obj is IPublisherDocumentV2;
@@ -8382,56 +7943,14 @@ export function isPublisherDocumentV2(obj: unknown): obj is IPublisherDocumentV2
 // @alpha
 export function isPublisherEntityIdV2(value: unknown): value is PublisherEntityIdV2;
 
-// @alpha
-export const isPublisherHeadingSlot: typeof isPublisherHeadingSlotV1;
-
-// @alpha
-export function isPublisherHeadingSlotV1(obj: unknown): obj is IPublisherHeadingSlotV1;
-
-// @alpha
-export const isPublisherHeadingType: typeof isPublisherHeadingTypeV1;
-
-// @alpha
-export function isPublisherHeadingTypeV1(value: unknown): value is PublisherHeadingTypeV1;
-
 // @alpha (undocumented)
 export function isPublisherHeadingWidgetV2(obj: unknown): obj is IPublisherHeadingWidgetV2;
-
-// @alpha
-export const isPublisherImageBackground: typeof isPublisherImageBackgroundV1;
-
-// @alpha
-export function isPublisherImageBackgroundV1(obj: unknown): obj is IPublisherImageBackgroundV1;
-
-// @alpha
-export const isPublisherImageSlot: typeof isPublisherImageSlotV1;
-
-// @alpha
-export function isPublisherImageSlotV1(obj: unknown): obj is IPublisherImageSlotV1;
 
 // @alpha (undocumented)
 export function isPublisherImageWidgetV2(obj: unknown): obj is IPublisherImageWidgetV2;
 
-// @alpha
-export const isPublisherLayoutSection: typeof isPublisherLayoutSectionV1;
-
-// @alpha
-export function isPublisherLayoutSectionV1(obj: unknown): obj is IPublisherLayoutSectionV1;
-
-// @alpha
-export const isPublisherLayoutSlotRef: typeof isPublisherLayoutSlotRefV1;
-
-// @alpha
-export function isPublisherLayoutSlotRefV1(obj: unknown): obj is IPublisherLayoutSlotRefV1;
-
 // @alpha (undocumented)
 export function isPublisherPageBodyV2(obj: unknown): obj is IPublisherPageBodyV2;
-
-// @alpha
-export const isPublisherPageFormat: typeof isPublisherPageFormatV1;
-
-// @alpha
-export function isPublisherPageFormatV1(value: unknown): value is PublisherPageFormatV1;
 
 // @alpha (undocumented)
 export function isPublisherPageSizeV2(value: unknown): value is PublisherPageSizeV2;
@@ -8440,34 +7959,13 @@ export function isPublisherPageSizeV2(value: unknown): value is PublisherPageSiz
 export const isPublisherPageTemplate: typeof isPublisherPageTemplateV2;
 
 // @alpha
-export function isPublisherPageTemplateContentV1(obj: unknown): obj is IPublisherPageTemplateContentV1;
-
-// @alpha
 export const isPublisherPageTemplateDefinition: typeof isPublisherPageTemplateDefinitionV2;
-
-// @alpha
-export function isPublisherPageTemplateDefinitionV1(obj: unknown): obj is IPublisherPageTemplateDefinitionV1;
 
 // @alpha (undocumented)
 export function isPublisherPageTemplateDefinitionV2(obj: unknown): obj is IPublisherPageTemplateDefinitionV2;
 
-// @alpha
-export function isPublisherPageTemplateV1(obj: unknown): obj is IPublisherPageTemplateV1;
-
 // @alpha (undocumented)
 export function isPublisherPageTemplateV2(obj: unknown): obj is IPublisherPageTemplateV2;
-
-// @alpha
-export const isPublisherParagraphSlot: typeof isPublisherParagraphSlotV1;
-
-// @alpha
-export function isPublisherParagraphSlotV1(obj: unknown): obj is IPublisherParagraphSlotV1;
-
-// @alpha
-export const isPublisherParagraphType: typeof isPublisherParagraphTypeV1;
-
-// @alpha
-export function isPublisherParagraphTypeV1(value: unknown): value is PublisherParagraphTypeV1;
 
 // @alpha (undocumented)
 export function isPublisherRelativePeriodV2(obj: unknown): obj is IPublisherRelativePeriodV2;
@@ -8477,20 +7975,8 @@ export function isPublisherRowV2(obj: unknown): obj is IPublisherContainerV2 & {
     type: "row";
 };
 
-// @alpha
-export const isPublisherSlot: typeof isPublisherSlotV1;
-
-// @alpha
-export function isPublisherSlotV1(obj: unknown): obj is PublisherSlotV1;
-
 // @alpha (undocumented)
 export function isPublisherTakeawayWidgetV2(obj: unknown): obj is IPublisherTakeawayWidgetV2;
-
-// @alpha
-export const isPublisherTextSlot: typeof isPublisherTextSlotV1;
-
-// @alpha
-export function isPublisherTextSlotV1(obj: unknown): obj is IPublisherTextSlotV1;
 
 // @alpha (undocumented)
 export function isPublisherTextStyleNameV2(value: unknown): value is PublisherTextStyleNameV2;
@@ -8500,12 +7986,6 @@ export function isPublisherTextWidgetV2(obj: unknown): obj is IPublisherTextWidg
 
 // @alpha (undocumented)
 export function isPublisherTitleWidgetV2(obj: unknown): obj is IPublisherTitleWidgetV2;
-
-// @alpha
-export const isPublisherVisualizationSlot: typeof isPublisherVisualizationSlotV1;
-
-// @alpha
-export function isPublisherVisualizationSlotV1(obj: unknown): obj is IPublisherVisualizationSlotV1;
 
 // @alpha (undocumented)
 export function isPublisherVisualizationWidgetV2(obj: unknown): obj is IPublisherVisualizationWidgetV2;
@@ -10160,17 +9640,6 @@ export function newAbsoluteGranularityDateFilter(dateDataSet: ObjRef | Identifie
 export function newAbsoluteGranularityDateFilter(dateDataSet: ObjRef | Identifier, granularity: DatePeriodGranularity, from: undefined, to: DatePeriodLiteral, options?: IAbsoluteGranularityDateFilterOptions): IAbsoluteGranularityDateFilter;
 
 // @alpha
-export const newAdHocPublisherDocumentDefinition: typeof newAdHocPublisherDocumentDefinitionV1;
-
-// @alpha
-export function newAdHocPublisherDocumentDefinitionV1(options: {
-    title: string;
-    periodStart: PublisherDateStringV1;
-    periodEnd: PublisherDateStringV1;
-    pages?: IPublisherDocumentPageV1[];
-}, modifications?: Partial<Omit<IPublisherDocumentDefinitionV1, "type" | "title" | "periodStart" | "periodEnd" | "content">>): IPublisherDocumentDefinitionV1;
-
-// @alpha
 export function newAllTimeDashboardDateFilter(dataSet?: ObjRef, localIdentifier?: string, emptyValueHandling?: EmptyValues): IDashboardDateFilter;
 
 // @public
@@ -10261,50 +9730,19 @@ export function newPositiveAttributeFilter(attributeOrRef: IAttribute | ObjRef |
 export function newPreviousPeriodMeasure(measureIdOrLocalId: MeasureOrLocalId, dateDataSets: IPreviousPeriodDateDataSetSimple[], modifications?: MeasureModifications<PreviousPeriodMeasureBuilder>): IMeasure<IPreviousPeriodMeasureDefinition>;
 
 // @alpha
-export const newPublisherDocumentContent: typeof newPublisherDocumentContentV1;
-
-// @alpha
-export function newPublisherDocumentContentV1(pages: IPublisherDocumentPageV1[], modifications?: Partial<Omit<IPublisherDocumentContentV1, "version" | "pages">>): IPublisherDocumentContentV1;
-
-// @alpha
-export const newPublisherDocumentDefinitionFromTemplate: typeof newPublisherDocumentDefinitionFromTemplateV1;
-
-// @alpha
-export function newPublisherDocumentDefinitionFromTemplateV1(template: IPublisherDocumentTemplateV1 | IPublisherDocumentTemplateDefinitionV1, options: {
-    title: string;
-    periodStart: PublisherDateStringV1;
-    periodEnd: PublisherDateStringV1;
-}, modifications?: Partial<Omit<IPublisherDocumentDefinitionV1, "type" | "title" | "periodStart" | "periodEnd" | "content">>): IPublisherDocumentDefinitionV1;
-
-// @alpha
 export function newPublisherDocumentFilterIdV2(input: INewPublisherDocumentFilterIdOptionsV2): string;
 
 // @alpha
 export const newPublisherDocumentPageFromTemplate: typeof newPublisherDocumentPageFromTemplateV2;
 
 // @alpha
-export function newPublisherDocumentPageFromTemplateV1(page: IPublisherPageTemplateV1 | IPublisherPageTemplateDefinitionV1, localIdentifier?: string): IPublisherDocumentPageV1;
-
-// @alpha
 export function newPublisherDocumentPageFromTemplateV2(body: IPublisherPageBodyV2 & Partial<Pick<IPublisherDocumentPageV2, "id" | "visible">>, id?: string): IPublisherDocumentPageV2;
-
-// @alpha
-export const newPublisherDocumentTemplateDefinition: typeof newPublisherDocumentTemplateDefinitionV1;
-
-// @alpha
-export function newPublisherDocumentTemplateDefinitionV1(title: string, content: IPublisherDocumentContentV1, modifications?: Partial<Omit<IPublisherDocumentTemplateDefinitionV1, "type" | "title" | "content">>): IPublisherDocumentTemplateDefinitionV1;
 
 // @alpha
 export function newPublisherIdV2(prefix: string): string;
 
 // @alpha
 export function newPublisherPageIdV2(): string;
-
-// @alpha
-export const newPublisherPageTemplateDefinition: typeof newPublisherPageTemplateDefinitionV1;
-
-// @alpha
-export function newPublisherPageTemplateDefinitionV1(title: string, body: IPublisherPageBodyV1, modifications?: Partial<Omit<IPublisherPageTemplateDefinitionV1, "type" | "title" | "content">>): IPublisherPageTemplateDefinitionV1;
 
 // @alpha
 export function newPublisherSectionIdV2(): string;
@@ -10513,44 +9951,14 @@ export type PreviousPeriodMeasureBuilderInput = {
     dateDataSets: IPreviousPeriodDateDataSetSimple[];
 } | IMeasure<IPreviousPeriodMeasureDefinition>;
 
-// @alpha
-export type PublisherBackground = PublisherBackgroundV1;
-
-// @alpha
-export type PublisherBackgroundV1 = IPublisherColorBackgroundV1 | IPublisherImageBackgroundV1;
-
 // @alpha (undocumented)
 export type PublisherBorderLineStyleV2 = "solid" | "dashed" | "dotted" | "none";
 
 // @alpha
-export type PublisherBuiltInVariable = PublisherBuiltInVariableV1;
-
-// @alpha
-export const PublisherBuiltInVariables: PublisherBuiltInVariableV1[];
-
-// @alpha
-export const PublisherBuiltInVariablesV1: PublisherBuiltInVariableV1[];
-
-// @alpha
-export type PublisherBuiltInVariableV1 = "reportName" | "reportDescription" | "periodStart" | "periodEnd" | "reportDateRange" | "reportAttributeFilters" | "exportedAt" | "exportedBy" | "lastModifiedAt" | "lastModifiedBy" | "workspaceName" | "workspaceId" | "totalPages" | "currentPageNumber" | "logo";
-
-// @alpha
 export type PublisherColorValueV2 = string;
-
-// @alpha
-export type PublisherContentAlignment = PublisherContentAlignmentV1;
-
-// @alpha
-export type PublisherContentAlignmentV1 = "start" | "center" | "end";
 
 // @alpha (undocumented)
 export type PublisherContentVersionV2 = "2";
-
-// @alpha
-export type PublisherDateString = PublisherDateStringV1;
-
-// @alpha
-export type PublisherDateStringV1 = string;
 
 // @alpha
 export function publisherDocumentContentSectionsV2(content: PublisherDocumentContentV2): IPublisherSectionV2[];
@@ -10560,12 +9968,6 @@ export function publisherDocumentContentSetSectionsV2(input: IPublisherDocumentC
 
 // @alpha
 export type PublisherDocumentContentV2 = IPublisherDocumentPagesContentV2 | IPublisherDocumentSectionsContentV2;
-
-// @alpha
-export const publisherDocumentPage: typeof publisherDocumentPageV1;
-
-// @alpha
-export function publisherDocumentPageV1(documentOrTemplate: IPublisherDocumentV1 | IPublisherDocumentDefinitionV1 | IPublisherDocumentTemplateV1 | IPublisherDocumentTemplateDefinitionV1, pageLocalIdentifier: string): IPublisherDocumentPageV1 | undefined;
 
 // @alpha
 export type PublisherEntityIdV2 = string & {
@@ -10581,47 +9983,17 @@ export function publisherHeadingDefaultTextStyleV2(level?: PublisherHeadingLevel
 // @alpha (undocumented)
 export type PublisherHeadingLevelV2 = 1 | 2 | 3 | 4 | 5 | 6;
 
-// @alpha
-export type PublisherHeadingType = PublisherHeadingTypeV1;
-
-// @alpha
-export const PublisherHeadingTypes: PublisherHeadingTypeV1[];
-
-// @alpha
-export const PublisherHeadingTypesV1: PublisherHeadingTypeV1[];
-
-// @alpha
-export type PublisherHeadingTypeV1 = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
-
 // @alpha (undocumented)
 export type PublisherHorizontalAlignV2 = "left" | "center" | "right";
 
 // @alpha
-export type PublisherImageFit = PublisherImageFitV1;
-
-// @alpha
-export type PublisherImageFitV1 = "contain" | "cover" | "fill";
-
-// @alpha
 export type PublisherImageSource = PublisherImageSourceV2;
-
-// @alpha
-export type PublisherImageSourceV1 = {
-    type: "url";
-    url: string;
-} | {
-    type: "asset";
-    ref: ObjRef;
-};
 
 // @alpha
 export type PublisherImageSourceV2 = string;
 
 // @alpha
 export type PublisherLayoutNode = PublisherLayoutNodeV2;
-
-// @alpha
-export type PublisherLayoutNodeV1 = IPublisherLayoutSectionV1 | IPublisherLayoutSlotRefV1;
 
 // @alpha (undocumented)
 export type PublisherLayoutNodeV2 = IPublisherContainerV2 | PublisherWidgetV2;
@@ -10633,24 +10005,6 @@ export type PublisherOpacityV2 = number;
 export type PublisherPaddingValueV2 = PublisherPxV2 | "{theme.spacing.padding.compact}" | "{theme.spacing.padding.normal}" | "{theme.spacing.padding.spacious}";
 
 // @alpha
-export type PublisherPageFormat = PublisherPageFormatV1;
-
-// @alpha
-export const PublisherPageFormatAspectRatios: Record<PublisherPageFormatV1, number>;
-
-// @alpha
-export const PublisherPageFormatAspectRatiosV1: Record<PublisherPageFormatV1, number>;
-
-// @alpha
-export const PublisherPageFormats: PublisherPageFormatV1[];
-
-// @alpha
-export const PublisherPageFormatsV1: PublisherPageFormatV1[];
-
-// @alpha
-export type PublisherPageFormatV1 = "widescreen" | "a4Portrait" | "letterPortrait";
-
-// @alpha
 export type PublisherPageKindV2 = "cover" | "section" | "content";
 
 // @alpha (undocumented)
@@ -10658,18 +10012,6 @@ export const PublisherPageSizesV2: readonly ["widescreen"];
 
 // @alpha
 export type PublisherPageSizeV2 = (typeof PublisherPageSizesV2)[number];
-
-// @alpha
-export type PublisherParagraphType = PublisherParagraphTypeV1;
-
-// @alpha
-export const PublisherParagraphTypes: PublisherParagraphTypeV1[];
-
-// @alpha
-export const PublisherParagraphTypesV1: PublisherParagraphTypeV1[];
-
-// @alpha
-export type PublisherParagraphTypeV1 = "largeText" | "normalText" | "smallText";
 
 // @alpha
 export type PublisherPeriodV2 = IPublisherAbsolutePeriodV2 | IPublisherAbsoluteGranularityPeriodV2 | IPublisherRelativePeriodV2;
@@ -10684,55 +10026,16 @@ export type PublisherRadiusValueV2 = PublisherPxV2 | "{theme.corners.small}" | "
 export type PublisherShadowValueV2 = string;
 
 // @alpha
-export type PublisherSlot = PublisherSlotV1;
-
-// @alpha
-export type PublisherSlotV1 = IPublisherVisualizationSlotV1 | IPublisherTextSlotV1 | IPublisherImageSlotV1;
-
-// @alpha
 export const publisherTextPlaceholder: typeof publisherTextPlaceholderV2;
 
 // @alpha
-export function publisherTextPlaceholderV1(name: string): string;
-
-// @alpha
 export function publisherTextPlaceholderV2(name: PublisherTextVariableV2): string;
-
-// @alpha
-export const publisherTextSlotType: typeof publisherTextSlotTypeV1;
-
-// @alpha
-export const publisherTextSlotTypes: typeof publisherTextSlotTypesV1;
-
-// @alpha
-export function publisherTextSlotTypesV1(slot: IPublisherTextSlotV1): PublisherTextTypeV1[];
-
-// @alpha
-export function publisherTextSlotTypeV1(slot: IPublisherTextSlotV1): PublisherTextTypeV1;
-
-// @alpha
-export type PublisherTextSource = PublisherTextSourceV1;
-
-// @alpha
-export type PublisherTextSourceV1 = IPublisherStaticTextSourceV1 | IPublisherAiTextSourceV1;
 
 // @alpha (undocumented)
 export const PublisherTextStyleNamesV2: readonly ["title", "h1", "h2", "h3", "h4", "h5", "h6", "largeText", "normalText", "smallText"];
 
 // @alpha
 export type PublisherTextStyleNameV2 = (typeof PublisherTextStyleNamesV2)[number];
-
-// @alpha
-export type PublisherTextType = PublisherTextTypeV1;
-
-// @alpha
-export const PublisherTextTypes: PublisherTextTypeV1[];
-
-// @alpha
-export const PublisherTextTypesV1: PublisherTextTypeV1[];
-
-// @alpha
-export type PublisherTextTypeV1 = PublisherHeadingTypeV1 | PublisherParagraphTypeV1;
 
 // @alpha
 export const PublisherTextVariablesV2: readonly PublisherTextVariableV2[];
@@ -10824,9 +10127,6 @@ export function resolvePublisherImageUrlV2(url: string, values: Partial<Record<P
 
 // @alpha
 export const resolvePublisherTextPlaceholders: typeof resolvePublisherTextPlaceholdersV2;
-
-// @alpha
-export function resolvePublisherTextPlaceholdersV1(text: string, values: Record<string, string>): string;
 
 // @alpha
 export function resolvePublisherTextPlaceholdersV2(text: string, values: Partial<Record<PublisherTextVariableV2, string>>): string;
@@ -10996,9 +10296,6 @@ export function validatePublisherEntityV2(entity: unknown): IPublisherValidation
 
 // @alpha
 export const validatePublisherPageBody: typeof validatePublisherPageBodyV2;
-
-// @alpha
-export function validatePublisherPageBodyV1(body: IPublisherPageBodyV1): IPublisherPageBodyValidationIssueV1[];
 
 // @alpha
 export function validatePublisherPageBodyV2(body: unknown): IPublisherValidationIssueV2[];

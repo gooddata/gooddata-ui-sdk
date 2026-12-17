@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // (C) 2020-2026 GoodData Corporation
 
-import { exec } from "child_process";
-import fs from "fs/promises";
-import path from "path";
-import util from "util";
+import { exec } from "node:child_process";
+import fs from "node:fs/promises";
+import path from "node:path";
+import util from "node:util";
 
 import axios from "axios";
 import { program } from "commander";

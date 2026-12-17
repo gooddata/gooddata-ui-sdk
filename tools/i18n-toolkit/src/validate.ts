@@ -1,6 +1,6 @@
-// (C) 2021-2025 GoodData Corporation
+// (C) 2021-2026 GoodData Corporation
 
-import * as path from "path";
+import * as path from "node:path";
 
 import { type ToolkitConfigFile } from "./data.js";
 import { getLocalizationFiles, getParsedLocalizations } from "./localizations.js";

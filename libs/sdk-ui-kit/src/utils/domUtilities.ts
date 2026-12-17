@@ -375,6 +375,25 @@ export const getFocusableElements = (element?: HTMLElement | null, includeHidden
 
 /**
  * @internal
+ */
+export const isAriaDisabled = (element: Element | null | undefined): boolean =>
+    element?.getAttribute("aria-disabled") === "true";
+
+/**
+ * @internal
+ * The first focusable element to give focus to when a container opens. A disabled button can take
+ * focus, so Tab reaches it, but it is never where focus starts.
+ */
+export const getInitialFocusElement = (
+    element?: HTMLElement | null,
+    includeHidden: boolean = false,
+): HTMLElement | undefined =>
+    getFocusableElements(element, includeHidden).focusableElements.find(
+        (focusable) => !isAriaDisabled(focusable),
+    );
+
+/**
+ * @internal
  * @param element - the element to test for focusability
  * @param includeHidden - whether to treat hidden elements as focusable
  * @returns whether or not the supplied element is focusable

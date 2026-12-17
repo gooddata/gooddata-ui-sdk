@@ -7,6 +7,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { withIntlForTest } from "@gooddata/sdk-ui";
 
+import { expectAvailable, expectUnavailable } from "../../test/disabledButtonContract.test.utils.js";
+
 import { StringParameterControlDropdown } from "./StringParameterControlDropdown.js";
 
 const WrappedStringParameterControlDropdown = withIntlForTest(StringParameterControlDropdown);
@@ -76,7 +78,7 @@ describe("StringParameterControlDropdown", () => {
         const onCommit = vi.fn();
         renderDropdown({ onCommit });
         fireEvent.change(getInput(), { target: { value: "" } });
-        expect(getApply()).not.toBeDisabled();
+        expectAvailable(getApply());
         fireEvent.click(getApply());
         expect(onCommit).toHaveBeenCalledWith("");
     });
@@ -85,7 +87,7 @@ describe("StringParameterControlDropdown", () => {
         const onCommit = vi.fn();
         renderDropdown({ constraints: { minLength: 3 }, onCommit });
         fireEvent.change(getInput(), { target: { value: "ab" } });
-        expect(getApply()).toBeDisabled();
+        expectUnavailable(getApply());
         expect(screen.getByTestId("parameter-control-dropdown-error")).toBeInTheDocument();
         fireEvent.click(getApply());
         expect(onCommit).not.toHaveBeenCalled();
@@ -100,7 +102,7 @@ describe("StringParameterControlDropdown", () => {
         const onCommit = vi.fn();
         renderDropdown({ constraints: { maxLength: 6 }, onCommit });
         fireEvent.change(getInput(), { target: { value: "Forecast" } });
-        expect(getApply()).toBeDisabled();
+        expectUnavailable(getApply());
         expect(screen.getByTestId("parameter-control-dropdown-error")).toBeInTheDocument();
         fireEvent.click(getApply());
         expect(onCommit).not.toHaveBeenCalled();
@@ -110,7 +112,7 @@ describe("StringParameterControlDropdown", () => {
         const onCommit = vi.fn();
         renderDropdown({ constraints: { minLength: 2, maxLength: 6 }, onCommit });
         fireEvent.change(getInput(), { target: { value: "Budget" } });
-        expect(getApply()).not.toBeDisabled();
+        expectAvailable(getApply());
         expect(screen.queryByTestId("parameter-control-dropdown-error")).not.toBeInTheDocument();
         fireEvent.click(getApply());
         expect(onCommit).toHaveBeenCalledWith("Budget");

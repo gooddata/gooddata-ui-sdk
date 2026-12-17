@@ -2,7 +2,7 @@
 
 // oxlint-disable typescript-eslint/no-empty-object-type
 
-import { basename } from "path";
+import { basename } from "node:path";
 
 import { test } from "@playwright/test";
 

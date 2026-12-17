@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 // boxed primitives are used on purpose: lodash treats them differently from their primitive counterparts
-/* oxlint-disable sonarjs/no-primitive-wrappers */
+/* oxlint-disable sonarjs/no-primitive-wrappers, unicorn/new-for-builtins */
 
 import { describe, expect, it } from "vitest";
 
@@ -194,7 +194,8 @@ describe("isEmpty", () => {
         it("narrows a nullable object to its empty shape", () => {
             // a non-nullable object hits the plain `object` overload and is not narrowed, as in @types/lodash;
             // the value goes through a function so control-flow analysis keeps the declared union
-            const value = ((): { a?: number } | null => ({}))();
+            const getNullableValue = (): { a?: number } | null => ({});
+            const value = getNullableValue();
 
             if (_isEmpty(value)) {
                 const narrowed: { a?: never } | null | undefined = value;

@@ -29,17 +29,21 @@ export function shortcutDroppedItemLeafReducer(
     state: IShortcutDroppedItemState | undefined,
     action: Action,
 ): IShortcutDroppedItemState | undefined {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (shortcutSetDroppedItem.match(action)) {
         return action.payload.catalogItem;
     }
     // the applies CLEAR the parked item, the postpone clears it only for the over-time variant
     // (its payload carries the current value otherwise)
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (metricShortcutApplied.match(action)) {
         return action.payload.shortcutDroppedItem;
     }
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (metricOverTimeShortcutApplied.match(action)) {
         return action.payload.shortcutDroppedItem;
     }
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (shortcutPostponed.match(action)) {
         return action.payload.shortcutDroppedItem;
     }

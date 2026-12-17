@@ -2,7 +2,7 @@
 
 import { useCallback, useRef } from "react";
 
-import { getFocusableElements, isElementFocusable } from "@gooddata/sdk-ui-kit";
+import { getInitialFocusElement, isElementFocusable } from "@gooddata/sdk-ui-kit";
 
 import { HISTORY_BUTTON_ID, REPLY_BOX_ID } from "./constants.js";
 
@@ -23,7 +23,7 @@ export function useConversationsReturnFocus() {
         selectedRef.current = false;
 
         const history = document.getElementById(HISTORY_BUTTON_ID);
-        const reply = getFocusableElements(document.getElementById(REPLY_BOX_ID)).firstElement ?? null;
+        const reply = getInitialFocusElement(document.getElementById(REPLY_BOX_ID)) ?? null;
         const candidates = wasSelected ? [reply, history] : [history, reply];
 
         return candidates.find((candidate) => !!candidate && isElementFocusable(candidate)) ?? null;

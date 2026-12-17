@@ -541,7 +541,7 @@ class TigerWorkspaceFilterElementsQuery implements IFilterElementsQuery {
             uri: element,
         }));
 
-        return Promise.resolve(new InMemoryPaging<IAttributeElement>(elements, this.limit, this.offset));
+        return new InMemoryPaging<IAttributeElement>(elements, this.limit, this.offset);
     }
 
     private async queryDateFilterElements(): Promise<IElementsQueryResult> {
@@ -552,6 +552,6 @@ class TigerWorkspaceFilterElementsQuery implements IFilterElementsQuery {
             uri: relativeDateFilter,
         }));
 
-        return Promise.resolve(new InMemoryPaging<IAttributeElement>(items, this.limit, this.offset));
+        return new InMemoryPaging<IAttributeElement>(items, this.limit, this.offset);
     }
 }

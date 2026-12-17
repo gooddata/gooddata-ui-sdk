@@ -184,7 +184,7 @@ describe("useContextItems", () => {
 
     it("offers the workspace objects while a document that is not saved yet is open", () => {
         const { result } = renderUserItems([dashboard("marketing", "Marketing")], {
-            ambient: { view: { publisherDocument: { title: "Draft" } } },
+            ambient: { view: { publisherDocumentV2: { title: "Draft" } } },
         });
 
         expect(result.current.items.map((item) => item.title)).toEqual(["Marketing"]);

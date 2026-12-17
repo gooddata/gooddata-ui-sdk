@@ -255,7 +255,7 @@ describe("ConditionalFormattingDialog — Use default rule (semantic fallback)",
         renderInherited();
         expect(document.querySelector(".gd-cf-dialog__editable")).toHaveProperty("disabled", true);
         expect(screen.queryByText("Add condition")).not.toBeInTheDocument();
-        expect(deleteButton()).toBeDisabled();
+        expect(deleteButton()).toHaveAttribute("aria-disabled", "true");
     });
 
     it("shows a disabled delete button from its own isNew/fixedTarget state even when the caller passes no onDelete at all", () => {
@@ -263,13 +263,13 @@ describe("ConditionalFormattingDialog — Use default rule (semantic fallback)",
         // delete — a semantic view with nothing authored yet gets none. The dialog must still render
         // the disabled-with-tooltip affordance itself, not rely on onDelete's mere presence to do so.
         renderInherited({ onDelete: undefined });
-        expect(deleteButton()).toBeDisabled();
+        expect(deleteButton()).toHaveAttribute("aria-disabled", "true");
     });
 
     it("keeps the delete button disabled even for an existing rule if the caller omits onDelete", () => {
         // Defensive: `isNew: false` alone must not enable a button with nothing real behind it.
         renderInherited({ rule: completeRule, isNew: false, onDelete: undefined });
-        expect(deleteButton()).toBeDisabled();
+        expect(deleteButton()).toHaveAttribute("aria-disabled", "true");
     });
 
     it("unlocks fields and shows Add condition once unchecked", async () => {
@@ -398,7 +398,7 @@ describe("ConditionalFormattingDialog — Use default rule (semantic fallback)",
 
     it("enables the delete button for an existing custom rule with a semantic fallback", () => {
         renderInherited({ rule: completeRule, isNew: false });
-        expect(deleteButton()).toBeEnabled();
+        expect(deleteButton()).not.toHaveAttribute("aria-disabled", "true");
     });
 
     it('submits an "inherited" intent with the current target and this rule\'s own id', async () => {

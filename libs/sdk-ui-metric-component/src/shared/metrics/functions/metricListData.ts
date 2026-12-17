@@ -30,9 +30,7 @@ export function fillDataArray(
 ): (IMeasureMetadataObject | null)[] {
     let fillData: null[] = [];
     if (startIndex > originalItems.length) {
-        fillData = Array(startIndex - originalItems.length)
-            .fill(true)
-            .map(() => null);
+        fillData = new Array<null>(startIndex - originalItems.length).fill(null);
         return [...originalItems, ...fillData, ...newItems];
     }
 

@@ -240,7 +240,7 @@ export class AstTypeChecker extends AbstractAstVisitor<TypedAstNode> {
                 const argTypes = signature.parameters.map((arg) => arg.type);
                 // get the function signature or if the definition is `vararg` then match the number of arguments
                 const paramTypes = def.vararg
-                    ? Array<MaqlType>(argTypes.length).fill(def.parameters[0].type)
+                    ? new Array<MaqlType>(argTypes.length).fill(def.parameters[0].type)
                     : def.parameters.map((param) => param.type);
                 return argTypes.every((argType, idx) => {
                     const paramType = paramTypes[idx];

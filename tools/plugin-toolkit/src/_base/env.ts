@@ -1,6 +1,6 @@
-// (C) 2021-2025 GoodData Corporation
+// (C) 2021-2026 GoodData Corporation
 
-import { readFileSync } from "fs";
+import { readFileSync } from "node:fs";
 
 import { parse } from "dotenv";
 import fse from "fs-extra";

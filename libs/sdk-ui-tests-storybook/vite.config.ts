@@ -8,7 +8,7 @@ export default defineConfig({
             name: "mock-css-modules",
             enforce: "pre",
             transform(_code, id) {
-                if (id.match(/\.module\.(?:css|scss)$/)) {
+                if (/\.module\.(?:css|scss)$/.test(id)) {
                     return { code: "export default {};", map: null };
                 }
 

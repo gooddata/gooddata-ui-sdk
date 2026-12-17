@@ -91,14 +91,14 @@ export function _defaults<TObject>(object: TObject): NonNullable<TObject>;
 // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- matches the lodash catch-all signature
 export function _defaults(object: any, ...sources: any[]): any;
 export function _defaults(object?: unknown, ...sources: unknown[]): unknown {
-    const target = Object(object) as _AnyRecord;
+    const target = new Object(object) as _AnyRecord;
     // when called as an iteratee, e.g. by `reduce`, only the value is a source, not the index and collection
     const length =
         sources.length > 2 && _isIterateeCall(sources[0], sources[1], sources[2]) ? 1 : sources.length;
 
     for (let index = 0; index < length; index++) {
         const source = sources[index];
-        const from = Object(source) as _AnyRecord;
+        const from = new Object(source) as _AnyRecord;
 
         for (const key of _keysIn(source)) {
             const value = target[key];

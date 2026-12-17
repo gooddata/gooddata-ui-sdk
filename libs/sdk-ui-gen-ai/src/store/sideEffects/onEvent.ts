@@ -633,7 +633,6 @@ function convertMessageTypeTo(
             return "BUILD_DASHBOARD";
         case "alertProposal":
             return "ALERT";
-        case "publisherDocument":
         case "publisherDocumentV2":
             return "BUILD_DOCUMENT";
         case "searchResults":

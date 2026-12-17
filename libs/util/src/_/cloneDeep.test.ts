@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 // boxed primitives are used on purpose: lodash clones them into new boxed objects
-/* oxlint-disable sonarjs/no-primitive-wrappers */
+/* oxlint-disable sonarjs/no-primitive-wrappers, unicorn/new-for-builtins */
 
 import { describe, expect, it } from "vitest";
 
@@ -368,7 +368,12 @@ describe("cloneDeep", () => {
         });
 
         it("clones boxed primitives into new boxed objects", () => {
-            const value = { n: new Number(1), s: new String("ab"), b: new Boolean(false), sy: Object(sym) };
+            const value = {
+                n: new Number(1),
+                s: new String("ab"),
+                b: new Boolean(false),
+                sy: new Object(sym),
+            };
             const clone = _cloneDeep(value);
 
             expect(clone.n).toBeInstanceOf(Number);

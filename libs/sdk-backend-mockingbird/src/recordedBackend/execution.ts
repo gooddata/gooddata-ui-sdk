@@ -597,7 +597,7 @@ function preprocessTotalHeaderItems(
             // Only add measureIndex when measure headers are present in the same header level
             // For transposed tables, measures are in rows (not columns), so column totals
             // should NOT have measureIndex - they should display "Sum", "Median" etc.
-            if (!items.find(isResultMeasureHeader)) {
+            if (!items.some(isResultMeasureHeader)) {
                 return items;
             }
 

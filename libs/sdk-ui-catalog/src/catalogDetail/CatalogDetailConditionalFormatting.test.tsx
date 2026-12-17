@@ -74,7 +74,7 @@ describe("CatalogDetailConditionalFormatting — row states", () => {
     it("disables the toggle and the edit link when canEdit is false", () => {
         renderRow(RULE, undefined, false);
         expect(screen.getByRole("checkbox")).toBeDisabled();
-        expect(screen.getByText("Edit").closest("button")).toBeDisabled();
+        expect(screen.getByText("Edit").closest("button")).toHaveAttribute("aria-disabled", "true");
     });
 });
 

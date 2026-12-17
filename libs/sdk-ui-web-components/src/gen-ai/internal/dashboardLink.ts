@@ -77,7 +77,8 @@ export function createDashboardLink(sourceId: string | undefined): IDashboardLin
         queueMicrotask(() => {
             refreshScheduled = false;
             if (unsubscribeSources && refresh()) {
-                for (const listener of [...listeners]) {
+                // Snapshot: a listener may subscribe or unsubscribe while being notified.
+                for (const listener of Array.from(listeners)) {
                     listener();
                 }
             }

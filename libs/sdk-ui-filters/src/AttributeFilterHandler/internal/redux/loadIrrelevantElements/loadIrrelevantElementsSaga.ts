@@ -32,6 +32,7 @@ export function* loadIrrelevantElementsSaga(
         | ReturnType<typeof actions.loadIrrelevantElementsRequest>
         | ReturnType<typeof actions.loadIrrelevantElementsCancelRequest>,
 ): SagaIterator<void> {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (actions.loadIrrelevantElementsCancelRequest.match(action)) {
         // Saga was triggered by cancel request - do nothing, finally statement was already called, because takeLatest can run only one saga at a time === the previous one was canceled
         return;

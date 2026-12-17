@@ -105,7 +105,7 @@ describe("kebabCase", () => {
                 "to-string",
             );
             expect(_kebabCase(Symbol("sym") as unknown as string)).toBe("symbol-sym");
-            // oxlint-disable-next-line sonarjs/no-primitive-wrappers
+            // oxlint-disable-next-line sonarjs/no-primitive-wrappers, unicorn/new-for-builtins
             expect(_kebabCase(new String("boxed Str") as unknown as string)).toBe("boxed-str");
         });
 

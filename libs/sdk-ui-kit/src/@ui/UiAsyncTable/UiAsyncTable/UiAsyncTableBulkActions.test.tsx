@@ -86,3 +86,22 @@ describe("UiAsyncTableBulkActions", () => {
         expect(pause).toHaveAttribute("aria-setsize", "2");
     });
 });
+
+describe("UiAsyncTableBulkActions without actions", () => {
+    it.each(["{Enter}", " ", "{ArrowDown}"])("keeps the menu closed on %s", async (key) => {
+        render(
+            <IntlProvider locale={DEFAULT_LANGUAGE} messages={DEFAULT_MESSAGES[DEFAULT_LANGUAGE]}>
+                <UiAsyncTableBulkActions bulkActions={[]} />
+            </IntlProvider>,
+        );
+        await userEvent.tab();
+        const trigger = screen.getByRole("button", { name: "Choose an action..." });
+        expect(trigger).toHaveFocus();
+        expect(trigger).toHaveAttribute("aria-disabled", "true");
+
+        await userEvent.keyboard(key);
+
+        expect(trigger).toHaveAttribute("aria-expanded", "false");
+        expect(trigger).toHaveFocus();
+    });
+});

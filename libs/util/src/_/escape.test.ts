@@ -64,7 +64,7 @@ describe("escape", () => {
             expect(_escape(["<", null] as unknown as string)).toBe("&lt;,null");
             expect(_escape({ toString: (): string => "<obj>" } as unknown as string)).toBe("&lt;obj&gt;");
             expect(_escape(Symbol("<sym>") as unknown as string)).toBe("Symbol(&lt;sym&gt;)");
-            // oxlint-disable-next-line sonarjs/no-primitive-wrappers
+            // oxlint-disable-next-line sonarjs/no-primitive-wrappers, unicorn/new-for-builtins
             expect(_escape(new String("<boxed>") as unknown as string)).toBe("&lt;boxed&gt;");
         });
     });

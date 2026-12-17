@@ -144,7 +144,7 @@ describe("collectContextReferences", () => {
 
     it("should collect a document other than the ambient one", () => {
         const context: IGenAIUserContext = {
-            view: { publisherDocument: { ref: idRef("q2", "report"), title: "Q2" } },
+            view: { publisherDocumentV2: { ref: idRef("q2", "report"), title: "Q2" } },
         };
         const selected: SelectedContext = {
             activated: true,
@@ -188,7 +188,7 @@ describe("collectContextReferences", () => {
     });
 
     it("should collect a document that is not saved yet", () => {
-        const context: IGenAIUserContext = { view: { publisherDocument: { title: "Draft" } } };
+        const context: IGenAIUserContext = { view: { publisherDocumentV2: { title: "Draft" } } };
 
         expect(collectContextReferences(context, undefined)).toEqual([
             {
@@ -202,7 +202,7 @@ describe("collectContextReferences", () => {
     });
 
     it("should skip the ambient document when it is not saved yet", () => {
-        const context: IGenAIUserContext = { view: { publisherDocument: { title: "Draft" } } };
+        const context: IGenAIUserContext = { view: { publisherDocumentV2: { title: "Draft" } } };
         const selected: SelectedContext = {
             activated: true,
             publisherDocument: {
@@ -219,7 +219,7 @@ describe("collectContextReferences", () => {
 
     it("should skip the ambient document", () => {
         const ref = idRef("q1", "report");
-        const context: IGenAIUserContext = { view: { publisherDocument: { ref, title: "Q1" } } };
+        const context: IGenAIUserContext = { view: { publisherDocumentV2: { ref, title: "Q1" } } };
         const selected: SelectedContext = {
             activated: true,
             publisherDocument: {
@@ -446,7 +446,7 @@ describe("collectAvailableReferences", () => {
 
     it("ignores missing switcher entries and contexts without a dashboard", () => {
         expect(collectAvailableReferences({})).toEqual([]);
-        expect(collectAvailableReferences({ view: { publisherDocument: { title: "Document" } } })).toEqual(
+        expect(collectAvailableReferences({ view: { publisherDocumentV2: { title: "Document" } } })).toEqual(
             [],
         );
 

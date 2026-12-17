@@ -52,10 +52,6 @@ export function DefaultLandingQuestion({ icon, question, answer, title = questio
         <UiButton
             isDisabled={isDisabled}
             onClick={() => {
-                if (isDisabled) {
-                    return;
-                }
-
                 setMessagesAction({
                     items: [
                         makeUserItem({ type: "text", text: question }),
@@ -73,19 +69,12 @@ export function DefaultLandingQuestion({ icon, question, answer, title = questio
         />
     );
 
-    if (!isDisabled) {
-        return button;
-    }
-
     return (
         <UiTooltip
             triggerBy={["focus", "hover"]}
             arrowPlacement="bottom"
-            anchor={
-                <span tabIndex={0} aria-disabled className="gd-gen-ai-chat__messages__empty__tooltip">
-                    {button}
-                </span>
-            }
+            disabled={!isDisabled}
+            anchor={button}
             content={intl.formatMessage(disabledTooltip)}
         />
     );

@@ -115,7 +115,7 @@ describe("isError", () => {
             expect(_isError(/x/)).toBe(false);
             expect(_isError(new Map())).toBe(false);
             expect(_isError(Promise.resolve())).toBe(false);
-            expect(_isError(Object("x"))).toBe(false);
+            expect(_isError(new Object("x"))).toBe(false);
             expect((_isError as unknown as () => boolean)()).toBe(false);
         });
 

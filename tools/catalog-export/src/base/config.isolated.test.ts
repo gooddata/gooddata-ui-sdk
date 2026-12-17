@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import * as fs from "fs/promises";
+import * as fs from "node:fs/promises";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -13,7 +13,7 @@ import {
 } from "./config.js";
 import { type CatalogExportConfig } from "./types.js";
 
-vi.mock("fs/promises", () => ({
+vi.mock("node:fs/promises", () => ({
     readFile: vi.fn(),
 }));
 

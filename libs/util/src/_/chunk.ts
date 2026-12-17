@@ -58,7 +58,7 @@ export function _chunk<T>(array: _List<T> | null | undefined, size?: number, gua
     }
 
     const length = array.length;
-    const result: T[][] = Array(Math.ceil(length / chunkSize));
+    const result: T[][] = new Array(Math.ceil(length / chunkSize));
     let resIndex = 0;
 
     for (let index = 0; index < length; index += chunkSize) {

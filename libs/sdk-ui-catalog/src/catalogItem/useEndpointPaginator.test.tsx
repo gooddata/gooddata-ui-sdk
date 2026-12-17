@@ -108,7 +108,9 @@ describe("useEndpointPaginator – initial load", () => {
     it("renders status=error and empty items when an endpoint query rejects", async () => {
         const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
         const failing: IPaginatorEndpoint<Entity> = {
-            query: vi.fn(async () => Promise.reject(new Error("boom"))),
+            query: vi.fn(async () => {
+                throw new Error("boom");
+            }),
         };
 
         const { result } = renderPaginator([failing], identity);

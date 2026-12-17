@@ -80,7 +80,7 @@ describe("capitalize", () => {
             expect(_capitalize([null] as unknown as string)).toBe("Null");
             expect(_capitalize({ toString: (): string => "OBJ" } as unknown as string)).toBe("Obj");
             expect(_capitalize(Symbol("SYM") as unknown as string)).toBe("Symbol(sym)");
-            // oxlint-disable-next-line sonarjs/no-primitive-wrappers
+            // oxlint-disable-next-line sonarjs/no-primitive-wrappers, unicorn/new-for-builtins
             expect(_capitalize(new String("BOXED") as unknown as string)).toBe("Boxed");
         });
 

@@ -730,6 +730,9 @@ export const getGranteeItemTestId: (grantee: GranteeItem, prefix?: "option") => 
 export const getHeightWithUnitsForEmbedCode: (codeOption: EmbedOptionsType) => string | number;
 
 // @internal
+export const getInitialFocusElement: (element?: HTMLElement | null, includeHidden?: boolean) => HTMLElement | undefined;
+
+// @internal
 export const getInteractiveItem: <T extends IUiMenuItemData = object>(items: IUiMenuItem<T>[], itemId: string) => IUiMenuInteractiveItem<T> | undefined;
 
 // @internal

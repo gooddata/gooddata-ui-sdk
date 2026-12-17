@@ -23,7 +23,7 @@ const getComparisonTypeLocalizationKey = ({ type }: IOverTimeComparisonSummary):
         case OverTimeComparisonTypes.PREVIOUS_PERIOD:
             return defineMessage({ id: "filter.compare.type.label.previous_period" }).id;
         default:
-            throw Error(`The comparison type ${type} is not supported!`);
+            throw new Error(`The comparison type ${type} is not supported!`);
     }
 };
 

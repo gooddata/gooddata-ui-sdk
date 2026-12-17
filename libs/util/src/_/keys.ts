@@ -51,7 +51,7 @@ export function _keys(object: unknown): string[] {
         return _baseKeys(object);
     }
 
-    const value = Object(object) as object;
+    const value: object = new Object(object);
     const indexed = Array.isArray(value) || _isArguments(value) || _isTypedArray(value);
     const length = indexed ? (value as ArrayLike<unknown>).length : 0;
     const result = Array.from({ length }, (_, index) => String(index));

@@ -222,7 +222,7 @@ async function explainCall<T extends ExplainType | undefined>(
             ),
         );
     }
-    return Promise.resolve();
+    return undefined;
 }
 
 function getExplainFileName(explainType: ExplainType | undefined) {

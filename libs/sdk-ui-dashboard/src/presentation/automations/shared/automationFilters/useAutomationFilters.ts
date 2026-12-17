@@ -169,7 +169,7 @@ export const useAutomationFilters = ({
 
     const [filterAnnouncement, setFilterAnnouncement] = useState<string>("");
 
-    const addFilterButtonRef = useRef<HTMLButtonElement | HTMLDivElement>(null);
+    const addFilterButtonRef = useRef<HTMLButtonElement>(null);
     const filterGroupRef = useRef<HTMLDivElement>(null);
 
     const isCommonDateFilterHidden = dateFilterConfig?.mode === "hidden";
@@ -360,10 +360,7 @@ export const useAutomationFilters = ({
 
     // Function to set ref for AttributesDropdown and also add filter button ref for custom focus management
     const setAddFilterButtonRefs = useCallback(
-        (
-            element: HTMLButtonElement | HTMLDivElement | null,
-            dropdownButtonRef?: MutableRefObject<HTMLElement>,
-        ) => {
+        (element: HTMLButtonElement | null, dropdownButtonRef?: MutableRefObject<HTMLElement>) => {
             addFilterButtonRef.current = element;
             if (dropdownButtonRef && element) {
                 dropdownButtonRef.current = element;
@@ -433,7 +430,7 @@ export const useAutomationFiltersByTab = ({
     const intl = useIntl();
     const [filterAnnouncement, setFilterAnnouncement] = useState<string>("");
     // Every tab section has its own "Add filter" button, so keep their elements by tab id.
-    const addFilterButtonRefs = useRef<Record<string, HTMLButtonElement | HTMLDivElement | null>>({});
+    const addFilterButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
     const filterGroupRef = useRef<HTMLDivElement>(null);
 
     const focusTabAddFilterButton = useCallback((tabId: string) => {
@@ -658,7 +655,7 @@ export const useAutomationFiltersByTab = ({
     const setTabAddFilterButtonRefs = useCallback(
         (
             tabId: string,
-            element: HTMLButtonElement | HTMLDivElement | null,
+            element: HTMLButtonElement | null,
             dropdownButtonRef?: MutableRefObject<HTMLElement>,
         ) => {
             if (!element) {

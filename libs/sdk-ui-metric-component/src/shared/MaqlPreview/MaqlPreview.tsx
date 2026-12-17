@@ -118,7 +118,7 @@ function MaqlFragment({
     } & IMaqlFragmentCommonProps
 >) {
     const { category } = expression;
-    if (category && links.indexOf(category) >= 0) {
+    if (category && links.includes(category)) {
         return (
             <a
                 target="_blank"

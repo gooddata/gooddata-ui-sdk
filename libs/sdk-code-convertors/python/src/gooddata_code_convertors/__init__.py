@@ -39,7 +39,6 @@ __all__ = [
     "yaml_parameter_to_declarative",
     "yaml_plugin_to_declarative",
     "yaml_attribute_hierarchy_to_declarative",
-    "yaml_publisher_document_to_declarative",
     "yaml_publisher_document_to_declarative_v2",
     "yaml_publisher_document_template_to_declarative_v2",
     "yaml_publisher_page_template_to_declarative_v2",
@@ -53,7 +52,6 @@ __all__ = [
     "declarative_parameter_to_yaml",
     "declarative_plugin_to_yaml",
     "declarative_attribute_hierarchy_to_yaml",
-    "declarative_publisher_document_to_yaml",
     "declarative_publisher_document_to_yaml_v2",
     "declarative_publisher_document_template_to_yaml_v2",
     "declarative_publisher_page_template_to_yaml_v2",
@@ -63,9 +61,6 @@ __all__ = [
     # Utilities
     "build_afm_execution",
     "build_afm_filters",
-    # Former names of the publisher document converters
-    "yaml_report_document_to_declarative",
-    "declarative_report_to_yaml",
 ]
 
 
@@ -115,11 +110,6 @@ def yaml_plugin_to_declarative(*args) -> dict:
 def yaml_attribute_hierarchy_to_declarative(*args) -> dict:
     """Convert a parsed attribute hierarchy YAML dict to a declarative API dict."""
     return _call("yamlAttributeHierarchyToDeclarative", *args)
-
-
-def yaml_publisher_document_to_declarative(*args) -> dict:
-    """Convert a parsed publisher document YAML dict to a declarative API dict."""
-    return _call("yamlPublisherDocumentToDeclarative", *args)
 
 
 def yaml_publisher_document_to_declarative_v2(document: dict) -> dict:
@@ -185,11 +175,6 @@ def declarative_attribute_hierarchy_to_yaml(*args) -> dict:
     return _call("declarativeAttributeHierarchyToYaml", *args)
 
 
-def declarative_publisher_document_to_yaml(*args) -> dict:
-    """Convert a declarative publisher document dict to YAML format."""
-    return _call("declarativePublisherDocumentToYaml", *args)
-
-
 def declarative_publisher_document_to_yaml_v2(document: dict) -> dict:
     """Convert a publisher document dict stored as version 2 or 3 to YAML.
 
@@ -212,10 +197,6 @@ def declarative_publisher_page_template_to_yaml_v2(template: dict) -> dict:
     Returns {"content": ..., "json": ...}.
     """
     return _call("declarativePublisherPageTemplateToYamlV2", template)
-
-
-yaml_report_document_to_declarative = yaml_publisher_document_to_declarative
-declarative_report_to_yaml = declarative_publisher_document_to_yaml
 
 
 # Validation

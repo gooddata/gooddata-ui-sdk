@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // (C) 2021-2026 GoodData Corporation
 
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 
 import {
     createTigerWorkspaceWithPrefix,

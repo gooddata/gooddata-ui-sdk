@@ -95,7 +95,7 @@ describe("assignIn", () => {
             // oxlint-disable-next-line no-sparse-arrays
             expect(_assignIn({}, [1, , 3])).toEqual({ 0: 1, 1: undefined, 2: 3 });
             expect(_assignIn({}, "ab" as unknown as object)).toEqual({ 0: "a", 1: "b" });
-            expect(_assignIn({}, Object("ab"))).toEqual({ 0: "a", 1: "b" });
+            expect(_assignIn({}, new Object("ab"))).toEqual({ 0: "a", 1: "b" });
             expect(_assignIn({}, new Uint8Array([1, 2]))).toEqual({ 0: 1, 1: 2 });
             expect(_assignIn({}, getArguments(1, 2))).toEqual({ 0: 1, 1: 2 });
             expect(

@@ -1,7 +1,10 @@
-// (C) 2024-2025 GoodData Corporation
+// (C) 2024-2026 GoodData Corporation
+
+@use "../@utils/disabledButton";
 
 .gd-ui-kit-button {
     $root: &;
+    $disabled: "#{$root}--isDisabled";
 
     font-family: var(--gd-font-family);
     gap: var(--gd-spacing-5px);
@@ -18,7 +21,7 @@
     border-top-right-radius: var(--gd-button-borderRadiusTopRight, var(--gd-button-borderRadius));
     border-bottom-right-radius: var(--gd-button-borderRadiusBottomRight, var(--gd-button-borderRadius));
 
-    &:disabled {
+    @include disabledButton.when-disabled($disabled) {
         cursor: default;
     }
 
@@ -126,7 +129,7 @@
             border-color: var(--gd-palette-complementary-9-t90);
             font-weight: 700;
 
-            &:not(&:disabled) {
+            @include disabledButton.when-enabled($disabled) {
                 &:focus-visible,
                 &:hover {
                     background-color: var(--gd-palette-primary-base-d06);
@@ -143,7 +146,7 @@
                 }
             }
 
-            &:disabled {
+            @include disabledButton.when-disabled($disabled) {
                 background-color: var(--gd-palette-primary-disabled);
                 box-shadow: none;
                 border-color: transparent;
@@ -157,7 +160,7 @@
             background-color: var(--gd-palette-complementary-0);
             font-weight: 400;
 
-            &:not(&:disabled) {
+            @include disabledButton.when-enabled($disabled) {
                 &:focus-visible,
                 &:hover {
                     --gd-icon-fill-color: var(--gd-palette-primary-base);
@@ -182,7 +185,7 @@
                 }
             }
 
-            &:disabled {
+            @include disabledButton.when-disabled($disabled) {
                 color: var(--gd-palette-complementary-5);
                 border-color: var(--gd-palette-complementary-4);
                 box-shadow: none;
@@ -198,7 +201,7 @@
             background-color: transparent;
             border-color: transparent;
 
-            &:not(&:disabled) {
+            @include disabledButton.when-enabled($disabled) {
                 &:hover,
                 &:focus-visible,
                 &:active,
@@ -210,7 +213,7 @@
                 }
             }
 
-            &:disabled {
+            @include disabledButton.when-disabled($disabled) {
                 color: var(--gd-palette-complementary-5);
                 text-decoration: none;
             }
@@ -240,7 +243,7 @@
             background-color: transparent;
             border-color: transparent;
 
-            &:not(&:disabled) {
+            @include disabledButton.when-enabled($disabled) {
                 &:hover,
                 &:focus-visible,
                 &:active,
@@ -249,7 +252,7 @@
                 }
             }
 
-            &:disabled {
+            @include disabledButton.when-disabled($disabled) {
                 color: var(--gd-palette-complementary-5);
             }
 
@@ -279,7 +282,7 @@
             background-color: transparent;
             border-color: transparent;
 
-            &:not(&:disabled) {
+            @include disabledButton.when-enabled($disabled) {
                 &:hover,
                 &:focus-visible,
                 &:active,
@@ -291,7 +294,7 @@
                 }
             }
 
-            &:disabled {
+            @include disabledButton.when-disabled($disabled) {
                 color: var(--gd-palette-complementary-5);
             }
 
@@ -310,7 +313,7 @@
             border-color: var(--gd-palette-complementary-9-t90);
             font-weight: 700;
 
-            &:not(&:disabled) {
+            @include disabledButton.when-enabled($disabled) {
                 &:focus-visible,
                 &:hover {
                     border-color: var(--gd-palette-complementary-9-t80);
@@ -328,7 +331,7 @@
                 }
             }
 
-            &:disabled {
+            @include disabledButton.when-disabled($disabled) {
                 background-color: var(--gd-palette-error-disabled);
                 box-shadow: none;
                 border-color: transparent;
@@ -344,7 +347,7 @@
             background-color: transparent;
             border-color: transparent;
 
-            &:not(&:disabled) {
+            @include disabledButton.when-enabled($disabled) {
                 &:hover,
                 &:focus-visible,
                 &:active,
@@ -356,11 +359,14 @@
                 }
             }
 
-            &:disabled {
+            @include disabledButton.when-disabled($disabled) {
                 color: var(--gd-palette-complementary-0);
-                opacity: 0.5;
                 text-decoration: none;
+
+                @include disabledButton.dim-content;
             }
         }
     }
+
+    @include disabledButton.forced-colors($disabled);
 }

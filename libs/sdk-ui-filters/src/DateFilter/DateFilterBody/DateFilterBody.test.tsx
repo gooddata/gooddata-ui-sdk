@@ -1391,7 +1391,7 @@ describe("ExtendedDateFilterBody", () => {
         });
 
         it("cuts a long period title short and shows the whole title on hover", async () => {
-            const longTitle = Array(6).fill("Week long name to show in the option filter").join(" ");
+            const longTitle = new Array(6).fill("Week long name to show in the option filter").join(" ");
             const longPeriod = namedPeriod(longTitle, {
                 granularity: "GDC.time.week",
                 from: "2026-10",

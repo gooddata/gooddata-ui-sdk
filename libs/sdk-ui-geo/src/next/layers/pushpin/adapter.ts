@@ -374,14 +374,14 @@ export const pushpinAdapter: IGeoLayerAdapter<IGeoLayerPushpin, IPushpinLayerOut
 
         const tooltipReferenceMaps = buildTooltipReferenceMaps(dataView);
 
-        return Promise.resolve({
+        return {
             source,
             legend,
             geoData,
             colorStrategy,
             initialViewport,
             tooltipReferenceMaps,
-        });
+        };
     },
 
     syncToMap(layer, map, output, dataView, context): void {

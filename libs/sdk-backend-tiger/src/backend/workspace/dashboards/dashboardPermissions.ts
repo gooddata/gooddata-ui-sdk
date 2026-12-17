@@ -1,4 +1,4 @@
-// (C) 2022-2023 GoodData Corporation
+// (C) 2022-2026 GoodData Corporation
 
 import { type IDashboardPermissions } from "@gooddata/sdk-model";
 
@@ -21,5 +21,5 @@ export function buildDashboardPermissions(
 }
 
 function hasPermission(permissions: Array<TigerDashboardPermissionType>, need: TigerDashboardPermissionType) {
-    return permissions.indexOf(need) >= 0;
+    return permissions.includes(need);
 }

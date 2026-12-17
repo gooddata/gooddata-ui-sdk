@@ -852,9 +852,11 @@ export type ResolvableFilter = Exclude<IDashboardFilter, IMeasureValueFilter>;
  *
  * @remarks
  * A date filter set to a period comes in `filters` as an absolute date filter of the days the period covers,
- * as the dashboard loaded the period, and as the period itself only when its days are not known. In the date
- * filters of `resolvedFilterValues`, the open side of a period is empty, and a period that is not loaded,
- * not valid or shorter than a day has no entry.
+ * as the dashboard loaded the period, and as the period itself only when its days are not known. A period
+ * with a start and no end ends with the period of the execution timestamp of the dashboard or, without one,
+ * with the period of the drill time in the time zone of the executions, unless it starts later. In the date
+ * filters of `resolvedFilterValues`, the open side of any other period is empty, and a period that is not
+ * loaded, not valid or shorter than a day has no entry.
  *
  * @alpha
  */

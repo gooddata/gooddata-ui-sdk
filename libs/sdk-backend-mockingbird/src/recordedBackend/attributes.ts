@@ -53,7 +53,7 @@ export class RecordedAttributes implements IWorkspaceAttributesService {
             throw new UnexpectedResponseError(`No element recordings for df ${objRefToString(ref)}`, 404, {});
         }
 
-        return Promise.resolve(recording.obj);
+        return recording.obj;
     };
 
     public getAttribute = async (ref: ObjRef): Promise<IAttributeMetadataObject> => {
@@ -71,7 +71,7 @@ export class RecordedAttributes implements IWorkspaceAttributesService {
             throw new UnexpectedResponseError(`No attribute recording ${objRefToString(ref)}`, 404, {});
         }
 
-        return Promise.resolve(this.sanitizeAttribute(recording.attribute));
+        return this.sanitizeAttribute(recording.attribute);
     };
 
     public getAttributeByDisplayForm = async (ref: ObjRef): Promise<IAttributeMetadataObject> => {
@@ -89,7 +89,7 @@ export class RecordedAttributes implements IWorkspaceAttributesService {
             throw new UnexpectedResponseError(`No attribute recording ${objRefToString(ref)}`, 404, {});
         }
 
-        return Promise.resolve(this.sanitizeAttribute(recording.attribute));
+        return this.sanitizeAttribute(recording.attribute);
     };
 
     public async getCommonAttributes(attributeRefs: ObjRef[]): Promise<ObjRef[]> {
@@ -100,7 +100,7 @@ export class RecordedAttributes implements IWorkspaceAttributesService {
             throw new UnexpectedResponseError(`No common attributes response set for key ${key}`, 404, {});
         }
 
-        return Promise.resolve(response);
+        return response;
     }
 
     public getCommonAttributesBatch(attributesRefsBatch: ObjRef[][]): Promise<ObjRef[][]> {

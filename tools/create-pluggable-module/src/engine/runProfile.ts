@@ -1,8 +1,8 @@
 // (C) 2026 GoodData Corporation
 
-import { existsSync, readFileSync, writeFileSync } from "fs";
-import { basename, dirname, join } from "path";
-import { fileURLToPath } from "url";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import type {
     IProfileContext,

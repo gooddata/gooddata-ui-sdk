@@ -1,12 +1,21 @@
 // (C) 2026 GoodData Corporation
 
+import { useLayoutEffect, useState } from "react";
+
 import { FloatingPortal } from "@floating-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { useContainingOverlayZIndex } from "../../Overlay/OverlayContext.js";
+import { UiButton } from "../UiButton/UiButton.js";
 
 import { UiModalDialog } from "./UiModalDialog.js";
+
+function RemountedInLayoutEffect() {
+    const [ready, setReady] = useState(false);
+    useLayoutEffect(() => setReady(true), []);
+    return <UiButton key={String(ready)} label="remounted" />;
+}
 
 describe("UiModalDialog", () => {
     it("does not render when isOpen is false", () => {
@@ -119,6 +128,55 @@ describe("UiModalDialog", () => {
             </UiModalDialog>,
         );
         await waitFor(() => expect(screen.getByText("second")).toHaveFocus());
+    });
+
+    it("starts focus on a first button that remounts in a layout effect", async () => {
+        render(
+            <UiModalDialog isOpen onClose={() => {}}>
+                <RemountedInLayoutEffect />
+                <UiButton label="second" />
+            </UiModalDialog>,
+        );
+        await waitFor(() => expect(screen.getByRole("button", { name: "remounted" })).toHaveFocus());
+    });
+
+    it("starts focus on the first enabled element when the first one is disabled", async () => {
+        render(
+            <UiModalDialog isOpen onClose={() => {}}>
+                <UiButton label="disabled" isDisabled />
+                <UiButton label="enabled" />
+            </UiModalDialog>,
+        );
+        await waitFor(() => expect(screen.getByRole("button", { name: "enabled" })).toHaveFocus());
+    });
+
+    it("starts focus on the first enabled element over a disabled one that comes first in tab order", async () => {
+        render(
+            <UiModalDialog isOpen onClose={() => {}}>
+                <UiButton label="enabled" />
+                <UiButton label="disabled" isDisabled tabIndex={1} />
+            </UiModalDialog>,
+        );
+        await waitFor(() => expect(screen.getByRole("button", { name: "enabled" })).toHaveFocus());
+    });
+
+    it("starts focus on the card when every button is disabled", async () => {
+        render(
+            <UiModalDialog isOpen onClose={() => {}}>
+                <UiButton label="disabled" isDisabled />
+            </UiModalDialog>,
+        );
+        await waitFor(() => expect(screen.getByRole("dialog")).toHaveFocus());
+    });
+
+    it("does not start focus on a disabled autofocus target", async () => {
+        render(
+            <UiModalDialog isOpen onClose={() => {}}>
+                <UiButton label="first" />
+                <UiButton label="disabled" isDisabled autoFocus />
+            </UiModalDialog>,
+        );
+        await waitFor(() => expect(screen.getByRole("button", { name: "first" })).toHaveFocus());
     });
 
     it("focuses the first focusable element without an autofocus target", async () => {

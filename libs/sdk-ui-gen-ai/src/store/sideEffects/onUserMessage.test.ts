@@ -5,7 +5,6 @@ import { type Task, runSaga } from "redux-saga";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-    type GenAIPublisherDocumentFormat,
     type IChatConversationContent,
     type IChatConversationError,
     type IChatConversationInteractionStep,
@@ -39,7 +38,6 @@ import {
 import { onUserMessage } from "./onUserMessage.js";
 
 function sentQueryOptions(llmProviderType?: string) {
-    const formats: GenAIPublisherDocumentFormat[] = [];
     const efforts: Array<GenAIChatEffort | undefined> = [];
     const queryBuilder: IChatConversationThreadQuery = {
         withSearchLimit: () => queryBuilder,
@@ -51,10 +49,6 @@ function sentQueryOptions(llmProviderType?: string) {
         withExcludeTags: () => queryBuilder,
         withEffort: (effort) => {
             efforts.push(effort);
-            return queryBuilder;
-        },
-        withPublisherDocumentFormat: (format) => {
-            formats.push(format);
             return queryBuilder;
         },
         stream: () => new ReadableStream({ start: (controller) => controller.close() }),
@@ -97,7 +91,7 @@ function sentQueryOptions(llmProviderType?: string) {
         newMessageAction(makeUserItem({ type: "text", text: "Draft a report" })),
     )
         .toPromise()
-        .then(() => ({ formats, efforts }));
+        .then(() => ({ efforts }));
 }
 
 const SETTINGS: IUserWorkspaceSettings = {
@@ -171,7 +165,6 @@ function setup(text = "How are sales?", current = conversation) {
         withIncludeTags: () => query,
         withExcludeTags: () => query,
         withEffort: () => query,
-        withPublisherDocumentFormat: () => query,
         stream: () => stream,
     };
     const queryContent = vi.fn<(content: IChatConversationContent) => IChatConversationThreadQuery>(
@@ -545,12 +538,6 @@ describe("onUserMessage raw content", () => {
         await test.finish();
 
         expect(test.queryContent).toHaveBeenCalledExactlyOnceWith({ type: "text", text });
-    });
-});
-
-describe("onUserMessage publisher document format", () => {
-    it("asks for aac-v2", async () => {
-        expect((await sentQueryOptions()).formats).toEqual(["aac-v2"]);
     });
 });
 

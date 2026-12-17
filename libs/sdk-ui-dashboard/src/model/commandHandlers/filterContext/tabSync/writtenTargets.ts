@@ -46,6 +46,7 @@ export function writtenFiltersOf(actions: readonly Action[]): IWrittenTabFilters
             if (!action.payload.isWorkingSelectionChange) {
                 addFilters(action.payload.tabLocalIdentifier, [action.payload.filterLocalId]);
             }
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (tabsActions.clearAttributeFiltersSelection.match(action)) {
             addFilters(action.payload.tabLocalIdentifier, action.payload.filterLocalIds);
         } else if (
@@ -78,6 +79,7 @@ export function writtenFiltersOf(actions: readonly Action[]): IWrittenTabFilters
 export function writtenParametersOf(actions: readonly Action[]): IWrittenTabParameters[] {
     const byTab = new Map<string | undefined, ObjRef[]>();
     for (const action of actions.flatMap(unbatched)) {
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (!tabsActions.setParameterRuntimeValues.match(action)) {
             continue;
         }

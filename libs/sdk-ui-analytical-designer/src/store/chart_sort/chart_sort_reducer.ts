@@ -62,6 +62,7 @@ export const chartSortReducer = (
      *
      * Only the config: the open saga stores the opened insight's own `appliedSort` just before this action.
      */
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (openReportFinished.match(action)) {
         return state.sortConfig === defaultChartSortState.sortConfig
             ? state

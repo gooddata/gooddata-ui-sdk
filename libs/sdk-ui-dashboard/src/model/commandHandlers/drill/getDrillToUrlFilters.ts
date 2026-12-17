@@ -20,10 +20,17 @@ import {
     selectEnableFilterValuesResolutionInDrillEvents,
     selectWeekStart,
 } from "../../store/config/configSelectors.js";
+import { selectExecutionTimezone } from "../../store/meta/metaSelectors.js";
+import { selectExecutionTimestamp } from "../../store/ui/uiSelectors.js";
 import { type DashboardContext, type FiltersInfo, type ResolvableFilter } from "../../types/commonTypes.js";
 
 import { resolveFilterValues } from "./common/filterValuesResolver.js";
-import { toPeriodDaysFilter, toPeriodRangeFilter } from "./common/periodFilterValues.js";
+import {
+    executionDay,
+    toPeriodDaysFilter,
+    toPeriodRangeFilter,
+    withOpenEndAt,
+} from "./common/periodFilterValues.js";
 
 export function* getDrillToUrlFiltersWithResolvedValues(
     ctx: DashboardContext,
@@ -39,12 +46,18 @@ export function* getDrillToUrlFiltersWithResolvedValues(
     const widgetFilters = effectiveFilters
         .filter(isDashboardFilterOfAnyType)
         .filter((f) => !isMeasureValueFilter(f));
-    const periods: SagaReturnType<typeof selectCatalogDateRangeParameters> = widgetFilters.some(
+    const loadedPeriods: SagaReturnType<typeof selectCatalogDateRangeParameters> = widgetFilters.some(
         isParameterizedDateFilter,
     )
         ? yield select(selectCatalogDateRangeParameters)
         : [];
     const weekStart: SagaReturnType<typeof selectWeekStart> = yield select(selectWeekStart);
+    const executionTimestamp: SagaReturnType<typeof selectExecutionTimestamp> =
+        yield select(selectExecutionTimestamp);
+    const timezone: SagaReturnType<typeof selectExecutionTimezone> = yield select(selectExecutionTimezone);
+    const day = executionDay(executionTimestamp, timezone, new Date());
+    // the widgets show the periods as the backend reads them on the execution day
+    const periods = loadedPeriods.map((period) => withOpenEndAt(period, weekStart, day));
     const filters = widgetFilters.map((f) =>
         isParameterizedDateFilter(f) ? toPeriodDaysFilter(f, periods, weekStart) : f,
     );

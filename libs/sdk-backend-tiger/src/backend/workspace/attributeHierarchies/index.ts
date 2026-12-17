@@ -112,7 +112,7 @@ export class TigerAttributeHierarchiesService implements IAttributeHierarchiesSe
             return validAttributes.map(toObjRef);
         });
 
-        return Promise.resolve(_uniqBy(result, serializeObjRef));
+        return _uniqBy(result, serializeObjRef);
     };
 
     public getDateHierarchyTemplates(): Promise<IDateHierarchyTemplate[]> {

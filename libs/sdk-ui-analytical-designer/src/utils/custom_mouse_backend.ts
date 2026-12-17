@@ -114,7 +114,7 @@ function getNodesAtOffset(nodes: { [key: string]: HTMLElement }, clientOffset: X
 function getDistance(p1: Partial<XYCoord>, p2: Partial<XYCoord>) {
     const a = p1.x - p2.x;
     const b = p1.y - p2.y;
-    return Math.sqrt(a * a + b * b);
+    return Math.hypot(a, b);
 }
 
 export class TouchBackend implements Backend {

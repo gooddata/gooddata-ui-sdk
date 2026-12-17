@@ -46,7 +46,8 @@ export function unregisterDashboardSource(source: IDashboardSource) {
  * To be called whenever a source's state, or the set of sources, changes.
  */
 export function notifyDashboardSourceChanged() {
-    for (const listener of [...listeners]) {
+    // Snapshot: a listener may subscribe or unsubscribe while being notified.
+    for (const listener of Array.from(listeners)) {
         listener();
     }
 }

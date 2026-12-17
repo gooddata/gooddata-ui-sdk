@@ -93,10 +93,6 @@ import type { FormattingLocale } from "./dateFormatting/defaultDateFormatter.js"
 import { type DateNormalizer } from "./dateFormatting/types.js";
 import { cloneWithSanitizedIds } from "./IdSanitization.js";
 import { visualizationObjectsItemToInsight } from "./InsightConverter.js";
-import {
-    convertPublisherDocumentPart,
-    isPublisherDocumentReportPart,
-} from "./publisherDocumentPartConvertor.js";
 import { convertPublisherDocumentPartV2 } from "./publisherDocumentPartConvertorV2.js";
 
 export function convertChatConversationFromBackend(conversation: AiConversationResponse): IChatConversation {
@@ -336,10 +332,6 @@ function convertMultipartPart(
     locale?: FormattingLocale,
     timezone?: string,
 ): IChatConversationMultipartPart | undefined {
-    // A report part is told by its type as sent, so it converts whether or not the API client lists it.
-    if (isPublisherDocumentReportPart(part)) {
-        return convertPublisherDocumentPart(part);
-    }
     switch (part.type) {
         case "text":
             return {

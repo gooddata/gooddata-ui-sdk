@@ -87,7 +87,7 @@ describe("layout customizer", () => {
 
     it("should ignore errors during transformation", async () => {
         Customizer.customizeFluidLayout(() => {
-            throw Error();
+            throw new Error();
         });
         const transformFn = Customizer.getExistingDashboardTransformFn();
 

@@ -6,6 +6,7 @@ import { type IAccessibilityConfigBase } from "../../typings/accessibility.js";
 import { type IconType } from "../@types/icon.js";
 import { type ThemeColor } from "../@types/themeColors.js";
 import { bem } from "../@utils/bem.js";
+import { useDisabledButton } from "../@utils/useDisabledButton.js";
 import { UiIcon } from "../UiIcon/UiIcon.js";
 import { UiTooltip } from "../UiTooltip/UiTooltip.js";
 
@@ -49,7 +50,7 @@ export const UiTag = forwardRef<HTMLButtonElement, UiTagProps>(function UiTag(
         variant = "solid",
         iconBefore,
         iconBeforeColor,
-        tabIndex,
+        tabIndex = 0,
         deleteTabIndex,
         accessibilityConfig,
         isDisabled,
@@ -64,6 +65,11 @@ export const UiTag = forwardRef<HTMLButtonElement, UiTagProps>(function UiTag(
 ) {
     const [labelRef, setLabelRef] = useState<HTMLSpanElement | null>(null);
     const [hasTooltip, setHasTooltip] = useState(false);
+    const disabledButtonProps = useDisabledButton({
+        isDisabled: isDisabled === true,
+        isEnabledExplicitly: isDisabled === false,
+        onClick,
+    });
     const { ariaLabel, ariaLabelledBy, deleteAriaLabel } = accessibilityConfig ?? {};
 
     useLayoutEffect(() => {
@@ -101,11 +107,9 @@ export const UiTag = forwardRef<HTMLButtonElement, UiTagProps>(function UiTag(
             tabIndex={tabIndex}
             data-testid={dataTestId}
             className={labelClassName}
-            disabled={isDisabled}
-            aria-disabled={isDisabled}
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
-            onClick={onClick}
+            {...disabledButtonProps}
         >
             {labelInner}
         </button>

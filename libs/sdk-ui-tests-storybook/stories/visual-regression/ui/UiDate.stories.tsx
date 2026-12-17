@@ -30,36 +30,36 @@ function UiDateExamples() {
                 </Example>
                 <Example title="Basic date, relative, 1 minute ago">
                     <div>
-                        <UiDate date={new Date().getTime() - 1000 * 60} />
+                        <UiDate date={Date.now() - 1000 * 60} />
                     </div>
                 </Example>
                 <Example title="Basic date, relative, 1 hour ago">
                     <div>
-                        <UiDate date={new Date().getTime() - 1000 * 60 * 60} />
+                        <UiDate date={Date.now() - 1000 * 60 * 60} />
                     </div>
                 </Example>
                 <Example title="Basic date, relative, 1 day ago">
                     <div>
-                        <UiDate date={new Date().getTime() - 1000 * 60 * 60 * 24 + 5000} />
+                        <UiDate date={Date.now() - 1000 * 60 * 60 * 24 + 5000} />
                     </div>
                 </Example>
                 <Example title="Basic date, relative, 1 week ago">
                     <div>
-                        <UiDate date={new Date().getTime() - 1000 * 60 * 60 * 24 * 7} />
+                        <UiDate date={Date.now() - 1000 * 60 * 60 * 24 * 7} />
                     </div>
                 </Example>
 
                 <h3>Relative date disabled</h3>
                 <Example title="Basic date, relative disabled, 1 minute ago">
                     <div>
-                        <UiDate date={new Date().getTime() - 1000 * 60} allowRelative={false} />
+                        <UiDate date={Date.now() - 1000 * 60} allowRelative={false} />
                     </div>
                 </Example>
 
                 <h3>Relative date, small threshold 10s</h3>
                 <Example title="Basic date, relative, 1 sec ago, small threshold">
                     <div>
-                        <UiDate date={new Date().getTime() - 1000} relativeThresholdMs={10000} />
+                        <UiDate date={Date.now() - 1000} relativeThresholdMs={10000} />
                     </div>
                 </Example>
             </div>

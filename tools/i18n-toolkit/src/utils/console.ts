@@ -2,7 +2,7 @@
 
 // oxlint-disable eslint-js/no-console
 
-import * as path from "path";
+import * as path from "node:path";
 
 import chalk from "chalk";
 

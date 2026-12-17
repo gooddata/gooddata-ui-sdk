@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { readFileSync } from "fs";
+import { readFileSync } from "node:fs";
 
 /**
  * @internal

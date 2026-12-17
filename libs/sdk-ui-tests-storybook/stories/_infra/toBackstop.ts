@@ -1,7 +1,7 @@
 // (C) 2025-2026 GoodData Corporation
 
-import path from "path";
-import { fileURLToPath } from "url";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import fg from "fast-glob";
 
@@ -86,7 +86,7 @@ async function processStoryFile(file: string): Promise<IStoryInfo[]> {
 
         return Object.entries(storiesFromFile)
             .filter(([exportName]) => exportName !== "default")
-            .map(([exportName, story]) => {
+            .flatMap(([exportName, story]) => {
                 const { name, parameters } = story;
 
                 if (parameters === undefined)
@@ -119,8 +119,7 @@ async function processStoryFile(file: string): Promise<IStoryInfo[]> {
                 }
 
                 return [];
-            })
-            .flat();
+            });
     } catch (error) {
         console.error(`Error processing story file ${file}:`, error);
         return [];

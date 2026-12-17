@@ -15,9 +15,6 @@ export type {
     AacParameter,
     AacPlugin,
     AacQuery,
-    AacPublisherDocument,
-    AacPublisherPageLayout,
-    AacPublisherDocumentTemplate,
     AacPublisherDocumentV2,
     AacPublisherDocumentTemplateV2,
     AacPublisherPageTemplateV2,
@@ -39,21 +36,6 @@ export {
     type DashboardTab,
     BucketsType,
 } from "./types.js";
-export {
-    yamlPublisherDocumentToDeclarative,
-    yamlPublisherPageLayoutToDeclarative,
-    yamlPublisherPageLayoutToDefinition,
-    yamlPublisherDocumentToDefinition,
-    yamlPublisherDocumentTemplateToDefinition,
-} from "./to/yamlPublisherDocumentToDeclarative.js";
-export {
-    declarativePublisherPageLayoutToYaml,
-    declarativePublisherDocumentToYaml,
-    publisherDocumentDefinitionToYaml,
-    publisherPageLayoutDefinitionToYaml,
-    publisherDocumentPageToAacPage,
-    publisherDocumentTemplateDefinitionToYaml,
-} from "./from/declarativePublisherDocumentToYaml.js";
 export {
     yamlPublisherDocumentToDeclarativeV2,
     yamlPublisherDocumentTemplateToDeclarativeV2,

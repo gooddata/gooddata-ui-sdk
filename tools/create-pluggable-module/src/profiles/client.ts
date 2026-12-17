@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
-import { existsSync } from "fs";
-import { join, resolve, sep } from "path";
+import { existsSync } from "node:fs";
+import { join, resolve, sep } from "node:path";
 
 import {
     computeDevPort,

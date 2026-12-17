@@ -183,10 +183,10 @@ describe.each([
         [expSlice, expPrevLine, expPrevChar] = getTextSlice(lines, exp, expPrevLine, expPrevChar);
         [recSlice, recPrevLine, recPrevChar] = getTextSlice(lines, rec, recPrevLine, recPrevChar);
         if (!expSlice) expSlice = "**should not exist**";
-        it(`semantic token ${(i / chunkSize) | 0} \\ ${expSlice} \\ texts equal`, () => {
+        it(`semantic token ${Math.trunc(i / chunkSize)} \\ ${expSlice} \\ texts equal`, () => {
             expect(recSlice).toEqual(expSlice);
         });
-        it(`semantic token ${(i / chunkSize) | 0} \\ ${expSlice} \\ tokens equal`, () => {
+        it(`semantic token ${Math.trunc(i / chunkSize)} \\ ${expSlice} \\ tokens equal`, () => {
             expect(rec).toEqual(exp);
         });
     }

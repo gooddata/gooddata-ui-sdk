@@ -22,9 +22,6 @@ import type {
     PublisherDocumentV2,
     PublisherPageTemplateV2,
     Query,
-    Report,
-    ReportPageLayout,
-    ReportTemplate,
     Section,
     Visualisation,
 } from "@gooddata/sdk-code-schemas/v1";
@@ -51,12 +48,6 @@ export type AacParameter = Parameter;
 export type AacPlugin = Plugin;
 /** @public */
 export type AacQuery = Query;
-/** @alpha */
-export type AacPublisherDocument = Report;
-/** @alpha */
-export type AacPublisherPageLayout = ReportPageLayout;
-/** @alpha */
-export type AacPublisherDocumentTemplate = ReportTemplate;
 /** @alpha */
 export type AacPublisherDocumentV2 = PublisherDocumentV2;
 /** @alpha */

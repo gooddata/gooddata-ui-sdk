@@ -3,6 +3,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectUnavailable } from "../../../test/disabledButtonContract.test.utils.js";
+
 import { type IUiStackedDisclosureProps, UiStackedDisclosure } from "./UiStackedDisclosure.js";
 
 function renderDisclosure(props: Partial<IUiStackedDisclosureProps> = {}) {
@@ -58,6 +60,22 @@ describe("UiStackedDisclosure", () => {
             <UiStackedDisclosure expandLabel="2 more examples" collapseLabel="Show fewer">
                 <button type="button">First</button>
                 <button type="button" tabIndex={-1}>
+                    Second
+                </button>
+                <button type="button">Third</button>
+            </UiStackedDisclosure>,
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "2 more examples" }));
+
+        expect(screen.getByText("Third")).toHaveFocus();
+    });
+
+    it("skips a revealed item that is disabled", () => {
+        render(
+            <UiStackedDisclosure expandLabel="2 more examples" collapseLabel="Show fewer">
+                <button type="button">First</button>
+                <button type="button" aria-disabled="true">
                     Second
                 </button>
                 <button type="button">Third</button>
@@ -143,6 +161,6 @@ describe("UiStackedDisclosure", () => {
         const root = screen.getByTestId("disclosure");
         expect(root).toHaveAttribute("aria-busy", "true");
         expect(root).not.toHaveAttribute("inert");
-        expect(screen.getByRole("button", { name: "2 more examples" })).toBeDisabled();
+        expectUnavailable(screen.getByRole("button", { name: "2 more examples" }));
     });
 });

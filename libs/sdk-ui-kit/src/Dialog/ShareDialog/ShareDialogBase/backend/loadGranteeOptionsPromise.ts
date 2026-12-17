@@ -1,4 +1,4 @@
-// (C) 2021-2025 GoodData Corporation
+// (C) 2021-2026 GoodData Corporation
 
 import { type IntlShape } from "react-intl";
 
@@ -33,7 +33,7 @@ const createErrorOption = (intl: IntlShape): ISelectErrorOption[] => {
 };
 
 const matchAllGroupQueryString = (query: string, allGroupLabel: string): boolean => {
-    return allGroupLabel.toLocaleLowerCase().indexOf(query.toLocaleLowerCase()) > -1;
+    return allGroupLabel.toLocaleLowerCase().includes(query.toLocaleLowerCase());
 };
 
 /**

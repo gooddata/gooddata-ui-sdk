@@ -31,7 +31,7 @@ describe("completion resolve tests", () => {
         const items: CompletionItem[] = list.items;
         expect(items.length).not.toBe(0);
 
-        const labels = items.filter((item) => item.label.indexOf("label") >= 0);
+        const labels = items.filter((item) => item.label.includes("label"));
         expect(labels[0].label).toBe("label title");
         expect(labels[0].kind).toBe(13);
     });
@@ -41,8 +41,8 @@ describe("completion resolve tests", () => {
         const items: CompletionItem[] = list.items;
         expect(items.length).not.toBe(0);
 
-        const facts = items.filter((item) => item.label.indexOf("fact") >= 0);
-        const metrics = items.filter((item) => item.label.indexOf("measure") >= 0);
+        const facts = items.filter((item) => item.label.includes("fact"));
+        const metrics = items.filter((item) => item.label.includes("measure"));
 
         expect(facts[0].label).toBe("fact title");
         expect(facts[0].kind).toBe(5);
@@ -846,9 +846,7 @@ function stringToCompletionItem(label: string, insertText?: string, range?: Rang
 describe("all MAQL tokens either have custom descriptions or are not suggested", () => {
     const vocabulary = new Vocabulary(MaqlLexer.literalNames, MaqlLexer.symbolicNames);
     it.each(
-        Array(vocabulary.maxTokenType)
-            .fill(1)
-            .map((v, i) => [vocabulary.getSymbolicName(v + i), v + i]),
+        new Array(vocabulary.maxTokenType).fill(1).map((v, i) => [vocabulary.getSymbolicName(v + i), v + i]),
     )(`%s token`, (_name: string | null, idx: number) => {
         const desc = descriptions.filter((desc) => desc.triggerTokenId === idx);
         // Token should either be ignored or have descriptions

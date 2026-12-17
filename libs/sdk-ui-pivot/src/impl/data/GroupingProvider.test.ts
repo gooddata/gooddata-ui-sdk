@@ -40,7 +40,7 @@ describe("DefaultGroupingProvider", () => {
             twoAttributesTwoMeasuresEvenGroups.columnIds,
         );
 
-        const falses = Array(twoAttributesTwoMeasuresEvenGroups.rowData.length).fill(false);
+        const falses = new Array(twoAttributesTwoMeasuresEvenGroups.rowData.length).fill(false);
         const firstColumnId = twoAttributesTwoMeasuresEvenGroups.columnIds[0];
         const secondColumnId = twoAttributesTwoMeasuresEvenGroups.columnIds[1];
         expectBoundaries(groupingProvider, falses);

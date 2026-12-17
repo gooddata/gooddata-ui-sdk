@@ -36,8 +36,11 @@ export class InMemoryPaging implements IElementsQueryResult {
             return this;
         }
 
-        return Promise.resolve(
-            new InMemoryPaging(this.allItems, this.limit, this.offset + this.items.length, this.numberFormat),
+        return new InMemoryPaging(
+            this.allItems,
+            this.limit,
+            this.offset + this.items.length,
+            this.numberFormat,
         );
     }
 
@@ -46,18 +49,16 @@ export class InMemoryPaging implements IElementsQueryResult {
             return this;
         }
 
-        return Promise.resolve(
-            new InMemoryPaging(this.allItems, this.limit, pageIndex * this.limit, this.numberFormat),
-        );
+        return new InMemoryPaging(this.allItems, this.limit, pageIndex * this.limit, this.numberFormat);
     }
 
     public async all(): Promise<IAttributeElement[]> {
-        return Promise.resolve([...this.allItems]);
+        return [...this.allItems];
     }
 
     public async allSorted(
         compareFn: (a: IAttributeElement, b: IAttributeElement) => number,
     ): Promise<IAttributeElement[]> {
-        return Promise.resolve([...this.allItems].sort(compareFn));
+        return [...this.allItems].sort(compareFn);
     }
 }

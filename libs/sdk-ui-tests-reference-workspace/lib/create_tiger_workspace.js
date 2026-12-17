@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // (C) 2021-2026 GoodData Corporation
 
-import fs from "fs";
+import { appendFile } from "node:fs";
 
 import "../scripts/env.js";
 import {
@@ -87,7 +87,7 @@ async function main() {
             1000,
         );
 
-        fs.appendFile(".env", `\nTEST_WORKSPACE_ID=${testReferenceWorkspaceId}`, () => {
+        appendFile(".env", `\nTEST_WORKSPACE_ID=${testReferenceWorkspaceId}`, () => {
             log(`TEST_WORKSPACE_ID ${testReferenceWorkspaceId} added to the .env file\n`);
         });
 
@@ -107,7 +107,7 @@ async function main() {
                 "TIGER",
                 testReferenceWorkspaceId,
             );
-            fs.appendFile(".env", `\nTEST_CHILD_WORKSPACE_ID=${testChildReferenceWorkspaceId}`, () => {
+            appendFile(".env", `\nTEST_CHILD_WORKSPACE_ID=${testChildReferenceWorkspaceId}`, () => {
                 log("TEST_CHILD_WORKSPACE_ID are added to the .env file\n");
             });
             log("Exporting metadata objects identifiers to local TypeScript file\n");

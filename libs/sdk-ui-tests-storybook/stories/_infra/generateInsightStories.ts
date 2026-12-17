@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 
 import { keyBy } from "lodash-es";
 import { format } from "oxfmt";

@@ -651,10 +651,6 @@
         "text": "The document is unavailable.",
         "crowdinContext": "Shown in place of the document card in the chat when the document the assistant created can no longer be loaded."
     },
-    "gd.gen-ai.publisherDocument.previousVersion": {
-        "text": "This document was made in the previous version of Reports and can't be opened here.",
-        "crowdinContext": "Shown in place of the document card in the chat when the assistant made the document in the previous version of Reports, which the workspace no longer uses. Reports is the product name."
-    },
     "gd.gen-ai.alert-proposal.summary.trigger": {
         "text": "Trigger",
         "crowdinContext": "Trigger title for alert in alert proposal dialog."

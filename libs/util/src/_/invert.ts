@@ -49,7 +49,7 @@ const nativeObjectToString = Object.prototype.toString;
  */
 export function _invert(object: object): _Dictionary<string> {
     const result: Record<PropertyKey, string> = {};
-    const source = Object(object) as Record<string, unknown>;
+    const source = new Object(object) as Record<string, unknown>;
 
     for (const key of _keys(object)) {
         const value = source[key] as { toString?: unknown } | null | undefined;

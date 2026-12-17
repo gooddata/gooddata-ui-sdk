@@ -37,7 +37,7 @@ type LimitBreakMapping<TValue> = { [T in CrosstabulationLimitType]: TValue };
 const limitBreakTypeFlags: LimitBreakMapping<number> = {
     "xtab-rows": 1 << 2,
     "xtab-columns": 1 << 1,
-    "xtab-cells": 1 << 0,
+    "xtab-cells": 1,
 };
 
 /**

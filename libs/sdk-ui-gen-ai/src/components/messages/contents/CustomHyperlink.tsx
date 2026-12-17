@@ -39,7 +39,6 @@ export function CustomHyperlinkComponent({
         isLinkEnabled,
         canManage,
         canAnalyze,
-        canCreateDocument,
         allowedExternalLinkPrefixes,
         onExternalLinkHandler,
     } = useConfig();
@@ -125,15 +124,11 @@ export function CustomHyperlinkComponent({
     if (parsedRef.type === "visualization" && !canManageVisualisations) {
         return text;
     }
-    if ((parsedRef.type === "report" || parsedRef.type === "document") && !reportsAppEnabled) {
-        return text;
-    }
-    if (parsedRef.type === "report" && !canCreateDocument) {
+    if (parsedRef.type === "document" && !reportsAppEnabled) {
         return text;
     }
 
-    const policyType = parsedRef.type === "report" ? "document" : (parsedRef.type as GenAIObjectType);
-    if (isLinkEnabled?.(policyType) === false) {
+    if (isLinkEnabled?.(parsedRef.type as GenAIObjectType) === false) {
         return text;
     }
 
@@ -234,10 +229,8 @@ const getItemUrl = (workspaceId: string, id: string, objectType: string) => {
             return `/workspace/${workspaceId}/dashboards/#/dashboard/${id}`;
         case "metric":
             return `/workspace/${workspaceId}/metrics/metric/${id}`;
-        case "report":
-            return getPublisherDocumentHref(workspaceId, id, "aac-v1");
         case "document":
-            return getPublisherDocumentHref(workspaceId, id, "aac-v2");
+            return getPublisherDocumentHref(workspaceId, id);
         default:
             return null;
     }

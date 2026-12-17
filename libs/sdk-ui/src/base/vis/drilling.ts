@@ -145,7 +145,7 @@ function convertToEmpty(attributeItem: IResultAttributeHeader) {
     // because there is now some special ui value (from example "(empty value)") which is not
     // valid for this case
     const values = ["", null] as Array<any>;
-    const isEmpty = values.indexOf(attributeHeaderItem.uri) >= 0;
+    const isEmpty = values.includes(attributeHeaderItem.uri);
 
     return {
         ...attributeItem,

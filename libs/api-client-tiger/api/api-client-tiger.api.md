@@ -5719,9 +5719,11 @@ export { AiExplorerSummary }
 export { AiExplorerSummary as GenAiApiExplorerSummary }
 
 // @public (undocumented)
-export interface AiExplorerTags {
+interface AiExplorerTags {
     'tags': Array<string>;
 }
+export { AiExplorerTags }
+export { AiExplorerTags as GenAiApiExplorerTags }
 
 // @public (undocumented)
 export interface AiFeedback {
@@ -45355,7 +45357,9 @@ export class ObservabilityAi extends AiBaseAPI implements ObservabilityAiInterfa
 }
 
 // @public
-export function ObservabilityAi_AddOrganizationConversationTag(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiAddOrganizationConversationTagRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerTags>;
+function ObservabilityAi_AddOrganizationConversationTag(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiAddOrganizationConversationTagRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiExplorerTags>;
+export { ObservabilityAi_AddOrganizationConversationTag as GenAiApi_AddOrganizationConversationTag }
+export { ObservabilityAi_AddOrganizationConversationTag }
 
 // @public
 function ObservabilityAi_GetObservabilityOverview(axios: AxiosInstance, basePath: string, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiObservabilityOverviewResponse>;
@@ -45386,13 +45390,17 @@ export { ObservabilityAi_ListOrganizationConversations }
 export function ObservabilityAi_ListOrganizationConversationSteps(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiListOrganizationConversationStepsRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<AiInteractionStepListResponse>;
 
 // @public
-export function ObservabilityAi_RemoveOrganizationConversationTag(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiRemoveOrganizationConversationTagRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<void>;
+function ObservabilityAi_RemoveOrganizationConversationTag(axios: AxiosInstance, basePath: string, requestParameters: ObservabilityAiRemoveOrganizationConversationTagRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): AxiosPromise<void>;
+export { ObservabilityAi_RemoveOrganizationConversationTag as GenAiApi_RemoveOrganizationConversationTag }
+export { ObservabilityAi_RemoveOrganizationConversationTag }
 
 // @public
-export interface ObservabilityAiAddOrganizationConversationTagRequest {
+interface ObservabilityAiAddOrganizationConversationTagRequest {
     readonly aiAddTagRequest: AiAddTagRequest;
     readonly conversationId: string;
 }
+export { ObservabilityAiAddOrganizationConversationTagRequest as GenAiApiAddOrganizationConversationTagRequest }
+export { ObservabilityAiAddOrganizationConversationTagRequest }
 
 // @public
 export function ObservabilityAiAxiosParamCreator_AddOrganizationConversationTag(conversationId: string, aiAddTagRequest: AiAddTagRequest, options?: AxiosRequestConfig, configuration?: AiConfiguration): Promise<AiRequestArgs>;
@@ -45488,10 +45496,12 @@ export interface ObservabilityAiListOrganizationConversationStepsRequest {
 }
 
 // @public
-export interface ObservabilityAiRemoveOrganizationConversationTagRequest {
+interface ObservabilityAiRemoveOrganizationConversationTagRequest {
     readonly conversationId: string;
     readonly tag: string;
 }
+export { ObservabilityAiRemoveOrganizationConversationTagRequest as GenAiApiRemoveOrganizationConversationTagRequest }
+export { ObservabilityAiRemoveOrganizationConversationTagRequest }
 
 // @public
 export interface OGCAPIFeaturesApiGetCollectionItemsRequest {

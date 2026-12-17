@@ -65,8 +65,7 @@ export function AutomationParameter({
         : { mode: "commit", onCommit: submit };
 
     if (isReadOnly) {
-        // `isDisabled` renders a real disabled button — unfocusable, so keyboard users can't edit or
-        // delete. No lock icon/tooltip: unlike author-`READONLY` this chip is only frozen because
+        // No lock icon/tooltip: unlike author-`READONLY` this chip is only frozen because
         // persistence is off, so it must not read as author-locked.
         return (
             <UiChip

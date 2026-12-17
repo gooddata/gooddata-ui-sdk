@@ -79,7 +79,7 @@ export function useCompletion(
                 options,
                 from,
                 validFor: (text) => {
-                    return !!options.find((opt) => opt.label.includes(text));
+                    return options.some((opt) => opt.label.includes(text));
                 },
             };
         },

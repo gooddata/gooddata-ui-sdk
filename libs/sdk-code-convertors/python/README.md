@@ -63,7 +63,9 @@ to trip over).
 - `yaml_parameter_to_declarative`
 - `yaml_plugin_to_declarative`
 - `yaml_attribute_hierarchy_to_declarative`
-- `yaml_publisher_document_to_declarative`
+- `yaml_publisher_document_to_declarative_v2`
+- `yaml_publisher_document_template_to_declarative_v2`
+- `yaml_publisher_page_template_to_declarative_v2`
 
 ### Declarative API -> YAML
 
@@ -75,7 +77,9 @@ to trip over).
 - `declarative_parameter_to_yaml`
 - `declarative_plugin_to_yaml`
 - `declarative_attribute_hierarchy_to_yaml`
-- `declarative_publisher_document_to_yaml`
+- `declarative_publisher_document_to_yaml_v2`
+- `declarative_publisher_document_template_to_yaml_v2`
+- `declarative_publisher_page_template_to_yaml_v2`
 
 ### Utilities
 

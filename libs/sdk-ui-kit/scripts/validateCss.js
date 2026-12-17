@@ -1,5 +1,6 @@
-// (C) 2024 GoodData Corporation
-import path from "path";
+// (C) 2024-2026 GoodData Corporation
+
+import path from "node:path";
 
 import { validateThemingInCssFile } from "@gooddata/sdk-ui-theme-provider/node";
 

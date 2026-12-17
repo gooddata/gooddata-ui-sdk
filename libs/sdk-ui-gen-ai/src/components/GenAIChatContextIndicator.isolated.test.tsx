@@ -144,7 +144,7 @@ describe("GenAIChatContextIndicator", () => {
             where: "view.publisherDocument",
         };
         state = makeState(
-            { view: { publisherDocument: { ref: publisherDocument.ref, title: publisherDocument.title } } },
+            { view: { publisherDocumentV2: { ref: publisherDocument.ref, title: publisherDocument.title } } },
             { activated: true, publisherDocument },
         );
 
@@ -173,7 +173,7 @@ describe("GenAIChatContextIndicator", () => {
             where: "view.publisherDocument",
         };
         state = makeState(
-            { view: { publisherDocument: { title: publisherDocument.title } } },
+            { view: { publisherDocumentV2: { title: publisherDocument.title } } },
             { activated: true, publisherDocument },
         );
 
@@ -201,7 +201,7 @@ describe("GenAIChatContextIndicator", () => {
             where: "view.publisherDocument",
         };
         state = makeState(
-            { view: { publisherDocument: { ref: publisherDocument.ref, title: publisherDocument.title } } },
+            { view: { publisherDocumentV2: { ref: publisherDocument.ref, title: publisherDocument.title } } },
             { activated: true, publisherDocument },
         );
 
@@ -314,7 +314,7 @@ describe("GenAIChatContextIndicator", () => {
             where: "view.publisherDocument",
         };
         state = makeState(
-            { view: { publisherDocument: { ref: idRef("q2", "report"), title: "Q2 Report" } } },
+            { view: { publisherDocumentV2: { ref: idRef("q2", "report"), title: "Q2 Report" } } },
             { activated: true, publisherDocument: openDocument },
         );
 

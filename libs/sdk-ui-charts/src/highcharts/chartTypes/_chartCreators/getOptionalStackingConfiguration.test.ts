@@ -129,11 +129,11 @@ describe("getOptionalStackingConfiguration", () => {
             "should return series config with %s stacking",
             (type: StackingType, chartConfig: IChartConfig) => {
                 const chartOptions = { yAxes: [{ label: "" }] };
-                const config = { series: Array(2).fill({ yAxis: 0 }) };
+                const config = { series: new Array(2).fill({ yAxis: 0 }) };
 
                 const result = getStackMeasuresConfiguration(chartOptions, config, chartConfig);
                 expect(result).toEqual({
-                    series: Array(2).fill({
+                    series: new Array(2).fill({
                         yAxis: 0,
                         stack: 0,
                         stacking: type,
@@ -144,7 +144,7 @@ describe("getOptionalStackingConfiguration", () => {
 
         it('should "stackMeasuresToPercent" always overwrite "stackMeasures" setting', () => {
             const chartOptions = { yAxes: [{ label: "" }] };
-            const config = { series: Array(2).fill({ yAxis: 0 }) };
+            const config = { series: new Array(2).fill({ yAxis: 0 }) };
             const chartConfig = {
                 stackMeasures: true,
                 stackMeasuresToPercent: true,
@@ -152,7 +152,7 @@ describe("getOptionalStackingConfiguration", () => {
 
             const result = getStackMeasuresConfiguration(chartOptions, config, chartConfig);
             expect(result).toEqual({
-                series: Array<ISeriesItem>(2).fill({
+                series: new Array<ISeriesItem>(2).fill({
                     yAxis: 0,
                     stack: 0,
                     stacking: "percent",
@@ -178,19 +178,19 @@ describe("getOptionalStackingConfiguration", () => {
                         },
                     },
                 ],
-                series: [...Array(2).fill({ yAxis: 0 }), ...Array(2).fill({ yAxis: 1 })],
+                series: [...new Array(2).fill({ yAxis: 0 }), ...new Array(2).fill({ yAxis: 1 })],
             };
             const chartConfig = { stackMeasures: true };
 
             const result = getStackMeasuresConfiguration(chartOptions, config, chartConfig);
             const expectedConfiguration: IStackMeasuresConfig = {
                 series: [
-                    ...Array<ISeriesItem>(2).fill({
+                    ...new Array<ISeriesItem>(2).fill({
                         yAxis: 0, // primary Y axis
                         stack: 0,
                         stacking: "normal",
                     }),
-                    ...Array<ISeriesItem>(2).fill({
+                    ...new Array<ISeriesItem>(2).fill({
                         yAxis: 1, // secondary Y axis
                         // stack is reset for secondary Y axis
                         stack: null,
@@ -198,7 +198,7 @@ describe("getOptionalStackingConfiguration", () => {
                         stacking: "normal",
                     }),
                 ],
-                yAxis: Array(2).fill({
+                yAxis: new Array(2).fill({
                     title: {
                         text: "",
                     },
@@ -298,7 +298,7 @@ describe("getOptionalStackingConfiguration", () => {
                         stacking: "normal",
                     },
                 ],
-                yAxis: Array(2).fill({
+                yAxis: new Array(2).fill({
                     stackLabels: { enabled: true },
                 }),
             };
@@ -327,7 +327,7 @@ describe("getOptionalStackingConfiguration", () => {
                 const { yAxis }: any = getStackMeasuresConfiguration(chartOptions, config, chartConfig);
 
                 expect(yAxis).toEqual(
-                    Array(1).fill({
+                    new Array(1).fill({
                         stackLabels: { enabled: Boolean(stackingResult) },
                     }),
                 );
@@ -798,7 +798,7 @@ describe("getOptionalStackingConfiguration", () => {
             const chartOptions = {
                 yAxes: [{ label: "" }],
                 data: {
-                    series: Array(2).fill({ yAxis: 0 }),
+                    series: new Array(2).fill({ yAxis: 0 }),
                 },
             };
             const chartConfig = {
@@ -816,7 +816,7 @@ describe("getOptionalStackingConfiguration", () => {
                     { label: "", opposite: true },
                 ],
                 data: {
-                    series: Array(2).fill({ yAxis: 0 }),
+                    series: new Array(2).fill({ yAxis: 0 }),
                 },
             };
             const chartConfig = {
@@ -833,7 +833,7 @@ describe("getOptionalStackingConfiguration", () => {
                 type: VisualizationTypes.COMBO,
                 yAxes: [{ label: "", opposite: false }],
                 data: {
-                    series: Array(2).fill({ yAxis: 0 }),
+                    series: new Array(2).fill({ yAxis: 0 }),
                 },
             };
             const chartConfig: IChartConfig = {

@@ -1106,7 +1106,7 @@ export function isVisualization(obj: unknown): obj is IVisualization {
 export function isAttributeElementsArray(
     attributeElements: AttributeElements,
 ): attributeElements is string[] {
-    return attributeElements !== undefined && attributeElements instanceof Array;
+    return Array.isArray(attributeElements);
 }
 
 export function isAttributeElementsByRef(

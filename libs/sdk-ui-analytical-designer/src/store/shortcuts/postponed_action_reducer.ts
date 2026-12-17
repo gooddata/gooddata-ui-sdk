@@ -25,12 +25,15 @@ export function postponedActionLeafReducer(
     state: IPostponedActionState | undefined,
     action: Action,
 ): IPostponedActionState | undefined {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (shortcutPostponed.match(action)) {
         return action.payload.postponedAction;
     }
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (metricShortcutApplied.match(action)) {
         return action.payload.postponedAction;
     }
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (metricOverTimeShortcutApplied.match(action)) {
         return action.payload.postponedAction;
     }

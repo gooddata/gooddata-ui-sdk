@@ -1,5 +1,6 @@
-// (C) 2020-2025 GoodData Corporation
-import * as path from "path";
+// (C) 2020-2026 GoodData Corporation
+
+import * as path from "node:path";
 
 import { type CatalogRecording } from "../recordings/catalog.js";
 

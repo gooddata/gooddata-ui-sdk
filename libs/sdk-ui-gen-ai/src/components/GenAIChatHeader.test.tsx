@@ -61,7 +61,10 @@ describe("New conversation", () => {
         const { store, dispatch } = renderHeader(true);
         const outgoing = store.getState().messages.conversationsData["local-id"];
 
-        expect(screen.getByRole("button", { name: "New conversation" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "New conversation" })).not.toHaveAttribute(
+            "aria-disabled",
+            "true",
+        );
         fireEvent.click(screen.getByRole("button", { name: "New conversation" }));
 
         expect(dispatch).toHaveBeenCalledExactlyOnceWith(startNewConversationAction());
@@ -75,13 +78,19 @@ describe("New conversation", () => {
         expect(store.getState().messages.currentConversation?.localId).not.toBe("local-id");
         expect(store.getState().messages.conversationsData["local-id"]).toEqual(outgoing);
         expect(outgoing.asyncProcess).toBe("evaluating");
-        expect(screen.getByRole("button", { name: "New conversation" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "New conversation" })).toHaveAttribute(
+            "aria-disabled",
+            "true",
+        );
     });
 
     it("remains disabled for an empty conversation", () => {
         const { dispatch } = renderHeader(false);
 
-        expect(screen.getByRole("button", { name: "New conversation" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "New conversation" })).toHaveAttribute(
+            "aria-disabled",
+            "true",
+        );
         fireEvent.click(screen.getByRole("button", { name: "New conversation" }));
 
         expect(dispatch).not.toHaveBeenCalled();

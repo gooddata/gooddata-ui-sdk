@@ -160,7 +160,7 @@ describe("PluggableGeoAreaChart", () => {
                 ])
                 .properties({
                     controls: {
-                        center: { lat: 40.71, lng: -74.0 },
+                        center: { lat: 40.71, lng: -74 },
                         zoom: 3,
                     },
                 }),
@@ -201,7 +201,7 @@ describe("PluggableGeoAreaChart", () => {
                 ])
                 .properties({
                     controls: {
-                        center: { lat: 40.71, lng: -74.0 },
+                        center: { lat: 40.71, lng: -74 },
                         zoom: 3,
                         legend: {
                             enabled: false,
@@ -267,7 +267,7 @@ describe("PluggableGeoAreaChart", () => {
                     visualizationProperties: {
                         controls: {
                             viewport: { area: viewportArea },
-                            center: { lat: 40.71, lng: -74.0 },
+                            center: { lat: 40.71, lng: -74 },
                             zoom: 3,
                         },
                     },
@@ -281,7 +281,7 @@ describe("PluggableGeoAreaChart", () => {
                     .properties({
                         controls: {
                             viewport: { area: viewportArea },
-                            center: { lat: 40.71, lng: -74.0 },
+                            center: { lat: 40.71, lng: -74 },
                             zoom: 3,
                         },
                     }),

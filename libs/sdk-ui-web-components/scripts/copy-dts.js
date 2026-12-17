@@ -1,7 +1,7 @@
 // (C) 2022-2026 GoodData Corporation
 
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 
 // Create the directory structure if it doesn't exist
 const ensureDirectoryExists = (dirPath) => {

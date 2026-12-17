@@ -256,7 +256,7 @@ describe("PluggableApplicationRenderer", () => {
         const payload = {
             question: "Summarize",
             agentId: "agent-1",
-            userContext: { view: { publisherDocument: { title: "Draft" } } },
+            userContext: { view: { publisherDocumentV2: { title: "Draft" } } },
             appendToChat: true,
             replaceUserContext: true,
             effort: "HIGH" as const,
@@ -311,7 +311,7 @@ describe("PluggableApplicationRenderer", () => {
             maxHeight: 420,
             embedded: true,
             disabled: false,
-            userContext: { view: { publisherDocument: { title: "Draft" } } },
+            userContext: { view: { publisherDocumentV2: { title: "Draft" } } },
             userContextLoading: true,
         };
         render(

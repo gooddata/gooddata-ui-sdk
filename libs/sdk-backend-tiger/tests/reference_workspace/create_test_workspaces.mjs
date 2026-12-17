@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // (C) 2022-2026 GoodData Corporation
 
-import fs from "fs";
+import fs from "node:fs";
 
 import dotenv from "dotenv";
 

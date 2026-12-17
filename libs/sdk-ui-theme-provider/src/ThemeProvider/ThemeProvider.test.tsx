@@ -95,9 +95,7 @@ describe("ThemeProvider", () => {
         );
 
         const themeElement = document.getElementById("gdc-theme-properties");
-        expect(
-            themeElement && themeElement.innerHTML.indexOf("--gd-button-borderRadius: 15px;") > -1,
-        ).toEqual(true);
+        expect(themeElement?.innerHTML).toContain("--gd-button-borderRadius: 15px;");
     });
 
     it("should use theme modifier if provided after load", async () => {
@@ -118,9 +116,7 @@ describe("ThemeProvider", () => {
         );
 
         const themeElement = document.getElementById("gdc-theme-properties");
-        expect(
-            themeElement && themeElement.innerHTML.indexOf("--gd-button-borderRadius: 15px;") > -1,
-        ).toEqual(true);
+        expect(themeElement?.innerHTML).toContain("--gd-button-borderRadius: 15px;");
     });
 
     it("should not load the theme and not set the properties if backend is missing", async () => {
@@ -235,9 +231,7 @@ describe("ThemeProvider", () => {
         );
 
         const themeElementModal = document.getElementById("gdc-theme-properties");
-        expect(
-            themeElementModal && themeElementModal.innerHTML.indexOf("--gd-modal-dropShadow: none;") > -1,
-        ).toEqual(true);
+        expect(themeElementModal?.innerHTML).toContain("--gd-modal-dropShadow: none;");
     });
 
     it("should use theme from props and contain complete complementary palette", async () => {
@@ -282,11 +276,9 @@ describe("ThemeProvider", () => {
 
         Object.values(expectedTheme.palette?.complementary ?? {}).forEach((color, index) => {
             const themeElementPalette = document.getElementById("gdc-theme-properties");
-            expect(
-                themeElementPalette &&
-                    themeElementPalette.innerHTML.indexOf(`--gd-palette-complementary-${index}: ${color};`) >
-                        -1,
-            ).toEqual(true);
+            expect(themeElementPalette?.innerHTML).toContain(
+                `--gd-palette-complementary-${index}: ${color};`,
+            );
         });
         expect(TestComponent).toHaveBeenLastCalledWith(
             {
@@ -339,11 +331,9 @@ describe("ThemeProvider", () => {
 
         Object.values(expectedTheme.palette?.complementary ?? {}).forEach((color, index) => {
             const themeElementPalette = document.getElementById("gdc-theme-properties");
-            expect(
-                themeElementPalette &&
-                    themeElementPalette.innerHTML.indexOf(`--gd-palette-complementary-${index}: ${color};`) >
-                        -1,
-            ).toEqual(true);
+            expect(themeElementPalette?.innerHTML).toContain(
+                `--gd-palette-complementary-${index}: ${color};`,
+            );
         });
         expect(onValues).toHaveBeenLastCalledWith({
             themeIsLoading: false,
@@ -809,9 +799,7 @@ describe("color-scheme css property", () => {
         );
 
         const themeElementLight = document.getElementById("gdc-theme-properties");
-        expect(themeElementLight && themeElementLight.innerHTML.indexOf("color-scheme: light;") > -1).toEqual(
-            true,
-        );
+        expect(themeElementLight?.innerHTML).toContain("color-scheme: light;");
     });
 
     it("should be set to 'light' when the theme has a light-based complementary palette", async () => {
@@ -824,9 +812,7 @@ describe("color-scheme css property", () => {
         );
 
         const themeElementLight = document.getElementById("gdc-theme-properties");
-        expect(themeElementLight && themeElementLight.innerHTML.indexOf("color-scheme: light;") > -1).toEqual(
-            true,
-        );
+        expect(themeElementLight?.innerHTML).toContain("color-scheme: light;");
     });
 
     it("should be set to 'dark' when the theme has a dark-based complementary palette", async () => {
@@ -839,8 +825,6 @@ describe("color-scheme css property", () => {
         );
 
         const themeElementDark = document.getElementById("gdc-theme-properties");
-        expect(themeElementDark && themeElementDark.innerHTML.indexOf("color-scheme: dark;") > -1).toEqual(
-            true,
-        );
+        expect(themeElementDark?.innerHTML).toContain("color-scheme: dark;");
     });
 });

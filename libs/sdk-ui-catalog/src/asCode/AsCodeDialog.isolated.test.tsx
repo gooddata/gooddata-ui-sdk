@@ -645,7 +645,7 @@ describe("AsCodeDialog with a base the codec cannot represent", () => {
         expect(screen.getByText(noticePattern)).toBeInTheDocument();
         expect(buttonNamed("Save")).toHaveAttribute("aria-disabled", "true");
         // Duplicating would carry the same unusable baseline into the copy.
-        expect(buttonNamed("Save as new")).toBeDisabled();
+        expect(buttonNamed("Save as new")).toHaveAttribute("aria-disabled", "true");
     });
 
     it("leaves the editor writable for a document the codec rejects but can still render", async () => {
@@ -657,7 +657,8 @@ describe("AsCodeDialog with a base the codec cannot represent", () => {
 
         expect(await screen.findByTestId("yaml-editor")).not.toBeDisabled();
         expect(screen.queryByText(noticePattern)).not.toBeInTheDocument();
-        expect(buttonNamed("Save as new")).not.toBeDisabled();
+        expect(buttonNamed("Save as new")).not.toHaveAttribute("aria-disabled", "true");
+        expect(buttonNamed("Save as new")).toBeEnabled();
     });
 
     it("reports a base that cannot be serialized as a failure to load", async () => {

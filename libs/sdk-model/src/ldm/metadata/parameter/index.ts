@@ -177,8 +177,10 @@ export type DateRangeParameterGranularity = Extract<
  * `GDC.time.year`, `"2025-3"` for `GDC.time.quarter`, `"2025-08"` for `GDC.time.month`, `"2025-33"` for
  * `GDC.time.week` (the ISO-8601 week number), `"2025-08-14"` for `GDC.time.date`, `"2025-08-14 09"` for
  * `GDC.time.hour`, `"2025-08-14 09:30"` for `GDC.time.minute` and `"2025-08-14 09:30:15"` for
- * `GDC.time.second`. A missing end leaves the date range unbounded on that side. The backend does not
- * guarantee that at least one end is set.
+ * `GDC.time.second`. A missing start leaves the date range unbounded at the start. When the backend
+ * computes data, it ends a date range that has a start and no end with the period of the execution
+ * timestamp, or of the current time in the time zone of the execution, unless the range starts later;
+ * such a range stays unbounded at the end. The backend does not guarantee that at least one end is set.
  *
  * @public
  */

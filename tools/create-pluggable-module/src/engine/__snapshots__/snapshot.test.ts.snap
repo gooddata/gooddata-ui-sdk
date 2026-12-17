@@ -323,8 +323,8 @@ declare const HEADLESS_MODULE_CONFIG: Record<string, unknown>;
 ",
   "harness/vite.config.ts": "// (C) 2026 GoodData Corporation
 
-import { readFileSync } from "fs";
-import { join, resolve } from "path";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 import { type ServerOptions, type UserConfig, defaultClientConditions, defineConfig, loadEnv } from "vite";
 
@@ -967,8 +967,8 @@ export { createTelemetryProvider, headlessModule } from "./headlessModule.js";
 // Build:      \`vite build\` → dist/
 // Local dev:  \`vite build --watch\` and \`vite preview\` (see the \`dev\` script).
 //
-import { readFileSync } from "fs";
-import { join, resolve } from "path";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 import { federation } from "@module-federation/vite";
 import { type ServerOptions, type UserConfig, defaultClientConditions, defineConfig, loadEnv } from "vite";
@@ -1387,9 +1387,9 @@ declare module "*.scss";
 ",
   "harness/vite.config.ts": "// (C) 2026 GoodData Corporation
 
-import { readFileSync } from "fs";
-import type { ClientRequest } from "http";
-import { join, resolve } from "path";
+import { readFileSync } from "node:fs";
+import type { ClientRequest } from "node:http";
+import { join, resolve } from "node:path";
 
 import react from "@vitejs/plugin-react";
 import { type ServerOptions, type UserConfig, defaultClientConditions, defineConfig, loadEnv } from "vite";
@@ -2212,8 +2212,8 @@ declare module "*.css";
 // Local dev:  \`vite build --watch\` and \`vite preview\` (see the \`dev\` script). Day-to-day development
 //             is faster in the sibling harness/, which imports the module source directly.
 //
-import { readFileSync } from "fs";
-import { join, resolve } from "path";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 import { federation } from "@module-federation/vite";
 import react from "@vitejs/plugin-react";
@@ -2661,9 +2661,9 @@ declare module "*.scss";
 ",
   "harness/vite.config.ts": "// (C) 2026 GoodData Corporation
 
-import { readFileSync } from "fs";
-import type { ClientRequest } from "http";
-import { join, resolve } from "path";
+import { readFileSync } from "node:fs";
+import type { ClientRequest } from "node:http";
+import { join, resolve } from "node:path";
 
 import react from "@vitejs/plugin-react";
 import { type ServerOptions, type UserConfig, defaultClientConditions, defineConfig, loadEnv } from "vite";
@@ -3462,9 +3462,9 @@ export const resolveMessages: (locale: string) => Promise<ITranslations> = _memo
 //   \`vite build\` → dist/
 //
 
-import { execSync } from "child_process";
-import { readFileSync } from "fs";
-import { join, resolve } from "path";
+import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 import { federation } from "@module-federation/vite";
 import react from "@vitejs/plugin-react";

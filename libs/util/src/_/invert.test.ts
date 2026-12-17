@@ -104,7 +104,7 @@ describe("invert", () => {
             // oxlint-disable-next-line no-sparse-arrays
             expect(_invert([1, , 3])).toEqual({ "1": "0", undefined: "1", "3": "2" });
             expect(_invert("aba" as unknown as object)).toEqual({ a: "2", b: "1" });
-            expect(_invert(Object("ab") as object)).toEqual({ a: "0", b: "1" });
+            expect(_invert(new Object("ab"))).toEqual({ a: "0", b: "1" });
             expect(_invert(getArguments("a", "b"))).toEqual({ a: "0", b: "1" });
             expect(_invert(new Uint8Array([7, 8]))).toEqual({ "7": "0", "8": "1" });
         });

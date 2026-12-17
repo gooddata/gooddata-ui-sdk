@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // (C) 2026 GoodData Corporation
 
-import { writeFileSync } from "fs";
+import { writeFileSync } from "node:fs";
 
 const [, , goodmockHost, outputPath] = process.argv;
 

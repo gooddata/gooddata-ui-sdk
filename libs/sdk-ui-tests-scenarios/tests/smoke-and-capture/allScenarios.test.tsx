@@ -1,7 +1,7 @@
 // (C) 2007-2026 GoodData Corporation
 
-import * as fs from "fs";
-import * as path from "path";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
 import { unionBy } from "lodash-es";
 import { describe, expect, it } from "vitest";
@@ -134,7 +134,7 @@ async function scenarioSaveDescriptors(
 
     const { vis, name: scenarioName } = scenario;
 
-    if (scenarioDescriptors.find((s) => s.vis === vis && s.scenario === scenarioName)) {
+    if (scenarioDescriptors.some((s) => s.vis === vis && s.scenario === scenarioName)) {
         // scenario is already mentioned in the metadata; bail out there is nothing to do
         return;
     }
@@ -432,7 +432,7 @@ describe("all scenarios", () => {
 
         // this is intentional, the PlugVisUnsupported might get filled in the future
         // oxlint-disable-next-line sonarjs/no-empty-collection
-        if (scenario.tags.includes("mock-no-insight") || PlugVisUnsupported.indexOf(scenario.vis) >= 0) {
+        if (scenario.tags.includes("mock-no-insight") || PlugVisUnsupported.includes(scenario.vis)) {
             /*
              * Some visualizations may not support plug vis yet. For those, just store scenario
              * definition and halt.

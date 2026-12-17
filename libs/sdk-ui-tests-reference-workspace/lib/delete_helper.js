@@ -1,6 +1,6 @@
 // (C) 2021-2026 GoodData Corporation
 
-import fs from "fs";
+import fs from "node:fs";
 
 import { log } from "@gooddata/fixtures";
 
@@ -13,7 +13,7 @@ export function deleteVariableFromEnv(envVariableName, envFilePath) {
     const envFileContent = fs.readFileSync(envFilePath, "utf-8");
     const newEnvFileContent = envFileContent
         .split("\n")
-        .filter((line) => line.indexOf(envVariableName) === -1)
+        .filter((line) => !line.includes(envVariableName))
         .join("\n");
 
     log(`Removing ${envVariableName} from the .env file\n`);

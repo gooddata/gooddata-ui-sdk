@@ -31,17 +31,12 @@ export function mergeContexts(...contexts: (IGenAIUserContext | undefined)[]): I
         }
 
         const dashboard = mergeDashboard(context.view?.dashboard, acc.view?.dashboard);
-        const publisherDocument = mergePublisherDocument(
-            context.view?.publisherDocument,
-            acc.view?.publisherDocument,
-        );
         const publisherDocumentV2 = mergePublisherDocument(
             context.view?.publisherDocumentV2,
             acc.view?.publisherDocumentV2,
         );
         const view = {
             ...(dashboard ? { dashboard } : {}),
-            ...(publisherDocument ? { publisherDocument } : {}),
             ...(publisherDocumentV2 ? { publisherDocumentV2 } : {}),
         };
 

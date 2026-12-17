@@ -5,7 +5,9 @@ import { createRef } from "react";
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { describeDisabledButtonContract } from "../../../test/disabledButtonContract.test.utils.js";
 import { render } from "../../../test/render.js";
+import { UiToolbar } from "../UiToolbar/UiToolbar.js";
 
 import { UiToolbarButton } from "./UiToolbarButton.js";
 
@@ -88,4 +90,14 @@ describe("UiToolbarButton", () => {
         expect(button).toHaveAttribute("aria-haspopup", "listbox");
         expect(button).toHaveAttribute("aria-expanded", "true");
     });
+});
+
+describeDisabledButtonContract("UiToolbarButton in a toolbar", {
+    enabledAriaDisabled: "never",
+    renderButton: ({ isDisabled, onClick }) => (
+        <UiToolbar accessibilityConfig={{ ariaLabel: "Formatting" }}>
+            <UiToolbarButton label="Reset" isDisabled={isDisabled} onClick={onClick} />
+        </UiToolbar>
+    ),
+    canSubmit: false,
 });

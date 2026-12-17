@@ -6,11 +6,12 @@ import { IntlProvider } from "react-intl";
 import { Provider } from "react-redux";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { IUserWorkspaceSettings } from "@gooddata/sdk-backend-spi";
+import type {
+    IChatConversationPublisherDocumentContentV2,
+    IUserWorkspaceSettings,
+} from "@gooddata/sdk-backend-spi";
 import {
-    type IPublisherDocumentDefinitionV1,
     type IPublisherDocumentDefinitionV2,
-    type IPublisherDocumentPageV1,
     type IPublisherDocumentPageV2,
     idRef,
 } from "@gooddata/sdk-model";
@@ -18,7 +19,6 @@ import { WorkspaceProvider } from "@gooddata/sdk-ui";
 
 import { DEFAULT_MESSAGES } from "../../../localization/translations.js";
 import type { IChatConversationLocalItem } from "../../../model.js";
-import { type PublisherDocumentPart } from "../../../publisherDocumentPart.js";
 import {
     chatWindowSliceName,
     chatWindowSliceReducer,
@@ -62,20 +62,6 @@ const settings = ({
     enableAiContextSetup: isContextSetupEnabled,
 });
 
-const PAGE: IPublisherDocumentPageV1 = {
-    localIdentifier: "p1",
-    layout: { type: "slotRef", slotId: "s1" },
-    slots: [],
-};
-
-const DOCUMENT: IPublisherDocumentDefinitionV1 = {
-    type: "report",
-    title: "Quarterly review",
-    periodStart: "2026-01-01",
-    periodEnd: "2026-03-31",
-    content: { version: "1", pages: [PAGE, PAGE] },
-};
-
 const PAGE_V2: IPublisherDocumentPageV2 = { id: "p1", layout: { type: "column", children: [] } };
 
 const DOCUMENT_V2: IPublisherDocumentDefinitionV2 = {
@@ -118,7 +104,7 @@ function renderCard({
 }: {
     saved?: string | null;
     baseDocumentId?: string | null;
-    part?: PublisherDocumentPart;
+    part?: IChatConversationPublisherDocumentContentV2;
     isPublisherAppEnabled?: boolean;
     isPreview?: boolean;
     isContextSetupEnabled?: boolean;
@@ -173,7 +159,7 @@ function renderCard({
         );
     }
 
-    const shownPart: PublisherDocumentPart = part ?? {
+    const shownPart: IChatConversationPublisherDocumentContentV2 = part ?? {
         type: "publisherDocumentV2",
         publisherDocument: DOCUMENT_V2,
         saved,
@@ -202,7 +188,7 @@ function renderCard({
 const openButton = () => screen.getByRole("button", { name: "Open" });
 
 const expectDisabled = (linkHandler: ReturnType<typeof renderCard>["linkHandler"]) => {
-    expect((openButton() as HTMLButtonElement).disabled).toBe(true);
+    expect(openButton()).toHaveAttribute("aria-disabled", "true");
     fireEvent.click(openButton());
     expect(linkHandler).not.toHaveBeenCalled();
 };
@@ -308,23 +294,6 @@ describe("ConversationPublisherDocumentContent", () => {
         renderCard({ part: { type: "publisherDocumentV2", publisherDocument: null } });
 
         expect(screen.getByText("The document is unavailable.")).toBeTruthy();
-    });
-
-    it("says a draft in the previous document format that no longer resolves is unavailable", () => {
-        renderCard({ part: { type: "publisherDocument", publisherDocument: null } });
-
-        expect(screen.getByText("The document is unavailable.")).toBeTruthy();
-    });
-
-    it("shows a notice instead of a document in the previous document format", () => {
-        renderCard({ part: { type: "publisherDocument", publisherDocument: DOCUMENT, saved: "r/1" } });
-
-        expect(
-            screen.getByText(
-                "This document was made in the previous version of Reports and can't be opened here.",
-            ),
-        ).toBeTruthy();
-        expect(screen.queryByRole("button", { name: "Open" })).toBeNull();
     });
 
     it("offers to open the saved document with the draft when that document is not the one open", () => {

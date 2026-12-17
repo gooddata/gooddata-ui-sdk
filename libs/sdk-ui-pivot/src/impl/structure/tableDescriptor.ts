@@ -144,7 +144,7 @@ export class TableDescriptor {
     private _zipOneCol(col: AnySliceCol): [AnySliceCol, ColDef] {
         const colDef = this.colDefs.sliceColDefs.find((def) => def.colId === col.id);
         if (colDef === undefined) {
-            throw Error(`No definition for column ${col.id}`);
+            throw new Error(`No definition for column ${col.id}`);
         }
         return [col, colDef];
     }

@@ -232,7 +232,7 @@ describe("viewport", () => {
                 },
                 {
                     lat: -80.5,
-                    lng: 39.0,
+                    lng: 39,
                 },
             ];
             expect(getLngLatBounds(lnglats)).toEqual({
@@ -256,7 +256,7 @@ describe("viewport", () => {
                 null,
                 {
                     lat: -80.5,
-                    lng: 39.0,
+                    lng: 39,
                 },
                 null,
             ];

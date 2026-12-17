@@ -212,8 +212,7 @@ export class MetadataService implements IMetadataInterface {
                     })
                     .filter((elements): elements is IPagedResource<IAttributeElement> => !!elements);
                 const elements = results
-                    .map((result) => result.items)
-                    .flat()
+                    .flatMap((result) => result.items)
                     .filter((element) => element.title === null || !excluded.includes(element.title)); // Filter out already typed strings
                 const isIncomplete: boolean = results
                     .map((result) => result.offset + result.limit < result.totalCount)

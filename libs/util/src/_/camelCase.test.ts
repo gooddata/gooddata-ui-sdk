@@ -110,7 +110,7 @@ describe("camelCase", () => {
             expect(_camelCase(["Foo", "bar"] as unknown as string)).toBe("fooBar");
             expect(_camelCase({ toString: (): string => "to String" } as unknown as string)).toBe("toString");
             expect(_camelCase(Symbol("sym") as unknown as string)).toBe("symbolSym");
-            // oxlint-disable-next-line sonarjs/no-primitive-wrappers
+            // oxlint-disable-next-line sonarjs/no-primitive-wrappers, unicorn/new-for-builtins
             expect(_camelCase(new String("boxed Str") as unknown as string)).toBe("boxedStr");
         });
 

@@ -8,8 +8,8 @@
 // Build:      `vite build` → dist/
 // Local dev:  `vite build --watch` and `vite preview` (see the `dev` script).
 //
-import { readFileSync } from "fs";
-import { join, resolve } from "path";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 import { federation } from "@module-federation/vite";
 import { type ServerOptions, type UserConfig, defaultClientConditions, defineConfig, loadEnv } from "vite";

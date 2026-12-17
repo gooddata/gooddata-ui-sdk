@@ -1779,12 +1779,12 @@ describe("visualisation conversion", () => {
                 view_by: [{ field: "a1" }],
                 config: {
                     viewport: "custom",
-                    viewport_bounds_ne_lat: 72.0,
-                    viewport_bounds_ne_lng: -12.0,
-                    viewport_bounds_sw_lat: 15.0,
-                    viewport_bounds_sw_lng: -170.0,
-                    center_lat: 50.0,
-                    center_lng: 14.0,
+                    viewport_bounds_ne_lat: 72,
+                    viewport_bounds_ne_lng: -12,
+                    viewport_bounds_sw_lat: 15,
+                    viewport_bounds_sw_lng: -170,
+                    center_lat: 50,
+                    center_lng: 14,
                     zoom_level: 6,
                     basemap: "satellite",
                 },
@@ -1794,8 +1794,8 @@ describe("visualisation conversion", () => {
             const controls = (declarative.content as any).properties.controls;
 
             expect(controls.bounds).toEqual({
-                northEast: { lat: 72.0, lng: -12.0 },
-                southWest: { lat: 15.0, lng: -170.0 },
+                northEast: { lat: 72, lng: -12 },
+                southWest: { lat: 15, lng: -170 },
             });
             // center/zoom stripped because bounds present
             expect(controls.center).toBeUndefined();
@@ -1805,7 +1805,7 @@ describe("visualisation conversion", () => {
 
             const { json } = declarativeVisualisationToYaml(emptyFromEntities, declarative);
             const cfg = json!.config!;
-            expect(cfg["viewport_bounds_ne_lat"]).toBe(72.0);
+            expect(cfg["viewport_bounds_ne_lat"]).toBe(72);
             expect(cfg["center_lat"]).toBeUndefined();
         });
 

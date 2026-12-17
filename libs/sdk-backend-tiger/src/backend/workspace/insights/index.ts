@@ -170,7 +170,7 @@ export class TigerWorkspaceInsights implements IWorkspaceInsightsService {
 
     private fetchAttributes = async (attrs: string[], labels: string[]): Promise<ICatalogAttribute[]> => {
         if (!attrs.length && !labels.length) {
-            return Promise.resolve([]);
+            return [];
         }
 
         const filter = [
@@ -401,7 +401,7 @@ export class TigerWorkspaceInsights implements IWorkspaceInsightsService {
         _insight: IInsight,
         _types?: SupportedInsightReferenceTypes[],
     ): Promise<IInsightReferences> => {
-        return Promise.resolve({});
+        return {};
     };
 
     public getInsightReferencingObjects = async (ref: ObjRef): Promise<IInsightReferencing> => {
@@ -438,7 +438,7 @@ export class TigerWorkspaceInsights implements IWorkspaceInsightsService {
         // we assume that all the filters in tiger already use idRefs exclusively
         const mergedFilters = mergeFilters(insightFilters(insight), filters);
 
-        return Promise.resolve(insightSetFilters(insight, mergedFilters));
+        return insightSetFilters(insight, mergedFilters);
     };
 }
 

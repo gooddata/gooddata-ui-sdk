@@ -80,15 +80,13 @@ const isNewUniqueAttributeInBuckets = (
     previousProps: IPreviousAnimationTimeProps,
 ): boolean => {
     const previousItemIdentifiers = asFlatIdentifiers(previousProps.attributes);
-    return (
-        attributes.filter((item) => {
-            const hasFilterBarItem = item.filterLocalIdentifier !== null;
-            const isItemAlreadyInBuckets = item.bucketItemLocalIdentifiers.some((identifier) =>
-                previousItemIdentifiers.includes(identifier),
-            );
-            return !hasFilterBarItem && !isItemAlreadyInBuckets;
-        }).length > 0
-    );
+    return attributes.some((item) => {
+        const hasFilterBarItem = item.filterLocalIdentifier !== null;
+        const isItemAlreadyInBuckets = item.bucketItemLocalIdentifiers.some((identifier) =>
+            previousItemIdentifiers.includes(identifier),
+        );
+        return !hasFilterBarItem && !isItemAlreadyInBuckets;
+    });
 };
 
 const isAnyNewMeasureInBuckets = (
@@ -97,15 +95,13 @@ const isAnyNewMeasureInBuckets = (
 ): boolean => {
     const previousMeasuresIdentifiers = asFlatIdentifiers(previousProps.measures);
 
-    return (
-        measures.filter((item) => {
-            const hasFilterBarItem = item.filterLocalIdentifier !== null;
-            const isItemAlreadyInBuckets = item.bucketItemLocalIdentifiers.every((identifier) =>
-                previousMeasuresIdentifiers.includes(identifier),
-            );
-            return !hasFilterBarItem && !isItemAlreadyInBuckets;
-        }).length > 0
-    );
+    return measures.some((item) => {
+        const hasFilterBarItem = item.filterLocalIdentifier !== null;
+        const isItemAlreadyInBuckets = item.bucketItemLocalIdentifiers.every((identifier) =>
+            previousMeasuresIdentifiers.includes(identifier),
+        );
+        return !hasFilterBarItem && !isItemAlreadyInBuckets;
+    });
 };
 
 const asFlatIdentifiers = (items: ReadonlyArray<IFilterBarDropdownItem>): string[] =>

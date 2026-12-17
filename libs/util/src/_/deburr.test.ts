@@ -74,7 +74,7 @@ describe("deburr", () => {
             expect(_deburr(true as unknown as string)).toBe("true");
             expect(_deburr(["é", "à"] as unknown as string)).toBe("e,a");
             expect(_deburr({ toString: () => "ñ" } as unknown as string)).toBe("n");
-            expect(_deburr(Object("ü") as unknown as string)).toBe("u");
+            expect(_deburr(new Object("ü") as unknown as string)).toBe("u");
             expect(_deburr(Symbol("é") as unknown as string)).toBe("Symbol(e)");
         });
 

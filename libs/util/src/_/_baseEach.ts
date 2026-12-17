@@ -51,7 +51,7 @@ export function _baseEach(
         return;
     }
 
-    const iterable = Object(collection) as Record<PropertyKey, unknown>;
+    const iterable = new Object(collection) as Record<PropertyKey, unknown>;
 
     if (_isArrayLike(collection)) {
         const length = (collection as ArrayLike<unknown>).length;

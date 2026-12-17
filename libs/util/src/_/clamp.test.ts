@@ -100,7 +100,7 @@ describe("clamp", () => {
             expect(_clamp({} as unknown as number, 0, 10)).toBeNaN();
             expect(_clamp({ valueOf: (): number => 7 } as unknown as number, 0, 10)).toBe(7);
             expect(_clamp({ toString: (): string => "8" } as unknown as number, 0, 10)).toBe(8);
-            // oxlint-disable-next-line sonarjs/no-primitive-wrappers
+            // oxlint-disable-next-line sonarjs/no-primitive-wrappers, unicorn/new-for-builtins
             expect(_clamp(new Number(5) as unknown as number, 0, 10)).toBe(5);
             expect(_clamp(new Date(5) as unknown as number, 0, 10)).toBe(5);
             expect(_clamp(Symbol("s") as unknown as number, 0, 10)).toBeNaN();

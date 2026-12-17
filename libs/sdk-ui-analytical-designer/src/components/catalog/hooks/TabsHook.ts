@@ -192,8 +192,7 @@ const getTabIconItems = (
             tabShowDateItem: true,
         };
     }
-    const hasGeoAttributeTabIcon =
-        tabIcons.findIndex((tabIcon) => tabIcon.name === TabIcons.GEO_ATTRIBUTES) > -1;
+    const hasGeoAttributeTabIcon = tabIcons.some((tabIcon) => tabIcon.name === TabIcons.GEO_ATTRIBUTES);
     const tabItems: ReadonlyArray<CatalogItem> = items.filter((item) => {
         const matchesGeoType = itemMatchesGeoLabelType(item, geoLabelType);
         const isAttributeItem =
@@ -219,17 +218,16 @@ const useAvailableTabIcons = (
     geoLabelType?: GeoLabelType,
 ) =>
     useMemo((): Array<ICatalogFilter> => {
-        const hasMetricType =
-            availableItems.findIndex((item) => item.type === (TabTypes.MEASURE as string)) > -1;
-        const hasFactType = availableItems.findIndex((item) => item.type === (TabTypes.FACT as string)) > -1;
-        const hasAttributeType = availableItems.findIndex(isAttributeLikeItem) > -1;
+        const hasMetricType = availableItems.some((item) => item.type === (TabTypes.MEASURE as string));
+        const hasFactType = availableItems.some((item) => item.type === (TabTypes.FACT as string));
+        const hasAttributeType = availableItems.some(isAttributeLikeItem);
         const hasGeoAttributeType =
             isLocationIconEnabled &&
-            availableItems.findIndex(
+            availableItems.some(
                 (item) =>
                     item.type === (TabTypes.ATTRIBUTE as string) &&
                     itemMatchesGeoLabelType(item, geoLabelType),
-            ) > -1;
+            );
 
         const tabIcons: Array<ICatalogFilter> = [];
 

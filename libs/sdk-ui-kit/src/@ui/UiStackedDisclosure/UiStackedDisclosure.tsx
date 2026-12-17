@@ -13,7 +13,7 @@ import {
 
 import { type IAccessibilityConfigBase } from "../../typings/accessibility.js";
 import { accessibilityConfigToAttributes } from "../../typings/utilities.js";
-import { getFocusableElements } from "../../utils/domUtilities.js";
+import { getInitialFocusElement } from "../../utils/domUtilities.js";
 
 import { ExpandPill } from "./ExpandPill.js";
 import { b, e } from "./stackedDisclosureBem.js";
@@ -27,7 +27,7 @@ function syncInert(element: HTMLElement, isInert: boolean, focusFallback: HTMLEl
 }
 
 function focusFirstItem(element: HTMLElement) {
-    getFocusableElements(element).firstElement?.focus();
+    getInitialFocusElement(element)?.focus();
 }
 
 /**

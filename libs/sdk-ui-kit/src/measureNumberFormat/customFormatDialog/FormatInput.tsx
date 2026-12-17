@@ -43,6 +43,7 @@ export const formattingLanguage = StreamLanguage.define<LanguageState>({
                 state.isInArithmeticExpression = false;
                 return "bracket";
             }
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
             if (stream.match(/^(?:\d+(?:\.\d+)?)?\|(?:\d+\.?)?\|/)) {
                 return "variableName";
             }
@@ -58,6 +59,7 @@ export const formattingLanguage = StreamLanguage.define<LanguageState>({
                 state.isInColor = true;
                 return "bracket";
             }
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
             if (stream.match(/^[^\]]+/)) {
                 return "keyword";
             }
@@ -80,12 +82,15 @@ export const formattingLanguage = StreamLanguage.define<LanguageState>({
                 state.isInCustomColor = false;
                 return "bracket";
             }
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
             if (stream.match(/^(?:backgroundColor|color)/i)) {
                 return "variableName.special";
             }
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
             if (stream.match(/=/)) {
                 return "bracket";
             }
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
             if (stream.match(/^#?(?:[a-f0-9]{6}|[a-f0-9]{3})/i)) {
                 return "keyword";
             }
@@ -111,11 +116,13 @@ export const formattingLanguage = StreamLanguage.define<LanguageState>({
         }
 
         // Escaping special characters
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^\\[0#?,.\\[\];]/)) {
             return "variableName";
         }
 
         // Number formatting
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^[0#?,]+(?:\.[0#?,]*)?/)) {
             return "string";
         }

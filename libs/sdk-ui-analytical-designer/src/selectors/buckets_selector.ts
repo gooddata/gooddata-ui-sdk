@@ -553,7 +553,7 @@ export const getDateBucketItems = createSelector(getBucketItemsSelector, (bucket
 
 export const areMeasureFiltersSetUp = createSelector(
     getAllMeasureBucketItems,
-    (measureBucketItems): boolean => !!measureBucketItems.find(BucketItemService.hasFiltersSetUp),
+    (measureBucketItems): boolean => measureBucketItems.some(BucketItemService.hasFiltersSetUp),
 );
 
 export const getDateBucketItemDateDatasetRefs = createSelector(

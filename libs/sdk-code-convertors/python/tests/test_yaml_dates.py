@@ -18,20 +18,9 @@ from gooddata_code_convertors import (
     declarative_visualisation_to_yaml,
     yaml_dashboard_to_declarative,
     yaml_parameter_to_declarative,
-    yaml_publisher_document_to_declarative,
     yaml_publisher_document_to_declarative_v2,
     yaml_visualisation_to_declarative,
 )
-
-
-def report(start, end) -> dict:
-    return {
-        "id": "q1",
-        "type": "report",
-        "title": "Q1",
-        "period": {"start": start, "end": end},
-        "pages": [],
-    }
 
 
 def document(start, end) -> dict:
@@ -43,12 +32,6 @@ def document(start, end) -> dict:
         "period": {"from": start, "to": end},
         "content": {"pages": []},
     }
-
-
-def test_v1_document_with_date_values_converts_as_with_strings():
-    assert yaml_publisher_document_to_declarative(
-        report(date(2026, 1, 1), date(2026, 3, 31))
-    ) == yaml_publisher_document_to_declarative(report("2026-01-01", "2026-03-31"))
 
 
 def test_v2_document_with_date_values_converts_as_with_strings():

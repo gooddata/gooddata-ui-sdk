@@ -18,7 +18,6 @@ import {
     type IWorkspaceInsightsService,
     type IWorkspaceMeasuresService,
     type IWorkspaceObjectPermissionsService,
-    type IWorkspacePublisherService,
     type IWorkspacePublisherServiceV2,
     type IWorkspaceSettingsService,
 } from "@gooddata/sdk-backend-spi";
@@ -141,14 +140,6 @@ export type WorkspaceExportTemplatesDecoratorFactory = (
 /**
  * @alpha
  */
-export type WorkspacePublisherDecoratorFactory = (
-    publisher: IWorkspacePublisherService,
-    workspace: string,
-) => IWorkspacePublisherService;
-
-/**
- * @alpha
- */
 export type WorkspacePublisherV2DecoratorFactory = (
     publisher: IWorkspacePublisherServiceV2,
     workspace: string,
@@ -194,7 +185,6 @@ export type DecoratorFactories = {
     geo?: GeoDecoratorFactory;
     organizationExportTemplates?: OrganizationExportTemplatesDecoratorFactory;
     workspaceExportTemplates?: WorkspaceExportTemplatesDecoratorFactory;
-    workspacePublisher?: WorkspacePublisherDecoratorFactory;
     workspacePublisherV2?: WorkspacePublisherV2DecoratorFactory;
     objectPermissions?: ObjectPermissionsDecoratorFactory;
     analyticsAsCode?: AnalyticsAsCodeDecoratorFactory;

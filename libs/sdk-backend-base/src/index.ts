@@ -42,7 +42,6 @@ export type {
     GeoDecoratorFactory,
     OrganizationExportTemplatesDecoratorFactory,
     WorkspaceExportTemplatesDecoratorFactory,
-    WorkspacePublisherDecoratorFactory,
     WorkspacePublisherV2DecoratorFactory,
     ObjectPermissionsDecoratorFactory,
     AnalyticsAsCodeDecoratorFactory,
@@ -74,11 +73,7 @@ export { DecoratedOrganizationExportTemplatesService } from "./decoratedBackend/
 
 export { DecoratedWorkspaceExportTemplatesService } from "./decoratedBackend/workspaceExportTemplates.js";
 
-export { DecoratedWorkspacePublisherService } from "./decoratedBackend/workspacePublisher.js";
-
 export { DecoratedWorkspacePublisherServiceV2 } from "./decoratedBackend/workspacePublisherV2.js";
-
-export { InMemoryWorkspacePublisherService } from "./dummyBackend/InMemoryWorkspacePublisherService.js";
 
 export { InMemoryWorkspacePublisherServiceV2 } from "./dummyBackend/InMemoryWorkspacePublisherServiceV2.js";
 

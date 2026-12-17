@@ -127,7 +127,7 @@ export function newTwoDimensional(dim1Input: DimensionItem[], dim2Input: Dimensi
     invariant(dim2Input, "input for second dimension must be specified");
 
     const atMostOneMeasureGroup = !(
-        dim1Input.find(isMeasureGroupIdentifier) && dim2Input.find(isMeasureGroupIdentifier)
+        dim1Input.some(isMeasureGroupIdentifier) && dim2Input.some(isMeasureGroupIdentifier)
     );
 
     invariant(

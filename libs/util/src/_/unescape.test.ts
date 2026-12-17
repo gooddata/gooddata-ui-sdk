@@ -93,7 +93,7 @@ describe("unescape", () => {
             expect(_unescape(["&amp;", "&lt;"] as unknown as string)).toBe("&,<");
             expect(_unescape([null, undefined] as unknown as string)).toBe("null,undefined");
             expect(_unescape({ toString: () => "&gt;" } as unknown as string)).toBe(">");
-            expect(_unescape(Object("&quot;") as unknown as string)).toBe('"');
+            expect(_unescape(new Object("&quot;") as unknown as string)).toBe('"');
             expect(_unescape(Symbol("&amp;") as unknown as string)).toBe("Symbol(&)");
             expect(_unescape({} as unknown as string)).toBe("[object Object]");
         });

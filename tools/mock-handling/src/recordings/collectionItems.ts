@@ -1,7 +1,7 @@
 // (C) 2007-2026 GoodData Corporation
 
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 
 import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
 
@@ -34,7 +34,7 @@ export class CollectionItemsRecording implements IRecording {
         return fs.existsSync(path.join(this.directory, CollectionItemsResultFile));
     }
 
-    public async makeRecording(_backend: IAnalyticalBackend, _workspace: string): Promise<void> {
+    public makeRecording(_backend: IAnalyticalBackend, _workspace: string): Promise<void> {
         return Promise.resolve();
     }
 

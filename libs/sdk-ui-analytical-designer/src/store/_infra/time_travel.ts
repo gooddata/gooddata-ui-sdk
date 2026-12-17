@@ -245,12 +245,14 @@ function travel(state: IAppState, history: ITimeTravelState, isUndo: boolean): I
  * session restarted.
  */
 function isHistoryResetTrigger(action: Action): boolean {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (saveReportFinished.match(action)) {
         // an ordinary save keeps the history — only "save as new" starts a new insight's history.
         // `match()` compares the TYPE STRING only, so an action built as a bare literal reaches
         // here with no payload, hence the optional chaining.
         return action.payload?.saveAsNew === true;
     }
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (appFinishedLoading.match(action)) {
         // appStartedLoading shares the type string; only the ready edge resets
         return action.payload?.isReady === true;
@@ -269,6 +271,7 @@ function isHistoryResetTrigger(action: Action): boolean {
 }
 
 function isUndoableAction(action: Action): boolean {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (visualizationPropertiesChanged.match(action)) {
         // property changes replayed by the plug viz itself are not user edits (payload guarded
         // for the same reason as in isHistoryResetTrigger)

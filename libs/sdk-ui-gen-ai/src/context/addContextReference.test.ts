@@ -24,7 +24,7 @@ describe("addContextReference", () => {
     };
 
     it("should add the open document that is not saved yet to the active context", () => {
-        const context: StoreContext = { ambient: { view: { publisherDocument: { title: "Draft" } } } };
+        const context: StoreContext = { ambient: { view: { publisherDocumentV2: { title: "Draft" } } } };
 
         const result = addContextReference(context, {
             id: "unsaved",
@@ -34,7 +34,7 @@ describe("addContextReference", () => {
             where: "view.publisherDocument",
         });
 
-        expect(result.active?.view?.publisherDocument).toEqual({ title: "Draft" });
+        expect(result.active?.view?.publisherDocumentV2).toEqual({ title: "Draft" });
     });
 
     it("should add the open v2 document to the active context, without a v1 one", () => {

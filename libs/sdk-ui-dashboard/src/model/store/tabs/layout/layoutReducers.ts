@@ -972,10 +972,7 @@ const removeIgnoredAttributeFilterFromLayout = (
                         return true;
                     }
 
-                    return (
-                        displayFormRefs.find((removed) => areObjRefsEqual(removed, filter.displayForm)) ===
-                        undefined
-                    );
+                    return !displayFormRefs.some((removed) => areObjRefsEqual(removed, filter.displayForm));
                 });
             } else if (isDashboardLayout(widget)) {
                 removeIgnoredAttributeFilterFromLayout(widget, displayFormRefs);
@@ -1038,9 +1035,7 @@ const removeIgnoredDateFilterFromLayout = (
                         return true;
                     }
 
-                    return (
-                        dateDataSets.find((removed) => areObjRefsEqual(removed, filter.dataSet)) === undefined
-                    );
+                    return !dateDataSets.some((removed) => areObjRefsEqual(removed, filter.dataSet));
                 });
             } else if (isDashboardLayout(widget)) {
                 removeIgnoredDateFilterFromLayout(widget, dateDataSets);
@@ -1081,9 +1076,7 @@ const removeIgnoredMeasureValueFilterFromLayout = (
                         return true;
                     }
 
-                    return (
-                        measureRefs.find((removed) => areObjRefsEqual(removed, filter.measure)) === undefined
-                    );
+                    return !measureRefs.some((removed) => areObjRefsEqual(removed, filter.measure));
                 });
             } else if (isDashboardLayout(widget)) {
                 removeIgnoredMeasureValueFilterFromLayout(widget, measureRefs);

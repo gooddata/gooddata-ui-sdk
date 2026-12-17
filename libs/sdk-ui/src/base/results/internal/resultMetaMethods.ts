@@ -331,11 +331,9 @@ class ResultMetaMethods implements IResultMetaMethods {
         const headers = this.allHeaders()[this._measureGroupHeaderIdx][attributeIdx];
         const attributeElement = attributeLocatorElement(locator);
 
-        return (
-            headers.find(
-                (header) =>
-                    isResultAttributeHeader(header) && header.attributeHeaderItem.uri === attributeElement,
-            ) !== undefined
+        return headers.some(
+            (header) =>
+                isResultAttributeHeader(header) && header.attributeHeaderItem.uri === attributeElement,
         );
     };
 

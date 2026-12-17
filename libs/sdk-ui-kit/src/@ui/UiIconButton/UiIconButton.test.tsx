@@ -3,6 +3,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { describeDisabledButtonContract } from "../../../test/disabledButtonContract.test.utils.js";
+
 import { UiIconButton } from "./UiIconButton.js";
 
 describe("UiIconButton", () => {
@@ -19,4 +21,12 @@ describe("UiIconButton", () => {
         expect(button).toHaveAttribute("aria-expanded", "false");
         expect(button).toHaveAttribute("aria-haspopup", "dialog");
     });
+});
+
+describeDisabledButtonContract("UiIconButton", {
+    enabledAriaDisabled: "follows-prop",
+    disabledClassName: "gd-ui-kit-icon-button--isDisabled",
+    renderButton: ({ isDisabled, onClick }) => (
+        <UiIconButton icon="plus" label="Add" isDisabled={isDisabled} onClick={onClick} />
+    ),
 });

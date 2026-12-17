@@ -14,7 +14,7 @@ import {
     serializeObjRef,
 } from "@gooddata/sdk-model";
 import {
-    type IAiAssistantPublisherDocumentDefinition,
+    type IAiAssistantDefinitionReceivedPayload,
     type IAiAssistantPublisherDocumentDefinitionV2,
 } from "@gooddata/sdk-pluggable-application-model";
 import type { IKdaDefinition } from "@gooddata/sdk-ui-dashboard";
@@ -391,12 +391,7 @@ const chatWindowSlice = createSlice({
             state,
             _action: PayloadAction<
                 {
-                    definitionType:
-                        | "dashboard"
-                        | "visualization"
-                        | "publisherDocument"
-                        | "publisherDocumentV2"
-                        | "alert";
+                    definitionType: IAiAssistantDefinitionReceivedPayload["definitionType"];
                     conversationId: string;
                     itemId: string;
                     interactionId?: string;
@@ -405,8 +400,7 @@ const chatWindowSlice = createSlice({
                     insights?: IInsight[];
                     visualization?: IInsight;
                     alertProposal?: IAlertProposal;
-                } & Partial<IAiAssistantPublisherDocumentDefinition> &
-                    Partial<Pick<IAiAssistantPublisherDocumentDefinitionV2, "publisherDocumentV2">>
+                } & Partial<IAiAssistantPublisherDocumentDefinitionV2>
             >,
         ) => state,
         copyToClipboardAction: (state, _action: PayloadAction<{ content: string }>) => state,

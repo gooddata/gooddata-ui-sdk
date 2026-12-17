@@ -48,6 +48,12 @@ export {
     typescriptRulesNativeNotSupported,
     typescriptRulesNativeSupported,
 } from "./configurations/typescript.js";
+export {
+    unicornRules,
+    unicornRulesLegacyNotSupported,
+    unicornRulesLegacySupported,
+    unicornRulesNativeSupported,
+} from "./configurations/unicorn.js";
 export { vitestRules } from "./configurations/vitest.js";
 
 export { scopeRules } from "./utils/scopeRules.js";

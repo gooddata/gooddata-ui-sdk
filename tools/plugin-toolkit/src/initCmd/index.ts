@@ -1,7 +1,7 @@
 // (C) 2021-2026 GoodData Corporation
 
-import * as path from "path";
-import url from "url";
+import * as path from "node:path";
+import url from "node:url";
 
 import { sync as spawnSync } from "cross-spawn";
 import fse from "fs-extra";

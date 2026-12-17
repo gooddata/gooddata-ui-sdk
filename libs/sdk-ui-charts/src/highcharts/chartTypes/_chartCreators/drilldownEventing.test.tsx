@@ -52,7 +52,7 @@ describe("Drilldown Eventing", () => {
     const point: Partial<IHighchartsPointObject> = {
         x: 1,
         y: 2,
-        value: 678.0,
+        value: 678,
         index: 0,
         series: { index: 0 } satisfies Partial<
             IHighchartsPointObject["series"]

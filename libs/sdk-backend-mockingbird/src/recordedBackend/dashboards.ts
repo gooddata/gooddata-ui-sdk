@@ -171,16 +171,16 @@ export class RecordedDashboards implements IWorkspaceDashboardsService {
         const recording = this.findRecordingOrLocalDashboard(ref);
 
         if (!recording) {
-            return Promise.reject(new UnexpectedResponseError("Not Found", 404, {}));
+            throw new UnexpectedResponseError("Not Found", 404, {});
         }
 
         if (isDashboardRecording(recording)) {
             const { dashboard, references } = recording.obj;
 
-            return Promise.resolve({
+            return {
                 dashboard: dashboard,
                 references: removeUnneededReferences(references, types),
-            });
+            };
         }
 
         const insightsPromise: Array<Promise<IInsight>> = [];
@@ -197,13 +197,13 @@ export class RecordedDashboards implements IWorkspaceDashboardsService {
 
         const insights = await Promise.all(insightsPromise);
 
-        return Promise.resolve({
+        return {
             dashboard: recording,
             references: {
                 insights,
                 plugins: [],
             },
-        });
+        };
     };
 
     public getExportDataByExportId = async (
@@ -217,7 +217,7 @@ export class RecordedDashboards implements IWorkspaceDashboardsService {
         exportMetadata?: Record<string, string>;
         timezoneId?: string;
     } | null> => {
-        return Promise.resolve(null);
+        return null;
     };
 
     public getDashboardReferencedObjects = (
@@ -257,7 +257,7 @@ export class RecordedDashboards implements IWorkspaceDashboardsService {
         if (!areObjRefsEqual(dashboard.ref, updatedDashboard.ref)) {
             throw new Error("Cannot update dashboard with different refs!");
         } else if (_isEqual(dashboard, updatedDashboard)) {
-            return Promise.resolve(dashboard);
+            return dashboard;
         }
 
         let savedDashboard: Partial<IDashboard> = _cloneDeep(updatedDashboard) as Partial<IDashboard>;
@@ -340,7 +340,7 @@ export class RecordedDashboards implements IWorkspaceDashboardsService {
 
         this.addOrUpdateLocalDashboard(savedDashboard as IDashboard);
 
-        return Promise.resolve(savedDashboard as IDashboard);
+        return savedDashboard as IDashboard;
     };
 
     updateDashboardMeta(_: IDashboardObjectIdentity & Partial<IDashboardBase>): Promise<IDashboard> {

@@ -20,7 +20,7 @@ class MockHighChartsLabel {
     }
 
     public hasClass(className: string) {
-        return this.classNames.indexOf(className) !== -1;
+        return this.classNames.includes(className);
     }
 
     public css(cssObj: { [property: string]: string }) {
@@ -76,7 +76,7 @@ describe("setupDrilldown", () => {
                             },
                         },
                     ],
-                    getDDPoints: (): IHighchartsPointObject[] => Array(3).fill({}),
+                    getDDPoints: (): IHighchartsPointObject[] => new Array(3).fill({}),
                 },
             ],
             options: {

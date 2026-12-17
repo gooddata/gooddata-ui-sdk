@@ -1,4 +1,5 @@
-// (C) 2019-2025 GoodData Corporation
+// (C) 2019-2026 GoodData Corporation
+
 /**
  * We are using Builder pattern to create sdk-model objects https://en.wikipedia.org/wiki/Builder_pattern
  * Each sdk-model should have its own builder, and you should use it.
@@ -85,6 +86,14 @@ export type BuilderModifications<TBuilder extends IBuilder<TItem>, TItem = Extra
  */
 export type ValueOrUpdateCallback<TValue> = TValue | ((value: TValue) => TValue);
 
+// An inline `typeof === "function"` does not narrow a generic TValue to a callable type
+// (https://github.com/microsoft/TypeScript/issues/37663), so the check goes through a type guard.
+function isUpdateCallback<TValue>(
+    valueOrUpdateCallback: ValueOrUpdateCallback<TValue>,
+): valueOrUpdateCallback is (value: TValue) => TValue {
+    return typeof valueOrUpdateCallback === "function";
+}
+
 /**
  * Calls an update callback when it's a function, otherwise returns the value itself.
  * This is just an utility function to DRY the builder implementation a bit.
@@ -97,9 +106,7 @@ export const resolveValueOrUpdateCallback = <TValue>(
     valueOrUpdateCallback: ValueOrUpdateCallback<TValue>,
     valueToUpdate: TValue,
 ): TValue =>
-    // typeof === "function" does not work here
-    // Related issue: https://github.com/microsoft/TypeScript/issues/37663
-    valueOrUpdateCallback instanceof Function ? valueOrUpdateCallback(valueToUpdate) : valueOrUpdateCallback;
+    isUpdateCallback(valueOrUpdateCallback) ? valueOrUpdateCallback(valueToUpdate) : valueOrUpdateCallback;
 
 /**
  * Generic builder factory to create sdk-model objects using builder pattern

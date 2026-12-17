@@ -72,7 +72,7 @@ export class RecordedInsights implements IWorkspaceInsightsService {
 
         this.insights[recordingId] = { obj: newInsight };
 
-        return Promise.resolve(newInsight);
+        return newInsight;
     }
 
     public async getInsight(ref: ObjRef): Promise<IInsight> {
@@ -92,7 +92,7 @@ export class RecordedInsights implements IWorkspaceInsightsService {
             throw new UnexpectedResponseError(`No insight with ID: ${id}`, 404, {});
         }
 
-        return Promise.resolve(this.createInsightWithRef(recording.obj));
+        return this.createInsightWithRef(recording.obj);
     }
 
     public async getInsights(query?: IInsightsQueryOptions): Promise<IInsightsQueryResult> {
@@ -108,7 +108,7 @@ export class RecordedInsights implements IWorkspaceInsightsService {
             insights.sort(comparator(orderBy));
         }
 
-        return Promise.resolve(new InMemoryPaging<IInsight>(insights, limit, offset));
+        return new InMemoryPaging<IInsight>(insights, limit, offset);
     }
 
     public getInsightsQuery(): IInsightsQuery {
@@ -126,7 +126,7 @@ export class RecordedInsights implements IWorkspaceInsightsService {
 
         existingRecording.obj = _cloneDeep(insight);
 
-        return Promise.resolve(existingRecording.obj);
+        return existingRecording.obj;
     }
 
     public updateInsightMeta(_: Partial<IMetadataObjectBase> & IMetadataObjectIdentity): Promise<IInsight> {
@@ -146,8 +146,6 @@ export class RecordedInsights implements IWorkspaceInsightsService {
         }
 
         delete this.insights[recordingId];
-
-        return Promise.resolve();
     }
 
     public async getVisualizationClass(ref: ObjRef): Promise<IVisualizationClass> {
@@ -157,18 +155,18 @@ export class RecordedInsights implements IWorkspaceInsightsService {
     }
 
     public async getVisualizationClasses(): Promise<IVisualizationClass[]> {
-        return Promise.resolve(this.visClasses);
+        return this.visClasses;
     }
 
     public getInsightReferencedObjects = async (
         _insight: IInsight,
         _types?: SupportedInsightReferenceTypes[],
     ): Promise<IInsightReferences> => {
-        return Promise.resolve({});
+        return {};
     };
 
     public getInsightReferencingObjects = async (_ref: ObjRef): Promise<IInsightReferencing> => {
-        return Promise.resolve({});
+        return {};
     };
 
     public getInsightWithAddedFilters = async <T extends IInsightDefinition>(
@@ -182,7 +180,7 @@ export class RecordedInsights implements IWorkspaceInsightsService {
         // we assume that all the filters already use idRefs exclusively
         const mergedFilters = mergeFilters(insightFilters(insight), filters);
 
-        return Promise.resolve(insightSetFilters(insight, mergedFilters));
+        return insightSetFilters(insight, mergedFilters);
     };
 
     async getInsightWithCatalogItems(ref: ObjRef): Promise<{

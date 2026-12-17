@@ -40,7 +40,7 @@ export function useEditModeLayoutNoteMessages() {
                 id: EDIT_MODE_LAYOUT_NOTE_MESSAGE_ID,
                 type: "progress",
                 node: intl.formatMessage(localizationMessages.editModeLayoutNote, replacements),
-                createdAt: new Date().getTime(),
+                createdAt: Date.now(),
                 duration: Infinity,
             },
         ] satisfies IMessage[];

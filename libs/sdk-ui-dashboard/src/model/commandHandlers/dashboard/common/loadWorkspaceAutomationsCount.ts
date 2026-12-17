@@ -8,7 +8,7 @@ export async function loadWorkspaceAutomationsCount(ctx: DashboardContext): Prom
     const { backend, workspace } = ctx;
 
     if (ctx.config?.isReadOnly || ctx.config?.isExport || ctx.config?.initialRenderMode === "export") {
-        return Promise.resolve(0);
+        return 0;
     }
 
     try {

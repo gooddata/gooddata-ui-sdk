@@ -1,8 +1,8 @@
 // (C) 2026 GoodData Corporation
 
-import { existsSync, readFileSync, readdirSync } from "fs";
-import { dirname, join } from "path";
-import { fileURLToPath } from "url";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 /**
  * Pure name transformations shared between profiles. No filesystem access —

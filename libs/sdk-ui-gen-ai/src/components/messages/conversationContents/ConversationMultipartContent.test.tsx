@@ -114,7 +114,7 @@ describe("ConversationMultipartContent", () => {
     });
 
     it("says a document part that no longer resolves is unavailable", () => {
-        renderParts([{ type: "publisherDocument", publisherDocument: null }]);
+        renderParts([{ type: "publisherDocumentV2", publisherDocument: null }]);
 
         expect(screen.getByText("The document is unavailable.")).toBeTruthy();
     });

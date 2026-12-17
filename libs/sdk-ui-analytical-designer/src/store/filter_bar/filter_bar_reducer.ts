@@ -196,6 +196,7 @@ export const filterBarReducer = (
     action: FilterBarActionType | ParameterFilterActionType | AppContextActions,
 ) => {
     for (const event of BUCKETS_OPERATION_FILTER_BAR_WRITERS) {
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (event.match(action as never)) {
             // `match` is the runtime proof; TS cannot carry a type predicate through a loop over a
             // union of creators, and each event's type string is a LITERAL, so the domain action and
@@ -214,6 +215,7 @@ export const filterBarReducer = (
     // opening a report lands the loaded filter/parameter items and attribute-filter
     // configs — the open-report operation composed this domain's own helpers over the previous
     // value (store/report/open_report_operation.ts)
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (openReportFinished.match(action as never)) {
         return (action as unknown as ReturnType<typeof openReportFinished>).payload.result.filterBar;
     }

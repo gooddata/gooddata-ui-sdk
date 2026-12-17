@@ -67,7 +67,7 @@ export class TigerWorkspaceExportDefinitions implements IWorkspaceExportDefiniti
                             res.data.filter((ed) => {
                                 const title = ed.attributes?.title;
 
-                                return title && title.toLowerCase().indexOf(lowercaseSearch) > -1;
+                                return title?.toLowerCase().includes(lowercaseSearch);
                             }),
                             (ed) => convertExportDefinitionMdObjectFromBackend(ed, res.included),
                             "Export definition",

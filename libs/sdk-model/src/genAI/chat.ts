@@ -11,7 +11,6 @@ import type { ICatalogAttribute } from "../ldm/catalog/attribute/index.js";
 import type { ICatalogDateDataset } from "../ldm/catalog/dateDataset/index.js";
 import type { IDataSetMetadataObject } from "../ldm/metadata/dataSet/index.js";
 import type { ObjRef } from "../objRef/index.js";
-import type { IPublisherDocumentDefinitionV1 } from "../publisher/v1/document.js";
 import type { IPublisherDocumentDefinitionV2 } from "../publisher/v2/document.js";
 
 import type { GenAIObjectType } from "./common.js";
@@ -155,37 +154,9 @@ export interface IGenAIUIContext {
      */
     dashboard?: IGenAIDashboardContext;
     /**
-     * Document the user is currently viewing or editing.
-     */
-    publisherDocument?: IGenAIPublisherDocumentContext;
-    /**
      * Document of Publisher content v2 the user is currently viewing or editing.
      */
     publisherDocumentV2?: IGenAIPublisherDocumentContextV2;
-}
-
-/**
- * Publisher document context for GenAI.
- * @internal
- */
-export interface IGenAIPublisherDocumentContext {
-    /**
-     * Document object reference. Absent while the document is not saved yet.
-     */
-    ref?: ObjRef;
-    /**
-     * Document title.
-     */
-    title?: string;
-    /**
-     * Document definition as the user sees it, including edits that are not saved yet.
-     * Pinned to the v1 type because the v1 copilot reads it; it does not follow newer Publisher versions.
-     */
-    definition?: IPublisherDocumentDefinitionV1;
-    /**
-     * Name of the conversation draft the editor shows, while that draft is not saved yet.
-     */
-    draftRef?: string;
 }
 
 /**

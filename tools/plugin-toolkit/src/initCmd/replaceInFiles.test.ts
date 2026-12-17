@@ -1,6 +1,6 @@
 // (C) 2019-2026 GoodData Corporation
 
-import path from "path";
+import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 

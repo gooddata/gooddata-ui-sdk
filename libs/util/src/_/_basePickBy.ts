@@ -55,7 +55,7 @@ export function _basePickBy(
         return result;
     }
 
-    const source = Object(object) as _AnyRecord;
+    const source = new Object(object) as _AnyRecord;
 
     for (const key of _getAllKeysIn(source)) {
         const value = source[key];

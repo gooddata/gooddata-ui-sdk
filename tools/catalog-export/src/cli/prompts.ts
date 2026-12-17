@@ -1,7 +1,7 @@
-// (C) 2007-2025 GoodData Corporation
+// (C) 2007-2026 GoodData Corporation
 
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 
 import pkg, { type DistinctQuestion } from "inquirer";
 const { prompt } = pkg;

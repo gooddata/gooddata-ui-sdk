@@ -529,7 +529,10 @@ describe("ConversationVisualizationContent - VisualizationMenu slot", () => {
                         },
                     },
                 });
-                expect(screen.getByTestId("gen-ai-visualization-menu-button")).toBeDisabled();
+                expect(screen.getByTestId("gen-ai-visualization-menu-button")).toHaveAttribute(
+                    "aria-disabled",
+                    "true",
+                );
 
                 const renderCallbacks = delegateDefault ? visualisationMock.props : bodyProps;
                 act(() => {
@@ -558,7 +561,10 @@ describe("ConversationVisualizationContent - VisualizationMenu slot", () => {
                     />,
                 );
 
-                expect(screen.getByTestId("gen-ai-visualization-menu-button")).not.toBeDisabled();
+                expect(screen.getByTestId("gen-ai-visualization-menu-button")).not.toHaveAttribute(
+                    "aria-disabled",
+                    "true",
+                );
                 expect(screen.queryAllByTestId("mock-conversation-vis")).toHaveLength(
                     delegateDefault ? 1 : 0,
                 );

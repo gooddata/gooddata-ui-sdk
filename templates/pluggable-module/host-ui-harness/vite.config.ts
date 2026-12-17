@@ -1,8 +1,8 @@
 // (C) 2026 GoodData Corporation
 
-import { readFileSync } from "fs";
-import type { ClientRequest } from "http";
-import { join, resolve } from "path";
+import { readFileSync } from "node:fs";
+import type { ClientRequest } from "node:http";
+import { join, resolve } from "node:path";
 
 import react from "@vitejs/plugin-react";
 import { type ServerOptions, type UserConfig, defaultClientConditions, defineConfig, loadEnv } from "vite";

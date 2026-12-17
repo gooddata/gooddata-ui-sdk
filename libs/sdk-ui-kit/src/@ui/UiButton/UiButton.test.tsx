@@ -3,6 +3,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { describeDisabledButtonContract } from "../../../test/disabledButtonContract.test.utils.js";
 import { render } from "../../../test/render.js";
 
 import { type IUiButtonProps, UiButton } from "./UiButton.js";
@@ -67,4 +68,42 @@ describe("UiButton", () => {
          */
         expect(button).not.toBeDisabled();
     });
+});
+
+describe("UiButton disabled look", () => {
+    it.each([
+        [{}, false],
+        [{ isDisabled: true }, true],
+        [{ isPending: true }, false],
+        [{ isDisabled: true, isPending: true }, false],
+    ] satisfies Array<[Partial<IUiButtonProps>, boolean]>)("for %o is dimmed: %s", (props, isDimmed) => {
+        render(<UiButton {...requiredProps} {...props} />);
+
+        expect(screen.getByRole("button").classList.contains("gd-ui-kit-button--isDisabled")).toBe(isDimmed);
+    });
+});
+
+describeDisabledButtonContract("UiButton", {
+    enabledAriaDisabled: "never",
+    disabledClassName: "gd-ui-kit-button--isDisabled",
+    renderButton: ({ isDisabled, isSubmit, onClick }) => (
+        <UiButton
+            label="Apply"
+            isDisabled={isDisabled}
+            type={isSubmit ? "submit" : "button"}
+            onClick={onClick}
+        />
+    ),
+});
+
+describeDisabledButtonContract("UiButton while pending", {
+    enabledAriaDisabled: "never",
+    renderButton: ({ isDisabled, isSubmit, onClick }) => (
+        <UiButton
+            label="Apply"
+            isPending={isDisabled}
+            type={isSubmit ? "submit" : "button"}
+            onClick={onClick}
+        />
+    ),
 });

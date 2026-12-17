@@ -26,7 +26,7 @@ export const autohidePieLabels = (chart: Highcharts.Chart): void => {
         return;
     }
 
-    const visibilityMap = Array(visiblePoints.length).fill(true);
+    const visibilityMap = new Array(visiblePoints.length).fill(true);
 
     for (let i = 0; i < visiblePoints.length; i++) {
         // TODO the as any cast is sketchy, but this is what was in the original lodash/get call

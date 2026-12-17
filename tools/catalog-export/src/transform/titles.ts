@@ -1,4 +1,5 @@
-// (C) 2007-2025 GoodData Corporation
+// (C) 2007-2026 GoodData Corporation
+
 import { deburr, has } from "lodash-es";
 const NonAlphaNumRegex = /[^\w$]+/g;
 
@@ -42,7 +43,7 @@ export function stringToVariableName(input: string): string {
     /*
      * Name must start with a character or with a $ sign (otherwise TS syntax error).
      */
-    if (!variableName.charAt(0).match(/[A-Z$]/)) {
+    if (!/[A-Z$]/.test(variableName.charAt(0))) {
         return "_" + variableName;
     }
 

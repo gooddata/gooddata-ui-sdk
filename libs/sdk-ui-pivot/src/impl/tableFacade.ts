@@ -466,7 +466,7 @@ export class TableFacade {
             !this.shouldPerformAutoresize() ||
             !isColumnAutoresizeEnabled(resizingConfig.columnAutoresizeOption)
         ) {
-            return Promise.resolve();
+            return;
         }
 
         await sleep(COLUMN_RESIZE_TIMEOUT);

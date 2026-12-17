@@ -18,29 +18,29 @@ export class DummyAnalyticsCatalogService implements IAnalyticsCatalogService {
     async generateDescription(
         _request: IAnalyticsCatalogGenerateDescriptionRequest,
     ): Promise<IAnalyticsCatalogGenerateDescriptionResponse> {
-        return Promise.resolve({
+        return {
             description: "",
             note: "",
-        });
+        };
     }
 
     async generateTitle(
         _request: IAnalyticsCatalogGenerateTitleRequest,
     ): Promise<IAnalyticsCatalogGenerateTitleResponse> {
-        return Promise.resolve({
+        return {
             title: "",
             note: "",
-        });
+        };
     }
 
     async getTags(): Promise<IAnalyticsCatalogTags> {
-        return Promise.resolve({ tags: ["Test"] });
+        return { tags: ["Test"] };
     }
 
     async getCreatedBy(): Promise<IAnalyticsCatalogCreatedBy> {
-        return Promise.resolve({
+        return {
             reasoning: "",
             users: [],
-        });
+        };
     }
 }

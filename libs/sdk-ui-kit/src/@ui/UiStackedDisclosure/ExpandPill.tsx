@@ -2,6 +2,7 @@
 
 import { type Ref } from "react";
 
+import { useDisabledButton } from "../@utils/useDisabledButton.js";
 import { UiIcon } from "../UiIcon/UiIcon.js";
 
 import { e } from "./stackedDisclosureBem.js";
@@ -27,16 +28,18 @@ export function ExpandPill({
     dataTestId,
     buttonRef,
 }: IExpandPillProps) {
+    const disabledButtonProps = useDisabledButton({ isDisabled: isLoading, onClick: onToggle });
+
     return (
         <button
             ref={buttonRef}
             type="button"
-            className={e("toggle")}
+            className={e("toggle", { isDisabled: isLoading })}
+            tabIndex={0}
             aria-expanded={isExpanded}
             aria-controls={controlsId}
             aria-label={ariaLabel}
-            disabled={isLoading}
-            onClick={onToggle}
+            {...disabledButtonProps}
             data-testid={dataTestId}
         >
             <span className={e("pill")}>

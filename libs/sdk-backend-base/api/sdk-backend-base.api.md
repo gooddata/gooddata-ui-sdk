@@ -138,22 +138,16 @@ import { IPagedResource } from '@gooddata/sdk-backend-spi';
 import { IPostProcessing } from '@gooddata/sdk-model';
 import { IPreparedExecution } from '@gooddata/sdk-backend-spi';
 import { IPreparedExecutionOptions } from '@gooddata/sdk-backend-spi';
-import { IPublisherDocumentDefinitionV1 } from '@gooddata/sdk-model';
 import { IPublisherDocumentDefinitionV2 } from '@gooddata/sdk-model';
 import { IPublisherDocumentExportPdfOptions } from '@gooddata/sdk-backend-spi';
 import { IPublisherDocumentMetaV2 } from '@gooddata/sdk-backend-spi';
 import { IPublisherDocumentsOptionsV2 } from '@gooddata/sdk-backend-spi';
 import { IPublisherDocumentsQueryV2 } from '@gooddata/sdk-backend-spi';
 import { IPublisherDocumentSummaryV2 } from '@gooddata/sdk-backend-spi';
-import { IPublisherDocumentTemplateDefinitionV1 } from '@gooddata/sdk-model';
 import { IPublisherDocumentTemplateDefinitionV2 } from '@gooddata/sdk-model';
-import { IPublisherDocumentTemplateV1 } from '@gooddata/sdk-model';
 import { IPublisherDocumentTemplateV2 } from '@gooddata/sdk-model';
-import { IPublisherDocumentV1 } from '@gooddata/sdk-model';
 import { IPublisherDocumentV2 } from '@gooddata/sdk-model';
-import { IPublisherPageTemplateDefinitionV1 } from '@gooddata/sdk-model';
 import { IPublisherPageTemplateDefinitionV2 } from '@gooddata/sdk-model';
-import { IPublisherPageTemplateV1 } from '@gooddata/sdk-model';
 import { IPublisherPageTemplateV2 } from '@gooddata/sdk-model';
 import { IRawExportCustomOverrides } from '@gooddata/sdk-backend-spi';
 import { IRequestCorrelationMetadata } from '@gooddata/sdk-backend-spi';
@@ -193,7 +187,6 @@ import { IWorkspaceFactsService } from '@gooddata/sdk-backend-spi';
 import { IWorkspaceInsightsService } from '@gooddata/sdk-backend-spi';
 import { IWorkspaceMeasuresService } from '@gooddata/sdk-backend-spi';
 import { IWorkspaceObjectPermissionsService } from '@gooddata/sdk-backend-spi';
-import { IWorkspacePublisherService } from '@gooddata/sdk-backend-spi';
 import { IWorkspacePublisherServiceV2 } from '@gooddata/sdk-backend-spi';
 import { IWorkspaceSettings } from '@gooddata/sdk-backend-spi';
 import { IWorkspaceSettingsService } from '@gooddata/sdk-backend-spi';
@@ -916,47 +909,6 @@ export abstract class DecoratedWorkspaceObjectPermissionsService implements IWor
 }
 
 // @alpha
-export abstract class DecoratedWorkspacePublisherService implements IWorkspacePublisherService {
-    protected constructor(decorated: IWorkspacePublisherService);
-    // (undocumented)
-    createDocument(publisherDocument: IPublisherDocumentDefinitionV1): Promise<IPublisherDocumentV1>;
-    // (undocumented)
-    createDocumentTemplate(template: IPublisherDocumentTemplateDefinitionV1): Promise<IPublisherDocumentTemplateV1>;
-    // (undocumented)
-    createPageTemplate(page: IPublisherPageTemplateDefinitionV1): Promise<IPublisherPageTemplateV1>;
-    // (undocumented)
-    protected readonly decorated: IWorkspacePublisherService;
-    // (undocumented)
-    deleteDocument(ref: ObjRef): Promise<void>;
-    // (undocumented)
-    deleteDocumentTemplate(ref: ObjRef): Promise<void>;
-    // (undocumented)
-    deletePageTemplate(ref: ObjRef): Promise<void>;
-    // (undocumented)
-    exportDocumentToPdf(ref: ObjRef, options?: IPublisherDocumentExportPdfOptions): Promise<IExportResult>;
-    // (undocumented)
-    getDocument(ref: ObjRef): Promise<IPublisherDocumentV1>;
-    // (undocumented)
-    getDocuments(): Promise<IPublisherDocumentV1[]>;
-    // (undocumented)
-    getDocumentTemplate(ref: ObjRef): Promise<IPublisherDocumentTemplateV1>;
-    // (undocumented)
-    getDocumentTemplates(): Promise<IPublisherDocumentTemplateV1[]>;
-    // (undocumented)
-    getPageTemplate(ref: ObjRef): Promise<IPublisherPageTemplateV1>;
-    // (undocumented)
-    getPageTemplates(): Promise<IPublisherPageTemplateV1[]>;
-    // (undocumented)
-    hasDocuments(): Promise<boolean>;
-    // (undocumented)
-    updateDocument(publisherDocument: IPublisherDocumentV1): Promise<IPublisherDocumentV1>;
-    // (undocumented)
-    updateDocumentTemplate(template: IPublisherDocumentTemplateV1): Promise<IPublisherDocumentTemplateV1>;
-    // (undocumented)
-    updatePageTemplate(page: IPublisherPageTemplateV1): Promise<IPublisherPageTemplateV1>;
-}
-
-// @alpha
 export abstract class DecoratedWorkspacePublisherServiceV2 implements IWorkspacePublisherServiceV2 {
     protected constructor(decorated: IWorkspacePublisherServiceV2);
     // (undocumented)
@@ -1116,7 +1068,6 @@ export type DecoratorFactories = {
     geo?: GeoDecoratorFactory;
     organizationExportTemplates?: OrganizationExportTemplatesDecoratorFactory;
     workspaceExportTemplates?: WorkspaceExportTemplatesDecoratorFactory;
-    workspacePublisher?: WorkspacePublisherDecoratorFactory;
     workspacePublisherV2?: WorkspacePublisherV2DecoratorFactory;
     objectPermissions?: ObjectPermissionsDecoratorFactory;
     analyticsAsCode?: AnalyticsAsCodeDecoratorFactory;
@@ -1340,44 +1291,6 @@ export class InMemoryPaging<T> implements IPagedResource<T> {
     readonly offset: number;
     // (undocumented)
     readonly totalCount: number;
-}
-
-// @alpha
-export class InMemoryWorkspacePublisherService implements IWorkspacePublisherService {
-    // (undocumented)
-    createDocument(publisherDocument: IPublisherDocumentDefinitionV1): Promise<IPublisherDocumentV1>;
-    // (undocumented)
-    createDocumentTemplate(template: IPublisherDocumentTemplateDefinitionV1): Promise<IPublisherDocumentTemplateV1>;
-    // (undocumented)
-    createPageTemplate(layout: IPublisherPageTemplateDefinitionV1): Promise<IPublisherPageTemplateV1>;
-    // (undocumented)
-    deleteDocument(ref: ObjRef): Promise<void>;
-    // (undocumented)
-    deleteDocumentTemplate(ref: ObjRef): Promise<void>;
-    // (undocumented)
-    deletePageTemplate(ref: ObjRef): Promise<void>;
-    // (undocumented)
-    exportDocumentToPdf(_ref: ObjRef, _options?: IPublisherDocumentExportPdfOptions): Promise<IExportResult>;
-    // (undocumented)
-    getDocument(ref: ObjRef): Promise<IPublisherDocumentV1>;
-    // (undocumented)
-    getDocuments(): Promise<IPublisherDocumentV1[]>;
-    // (undocumented)
-    getDocumentTemplate(ref: ObjRef): Promise<IPublisherDocumentTemplateV1>;
-    // (undocumented)
-    getDocumentTemplates(): Promise<IPublisherDocumentTemplateV1[]>;
-    // (undocumented)
-    getPageTemplate(ref: ObjRef): Promise<IPublisherPageTemplateV1>;
-    // (undocumented)
-    getPageTemplates(): Promise<IPublisherPageTemplateV1[]>;
-    // (undocumented)
-    hasDocuments(): Promise<boolean>;
-    // (undocumented)
-    updateDocument(publisherDocument: IPublisherDocumentV1): Promise<IPublisherDocumentV1>;
-    // (undocumented)
-    updateDocumentTemplate(template: IPublisherDocumentTemplateV1): Promise<IPublisherDocumentTemplateV1>;
-    // (undocumented)
-    updatePageTemplate(layout: IPublisherPageTemplateV1): Promise<IPublisherPageTemplateV1>;
 }
 
 // @alpha
@@ -1797,9 +1710,6 @@ export type WorkspaceCatalogWrapper = (catalog: IWorkspaceCatalog) => IWorkspace
 
 // @alpha (undocumented)
 export type WorkspaceExportTemplatesDecoratorFactory = (exportTemplates: IWorkspaceExportTemplatesService, workspace: string) => IWorkspaceExportTemplatesService;
-
-// @alpha (undocumented)
-export type WorkspacePublisherDecoratorFactory = (publisher: IWorkspacePublisherService, workspace: string) => IWorkspacePublisherService;
 
 // @alpha (undocumented)
 export type WorkspacePublisherV2DecoratorFactory = (publisher: IWorkspacePublisherServiceV2, workspace: string) => IWorkspacePublisherServiceV2;

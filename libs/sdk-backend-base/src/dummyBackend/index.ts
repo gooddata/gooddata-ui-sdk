@@ -136,7 +136,6 @@ import {
     type IWorkspaceObjectPermissionsService,
     type IWorkspaceParametersService,
     type IWorkspacePermissionsService,
-    type IWorkspacePublisherService,
     type IWorkspacePublisherServiceV2,
     type IWorkspaceSettings,
     type IWorkspaceSettingsService,
@@ -249,7 +248,6 @@ import { DummyAnalyticsCatalogService } from "./DummyAnalyticsCatalogService.js"
 import { DummyChatConversations } from "./DummyGenAIChatThread.js";
 import { DummySemanticQualityService } from "./DummySemanticQualityService.js";
 import { DummySemanticSearchQueryBuilder } from "./DummySemanticSearch.js";
-import { InMemoryWorkspacePublisherService } from "./InMemoryWorkspacePublisherService.js";
 import { InMemoryWorkspacePublisherServiceV2 } from "./InMemoryWorkspacePublisherServiceV2.js";
 
 /**
@@ -291,7 +289,7 @@ export const defaultDummyBackendConfig: DummyBackendConfig = {
  * @internal
  */
 export function dummyBackend(config: DummyBackendConfig = defaultDummyBackendConfig): IAnalyticalBackend {
-    const publisherServicesByWorkspace = new Map<string, IDummyPublisherServices>();
+    const publisherServiceByWorkspace = new Map<string, InMemoryWorkspacePublisherServiceV2>();
     const noopBackend: IAnalyticalBackend = {
         capabilities: {
             canCalculateTotals: true,
@@ -326,15 +324,12 @@ export function dummyBackend(config: DummyBackendConfig = defaultDummyBackendCon
             throw new NotSupported("not supported");
         },
         workspace(id: string): IAnalyticalWorkspace {
-            let services = publisherServicesByWorkspace.get(id);
-            if (!services) {
-                services = {
-                    publisher: new InMemoryWorkspacePublisherService(),
-                    publisherV2: new InMemoryWorkspacePublisherServiceV2(),
-                };
-                publisherServicesByWorkspace.set(id, services);
+            let publisherService = publisherServiceByWorkspace.get(id);
+            if (!publisherService) {
+                publisherService = new InMemoryWorkspacePublisherServiceV2();
+                publisherServiceByWorkspace.set(id, publisherService);
             }
-            return dummyWorkspace(id, config, services);
+            return dummyWorkspace(id, config, publisherService);
         },
         entitlements(): IEntitlements {
             throw new NotSupported("not supported");
@@ -482,20 +477,15 @@ export function dummyDataView(
 // Internals
 //
 
-interface IDummyPublisherServices {
-    publisher: InMemoryWorkspacePublisherService;
-    publisherV2: InMemoryWorkspacePublisherServiceV2;
-}
-
 function dummyWorkspace(
     workspace: string,
     config: DummyBackendConfig,
-    publisherServices: IDummyPublisherServices,
+    publisherService: InMemoryWorkspacePublisherServiceV2,
 ): IAnalyticalWorkspace {
     return {
         workspace,
         async getDescriptor(): Promise<IWorkspaceDescriptor> {
-            return Promise.resolve(dummyDescriptor(this.workspace));
+            return dummyDescriptor(this.workspace);
         },
         updateDescriptor(): Promise<IWorkspaceDescriptor> {
             throw new NotSupported("not supported");
@@ -647,11 +637,8 @@ function dummyWorkspace(
                 deleteExportTemplate: () => Promise.resolve(),
             };
         },
-        publisher(): IWorkspacePublisherService {
-            return publisherServices.publisher;
-        },
         publisherV2(): IWorkspacePublisherServiceV2 {
-            return publisherServices.publisherV2;
+            return publisherService;
         },
         delete(): Promise<void> {
             return Promise.resolve();
@@ -1741,7 +1728,7 @@ class DummyElementsQuery implements IElementsQuery {
     }
 
     query = async (): Promise<IElementsQueryResult> => {
-        return Promise.resolve(new DummyElementsQueryResult([], this.limit, this.offset, 0));
+        return new DummyElementsQueryResult([], this.limit, this.offset, 0);
     };
 
     withDateFilters(
@@ -1780,7 +1767,7 @@ class DummyWorkspaceAttributesService implements IWorkspaceAttributesService {
     }
 
     async getAttributeDisplayForm(ref: ObjRef): Promise<IAttributeDisplayFormMetadataObject> {
-        return Promise.resolve({
+        return {
             attribute: idRef("dummyAttribute"),
             deprecated: false,
             description: "Dummy attribute",
@@ -1791,7 +1778,7 @@ class DummyWorkspaceAttributesService implements IWorkspaceAttributesService {
             type: "displayForm",
             unlisted: false,
             uri: isUriRef(ref) ? ref.uri : `/gdc/md/${ref.identifier}`,
-        });
+        };
     }
 
     getAttributeDisplayForms(refs: ObjRef[]): Promise<IAttributeDisplayFormMetadataObject[]> {
@@ -1815,7 +1802,7 @@ class DummyWorkspaceAttributesService implements IWorkspaceAttributesService {
     }
 
     async getAttributeByDisplayForm(ref: ObjRef): Promise<IAttributeMetadataObject> {
-        return Promise.resolve({
+        return {
             deprecated: false,
             description: "Dummy attribute",
             displayForms: [
@@ -1839,7 +1826,7 @@ class DummyWorkspaceAttributesService implements IWorkspaceAttributesService {
             type: "attribute",
             unlisted: false,
             uri: "/gdc/md/dummyAttribute",
-        });
+        };
     }
 
     getAttributes(_refs: ObjRef[]): Promise<IAttributeMetadataObject[]> {
@@ -1953,11 +1940,11 @@ class DummyWorkspaceDatasetsService implements IWorkspaceDatasetsService {
     constructor(public readonly workspace: string) {}
 
     public async getDatasets(): Promise<IDataset[]> {
-        return Promise.resolve([]);
+        return [];
     }
 
     public async getAllDatasetsMeta(): Promise<IMetadataObject[]> {
-        return Promise.resolve([]);
+        return [];
     }
 
     public getDataSets(refs: ObjRef[]): Promise<IDataSetMetadataObject[]> {
@@ -1967,7 +1954,7 @@ class DummyWorkspaceDatasetsService implements IWorkspaceDatasetsService {
     public async getDataset(ref: ObjRef): Promise<IDataSetMetadataObject> {
         const id = isIdentifierRef(ref) ? ref.identifier : "dummyDataset";
 
-        return Promise.resolve({
+        return {
             id,
             uri: isUriRef(ref) ? ref.uri : `/gdc/md/${id}`,
             ref,
@@ -1978,7 +1965,7 @@ class DummyWorkspaceDatasetsService implements IWorkspaceDatasetsService {
             unlisted: false,
             type: "dataSet",
             isLocked: false,
-        });
+        };
     }
 
     public async updateDatasetMeta(
@@ -2321,16 +2308,16 @@ function createEmptyPagedResource<T>(): IPagedResource<T> {
         offset: 0,
         totalCount: 0,
         async next() {
-            return Promise.resolve(emptyPage);
+            return emptyPage;
         },
         async goTo() {
-            return Promise.resolve(emptyPage);
+            return emptyPage;
         },
         async all() {
-            return Promise.resolve([]);
+            return [];
         },
         async allSorted() {
-            return Promise.resolve([]);
+            return [];
         },
     };
     return emptyPage;

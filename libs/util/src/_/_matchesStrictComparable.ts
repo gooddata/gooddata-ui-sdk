@@ -46,7 +46,7 @@ export function _matchesStrictComparable(key: PropertyKey, srcValue: unknown): (
             return false;
         }
 
-        const target = Object(object) as Record<PropertyKey, unknown>;
+        const target = new Object(object) as Record<PropertyKey, unknown>;
 
         // an `undefined` source value only matches a key that actually exists
         return target[key] === srcValue && (srcValue !== undefined || key in target);

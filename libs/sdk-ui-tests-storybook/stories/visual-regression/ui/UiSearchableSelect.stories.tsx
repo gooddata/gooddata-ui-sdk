@@ -43,7 +43,7 @@ const openedScreenshot = {
 
 const requiredProps = {
     accessibilityConfig: { ariaLabel: "Select label" },
-    items: [...Array(20).keys()].map((index) => ({
+    items: [...new Array(20).keys()].map((index) => ({
         id: `item-${index + 1}`,
         title: `Item ${index + 1}`,
     })) satisfies IItem[],

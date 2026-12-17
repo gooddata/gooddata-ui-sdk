@@ -278,7 +278,7 @@ export function GeoChartInner(props: IGeoChartInnerProps): ReactElement {
 
     const getLegendPosition = (): PositionType => {
         const position = config?.legend?.position ?? LegendPosition["TOP"];
-        const isSupportedLegend = SupportedLegendPositions.indexOf(position) > -1;
+        const isSupportedLegend = SupportedLegendPositions.includes(position);
 
         return isSupportedLegend ? position : LegendPosition["TOP"];
     };

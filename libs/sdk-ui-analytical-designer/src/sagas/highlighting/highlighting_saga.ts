@@ -61,7 +61,7 @@ function* findRemoveMeasureFilters(futureState: IAppState) {
     return currentFilters
         .filter(
             (currentFilter) =>
-                !futureFilters.find(
+                !futureFilters.some(
                     (futureFilter) => futureFilter.localIdentifier === currentFilter.localIdentifier,
                 ),
         )

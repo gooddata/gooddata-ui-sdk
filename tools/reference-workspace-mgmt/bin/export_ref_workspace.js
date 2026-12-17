@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // (C) 2021-2026 GoodData Corporation
 
-import fs from "fs";
+import fs from "node:fs";
 
 import { config } from "dotenv"; // eslint-disable-line
 

@@ -122,13 +122,16 @@ function writesParameterDependencyInputs(action: Action): boolean {
 }
 
 function requestedRootsOf(action: Action): IdentifierRef[] {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     return requestParameterDependencies.match(action) ? action.payload : [];
 }
 
 function writtenInsightsOf(action: Action): IInsight[] {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (insightsActions.addInsights.match(action)) {
         return entityPayloadInsights(action.payload);
     }
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (insightsActions.upsertInsight.match(action)) {
         return [action.payload];
     }
@@ -136,6 +139,7 @@ function writtenInsightsOf(action: Action): IInsight[] {
 }
 
 function replacedInsightsOf(action: Action): IInsight[] {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     return insightsActions.setInsights.match(action) ? entityPayloadInsights(action.payload) : [];
 }
 

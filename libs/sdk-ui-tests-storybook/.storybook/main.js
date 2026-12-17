@@ -1,7 +1,7 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { dirname, resolve } from "path";
-import { fileURLToPath } from "url";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { mergeConfig } from "vite";
 import { viteStaticCopy } from "vite-plugin-static-copy";

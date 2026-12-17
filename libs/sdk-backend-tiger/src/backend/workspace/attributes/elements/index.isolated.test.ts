@@ -34,7 +34,7 @@ const lastElementsRequest = () => {
 
 // Renders a parsed date as the ISO string of its fields: the parsed dates are floating, their UTC fields are
 // the fields of the backend value in every browser timezone.
-const isoDateFormatter = (value: Date) => new Date(value.getTime()).toISOString();
+const isoDateFormatter = (value: Date) => new Date(value).toISOString();
 
 describe("TigerWorkspaceElementsQuery", () => {
     let factory: TigerWorkspaceElements;

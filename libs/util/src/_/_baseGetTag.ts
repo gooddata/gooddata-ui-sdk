@@ -49,5 +49,7 @@ export function _baseGetTag(value: unknown): string {
         return value === undefined ? UNDEFINED_TAG : NULL_TAG;
     }
 
-    return Symbol.toStringTag in Object(value) ? _getRawTag(value) : Object.prototype.toString.call(value);
+    return Symbol.toStringTag in new Object(value)
+        ? _getRawTag(value)
+        : Object.prototype.toString.call(value);
 }

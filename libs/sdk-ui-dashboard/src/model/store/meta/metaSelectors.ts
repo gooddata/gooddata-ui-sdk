@@ -44,6 +44,7 @@ import { _isEqual } from "@gooddata/util";
 import {
     selectEnableDashboardPersistentFiltersAcrossTabs,
     selectEnableTimezoneChange,
+    selectTimezone,
 } from "../config/configSelectors.js";
 import { selectIsInEditMode } from "../renderMode/renderModeSelectors.js";
 import { selectAttributeFilterConfigsOverridesByTab } from "../tabs/attributeFilterConfigs/attributeFilterConfigsSelectors.js";
@@ -788,6 +789,18 @@ export const selectEffectiveDashboardTimezone: DashboardSelector<string | undefi
         }
         return resolveTimezoneId(timezoneConfig.timezoneId);
     },
+);
+
+/**
+ * Selects the time zone the executions of the dashboard run in: the effective dashboard timezone, or the
+ * timezone of the workspace, or UTC.
+ *
+ * @internal
+ */
+export const selectExecutionTimezone: DashboardSelector<string> = createSelector(
+    selectEffectiveDashboardTimezone,
+    selectTimezone,
+    (dashboardTimezone, workspaceTimezone) => dashboardTimezone || workspaceTimezone || "UTC",
 );
 
 /**

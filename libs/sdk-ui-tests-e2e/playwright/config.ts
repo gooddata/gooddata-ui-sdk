@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
-import { dirname, join, resolve } from "path";
-import { fileURLToPath } from "url";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
     BACKEND_HOST,

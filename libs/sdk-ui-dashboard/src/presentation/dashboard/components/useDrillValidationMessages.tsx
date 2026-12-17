@@ -75,7 +75,7 @@ export function useDrillValidationMessages() {
                     }) as any, // IMessage typings are wrong
                     showMore: intl.formatMessage(localizationMessages.showMore),
                     showLess: intl.formatMessage(localizationMessages.showLess),
-                    createdAt: new Date().getTime(),
+                    createdAt: Date.now(),
                     duration: Infinity,
                 } satisfies IMessage),
             sanitizedDrillWidgets.length > 0 &&
@@ -89,7 +89,7 @@ export function useDrillValidationMessages() {
                     }) as any, // IMessage typings are wrong
                     showMore: intl.formatMessage(localizationMessages.showMore),
                     showLess: intl.formatMessage(localizationMessages.showLess),
-                    createdAt: new Date().getTime(),
+                    createdAt: Date.now(),
                     duration: Infinity,
                 } satisfies IMessage),
             invalidUrlDrillWidgets.length > 0 &&
@@ -103,7 +103,7 @@ export function useDrillValidationMessages() {
                     }) as any, // IMessage typings are wrong
                     showMore: intl.formatMessage(localizationMessages.showMore),
                     showLess: intl.formatMessage(localizationMessages.showLess),
-                    createdAt: new Date().getTime(),
+                    createdAt: Date.now(),
                     duration: Infinity,
                 } satisfies IMessage),
         ]);

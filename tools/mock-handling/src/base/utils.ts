@@ -1,6 +1,7 @@
-// (C) 2007-2020 GoodData Corporation
-import * as fs from "fs";
-import * as path from "path";
+// (C) 2007-2026 GoodData Corporation
+
+import * as fs from "node:fs";
+import * as path from "node:path";
 
 /**
  * Recursively searches root directory for files that exactly match the provided file name.

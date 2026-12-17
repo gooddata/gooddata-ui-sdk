@@ -1,8 +1,10 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { render, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+
+import { UiButton } from "../@ui/UiButton/UiButton.js";
 
 import {
     Dropdown,
@@ -160,5 +162,40 @@ describe("Dropdown", () => {
         renderDropdown({ openOnInit: true, overlayPortalContainer: portalContainer });
 
         expect(portalContainer).toContainElement(getBody() as HTMLElement);
+    });
+});
+
+describe("Dropdown with a disabled kit trigger", () => {
+    const renderWithTrigger = (props: Partial<IDropdownProps> = {}) => {
+        render(
+            <Dropdown
+                renderButton={({ toggleDropdown }) => (
+                    <UiButton label="Trigger" isDisabled onClick={toggleDropdown} />
+                )}
+                renderBody={bodyMock.component}
+                {...props}
+            />,
+        );
+        const trigger = screen.getByRole("button", { name: "Trigger" });
+        trigger.focus();
+        return trigger;
+    };
+
+    it.each(["{Enter}", " ", "{ArrowDown}"])("does not open on %s", async (key) => {
+        renderWithTrigger();
+
+        await userEvent.keyboard(key);
+
+        expect(getBody()).not.toBeInTheDocument();
+    });
+
+    it.each(["{Escape}", "{ArrowUp}"])("closes on %s", async (key) => {
+        const trigger = renderWithTrigger({ openOnInit: true, closeOnEscape: true });
+        expect(getBody()).toBeInTheDocument();
+        expect(trigger).toHaveFocus();
+
+        await userEvent.keyboard(key);
+
+        await waitFor(() => expect(getBody()).not.toBeInTheDocument());
     });
 });

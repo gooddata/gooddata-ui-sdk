@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { blurOnRemoval } from "../../../test/blurOnRemoval.test.utils.js";
 import { render } from "../../../test/render.js";
 import { UiFloatingElement } from "../UiFloatingElement/UiFloatingElement.js";
+import { UiIconButton } from "../UiIconButton/UiIconButton.js";
 import { UiListbox } from "../UiListbox/UiListbox.js";
 
 import { type IUiDropdownProps } from "./types.js";
@@ -251,5 +252,74 @@ describe("UiDropdown keyboard and focus", () => {
 
             expect(screen.getByRole("button", { name: "Next in bar" })).toHaveFocus();
         });
+    });
+});
+
+describe("UiDropdown with a kit button as its trigger", () => {
+    function IconButtonDropdown({ isDisabled, openOnInit }: { isDisabled: boolean; openOnInit?: boolean }) {
+        return (
+            <UiDropdown
+                openOnInit={openOnInit}
+                renderButton={({ ref, toggleDropdown }) => (
+                    <UiIconButton
+                        ref={ref as RefObject<HTMLButtonElement>}
+                        icon="ellipsis"
+                        label="More"
+                        isDisabled={isDisabled}
+                        onClick={toggleDropdown}
+                    />
+                )}
+                renderBody={() => <div>Panel content</div>}
+            />
+        );
+    }
+
+    const keys = [
+        ["Enter", "{Enter}"],
+        ["Space", " "],
+        ["ArrowDown", "{ArrowDown}"],
+    ] as const;
+
+    it.each(keys)("opens on %s while enabled", async (_, key) => {
+        const { user } = render(<IconButtonDropdown isDisabled={false} />);
+        screen.getByRole("button", { name: "More" }).focus();
+
+        await user.keyboard(key);
+
+        expect(screen.getByText("Panel content")).toBeInTheDocument();
+    });
+
+    it.each(keys)("stays closed on %s while disabled", async (_, key) => {
+        const { user } = render(<IconButtonDropdown isDisabled />);
+        screen.getByRole("button", { name: "More" }).focus();
+
+        await user.keyboard(key);
+
+        expect(screen.queryByText("Panel content")).toBeNull();
+    });
+
+    it("ignores Enter and closes on ArrowUp while open with a disabled trigger", async () => {
+        const { user } = render(<IconButtonDropdown isDisabled openOnInit />);
+        screen.getByRole("button", { name: "More" }).focus();
+        expect(screen.getByText("Panel content")).toBeInTheDocument();
+
+        await user.keyboard("{Enter}");
+        expect(screen.getByText("Panel content")).toBeInTheDocument();
+
+        await user.keyboard("{ArrowUp}");
+        await waitFor(() => expect(screen.queryByText("Panel content")).toBeNull());
+    });
+
+    it("opens inside a disabled container when its own trigger is enabled", async () => {
+        const { user } = render(
+            <div aria-disabled="true">
+                <IconButtonDropdown isDisabled={false} />
+            </div>,
+        );
+        screen.getByRole("button", { name: "More" }).focus();
+
+        await user.keyboard("{ArrowDown}");
+
+        expect(screen.getByText("Panel content")).toBeInTheDocument();
     });
 });

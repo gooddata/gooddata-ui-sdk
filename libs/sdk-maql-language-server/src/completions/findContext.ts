@@ -101,7 +101,7 @@ class AstContextFinder extends AbstractAstVisitor<AstContext> {
         }
         const allowedTypes = defs
             .map((def): IMaqlCallParameter[] => {
-                return def.vararg ? Array(args.length).fill(def.parameters[0]) : def.parameters;
+                return def.vararg ? new Array(args.length).fill(def.parameters[0]) : def.parameters;
             })
             .map((paramTypes) => paramTypes[idx]?.type)
             .filter((type): type is MaqlType => type !== undefined);

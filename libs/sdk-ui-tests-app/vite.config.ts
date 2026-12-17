@@ -1,6 +1,6 @@
 // (C) 2021-2026 GoodData Corporation
 
-import * as path from "path";
+import * as path from "node:path";
 
 import react from "@vitejs/plugin-react";
 import { type Connect, type Plugin, defineConfig, loadEnv } from "vite";

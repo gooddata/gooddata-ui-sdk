@@ -134,7 +134,7 @@ export function _mapValues(object: unknown, iteratee?: unknown): object {
     }
 
     const transform = _baseIteratee(iteratee) as (value: unknown, key: string, object: object) => unknown;
-    const source = Object(object) as _AnyRecord;
+    const source = new Object(object) as _AnyRecord;
 
     for (const key of _keys(source)) {
         // defines a `__proto__` key as an own property instead of changing the prototype

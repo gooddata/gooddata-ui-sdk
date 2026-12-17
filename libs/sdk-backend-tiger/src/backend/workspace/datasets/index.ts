@@ -29,11 +29,11 @@ export class TigerWorkspaceDataSets implements IWorkspaceDatasetsService {
     ) {}
 
     public getDatasets(): Promise<IDataset[]> {
-        return this.authCall(async () => Promise.resolve([]));
+        return this.authCall(async () => []);
     }
 
     public async getAllDatasetsMeta(): Promise<IMetadataObject[]> {
-        return this.authCall(async () => Promise.resolve([]));
+        return this.authCall(async () => []);
     }
 
     public getDataSets(refs: ObjRef[]): Promise<IDataSetMetadataObject[]> {

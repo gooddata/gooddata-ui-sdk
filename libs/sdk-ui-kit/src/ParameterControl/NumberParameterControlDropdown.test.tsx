@@ -7,6 +7,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { withIntlForTest } from "@gooddata/sdk-ui";
 
+import { expectAvailable, expectUnavailable } from "../../test/disabledButtonContract.test.utils.js";
+
 import { NumberParameterControlDropdown } from "./NumberParameterControlDropdown.js";
 
 const WrappedNumberParameterControlDropdown = withIntlForTest(NumberParameterControlDropdown);
@@ -60,7 +62,7 @@ describe("NumberParameterControlDropdown", () => {
         const onCommit = vi.fn();
         renderDropdown({ onCommit });
         fireEvent.change(getInput(), { target: { value: "" } });
-        expect(getApply()).toBeDisabled();
+        expectUnavailable(getApply());
         fireEvent.click(getApply());
         expect(onCommit).not.toHaveBeenCalled();
     });
@@ -69,7 +71,7 @@ describe("NumberParameterControlDropdown", () => {
         const onCommit = vi.fn();
         renderDropdown({ onCommit });
         fireEvent.change(getInput(), { target: { value: "999" } });
-        expect(getApply()).toBeDisabled();
+        expectUnavailable(getApply());
         expect(screen.getByTestId("parameter-control-dropdown-error")).toBeInTheDocument();
         fireEvent.click(getApply());
         expect(onCommit).not.toHaveBeenCalled();
@@ -79,7 +81,7 @@ describe("NumberParameterControlDropdown", () => {
         const onCommit = vi.fn();
         renderDropdown({ onCommit });
         fireEvent.change(getInput(), { target: { value: "abc" } });
-        expect(getApply()).toBeDisabled();
+        expectUnavailable(getApply());
         expect(screen.getByTestId("parameter-control-dropdown-error")).toBeInTheDocument();
         fireEvent.click(getApply());
         expect(onCommit).not.toHaveBeenCalled();
@@ -88,7 +90,7 @@ describe("NumberParameterControlDropdown", () => {
     it("allows Apply on the inclusive boundary and commits the raw value", () => {
         const onCommit = vi.fn();
         renderDropdown({ value: 100, onCommit });
-        expect(getApply()).not.toBeDisabled();
+        expectAvailable(getApply());
         expect(screen.queryByTestId("parameter-control-dropdown-error")).not.toBeInTheDocument();
         fireEvent.click(getApply());
         expect(onCommit).toHaveBeenCalledWith(100);

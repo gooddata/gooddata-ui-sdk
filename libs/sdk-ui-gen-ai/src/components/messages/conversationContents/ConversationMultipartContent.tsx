@@ -2,12 +2,13 @@
 
 import { useIntl } from "react-intl";
 
+import { isChatConversationPublisherDocumentContentV2 } from "@gooddata/sdk-backend-spi";
+
 import {
     type IChatConversationLocalItem,
     type IChatConversationMultipartLocalPart,
     type TextContentObject,
 } from "../../../model.js";
-import { isPublisherDocumentPart } from "../../../publisherDocumentPart.js";
 import { loadWhatIfScenarios } from "../../../whatIf/whatIfMapping.js";
 import { useCustomization } from "../../CustomizationContext.js";
 
@@ -125,7 +126,7 @@ export function ConversationMultipartContent({
                         />
                     );
                 }
-                if (isPublisherDocumentPart(part)) {
+                if (isChatConversationPublisherDocumentContentV2(part)) {
                     return <ConversationPublisherDocumentContent key={index} message={message} part={part} />;
                 }
                 // Add more multipart types if needed

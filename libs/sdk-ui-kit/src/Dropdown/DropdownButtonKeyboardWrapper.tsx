@@ -2,6 +2,7 @@
 
 import { type HTMLProps, type KeyboardEventHandler, type RefObject, forwardRef, useCallback } from "react";
 
+import { isKeyFromDisabledElement } from "../@ui/@utils/useDisabledButton.js";
 import { isElementTextInput } from "../utils/domUtilities.js";
 
 type IDropdownButtonKeyboardWrapperProps = {
@@ -24,7 +25,12 @@ export const DropdownButtonKeyboardWrapper = forwardRef<HTMLElement, IDropdownBu
                     return;
                 }
 
-                if (event.code === "Enter" || (event.code === "Space" && !isInputFocused)) {
+                const isFromDisabledTrigger = isKeyFromDisabledElement(event);
+
+                if (
+                    !isFromDisabledTrigger &&
+                    (event.code === "Enter" || (event.code === "Space" && !isInputFocused))
+                ) {
                     onToggle();
                     event.preventDefault();
                     event.stopPropagation();
@@ -39,7 +45,7 @@ export const DropdownButtonKeyboardWrapper = forwardRef<HTMLElement, IDropdownBu
                     event.preventDefault();
                     event.stopPropagation();
                 }
-                if (event.code === "ArrowDown" && !isOpen) {
+                if (event.code === "ArrowDown" && !isOpen && !isFromDisabledTrigger) {
                     onToggle(true);
                     event.preventDefault();
                     event.stopPropagation();

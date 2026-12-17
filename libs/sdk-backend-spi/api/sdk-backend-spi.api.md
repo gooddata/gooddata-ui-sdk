@@ -170,17 +170,11 @@ import { IParameterizedDateFilter } from '@gooddata/sdk-model';
 import { IParameterMetadataObject } from '@gooddata/sdk-model';
 import { IParameterMetadataObjectDefinition } from '@gooddata/sdk-model';
 import { IPlatformUsage } from '@gooddata/sdk-model';
-import { IPublisherDocumentDefinitionV1 } from '@gooddata/sdk-model';
 import { IPublisherDocumentDefinitionV2 } from '@gooddata/sdk-model';
-import { IPublisherDocumentTemplateDefinitionV1 } from '@gooddata/sdk-model';
 import { IPublisherDocumentTemplateDefinitionV2 } from '@gooddata/sdk-model';
-import { IPublisherDocumentTemplateV1 } from '@gooddata/sdk-model';
 import { IPublisherDocumentTemplateV2 } from '@gooddata/sdk-model';
-import { IPublisherDocumentV1 } from '@gooddata/sdk-model';
 import { IPublisherDocumentV2 } from '@gooddata/sdk-model';
-import { IPublisherPageTemplateDefinitionV1 } from '@gooddata/sdk-model';
 import { IPublisherPageTemplateDefinitionV2 } from '@gooddata/sdk-model';
-import { IPublisherPageTemplateV1 } from '@gooddata/sdk-model';
 import { IPublisherPageTemplateV2 } from '@gooddata/sdk-model';
 import { IPublisherValidationIssueV2 } from '@gooddata/sdk-model';
 import { IRelativeDateFilter } from '@gooddata/sdk-model';
@@ -375,9 +369,6 @@ export type GenAIAppliedMemoryStrategy = "always" | "auto";
 // @internal
 export type GenAIInteractionStepCategory = "applyMemory" | "skillRouting" | "knowledgeSearch" | "catalogSearch" | "metricQuery" | "composeAnswer";
 
-// @internal
-export type GenAIPublisherDocumentFormat = "aac-v1" | "aac-v2";
-
 // @alpha
 export const GEO_ASSET_PATH = "/api/v1/location/";
 
@@ -496,8 +487,6 @@ export interface IAnalyticalWorkspace {
     objectPermissions(): IWorkspaceObjectPermissionsService;
     parameters(): IWorkspaceParametersService;
     permissions(): IWorkspacePermissionsService;
-    // @alpha
-    publisher(): IWorkspacePublisherService;
     // @alpha
     publisherV2(): IWorkspacePublisherServiceV2;
     references(): IReferencesService;
@@ -973,24 +962,18 @@ export type IChatConversationMultipartContent = {
 };
 
 // @internal
-export type IChatConversationMultipartPart = IChatConversationTextContent | IChatConversationVisualisationContent | IChatConversationAlertProposalContent | IChatConversationKeyDriverAnalysisContent | IChatConversationClarifyingQuestionsContent | IChatConversationWhatIfContent | IChatConversationSearchContent | IChatConversationDashboardContent | IChatConversationPublisherDocumentContent | IChatConversationPublisherDocumentContentV2;
+export type IChatConversationMultipartPart = IChatConversationTextContent | IChatConversationVisualisationContent | IChatConversationAlertProposalContent | IChatConversationKeyDriverAnalysisContent | IChatConversationClarifyingQuestionsContent | IChatConversationWhatIfContent | IChatConversationSearchContent | IChatConversationDashboardContent | IChatConversationPublisherDocumentContentV2;
 
 // @internal
-export type IChatConversationPublisherDocumentContent = {
-    type: "publisherDocument";
-    publisherDocument: IPublisherDocumentDefinitionV1 | null;
+export type IChatConversationPublisherDocumentContentV2 = {
+    type: "publisherDocumentV2";
+    publisherDocument: IPublisherDocumentDefinitionV2 | null;
+    insights?: IInsight[];
     saved?: string | null;
     ref?: string | null;
     baseDocumentId?: string | null;
     refines?: string | null;
     reworksOpenDocument?: boolean;
-};
-
-// @internal
-export type IChatConversationPublisherDocumentContentV2 = Omit<IChatConversationPublisherDocumentContent, "type" | "publisherDocument"> & {
-    type: "publisherDocumentV2";
-    publisherDocument: IPublisherDocumentDefinitionV2 | null;
-    insights?: IInsight[];
 };
 
 // @internal
@@ -1007,11 +990,6 @@ export type IChatConversationReferences = {
         id: string;
         title?: string;
     }[];
-};
-
-// @internal
-export type IChatConversationResavePublisherDocumentOptions = {
-    format?: GenAIPublisherDocumentFormat;
 };
 
 // @internal
@@ -1070,7 +1048,7 @@ export interface IChatConversationThread {
     }): Promise<IChatConversationItem[]>;
     query(userMessage: UserQuestionItem): IChatConversationThreadQuery;
     resaveDashboard(dashboardId: string, newDashboardId: string): Promise<void>;
-    resavePublisherDocument(documentRef: string, savedDocumentId: string, options?: IChatConversationResavePublisherDocumentOptions): Promise<void>;
+    resavePublisherDocument(documentRef: string, savedDocumentId: string): Promise<void>;
     resaveVisualisation(oldVisualizationId: string, newVisualizationId: string): Promise<void>;
     reset(options?: IChatConversationCreateOptions): Promise<IChatConversation>;
     saveFeedback(responseId: string, feedback: GenAIChatInteractionUserFeedback, userTextFeedback?: string): Promise<void>;
@@ -1085,7 +1063,6 @@ export interface IChatConversationThreadQuery {
     withExcludeTags(excludeTags?: string[]): IChatConversationThreadQuery;
     withIncludeTags(includeTags?: string[]): IChatConversationThreadQuery;
     withObjectTypes(objectTypes?: GenAIObjectType[]): IChatConversationThreadQuery;
-    withPublisherDocumentFormat(format: GenAIPublisherDocumentFormat): IChatConversationThreadQuery;
     withSearchLimit(searchLimit: number): IChatConversationThreadQuery;
     withUserContext(userContext: IGenAIUserContext): IChatConversationThreadQuery;
 }
@@ -2609,6 +2586,17 @@ export interface IOrganizationConversation {
 
 // @alpha
 export interface IOrganizationConversationDetail extends IOrganizationConversation {
+    agents: Array<{
+        id: string;
+        name?: string;
+    }>;
+    feedback?: "positive" | "negative" | "mixed";
+    startedAt: string;
+    startedOn?: {
+        type: "dashboard" | "document";
+        id: string;
+        title?: string;
+    };
     workspace: {
         id: string;
         name?: string;
@@ -2654,6 +2642,7 @@ export interface IOrganizationConversationsPage {
 
 // @alpha
 export interface IOrganizationConversationsService {
+    addTag(id: string, tag: string): Promise<string[]>;
     get(id: string, options?: {
         signal?: AbortSignal;
     }): Promise<IOrganizationConversationDetail>;
@@ -2662,6 +2651,7 @@ export interface IOrganizationConversationsService {
     }): Promise<IChatConversationItem[]>;
     getSummary(filter?: IOrganizationConversationsFilter): Promise<IOrganizationConversationsSummary>;
     list(options?: IOrganizationConversationsListOptions): Promise<IOrganizationConversationsPage>;
+    removeTag(id: string, tag: string): Promise<void>;
 }
 
 // @alpha
@@ -3187,9 +3177,6 @@ export function isChatConversationKeyDriverAnalysisContent(content: IChatConvers
 
 // @internal
 export function isChatConversationMultipartContent(content: IChatConversationContent): content is IChatConversationMultipartContent;
-
-// @internal
-export function isChatConversationPublisherDocumentContent(content: IChatConversationMultipartPart): content is IChatConversationPublisherDocumentContent;
 
 // @internal
 export function isChatConversationPublisherDocumentContentV2(content: IChatConversationMultipartPart): content is IChatConversationPublisherDocumentContentV2;
@@ -3849,28 +3836,6 @@ export interface IWorkspaceParametersService {
 // @public
 export interface IWorkspacePermissionsService {
     getPermissionsForCurrentUser(): Promise<IWorkspacePermissions>;
-}
-
-// @alpha
-export interface IWorkspacePublisherService {
-    createDocument(publisherDocument: IPublisherDocumentDefinitionV1): Promise<IPublisherDocumentV1>;
-    createDocumentTemplate(template: IPublisherDocumentTemplateDefinitionV1): Promise<IPublisherDocumentTemplateV1>;
-    createPageTemplate(page: IPublisherPageTemplateDefinitionV1): Promise<IPublisherPageTemplateV1>;
-    deleteDocument(ref: ObjRef): Promise<void>;
-    deleteDocumentTemplate(ref: ObjRef): Promise<void>;
-    deletePageTemplate(ref: ObjRef): Promise<void>;
-    // @deprecated
-    exportDocumentToPdf(ref: ObjRef, options?: IPublisherDocumentExportPdfOptions): Promise<IExportResult>;
-    getDocument(ref: ObjRef): Promise<IPublisherDocumentV1>;
-    getDocuments(): Promise<IPublisherDocumentV1[]>;
-    getDocumentTemplate(ref: ObjRef): Promise<IPublisherDocumentTemplateV1>;
-    getDocumentTemplates(): Promise<IPublisherDocumentTemplateV1[]>;
-    getPageTemplate(ref: ObjRef): Promise<IPublisherPageTemplateV1>;
-    getPageTemplates(): Promise<IPublisherPageTemplateV1[]>;
-    hasDocuments(): Promise<boolean>;
-    updateDocument(publisherDocument: IPublisherDocumentV1): Promise<IPublisherDocumentV1>;
-    updateDocumentTemplate(template: IPublisherDocumentTemplateV1): Promise<IPublisherDocumentTemplateV1>;
-    updatePageTemplate(page: IPublisherPageTemplateV1): Promise<IPublisherPageTemplateV1>;
 }
 
 // @alpha

@@ -141,13 +141,13 @@ export function ReportVisualization({
                     return "";
                 }
                 const cutStr = str.substring(index).replace(/_/g, "").replace(/\./g, "").toLowerCase();
-                if (str.indexOf("dimension with metrics") !== -1) {
+                if (str.includes("dimension with metrics")) {
                     return `DimensionWithMetrics ${cutStr}.`;
                 }
-                if (str.indexOf("dimension without metrics") !== -1) {
+                if (str.includes("dimension without metrics")) {
                     return `DimensionWithoutMetrics ${cutStr}.`;
                 }
-                if (str.indexOf("cells") !== -1) {
+                if (str.includes("cells")) {
                     return `Cells ${cutStr}.`;
                 }
                 return "";

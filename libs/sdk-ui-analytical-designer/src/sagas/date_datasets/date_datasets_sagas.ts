@@ -152,7 +152,7 @@ export function* loadDateHierarchies(dateDatasets: IDateDatasets) {
 
 async function fetchDateHierarchies(workspace: string) {
     if (!backend.capabilities.supportsAttributeHierarchies) {
-        return Promise.resolve([]);
+        return [];
     }
     return backend.workspace(workspace).attributeHierarchies().getDateHierarchyTemplates();
 }

@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
-import { existsSync, readFileSync } from "fs";
-import { join, matchesGlob, relative, resolve, sep } from "path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, matchesGlob, relative, resolve, sep } from "node:path";
 
 import type { IRepoInfo, PackageManager } from "../types.js";
 

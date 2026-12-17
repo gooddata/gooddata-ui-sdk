@@ -22,31 +22,31 @@ describe("UiDate", () => {
     });
 
     it("should render simple date, relative enabled, 1 min ago", () => {
-        renderDate(new Date(new Date().getTime() - 1000 * 65));
+        renderDate(new Date(Date.now() - 1000 * 65));
 
         expect(screen.getByRole("time")).toHaveTextContent("1 minute ago");
     });
 
     it("should render simple date, relative enabled, 1 hour ago", () => {
-        renderDate(new Date(new Date().getTime() - 1000 * 60 * 60 - 1000));
+        renderDate(new Date(Date.now() - 1000 * 60 * 60 - 1000));
 
         expect(screen.getByRole("time")).toHaveTextContent("1 hour ago");
     });
 
     it("should render simple date, relative enabled, 6 hours ago", () => {
-        renderDate(new Date(new Date().getTime() - 1000 * 60 * 60 * 6 - 1000));
+        renderDate(new Date(Date.now() - 1000 * 60 * 60 * 6 - 1000));
 
         expect(screen.getByRole("time")).toHaveTextContent("6 hours ago");
     });
 
     it("should render simple date, relative enabled, 12 hours ago", () => {
-        renderDate(new Date(new Date().getTime() - 1000 * 60 * 60 * 12 - 1000));
+        renderDate(new Date(Date.now() - 1000 * 60 * 60 * 12 - 1000));
 
         expect(screen.getByRole("time")).toHaveTextContent("12 hours ago");
     });
 
     it("should render simple date, relative enabled, absolute day after 24 hours", () => {
-        const date = new Date(new Date().getTime() - 1000 * 60 * 60 * 25);
+        const date = new Date(Date.now() - 1000 * 60 * 60 * 25);
         renderDate(date);
 
         expect(screen.getByRole("time")).toHaveTextContent(
@@ -55,7 +55,7 @@ describe("UiDate", () => {
     });
 
     it("should render simple date, relative enabled, 1 min ago, short threshold", () => {
-        const date = new Date(new Date().getTime() - 1000 * 65);
+        const date = new Date(Date.now() - 1000 * 65);
         renderDate(date, {
             relativeThresholdMs: 5000,
         });

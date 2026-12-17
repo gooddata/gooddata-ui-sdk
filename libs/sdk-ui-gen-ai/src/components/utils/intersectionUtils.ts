@@ -1,4 +1,4 @@
-// (C) 2025 GoodData Corporation
+// (C) 2025-2026 GoodData Corporation
 
 import { type IDashboardAttributeFilter, areObjRefsEqual, objRefToString } from "@gooddata/sdk-model";
 import {
@@ -37,7 +37,7 @@ export function mergeFilters(
     attributeFilters: IDashboardAttributeFilter[],
 ): IDashboardAttributeFilter[] {
     const unusedFilters = intersectionFilters.filter((filter) => {
-        return !attributeFilters.find((f) =>
+        return !attributeFilters.some((f) =>
             areObjRefsEqual(f.attributeFilter.displayForm, filter.attributeFilter.displayForm),
         );
     });

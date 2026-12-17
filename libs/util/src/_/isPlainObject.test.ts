@@ -81,9 +81,9 @@ describe("isPlainObject", () => {
             expect(_isPlainObject((): void => {})).toBe(false);
             expect(_isPlainObject(class {})).toBe(false);
             expect(_isPlainObject(Object)).toBe(false);
-            expect(_isPlainObject(Object(1))).toBe(false);
-            expect(_isPlainObject(Object("s"))).toBe(false);
-            expect(_isPlainObject(Object(Symbol("s")))).toBe(false);
+            expect(_isPlainObject(new Object(1))).toBe(false);
+            expect(_isPlainObject(new Object("s"))).toBe(false);
+            expect(_isPlainObject(new Object(Symbol("s")))).toBe(false);
         });
 
         it("rejects primitives, null and undefined", () => {

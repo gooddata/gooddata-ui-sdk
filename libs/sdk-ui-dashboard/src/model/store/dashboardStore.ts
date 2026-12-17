@@ -273,7 +273,7 @@ export interface IReduxedDashboardStore {
  * Note that for the time-related properties to make sense, this middleware should be registered as the first of all the middlewares if possible.
  */
 const actionMetaFillingMiddleware: Middleware = () => (next) => (action: any) => {
-    const nowTimestamp = +new Date();
+    const nowTimestamp = Date.now();
     action.meta = {
         ...action.meta,
         acceptedTimestamp: nowTimestamp,

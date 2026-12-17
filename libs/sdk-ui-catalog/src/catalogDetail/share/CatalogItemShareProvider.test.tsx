@@ -431,7 +431,11 @@ describe("CatalogItemShareProvider", () => {
     it("reports inactive for a shareable item when access is unavailable (404)", async () => {
         // A view/analyze-only user gets a 404 on the manage-gated permissions
         // endpoint. The share UI (Share button + inline access row) must then hide.
-        const backend = makeBackend(vi.fn(async () => Promise.reject(notFound())));
+        const backend = makeBackend(
+            vi.fn(async () => {
+                throw notFound();
+            }),
+        );
         let stateActive = true;
         let actionsActive = true;
         function Probe() {
@@ -450,7 +454,11 @@ describe("CatalogItemShareProvider", () => {
         // A user who can see the object but can't manage it (e.g. an ANALYZE user
         // holding an object-level VIEW grant) gets a 403 from the manage-gated
         // permissions endpoint. That is as definitive as a 404: hide the share UI.
-        const backend = makeBackend(vi.fn(async () => Promise.reject(forbidden())));
+        const backend = makeBackend(
+            vi.fn(async () => {
+                throw forbidden();
+            }),
+        );
         let stateActive = true;
         let actionsActive = true;
         function Probe() {
@@ -471,7 +479,9 @@ describe("CatalogItemShareProvider", () => {
         // or the access row would render its loading skeleton forever (there is no
         // retry; opening the dialog fetches again and fills the summary in).
         const backend = makeBackend(
-            vi.fn(async () => Promise.reject(new UnexpectedResponseError("Boom", 500, {}))),
+            vi.fn(async () => {
+                throw new UnexpectedResponseError("Boom", 500, {});
+            }),
         );
         let state: ReturnType<typeof useCatalogItemShareState> | undefined;
         function Probe() {
@@ -488,7 +498,9 @@ describe("CatalogItemShareProvider", () => {
 
     it("renders the access-row error as an alert so screen readers announce it", async () => {
         const backend = makeBackend(
-            vi.fn(async () => Promise.reject(new UnexpectedResponseError("Boom", 500, {}))),
+            vi.fn(async () => {
+                throw new UnexpectedResponseError("Boom", 500, {});
+            }),
         );
         render(
             <TestIntlProvider>

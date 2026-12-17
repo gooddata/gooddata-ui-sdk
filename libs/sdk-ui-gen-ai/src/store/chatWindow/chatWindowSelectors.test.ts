@@ -11,7 +11,6 @@ import { type RootState } from "../types.js";
 import {
     agentSwitchingActiveSelector,
     allowInteractionIntelligenceSelector,
-    ambientContextSelector,
     hasPinnedContextSelector,
     interactionIntelligenceEnabledSelector,
     isKeyDriverAnalysisMountedSelector,
@@ -115,26 +114,6 @@ describe("interactionIntelligenceEnabledSelector", () => {
 
         expect(allowInteractionIntelligenceSelector(state)).toBe(false);
         expect(interactionIntelligenceEnabledSelector(state)).toBe(false);
-    });
-});
-
-describe("ambientContextSelector", () => {
-    it("keeps the conversation draft the open document is shown from", () => {
-        const userContext: IGenAIUserContext = {
-            view: { publisherDocument: { title: "Q1", draftRef: "report_1" } },
-        };
-        const state: RootState = {
-            messages: messagesSliceReducer(undefined, { type: "test/init" }),
-            [chatWindowSliceName]: chatWindowSliceReducer(
-                {
-                    ...getInitialChatWindowState(),
-                    settings: { enableAiContextSetup: true } as IUserWorkspaceSettings,
-                },
-                setAmbientUserContextAction({ userContext }),
-            ),
-        };
-
-        expect(ambientContextSelector(state)?.view?.publisherDocument?.draftRef).toBe("report_1");
     });
 });
 
@@ -251,7 +230,9 @@ describe("hasPinnedContextSelector", () => {
     it("should be false for an open document that is not saved yet", () => {
         const state = stateWith(
             { enableAiContextSetup: true },
-            setAmbientUserContextAction({ userContext: { view: { publisherDocument: { title: "Draft" } } } }),
+            setAmbientUserContextAction({
+                userContext: { view: { publisherDocumentV2: { title: "Draft" } } },
+            }),
         );
 
         expect(hasPinnedContextSelector(state)).toBe(false);
@@ -261,9 +242,9 @@ describe("hasPinnedContextSelector", () => {
         const state = stateWith(
             { enableAiContextSetup: false },
             setAmbientUserContextAction({
-                userContext: { view: { publisherDocument: { ref: idRef("q1", "report"), title: "Q1" } } },
+                userContext: { view: { publisherDocumentV2: { ref: idRef("q1", "report"), title: "Q1" } } },
             }),
-            setUserContextAction({ userContext: { view: { publisherDocument: { title: "Draft" } } } }),
+            setUserContextAction({ userContext: { view: { publisherDocumentV2: { title: "Draft" } } } }),
         );
 
         expect(hasPinnedContextSelector(state)).toBe(true);
@@ -304,7 +285,7 @@ describe("hasPinnedContextSelector", () => {
 
     describe("with an open document", () => {
         const documentContext = (identifier: string): IGenAIUserContext => ({
-            view: { publisherDocument: { ref: idRef(identifier, "report"), title: identifier } },
+            view: { publisherDocumentV2: { ref: idRef(identifier, "report"), title: identifier } },
         });
 
         it("should be false for the ambient document alone", () => {

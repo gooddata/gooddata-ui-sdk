@@ -60,7 +60,7 @@ export function _baseSlice<T>(array: _List<T>, start: number, end: number): T[] 
 
     const count = start > end ? 0 : (end - start) >>> 0;
     const from = start >>> 0;
-    const result: T[] = Array(count);
+    const result: T[] = new Array(count);
 
     for (let index = 0; index < count; index++) {
         result[index] = array[index + from] as T;
