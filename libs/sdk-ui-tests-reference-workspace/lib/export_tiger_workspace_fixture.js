@@ -2,7 +2,7 @@
 // (C) 2021-2026 GoodData Corporation
 
 import "../scripts/env.js";
-import { execSync } from "child_process";
+import { execSync } from "node:child_process";
 
 import { exportTigerFixtureExtension, logLn } from "@gooddata/fixtures";
 

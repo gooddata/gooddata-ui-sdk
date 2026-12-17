@@ -17,6 +17,6 @@ export function loadFilterViews(ctx: DashboardContext): Promise<IDashboardFilter
         .getFilterViewsForCurrentUser(ctx.dashboardRef)
         .catch((error) => {
             console.error("Loading of the user filter views for the dashboard failed", error);
-            return Promise.resolve([]);
+            return [];
         });
 }

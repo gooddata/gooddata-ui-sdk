@@ -70,6 +70,7 @@ export {
     findFocusableElementInSibling,
     findFocusableElementOutsideContainer,
     getFocusableElements,
+    getInitialFocusElement,
     isElementFocusable,
 } from "./utils/domUtilities.js";
 export {

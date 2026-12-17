@@ -3,6 +3,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { describeDisabledButtonContract } from "../../../test/disabledButtonContract.test.utils.js";
+
 import { type IUiTagAccessibilityConfig, UiTag, type UiTagProps } from "./UiTag.js";
 
 describe("UiTag", () => {
@@ -75,4 +77,12 @@ describe("UiTag", () => {
         fireEvent.click(screen.getByText("Tag"));
         expect(onClick).toHaveBeenCalled();
     });
+});
+
+describeDisabledButtonContract("UiTag", {
+    enabledAriaDisabled: "follows-prop",
+    disabledClassName: "gd-ui-kit-tag__trigger--isDisabled",
+    renderButton: ({ isDisabled, onClick }) => (
+        <UiTag label="Finance" isDisabled={isDisabled} onClick={onClick} />
+    ),
 });

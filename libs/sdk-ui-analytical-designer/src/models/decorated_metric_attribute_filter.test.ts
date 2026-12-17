@@ -237,7 +237,7 @@ describe("Metric Attribute Filter", () => {
             it("should set correctly with not all elements available, but some selected and inverted", () => {
                 filter = metricAttributeFilter({
                     attribute: "aaeFKXFYiCc0",
-                    selectedElements: [...Array(100).map(() => elements[0])],
+                    selectedElements: Array.from({ length: 100 }, () => elements[0]),
                     isInverted: true,
                     totalElementsCount: 200,
                     allElements: elements,

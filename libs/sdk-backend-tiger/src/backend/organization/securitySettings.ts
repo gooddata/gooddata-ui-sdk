@@ -55,6 +55,6 @@ export class SecuritySettingsService implements ISecuritySettingsService {
         // On tiger, it is responsibility of the installation admin to correctly set the CSP. The browser
         // will then prevent loading plugins from unsupported locations
         //
-        return Promise.resolve(true);
+        return true;
     };
 }

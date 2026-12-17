@@ -53,20 +53,15 @@ export const useBackendProvider = (params: IUseBackendProvideDataProps) => {
         async (rowIndex: number) => {
             const attribute = attributes[rowIndex - 1] ?? attributes[rowIndex + 1];
             if (attribute) {
-                return backend
+                const refs = await backend
                     .workspace(workspace)
                     .attributeHierarchies()
-                    .getValidDescendants([attribute.ref!])
-                    .then((refs) => {
-                        const validAttributes = convertToCatalogAttributeDataByRefs(
-                            catalogAttributesMap,
-                            refs,
-                        );
-                        return Promise.resolve(validAttributes);
-                    });
-            } else {
-                return Array.from(catalogAttributesMap.values());
+                    .getValidDescendants([attribute.ref!]);
+
+                return convertToCatalogAttributeDataByRefs(catalogAttributesMap, refs);
             }
+
+            return Array.from(catalogAttributesMap.values());
         },
         [attributes, backend, catalogAttributesMap, workspace],
     );

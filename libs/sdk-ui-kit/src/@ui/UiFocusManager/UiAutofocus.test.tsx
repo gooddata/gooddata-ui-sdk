@@ -51,6 +51,71 @@ describe("UiAutofocus", () => {
         await waitFor(() => expect(screen.getByText("inside")).toHaveFocus());
     });
 
+    it("skips a disabled button when it picks the first focusable element", async () => {
+        render(
+            <UiAutofocus active>
+                <button type="button" aria-disabled="true">
+                    disabled
+                </button>
+                <button type="button">enabled</button>
+            </UiAutofocus>,
+        );
+
+        await waitFor(() => expect(screen.getByText("enabled")).toHaveFocus());
+    });
+
+    it("does not focus a disabled root when no initialFocus is given", async () => {
+        render(
+            <UiAutofocus active root={<button type="button" aria-disabled="true" />}>
+                disabled root
+            </UiAutofocus>,
+        );
+
+        await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+
+        expect(screen.getByRole("button", { name: "disabled root" })).not.toHaveFocus();
+    });
+
+    it("focuses an enabled root", async () => {
+        render(
+            <UiAutofocus active root={<button type="button" />}>
+                enabled root
+            </UiAutofocus>,
+        );
+
+        await waitFor(() => expect(screen.getByRole("button", { name: "enabled root" })).toHaveFocus());
+    });
+
+    it("focuses a disabled initialFocus target", async () => {
+        render(
+            <UiAutofocus active initialFocus="disabled-target">
+                <button type="button">enabled</button>
+                <button type="button" id="disabled-target" aria-disabled="true">
+                    disabled
+                </button>
+            </UiAutofocus>,
+        );
+
+        await waitFor(() => expect(screen.getByRole("button", { name: "disabled" })).toHaveFocus());
+    });
+
+    it("focuses a lone button once it stops being disabled", async () => {
+        render(
+            <UiAutofocus active>
+                <button type="button" aria-disabled="true">
+                    lone
+                </button>
+            </UiAutofocus>,
+        );
+        const button = screen.getByRole("button", { name: "lone" });
+        await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+        expect(button).not.toHaveFocus();
+
+        button.removeAttribute("aria-disabled");
+
+        await waitFor(() => expect(button).toHaveFocus());
+    });
+
     it("takes focus from an element outside it", async () => {
         const { rerender } = render(<Harness active={false} />);
         screen.getByText("outside").focus();

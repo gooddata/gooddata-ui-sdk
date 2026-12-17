@@ -858,7 +858,7 @@ const addAttributeFilter: FilterContextReducer<PayloadAction<IAddAttributeFilter
     const { definition } = target;
 
     // Filters are indexed just for attribute filters, if DateFilter is present should be always first item
-    const isCommonDateFilterPresent = definition.filters.findIndex(isDashboardCommonDateFilterOfAnyType) >= 0;
+    const isCommonDateFilterPresent = definition.filters.some(isDashboardCommonDateFilterOfAnyType);
     const hasSelection = initialSelection && !attributeElementsIsEmpty(initialSelection);
     const isNegative = selectionMode !== "single" && (initialIsNegativeSelection || !hasSelection);
     // If DateFilter is present we have to move index by 1 because index of filter is calculated just for AttributeFilers array
@@ -918,7 +918,7 @@ const addTextAttributeFilter: FilterContextReducer<PayloadAction<IAddTextAttribu
     const { definition } = target;
 
     // Filters are indexed just for attribute filters, if DateFilter is present should be always first item
-    const isCommonDateFilterPresent = definition.filters.findIndex(isDashboardCommonDateFilterOfAnyType) >= 0;
+    const isCommonDateFilterPresent = definition.filters.some(isDashboardCommonDateFilterOfAnyType);
     const attributeFilterIndex = isCommonDateFilterPresent ? index + 1 : index;
     const filterWithLocalIdentifier = withAttributeFilterLocalIdentifier(
         filter,
@@ -1114,7 +1114,7 @@ const moveAttributeFilter: FilterContextReducer<PayloadAction<IMoveAttributeFilt
     filters.splice(currentFilterIndex, 1);
 
     // Filters are indexed just for attribute filters, if DateFilter is present should be always first item
-    const isCommonDateFilterPresent = filters.findIndex(isDashboardCommonDateFilterOfAnyType) >= 0;
+    const isCommonDateFilterPresent = filters.some(isDashboardCommonDateFilterOfAnyType);
     if (index === -1) {
         filters.push(filter);
     } else {
@@ -1504,7 +1504,7 @@ const addDateFilter: FilterContextReducer<PayloadAction<IAddDateFilterReducerPay
     };
 
     // Only draggable filters are indexed, if DateFilter is present should be always first item
-    const isCommonDateFilterPresent = definition.filters.findIndex(isDashboardCommonDateFilterOfAnyType) >= 0;
+    const isCommonDateFilterPresent = definition.filters.some(isDashboardCommonDateFilterOfAnyType);
 
     if (index === -1) {
         definition.filters.push(filter);
@@ -1558,7 +1558,7 @@ const addMeasureValueFilter: FilterContextReducer<PayloadAction<IAddMeasureValue
         },
     };
 
-    const isCommonDateFilterPresent = definition.filters.findIndex(isDashboardCommonDateFilterOfAnyType) >= 0;
+    const isCommonDateFilterPresent = definition.filters.some(isDashboardCommonDateFilterOfAnyType);
 
     if (index === -1) {
         definition.filters.push(filter);
@@ -1635,7 +1635,7 @@ const moveMeasureValueFilter: FilterContextReducer<PayloadAction<IMoveMeasureVal
     const filter = filters[currentFilterIndex];
     filters.splice(currentFilterIndex, 1);
 
-    const isCommonDateFilterPresent = filters.findIndex(isDashboardCommonDateFilterOfAnyType) >= 0;
+    const isCommonDateFilterPresent = filters.some(isDashboardCommonDateFilterOfAnyType);
 
     if (index === -1) {
         filters.push(filter);
@@ -1777,7 +1777,7 @@ const moveDateFilter: FilterContextReducer<PayloadAction<IMoveDateFilterPayload>
     filters.splice(currentFilterIndex, 1);
 
     // Filters are indexed just for attribute filters, if DateFilter is present should be always first item
-    const isCommonDateFilterPresent = filters.findIndex(isDashboardCommonDateFilterOfAnyType) >= 0;
+    const isCommonDateFilterPresent = filters.some(isDashboardCommonDateFilterOfAnyType);
 
     if (index === -1) {
         filters.push(filter);

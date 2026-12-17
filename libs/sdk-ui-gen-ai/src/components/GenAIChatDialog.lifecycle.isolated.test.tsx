@@ -72,7 +72,6 @@ function setup(loading = false) {
         withIncludeTags: () => query,
         withExcludeTags: () => query,
         withEffort: () => query,
-        withPublisherDocumentFormat: () => query,
         stream,
     };
     const cancel = vi.fn(async () => {});

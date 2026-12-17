@@ -121,7 +121,7 @@ function includeTotals(totals: ITotal[], totalsChanged: ITotal[]) {
 }
 
 function excludeTotals(totals: ITotal[], totalsChanged: ITotal[]): ITotal[] {
-    return totals.filter((total) => !totalsChanged.find((totalChanged) => _isEqual(totalChanged, total)));
+    return totals.filter((total) => !totalsChanged.some((totalChanged) => _isEqual(totalChanged, total)));
 }
 
 export function getUpdatedColumnOrRowTotals(

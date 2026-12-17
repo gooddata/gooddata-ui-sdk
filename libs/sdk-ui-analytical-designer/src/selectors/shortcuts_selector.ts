@@ -28,12 +28,12 @@ export const isReportEmptySelector = (state: IAppState) =>
 // the two readers below go through the domain accessors, not the raw paths: both subtrees are
 // slice-owned and are absent on the pristine state RESET_FOR_PLUGGABLE_MOUNT returns
 const isColumnChartDeprecated = (state: IAppState) =>
-    !getVisualizationClassesState(state).find(
+    !getVisualizationClassesState(state).some(
         (visualizationClass) => visClassUrl(visualizationClass) === LOCAL_COLUMN,
     );
 
 const isTableDeprecated = (state: IAppState) =>
-    !getVisualizationClassesState(state).find(
+    !getVisualizationClassesState(state).some(
         (visualizationClass) => visClassUrl(visualizationClass) === LOCAL_TABLE,
     );
 

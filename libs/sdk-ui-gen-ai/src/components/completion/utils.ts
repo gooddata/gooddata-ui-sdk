@@ -68,10 +68,9 @@ export function getOptions(
     const options = items
         .filter((item) => !isCatalogItemHidden(item))
         .filter((item) => matchTags(item, includeTags, excludeTags))
-        .map((item): ICompletionItem[] => {
+        .flatMap((item): ICompletionItem[] => {
             return getItems(intl, item, { canManage, canAnalyze, onCompletionSelected });
-        })
-        .flat();
+        });
 
     return options.filter((opt) => {
         const label = opt.label.toLowerCase();

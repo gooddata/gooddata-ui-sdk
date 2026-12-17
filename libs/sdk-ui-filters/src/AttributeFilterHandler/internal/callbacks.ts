@@ -154,85 +154,113 @@ export const newAttributeFilterCallbacks = () => {
 
     const eventListener: AttributeFilterHandlerEventListener = (action: AnyAction, select) => {
         // Init
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (actions.initStart.match(action)) {
             registrations.initStart.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.initSuccess.match(action)) {
             registrations.initSuccess.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.initError.match(action)) {
             logError("initializing", action.payload.error);
             registrations.initError.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.initCancel.match(action)) {
             registrations.initCancel.invoke(action.payload);
         }
 
         // InitTotalCount
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (actions.initTotalCountStart.match(action)) {
             registrations.initTotalCountStart.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.initTotalCountSuccess.match(action)) {
             registrations.initTotalCountSuccess.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.initTotalCountError.match(action)) {
             logError("initializing total count", action.payload.error);
             registrations.initTotalCountError.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.initTotalCountCancel.match(action)) {
             registrations.initTotalCountCancel.invoke(action.payload);
         }
 
         // Attribute
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (actions.loadAttributeStart.match(action)) {
             registrations.loadAttributeStart.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadAttributeSuccess.match(action)) {
             registrations.loadAttributeSuccess.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadAttributeError.match(action)) {
             logError("loading attribute", action.payload.error);
             registrations.loadAttributeError.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadAttributeCancel.match(action)) {
             registrations.loadAttributeCancel.invoke(action.payload);
         }
 
         // Initial elements page
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (actions.loadInitialElementsPageStart.match(action)) {
             registrations.loadInitialElementsPageStart.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadInitialElementsPageSuccess.match(action)) {
             registrations.loadInitialElementsPageSuccess.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadInitialElementsPageError.match(action)) {
             logError("loading initial elements page", action.payload.error);
             registrations.loadInitialElementsPageError.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadInitialElementsPageCancel.match(action)) {
             registrations.loadInitialElementsPageCancel.invoke(action.payload);
         }
 
         // Next elements page
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (actions.loadNextElementsPageStart.match(action)) {
             registrations.loadNextElementsPageStart.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadNextElementsPageSuccess.match(action)) {
             registrations.loadNextElementsPageSuccess.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadNextElementsPageError.match(action)) {
             logError("loading next elements page", action.payload.error);
             registrations.loadNextElementsPageError.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadNextElementsPageCancel.match(action)) {
             registrations.loadNextElementsPageCancel.invoke(action.payload);
         }
 
         // Custom elements
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (actions.loadCustomElementsStart.match(action)) {
             registrations.loadCustomElementsStart.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadCustomElementsSuccess.match(action)) {
             registrations.loadCustomElementsSuccess.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadCustomElementsError.match(action)) {
             logError("loading custom elements", action.payload.error);
             registrations.loadCustomElementsError.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadCustomElementsCancel.match(action)) {
             registrations.loadCustomElementsCancel.invoke(action.payload);
         }
 
         // Irrelevant elements
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (actions.loadIrrelevantElementsStart.match(action)) {
             registrations.loadIrrelevantElementsStart.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadIrrelevantElementsSuccess.match(action)) {
             registrations.loadIrrelevantElementsSuccess.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadIrrelevantElementsError.match(action)) {
             logError("loading irrelevant elements", action.payload.error);
             registrations.loadIrrelevantElementsError.invoke(action.payload);
+            // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         } else if (actions.loadIrrelevantElementsCancel.match(action)) {
             registrations.loadIrrelevantElementsCancel.invoke(action.payload);
         }
@@ -250,6 +278,7 @@ export const newAttributeFilterCallbacks = () => {
                 selection: select(selectInvertableWorkingSelection),
             });
         }
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (actions.commitSelection.match(action)) {
             registrations.selectionCommitted.invoke({
                 selection: select(selectInvertableCommittedSelection),

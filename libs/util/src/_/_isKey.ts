@@ -63,6 +63,6 @@ export function _isKey(value: unknown, object?: object): boolean {
     return (
         RE_IS_PLAIN_PROP.test(name) ||
         !RE_IS_DEEP_PROP.test(name) ||
-        (object != null && name in Object(object))
+        (object != null && name in new Object(object))
     );
 }

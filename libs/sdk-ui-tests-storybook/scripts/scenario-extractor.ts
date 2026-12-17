@@ -1,7 +1,7 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { writeFileSync } from "fs";
-import { resolve } from "path";
+import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 import { createServer } from "vite";
 

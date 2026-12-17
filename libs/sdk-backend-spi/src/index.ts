@@ -103,7 +103,6 @@ export type {
 export type { IWorkspaceExportTemplatesService } from "./workspace/exportTemplates/index.js";
 export type {
     IPublisherDocumentExportPdfOptions,
-    IWorkspacePublisherService,
     IWorkspacePublisherServiceV2,
     IPublisherDocumentMetaV2,
     IPublisherDocumentSummaryV2,
@@ -213,11 +212,8 @@ export {
     type IChatConversationAlertProposalContent,
     type IChatConversationSearchContent,
     type IChatConversationDashboardContent,
-    type IChatConversationPublisherDocumentContent,
     type IChatConversationPublisherDocumentContentV2,
-    type IChatConversationResavePublisherDocumentOptions,
     type IChatConversationReferences,
-    type GenAIPublisherDocumentFormat,
     type IChatKdaDefinition,
     type IChatWhatIfDefinition,
     type IChatWhatIfAdjustment,
@@ -246,7 +242,6 @@ export {
     isChatConversationSearchContent,
     isChatConversationAlertProposalContent,
     isChatConversationDashboardContent,
-    isChatConversationPublisherDocumentContent,
     isChatConversationPublisherDocumentContentV2,
     isChatConversationClarifyingQuestionsContent,
 } from "./workspace/genAI/index.js";

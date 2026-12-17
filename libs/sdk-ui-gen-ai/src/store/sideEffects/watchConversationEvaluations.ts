@@ -15,6 +15,7 @@ export function* watchConversationEvaluations() {
     while (true) {
         const action: ReturnType<typeof newMessageAction> | ReturnType<typeof stopResponseAction> =
             yield take([newMessageAction.type, stopResponseAction.type]);
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (stopResponseAction.match(action)) {
             const evaluation = evaluations.get(action.payload.conversationLocalId);
             if (evaluation) {

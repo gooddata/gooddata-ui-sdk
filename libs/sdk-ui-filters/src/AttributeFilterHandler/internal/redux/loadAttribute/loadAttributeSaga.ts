@@ -37,6 +37,7 @@ export function* loadAttributeWorker(): SagaIterator<void> {
 export function* loadAttributeSaga(
     action: ReturnType<typeof actions.loadAttributeRequest>,
 ): SagaIterator<IAttributeMetadataObject | void> {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (actions.loadAttributeCancelRequest.match(action)) {
         // Saga was triggered by loadAttributeCancelRequest - do nothing, finally statement was already called, because takeLatest can run only one saga at a time === the previous one was canceled
         return;

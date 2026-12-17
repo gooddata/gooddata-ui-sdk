@@ -54,7 +54,7 @@ function getMinimalRowData(dv: DataViewFacade): DataValue[][] {
         ? data
         : // if there are no measures only attributes
           // create array of [null] of length equal to the number of row dimension headerItems
-          (Array(numberOfRowHeaderItems).fill([null]) as DataValue[][]);
+          (new Array(numberOfRowHeaderItems).fill([null]) as DataValue[][]);
 }
 
 function getMeasureHeaders(rowHeaderData: IResultHeader[][]) {
@@ -291,10 +291,10 @@ export function getRowTotals(
 
             if (
                 !isSeriesCol(leafDescriptor) ||
-                calculatedForMeasures.indexOf(
+                calculatedForMeasures.includes(
                     (leafDescriptor as any).seriesDescriptor.measureDescriptor.measureHeaderItem
                         .localIdentifier,
-                ) > -1
+                )
             ) {
                 calculatedForColumns.push(leafDescriptor.id);
             }

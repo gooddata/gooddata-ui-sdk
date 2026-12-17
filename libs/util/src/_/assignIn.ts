@@ -88,7 +88,7 @@ export function _assignIn<TObject>(object: TObject): TObject;
 // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- matches the lodash catch-all signature
 export function _assignIn<TResult>(object: any, ...otherArgs: any[]): TResult;
 export function _assignIn(object?: unknown, ...sources: unknown[]): unknown {
-    const target = Object(object) as _AnyRecord;
+    const target = new Object(object) as _AnyRecord;
     // when called as an iteratee, e.g. by `reduce`, only the value is a source, not the index and collection
     const length =
         sources.length > 2 && _isIterateeCall(sources[0], sources[1], sources[2]) ? 1 : sources.length;
@@ -100,7 +100,7 @@ export function _assignIn(object?: unknown, ...sources: unknown[]): unknown {
             continue;
         }
 
-        const from = Object(source) as _AnyRecord;
+        const from = new Object(source) as _AnyRecord;
 
         for (const key of _keysIn(source)) {
             _assignValue(target, key, from[key]);

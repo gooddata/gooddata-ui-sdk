@@ -1,4 +1,4 @@
-// (C) 2025 GoodData Corporation
+// (C) 2025-2026 GoodData Corporation
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -160,7 +160,7 @@ export const useToastsCenterValue = (
     const addMessage = useCallback(
         (newMessage: IMessageDefinition) => {
             const createdMessage = {
-                createdAt: new Date().getTime(),
+                createdAt: Date.now(),
                 id: `${toastsCenterId}:${toastCounterRef.current++}`,
                 ...newMessage,
             } satisfies IMessage;

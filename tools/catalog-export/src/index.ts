@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // (C) 2007-2026 GoodData Corporation
 
-import fs from "fs";
-import * as path from "path";
+import fs from "node:fs";
+import * as path from "node:path";
 
 import chalk from "chalk";
 import { program } from "commander";

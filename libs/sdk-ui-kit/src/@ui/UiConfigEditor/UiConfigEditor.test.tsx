@@ -6,6 +6,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { expectUnavailable } from "../../../test/disabledButtonContract.test.utils.js";
+
 import { preloadUiConfigEditorGrammars } from "./configEditorGrammars.js";
 import { type ConfigEditorLanguage } from "./configEditorLanguage.js";
 import { type IUiConfigEditorApi, type IUiConfigEditorProps } from "./types.js";
@@ -234,14 +236,14 @@ describe("UiConfigEditor", () => {
     it("disables Beautify when there is nothing it could do", () => {
         render(<Host initialValue={""} />);
 
-        expect(screen.getByRole("button", { name: "Auto-format" })).toBeDisabled();
+        expectUnavailable(screen.getByRole("button", { name: "Auto-format" }));
     });
 
     it("disables Auto-format when the text is already in canonical form", () => {
         // Emitting an identical value would only dirty the caller's form for nothing.
         render(<Host />);
 
-        expect(screen.getByRole("button", { name: "Auto-format" })).toBeDisabled();
+        expectUnavailable(screen.getByRole("button", { name: "Auto-format" }));
     });
 
     it("re-formats the current language when Beautify is used", async () => {
@@ -357,7 +359,7 @@ describe("UiConfigEditor", () => {
         expect(document.querySelector(".cm-content")).toHaveAttribute("contenteditable", "false");
         // Looking at the value in another language is still allowed.
         expect(screen.getByRole("radio", { name: "YAML" })).not.toBeDisabled();
-        expect(screen.getByRole("button", { name: "Auto-format" })).toBeDisabled();
+        expectUnavailable(screen.getByRole("button", { name: "Auto-format" }));
     });
 
     it("blocks the whole toolbar while disabled", () => {
@@ -366,7 +368,7 @@ describe("UiConfigEditor", () => {
         expect(document.querySelector(".cm-content")).toHaveAttribute("contenteditable", "false");
         expect(screen.getByRole("radio", { name: "JSON" })).toBeDisabled();
         expect(screen.getByRole("radio", { name: "YAML" })).toBeDisabled();
-        expect(screen.getByRole("button", { name: "Auto-format" })).toBeDisabled();
+        expectUnavailable(screen.getByRole("button", { name: "Auto-format" }));
     });
     it("renders no language switcher for a non-JSON primary, whatever languages offers", () => {
         // YAML is a superset of JSON: an invalid JSON draft can be a valid YAML document, so a
@@ -626,7 +628,7 @@ describe("UiConfigEditor", () => {
                 />,
             );
 
-            expect(screen.getByRole("button", { name: "More actions" })).toBeDisabled();
+            expectUnavailable(screen.getByRole("button", { name: "More actions" }));
         });
     });
 });

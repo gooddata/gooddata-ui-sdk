@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { withIntlForTest } from "@gooddata/sdk-ui";
 
+import { expectUnavailable } from "../../../test/disabledButtonContract.test.utils.js";
+
 import {
     type IUiColorPickerCommitProps,
     type IUiColorPickerProps,
@@ -65,7 +67,7 @@ describe("UiColorPicker", () => {
 
         expect(screen.getByRole("textbox")).toHaveValue("#ff0000");
         expect(screen.getByRole("slider", { name: "hue" })).toHaveAttribute("aria-valuenow", "0");
-        expect(screen.getByRole("button", { name: "ok" })).toBeDisabled();
+        expectUnavailable(screen.getByRole("button", { name: "ok" }));
     });
 
     it("opens at the opacity it was given", () => {

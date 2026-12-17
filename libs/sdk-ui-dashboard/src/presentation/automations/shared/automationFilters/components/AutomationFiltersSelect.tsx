@@ -1,6 +1,6 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { type KeyboardEvent, type ReactElement, type ReactNode, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useState } from "react";
 
 import { FormattedMessage, useIntl } from "react-intl";
 
@@ -51,6 +51,7 @@ import { type IAutomationParameter, type IAvailableAutomationParameter } from ".
 import { useAutomationFilters, useAutomationFiltersByTab } from "../useAutomationFilters.js";
 import { useParameterAnnouncements } from "../useParameterAnnouncements.js";
 
+import { AutomationAddFilterButton } from "./AutomationAddFilterButton.js";
 import { AutomationAttributeFilter } from "./AutomationAttributeFilter.js";
 import { AutomationDateFilter } from "./AutomationDateFilter.js";
 import { AutomationMeasureValueFilter } from "./AutomationMeasureValueFilter.js";
@@ -496,47 +497,18 @@ export function AutomationFiltersSelect({
                                                     searchAriaLabel: searchAriaLabel,
                                                 }}
                                                 DropdownButtonComponent={({ buttonRef, isOpen, onClick }) => (
-                                                    <UiTooltip
-                                                        arrowPlacement="left"
-                                                        triggerBy={["hover", "focus"]}
-                                                        content={tabTooltipText}
-                                                        anchor={
-                                                            <ButtonDisabledFocusableWrapper
-                                                                isDisabled={isTabAddButtonDisabled}
-                                                                ariaLabel={tabTooltipText}
-                                                                onRefSet={(element) =>
-                                                                    setTabAddFilterButtonRefs(
-                                                                        tab.tabId,
-                                                                        element,
-                                                                        buttonRef,
-                                                                    )
-                                                                }
-                                                            >
-                                                                <UiIconButton
-                                                                    icon="plus"
-                                                                    label={tabTooltipText}
-                                                                    onClick={onClick}
-                                                                    variant="tertiary"
-                                                                    isDisabled={isTabAddButtonDisabled}
-                                                                    ref={(element) => {
-                                                                        if (!isTabAddButtonDisabled) {
-                                                                            setTabAddFilterButtonRefs(
-                                                                                tab.tabId,
-                                                                                element,
-                                                                                buttonRef,
-                                                                            );
-                                                                        }
-                                                                    }}
-                                                                    accessibilityConfig={{
-                                                                        ariaLabel: tabTooltipText,
-                                                                        ariaControls: isOpen
-                                                                            ? `${AUTOMATION_FILTERS_DIALOG_ID}-${tab.tabId}`
-                                                                            : undefined,
-                                                                        ariaExpanded: isOpen,
-                                                                        ariaHaspopup: "dialog",
-                                                                    }}
-                                                                />
-                                                            </ButtonDisabledFocusableWrapper>
+                                                    <AutomationAddFilterButton
+                                                        label={tabTooltipText}
+                                                        isDisabled={isTabAddButtonDisabled}
+                                                        isOpen={isOpen}
+                                                        dropdownId={`${AUTOMATION_FILTERS_DIALOG_ID}-${tab.tabId}`}
+                                                        onClick={onClick}
+                                                        buttonRef={(element) =>
+                                                            setTabAddFilterButtonRefs(
+                                                                tab.tabId,
+                                                                element,
+                                                                buttonRef,
+                                                            )
                                                         }
                                                     />
                                                 )}
@@ -650,39 +622,14 @@ export function AutomationFiltersSelect({
                                         searchAriaLabel: searchAriaLabel,
                                     }}
                                     DropdownButtonComponent={({ buttonRef, isOpen, onClick }) => (
-                                        <UiTooltip
-                                            arrowPlacement="left"
-                                            triggerBy={["hover", "focus"]}
-                                            content={tooltipText}
-                                            anchor={
-                                                <ButtonDisabledFocusableWrapper
-                                                    isDisabled={isAddButtonDisabled}
-                                                    ariaLabel={tooltipText}
-                                                    onRefSet={(element) =>
-                                                        setAddFilterButtonRefs(element, buttonRef)
-                                                    }
-                                                >
-                                                    <UiIconButton
-                                                        icon="plus"
-                                                        label={tooltipText}
-                                                        onClick={onClick}
-                                                        variant="tertiary"
-                                                        isDisabled={isAddButtonDisabled}
-                                                        ref={(element) => {
-                                                            if (!isAddButtonDisabled) {
-                                                                setAddFilterButtonRefs(element, buttonRef);
-                                                            }
-                                                        }}
-                                                        accessibilityConfig={{
-                                                            ariaLabel: tooltipText,
-                                                            ariaControls: isOpen
-                                                                ? AUTOMATION_FILTERS_DIALOG_ID
-                                                                : undefined,
-                                                            ariaExpanded: isOpen,
-                                                            ariaHaspopup: "dialog",
-                                                        }}
-                                                    />
-                                                </ButtonDisabledFocusableWrapper>
+                                        <AutomationAddFilterButton
+                                            label={tooltipText}
+                                            isDisabled={isAddButtonDisabled}
+                                            isOpen={isOpen}
+                                            dropdownId={AUTOMATION_FILTERS_DIALOG_ID}
+                                            onClick={onClick}
+                                            buttonRef={(element) =>
+                                                setAddFilterButtonRefs(element, buttonRef)
                                             }
                                         />
                                     )}
@@ -960,45 +907,6 @@ function AutomationFiltersTabSection({
             </div>
             {showDivider ? <div className="gd-automation-filters__tab-divider" /> : null}
         </>
-    );
-}
-
-interface IButtonDisabledFocusableWrapperProps {
-    isDisabled: boolean;
-    ariaLabel: string;
-    onRefSet: (element: HTMLButtonElement | HTMLDivElement | null) => void;
-    children: ReactNode;
-}
-
-/**
- * Conditionally wraps a disabled button to make it focusable with keyboard,
- * since disabled buttons cannot be focused
- */
-function ButtonDisabledFocusableWrapper({
-    isDisabled,
-    ariaLabel,
-    onRefSet,
-    children,
-}: IButtonDisabledFocusableWrapperProps): ReactElement {
-    if (!isDisabled) {
-        return <>{children}</>;
-    }
-
-    return (
-        <div
-            tabIndex={0}
-            aria-disabled
-            role="button"
-            aria-label={ariaLabel}
-            ref={(element) => onRefSet(element)}
-            onKeyDown={(e) => {
-                if (isActionKey(e)) {
-                    e.stopPropagation();
-                }
-            }}
-        >
-            {children}
-        </div>
     );
 }
 

@@ -28,6 +28,6 @@ export function createDateValueNormalizer(): DateNormalizer {
             return value;
         }
         // A plain Date: the parsed TZDate would render its (zero) offset instead of "Z".
-        return new Date(parsed.getTime()).toISOString();
+        return new Date(parsed).toISOString();
     };
 }

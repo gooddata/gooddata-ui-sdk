@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { type Interface as ReadlineInterface, createInterface } from "readline";
+import { type Interface as ReadlineInterface, createInterface } from "node:readline";
 
 import type { ApplicationScope, IPromptDescriptor, IScaffoldAnswers, ModuleKind } from "../types.js";
 

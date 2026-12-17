@@ -31,7 +31,7 @@ describe("dataValidation", () => {
                 location: {
                     name: "Location",
                     index: 0,
-                    data: Array(100).fill({ lat: 0, lng: 0 }),
+                    data: new Array(100).fill({ lat: 0, lng: 0 }),
                 },
             };
 
@@ -47,7 +47,7 @@ describe("dataValidation", () => {
                 location: {
                     name: "Location",
                     index: 0,
-                    data: Array(50).fill({ lat: 0, lng: 0 }),
+                    data: new Array(50).fill({ lat: 0, lng: 0 }),
                 },
             };
 
@@ -83,8 +83,8 @@ describe("dataValidation", () => {
                 area: {
                     name: "Area",
                     index: 0,
-                    data: Array(100).fill("region"),
-                    uris: Array(100).fill("uri"),
+                    data: new Array(100).fill("region"),
+                    uris: new Array(100).fill("uri"),
                 },
             };
 
@@ -100,8 +100,8 @@ describe("dataValidation", () => {
                 area: {
                     name: "Area",
                     index: 0,
-                    data: Array(50).fill("region"),
-                    uris: Array(50).fill("uri"),
+                    data: new Array(50).fill("region"),
+                    uris: new Array(50).fill("uri"),
                 },
             };
 

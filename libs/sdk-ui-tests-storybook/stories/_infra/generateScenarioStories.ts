@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { mkdirSync, rmSync, writeFileSync } from "fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 
 import { format } from "oxfmt";
 

@@ -125,5 +125,18 @@ describe("dummyBackend", () => {
                 expect(resolution).toEqual({ availableCollections: [] });
             });
         });
+
+        describe("publisherV2", () => {
+            it("shares one service per workspace id", () => {
+                const backend = dummyBackend();
+
+                expect(backend.workspace(WORKSPACE_ID).publisherV2()).toBe(
+                    backend.workspace(WORKSPACE_ID).publisherV2(),
+                );
+                expect(backend.workspace("otherWorkspaceId").publisherV2()).not.toBe(
+                    backend.workspace(WORKSPACE_ID).publisherV2(),
+                );
+            });
+        });
     });
 });

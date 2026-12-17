@@ -29,7 +29,7 @@ import { type IWorkspaceMeasuresService } from "./measures/index.js";
 import { type IWorkspaceObjectPermissionsService } from "./objectPermissions/index.js";
 import { type IWorkspaceParametersService } from "./parameters/index.js";
 import { type IWorkspacePermissionsService } from "./permissions/index.js";
-import { type IWorkspacePublisherService, type IWorkspacePublisherServiceV2 } from "./publisher/index.js";
+import { type IWorkspacePublisherServiceV2 } from "./publisher/index.js";
 import { type IReferencesService } from "./references/index.js";
 import { type IWorkspaceSettingsService } from "./settings/index.js";
 import { type IWorkspaceStylingService } from "./styling/index.js";
@@ -234,13 +234,6 @@ export interface IAnalyticalWorkspace {
      * @beta
      */
     exportTemplates(): IWorkspaceExportTemplatesService;
-
-    /**
-     * Returns service that can be used to manage page templates, document templates and documents.
-     *
-     * @alpha
-     */
-    publisher(): IWorkspacePublisherService;
 
     /**
      * Returns service that can be used to manage page templates, document templates and documents in

@@ -1,11 +1,8 @@
 // (C) 2026 GoodData Corporation
 
 import {
-    type GenAIPublisherDocumentFormat,
     type IChatConversationMultipartPart,
-    type IChatConversationPublisherDocumentContent,
     type IChatConversationPublisherDocumentContentV2,
-    isChatConversationPublisherDocumentContent,
     isChatConversationPublisherDocumentContentV2,
 } from "@gooddata/sdk-backend-spi";
 import {
@@ -16,22 +13,6 @@ import {
     publisherDocumentContentSectionsV2,
 } from "@gooddata/sdk-model";
 import { periodLiteralToFirstDay, periodLiteralToLastDay } from "@gooddata/sdk-ui-filters";
-
-export type PublisherDocumentPart =
-    | IChatConversationPublisherDocumentContent
-    | IChatConversationPublisherDocumentContentV2;
-
-export function isPublisherDocumentPart(part: IChatConversationMultipartPart): part is PublisherDocumentPart {
-    return (
-        isChatConversationPublisherDocumentContent(part) || isChatConversationPublisherDocumentContentV2(part)
-    );
-}
-
-export function publisherDocumentPartFormat(part: PublisherDocumentPart): GenAIPublisherDocumentFormat {
-    return isChatConversationPublisherDocumentContentV2(part) ? "aac-v2" : "aac-v1";
-}
-
-export const PUBLISHER_DOCUMENT_FORMAT = "aac-v2" satisfies GenAIPublisherDocumentFormat;
 
 export interface IPublisherDocumentSummary {
     title: string;
@@ -63,32 +44,21 @@ function periodDays(
  * @param weekStart - the workspace's, which decides the days of a period of whole weeks
  */
 export function summarizePublisherDocument(
-    part: PublisherDocumentPart,
+    part: IChatConversationPublisherDocumentContentV2,
     weekStart: WeekStart,
 ): IPublisherDocumentSummary | null {
-    if (isChatConversationPublisherDocumentContentV2(part)) {
-        const publisherDocument = part.publisherDocument;
-        if (!publisherDocument) {
-            return null;
-        }
-        const pages = publisherDocumentContentSectionsV2(publisherDocument.content).flatMap(
-            (section) => section.pages,
-        );
-        const period = periodDays(publisherDocument.period, weekStart);
-        return {
-            title: publisherDocument.title,
-            ...(period ? { period } : {}),
-            pageCount: pages.filter((page) => page.visible !== false).length,
-        };
-    }
     const publisherDocument = part.publisherDocument;
     if (!publisherDocument) {
         return null;
     }
+    const pages = publisherDocumentContentSectionsV2(publisherDocument.content).flatMap(
+        (section) => section.pages,
+    );
+    const period = periodDays(publisherDocument.period, weekStart);
     return {
         title: publisherDocument.title,
-        period: { from: publisherDocument.periodStart, to: publisherDocument.periodEnd },
-        pageCount: publisherDocument.content.pages.length,
+        ...(period ? { period } : {}),
+        pageCount: pages.filter((page) => page.visible !== false).length,
     };
 }
 
@@ -96,9 +66,9 @@ export function summarizePublisherDocument(
 export function findPublisherDocumentPart<T extends IChatConversationMultipartPart>(
     parts: T[],
     documentRef: string | undefined,
-): (T & PublisherDocumentPart) | undefined {
-    const documents = parts.filter((part): part is T & PublisherDocumentPart =>
-        isPublisherDocumentPart(part),
+): (T & IChatConversationPublisherDocumentContentV2) | undefined {
+    const documents = parts.filter((part): part is T & IChatConversationPublisherDocumentContentV2 =>
+        isChatConversationPublisherDocumentContentV2(part),
     );
     return documentRef === undefined ? documents[0] : documents.find((part) => part.ref === documentRef);
 }

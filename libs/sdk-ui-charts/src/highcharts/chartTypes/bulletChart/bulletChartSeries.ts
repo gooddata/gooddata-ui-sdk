@@ -190,7 +190,7 @@ export function getOccupiedMeasureBucketsLocalIdentifiers(dv: DataViewFacade): I
             (b) =>
                 !bucketIsEmpty(b) &&
                 b.localIdentifier &&
-                availableMeasureBucketsLocalIdentifiers.indexOf(b.localIdentifier) >= 0,
+                availableMeasureBucketsLocalIdentifiers.includes(b.localIdentifier),
         )
         .map((b) => b.localIdentifier!);
 

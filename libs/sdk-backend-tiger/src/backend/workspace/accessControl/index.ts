@@ -119,7 +119,7 @@ export class TigerWorkspaceAccessControlService implements IWorkspaceAccessContr
 }
 
 const isNameMatchingSearchString = (name: string, searchString: string) =>
-    name?.toLowerCase().indexOf(searchString) > -1;
+    name?.toLowerCase().includes(searchString);
 
 const filterAssignees = (grantees: AvailableAssignees, search: string) => {
     const lowercaseSearch = search.toLocaleLowerCase();

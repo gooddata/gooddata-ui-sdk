@@ -214,9 +214,9 @@ describe("merge", () => {
         });
 
         it("replaces a boxed primitive destination by reference", () => {
-            // oxlint-disable-next-line sonarjs/no-primitive-wrappers
+            // oxlint-disable-next-line sonarjs/no-primitive-wrappers, unicorn/new-for-builtins
             const boxed = new String("x");
-            // oxlint-disable-next-line sonarjs/no-primitive-wrappers
+            // oxlint-disable-next-line sonarjs/no-primitive-wrappers, unicorn/new-for-builtins
             const result = _merge({ a: new Number(1) }, { a: boxed });
 
             expect(result.a).toBe(boxed);

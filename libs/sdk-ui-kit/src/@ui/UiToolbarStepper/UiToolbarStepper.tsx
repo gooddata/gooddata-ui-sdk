@@ -4,9 +4,9 @@ import { type ChangeEvent, type KeyboardEvent, type MouseEvent, type Ref, forwar
 
 import { type IconType } from "../@types/icon.js";
 import { bem } from "../@utils/bem.js";
+import { isPopupKey } from "../@utils/useDisabledButton.js";
 import { type IUiDropdownButtonRenderProps } from "../UiDropdown/types.js";
 import { hasSystemModifier } from "../UiToolbar/rovingFocusUtils.js";
-import { isPopupKey } from "../UiToolbarButton/useToolbarItemRole.js";
 import { UiToolbarIconButton } from "../UiToolbarIconButton/UiToolbarIconButton.js";
 
 /**

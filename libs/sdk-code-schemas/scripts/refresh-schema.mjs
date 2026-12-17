@@ -6,8 +6,8 @@
 // Generates TypeScript types and compiled JSON schema from the AAC JSON Schema source files.
 // Inlines the $ref resolution logic that was previously in @gooddata/code-ast's mergeSchemas.
 
-import { readFileSync, writeFileSync } from "fs";
-import { join, resolve } from "path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 import { compile } from "json-schema-to-typescript";
 import { mergeWith } from "lodash-es";

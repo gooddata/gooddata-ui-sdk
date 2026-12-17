@@ -1,4 +1,5 @@
-// (C) 2007-2025 GoodData Corporation
+// (C) 2007-2026 GoodData Corporation
+
 import { max } from "lodash-es";
 
 import { isResultAttributeHeader } from "@gooddata/sdk-model";
@@ -104,9 +105,9 @@ class AttributeGroupingProvider implements IGroupingProvider {
 
         Object.keys(this.itemUris).forEach((columnId) => {
             const rowCount = this.itemUris[columnId].length;
-            this.itemRepetitions[columnId] = Array(rowCount).fill(false);
+            this.itemRepetitions[columnId] = new Array(rowCount).fill(false);
             if (this.repetitionsCounts === null) {
-                this.repetitionsCounts = Array(rowCount).fill(0);
+                this.repetitionsCounts = new Array(rowCount).fill(0);
             }
 
             this.updateAttributeColumn(

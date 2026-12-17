@@ -38,7 +38,6 @@ import {
     type IWorkspaceObjectPermissionsService,
     type IWorkspaceParametersService,
     type IWorkspacePermissionsService,
-    type IWorkspacePublisherService,
     type IWorkspacePublisherServiceV2,
     type IWorkspaceSettingsService,
     type IWorkspaceStylingService,
@@ -84,7 +83,6 @@ import { TigerWorkspaceMeasures } from "./measures/index.js";
 import { TigerWorkspaceObjectPermissionsService } from "./objectPermissions/index.js";
 import { TigerWorkspaceParameters } from "./parameters/index.js";
 import { TigerWorkspacePermissionsFactory } from "./permissions/index.js";
-import { TigerWorkspacePublisherService } from "./publisher.js";
 import { TigerWorkspacePublisherServiceV2 } from "./publisherV2.js";
 import { TigerReferencesService } from "./references/index.js";
 import { TigerWorkspaceSettings } from "./settings/index.js";
@@ -271,10 +269,6 @@ export class TigerWorkspace implements IAnalyticalWorkspace {
 
     public exportTemplates(): IWorkspaceExportTemplatesService {
         return new WorkspaceExportTemplatesService(this.authCall, this.workspace);
-    }
-
-    public publisher(): IWorkspacePublisherService {
-        return new TigerWorkspacePublisherService(this.authCall, this.workspace);
     }
 
     public publisherV2(): IWorkspacePublisherServiceV2 {

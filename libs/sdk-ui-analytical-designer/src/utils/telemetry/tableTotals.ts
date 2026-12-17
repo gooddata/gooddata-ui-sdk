@@ -10,7 +10,7 @@ import type { ITotal } from "../../typings/state_objects.js";
 
 export function findDifferentTotal(bigTotalList: ITotal[], smallTotalList: ITotal[]) {
     return bigTotalList.find((bigTotal) => {
-        return !smallTotalList.find((smallTotal) => _isEqual(bigTotal, smallTotal));
+        return !smallTotalList.some((smallTotal) => _isEqual(bigTotal, smallTotal));
     });
 }
 

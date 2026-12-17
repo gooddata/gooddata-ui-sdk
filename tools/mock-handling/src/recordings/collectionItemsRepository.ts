@@ -1,7 +1,7 @@
 // (C) 2007-2026 GoodData Corporation
 
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 
 import { findFiles } from "../base/utils.js";
 import { logWarn } from "../cli/loggers.js";

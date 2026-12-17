@@ -1,6 +1,6 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { readFileSync, writeFileSync } from "fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 import { common, variants } from "../src/index.js";
 

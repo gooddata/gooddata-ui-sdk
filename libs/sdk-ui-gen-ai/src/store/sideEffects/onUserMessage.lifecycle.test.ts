@@ -129,7 +129,6 @@ function setup({
         withIncludeTags: () => queryBuilder,
         withExcludeTags: () => queryBuilder,
         withEffort: () => queryBuilder,
-        withPublisherDocumentFormat: () => queryBuilder,
         stream,
     };
     const query = vi.fn(() => {
@@ -189,6 +188,7 @@ function setup({
                     dispatch(action: UnknownAction) {
                         actions.push(action);
                         const result = store.dispatch(action);
+                        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
                         if (evaluateMessageCompleteAction.match(action)) {
                             onComplete?.();
                         }

@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import fs from "fs";
+import fs from "node:fs";
 
 import stringify from "json-stable-stringify";
 import { pick } from "lodash-es";

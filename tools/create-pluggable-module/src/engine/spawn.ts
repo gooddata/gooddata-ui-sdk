@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { spawnSync } from "child_process";
+import { spawnSync } from "node:child_process";
 
 import type { PackageManager } from "../types.js";
 

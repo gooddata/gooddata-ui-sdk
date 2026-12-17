@@ -63,7 +63,6 @@ import {
     type IWorkspaceObjectPermissionsService,
     type IWorkspaceParametersService,
     type IWorkspacePermissionsService,
-    type IWorkspacePublisherService,
     type IWorkspacePublisherServiceV2,
     type IWorkspaceSettings,
     type IWorkspaceSettingsService,
@@ -77,7 +76,6 @@ import {
     type ValidationContext,
 } from "@gooddata/sdk-backend-spi";
 import {
-    DefaultPublisherPageTemplatesV1,
     type IColorPalette,
     type IColorPaletteDefinition,
     type IColorPaletteMetadataObject,
@@ -95,7 +93,6 @@ import {
     type IUser,
     type IWorkspacePermissions,
     type ObjRef,
-    areObjRefsEqual,
     idRef,
     isIdentifierRef,
 } from "@gooddata/sdk-model";
@@ -232,7 +229,7 @@ function recordedWorkspace(
 
     return {
         workspace,
-        async getDescriptor(): Promise<IWorkspaceDescriptor> {
+        getDescriptor(): Promise<IWorkspaceDescriptor> {
             return Promise.resolve(recordedDescriptor(this.workspace, implConfig));
         },
         updateDescriptor(): Promise<IWorkspaceDescriptor> {
@@ -275,13 +272,13 @@ function recordedWorkspace(
         },
         settings(): IWorkspaceSettingsService {
             return {
-                async getSettings(): Promise<IWorkspaceSettings> {
+                getSettings(): Promise<IWorkspaceSettings> {
                     return Promise.resolve({
                         workspace,
                         ...implConfig.globalSettings,
                     });
                 },
-                async getSettingsForCurrentUser(): Promise<IUserWorkspaceSettings> {
+                getSettingsForCurrentUser(): Promise<IUserWorkspaceSettings> {
                     return Promise.resolve({
                         userId: USER_ID,
                         workspace,
@@ -290,136 +287,136 @@ function recordedWorkspace(
                         ...implConfig.globalSettings,
                     });
                 },
-                async setAlertDefault(): Promise<void> {
+                setAlertDefault(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setLocale(): Promise<void> {
+                setLocale(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setMetadataLocale(): Promise<void> {
+                setMetadataLocale(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setFormatLocale(): Promise<void> {
+                setFormatLocale(): Promise<void> {
                     return Promise.resolve();
                 },
-                async deleteFormatLocale(): Promise<void> {
+                deleteFormatLocale(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setSeparators(): Promise<void> {
+                setSeparators(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setActiveLlmEndpoint(): Promise<void> {
+                setActiveLlmEndpoint(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setActiveLlmProvider(): Promise<void> {
+                setActiveLlmProvider(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setTimezone(): Promise<void> {
+                setTimezone(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setEnableTimezoneChange(): Promise<void> {
+                setEnableTimezoneChange(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setDateFormat(): Promise<void> {
+                setDateFormat(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setWeekStart(): Promise<void> {
+                setWeekStart(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setFiscalCalendar(): Promise<void> {
+                setFiscalCalendar(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setDashboardFiltersApplyMode(): Promise<void> {
+                setDashboardFiltersApplyMode(): Promise<void> {
                     return Promise.resolve();
                 },
-                async deleteDashboardFiltersApplyMode(): Promise<void> {
+                deleteDashboardFiltersApplyMode(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setDefaultExportTemplate(): Promise<void> {
+                setDefaultExportTemplate(): Promise<void> {
                     return Promise.resolve();
                 },
-                async deleteDefaultExportTemplate(): Promise<void> {
+                deleteDefaultExportTemplate(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setEnableAiOnData(): Promise<void> {
+                setEnableAiOnData(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setAiRateLimit(): Promise<void> {
+                setAiRateLimit(): Promise<void> {
                     return Promise.resolve();
                 },
-                async deleteAiRateLimit(): Promise<void> {
+                deleteAiRateLimit(): Promise<void> {
                     return Promise.resolve();
                 },
-                async getAiRateLimit(): Promise<undefined> {
+                getAiRateLimit(): Promise<undefined> {
                     return Promise.resolve(undefined);
                 },
-                async setConversationRetentionDays(): Promise<void> {
+                setConversationRetentionDays(): Promise<void> {
                     return Promise.resolve();
                 },
-                async deleteConversationRetentionDays(): Promise<void> {
+                deleteConversationRetentionDays(): Promise<void> {
                     return Promise.resolve();
                 },
-                async getConversationRetentionDays(): Promise<undefined> {
+                getConversationRetentionDays(): Promise<undefined> {
                     return Promise.resolve(undefined);
                 },
-                async getEnableDrillToUrlByDefault(): Promise<boolean | undefined> {
+                getEnableDrillToUrlByDefault(): Promise<boolean | undefined> {
                     return Promise.resolve(undefined);
                 },
-                async setEnableDrillToUrlByDefault(): Promise<void> {
+                setEnableDrillToUrlByDefault(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setEnablePartialDataResults(): Promise<void> {
+                setEnablePartialDataResults(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setEnableNullJoins(): Promise<void> {
+                setEnableNullJoins(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setEnableQueryTags(): Promise<void> {
+                setEnableQueryTags(): Promise<void> {
                     return Promise.resolve();
                 },
-                async deleteEnableDrillToUrlByDefault(): Promise<void> {
+                deleteEnableDrillToUrlByDefault(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setColorPalette(): Promise<void> {
+                setColorPalette(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setTheme(): Promise<void> {
+                setTheme(): Promise<void> {
                     return Promise.resolve();
                 },
-                async deleteColorPalette(): Promise<void> {
+                deleteColorPalette(): Promise<void> {
                     return Promise.resolve();
                 },
-                async deleteTheme(): Promise<void> {
+                deleteTheme(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setMetricFormatOverride(_override: IMetricFormatOverrideSetting): Promise<void> {
+                setMetricFormatOverride(_override: IMetricFormatOverrideSetting): Promise<void> {
                     return Promise.resolve();
                 },
-                async deleteMetricFormatOverride(): Promise<void> {
+                deleteMetricFormatOverride(): Promise<void> {
                     return Promise.resolve();
                 },
-                async setDateFormatOverride(_override: IDateFormatOverrideSetting): Promise<void> {
+                setDateFormatOverride(_override: IDateFormatOverrideSetting): Promise<void> {
                     return Promise.resolve();
                 },
-                async deleteDateFormatOverride(): Promise<void> {
+                deleteDateFormatOverride(): Promise<void> {
                     return Promise.resolve();
                 },
-                async getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined> {
+                getDateFormatOverride(): Promise<IDateFormatOverrideSetting | undefined> {
                     return Promise.resolve(undefined);
                 },
-                async getFormatLocale(): Promise<string | undefined> {
+                getFormatLocale(): Promise<string | undefined> {
                     return Promise.resolve(undefined);
                 },
-                async setActiveCalendars(): Promise<void> {
+                setActiveCalendars(): Promise<void> {
                     return Promise.resolve();
                 },
-                async getExportCsvCustomDelimiter(): Promise<string | undefined> {
+                getExportCsvCustomDelimiter(): Promise<string | undefined> {
                     return Promise.resolve(undefined);
                 },
-                async setExportCsvCustomDelimiter(): Promise<void> {
+                setExportCsvCustomDelimiter(): Promise<void> {
                     return Promise.resolve();
                 },
-                async deleteExportCsvCustomDelimiter(): Promise<void> {
+                deleteExportCsvCustomDelimiter(): Promise<void> {
                     return Promise.resolve();
                 },
             };
@@ -467,22 +464,22 @@ function recordedWorkspace(
             };
 
             return {
-                async getColorPalette(): Promise<IColorPalette> {
+                getColorPalette(): Promise<IColorPalette> {
                     return Promise.resolve(implConfig.globalPalette ?? []);
                 },
-                async getTheme(): Promise<ITheme> {
+                getTheme(): Promise<ITheme> {
                     return Promise.resolve(implConfig.theme ?? {});
                 },
-                async getActiveTheme(): Promise<ObjRef | undefined> {
+                getActiveTheme(): Promise<ObjRef | undefined> {
                     return Promise.resolve(undefined);
                 },
-                async setActiveTheme(): Promise<void> {
+                setActiveTheme(): Promise<void> {
                     return Promise.resolve(undefined);
                 },
-                async getActiveColorPalette(): Promise<ObjRef | undefined> {
+                getActiveColorPalette(): Promise<ObjRef | undefined> {
                     return Promise.resolve(undefined);
                 },
-                async setActiveColorPalette(): Promise<void> {
+                setActiveColorPalette(): Promise<void> {
                     return Promise.resolve(undefined);
                 },
                 clearActiveColorPalette(): Promise<void> {
@@ -627,64 +624,6 @@ function recordedWorkspace(
                     Promise.resolve({ ref: idRef("recordedExportTemplate"), ...template }),
                 patchExportTemplate: (ref, template) => Promise.resolve({ ref, name: "", ...template }),
                 deleteExportTemplate: () => Promise.resolve(),
-            };
-        },
-        publisher(): IWorkspacePublisherService {
-            return {
-                getPageTemplates: () => Promise.resolve([...DefaultPublisherPageTemplatesV1]),
-                getPageTemplate: (ref) => {
-                    const page = DefaultPublisherPageTemplatesV1.find((candidate) =>
-                        areObjRefsEqual(candidate.ref, ref),
-                    );
-                    if (!page) {
-                        throw new UnexpectedResponseError("Report page not found", 404, {});
-                    }
-                    return Promise.resolve(page);
-                },
-                createPageTemplate: (page) => Promise.resolve({ ...page, ref: idRef("recordedReportPage") }),
-                updatePageTemplate: (page) => {
-                    if (
-                        DefaultPublisherPageTemplatesV1.some((candidate) =>
-                            areObjRefsEqual(candidate.ref, page.ref),
-                        )
-                    ) {
-                        throw new NotSupported("Default page templates cannot be updated.");
-                    }
-                    return Promise.resolve(page);
-                },
-                deletePageTemplate: (ref) => {
-                    if (
-                        DefaultPublisherPageTemplatesV1.some((candidate) =>
-                            areObjRefsEqual(candidate.ref, ref),
-                        )
-                    ) {
-                        throw new NotSupported("Default page templates cannot be deleted.");
-                    }
-                    return Promise.resolve();
-                },
-                getDocumentTemplates: () => Promise.resolve([]),
-                getDocumentTemplate: () => {
-                    throw new UnexpectedResponseError("Report template not found", 404, {});
-                },
-                createDocumentTemplate: (template) =>
-                    Promise.resolve({ ...template, ref: idRef("recordedReportTemplate") }),
-                updateDocumentTemplate: (template) => Promise.resolve(template),
-                deleteDocumentTemplate: () => Promise.resolve(),
-                getDocuments: () => Promise.resolve([]),
-                hasDocuments: () => Promise.resolve(false),
-                getDocument: () => {
-                    throw new UnexpectedResponseError("Report not found", 404, {});
-                },
-                createDocument: (publisherDocument) =>
-                    Promise.resolve({ ...publisherDocument, ref: idRef("recordedReport") }),
-                updateDocument: (publisherDocument) => Promise.resolve(publisherDocument),
-                deleteDocument: () => Promise.resolve(),
-                exportDocumentToPdf: () =>
-                    Promise.resolve({
-                        uri: "/example/export.pdf",
-                        objectUrl: "blob:/01345454545454",
-                        fileName: "export.pdf",
-                    }),
             };
         },
         publisherV2(): IWorkspacePublisherServiceV2 {
@@ -1190,7 +1129,7 @@ function recordedOrganizations(implConfig: RecordedBackendConfig): IOrganization
 // returns the same settings as the global ones
 function recordedUserService(implConfig: RecordedBackendConfig): IUserService {
     return {
-        async getUser(): Promise<IUser> {
+        getUser(): Promise<IUser> {
             return Promise.resolve(
                 implConfig.userManagement?.user ?? {
                     login: USER_ID,
@@ -1202,7 +1141,7 @@ function recordedUserService(implConfig: RecordedBackendConfig): IUserService {
                 },
             );
         },
-        async getUserWithDetails(): Promise<IUser> {
+        getUserWithDetails(): Promise<IUser> {
             return Promise.resolve(
                 implConfig.userManagement?.user ?? {
                     login: USER_ID,
@@ -1223,7 +1162,7 @@ function recordedUserService(implConfig: RecordedBackendConfig): IUserService {
         },
         settings(): IUserSettingsService {
             return {
-                getSettings: async () =>
+                getSettings: () =>
                     Promise.resolve({
                         userId: USER_ID,
                         locale,
@@ -1251,7 +1190,7 @@ function recordedUserService(implConfig: RecordedBackendConfig): IUserService {
 // return true for all
 function recordedPermissionsFactory(): IWorkspacePermissionsService {
     return {
-        getPermissionsForCurrentUser: async (): Promise<IWorkspacePermissions> =>
+        getPermissionsForCurrentUser: (): Promise<IWorkspacePermissions> =>
             Promise.resolve({
                 canAccessWorkbench: true,
                 canCreateAnalyticalDashboard: true,

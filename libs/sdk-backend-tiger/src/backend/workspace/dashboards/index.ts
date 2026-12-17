@@ -1153,14 +1153,12 @@ export class TigerWorkspaceDashboards implements IWorkspaceDashboardsService {
         filters: IFilter[],
         attributeFilterConfigs: IDashboardAttributeFilterConfig[],
     ): Promise<IFilter[]> => {
-        return Promise.resolve(
-            resolveWidgetFilters(
-                filters,
-                widget.ignoreDashboardFilters,
-                widget.dateDataSet,
-                (refs) => objRefsToIdentifiers(refs, this.authCall),
-                attributeFilterConfigs,
-            ),
+        return resolveWidgetFilters(
+            filters,
+            widget.ignoreDashboardFilters,
+            widget.dateDataSet,
+            (refs) => objRefsToIdentifiers(refs, this.authCall),
+            attributeFilterConfigs,
         );
     };
 
@@ -1170,15 +1168,13 @@ export class TigerWorkspaceDashboards implements IWorkspaceDashboardsService {
         otherFilters: IFilter[],
         attributeFilterConfigs: IDashboardAttributeFilterConfig[],
     ): Promise<IFilter[]> => {
-        return Promise.resolve(
-            resolveWidgetFiltersWithMultipleDateFilters(
-                commonDateFilters,
-                otherFilters,
-                widget.ignoreDashboardFilters,
-                widget.dateDataSet,
-                (refs) => objRefsToIdentifiers(refs, this.authCall),
-                attributeFilterConfigs,
-            ),
+        return resolveWidgetFiltersWithMultipleDateFilters(
+            commonDateFilters,
+            otherFilters,
+            widget.ignoreDashboardFilters,
+            widget.dateDataSet,
+            (refs) => objRefsToIdentifiers(refs, this.authCall),
+            attributeFilterConfigs,
         );
     };
 
@@ -1514,7 +1510,7 @@ export class TigerWorkspaceDashboards implements IWorkspaceDashboardsService {
             // check if the user is admin who has all the permissions
             const workspacePermissions =
                 workspaceWithPermissionsResponse.data.data.meta!.permissions ?? ([] as Array<string>);
-            if (workspacePermissions.indexOf("MANAGE") >= 0) {
+            if (workspacePermissions.includes("MANAGE")) {
                 return buildDashboardPermissions(["EDIT"]);
             }
 

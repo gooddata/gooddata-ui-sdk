@@ -1,5 +1,7 @@
 // (C) 2025-2026 GoodData Corporation
 
+@use "../@utils/disabledButton";
+
 $border-radius: 20px;
 $background-color: var(--gd-palette-complementary-0);
 $border-color: var(--gd-palette-complementary-4);
@@ -17,6 +19,7 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
 
 .gd-ui-kit-chip {
     $root: &;
+    $disabled: "#{$root}__trigger--isDisabled";
 
     height: 27px;
     max-width: 245px;
@@ -47,20 +50,24 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
             pointer-events: none;
         }
 
-        #{$root}__trigger:not(:disabled) {
+        #{$root}__trigger#{disabledButton.not-disabled($disabled)} {
             background-color: $active-background-color;
         }
 
-        #{$root}__trigger--isDeletable:not(:disabled) {
+        #{$root}__trigger--isDeletable#{disabledButton.not-disabled($disabled)} {
             border-right: 1px solid $border-color;
         }
-        #{$root}__trigger--isDeletable#{$root}__trigger--variant-inactive:not(:disabled) {
+        #{$root}__trigger--isDeletable#{$root}__trigger--variant-inactive#{disabledButton.not-disabled(
+            $disabled
+        )} {
             border-right: 1px dashed $border-color;
         }
-        #{$root}__trigger--isActionable:not(:disabled) {
+        #{$root}__trigger--isActionable#{disabledButton.not-disabled($disabled)} {
             border-right: 1px solid $border-color;
         }
-        #{$root}__trigger--isActionable#{$root}__trigger--variant-inactive:not(:disabled) {
+        #{$root}__trigger--isActionable#{$root}__trigger--variant-inactive#{disabledButton.not-disabled(
+            $disabled
+        )} {
             border-right: 1px dashed $border-color;
         }
 
@@ -69,7 +76,7 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
                 content: none;
             }
 
-            #{$root}__trigger--isLocked:not(:disabled) {
+            #{$root}__trigger--isLocked#{disabledButton.not-disabled($disabled)} {
                 // not `border: none`: dropping the 1px separator resizes the trigger, and
                 // transition-all then animates the label's width and flickers its ellipsis.
                 border-color: transparent;
@@ -87,11 +94,14 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
             box-shadow: $delete-box-shadow;
         }
 
-        #{$root}__trigger:not(#{$root}__trigger--isLocked:disabled) {
+        #{$root}__trigger:not(#{$root}__trigger--isLocked:disabled, #{$root}__trigger--isLocked#{$disabled}) {
             border-color: $delete-border-color;
             border-right: 1px solid $delete-border-color;
         }
-        #{$root}__trigger#{$root}__trigger--variant-inactive:not(#{$root}__trigger--isLocked:disabled) {
+        #{$root}__trigger#{$root}__trigger--variant-inactive:not(
+            #{$root}__trigger--isLocked:disabled,
+            #{$root}__trigger--isLocked#{$disabled}
+        ) {
             border-right: 1px dashed $delete-border-color;
         }
 
@@ -108,11 +118,14 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
             box-shadow: $action-box-shadow;
         }
 
-        #{$root}__trigger:not(#{$root}__trigger--isLocked:disabled) {
+        #{$root}__trigger:not(#{$root}__trigger--isLocked:disabled, #{$root}__trigger--isLocked#{$disabled}) {
             border-color: $action-border-color;
             border-right: 1px solid $action-border-color;
         }
-        #{$root}__trigger#{$root}__trigger--variant-inactive:not(#{$root}__trigger--isLocked:disabled) {
+        #{$root}__trigger#{$root}__trigger--variant-inactive:not(
+            #{$root}__trigger--isLocked:disabled,
+            #{$root}__trigger--isLocked#{$disabled}
+        ) {
             border-right: 1px dashed $action-border-color;
         }
 
@@ -184,11 +197,14 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
         text-decoration: none;
         padding: 0 10px;
         border: none;
+    }
 
-        &:disabled {
-            cursor: default;
-            color: var(--gd-palette-complementary-5);
-        }
+    &__trigger:disabled,
+    &__trigger#{$disabled},
+    &__delete:disabled,
+    &__action:disabled {
+        cursor: default;
+        color: var(--gd-palette-complementary-5);
     }
 
     &__trigger {
@@ -215,14 +231,14 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
             cursor: default;
             color: var(--gd-palette-complementary-7);
 
-            &:disabled {
+            @include disabledButton.when-disabled($disabled) {
                 background-color: transparent;
                 color: var(--gd-palette-complementary-7);
                 border: none;
             }
         }
 
-        &:not(&:disabled):not(#{$root}__trigger--variant-inactive) {
+        &:not(&:disabled, &#{$disabled}):not(#{$root}__trigger--variant-inactive) {
             &:hover,
             &:focus,
             &:active {
@@ -343,5 +359,9 @@ $action-box-shadow: var(--gd-button-dropShadow, 0 -1px 0 0) var(--gd-palette-com
         align-items: center;
         justify-content: center;
         transition: var(--gd-transition-all);
+    }
+
+    #{$root}__trigger {
+        @include disabledButton.forced-colors($disabled);
     }
 }

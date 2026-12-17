@@ -189,7 +189,7 @@ export function HubspotConversionTouchPointDialogBase({
                     inputField.value = populatedValue;
                 }
 
-                if (selectedValue && inputField.value.indexOf(selectedValue) !== -1) {
+                if (selectedValue && inputField.value.includes(selectedValue)) {
                     // Call click event to check the radio button on Hubspot form
                     inputField.click();
                 }

@@ -12,7 +12,7 @@ import { Bubble } from "../../../../Bubble/Bubble.js";
 import { type ArrowOffsets } from "../../../../Bubble/typings.js";
 import { type IAlignPoint } from "../../../../typings/positioning.js";
 
-const VALID_INPUT = "^[0-9]+[.,]?[0-9]*$";
+const VALID_INPUT = /^\d+(?:[.,]\d*)?$/;
 
 const bubbleAlignPoints: IAlignPoint[] = [{ align: "bl tl" }];
 const bubbleArrowOffsets: ArrowOffsets = { "bl tl": [0, 10] };
@@ -45,7 +45,7 @@ export function NumericInput({ value, onValueChanged }: INumericInputProps) {
     const handleHeightInputChange = useCallback(
         (e: ChangeEvent<HTMLInputElement>) => {
             const val = e.target.value.replace(/,/, ".");
-            if (val.match(VALID_INPUT)) {
+            if (VALID_INPUT.test(val)) {
                 onValueChanged(val);
             } else if (_isEmpty(val)) {
                 onValueChanged("");
@@ -56,7 +56,7 @@ export function NumericInput({ value, onValueChanged }: INumericInputProps) {
 
     const correctKeyPressed = useCallback((e: ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value.replace(/,/, ".");
-        setValidPressedButton((value.match(VALID_INPUT) || _isEmpty(value)) && value.split(".").length <= 2);
+        setValidPressedButton((VALID_INPUT.test(value) || _isEmpty(value)) && value.split(".").length <= 2);
     }, []);
 
     const onChanged = useCallback(

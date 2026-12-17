@@ -180,7 +180,7 @@ export function newBucket(
                     "Please make sure that you are not trying to put an array of items into a bucket that only accepts single item.",
             );
         } else if (typeof i === "object") {
-            if (Object.keys(i).indexOf("Default") > -1) {
+            if (Object.keys(i).includes("Default")) {
                 const identifiers = getAttributeDisplayFormIdentifiers(i).map((identifier) => {
                     const k = Object.keys(identifier)[0];
                     const value = identifier[k];

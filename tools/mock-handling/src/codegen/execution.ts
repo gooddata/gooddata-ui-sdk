@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import * as path from "path";
+import * as path from "node:path";
 
 import { _groupBy } from "@gooddata/util";
 

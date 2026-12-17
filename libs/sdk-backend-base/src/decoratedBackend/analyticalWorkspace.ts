@@ -32,7 +32,6 @@ import {
     type IWorkspaceObjectPermissionsService,
     type IWorkspaceParametersService,
     type IWorkspacePermissionsService,
-    type IWorkspacePublisherService,
     type IWorkspacePublisherServiceV2,
     type IWorkspaceSettingsService,
     type IWorkspaceStylingService,
@@ -267,16 +266,6 @@ export class AnalyticalWorkspaceDecorator implements IAnalyticalWorkspace {
         }
 
         return this.decorated.exportTemplates();
-    }
-
-    public publisher(): IWorkspacePublisherService {
-        const { workspacePublisher } = this.factories;
-
-        if (workspacePublisher) {
-            return workspacePublisher(this.decorated.publisher(), this.workspace);
-        }
-
-        return this.decorated.publisher();
     }
 
     public publisherV2(): IWorkspacePublisherServiceV2 {

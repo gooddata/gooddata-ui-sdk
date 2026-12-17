@@ -2,7 +2,7 @@
 
 import { type KeyboardEvent, type MouseEvent, useCallback, useContext } from "react";
 
-import { isActionKey } from "../../utils/events.js";
+import { type IDisabledButtonProps, useDisabledButton } from "../@utils/useDisabledButton.js";
 import { UiToolbarSegmentedControlContext } from "../UiToolbarSegmentedControl/context.js";
 
 export interface IToolbarItemRoleInput {
@@ -13,22 +13,11 @@ export interface IToolbarItemRoleInput {
     onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
-/**
- * True for the keys an enclosing dropdown wrapper reacts to: the activation keys plus the vertical
- * arrows that open and close its popup.
- */
-export function isPopupKey(event: KeyboardEvent<HTMLElement>): boolean {
-    return isActionKey(event) || event.code === "ArrowDown" || event.code === "ArrowUp";
-}
-
-export interface IToolbarItemRoleButtonProps {
+export interface IToolbarItemRoleButtonProps extends IDisabledButtonProps<HTMLButtonElement> {
     role?: "radio";
     "aria-checked"?: boolean;
     "aria-pressed"?: boolean;
-    "aria-disabled"?: true;
     "data-value"?: string;
-    onClick: (event: MouseEvent<HTMLButtonElement>) => void;
-    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
 export interface IToolbarItemRoleResult {
@@ -61,10 +50,6 @@ export function useToolbarItemRole({
 
     const handleClick = useCallback(
         (event: MouseEvent<HTMLButtonElement>) => {
-            if (isDisabled) {
-                event.preventDefault();
-                return;
-            }
             // Both run by design: the group owns selection, the item keeps its own click handler for
             // whatever else the consumer hangs off the same press.
             if (isRadio && value !== undefined) {
@@ -72,36 +57,25 @@ export function useToolbarItemRole({
             }
             onClick?.(event);
         },
-        [group, isDisabled, isRadio, onClick, value],
+        [group, isRadio, onClick, value],
     );
 
-    // A disabled item uses aria-disabled, so it still receives key events. The keys an enclosing
-    // dropdown wrapper reacts to are swallowed here so it cannot open its popup; horizontal arrows
-    // still bubble to the toolbar. A radio keeps the vertical arrows: they navigate its group.
-    const handleKeyDown = useCallback(
-        (event: KeyboardEvent<HTMLButtonElement>) => {
-            if (isDisabled) {
-                if (isRadio ? isActionKey(event) : isPopupKey(event)) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                }
-                return;
-            }
-            onKeyDown?.(event);
-        },
-        [isDisabled, isRadio, onKeyDown],
-    );
+    // An enclosing dropdown wrapper must not open its popup from a disabled item, while the horizontal
+    // arrows still reach the toolbar. A radio keeps the vertical arrows: they navigate its group.
+    const disabledButtonProps = useDisabledButton({
+        isDisabled,
+        onClick: handleClick,
+        onKeyDown,
+        containedKeys: isRadio ? "activation" : "popup",
+    });
 
     // Only defined keys are returned so a spread never clears attributes set before it.
-    const buttonProps: IToolbarItemRoleButtonProps = { onClick: handleClick, onKeyDown: handleKeyDown };
+    const buttonProps: IToolbarItemRoleButtonProps = { ...disabledButtonProps };
     if (isRadio) {
         buttonProps.role = "radio";
         buttonProps["aria-checked"] = isChecked;
     } else if (isSelected !== undefined) {
         buttonProps["aria-pressed"] = isSelected;
-    }
-    if (isDisabled) {
-        buttonProps["aria-disabled"] = true;
     }
     if (value !== undefined) {
         buttonProps["data-value"] = value;

@@ -61,7 +61,7 @@ export function _times(n: number, iteratee?: unknown): unknown[] {
 
     const invoke = typeof iteratee === "function" ? (iteratee as (index: number) => unknown) : identity;
     const length = Math.min(count, MAX_ARRAY_LENGTH);
-    const result: unknown[] = Array(length);
+    const result: unknown[] = new Array(length);
 
     for (let index = 0; index < length; index++) {
         result[index] = invoke(index);

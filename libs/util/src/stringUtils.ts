@@ -78,12 +78,12 @@ export function simplifyText(value: string | number | null): string {
  */
 export function parseStringToArray(str: string): string[] | null {
     if (str) {
-        if (str.match(/^\[\]$/)) {
+        if (/^\[\]$/.test(str)) {
             // empty array of tags []
             return [];
         }
 
-        if (str.match(/^\[[a-z0-9 ]+(,(?=[^ ])[a-z0-9 ]+)*\]$/i)) {
+        if (/^\[[a-z0-9 ]+(?:,(?=[^ ])[a-z0-9 ]+)*\]$/i.test(str)) {
             // [foo], [foo,bar]
             return str.slice(1, -1).split(",");
         }
@@ -115,6 +115,7 @@ export function hashCodeString(value: string): number {
     const l = value.length;
     let hash = 0;
     for (let i = 0; i < l; i++) {
+        // oxlint-disable-next-line unicorn/prefer-math-trunc -- `| 0` wraps to int32; Math.trunc would let the hash grow unbounded
         hash = ((hash << 5) - hash + value.charCodeAt(i)) | 0;
     }
 

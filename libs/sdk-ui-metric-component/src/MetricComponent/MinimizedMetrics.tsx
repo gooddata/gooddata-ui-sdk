@@ -34,8 +34,8 @@ export const MinimizeMetrics = forwardRef<HTMLElement | undefined, IMinimizedMet
             setMinimized(false);
         }, [closeAllTabs, setMinimized]);
 
-        const isDirty = tabsProps.tabs.find((tab) => tab.states?.dirty) !== undefined;
-        const isInvalid = tabsProps.tabs.find((tab) => tab.states?.invalid) !== undefined;
+        const isDirty = tabsProps.tabs.some((tab) => tab.states?.dirty);
+        const isInvalid = tabsProps.tabs.some((tab) => tab.states?.invalid);
 
         return (
             <IntlWrapper locale={locale}>

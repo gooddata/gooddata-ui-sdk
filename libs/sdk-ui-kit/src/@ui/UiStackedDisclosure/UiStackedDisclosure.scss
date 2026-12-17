@@ -1,7 +1,10 @@
 // (C) 2026 GoodData Corporation
 
+@use "../@utils/disabledButton";
+
 .gd-ui-kit-stacked-disclosure {
     $root: &;
+    $disabled: "#{$root}__toggle--isDisabled";
 
     position: relative;
     display: grid;
@@ -126,9 +129,11 @@
             outline-offset: 2px;
         }
 
-        &:disabled {
+        @include disabledButton.when-disabled($disabled) {
             cursor: default;
         }
+
+        @include disabledButton.forced-colors($disabled);
     }
 
     &__pill {
@@ -157,7 +162,7 @@
         transition: rotate var(--gd-motion-duration-expand) var(--gd-motion-easing-out);
     }
 
-    &__toggle:active:not(:disabled) #{$root}__pill {
+    &__toggle:active#{disabledButton.not-disabled($disabled)} #{$root}__pill {
         scale: var(--gd-motion-pressScale-control);
     }
 
@@ -200,7 +205,7 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
-        &__toggle:hover:not(:disabled) #{$root}__pill {
+        &__toggle:hover#{disabledButton.not-disabled($disabled)} #{$root}__pill {
             background-color: var(--gd-palette-complementary-2);
             color: var(--gd-palette-complementary-9);
         }
@@ -238,7 +243,7 @@
             transition: opacity 150ms var(--gd-motion-easing-out);
         }
 
-        &__toggle:active:not(:disabled) #{$root}__pill {
+        &__toggle:active#{disabledButton.not-disabled($disabled)} #{$root}__pill {
             scale: 1;
         }
     }

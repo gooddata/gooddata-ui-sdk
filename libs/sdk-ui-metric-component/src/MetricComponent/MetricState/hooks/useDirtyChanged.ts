@@ -12,7 +12,7 @@ export function useDirtyChanged(
     const [dirty, setDirty] = useState(false);
 
     useEffect(() => {
-        const isDirty = tabs.findIndex((tab) => tab.states?.dirty) !== -1;
+        const isDirty = tabs.some((tab) => tab.states?.dirty);
         if (isDirty != dirty) {
             setDirty(isDirty);
         }

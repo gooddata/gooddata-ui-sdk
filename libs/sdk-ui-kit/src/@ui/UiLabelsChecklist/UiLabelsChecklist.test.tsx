@@ -8,6 +8,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_LANGUAGE, DEFAULT_MESSAGES } from "@gooddata/sdk-ui";
 
+import { expectAvailable, expectUnavailable } from "../../../test/disabledButtonContract.test.utils.js";
+
 import { type IUiLabelsChecklistItem, UiLabelsChecklist } from "./UiLabelsChecklist.js";
 
 const ITEMS: IUiLabelsChecklistItem[] = [
@@ -65,10 +67,10 @@ describe("UiLabelsChecklist", () => {
     it("Apply is disabled until something changes", () => {
         renderChecklist({ defaultSelectedIds: ALL_SELECTED });
         const applyButton = screen.getByRole("button", { name: "Apply" });
-        expect(applyButton).toBeDisabled();
+        expectUnavailable(applyButton);
 
         fireEvent.click(rowCheckbox("Customer SSN"));
-        expect(applyButton).toBeEnabled();
+        expectAvailable(applyButton);
     });
 
     it("Apply commits the staged selection (locked items always included) and closes", () => {

@@ -111,11 +111,10 @@ describe("LineShapeControl", () => {
         const pushData = vi.fn();
         const { user } = render(<LineShapeControl {...requiredProps} pushData={pushData} disabled />);
 
-        screen.getAllByRole("button").forEach((button) => expect(button).toBeDisabled());
+        screen
+            .getAllByRole("button")
+            .forEach((button) => expect(button).toHaveAttribute("aria-disabled", "true"));
 
-        await user.click(screen.getByRole("button", { name: "Spline" }));
-
-        expect(pushData).not.toHaveBeenCalled();
         expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
 
         await user.hover(screen.getByRole("button", { name: "Stepped" }));
@@ -129,5 +128,9 @@ describe("LineShapeControl", () => {
         // Check that only one tooltip is visible. `hidden: true` includes both inaccessible and normal tooltips.
         expect(screen.getAllByRole("tooltip", { hidden: true })).toHaveLength(1);
         expect(screen.getByRole("tooltip", { name: tooltipText })).toBeVisible();
+
+        await user.click(screen.getByRole("button", { name: "Spline" }));
+
+        expect(pushData).not.toHaveBeenCalled();
     });
 });

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 
 import { useId } from "../../utils/useId.js";
 import { bem } from "../@utils/bem.js";
+import { useDisabledButton } from "../@utils/useDisabledButton.js";
 import { UiIcon } from "../UiIcon/UiIcon.js";
 import { UiTooltip } from "../UiTooltip/UiTooltip.js";
 
@@ -46,6 +47,11 @@ export function ChipContent({
         iconAfterAriaLabel,
     } = accessibilityConfig ?? {};
     const tooltipId = useId();
+    const { onClick: handleClick, onKeyDown: handleKeyDown } = useDisabledButton({
+        isDisabled: isDisabled === true,
+        onClick,
+        onKeyDown,
+    });
     const isDropdownTrigger = isExpandable || isExpanded !== undefined || popupId !== undefined;
     const ariaDropdownProps = useMemo(() => {
         return isDropdownTrigger
@@ -71,10 +77,11 @@ export function ChipContent({
                     isActionable,
                     hasIconAfter: !!iconAfter,
                     isLocked: isLocked || isDisabled,
+                    isDisabled,
                 })}
-                disabled={isDisabled}
-                onClick={isLocked ? undefined : onClick}
-                onKeyDown={onKeyDown}
+                tabIndex={0}
+                onClick={isLocked && !isDisabled ? undefined : handleClick}
+                onKeyDown={handleKeyDown}
                 style={{ ...styleObj }}
                 ref={buttonRef}
                 aria-disabled={isLocked || isDisabled}
@@ -141,7 +148,7 @@ export function ChipContent({
         iconColor,
         ariaLabelledBy,
         iconBeforeAriaLabel,
-        onKeyDown,
+        handleKeyDown,
         isLocked,
         isDisabled,
         styleObj,
@@ -151,7 +158,7 @@ export function ChipContent({
         iconAfterAriaLabel,
         ariaDropdownProps,
         isActive,
-        onClick,
+        handleClick,
         isDeletable,
         variant,
         isActionable,

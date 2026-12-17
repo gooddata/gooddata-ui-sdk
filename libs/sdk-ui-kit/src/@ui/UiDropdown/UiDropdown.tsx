@@ -7,6 +7,7 @@ import { usePropState } from "@gooddata/sdk-ui";
 import { isElementTextInput } from "../../utils/domUtilities.js";
 import { useId } from "../../utils/useId.js";
 import { bem } from "../@utils/bem.js";
+import { isKeyFromDisabledElement } from "../@utils/useDisabledButton.js";
 import { UiFloatingPanel } from "../UiFloatingPanel/UiFloatingPanel.js";
 import { isFocusTrapEvent, markPopoverTabOut } from "../UiFocusManager/modalOwnedEvents.js";
 import { UiFocusManager } from "../UiFocusManager/UiFocusManager.js";
@@ -120,9 +121,13 @@ export function UiDropdown({
     // Keyboard handler for the button wrapper
     const handleKeyDown = useCallback(
         (event: KeyboardEvent<HTMLDivElement>) => {
+            const isFromDisabledTrigger = isKeyFromDisabledElement(event);
             const isInputFocused = isElementTextInput(document.activeElement);
 
-            if (event.code === "Enter" || (event.code === "Space" && !isInputFocused)) {
+            if (
+                !isFromDisabledTrigger &&
+                (event.code === "Enter" || (event.code === "Space" && !isInputFocused))
+            ) {
                 toggleDropdown();
                 event.preventDefault();
                 event.stopPropagation();
@@ -132,7 +137,7 @@ export function UiDropdown({
                 event.preventDefault();
                 event.stopPropagation();
             }
-            if (event.code === "ArrowDown" && !isOpen) {
+            if (event.code === "ArrowDown" && !isOpen && !isFromDisabledTrigger) {
                 openDropdown();
                 event.preventDefault();
                 event.stopPropagation();

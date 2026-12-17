@@ -8,7 +8,7 @@ import { _isEmpty } from "@gooddata/util";
 
 // Since tags can have spaces, need to parse this specific values to work with RSQL filtering. See https://github.com/jirutka/rsql-parser#grammar-and-semantic.
 function parseTagsToRSQLFormat(tagsIdentifiers: string[]): string[] {
-    return tagsIdentifiers.map((tag) => (tag.indexOf(" ") >= 0 ? `'${tag}'` : tag));
+    return tagsIdentifiers.map((tag) => (tag.includes(" ") ? `'${tag}'` : tag));
 }
 
 export function tagsToRsqlFilter({

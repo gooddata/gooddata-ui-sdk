@@ -84,7 +84,7 @@ export function _merge<TObject, TSource1, TSource2, TSource3, TSource4>(
 // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- matches the lodash catch-all signature
 export function _merge(object: any, ...otherArgs: any[]): any;
 export function _merge(object: unknown, ...sources: unknown[]): unknown {
-    const target = Object(object) as _AnyRecord;
+    const target = new Object(object) as _AnyRecord;
     // when called as an iteratee, e.g. by `reduce`, only the value is a source, not the index and collection
     const length =
         sources.length > 2 && _isIterateeCall(sources[0], sources[1], sources[2]) ? 1 : sources.length;
@@ -93,7 +93,7 @@ export function _merge(object: unknown, ...sources: unknown[]): unknown {
         const source = sources[index];
 
         if (source) {
-            _baseMerge(target, Object(source) as _AnyRecord, new Map());
+            _baseMerge(target, new Object(source) as _AnyRecord, new Map());
         }
     }
 

@@ -210,7 +210,7 @@ export function bucketsById(buckets: IBucket[], ...ids: string[]): IBucket[] {
         return [];
     }
 
-    return buckets.filter((b) => b.localIdentifier && ids.indexOf(b.localIdentifier) >= 0);
+    return buckets.filter((b) => b.localIdentifier && ids.includes(b.localIdentifier));
 }
 
 /**

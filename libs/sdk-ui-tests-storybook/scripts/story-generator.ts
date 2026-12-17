@@ -1,6 +1,6 @@
 // (C) 2025-2026 GoodData Corporation
 
-import { resolve } from "path";
+import { resolve } from "node:path";
 
 import { createServer, createServerModuleRunner } from "vite";
 

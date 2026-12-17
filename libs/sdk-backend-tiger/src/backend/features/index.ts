@@ -108,7 +108,7 @@ async function loadFeatures(
     if (featuresAreStatic(features)) {
         return getStaticFeatures(features.static);
     }
-    return Promise.resolve({});
+    return {};
 }
 
 function featuresAreLive(item: any): item is ILiveFeatures {

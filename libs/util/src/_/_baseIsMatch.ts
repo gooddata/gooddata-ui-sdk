@@ -49,7 +49,7 @@ export function _baseIsMatch(object: unknown, matchData: _MatchData[]): boolean 
         return matchData.length === 0;
     }
 
-    const target = Object(object) as Record<PropertyKey, unknown>;
+    const target = new Object(object) as Record<PropertyKey, unknown>;
 
     // cheap presence and strict-value pass first, so a deep comparison only runs on candidates
     for (const [key, srcValue, isStrict] of matchData) {

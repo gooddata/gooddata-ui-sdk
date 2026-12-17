@@ -18,9 +18,9 @@
 //   `vite build` → dist/
 //
 
-import { execSync } from "child_process";
-import { readFileSync } from "fs";
-import { join, resolve } from "path";
+import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 import { federation } from "@module-federation/vite";
 import react from "@vitejs/plugin-react";

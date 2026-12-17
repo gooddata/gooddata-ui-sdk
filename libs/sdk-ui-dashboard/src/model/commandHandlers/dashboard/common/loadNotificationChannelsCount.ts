@@ -13,7 +13,7 @@ export async function loadNotificationChannelsCount(
     const { backend } = ctx;
 
     if (ctx.config?.isReadOnly || ctx.config?.isExport || ctx.config?.initialRenderMode === "export") {
-        return Promise.resolve(0);
+        return 0;
     }
 
     const typesToLoad = getDestinationTypesToLoad(!!settings?.enableS3NotificationChannel);

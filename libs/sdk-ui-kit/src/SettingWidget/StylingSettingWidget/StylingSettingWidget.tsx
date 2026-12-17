@@ -95,7 +95,7 @@ function StylingSettingWidgetCore<T extends StylingPickerItemContent>({
 
     useEffect(() => {
         // currentItemRef == null represents basic default theme, skip this check
-        if (currentItemRef && !customItems.find((ci) => areObjRefsEqual(ci.ref, currentItemRef))) {
+        if (currentItemRef && !customItems.some((ci) => areObjRefsEqual(ci.ref, currentItemRef))) {
             setCurrentItemRef(initiallySelectedItemRef);
         }
     }, [currentItemRef, customItems, customItems.length, initiallySelectedItemRef]);

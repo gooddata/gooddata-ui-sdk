@@ -35,7 +35,7 @@ export function* logReportExecutionFailed(action: IReportExecutionFailedAction) 
 
     // the execution error payload is a caught error probed for its message
     const message = (action?.payload as { message?: string } | undefined)?.message;
-    if (typeof message === "string" && message.indexOf("limit") !== -1) {
+    if (typeof message === "string" && message.includes("limit")) {
         const insight: ReturnType<typeof getInsightForSaveViaMd> = yield select(getInsightForSaveViaMd);
         const insightStats = getInsightStats(insight);
 

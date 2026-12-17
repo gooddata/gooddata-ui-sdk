@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import { type IScalarParameterDefinition } from "@gooddata/sdk-model";
 import { withIntlForTest } from "@gooddata/sdk-ui";
 
+import { expectUnavailable } from "../../test/disabledButtonContract.test.utils.js";
+
 import { ParameterControl } from "./ParameterControl.js";
 
 const WrappedParameterControl = withIntlForTest(ParameterControl);
@@ -210,7 +212,7 @@ describe("ParameterControl", () => {
                 />,
             );
             fireEvent.change(getInput(), { target: { value: "999" } });
-            expect(getApply()).toBeDisabled();
+            expectUnavailable(getApply());
         });
 
         it("commits the picked allowed value and closes", async () => {

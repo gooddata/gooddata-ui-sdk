@@ -48,6 +48,6 @@ export class PointsChartColorStrategy extends AttributeColorStrategy {
             ? getColorByGuid(colorPalette, colorAssignment[0].color.value, 0)
             : (colorAssignment[0].color?.value as IRgbColorValue);
         const colorString = getRgbStringFromRGB(color);
-        return Array(length).fill(colorString);
+        return new Array(length).fill(colorString);
     }
 }

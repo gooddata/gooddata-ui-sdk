@@ -581,14 +581,18 @@ describe("publisherDocumentSavedAction", () => {
             responseId: `response-${id}`,
             content: {
                 type: "multipart",
-                parts: parts.map((part) => ({ type: "publisherDocument", publisherDocument: null, ...part })),
+                parts: parts.map((part) => ({
+                    type: "publisherDocumentV2",
+                    publisherDocument: null,
+                    ...part,
+                })),
             },
         });
     const savedOf = (state: ReturnType<typeof messagesSliceReducer>, itemId: string) => {
         const data = state.conversationsData["c1"];
         const item = Object.values(data?.items ?? {}).find((candidate) => candidate.id === itemId);
         return item?.content.type === "multipart"
-            ? item.content.parts.map((part) => (part.type === "publisherDocument" ? part.saved : undefined))
+            ? item.content.parts.map((part) => (part.type === "publisherDocumentV2" ? part.saved : undefined))
             : [];
     };
     const stateWith = (items: IChatConversationLocalItem[]) =>

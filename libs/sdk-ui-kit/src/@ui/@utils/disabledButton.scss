@@ -1,0 +1,45 @@
+// (C) 2026 GoodData Corporation
+
+// $disabled is the component's own disabled modifier class, never [aria-disabled]: a pending button sets
+// aria-disabled too but keeps its live look, so keying on the attribute would dim it.
+
+@mixin when-disabled($disabled) {
+    &:disabled,
+    &#{$disabled} {
+        @content;
+    }
+}
+
+// For selectors written as `:not(:disabled)`: the same specificity, extended to the modifier.
+@function not-disabled($disabled) {
+    @return ":not(:disabled, #{$disabled})";
+}
+
+@mixin when-enabled($disabled) {
+    &:not(&:disabled, &#{$disabled}) {
+        @content;
+    }
+}
+
+// On the content, not the button, so the focus ring keeps its full contrast.
+@mixin dim-content {
+    > * {
+        opacity: 0.5;
+    }
+}
+
+// Forced colours give a native disabled button GrayText; a modifier class gets nothing on its own.
+@mixin forced-colors($disabled) {
+    @media (forced-colors: active) {
+        &#{$disabled} {
+            color: GrayText;
+            border-color: GrayText;
+        }
+
+        // Forced colours keep a system colour only where it is written directly, not through a variable.
+        &#{$disabled} svg,
+        &#{$disabled} svg * {
+            fill: GrayText;
+        }
+    }
+}

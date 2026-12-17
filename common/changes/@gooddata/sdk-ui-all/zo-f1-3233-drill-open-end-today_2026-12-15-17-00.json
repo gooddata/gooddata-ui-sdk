@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: Drill to URL events send a date filter with a date range parameter that has a start and no end as its days up to the end of the period of the execution timestamp of the dashboard or, without one, of the period of the drill time. A period that starts after that period or is shorter than a day still comes as the reference to the parameter.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

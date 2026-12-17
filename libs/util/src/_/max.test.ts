@@ -110,8 +110,8 @@ describe("max", () => {
             expect(_max([a, b])).toBe(b);
             expect(_max([b, a])).toBe(b);
             expect(_max([/a/, /b/])).toEqual(/b/);
-            expect(_max([Object(2), Object(2)].map((value, index) => ({ value, index })))).toEqual({
-                value: Object(2),
+            expect(_max([new Object(2), new Object(2)].map((value, index) => ({ value, index })))).toEqual({
+                value: new Object(2),
                 index: 0,
             });
         });

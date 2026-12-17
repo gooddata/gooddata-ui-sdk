@@ -117,6 +117,8 @@ describe("findKey", () => {
             expect(_findKey(getArguments(1, 2), (value) => value === 2)).toBe("1");
             expect(_findKey(new Uint8Array([1, 2]), (value) => value === 2)).toBe("1");
             _findKey("ab" as unknown as string[], (value, key, collection) => {
+                // the check is that the string arrives as a boxed String object, which `typeof` cannot tell
+                // oxlint-disable-next-line unicorn/no-instanceof-builtins
                 seen.push([value, key, collection instanceof String]);
 
                 return false;
@@ -135,7 +137,7 @@ describe("findKey", () => {
             expect(_findKey(new Map([[1, 2]]), () => true)).toBeUndefined();
             expect(_findKey(new Set([1]), () => true)).toBeUndefined();
             expect(_findKey(new Date(0), () => true)).toBeUndefined();
-            expect(_findKey(Object(5), () => true)).toBeUndefined();
+            expect(_findKey(new Object(5), () => true)).toBeUndefined();
         });
 
         it("inspects class instances, functions with properties and null-prototype objects", () => {

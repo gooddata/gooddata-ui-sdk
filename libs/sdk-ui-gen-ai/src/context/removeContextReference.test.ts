@@ -89,7 +89,7 @@ describe("removeContextReference", () => {
     it("should remove a document that is not saved yet and keep the dashboard", () => {
         const dashboard = { ref: idRef("dashboard-1", "analyticalDashboard"), widgets: [] };
         const context: StoreContext = {
-            active: { view: { dashboard, publisherDocument: { title: "Draft" } } },
+            active: { view: { dashboard, publisherDocumentV2: { title: "Draft" } } },
         };
 
         const result = removeContextReference(context, {
@@ -105,7 +105,7 @@ describe("removeContextReference", () => {
 
     it("should keep a saved document when asked to remove one that is not saved yet", () => {
         const context: StoreContext = {
-            active: { view: { publisherDocument: { ref: idRef("q1", "report") } } },
+            active: { view: { publisherDocumentV2: { ref: idRef("q1", "report") } } },
         };
 
         const result = removeContextReference(context, {
@@ -116,7 +116,7 @@ describe("removeContextReference", () => {
             where: "view.publisherDocument",
         });
 
-        expect(result.active).toEqual({ view: { publisherDocument: { ref: idRef("q1", "report") } } });
+        expect(result.active).toEqual({ view: { publisherDocumentV2: { ref: idRef("q1", "report") } } });
     });
 
     it("should remove the open v2 document", () => {
@@ -140,7 +140,7 @@ describe("removeContextReference", () => {
     it("should remove document reference and keep the dashboard", () => {
         const dashboard = { ref: idRef("dashboard-1", "analyticalDashboard"), widgets: [] };
         const context: StoreContext = {
-            active: { view: { dashboard, publisherDocument: { ref: idRef("q1", "report") } } },
+            active: { view: { dashboard, publisherDocumentV2: { ref: idRef("q1", "report") } } },
         };
 
         const result = removeContextReference(context, {

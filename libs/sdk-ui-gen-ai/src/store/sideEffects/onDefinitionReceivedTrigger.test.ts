@@ -2,22 +2,11 @@
 
 import { describe, expect, it } from "vitest";
 
-import {
-    type IPublisherDocumentDefinitionV1,
-    type IPublisherDocumentDefinitionV2,
-} from "@gooddata/sdk-model";
+import { type IPublisherDocumentDefinitionV2 } from "@gooddata/sdk-model";
 
 import { type IChatConversationLocalItem } from "../../model.js";
 
 import { notifyDefinitionReceived } from "./onDefinitionReceivedTrigger.js";
-
-const publisherDocument: IPublisherDocumentDefinitionV1 = {
-    type: "report",
-    title: "Q2",
-    periodStart: "2026-04-01",
-    periodEnd: "2026-06-30",
-    content: { version: "1", pages: [] },
-};
 
 const publisherDocumentV2: IPublisherDocumentDefinitionV2 = {
     type: "document",
@@ -54,22 +43,6 @@ function putActions(item: IChatConversationLocalItem) {
 describe("notifyDefinitionReceived", () => {
     it("raises a document with what an app needs to apply it", () => {
         const [action] = putActions(
-            itemWith({ type: "publisherDocument", publisherDocument, ...draftFields }),
-        );
-
-        expect(action.payload).toMatchObject({
-            definitionType: "publisherDocument",
-            conversationId: "conv-1",
-            publisherDocument,
-            documentRef: "report_2",
-            refines: "report_1",
-            reworksOpenDocument: true,
-            baseDocumentId: "q2",
-        });
-    });
-
-    it("raises a v2 document in its own field", () => {
-        const [action] = putActions(
             itemWith({ type: "publisherDocumentV2", publisherDocument: publisherDocumentV2, ...draftFields }),
         );
 
@@ -82,7 +55,6 @@ describe("notifyDefinitionReceived", () => {
             reworksOpenDocument: true,
             baseDocumentId: "q2",
         });
-        expect(action.payload).not.toHaveProperty("publisherDocument");
     });
 
     it("names the agent of the turn that drafted the document", () => {

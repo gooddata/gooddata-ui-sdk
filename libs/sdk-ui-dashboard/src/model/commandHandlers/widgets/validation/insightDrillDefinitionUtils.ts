@@ -387,7 +387,7 @@ function validateDrillToDashboardDefinition(
         return sanitizeDrillFilterConfiguration(drillDefinition, validationContext);
     }
 
-    throw Error("Unknown target dashboard");
+    throw new Error("Unknown target dashboard");
 }
 
 function validateDrillToInsightDefinition(
@@ -416,7 +416,7 @@ function validateDrillToInsightDefinition(
         return sanitizeDrillToInsightFilterConfiguration(result, validationContext);
     }
 
-    throw Error("Unknown target Insight");
+    throw new Error("Unknown target Insight");
 }
 
 function sanitizeDrillToInsightFilterConfiguration(

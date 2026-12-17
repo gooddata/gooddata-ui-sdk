@@ -136,7 +136,7 @@ $content-font-size: 14px;
             padding: 0 10px;
             width: fit-content;
 
-            &:not(&:disabled) {
+            &:not(&:disabled, &.gd-ui-kit-icon-button--isDisabled) {
                 &:focus-visible,
                 &:hover,
                 &:active {
@@ -144,7 +144,7 @@ $content-font-size: 14px;
                 }
             }
 
-            &--active:not(&:disabled) {
+            &--active:not(&:disabled, &.gd-ui-kit-icon-button--isDisabled) {
                 &,
                 &:focus-visible,
                 &:hover,

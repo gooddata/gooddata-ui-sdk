@@ -38,24 +38,22 @@ export class InMemoryPaging<T> implements IPagedResource<T> {
 
     public async next(): Promise<IPagedResource<T>> {
         if (this.items.length === 0) {
-            return Promise.resolve(this);
+            return this;
         }
 
-        return Promise.resolve(
-            new InMemoryPaging(this.allItems, this.limit, this.offset + this.items.length),
-        );
+        return new InMemoryPaging(this.allItems, this.limit, this.offset + this.items.length);
     }
 
     public async goTo(pageIndex: number): Promise<IPagedResource<T>> {
-        return Promise.resolve(new InMemoryPaging(this.allItems, this.limit, pageIndex * this.limit));
+        return new InMemoryPaging(this.allItems, this.limit, pageIndex * this.limit);
     }
 
     public async all(): Promise<T[]> {
-        return Promise.resolve([...this.allItems]);
+        return [...this.allItems];
     }
 
     public async allSorted(compareFn: (a: T, b: T) => number): Promise<T[]> {
-        return Promise.resolve([...this.allItems].sort(compareFn));
+        return [...this.allItems].sort(compareFn);
     }
 }
 

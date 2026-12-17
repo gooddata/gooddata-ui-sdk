@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 // boxed primitives are used on purpose: they are objects and therefore truthy even when they wrap a falsy value
-/* oxlint-disable sonarjs/no-primitive-wrappers */
+/* oxlint-disable sonarjs/no-primitive-wrappers, unicorn/new-for-builtins */
 
 import { describe, expect, it } from "vitest";
 

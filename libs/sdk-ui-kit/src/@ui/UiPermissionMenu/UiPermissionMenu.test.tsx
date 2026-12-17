@@ -3,6 +3,7 @@
 import { type ReactNode } from "react";
 
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { IntlProvider } from "react-intl";
 import { describe, expect, it, vi } from "vitest";
 
@@ -220,6 +221,69 @@ describe("UiPermissionMenu", () => {
         expect(screen.getByRole("button", { name: /back/i })).toHaveFocus();
         fireEvent.click(screen.getByRole("button", { name: /back/i }));
         expect(screen.getByRole("menuitem", { name: /label access/i })).toHaveFocus();
+    });
+
+    it("focuses the first row when every row is disabled, and Escape closes only the menu", async () => {
+        const user = userEvent.setup();
+        const onParentKeyDown = vi.fn();
+        renderWithIntl(
+            // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
+            <div onKeyDown={onParentKeyDown}>
+                <UiPermissionMenu
+                    anchor={<button>open</button>}
+                    onPermissionChange={() => {}}
+                    disabledLevels={["EDIT", "SHARE", "VIEW"]}
+                    disabledTooltip="Higher permissions"
+                    onRemoveAccess={() => {}}
+                    isRemoveDisabled
+                />
+            </div>,
+        );
+        openMenu();
+
+        const firstRow = screen.getByRole("menuitemradio", { name: /Can edit & share/ });
+        await waitFor(() => expect(firstRow).toHaveFocus());
+        expect(await screen.findByRole("tooltip")).toHaveTextContent("Higher permissions");
+
+        await user.keyboard("{Escape}");
+        expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+        expect(screen.getByRole("menu")).toBeInTheDocument();
+
+        await user.keyboard("{Escape}");
+        expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+        expect(onParentKeyDown).not.toHaveBeenCalled();
+    });
+
+    it("focuses the labels row when every level is disabled", async () => {
+        renderMenu({
+            disabledLevels: ["EDIT", "SHARE", "VIEW"],
+            disabledTooltip: "Higher permissions",
+            labels: LABELS,
+            onLabelsChange: () => {},
+        });
+        openMenu();
+
+        await waitFor(() => expect(screen.getByRole("menuitem", { name: /label access/i })).toHaveFocus());
+    });
+
+    it("focuses an enabled Remove access when every level is disabled", async () => {
+        renderMenu({
+            disabledLevels: ["EDIT", "SHARE", "VIEW"],
+            disabledTooltip: "Higher permissions",
+            onRemoveAccess: () => {},
+        });
+        openMenu();
+
+        await waitFor(() => expect(screen.getByRole("menuitem", { name: /Remove access/ })).toHaveFocus());
+    });
+
+    it("focuses the first enabled row when only some rows are disabled", async () => {
+        renderMenu({ disabledLevels: ["EDIT"], disabledTooltip: "Higher permissions" });
+        openMenu();
+
+        await waitFor(() =>
+            expect(screen.getByRole("menuitemradio", { name: /Can view & share/ })).toHaveFocus(),
+        );
     });
 
     it("shows Remove access when handler is provided", () => {

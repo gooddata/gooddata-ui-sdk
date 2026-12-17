@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { type IGenAiClarifyingQuestion } from "@gooddata/sdk-model";
 import {
-    getFocusableElements,
+    getInitialFocusElement,
     makeLinearKeyboardNavigation,
     useUiAutofocusConnectors,
 } from "@gooddata/sdk-ui-kit";
@@ -85,8 +85,7 @@ export function useConversationClarifyingQuestions(props: IUseConversationClarif
                     }),
                 ),
             );
-            const { firstElement } = getFocusableElements(document.getElementById(REPLY_BOX_ID), true);
-            firstElement?.focus();
+            getInitialFocusElement(document.getElementById(REPLY_BOX_ID), true)?.focus();
         },
         [objects, dispatch, message.localId, message.id],
     );

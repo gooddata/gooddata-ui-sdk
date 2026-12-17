@@ -8,7 +8,7 @@ import {
     GenAiApi_PostMessages,
     GenAiApi_SwitchAgent,
 } from "@gooddata/api-client-tiger/endpoints/genAI";
-import type { GenAIPublisherDocumentFormat, IChatConversationThreadQuery } from "@gooddata/sdk-backend-spi";
+import type { IChatConversationThreadQuery } from "@gooddata/sdk-backend-spi";
 import { publisherDocumentDefinitionToYamlV2 } from "@gooddata/sdk-code-convertors";
 import {
     type FilterContextItem,
@@ -157,7 +157,6 @@ describe("ChatConversationThreadQuery.stream", () => {
             const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
                 workspaceId: "workspace",
                 conversationId: "conversation",
-                documentFormat: "aac-v1",
                 userQuestion: "Hello",
             });
             const reader = query.stream([]).getReader();
@@ -216,7 +215,6 @@ describe("ChatConversationThreadQuery.stream", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: clarifyingAnswers,
         });
 
@@ -252,7 +250,6 @@ describe("ChatConversationThreadQuery.stream", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Hello",
         });
 
@@ -282,7 +279,6 @@ describe("ChatConversationThreadQuery.stream", () => {
             const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
                 workspaceId: "workspace",
                 conversationId: "conversation",
-                documentFormat: "aac-v1",
                 userQuestion: "Hello",
             });
 
@@ -401,7 +397,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -432,7 +427,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -496,7 +490,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -530,7 +523,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -567,7 +559,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -619,7 +610,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -649,7 +639,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -673,7 +662,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -698,7 +686,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -731,7 +718,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -766,7 +752,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -799,7 +784,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -830,7 +814,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -864,7 +847,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -896,7 +878,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
             workspaceId: "workspace",
             conversationId: "conversation",
-            documentFormat: "aac-v1",
             userQuestion: "Summarize",
             userContext: {
                 view: {
@@ -974,7 +955,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
             const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
                 workspaceId: "workspace",
                 conversationId: "conversation",
-                documentFormat: "aac-v1",
                 userQuestion: "Remove the widget",
                 userContext: {
                     view: {
@@ -1349,49 +1329,11 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
         });
     });
 
-    describe("document view in the v1 format", () => {
-        async function sentUserContext(userContext: IGenAIUserContext) {
-            const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
-                workspaceId: "workspace",
-                conversationId: "conversation",
-                documentFormat: "aac-v1",
-                userQuestion: "Summarize",
-                userContext,
-            });
-
-            query.stream([]);
-
-            return vi.mocked(GenAiApi_PostMessages).mock.calls[0][2].aiSendMessageRequest.userContext;
-        }
-
-        it.each<[string, IGenAIUserContext["view"]]>([
-            ["a v1 document", { publisherDocument: { ref: idRef("q1", "report"), title: "Q1" } }],
-            ["a v2 document", { publisherDocumentV2: { ref: idRef("northwind_h1"), title: "Northwind H1" } }],
-            ["neither a dashboard nor a document", {}],
-        ])("should send no view for %s", async (_, view) => {
-            const userContext = await sentUserContext({ view });
-
-            expect(userContext).not.toHaveProperty("view");
-        });
-
-        it("should send a dashboard without the document next to it", async () => {
-            const userContext = await sentUserContext({
-                view: {
-                    dashboard: { ref: idRef("dashboard-1", "analyticalDashboard"), widgets: [] },
-                    publisherDocument: { ref: idRef("q1", "report") },
-                },
-            });
-
-            expect(userContext?.view).toEqual({ dashboard: { id: "dashboard-1", widgets: [] } });
-        });
-    });
-
     describe("document view of Publisher content v2", () => {
         async function sentUserContextV2(userContext: IGenAIUserContext) {
             const query = new ChatConversationThreadQuery(authCall, dateNormalizer, {
                 workspaceId: "workspace",
                 conversationId: "conversation",
-                documentFormat: "aac-v2",
                 userQuestion: "Summarize",
                 userContext,
             });
@@ -1454,33 +1396,6 @@ describe("ChatConversationThreadQuery userContext conversion", () => {
                 definition: publisherDocumentDefinitionToYamlV2(absolutePeriodDocumentV2).json,
             });
         });
-
-        it.each<[string, GenAISaveAsNewReason | undefined]>([
-            ["without a reason to save as new", undefined],
-            ["with a reason to save as new", "otherCreator"],
-        ])("should never send the v1 report view, %s", async (_, saveAsNewReason) => {
-            const userContext = await sentUserContextV2({
-                view: {
-                    publisherDocument: { ref: idRef("q1", "report"), draftRef: "report_1" },
-                    publisherDocumentV2: {
-                        ref: idRef("northwind_h1"),
-                        ...(saveAsNewReason ? { saveAsNewReason } : {}),
-                    },
-                },
-            });
-
-            expect(userContext?.view).toEqual({
-                document: { id: "northwind_h1", ...(saveAsNewReason ? { saveAsNewReason } : {}) },
-            });
-        });
-
-        it("should send no view for a v1 document alone", async () => {
-            const userContext = await sentUserContextV2({
-                view: { publisherDocument: { ref: idRef("q1", "report") } },
-            });
-
-            expect(userContext).not.toHaveProperty("view");
-        });
     });
 });
 
@@ -1510,23 +1425,7 @@ describe("ChatConversationThreadQuery document format", () => {
             "conversation",
         );
 
-    it("should ask for aac-v2 when the caller names no format", () => {
+    it("should ask for aac-v2", () => {
         expect(sentOptions(thread().query("Summarize"))).toMatchObject({ documentFormat: "aac-v2" });
-    });
-
-    it.each<GenAIPublisherDocumentFormat>(["aac-v1", "aac-v2"])("should ask for %s when named", (format) => {
-        const query = thread().query("Summarize").withPublisherDocumentFormat(format);
-
-        expect(sentOptions(query)).toMatchObject({ documentFormat: format });
-    });
-
-    it("should keep the format through later builder calls", () => {
-        const query = thread()
-            .query("Summarize")
-            .withPublisherDocumentFormat("aac-v1")
-            .withEffort("LOW")
-            .withSearchLimit(5);
-
-        expect(sentOptions(query)).toMatchObject({ documentFormat: "aac-v1", reasoningEffort: "LOW" });
     });
 });

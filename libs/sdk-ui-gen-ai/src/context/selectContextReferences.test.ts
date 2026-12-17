@@ -2,12 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import {
-    type IGenAIUserContext,
-    type IPublisherDocumentDefinitionV1,
-    idRef,
-    uriRef,
-} from "@gooddata/sdk-model";
+import { type IGenAIUserContext, idRef, uriRef } from "@gooddata/sdk-model";
 
 import type { IGenAIContextObject, StoreContext } from "../types.js";
 
@@ -600,15 +595,8 @@ describe("selectContextReferences", () => {
 });
 
 describe("updateAmbientContext with a document that is not saved yet", () => {
-    const definition = (title: string): IPublisherDocumentDefinitionV1 => ({
-        type: "report",
-        title,
-        periodStart: "2026-01-01",
-        periodEnd: "2026-03-31",
-        content: { version: "1", pages: [] },
-    });
     const draftAmbient = (title: string): IGenAIUserContext => ({
-        view: { publisherDocument: { title, definition: definition(title) } },
+        view: { publisherDocumentV2: { title } },
     });
 
     it("should select and activate it without a reference", () => {
@@ -624,14 +612,16 @@ describe("updateAmbientContext with a document that is not saved yet", () => {
             },
         });
         expect(result.ambientSelected?.publisherDocument?.ref).toBeUndefined();
-        expect(result.active?.view?.publisherDocument).toEqual(draftAmbient("Draft").view?.publisherDocument);
+        expect(result.active?.view?.publisherDocumentV2).toEqual(
+            draftAmbient("Draft").view?.publisherDocumentV2,
+        );
     });
 
-    it("should send the latest definition of the same draft", () => {
+    it("should send the latest title of the same draft", () => {
         const first = updateAmbientContext({}, draftAmbient("Draft"));
         const result = updateAmbientContext(first, draftAmbient("Draft edited"));
 
-        expect(result.active?.view?.publisherDocument?.definition?.title).toBe("Draft edited");
+        expect(result.active?.view?.publisherDocumentV2?.title).toBe("Draft edited");
     });
 
     it("should send the draft in place of a saved document", () => {
@@ -639,32 +629,24 @@ describe("updateAmbientContext with a document that is not saved yet", () => {
             {},
             {
                 view: {
-                    publisherDocument: {
+                    publisherDocumentV2: {
                         ref: idRef("q1", "report"),
                         title: "Q1",
-                        definition: definition("Q1"),
                     },
                 },
             },
         );
         const result = updateAmbientContext(saved, draftAmbient("Draft"));
 
-        expect(result.active?.view?.publisherDocument?.ref).toBeUndefined();
-        expect(result.active?.view?.publisherDocument?.title).toBe("Draft");
+        expect(result.active?.view?.publisherDocumentV2?.ref).toBeUndefined();
+        expect(result.active?.view?.publisherDocumentV2?.title).toBe("Draft");
     });
 });
 
 describe("updateAmbientContext with a document", () => {
     const documentRef = idRef("q1", "report");
-    const definition = (title: string): IPublisherDocumentDefinitionV1 => ({
-        type: "report",
-        title,
-        periodStart: "2026-01-01",
-        periodEnd: "2026-03-31",
-        content: { version: "1", pages: [] },
-    });
     const documentAmbient = (title: string): IGenAIUserContext => ({
-        view: { publisherDocument: { ref: documentRef, title, definition: definition(title) } },
+        view: { publisherDocumentV2: { ref: documentRef, title } },
     });
 
     it("should select and activate the document the first time it is reported", () => {
@@ -681,14 +663,16 @@ describe("updateAmbientContext with a document", () => {
                 title: "Q1",
             },
         });
-        expect(result.active?.view?.publisherDocument).toEqual(documentAmbient("Q1").view?.publisherDocument);
+        expect(result.active?.view?.publisherDocumentV2).toEqual(
+            documentAmbient("Q1").view?.publisherDocumentV2,
+        );
     });
 
-    it("should send the latest definition of the same document", () => {
+    it("should send the latest title of the same document", () => {
         const first = updateAmbientContext({}, documentAmbient("Q1"));
         const result = updateAmbientContext(first, documentAmbient("Q1 draft"));
 
-        expect(result.active?.view?.publisherDocument?.definition?.title).toBe("Q1 draft");
+        expect(result.active?.view?.publisherDocumentV2?.title).toBe("Q1 draft");
     });
 
     it("should keep a document the user switched off out of the context when the draft changes", () => {
@@ -696,9 +680,9 @@ describe("updateAmbientContext with a document", () => {
         const switchedOff = selectContextReferences(first, { activated: false });
         const result = updateAmbientContext(switchedOff, documentAmbient("Q1 draft"));
 
-        expect(switchedOff.active?.view?.publisherDocument).toBeUndefined();
+        expect(switchedOff.active?.view?.publisherDocumentV2).toBeUndefined();
         expect(result.ambientSelected?.activated).toBe(false);
-        expect(result.active?.view?.publisherDocument).toBeUndefined();
+        expect(result.active?.view?.publisherDocumentV2).toBeUndefined();
         expect(result.ambientSelected?.publisherDocument?.title).toBe("Q1 draft");
     });
 
@@ -728,7 +712,7 @@ describe("updateAmbientContext with a document", () => {
         const first = updateAmbientContext({}, documentAmbient("Q1"));
         const nextRef = idRef("q2", "report");
         const result = updateAmbientContext(first, {
-            view: { publisherDocument: { ref: nextRef, title: "Q2", definition: definition("Q2") } },
+            view: { publisherDocumentV2: { ref: nextRef, title: "Q2" } },
         });
 
         expect(result.ambientSelected).toMatchObject({
@@ -736,7 +720,7 @@ describe("updateAmbientContext with a document", () => {
             publisherDocument: { id: "q2", title: "Q2" },
         });
         expect(result.active?.view).toEqual({
-            publisherDocument: { ref: nextRef, title: "Q2", definition: definition("Q2") },
+            publisherDocumentV2: { ref: nextRef, title: "Q2" },
         });
     });
 
@@ -745,7 +729,7 @@ describe("updateAmbientContext with a document", () => {
         const switchedOff = selectContextReferences(first, { activated: false });
         const result = updateAmbientContext(switchedOff, {
             view: {
-                publisherDocument: { ref: idRef("q2", "report"), title: "Q2", definition: definition("Q2") },
+                publisherDocumentV2: { ref: idRef("q2", "report"), title: "Q2" },
             },
         });
 
@@ -765,12 +749,12 @@ describe("updateAmbientContext with a document", () => {
         };
         const first = updateAmbientContext(
             {},
-            { view: { dashboard, publisherDocument: { ref: documentRef, title: "Q1" } } },
+            { view: { dashboard, publisherDocumentV2: { ref: documentRef, title: "Q1" } } },
         );
         const selected = selectContextReferences(first, { visualization });
 
         const result = updateAmbientContext(selected, {
-            view: { dashboard, publisherDocument: { ref: idRef("q2", "report"), title: "Q2" } },
+            view: { dashboard, publisherDocumentV2: { ref: idRef("q2", "report"), title: "Q2" } },
         });
 
         expect(result.ambientSelected?.visualization).toEqual(visualization);

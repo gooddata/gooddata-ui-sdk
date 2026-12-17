@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import fs from "fs";
+import fs from "node:fs";
 
 import packageData from "../package.json" with { type: "json" };
 

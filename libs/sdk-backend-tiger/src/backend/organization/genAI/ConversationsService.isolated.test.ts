@@ -8,10 +8,13 @@ import {
     type GenAiApiExplorerConversationDetail,
     type GenAiApiExplorerConversationPage,
     type GenAiApiExplorerSummary,
+    type GenAiApiExplorerTags,
+    GenAiApi_AddOrganizationConversationTag,
     GenAiApi_GetOrganizationConversation,
     GenAiApi_GetOrganizationConversationSummary,
     GenAiApi_ListOrganizationConversationItems,
     GenAiApi_ListOrganizationConversations,
+    GenAiApi_RemoveOrganizationConversationTag,
 } from "@gooddata/api-client-tiger/endpoints/genAI";
 
 import type { TigerAuthenticatedCallGuard } from "../../../types/index.js";
@@ -19,10 +22,12 @@ import type { TigerAuthenticatedCallGuard } from "../../../types/index.js";
 import { OrganizationConversationsService } from "./ConversationsService.js";
 
 vi.mock("@gooddata/api-client-tiger/endpoints/genAI", () => ({
+    GenAiApi_AddOrganizationConversationTag: vi.fn(),
     GenAiApi_GetOrganizationConversation: vi.fn(),
     GenAiApi_GetOrganizationConversationSummary: vi.fn(),
     GenAiApi_ListOrganizationConversationItems: vi.fn(),
     GenAiApi_ListOrganizationConversations: vi.fn(),
+    GenAiApi_RemoveOrganizationConversationTag: vi.fn(),
 }));
 
 const BASE_PATH = "https://example.gooddata.com";
@@ -228,7 +233,7 @@ describe("OrganizationConversationsService", () => {
         });
     });
 
-    it("reads a conversation with its workspace and turns null names into undefined", async () => {
+    it("reads a conversation and turns its nulls into undefined", async () => {
         const detail: GenAiApiExplorerConversationDetail = {
             id: "conversation-1",
             name: null,
@@ -269,6 +274,72 @@ describe("OrganizationConversationsService", () => {
             tokens: 101902,
             tags: [],
             lastUpdatedAt: "2026-11-21T08:00:00Z",
+            agents: [],
+            startedOn: undefined,
+            startedAt: "2026-11-06T14:15:00Z",
+            feedback: undefined,
+        });
+    });
+
+    it("reads where a conversation started, its agents and its feedback", async () => {
+        vi.mocked(GenAiApi_GetOrganizationConversation).mockResolvedValue({
+            data: {
+                id: "conversation-1",
+                name: "Dashboard summary request",
+                user: { id: "user-1", name: "Petr Kaspar" },
+                workspace: { id: "demo", name: "Demo workspace" },
+                messages: 10,
+                tokens: null,
+                tags: ["Wrong metric"],
+                lastUpdatedAt: "2026-11-21T08:00:00Z",
+                startedAt: "2026-11-06T14:15:00Z",
+                agents: [
+                    { id: "skippy", name: "Skippy" },
+                    { id: "deleted-agent", name: null },
+                ],
+                feedback: "MIXED",
+                mode: "USER",
+                startedOn: { type: "dashboard", id: "sales", title: null },
+            },
+        } as AxiosResponse<GenAiApiExplorerConversationDetail>);
+
+        const conversation = await new OrganizationConversationsService(authCall).get("conversation-1");
+
+        expect(conversation).toMatchObject({
+            agents: [
+                { id: "skippy", name: "Skippy" },
+                { id: "deleted-agent", name: undefined },
+            ],
+            startedOn: { type: "dashboard", id: "sales", title: undefined },
+            feedback: "mixed",
+        });
+    });
+
+    it("adds a tag and returns the conversation's tags after the change", async () => {
+        vi.mocked(GenAiApi_AddOrganizationConversationTag).mockResolvedValue({
+            data: { tags: ["Follow up", "Wrong metric"] },
+        } as AxiosResponse<GenAiApiExplorerTags>);
+
+        const tags = await new OrganizationConversationsService(authCall).addTag(
+            "conversation-1",
+            "Wrong metric",
+        );
+
+        expect(GenAiApi_AddOrganizationConversationTag).toHaveBeenCalledWith({}, BASE_PATH, {
+            conversationId: "conversation-1",
+            aiAddTagRequest: { tag: "Wrong metric" },
+        });
+        expect(tags).toEqual(["Follow up", "Wrong metric"]);
+    });
+
+    it("removes a tag", async () => {
+        vi.mocked(GenAiApi_RemoveOrganizationConversationTag).mockResolvedValue({} as AxiosResponse<void>);
+
+        await new OrganizationConversationsService(authCall).removeTag("conversation-1", "Wrong metric");
+
+        expect(GenAiApi_RemoveOrganizationConversationTag).toHaveBeenCalledWith({}, BASE_PATH, {
+            conversationId: "conversation-1",
+            tag: "Wrong metric",
         });
     });
 

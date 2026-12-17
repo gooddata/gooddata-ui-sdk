@@ -258,7 +258,7 @@ const TREND_BUCKET_NAMES = [VIEW, TREND, ATTRIBUTE];
 
 /** The first bucket that can hold the trend dimension. */
 export function getTrendBucketLocalIdentifier(buckets: IRawBuckets): string {
-    const bucket = buckets.find((candidate) => TREND_BUCKET_NAMES.indexOf(candidate?.localIdentifier) !== -1);
+    const bucket = buckets.find((candidate) => TREND_BUCKET_NAMES.includes(candidate?.localIdentifier));
 
     return bucket?.localIdentifier;
 }

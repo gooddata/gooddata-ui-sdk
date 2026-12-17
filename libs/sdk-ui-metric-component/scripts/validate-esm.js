@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { register } from "module";
+import { register } from "node:module";
 
 // Bundlers load the Monaco CSS that the package imports. The hooks do the same in Node.
 register("./validate-esm-hooks.js", import.meta.url);

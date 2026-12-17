@@ -8,7 +8,6 @@ import {
     isChatConversationAlertProposalContent,
     isChatConversationDashboardContent,
     isChatConversationMultipartContent,
-    isChatConversationPublisherDocumentContent,
     isChatConversationPublisherDocumentContentV2,
     isChatConversationVisualisationContent,
 } from "@gooddata/sdk-backend-spi";
@@ -48,24 +47,6 @@ export function* notifyDefinitionReceived(
                     definitionType: "dashboard",
                     dashboard: multipartContent.dashboard,
                     insights: multipartContent.insights ?? [],
-                }),
-            );
-        } else if (
-            isChatConversationPublisherDocumentContent(multipartContent) &&
-            multipartContent.publisherDocument
-        ) {
-            yield put(
-                onDefinitionReceivedAction({
-                    conversationId,
-                    interactionId,
-                    itemId: item.id,
-                    agentId: item.agentId,
-                    definitionType: "publisherDocument",
-                    publisherDocument: multipartContent.publisherDocument,
-                    documentRef: multipartContent.ref ?? undefined,
-                    refines: multipartContent.refines ?? undefined,
-                    reworksOpenDocument: multipartContent.reworksOpenDocument === true,
-                    baseDocumentId: multipartContent.baseDocumentId ?? undefined,
                 }),
             );
         } else if (

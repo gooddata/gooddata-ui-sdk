@@ -475,7 +475,7 @@ describe("FeatureFlagOverridesPanel", () => {
             const toggle = userToggle(await findRow("enableRadarChart"));
 
             expect(toggle).toHaveAttribute("aria-pressed", "false");
-            expect(toggle).toBeDisabled();
+            expect(toggle).toHaveAttribute("aria-disabled", "true");
             expect(toggle).toHaveAccessibleDescription("Another override would apply instead.");
         });
 
@@ -494,14 +494,9 @@ describe("FeatureFlagOverridesPanel", () => {
             );
             const toggle = screen.getByRole("button", { name: "Only when signed in as Jane Doe" });
 
-            expect(toggle).toBeDisabled();
+            expect(toggle).toHaveAttribute("aria-disabled", "true");
             expect(toggle).toHaveAccessibleDescription("Another override would apply instead.");
-            // happy-dom sends no pointer events to a disabled button; Chrome does, to its wrapper too.
-            const tooltipAnchor = toggle.closest(".gd-ui-kit-tooltip__anchor");
-            if (!(tooltipAnchor instanceof HTMLElement)) {
-                throw new Error("The toggle has no tooltip anchor");
-            }
-            await user.hover(tooltipAnchor);
+            await user.hover(toggle);
             await waitFor(() =>
                 expect(screen.getAllByText("Another override would apply instead.")).toHaveLength(2),
             );
@@ -574,7 +569,10 @@ describe("FeatureFlagOverridesPanel", () => {
             await user.type(input, "12a");
             expect(input).toHaveAccessibleDescription("Enter a number");
             expect(screen.getByText("Fix or reset the invalid values to apply.")).toBeVisible();
-            expect(screen.getByRole("button", { name: "Apply & reload" })).toBeDisabled();
+            expect(screen.getByRole("button", { name: "Apply & reload" })).toHaveAttribute(
+                "aria-disabled",
+                "true",
+            );
 
             await user.type(input, "{Backspace}");
             await apply(user);
@@ -596,7 +594,10 @@ describe("FeatureFlagOverridesPanel", () => {
             await user.clear(input);
 
             expect(input).toBeVisible();
-            expect(screen.getByRole("button", { name: "Apply & reload" })).toBeDisabled();
+            expect(screen.getByRole("button", { name: "Apply & reload" })).toHaveAttribute(
+                "aria-disabled",
+                "true",
+            );
         });
 
         it("keeps the rule order while a value goes through an invalid state", async () => {
@@ -1031,17 +1032,17 @@ describe("FeatureFlagOverridesPanel", () => {
             const radarRow = await findRow("enableRadarChart");
             const radar = radarRow.getByRole("checkbox", { name: "Value of enableRadarChart" });
 
-            expect(getApplyButton()).toBeDisabled();
+            expect(getApplyButton()).toHaveAttribute("aria-disabled", "true");
             await user.click(radar);
-            expect(getApplyButton()).toBeEnabled();
+            expect(getApplyButton()).not.toHaveAttribute("aria-disabled", "true");
             await user.click(radar);
-            expect(getApplyButton()).toBeDisabled();
+            expect(getApplyButton()).toHaveAttribute("aria-disabled", "true");
 
             const mekkoRow = await findRow("enableMekkoChart");
             await user.click(mekkoRow.getByRole("checkbox", { name: "Value of enableMekkoChart" }));
-            expect(getApplyButton()).toBeEnabled();
+            expect(getApplyButton()).not.toHaveAttribute("aria-disabled", "true");
             await user.click(mekkoRow.getByRole("button", { name: "Remove override of enableMekkoChart" }));
-            expect(getApplyButton()).toBeDisabled();
+            expect(getApplyButton()).toHaveAttribute("aria-disabled", "true");
             expect(screen.queryByText(/not applied/)).not.toBeInTheDocument();
         });
 
@@ -1058,10 +1059,10 @@ describe("FeatureFlagOverridesPanel", () => {
             expect(
                 await screen.findByText("The stored overrides could not be read. Applying replaces them."),
             ).toBeVisible();
-            expect(getApplyButton()).toBeEnabled();
+            expect(getApplyButton()).not.toHaveAttribute("aria-disabled", "true");
             await user.click(screen.getByRole("button", { name: "Clear all" }));
             expect(screen.queryByText(/could not be read/)).not.toBeInTheDocument();
-            expect(getApplyButton()).toBeEnabled();
+            expect(getApplyButton()).not.toHaveAttribute("aria-disabled", "true");
             await apply(user);
             expect(onApplied).toHaveBeenCalledOnce();
         });
@@ -1083,9 +1084,9 @@ describe("FeatureFlagOverridesPanel", () => {
             );
             const deleteButton = await screen.findByRole("button", { name: deleteLabel });
 
-            expect(getApplyButton()).toBeDisabled();
+            expect(getApplyButton()).toHaveAttribute("aria-disabled", "true");
             await user.click(deleteButton);
-            expect(getApplyButton()).toBeEnabled();
+            expect(getApplyButton()).not.toHaveAttribute("aria-disabled", "true");
         });
 
         it("marks a changed value as not applied and counts the changes", async () => {
@@ -1233,7 +1234,7 @@ describe("FeatureFlagOverridesPanel", () => {
             ).not.toHaveAccessibleDescription();
         });
 
-        it("moves focus from Edit JSON through the detail before the scope and reset", async () => {
+        it("moves focus from Edit JSON through the detail, stopping on the disabled Auto-format of the server value, before the scope and reset", async () => {
             const { user } = render(
                 <FeatureFlagOverridesPanel
                     {...panelProps}
@@ -1244,11 +1245,15 @@ describe("FeatureFlagOverridesPanel", () => {
 
             await user.click(row.getByRole("button", { name: "Edit JSON of earlyAccessFeatures" }));
             await user.tab();
+            expect(document.activeElement).toHaveAccessibleName("Auto-format");
+            expect(document.activeElement).toHaveAttribute("aria-disabled", "true");
+            await user.tab();
             expect(
                 screen.getByRole("textbox", { name: "Server value of earlyAccessFeatures" }),
             ).toHaveFocus();
             await user.tab();
             expect(document.activeElement).toHaveAccessibleName("Auto-format");
+            expect(document.activeElement).not.toHaveAttribute("aria-disabled", "true");
             await user.tab();
             expect(screen.getByRole("textbox", { name: "Override of earlyAccessFeatures" })).toHaveFocus();
             await user.tab();

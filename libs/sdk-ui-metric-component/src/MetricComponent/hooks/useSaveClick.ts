@@ -48,7 +48,7 @@ export function useSaveClick(
                         newId: metricToSave.id || "",
                     });
                     setMetricToSave(metricToSave);
-                    return Promise.resolve();
+                    return;
                 }
                 //save
                 return onSave({

@@ -2,11 +2,7 @@
 
 import { type PayloadAction, type Reducer, createSlice } from "@reduxjs/toolkit";
 
-import {
-    type GenAIPublisherDocumentFormat,
-    type IChatConversationInteractionStep,
-    type IChatConversationItem,
-} from "@gooddata/sdk-backend-spi";
+import { type IChatConversationInteractionStep, type IChatConversationItem } from "@gooddata/sdk-backend-spi";
 import { type GenAIChatEffort, type GenAIChatInteractionUserFeedback } from "@gooddata/sdk-model";
 import { type SdkErrorType } from "@gooddata/sdk-ui";
 
@@ -978,8 +974,8 @@ const messagesSlice = createSlice({
 
             const original = assistantMessage.feedback ?? {
                 type: "feedback",
-                createdAt: new Date().getTime(),
-                updatedAt: new Date().getTime(),
+                createdAt: Date.now(),
+                updatedAt: Date.now(),
             };
             assistantMessage.feedback = {
                 ...original,
@@ -1005,8 +1001,8 @@ const messagesSlice = createSlice({
 
             const original = assistantMessage.feedback ?? {
                 type: "feedback",
-                createdAt: new Date().getTime(),
-                updatedAt: new Date().getTime(),
+                createdAt: Date.now(),
+                updatedAt: Date.now(),
             };
 
             assistantMessage.feedback = {
@@ -1128,7 +1124,6 @@ const messagesSlice = createSlice({
                 itemId: string;
                 documentRef?: string;
                 savedDocumentId: string;
-                format?: GenAIPublisherDocumentFormat;
                 savedInsights?: ReadonlyArray<{
                     originalInsightId: string;
                     savedInsightId: string;

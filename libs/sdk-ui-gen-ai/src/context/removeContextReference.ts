@@ -37,7 +37,6 @@ export function removeContextReference(context: StoreContext, reference?: IGenAI
         isSameViewedPublisherDocument(viewedPublisherDocument(newContext.view), reference)
     ) {
         newContext.view = { ...newContext.view };
-        delete newContext.view.publisherDocument;
         delete newContext.view.publisherDocumentV2;
     }
 

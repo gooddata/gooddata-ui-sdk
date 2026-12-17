@@ -5,10 +5,12 @@ import {
     type GenAiApiExplorerConversationDetail,
     type GenAiApiExplorerMetric,
     type GenAiApiListOrganizationConversationsRequest,
+    GenAiApi_AddOrganizationConversationTag,
     GenAiApi_GetOrganizationConversation,
     GenAiApi_GetOrganizationConversationSummary,
     GenAiApi_ListOrganizationConversationItems,
     GenAiApi_ListOrganizationConversations,
+    GenAiApi_RemoveOrganizationConversationTag,
 } from "@gooddata/api-client-tiger/endpoints/genAI";
 import {
     type IChatConversationItem,
@@ -43,6 +45,15 @@ function convertConversation(conversation: GenAiApiExplorerConversation): IOrgan
     };
 }
 
+const DETAIL_FEEDBACK: Record<
+    NonNullable<GenAiApiExplorerConversationDetail["feedback"]>,
+    NonNullable<IOrganizationConversationDetail["feedback"]>
+> = {
+    POSITIVE: "positive",
+    NEGATIVE: "negative",
+    MIXED: "mixed",
+};
+
 function convertConversationDetail(
     conversation: GenAiApiExplorerConversationDetail,
 ): IOrganizationConversationDetail {
@@ -52,6 +63,16 @@ function convertConversationDetail(
             id: conversation.workspace.id,
             name: conversation.workspace.name ?? undefined,
         },
+        agents: conversation.agents.map((agent) => ({ id: agent.id, name: agent.name ?? undefined })),
+        startedOn: conversation.startedOn
+            ? {
+                  type: conversation.startedOn.type,
+                  id: conversation.startedOn.id,
+                  title: conversation.startedOn.title ?? undefined,
+              }
+            : undefined,
+        startedAt: conversation.startedAt,
+        feedback: conversation.feedback ? DETAIL_FEEDBACK[conversation.feedback] : undefined,
     };
 }
 
@@ -165,5 +186,25 @@ export class OrganizationConversationsService implements IOrganizationConversati
         // The converter turns an item it cannot read into an error entry, and the chat view shows none of the
         // items when one of them is an error entry.
         return items.filter((item) => !isChatConversationError(item));
+    }
+
+    async addTag(id: string, tag: string): Promise<string[]> {
+        const response = await this.authCall((client) =>
+            GenAiApi_AddOrganizationConversationTag(client.axios, client.basePath, {
+                conversationId: id,
+                aiAddTagRequest: { tag },
+            }),
+        );
+
+        return response.data.tags;
+    }
+
+    async removeTag(id: string, tag: string): Promise<void> {
+        await this.authCall((client) =>
+            GenAiApi_RemoveOrganizationConversationTag(client.axios, client.basePath, {
+                conversationId: id,
+                tag,
+            }),
+        );
     }
 }

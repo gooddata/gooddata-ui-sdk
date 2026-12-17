@@ -24,6 +24,14 @@ import {
     setPlaceholder,
 } from "./resolve.js";
 
+// An inline `typeof === "function"` does not narrow a generic value to a callable type
+// (https://github.com/microsoft/TypeScript/issues/37663), so the check goes through a type guard.
+function isUpdateCallback<TValue>(
+    valueOrUpdateCallback: ValueOrUpdateCallback<TValue>,
+): valueOrUpdateCallback is (value: TValue) => TValue {
+    return typeof valueOrUpdateCallback === "function";
+}
+
 /**
  * React hook to obtain/set placeholder value.
  *
@@ -58,10 +66,9 @@ export function usePlaceholder<T extends IPlaceholder<any>>(
                     s,
                 ) as PlaceholderValue<T>;
 
-                const updatedValue =
-                    valueOrUpdateCallback instanceof Function
-                        ? valueOrUpdateCallback(resoledPlaceholderValue)
-                        : valueOrUpdateCallback;
+                const updatedValue = isUpdateCallback(valueOrUpdateCallback)
+                    ? valueOrUpdateCallback(resoledPlaceholderValue)
+                    : valueOrUpdateCallback;
 
                 return setPlaceholder(placeholder, updatedValue, s);
             });

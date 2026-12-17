@@ -162,6 +162,32 @@ describe("UiAsyncTable row click", () => {
         expect(grid).toHaveAttribute("aria-activedescendant", menuCellId);
     });
 
+    it.each(["Enter", "Space", "ArrowDown"])(
+        "keeps a row's menu closed on %s when the row has no menu",
+        (code) => {
+            renderWithIntl(
+                <UiAsyncTable
+                    items={[open]}
+                    totalItemsCount={1}
+                    columns={[
+                        ...columns,
+                        {
+                            getAccessibilityConfig: () => ({ ariaLabel: "Actions" }),
+                            renderMenu: () => null,
+                        },
+                    ]}
+                    onItemClick={vi.fn()}
+                />,
+            );
+            const trigger = screen.getByRole("button", { name: "Actions" });
+
+            fireEvent.keyDown(trigger, { key: code === "Space" ? " " : code, code });
+
+            expect(trigger).toHaveAttribute("aria-disabled", "true");
+            expect(trigger).toHaveAttribute("aria-expanded", "false");
+        },
+    );
+
     it("opens the row on a click on a control that states it has no popup", () => {
         const onItemClick = vi.fn<(item: IItem) => void>();
         renderWithIntl(

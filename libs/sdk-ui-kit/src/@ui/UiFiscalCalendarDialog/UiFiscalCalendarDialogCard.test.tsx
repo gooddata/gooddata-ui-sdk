@@ -125,7 +125,7 @@ describe("UiFiscalCalendarDialogCard", () => {
     it("keeps Create disabled until the mapping is complete and then saves the whole calendar", () => {
         const { onSave } = renderCard();
         const create = screen.getByRole("button", { name: "Create" });
-        expect(create).toBeDisabled();
+        expect(create).toHaveAttribute("aria-disabled", "true");
 
         fireEvent.change(screen.getByRole("combobox", { name: "Table" }), { target: { value: "cal" } });
         fireEvent.click(screen.getByRole("checkbox", { name: "Semester" }));
@@ -170,17 +170,19 @@ describe("UiFiscalCalendarDialogCard", () => {
     it("keeps Save changes disabled until something in the calendar is changed", () => {
         const { onSave } = renderCard({ mode: "edit", calendar: savedCalendar });
         const save = screen.getByRole("button", { name: "Save changes" });
-        expect(save).toBeDisabled();
+        expect(save).toHaveAttribute("aria-disabled", "true");
 
         const quarter = screen.getByRole("checkbox", { name: "Quarter" });
         fireEvent.click(quarter);
+        expect(save).not.toHaveAttribute("aria-disabled", "true");
         expect(save).toBeEnabled();
 
         // putting it back leaves nothing to save
         fireEvent.click(quarter);
-        expect(save).toBeDisabled();
+        expect(save).toHaveAttribute("aria-disabled", "true");
 
         fireEvent.change(screen.getByRole("textbox", { name: "Year prefix" }), { target: { value: "F" } });
+        expect(save).not.toHaveAttribute("aria-disabled", "true");
         expect(save).toBeEnabled();
         fireEvent.click(save);
         expect(onSave).toHaveBeenCalledTimes(1);
@@ -188,7 +190,7 @@ describe("UiFiscalCalendarDialogCard", () => {
 
     it("offers Create, enabled once the mapping is complete, when creating", () => {
         renderCard();
-        expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Create" })).toHaveAttribute("aria-disabled", "true");
         expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
     });
 
@@ -248,7 +250,10 @@ describe("UiFiscalCalendarDialogCard", () => {
             fireEvent.change(schema, { target: { value: "a..b" } });
             fireEvent.blur(schema);
             expect(screen.getByText(/empty part/)).toBeInTheDocument();
-            expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
+            expect(screen.getByRole("button", { name: "Save changes" })).toHaveAttribute(
+                "aria-disabled",
+                "true",
+            );
         });
 
         it("keeps a stored granularity the dialog has no row for", () => {

@@ -13,7 +13,8 @@ import {
 
 import {
     canStealFocusFrom,
-    getFocusableElements,
+    getInitialFocusElement,
+    isAriaDisabled,
     isElementFocusable,
     isElementTextInput,
 } from "../../utils/domUtilities.js";
@@ -151,7 +152,16 @@ export const useUiAutofocusConnectors = <T extends HTMLElement = HTMLElement>({
             childList: true,
             subtree: true,
             attributes: true,
-            attributeFilter: ["style", "class", "hidden", "inert", "disabled", "tabindex", "aria-hidden"],
+            attributeFilter: [
+                "style",
+                "class",
+                "hidden",
+                "inert",
+                "disabled",
+                "aria-disabled",
+                "tabindex",
+                "aria-hidden",
+            ],
         });
 
         // Initial attempt — fast path when the first focusable is already present and visible.
@@ -223,11 +233,14 @@ function getElementToFocus(
     includeHidden?: boolean,
 ) {
     const initialFocusElement = resolveRef(initialFocus);
-    const elementToCheck = initialFocusElement ?? element;
+    if (initialFocusElement) {
+        return isElementFocusable(initialFocusElement, includeHidden)
+            ? initialFocusElement
+            : getInitialFocusElement(initialFocusElement, includeHidden);
+    }
+    const isRootTarget = !!element && isElementFocusable(element, includeHidden) && !isAriaDisabled(element);
 
-    return isElementFocusable(elementToCheck, includeHidden)
-        ? elementToCheck
-        : getFocusableElements(elementToCheck, includeHidden).firstElement;
+    return isRootTarget ? element : getInitialFocusElement(element, includeHidden);
 }
 
 /**

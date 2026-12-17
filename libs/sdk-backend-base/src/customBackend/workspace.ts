@@ -31,7 +31,6 @@ import {
     type IWorkspaceObjectPermissionsService,
     type IWorkspaceParametersService,
     type IWorkspacePermissionsService,
-    type IWorkspacePublisherService,
     type IWorkspacePublisherServiceV2,
     type IWorkspaceSettingsService,
     type IWorkspaceStylingService,
@@ -193,10 +192,6 @@ export class CustomWorkspace implements IAnalyticalWorkspace {
 
     public exportTemplates(): IWorkspaceExportTemplatesService {
         throw new NotSupported("export templates are not supported");
-    }
-
-    public publisher(): IWorkspacePublisherService {
-        throw new NotSupported("reports are not supported");
     }
 
     public publisherV2(): IWorkspacePublisherServiceV2 {

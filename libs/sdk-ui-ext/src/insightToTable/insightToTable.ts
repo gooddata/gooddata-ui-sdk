@@ -674,8 +674,8 @@ export function convertInsightToTableDefinition(
         const rowBuckets = buckets.filter(isRowBucket);
         const columnBuckets = buckets.filter(isColumnBucket);
 
-        rowAttributes = rowBuckets.map((bucket) => bucket.items).flat();
-        columnAttributes = columnBuckets.map((bucket) => bucket.items).flat();
+        rowAttributes = rowBuckets.flatMap((bucket) => bucket.items);
+        columnAttributes = columnBuckets.flatMap((bucket) => bucket.items);
     }
 
     const tableBuckets = [

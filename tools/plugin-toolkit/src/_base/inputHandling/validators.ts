@@ -1,6 +1,6 @@
 // (C) 2007-2026 GoodData Corporation
 
-import url from "url";
+import url from "node:url";
 
 import axios, { type AxiosError } from "axios";
 import { capitalize } from "lodash-es";

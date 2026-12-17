@@ -9,6 +9,7 @@ import { type IAlignPoint } from "../../typings/positioning.js";
 import { isActionKey } from "../../utils/events.js";
 import { useIdPrefixed } from "../../utils/useId.js";
 import { bem } from "../@utils/bem.js";
+import { useDisabledButton } from "../@utils/useDisabledButton.js";
 import { UiTooltip } from "../UiTooltip/UiTooltip.js";
 
 const { b, e } = bem("gd-ui-kit-control-button");
@@ -124,17 +125,22 @@ export function UiControlButton({
     ].filter(Boolean);
     const describedBy = describedByIds.length > 0 ? describedByIds.join(" ") : undefined;
 
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (!isActionKey(event)) {
             return;
         }
         event.preventDefault();
         event.stopPropagation();
-        if (disabled) {
-            return;
-        }
         onClick?.();
     };
+    const disabledButtonProps = useDisabledButton<HTMLDivElement>({
+        isDisabled: !!disabled,
+        isEnabledExplicitly: disabled === false,
+        onClick,
+        onKeyDown,
+        containedKeys: "activation",
+        propagatesDisabledClick: true,
+    });
 
     const button = (
         <div
@@ -157,13 +163,11 @@ export function UiControlButton({
             tabIndex={0}
             aria-haspopup="dialog"
             aria-expanded={isOpen}
-            aria-disabled={disabled}
             aria-controls={isOpen ? dropdownId : undefined}
             aria-describedby={describedBy}
             aria-label={ariaLabel}
             data-testid={dataTestId}
-            onClick={disabled ? undefined : onClick}
-            onKeyDown={onKeyDown}
+            {...disabledButtonProps}
         >
             {icon ? <div className={e("icon")}>{icon}</div> : null}
             <div className={e("content")}>

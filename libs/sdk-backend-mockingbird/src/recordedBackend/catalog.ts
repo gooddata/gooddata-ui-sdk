@@ -113,9 +113,7 @@ export class RecordedCatalogFactory implements IWorkspaceCatalogFactory {
         const typeFilteredItems = catalog.items.filter((item) => this.options.types.includes(item.type));
         const catalogItems = typeFilteredItems.map(this.convertToCatalogItem.bind(this));
 
-        return Promise.resolve(
-            new RecordedCatalog(this.workspace, this.config, catalog.groups, catalogItems),
-        );
+        return new RecordedCatalog(this.workspace, this.config, catalog.groups, catalogItems);
     };
 
     private convertToCatalogItem(catalogItem: CatalogItem) {
@@ -284,9 +282,7 @@ class RecordedAvailableCatalogFactory implements IWorkspaceCatalogAvailableItems
     }
 
     public load = async (): Promise<IWorkspaceCatalogWithAvailableItems> => {
-        return Promise.resolve(
-            new RecordedAvailableCatalog(this.workspace, this.config, this.groups, this.items),
-        );
+        return new RecordedAvailableCatalog(this.workspace, this.config, this.groups, this.items);
     };
 }
 

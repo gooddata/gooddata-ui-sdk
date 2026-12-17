@@ -682,7 +682,7 @@ export function splitDashboardLayoutItemsAsRenderedGridRows<TWidget>(
         const itemSize = determineSizeForScreen(screen, item.size);
 
         if (itemSize === null || itemSize === undefined) {
-            throw Error("Item size for current screen is undefined");
+            throw new Error("Item size for current screen is undefined");
         }
 
         if (currentRowWidth + itemSize.gridWidth > parentLayoutColumnWidth) {

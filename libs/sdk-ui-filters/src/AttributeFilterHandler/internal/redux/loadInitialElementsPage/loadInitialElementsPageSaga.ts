@@ -30,6 +30,7 @@ export function* loadInitialElementsPageSaga(
         | ReturnType<typeof actions.loadInitialElementsPageRequest>
         | ReturnType<typeof actions.loadInitialElementsPageCancelRequest>,
 ): SagaIterator<void> {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (actions.loadInitialElementsPageCancelRequest.match(action)) {
         // Saga was triggered by cancel request - do nothing - do nothing, finally statement was already called, because takeLatest can run only one saga at a time === the previous one was canceled
         return;

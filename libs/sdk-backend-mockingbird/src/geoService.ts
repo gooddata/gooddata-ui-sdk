@@ -17,11 +17,11 @@ export function createMockGeoService(style?: IGeoStyleSpecification): IGeoServic
     const resolvedStyle = style ?? DEFAULT_GEO_STYLE;
 
     return {
-        getDefaultStyle: async () => Promise.resolve(resolvedStyle),
-        getDefaultStyleSpriteIcons: async () => Promise.resolve([]),
-        getStyles: async () => Promise.resolve([]),
-        getStyleById: async () => Promise.resolve(resolvedStyle),
-        getAsset: async (_url: string, options?: IGeoAssetOptions) =>
+        getDefaultStyle: () => Promise.resolve(resolvedStyle),
+        getDefaultStyleSpriteIcons: () => Promise.resolve([]),
+        getStyles: () => Promise.resolve([]),
+        getStyleById: () => Promise.resolve(resolvedStyle),
+        getAsset: (_url: string, options?: IGeoAssetOptions) =>
             Promise.resolve({
                 data: options?.responseType === "json" ? {} : new ArrayBuffer(0),
             }),

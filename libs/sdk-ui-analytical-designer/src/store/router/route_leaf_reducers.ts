@@ -21,9 +21,11 @@ import { type IRouteState } from "./router_state.js";
  */
 
 export function routeLeafReducer(state: IRouteState | undefined, action: Action): IRouteState | undefined {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (routeChanged.match(action)) {
         return action.payload.route;
     }
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (setRouteProjectId.match(action)) {
         return withRouteProjectId(state, action.payload.projectId);
     }
@@ -34,9 +36,11 @@ export function previousRouteLeafReducer(
     state: IRouteState | undefined,
     action: Action,
 ): IRouteState | undefined {
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (routeChanged.match(action)) {
         return action.payload.previousRoute;
     }
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (setRouteProjectId.match(action)) {
         return withRouteProjectId(state, action.payload.projectId);
     }

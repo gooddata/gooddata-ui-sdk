@@ -114,6 +114,7 @@ export function isApplicationResetEvent(action: Action): action is ApplicationRe
     if (applicationCleared.match(action) || wholeApplicationReset.match(action)) {
         return true;
     }
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (openReportFailed.match(action)) {
         return true;
     }

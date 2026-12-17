@@ -413,7 +413,7 @@ export class Normalizer {
          * in any order & the recursive algorithm goes after the leaves first and then gets to the measure
          * once again as it walks the array
          */
-        if (this.alreadyNormalized.find((m) => m === measure)) {
+        if (this.alreadyNormalized.includes(measure)) {
             // if already normalized, the measure has been mutated and the localId is the normalized one
             return localId;
         }

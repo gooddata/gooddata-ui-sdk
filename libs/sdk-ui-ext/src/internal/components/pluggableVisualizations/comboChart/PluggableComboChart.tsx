@@ -347,7 +347,6 @@ export class PluggableComboChart extends PluggableBaseChart {
             .map(([, bucketId]) => insightBuckets(insight, bucketId));
 
         return (
-            measureBucketsOfLineCharts.length === 0 ||
             measureBucketsOfLineCharts.every((bucket) => bucketsIsEmpty(bucket)) ||
             this.hasStackingAreaChart(insight)
         );

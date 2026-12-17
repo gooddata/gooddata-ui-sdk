@@ -17,7 +17,7 @@ import { type IStoryParameters, State } from "../../../_infra/backstopScenario.j
 import { wrapWithTheme } from "../../themeWrapper.js";
 import "@gooddata/sdk-ui-kit/styles/css/main.css";
 
-const testItems = Array.from(Array(10)).map((_, i): string => `Item ${i}`);
+const testItems = Array.from({ length: 10 }, (_, i): string => `Item ${i}`);
 
 const itemStyle: CSSProperties = {
     boxSizing: "border-box",

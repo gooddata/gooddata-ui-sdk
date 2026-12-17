@@ -110,7 +110,7 @@ export class PluggableXirr extends AbstractPluggableVisualization {
             this.supportedPropertiesList,
         );
 
-        return Promise.resolve(sanitizeFilters(newReferencePoint, referencePointCloned));
+        return sanitizeFilters(newReferencePoint, referencePointCloned);
     };
 
     public getExecution(

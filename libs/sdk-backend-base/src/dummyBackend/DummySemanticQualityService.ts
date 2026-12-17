@@ -9,16 +9,16 @@ import type { ISemanticQualityIssuesCalculation, ISemanticQualityReport } from "
  */
 export class DummySemanticQualityService implements ISemanticQualityService {
     async getQualityReport(): Promise<ISemanticQualityReport> {
-        return Promise.resolve({
+        return {
             issues: [],
             updatedAt: undefined,
             status: "COMPLETED",
-        });
+        };
     }
     async triggerQualityIssuesCalculation(): Promise<ISemanticQualityIssuesCalculation> {
-        return Promise.resolve({
+        return {
             status: "COMPLETED",
             processId: "",
-        });
+        };
     }
 }

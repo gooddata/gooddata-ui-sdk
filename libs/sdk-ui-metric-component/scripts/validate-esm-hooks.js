@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { readFile } from "fs/promises";
+import { readFile } from "node:fs/promises";
 
 // Browser-only modules Node cannot import. Monaco reaches for `window` as soon as it loads, and the
 // listed modules of this package render into `document` at load. The smoke test replaces each of

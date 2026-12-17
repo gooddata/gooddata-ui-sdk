@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // (C) 2022-2026 GoodData Corporation
 
-import path from "path";
-import { fileURLToPath } from "url";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import dotenv from "dotenv";
 const __filename = fileURLToPath(import.meta.url);

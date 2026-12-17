@@ -1,16 +1,16 @@
 // (C) 2026 GoodData Corporation
 
-import * as fs from "fs";
+import * as fs from "node:fs";
 import type {
     ClientRequest,
     IncomingHttpHeaders,
     IncomingMessage,
     OutgoingHttpHeaders,
     ServerResponse,
-} from "http";
-import * as path from "path";
-import type { TLSSocket } from "tls";
-import { fileURLToPath } from "url";
+} from "node:http";
+import * as path from "node:path";
+import type { TLSSocket } from "node:tls";
+import { fileURLToPath } from "node:url";
 
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import react from "@vitejs/plugin-react";

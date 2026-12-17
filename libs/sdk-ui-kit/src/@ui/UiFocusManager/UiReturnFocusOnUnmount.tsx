@@ -4,7 +4,7 @@ import { type ReactNode, type RefObject, useCallback, useMemo, useRef } from "re
 
 import { useAutoupdateRef } from "@gooddata/sdk-ui";
 
-import { getFocusableElements, isElementFocusable } from "../../utils/domUtilities.js";
+import { getInitialFocusElement, isElementFocusable } from "../../utils/domUtilities.js";
 
 import { type IUiFocusHelperConnectors } from "./types.js";
 import { resolveRef } from "./utils.js";
@@ -62,7 +62,7 @@ export const useUiReturnFocusOnUnmountConnectors = <T extends HTMLElement = HTML
             const generalElementToFocus = resolveRef(returnFocusToRef.current) ?? originalFocusRef.current;
             const focusableElement = isElementFocusable(generalElementToFocus)
                 ? generalElementToFocus
-                : getFocusableElements(generalElementToFocus).firstElement;
+                : getInitialFocusElement(generalElementToFocus);
 
             if (!focusableElement) {
                 return;

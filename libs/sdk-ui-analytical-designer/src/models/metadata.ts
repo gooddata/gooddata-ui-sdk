@@ -800,7 +800,7 @@ function transformBucketItemToDerivedMeasure(
         case OverTimeComparisonTypes.PREVIOUS_PERIOD:
             return transformBucketItemToPreviousPeriodMeasure(bucketItem, additionalData);
         default:
-            throw Error(`The derived measure type '${overTimeComparisonType}' is not supported!`);
+            throw new Error(`The derived measure type '${overTimeComparisonType}' is not supported!`);
     }
 }
 

@@ -12,7 +12,6 @@ import { IEntitlementDescriptor } from '@gooddata/sdk-model';
 import { IGenAIUserContext } from '@gooddata/sdk-model';
 import { IInsight } from '@gooddata/sdk-model';
 import { ILocale } from '@gooddata/sdk-model';
-import { IPublisherDocumentDefinitionV1 } from '@gooddata/sdk-model';
 import { IPublisherDocumentDefinitionV2 } from '@gooddata/sdk-model';
 import { ITheme } from '@gooddata/sdk-model';
 import { IUser } from '@gooddata/sdk-model';
@@ -175,7 +174,7 @@ export interface IAiAssistantDefinitionReceivedChatEvent extends IAiAssistantCha
 
 // @alpha
 export type IAiAssistantDefinitionReceivedPayload = {
-    readonly definitionType: "dashboard" | "visualization" | "publisherDocument" | "publisherDocumentV2" | "alert";
+    readonly definitionType: "dashboard" | "visualization" | "publisherDocumentV2" | "alert";
     readonly itemId: string;
     readonly conversationId: string;
     readonly threadId?: string;
@@ -183,7 +182,7 @@ export type IAiAssistantDefinitionReceivedPayload = {
     readonly agentId?: string;
     readonly dashboard?: IDashboard;
     readonly insights?: IInsight[];
-} & Partial<IAiAssistantPublisherDocumentDefinition> & Partial<Pick<IAiAssistantPublisherDocumentDefinitionV2, "publisherDocumentV2">>;
+} & Partial<IAiAssistantPublisherDocumentDefinitionV2>;
 
 // @alpha
 export interface IAiAssistantEventSentEvent extends IPluggableAppEvent {
@@ -191,15 +190,6 @@ export interface IAiAssistantEventSentEvent extends IPluggableAppEvent {
     readonly payload: IAiAssistantAppEvent;
     // (undocumented)
     readonly type: "GDC.PLUGGABLE_APP/EVT.AI_ASSISTANT.EVENT_SENT";
-}
-
-// @alpha
-export interface IAiAssistantPublisherDocumentDefinition {
-    readonly baseDocumentId?: string;
-    readonly documentRef?: string;
-    readonly publisherDocument: IPublisherDocumentDefinitionV1;
-    readonly refines?: string;
-    readonly reworksOpenDocument?: boolean;
 }
 
 // @alpha
@@ -222,7 +212,6 @@ export interface IAiAssistantPublisherDocumentSavedAppEvent extends IAiAssistant
         readonly itemId: string;
         readonly documentRef?: string;
         readonly savedDocumentId: string;
-        readonly format?: "aac-v1" | "aac-v2";
         readonly savedInsights?: ReadonlyArray<{
             readonly originalInsightId: string;
             readonly savedInsightId: string;
@@ -609,11 +598,6 @@ export function isAiAssistantDefinitionReceivedChatEvent(event: IAiAssistantChat
 
 // @alpha
 export function isAiAssistantEventSentEvent(obj: unknown): obj is IAiAssistantEventSentEvent;
-
-// @alpha
-export function isAiAssistantPublisherDocumentDefinition(obj: unknown): obj is Omit<IAiAssistantPublisherDocumentDefinition, "publisherDocument"> & {
-    readonly publisherDocument: unknown;
-};
 
 // @alpha
 export function isAiAssistantPublisherDocumentDefinitionV2(obj: unknown): obj is Omit<IAiAssistantPublisherDocumentDefinitionV2, "publisherDocumentV2"> & {

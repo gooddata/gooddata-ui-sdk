@@ -56,7 +56,9 @@ export class ArithmeticMeasureTitleFactory {
         const msg = messages[arithmeticMeasureOperator];
 
         if (!msg) {
-            throw Error(`The arithmetic measure operator '${arithmeticMeasureOperator}' is not supported!`);
+            throw new Error(
+                `The arithmetic measure operator '${arithmeticMeasureOperator}' is not supported!`,
+            );
         }
         return msg;
     }

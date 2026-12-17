@@ -27,6 +27,7 @@ import { ConditionalScopedThemeProvider } from "@gooddata/sdk-ui-theme-provider"
 
 import { OverlayZIndexContext, useOverlayZIndexWithRegister } from "../../Overlay/OverlayContext.js";
 import { type IAccessibilityConfigBase } from "../../typings/accessibility.js";
+import { getInitialFocusElement } from "../../utils/domUtilities.js";
 import { bem } from "../@utils/bem.js";
 import { claimModalEvent, markModalOwnedEvent } from "../UiFocusManager/modalOwnedEvents.js";
 import { UiModalOwnerProvider, modalOwnerAttributes } from "../UiFocusManager/UiModalOwner.js";
@@ -212,26 +213,25 @@ function OpenModalDialog({
         },
     });
 
-    // Prefer a deliberate `autoFocus` target (e.g. `UiConfirmDialogCard`'s
-    // Cancel button) over `FloatingFocusManager`'s default of first-tabbable
-    // — which would land focus on the header close icon and break the safe
-    // initial keyboard target for confirm dialogs. We resolve the target via
-    // a callback ref on the floating element so the lookup happens before
-    // `FloatingFocusManager` reads `initialFocusRef.current` on mount.
-    // When no `[autofocus]` child exists we leave the ref null and pass
-    // `undefined` to `FloatingFocusManager` so it uses its default
-    // first-tabbable behavior — passing a ref whose `.current` is `null`
-    // makes it focus the dialog card itself instead of the first action.
-    const initialFocusRef = useRef<HTMLElement>(null);
-    const [hasAutofocusTarget, setHasAutofocusTarget] = useState(false);
+    // An [autofocus] target beats the header close icon. floating-ui's default orders by
+    // tabIndex, so a disabled button with a positive tabIndex would win. The target is
+    // resolved when floating-ui reads it, because children can remount nodes in layout effects.
+    const initialFocusTarget = useMemo(
+        (): RefObject<HTMLElement | null> => ({
+            get current() {
+                const card = refs.floating.current;
+                return (
+                    card?.querySelector<HTMLElement>("[autofocus]") ?? getInitialFocusElement(card) ?? card
+                );
+            },
+        }),
+        [refs],
+    );
     const [card, setCard] = useState<HTMLElement | null>(null);
     const setFloatingRef = useCallback(
         (node: HTMLElement | null) => {
             refs.setFloating(node);
             setCard(node);
-            const target = node?.querySelector<HTMLElement>("[autofocus]") ?? null;
-            initialFocusRef.current = target;
-            setHasAutofocusTarget(target !== null);
         },
         [refs],
     );
@@ -334,7 +334,7 @@ function OpenModalDialog({
                 >
                     <FloatingFocusManager
                         context={context}
-                        initialFocus={initialFocus ?? (hasAutofocusTarget ? initialFocusRef : undefined)}
+                        initialFocus={initialFocus ?? initialFocusTarget}
                         getInsideElements={getInsideElements}
                     >
                         <div

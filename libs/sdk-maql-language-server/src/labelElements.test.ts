@@ -298,10 +298,10 @@ describe.each([
 
 function pos(line: number, character: number = 0): IPosition {
     if (line < 0) {
-        throw Error("Lines start at 0, got line " + line);
+        throw new Error("Lines start at 0, got line " + line);
     }
     if (character < 0) {
-        throw Error("Characters start at 0, got character " + character);
+        throw new Error("Characters start at 0, got character " + character);
     }
     return { line: line + 1, character };
 }

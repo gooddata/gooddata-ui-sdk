@@ -9,6 +9,8 @@ import { describe, expect, it, vi } from "vitest";
 import { idRef } from "@gooddata/sdk-model";
 import { DEFAULT_LANGUAGE, DEFAULT_MESSAGES } from "@gooddata/sdk-ui";
 
+import { expectAvailable, expectUnavailable } from "../../../test/disabledButtonContract.test.utils.js";
+
 import { UiAddGranteeDialogCard } from "./UiAddGranteeDialogCard.js";
 
 const renderWithIntl = (ui: ReactNode) =>
@@ -80,7 +82,7 @@ describe("UiAddGranteeDialogCard", () => {
 
     it("disables the primary button while no grantee is picked", () => {
         renderWithIntl(<UiAddGranteeDialogCard {...baseProps} />);
-        expect(screen.getByRole("button", { name: "Add" })).toBeDisabled();
+        expectUnavailable(screen.getByRole("button", { name: "Add" }));
     });
 
     it("enables the primary button once at least one grantee is picked", () => {
@@ -92,7 +94,7 @@ describe("UiAddGranteeDialogCard", () => {
                 ]}
             />,
         );
-        expect(screen.getByRole("button", { name: "Add" })).toBeEnabled();
+        expectAvailable(screen.getByRole("button", { name: "Add" }));
     });
 
     it("forwards dataTestId to the root element", () => {

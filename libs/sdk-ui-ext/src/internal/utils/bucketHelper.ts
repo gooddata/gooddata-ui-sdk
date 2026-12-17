@@ -666,7 +666,7 @@ function getPreferredBucket(
 
         return buckets.find((bucket: IBucketOfFun) => {
             const preferenceMatch = bucket.localIdentifier === preference;
-            const typeMatch = (bucket?.items ?? []).every((item) => type.indexOf(item.type!) !== -1);
+            const typeMatch = (bucket?.items ?? []).every((item) => type.includes(item.type!));
 
             return preferenceMatch && typeMatch;
         });

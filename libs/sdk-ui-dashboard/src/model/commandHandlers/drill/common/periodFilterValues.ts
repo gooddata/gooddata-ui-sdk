@@ -1,20 +1,91 @@
 // (C) 2026 GoodData Corporation
 
+import { TZDate } from "@date-fns/tz";
+import { format, parse } from "date-fns";
+
 import {
+    type DateString,
     type IAbsoluteDateFilter,
     type IAbsoluteGranularityDateFilter,
     type IDateRangeParameterMetadataObject,
     type IParameterizedDateFilter,
     type WeekStart,
     areObjRefsEqual,
+    compareDatePeriodLiterals,
     isAbsoluteDateFilter,
     isAbsoluteGranularityDateFilter,
     isDatePeriodGranularity,
+    isValidDatePeriodLiteral,
     isValidDatePeriodRange,
     toDatePeriodRange,
 } from "@gooddata/sdk-model";
 
-import { periodLiteralToFirstDay, periodLiteralToLastDay } from "./periodDays.js";
+import {
+    DAY_FORMAT,
+    dateToPeriodLiteral,
+    periodLiteralToFirstDay,
+    periodLiteralToLastDay,
+} from "./periodDays.js";
+
+/**
+ * The day the executions of the dashboard compute their data for, as the backend reads it: the date written in
+ * the execution timestamp, in the offset of the timestamp, or today in the time zone of the executions.
+ * Undefined when the timestamp is not valid or the browser does not know the time zone.
+ */
+export function executionDay(
+    executionTimestamp: string | undefined,
+    timezone: string,
+    now: Date,
+): DateString | undefined {
+    if (executionTimestamp !== undefined) {
+        // an ISO-8601 timestamp starts with its date
+        const day = executionTimestamp.slice(0, 10);
+        return isValidDatePeriodLiteral("GDC.time.date", day) ? day : undefined;
+    }
+
+    const today = new TZDate(now, timezone);
+    // a time zone that the browser does not know makes the date invalid
+    return Number.isNaN(today.getTime()) ? undefined : format(today, DAY_FORMAT);
+}
+
+/**
+ * The period with the end the backend gives a range without one: the period of the execution day, unless the
+ * range has no start or starts later.
+ *
+ * @remarks
+ * A period shorter than a day keeps its open end, as does one whose start is not valid or when the execution day
+ * is not known, so that its days stay unknown. A known day is a valid one, as {@link executionDay} gives it.
+ */
+export function withOpenEndAt(
+    period: IDateRangeParameterMetadataObject,
+    weekStart: WeekStart,
+    day: DateString | undefined,
+): IDateRangeParameterMetadataObject {
+    const { defaultValue } = period.definition;
+    const { granularity, from, to } = defaultValue;
+    if (to !== undefined || from === undefined || day === undefined) {
+        return period;
+    }
+    if (!isDatePeriodGranularity(granularity) && granularity !== "GDC.time.date") {
+        return period;
+    }
+
+    const current =
+        granularity === "GDC.time.date"
+            ? day
+            : dateToPeriodLiteral(granularity, parse(day, DAY_FORMAT, new Date()), weekStart);
+    if (
+        !isValidDatePeriodRange(granularity, from, to) ||
+        compareDatePeriodLiterals(granularity, from, current) > 0
+    ) {
+        return period;
+    }
+
+    return {
+        ...period,
+        definition: { ...period.definition, defaultValue: { ...defaultValue, to: current } },
+    };
+}
 
 /**
  * The filter whose values stand for a period when the filter values of a drill to URL are resolved: the

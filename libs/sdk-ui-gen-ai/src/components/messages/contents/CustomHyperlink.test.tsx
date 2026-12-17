@@ -76,7 +76,7 @@ function renderCustomHyperlinkComponent({
 
 describe("CustomHyperlinkComponent", () => {
     describe.each([true, false])("link policy with native links %s", (allowNativeLinks) => {
-        it.each(["metric", "visualization", "dashboard", "report"])(
+        it.each(["metric", "visualization", "dashboard", "document"])(
             "renders disabled %s references as text without activation",
             (type) => {
                 const linkHandler = vi.fn();
@@ -96,11 +96,11 @@ describe("CustomHyperlinkComponent", () => {
                 fireEvent.keyDown(container, { key: "Enter" });
                 fireEvent.keyDown(container, { key: " " });
                 expect(linkHandler).not.toHaveBeenCalled();
-                expect(isLinkEnabled).toHaveBeenCalledWith(type === "report" ? "document" : type);
+                expect(isLinkEnabled).toHaveBeenCalledWith(type);
             },
         );
 
-        it.each(["metric", "visualization", "dashboard", "report"])(
+        it.each(["metric", "visualization", "dashboard", "document"])(
             "preserves enabled %s reference markup and event types",
             (type) => {
                 const linkHandler = vi.fn();
@@ -124,7 +124,7 @@ describe("CustomHyperlinkComponent", () => {
             },
         );
 
-        it.each(["metric", "visualization", "report"])("does not override %s permissions", (type) => {
+        it.each(["metric", "visualization"])("does not override %s permissions", (type) => {
             const isLinkEnabled = vi.fn(() => true);
             const { container } = renderCustomHyperlinkComponent({
                 href: `gooddata://${type}?ws=workspace_1&id=object_1`,
@@ -157,6 +157,7 @@ describe("CustomHyperlinkComponent", () => {
         ["missing workspace", "gooddata://dashboard?id=dashboard_1"],
         ["missing id", "gooddata://dashboard?ws=workspace_1"],
         ["unsupported object type", "gooddata://dataset?ws=workspace_1&id=dataset_1"],
+        ["report reference", "gooddata://report?ws=workspace_1&id=report_1"],
     ])("renders plain text and no link for %s", (_description, href) => {
         renderCustomHyperlinkComponent({ href });
 
@@ -186,30 +187,6 @@ describe("CustomHyperlinkComponent", () => {
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
     });
 
-    it("renders report link when user may create documents without managing the workspace", () => {
-        renderCustomHyperlinkComponent({
-            href: "gooddata://report?ws=workspace_1&id=report_1",
-            canManage: false,
-            canCreateDocument: true,
-        });
-
-        expect(screen.getByRole("link")).toHaveAttribute(
-            "href",
-            "/workspace/workspace_1/reports/report/report_1",
-        );
-    });
-
-    it("renders plain text for report when user cannot create documents", () => {
-        renderCustomHyperlinkComponent({
-            href: "gooddata://report?ws=workspace_1&id=report_1",
-            canManage: true,
-            canCreateDocument: false,
-        });
-
-        expect(screen.getByText(plainText)).toBeInTheDocument();
-        expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    });
-
     it("renders document link when user cannot create documents", () => {
         renderCustomHyperlinkComponent({
             href: "gooddata://document?ws=workspace_1&id=document_1",
@@ -224,11 +201,11 @@ describe("CustomHyperlinkComponent", () => {
         );
     });
 
-    it.each([
-        ["document", "gooddata://document?ws=workspace_1&id=document_1"],
-        ["report", "gooddata://report?ws=workspace_1&id=report_1"],
-    ])("renders plain text for %s when the Reports app is off", (_description, href) => {
-        renderCustomHyperlinkComponent({ href, reportsAppEnabled: false });
+    it("renders plain text for document when the Reports app is off", () => {
+        renderCustomHyperlinkComponent({
+            href: "gooddata://document?ws=workspace_1&id=document_1",
+            reportsAppEnabled: false,
+        });
 
         expect(screen.getByText(plainText)).toBeInTheDocument();
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
@@ -281,11 +258,6 @@ describe("CustomHyperlinkComponent", () => {
             "metric",
             "gooddata://metric?ws=workspace_1&id=metric_1",
             "/workspace/workspace_1/metrics/metric/metric_1",
-        ],
-        [
-            "report",
-            "gooddata://report?ws=workspace_1&id=report/1",
-            "/workspace/workspace_1/reports/report/report%2F1",
         ],
         [
             "document",

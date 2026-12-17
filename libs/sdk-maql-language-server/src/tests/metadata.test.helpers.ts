@@ -458,7 +458,7 @@ export const labelElementsFunction: LabelElementsFunc = function <T extends ITig
 ): Promise<ILabelElementsFuncResult<T>> {
     const rejected: T[] = [];
     const elements: IAttributeElement[] = labels
-        .map((label) => {
+        .flatMap((label) => {
             const els = mockLabelElements.get(serializeObjRef(label.ref));
             if (!els) {
                 rejected.push(label);
@@ -466,7 +466,6 @@ export const labelElementsFunction: LabelElementsFunc = function <T extends ITig
             }
             return els;
         })
-        .flat()
         .filter((element) =>
             // simulates SQL LIKE operator
             element.title && options.filter

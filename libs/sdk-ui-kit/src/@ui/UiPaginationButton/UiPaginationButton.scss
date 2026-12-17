@@ -1,6 +1,11 @@
-// (C) 2025 GoodData Corporation
+// (C) 2025-2026 GoodData Corporation
+
+@use "../@utils/disabledButton";
 
 .gd-ui-kit-pagination-button {
+    $root: &;
+    $disabled: "#{$root}--isDisabled";
+
     // Circular shape
     border-radius: 50%;
     border: none;
@@ -15,12 +20,18 @@
     --gd-icon-fill-color: var(--gd-palette-complementary-7);
     background-color: var(--gd-palette-complementary-2);
 
-    &:disabled {
+    @include disabledButton.when-disabled($disabled) {
         cursor: default;
-        opacity: 0.5;
+        background-color: color-mix(in srgb, var(--gd-palette-complementary-2) 50%, transparent);
+
+        &#{$root}--isActive {
+            background-color: color-mix(in srgb, var(--gd-palette-complementary-5) 50%, transparent);
+        }
+
+        @include disabledButton.dim-content;
     }
 
-    &:not(:disabled) {
+    &#{disabledButton.not-disabled($disabled)} {
         &:hover,
         &:focus-visible,
         &:active {
@@ -53,4 +64,6 @@
             height: 32px;
         }
     }
+
+    @include disabledButton.forced-colors($disabled);
 }

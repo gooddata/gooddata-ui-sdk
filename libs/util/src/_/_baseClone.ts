@@ -281,7 +281,7 @@ function _initCloneByTag(object: object, tag: string, deep: boolean): _AnyRecord
         }
 
         case SYMBOL_TAG:
-            return Object((object as unknown as symbol).valueOf()) as _AnyRecord;
+            return new Object((object as unknown as symbol).valueOf()) as _AnyRecord;
     }
 
     return _cloneTypedArray(object as ArrayBufferView & ArrayLike<unknown>, deep) as unknown as _AnyRecord;

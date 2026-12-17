@@ -62,19 +62,19 @@ describe("mergeContexts", () => {
         const publisherDocument = { ref: idRef("q1", "report"), title: "Q1" };
 
         expect(
-            mergeContexts({ view: { dashboard } }, { view: { publisherDocument: publisherDocument } }),
+            mergeContexts({ view: { dashboard } }, { view: { publisherDocumentV2: publisherDocument } }),
         ).toEqual({
-            view: { dashboard, publisherDocument: publisherDocument },
+            view: { dashboard, publisherDocumentV2: publisherDocument },
         });
     });
 
     it("should let the later context of a document that is not saved yet win", () => {
         expect(
             mergeContexts(
-                { view: { publisherDocument: { title: "Draft" } } },
-                { view: { publisherDocument: { title: "Draft 2" } } },
+                { view: { publisherDocumentV2: { title: "Draft" } } },
+                { view: { publisherDocumentV2: { title: "Draft 2" } } },
             ),
-        ).toEqual({ view: { publisherDocument: { title: "Draft 2" } } });
+        ).toEqual({ view: { publisherDocumentV2: { title: "Draft 2" } } });
     });
 
     it("should let the later context of the same v2 document win", () => {
@@ -93,9 +93,9 @@ describe("mergeContexts", () => {
 
         expect(
             mergeContexts(
-                { view: { publisherDocument: { ref, title: "Q1" } } },
-                { view: { publisherDocument: { ref, title: "Q1 draft" } } },
+                { view: { publisherDocumentV2: { ref, title: "Q1" } } },
+                { view: { publisherDocumentV2: { ref, title: "Q1 draft" } } },
             ),
-        ).toEqual({ view: { publisherDocument: { ref, title: "Q1 draft" } } });
+        ).toEqual({ view: { publisherDocumentV2: { ref, title: "Q1 draft" } } });
     });
 });

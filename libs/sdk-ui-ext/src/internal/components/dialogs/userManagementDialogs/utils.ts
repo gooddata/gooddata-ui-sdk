@@ -73,7 +73,7 @@ const asPermissions = (permission: WorkspacePermission): AssignedWorkspacePermis
         case "MANAGE":
             return ["MANAGE"];
         default:
-            throw Error("Unsupported permission value");
+            throw new Error("Unsupported permission value");
     }
 };
 
@@ -88,7 +88,7 @@ const asDataSourcePermissions = (permission: DataSourcePermission): AssignedData
         case "MANAGE":
             return ["MANAGE"];
         default:
-            throw Error("Unsupported permission value");
+            throw new Error("Unsupported permission value");
     }
 };
 

@@ -1086,8 +1086,11 @@ export type KdFilterContextChangedData = IGdcKdMessageEnvelope<
  * `enableAbsoluteDateFilterGranularity` setting that allows creating it is off.
  *
  * A date filter set to a period comes as the days the period covers, as the dashboard loaded the period,
- * an absolute date filter like any other. When the dashboard does not know these days (the period is not
- * available, its range is not valid, is open on one side or is shorter than a day), it comes as
+ * an absolute date filter like any other. A period with a start and no end ends with the period of the
+ * execution timestamp of the dashboard or, without one, with the period of the drill time in the time zone of
+ * the dashboard executions, unless it starts later.
+ * When the dashboard does not know these days (the period is not available, its range is not valid, has no
+ * start, has no end and starts later, or is shorter than a day), it comes as
  * {@link IParameterizedDateFilter}: the reference to the period and the date data set it filters the
  * drilled widget by, also when it is the common date filter of the dashboard. Tell it by its
  * `parameterizedDateFilter` key.

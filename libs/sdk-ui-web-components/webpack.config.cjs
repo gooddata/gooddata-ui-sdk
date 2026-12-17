@@ -1,6 +1,6 @@
 // (C) 2022-2026 GoodData Corporation
 
-const path = require("path");
+const path = require("node:path");
 
 const { EsbuildPlugin } = require("esbuild-loader");
 const ForkTsCheckerWebpackPlugin = require("fork-ts-checker-webpack-plugin");

@@ -79,7 +79,7 @@ describe("tail", () => {
             expect(_tail("")).toEqual([]);
             expect(_tail("héllo")).toEqual(["é", "l", "l", "o"]);
             expect(_tail("😀ab")).toEqual(["\udE00", "a", "b"]);
-            expect(_tail(Object("abc") as unknown as string)).toEqual(["b", "c"]);
+            expect(_tail(new Object("abc") as unknown as string)).toEqual(["b", "c"]);
         });
 
         it("accepts array-like objects, typed arrays and arguments objects, returning a plain array", () => {
@@ -116,7 +116,7 @@ describe("tail", () => {
             expect(_tail(new Map([[1, 2]]) as unknown as number[])).toEqual([]);
             expect(_tail(5 as unknown as number[])).toEqual([]);
             expect(_tail(true as unknown as number[])).toEqual([]);
-            expect(_tail(Object(3) as unknown as number[])).toEqual([]);
+            expect(_tail(new Object(3) as unknown as number[])).toEqual([]);
             expect(_tail(new Date(0) as unknown as number[])).toEqual([]);
             expect(_tail((() => 1) as unknown as number[])).toEqual([]);
         });

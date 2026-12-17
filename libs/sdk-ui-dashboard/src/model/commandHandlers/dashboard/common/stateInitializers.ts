@@ -580,7 +580,7 @@ function* sanitizeFilterContext(
     // check which are missing and load them
     const missingDataSets = additionalDateFilters
         .filter(isIdentifierRef)
-        .filter((filter) => !dataSets.find((dataSet) => dataSet.id === filter.identifier));
+        .filter((filter) => !dataSets.some((dataSet) => dataSet.id === filter.identifier));
     const loadedMissing: IDataSetMetadataObject[] = missingDataSets.length
         ? yield call(loadDataSets, ctx, missingDataSets)
         : [];

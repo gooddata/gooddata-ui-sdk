@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { mkdirSync, writeFileSync } from "fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 import { type Rules } from "@gooddata/lint-config";
 

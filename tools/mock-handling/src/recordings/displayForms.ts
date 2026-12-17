@@ -1,7 +1,7 @@
 // (C) 2007-2026 GoodData Corporation
 
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 
 import { type IAnalyticalBackend, type IElementsQuery } from "@gooddata/sdk-backend-spi";
 import { type IAttributeDisplayFormMetadataObject, type IAttributeElement, idRef } from "@gooddata/sdk-model";

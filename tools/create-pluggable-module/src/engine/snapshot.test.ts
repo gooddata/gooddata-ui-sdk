@@ -1,9 +1,9 @@
 // (C) 2026 GoodData Corporation
 
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "fs";
-import { createRequire } from "module";
-import { tmpdir } from "os";
-import { dirname, join, relative } from "path";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

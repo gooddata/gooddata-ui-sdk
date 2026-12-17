@@ -2,7 +2,7 @@
 
 import { type IntlShape } from "react-intl";
 
-import { type GenAIPublisherDocumentFormat, type IChatConversationItem } from "@gooddata/sdk-backend-spi";
+import { type IChatConversationItem } from "@gooddata/sdk-backend-spi";
 import { type GenAIObjectReferenceType, type ObjRef, isIdentifierRef } from "@gooddata/sdk-model";
 
 import { REFERENCE_REGEX } from "./components/completion/references.js";
@@ -46,13 +46,8 @@ export function getDashboardHref(
 }
 
 // Encoded like the Publisher app's own route builder, so an id with a slash stays one segment.
-export function getPublisherDocumentHref(
-    wsId: string,
-    documentId: string,
-    format: GenAIPublisherDocumentFormat,
-) {
-    const route = format === "aac-v2" ? "document" : "report";
-    return `/workspace/${wsId}/reports/${route}/${encodeURIComponent(documentId)}`;
+export function getPublisherDocumentHref(wsId: string, documentId: string) {
+    return `/workspace/${wsId}/reports/document/${encodeURIComponent(documentId)}`;
 }
 
 function getPublisherDocumentDraftParams(conversationId: string, itemId: string) {
@@ -69,15 +64,13 @@ export function getPublisherDocumentModifyHref({
     documentId,
     conversationId,
     itemId,
-    format,
 }: {
     workspaceId: string;
     documentId: string;
     conversationId: string;
     itemId: string;
-    format: GenAIPublisherDocumentFormat;
 }) {
-    return `${getPublisherDocumentHref(workspaceId, documentId, format)}?${getPublisherDocumentDraftParams(conversationId, itemId)}`;
+    return `${getPublisherDocumentHref(workspaceId, documentId)}?${getPublisherDocumentDraftParams(conversationId, itemId)}`;
 }
 
 /**
@@ -100,21 +93,19 @@ export function getPublisherDocumentItemUrl({
     baseDocumentId,
     conversationId,
     itemId,
-    format,
 }: {
     workspaceId: string;
     saved?: string | null;
     baseDocumentId?: string | null;
     conversationId?: string;
     itemId?: string;
-    format: GenAIPublisherDocumentFormat;
 }) {
     if (!conversationId || !itemId) {
-        return saved ? getPublisherDocumentHref(workspaceId, saved, format) : undefined;
+        return saved ? getPublisherDocumentHref(workspaceId, saved) : undefined;
     }
     const documentId = publisherDocumentTargetId({ saved, baseDocumentId });
     return documentId
-        ? getPublisherDocumentModifyHref({ workspaceId, documentId, conversationId, itemId, format })
+        ? getPublisherDocumentModifyHref({ workspaceId, documentId, conversationId, itemId })
         : getPublisherDocumentDraftHref(workspaceId, conversationId, itemId);
 }
 

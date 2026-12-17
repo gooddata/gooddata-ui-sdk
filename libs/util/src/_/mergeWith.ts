@@ -93,7 +93,7 @@ export function _mergeWith<TObject, TSource1, TSource2, TSource3, TSource4>(
 // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- matches the lodash catch-all signature
 export function _mergeWith(object: any, ...otherArgs: any[]): any;
 export function _mergeWith(object: unknown, ...args: unknown[]): unknown {
-    const target = Object(object) as _AnyRecord;
+    const target = new Object(object) as _AnyRecord;
     const last = args[args.length - 1];
     const customizer =
         args.length > 1 && typeof last === "function" ? (last as _MergeWithCustomizer) : undefined;
@@ -108,7 +108,7 @@ export function _mergeWith(object: unknown, ...args: unknown[]): unknown {
         const source = args[index];
 
         if (source) {
-            _baseMerge(target, Object(source) as _AnyRecord, new Map(), customizer);
+            _baseMerge(target, new Object(source) as _AnyRecord, new Map(), customizer);
         }
     }
 

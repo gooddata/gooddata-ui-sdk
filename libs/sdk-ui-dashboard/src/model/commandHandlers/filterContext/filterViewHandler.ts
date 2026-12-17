@@ -79,7 +79,7 @@ function createFilterView(
 export function* saveFilterViewHandler(ctx: DashboardContext, cmd: ISaveFilterView): SagaIterator<void> {
     yield put(filterViewsActions.setFilterLoading(true));
     if (!ctx.dashboardRef) {
-        throw Error("Dashboard ref must be provided.");
+        throw new Error("Dashboard ref must be provided.");
     }
 
     // Get active tab ID

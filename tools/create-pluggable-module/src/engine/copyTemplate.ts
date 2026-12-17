@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
-import { chmodSync, cpSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "fs";
-import { join } from "path";
+import { chmodSync, cpSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 import type { TokenReplacements } from "../types.js";
 

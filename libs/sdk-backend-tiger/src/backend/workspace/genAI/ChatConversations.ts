@@ -33,7 +33,6 @@ import {
 } from "@gooddata/api-client-tiger/endpoints/genAI";
 import { ServerPaging } from "@gooddata/sdk-backend-base";
 import {
-    type GenAIPublisherDocumentFormat,
     type IChatConversation,
     type IChatConversationCreateOptions,
     type IChatConversationError,
@@ -41,7 +40,6 @@ import {
     type IChatConversationItem,
     type IChatConversationItemsQuery,
     type IChatConversationItemsQueryResult,
-    type IChatConversationResavePublisherDocumentOptions,
     type IChatConversationThread,
     type IChatConversationThreadQuery,
     type IChatConversations,
@@ -377,24 +375,10 @@ export class ConversationThread implements IChatConversationThread {
         });
     }
 
-    /**
-     * Records the saved document that a document drafted in the conversation became. A draft is taken to
-     * be in "aac-v2" unless the options name another format. A draft in "aac-v1" is not recorded: the call
-     * sends nothing and resolves. Its name identifies a draft of that format only, so it is never sent as
-     * the name of an "aac-v2" document.
-     */
-    async resavePublisherDocument(
-        documentRef: string,
-        savedDocumentId: string,
-        options?: IChatConversationResavePublisherDocumentOptions,
-    ): Promise<void> {
+    async resavePublisherDocument(documentRef: string, savedDocumentId: string): Promise<void> {
         const conversationId = this.conversationId;
         if (!conversationId) {
             throw new Error("Conversation ID is not set");
-        }
-
-        if (options?.format === "aac-v1") {
-            return;
         }
 
         await this.authCall((client) => {
@@ -420,7 +404,6 @@ export class ConversationThread implements IChatConversationThread {
             workspaceId: this.workspaceId,
             userQuestion: userMessage,
             conversationId,
-            documentFormat: "aac-v2",
         });
     }
 }
@@ -441,7 +424,6 @@ export type ChatConversationThreadQueryConfig = {
     objectTypes?: GenAIObjectType[];
     allowedRelationshipTypes?: IAllowedRelationshipType[];
     effort?: GenAIChatEffort;
-    documentFormat: GenAIPublisherDocumentFormat;
 };
 
 /**
@@ -505,12 +487,6 @@ export class ChatConversationThreadQuery implements IChatConversationThreadQuery
             effort,
         });
     }
-    withPublisherDocumentFormat(documentFormat: GenAIPublisherDocumentFormat): IChatConversationThreadQuery {
-        return new ChatConversationThreadQuery(this.authCall, this.dateNormalizer, {
-            ...this.requestParameters,
-            documentFormat,
-        });
-    }
     stream(
         history: IChatConversationItem[],
     ): ReadableStream<IChatConversationItem | IChatConversationError | IChatConversationInteractionStep> {
@@ -550,12 +526,9 @@ export class ChatConversationThreadQuery implements IChatConversationThreadQuery
                                         includeTags: requestParameters.includeTags,
                                     },
                                     reasoningEffort: requestParameters.effort,
-                                    documentFormat: requestParameters.documentFormat,
+                                    documentFormat: "aac-v2",
                                 },
-                                userContext: convertUserContext(
-                                    requestParameters.userContext,
-                                    requestParameters.documentFormat,
-                                ),
+                                userContext: convertUserContext(requestParameters.userContext),
                             },
                         },
                         {
@@ -723,10 +696,7 @@ class ServerSentEventsDataConverter extends TransformStream<
 /**
  * Convert SDK model user context (with ObjRef) to the API user context (with plain string IDs).
  */
-function convertUserContext(
-    userContext: IGenAIUserContext | undefined,
-    documentFormat: GenAIPublisherDocumentFormat,
-): AiSendMessageRequest["userContext"] {
+function convertUserContext(userContext: IGenAIUserContext | undefined): AiSendMessageRequest["userContext"] {
     if (!userContext) {
         return undefined;
     }
@@ -735,7 +705,9 @@ function convertUserContext(
         ...(userContext.view?.dashboard
             ? { dashboard: convertDashboardView(userContext.view.dashboard) }
             : {}),
-        ...convertPublisherDocumentViewOfFormat(userContext, documentFormat),
+        ...(userContext.view?.publisherDocumentV2
+            ? { document: convertPublisherDocumentViewV2(userContext.view.publisherDocumentV2) }
+            : {}),
     };
 
     return {
@@ -743,16 +715,6 @@ function convertUserContext(
         ...(Object.keys(view).length > 0 ? { view } : {}),
         ...convertReferencedObjects(userContext),
     } as AiSendMessageRequest["userContext"];
-}
-
-// The request carries the open document only in "aac-v2": a message in another format is sent without one.
-function convertPublisherDocumentViewOfFormat(
-    { view }: IGenAIUserContext,
-    documentFormat: GenAIPublisherDocumentFormat,
-): { document?: AiUserContextPublisherDocument } {
-    return documentFormat === "aac-v2" && view?.publisherDocumentV2
-        ? { document: convertPublisherDocumentViewV2(view.publisherDocumentV2) }
-        : {};
 }
 
 // The generated API client does not know `saveAsNewReason` yet: the regeneration of the client that brings

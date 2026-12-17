@@ -1292,7 +1292,7 @@ describe("getCustomizedConfiguration", () => {
             percentage: 55.55,
             series: {
                 chart: {
-                    yAxis: Array(axisNumber).fill({}),
+                    yAxis: new Array(axisNumber).fill({}),
                 },
                 yAxis: {
                     opposite,
@@ -1318,7 +1318,7 @@ describe("getCustomizedConfiguration", () => {
             ["single axis chart without 'Stack to 100%'", 1],
             ["dual axis chart without 'Stack to 100%'", 2],
         ])("should return number for %s", (_description: string, axisNumber: number) => {
-            const chartOptions = { type: VisualizationTypes.COLUMN, yAxes: Array(axisNumber).fill({}) };
+            const chartOptions = { type: VisualizationTypes.COLUMN, yAxes: new Array(axisNumber).fill({}) };
             const configuration = getCustomizedConfiguration(makeCtx({ chartOptions }));
             const formatter: any =
                 (configuration?.plotOptions?.bar?.dataLabels as PlotBarDataLabelsOptions)?.formatter ??
@@ -1336,7 +1336,10 @@ describe("getCustomizedConfiguration", () => {
         ])(
             "should return %s",
             (_description: string, opposite: boolean, axisNumber: number, expectation: string) => {
-                const chartOptions = { type: VisualizationTypes.COLUMN, yAxes: Array(axisNumber).fill({}) };
+                const chartOptions = {
+                    type: VisualizationTypes.COLUMN,
+                    yAxes: new Array(axisNumber).fill({}),
+                };
                 const config = { stackMeasuresToPercent: true };
                 const configuration = getCustomizedConfiguration(
                     makeCtx({ chartOptions, chartConfig: config }),

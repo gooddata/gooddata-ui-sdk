@@ -417,7 +417,7 @@ function declarativeVisToYaml(
 ) {
     const context = updateErrorContext(errorContext, {
         data: {
-            ...(errorContext?.data ?? {}),
+            ...(errorContext?.data as Record<string, unknown> | undefined),
             type: def.visualizationUrl,
         },
     });

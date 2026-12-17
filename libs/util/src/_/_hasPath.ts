@@ -61,7 +61,7 @@ export function _hasPath(
 
     while (++index < keys.length) {
         key = _toKey(keys[index]);
-        result = current != null && hasFunc(Object(current) as object, key);
+        result = current != null && hasFunc(new Object(current), key);
 
         if (!result) {
             break;

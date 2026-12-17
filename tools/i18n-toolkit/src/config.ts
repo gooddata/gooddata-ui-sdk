@@ -1,7 +1,7 @@
 // (C) 2021-2026 GoodData Corporation
 
-import { existsSync } from "fs";
-import path from "path";
+import { existsSync } from "node:fs";
+import path from "node:path";
 
 import { DefaultConfigFileNames, type ToolkitConfigFile, type ToolkitOptions } from "./data.js";
 import { fail, message } from "./utils/console.js";

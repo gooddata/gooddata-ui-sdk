@@ -122,32 +122,40 @@ const CustomSendButton: NonNullable<IGenAIAssistantSlots["SendButton"]> = ({ def
 );
 
 describe("user message submission", () => {
-    it.each(["default", "custom"])("keeps the %s send button disabled until agents load", (buttonType) => {
-        const store = makeStore(false);
-        store.dispatch(setAgentsAction({ agents: undefined }));
-        renderInput(store, buttonType === "custom" ? { SendButton: CustomSendButton } : undefined);
+    it.each([
+        ["default", "aria-disabled", "true"],
+        ["custom", "disabled", ""],
+    ])(
+        "keeps the %s send button disabled until agents load",
+        (buttonType, disabledAttribute, disabledValue) => {
+            const store = makeStore(false);
+            store.dispatch(setAgentsAction({ agents: undefined }));
+            renderInput(store, buttonType === "custom" ? { SendButton: CustomSendButton } : undefined);
 
-        const input = screen.getByRole("textbox");
-        fireEvent.change(input, { target: { value: "Show revenue" } });
-        const button = screen.getByRole("button", { name: buttonType === "custom" ? "Custom send" : "Send" });
-        expect(button).toBeDisabled();
+            const input = screen.getByRole("textbox");
+            fireEvent.change(input, { target: { value: "Show revenue" } });
+            const button = screen.getByRole("button", {
+                name: buttonType === "custom" ? "Custom send" : "Send",
+            });
+            expect(button).toHaveAttribute(disabledAttribute, disabledValue);
 
-        fireEvent.click(button);
-        expect(conversationMessagesSelector(store.getState())).toHaveLength(0);
-        expect(input).toHaveValue("Show revenue");
+            fireEvent.click(button);
+            expect(conversationMessagesSelector(store.getState())).toHaveLength(0);
+            expect(input).toHaveValue("Show revenue");
 
-        act(() => store.dispatch(setAgentsAction({ agents: [{ id: "agent-1", title: "Agent" }] })));
-        expect(button).toBeEnabled();
-        fireEvent.click(button);
+            act(() => store.dispatch(setAgentsAction({ agents: [{ id: "agent-1", title: "Agent" }] })));
+            expect(button).not.toHaveAttribute(disabledAttribute, disabledValue);
+            fireEvent.click(button);
 
-        expect(conversationMessagesSelector(store.getState())).toEqual([
-            expect.objectContaining({
-                role: "user",
-                content: expect.objectContaining({ text: "Show revenue" }),
-            }),
-        ]);
-        expect(input).toHaveValue("");
-    });
+            expect(conversationMessagesSelector(store.getState())).toEqual([
+                expect.objectContaining({
+                    role: "user",
+                    content: expect.objectContaining({ text: "Show revenue" }),
+                }),
+            ]);
+            expect(input).toHaveValue("");
+        },
+    );
 
     it.each(
         [".", "#", "+", "-", "(", ")", "[", "]", "\\", "\\#"].flatMap((character) =>
@@ -208,7 +216,10 @@ describe("SendButton slot", () => {
         const message = makeAssistantItem();
         act(() => store.dispatch(evaluateMessageAction({ message, conversationId: conversation.localId })));
         expect(screen.queryByRole("button", { name: "Generating" })).not.toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Stop response" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Stop response" })).not.toHaveAttribute(
+            "aria-disabled",
+            "true",
+        );
 
         act(() =>
             store.dispatch(
@@ -233,7 +244,10 @@ describe("SendButton slot", () => {
         });
 
         expect(screen.queryByRole("button", { name: "Send anyway" })).not.toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Stop response" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Stop response" })).not.toHaveAttribute(
+            "aria-disabled",
+            "true",
+        );
         expect(conversationMessagesSelector(store.getState())).toEqual(messagesBefore);
     });
 
@@ -270,7 +284,7 @@ describe("SendButton slot", () => {
             SendButton: ({ Default, defaultProps }) => <Default {...defaultProps} />,
         });
 
-        expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Send" })).toHaveAttribute("aria-disabled", "true");
         expect(screen.getByTestId("send_message")).toBeInTheDocument();
     });
 
@@ -278,10 +292,10 @@ describe("SendButton slot", () => {
         const store = makeStore();
         renderInput(store);
         const button = screen.getByRole("button", { name: "Send" });
-        expect(button).toBeDisabled();
+        expect(button).toHaveAttribute("aria-disabled", "true");
 
         fireEvent.change(screen.getByRole("textbox"), { target: { value: "Show revenue" } });
-        expect(button).toBeEnabled();
+        expect(button).not.toHaveAttribute("aria-disabled", "true");
         fireEvent.click(button);
         expect(conversationMessagesSelector(store.getState())).toHaveLength(1);
 
@@ -292,7 +306,10 @@ describe("SendButton slot", () => {
         );
         fireEvent.change(screen.getByRole("textbox"), { target: { value: "Next question" } });
         expect(button).not.toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Stop response" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Stop response" })).not.toHaveAttribute(
+            "aria-disabled",
+            "true",
+        );
         fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
         expect(conversationMessagesSelector(store.getState())).toHaveLength(2);
     });
@@ -324,7 +341,7 @@ describe("Stop response", () => {
             renderInput(store, { SendButton: CustomSendButton });
 
             const stop = screen.getByRole("button", { name: "Stop response" });
-            expect(stop).toBeEnabled();
+            expect(stop).not.toHaveAttribute("aria-disabled", "true");
             expect(stop).toHaveClass("gd-ui-kit-icon-button");
             expect(stop.tagName).toBe("BUTTON");
             expect(screen.queryByRole("button", { name: "Custom send" })).not.toBeInTheDocument();
@@ -383,7 +400,10 @@ describe("Stop response", () => {
         expect(fireEvent.keyDown(input, { key: "Escape" })).toBe(true);
 
         expect(dispatch).not.toHaveBeenCalled();
-        expect(screen.getByRole("button", { name: "Stop response" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Stop response" })).not.toHaveAttribute(
+            "aria-disabled",
+            "true",
+        );
         expect(input).toHaveValue("Next question");
         expect(input).toHaveFocus();
 

@@ -58,7 +58,7 @@ export function _findKey<T>(
     }
 
     const test = _baseIteratee(predicate) as (value: unknown, key: string, object: _AnyRecord) => unknown;
-    const iterable = Object(object) as _AnyRecord;
+    const iterable = new Object(object) as _AnyRecord;
 
     for (const key of _keys(object)) {
         if (test(iterable[key], key, iterable)) {

@@ -78,6 +78,7 @@ function addressedToSourceTab(action: Action, sourceTabLocalIdentifier: string |
     if (!sourceTabLocalIdentifier || !tabSyncRules.has(action.type)) {
         return action;
     }
+    // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
     if (tabsActions.addAttributeFilterDisplayForm.match(action)) {
         const { payload } = action;
         return "displayForm" in payload

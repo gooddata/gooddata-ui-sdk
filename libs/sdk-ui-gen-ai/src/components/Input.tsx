@@ -52,7 +52,7 @@ const msgs = defineMessages({
 
 const isMac =
     typeof navigator !== "undefined" &&
-    (navigator.platform.toUpperCase().indexOf("MAC") >= 0 || navigator.userAgent.includes("Macintosh"));
+    (navigator.platform.toUpperCase().includes("MAC") || navigator.userAgent.includes("Macintosh"));
 
 function InputComponent({ autofocus = false, canManage, canAnalyze, targetRef }: InputOwnProps) {
     const intl = useIntl();

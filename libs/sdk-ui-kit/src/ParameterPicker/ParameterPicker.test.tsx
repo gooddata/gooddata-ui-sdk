@@ -8,6 +8,8 @@ import { describe, expect, it, vi } from "vitest";
 import { type IParameterMetadataObject, idRef, objRefToString } from "@gooddata/sdk-model";
 import { withIntlForTest } from "@gooddata/sdk-ui";
 
+import { expectUnavailable } from "../../test/disabledButtonContract.test.utils.js";
+
 import { ParameterPicker } from "./ParameterPicker.js";
 
 const param = (id: string, title: string, tags: string[] = []): IParameterMetadataObject =>
@@ -138,7 +140,7 @@ describe("ParameterPicker", () => {
     it("disables Add until at least one parameter is selected", () => {
         const { container } = renderPicker({ parameters: [param("a", "Alpha")] });
         const add = container.querySelector<HTMLButtonElement>('[data-testid="parameter-picker-add"]')!;
-        expect(add.disabled).toBe(true);
+        expectUnavailable(add);
     });
 
     it("calls onCancel when Cancel is clicked", () => {

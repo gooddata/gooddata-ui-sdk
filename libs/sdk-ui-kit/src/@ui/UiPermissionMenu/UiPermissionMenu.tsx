@@ -27,6 +27,8 @@ const { b, e } = bem("gd-ui-kit-permission-menu");
  */
 export type PermissionMenuLevel = "VIEW" | "SHARE" | "EDIT";
 
+const PERMISSION_LEVELS: ReadonlyArray<PermissionMenuLevel> = ["EDIT", "SHARE", "VIEW"];
+
 const PERMISSION_LEVEL_MESSAGE: Record<PermissionMenuLevel, MessageDescriptor> = {
     EDIT: olpPermissionMessages.canEditAndShare,
     SHARE: olpPermissionMessages.canViewAndShare,
@@ -140,13 +142,18 @@ export function UiPermissionMenu({
 }: IUiPermissionMenuProps) {
     // Decided once here, so the popover width and the labels row can't disagree.
     const hasLabels = hasNonPrimaryLabelsChecklistItem(labels);
+    const focusRowId = useId();
     return (
         <UiPopover
             anchor={anchor}
+            // The target may be a disabled row: autofocus skips aria-disabled rows, so with no enabled
+            // row it would leave focus on the anchor.
+            initialFocus={focusRowId}
             anchorAccessibilityConfig={{ ariaHaspopup: "menu" }}
             width={hasLabels ? 200 : 180}
             content={({ onClose }) => (
                 <MenuBody
+                    focusRowId={focusRowId}
                     selectedLevel={selectedLevel}
                     onPermissionChange={onPermissionChange}
                     disabledLevels={disabledLevels}
@@ -169,6 +176,7 @@ export function UiPermissionMenu({
 }
 
 interface IMenuBodyProps {
+    focusRowId: string;
     selectedLevel?: PermissionMenuLevel;
     onPermissionChange: (level: PermissionMenuLevel) => void;
     disabledLevels?: ReadonlyArray<PermissionMenuLevel>;
@@ -188,6 +196,7 @@ interface IMenuBodyProps {
 }
 
 function MenuBody({
+    focusRowId,
     selectedLevel,
     onPermissionChange,
     disabledLevels,
@@ -233,11 +242,9 @@ function MenuBody({
         };
     };
 
-    const levelItems: IPermissionItem[] = [
-        levelItem("EDIT", intl.formatMessage(olpPermissionMessages.canEditAndShare)),
-        levelItem("SHARE", intl.formatMessage(olpPermissionMessages.canViewAndShare)),
-        levelItem("VIEW", intl.formatMessage(olpPermissionMessages.canView)),
-    ];
+    const levelItems = PERMISSION_LEVELS.map((level) =>
+        levelItem(level, intl.formatMessage(PERMISSION_LEVEL_MESSAGE[level])),
+    );
 
     const actionItems: IPermissionItem[] = [];
     if (hasLabels) {
@@ -260,6 +267,9 @@ function MenuBody({
             onClick: isRemoveDisabled ? () => {} : choose(onRemoveAccess),
         });
     }
+
+    const rows = [...levelItems, ...actionItems];
+    const focusRow = rows.find((item) => !item.disabled) ?? rows[0];
 
     const menuRef = useRef<HTMLDivElement>(null);
 
@@ -319,12 +329,18 @@ function MenuBody({
                 onKeyDown={handleKeyDown}
             >
                 {levelItems.map((item) => (
-                    <PermissionMenuItem key={item.key} item={item} selectedLevel={selectedLevel} />
+                    <PermissionMenuItem
+                        key={item.key}
+                        id={item === focusRow ? focusRowId : undefined}
+                        item={item}
+                        selectedLevel={selectedLevel}
+                    />
                 ))}
                 {actionItems.length > 0 ? <div className={e("divider")} role="separator" /> : null}
                 {actionItems.map((item) => (
                     <PermissionMenuItem
                         key={item.key}
+                        id={item === focusRow ? focusRowId : undefined}
                         item={item}
                         selectedLevel={selectedLevel}
                         // Returning from the checklist restores focus to the row that opened it.
@@ -337,13 +353,14 @@ function MenuBody({
 }
 
 interface IPermissionMenuItemProps {
+    id?: string;
     item: IPermissionItem;
     selectedLevel?: PermissionMenuLevel;
     /** Focus this row's button on mount — used to restore focus when returning from a drill-in. */
     autoFocus?: boolean;
 }
 
-function PermissionMenuItem({ item, selectedLevel, autoFocus }: IPermissionMenuItemProps) {
+function PermissionMenuItem({ id, item, selectedLevel, autoFocus }: IPermissionMenuItemProps) {
     // When this row opens as the drill-in return target, focus it as it mounts via
     // a callback ref — no effect, and it can't race the button's mount.
     const focusOnAttach = useCallback(
@@ -361,6 +378,7 @@ function PermissionMenuItem({ item, selectedLevel, autoFocus }: IPermissionMenuI
     const descriptionId = useId();
     const button = (
         <button
+            id={id}
             type="button"
             ref={focusOnAttach}
             role={isRadio ? "menuitemradio" : "menuitem"}

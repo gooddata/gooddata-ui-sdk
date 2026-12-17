@@ -1,7 +1,5 @@
 // (C) 2026 GoodData Corporation
 
-import { type YAMLMap } from "yaml";
-
 import { type DeclarativeFilterContext } from "@gooddata/api-client-tiger";
 import type { DashboardFilters } from "@gooddata/sdk-code-schemas/v1";
 import {
@@ -44,43 +42,6 @@ function refusePeriodFilters(filters: readonly StoredFilterContextItem[], errorC
             errorContext,
         );
     }
-}
-
-/**
- * A document holds its filters the way a dashboard's filter context does, so the same convertor writes
- * them; only the envelope it expects is put around them here.
- *
- * @internal
- */
-export function filtersToYaml(filters: FilterContextItem[] | undefined): YAMLMap | undefined {
-    if (!filters?.length) {
-        return undefined;
-    }
-    refusePeriodFilters(filters);
-    const { filters: written } = declarativeFilterContextToYaml(undefined, {
-        content: { filters: referencesAsWritten(filters), version: "2" },
-    } as DeclarativeFilterContext);
-    return written.items.length === 0 ? undefined : written;
-}
-
-/**
- * A document holds its filters the way a dashboard's filter context does, so they are written and read
- * back by the same convertor; only the envelope it expects is put around them here.
- *
- * @internal
- */
-export function filtersToDeclarative(filters: DashboardFilters | undefined): FilterContextItem[] | undefined {
-    if (filters === undefined) {
-        return undefined;
-    }
-    // The filter context the shared convertor builds around them is thrown away, so what it is
-    // named does not matter; only the filters inside it are what a document stores.
-    const { filterContext } = yamlFilterContextToDeclarative("report", filters, {
-        fullDatePeriods: "absolute",
-    });
-    const content = filterContext.content as IFilterContextDefinition | undefined;
-    refusePeriodFilters(content?.filters ?? []);
-    return content?.filters?.length ? referencesAsStored(content.filters) : undefined;
 }
 
 /**

@@ -32,7 +32,7 @@ describe("countItemsOnAxesInMdObject", () => {
                 title: "My Insight",
                 visualizationUrl: "vcId",
                 buckets: [
-                    { localIdentifier: BucketNames.VIEW, items: Array(2) },
+                    { localIdentifier: BucketNames.VIEW, items: new Array(2) },
                     { localIdentifier: BucketNames.MEASURES, items: createMeasures(["m1", "m2", "m3"]) },
                     {
                         localIdentifier: BucketNames.SECONDARY_MEASURES,
@@ -60,14 +60,14 @@ describe("countItemsOnAxes", () => {
                 title: "My Insight",
                 visualizationUrl: "vcId",
                 buckets: [
-                    { localIdentifier: BucketNames.VIEW, items: Array(2) },
+                    { localIdentifier: BucketNames.VIEW, items: new Array(2) },
                     { localIdentifier: BucketNames.MEASURES, items: createMeasures(["m1", "m2", "m3"]) },
                 ],
             },
         };
         const controls: IVisualizationProperties = {
             secondary_yaxis: {
-                measures: Array(1),
+                measures: new Array(1),
             },
         };
         const result = countItemsOnAxes("column", controls, insight);
@@ -87,14 +87,14 @@ describe("countItemsOnAxes", () => {
                 title: "My Insight",
                 visualizationUrl: "vcId",
                 buckets: [
-                    { localIdentifier: BucketNames.VIEW, items: Array(2) },
+                    { localIdentifier: BucketNames.VIEW, items: new Array(2) },
                     { localIdentifier: BucketNames.MEASURES, items: createMeasures(["m1", "m2", "m3"]) },
                 ],
             },
         };
         const controls: IVisualizationProperties = {
             secondary_xaxis: {
-                measures: Array(2),
+                measures: new Array(2),
             },
         };
         const result = countItemsOnAxes("bar", controls, insight);
@@ -114,7 +114,7 @@ describe("countItemsOnAxes", () => {
                 title: "My Insight",
                 visualizationUrl: "vcId",
                 buckets: [
-                    { localIdentifier: BucketNames.VIEW, items: Array(2) },
+                    { localIdentifier: BucketNames.VIEW, items: new Array(2) },
                     { localIdentifier: BucketNames.MEASURES, items: createMeasures(["m1", "m2", "m3"]) },
                     {
                         localIdentifier: BucketNames.SECONDARY_MEASURES,
@@ -126,7 +126,7 @@ describe("countItemsOnAxes", () => {
 
         const controls: IVisualizationProperties = {
             secondary_yaxis: {
-                measures: Array(4),
+                measures: new Array(4),
             },
         };
         const result = countItemsOnAxes("combo", controls, insight);

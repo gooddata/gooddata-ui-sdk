@@ -93,7 +93,7 @@ function unwrapCacheItemIdentifier(filterItem: IFilter): string {
     if (FilterBar.isAttributeFilter(filterItem) || FilterBar.isDateFilter(filterItem)) {
         return filterItem.cacheItemIdentifier;
     }
-    throw Error("filter items is neither attribute filter nor date filter");
+    throw new Error("filter items is neither attribute filter nor date filter");
 }
 
 describe("buckets_reducer", () => {

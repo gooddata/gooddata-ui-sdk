@@ -49,10 +49,17 @@ describe("UiButton tooltip variant text contrast", () => {
         expect(contrast(effective, bar)).toBeGreaterThanOrEqual(4.5);
     });
 
-    it("keeps disabled tooltip buttons dimmed", () => {
-        const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
-        const match = /\.gd-ui-kit-button--variant-tooltip:disabled\s*\{([^}]*)\}/.exec(stripped);
-        expect(match?.[1]).toMatch(/opacity:\s*0\.5/);
+    it("dims the content of a disabled tooltip button but not its focus ring", () => {
+        const button = ruleBody(
+            css,
+            ".gd-ui-kit-button--variant-tooltip:disabled, .gd-ui-kit-button--variant-tooltip.gd-ui-kit-button--isDisabled",
+        );
+        const content = ruleBody(
+            css,
+            ".gd-ui-kit-button--variant-tooltip:disabled > *, .gd-ui-kit-button--variant-tooltip.gd-ui-kit-button--isDisabled > *",
+        );
+        expect(button).not.toMatch(/opacity/);
+        expect(content).toMatch(/opacity:\s*0\.5/);
     });
 
     it("marks hover, focus and active without relying on opacity", () => {

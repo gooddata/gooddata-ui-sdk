@@ -354,7 +354,7 @@ describe("ConditionalFormattingSection — semantic layer inheritance", () => {
         // The disabled delete affordance (with its "disable it in the rule list" tooltip) is
         // actually reachable through the Section's own wiring here, not just a dialog unit test
         // that passes a mock `onDelete` the real semantic-row flow never supplies.
-        expect(screen.getByLabelText("Delete rule")).toBeDisabled();
+        expect(screen.getByLabelText("Delete rule")).toHaveAttribute("aria-disabled", "true");
     });
 
     it("keeps an open semantic dialog open (falls back to editable) when its semantic default disappears, instead of discarding it", async () => {

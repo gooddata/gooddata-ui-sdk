@@ -29,7 +29,7 @@ export function rowAttributeTemplate(table: TableFacade, props: Readonly<ICorePi
             if (
                 // params.data is undefined when rows are in loading state
                 params.data?.colSpan &&
-                AVAILABLE_TOTALS.find((item: string) => item === params.data[params.data.colSpan.headerKey])
+                AVAILABLE_TOTALS.includes(params.data[params.data.colSpan.headerKey])
             ) {
                 return params.data.colSpan.count;
             }
@@ -116,7 +116,7 @@ export function mixedHeadersTemplate(table: TableFacade, props: Readonly<ICorePi
             if (
                 // params.data is undefined when rows are in loading state
                 params.data?.colSpan &&
-                AVAILABLE_TOTALS.find((item: string) => item === params.data[params.data.colSpan.headerKey])
+                AVAILABLE_TOTALS.includes(params.data[params.data.colSpan.headerKey])
             ) {
                 return params.data.colSpan.count;
             }

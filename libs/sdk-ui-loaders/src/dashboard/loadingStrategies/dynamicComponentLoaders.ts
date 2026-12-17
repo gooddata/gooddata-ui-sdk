@@ -149,7 +149,7 @@ function addScriptTag(url: string): { element: HTMLScriptElement; promise: Promi
         element.src = url;
         element.type = "text/javascript";
         element.async = true;
-        if (url.match(/.mjs$/)) {
+        if (/\.mjs$/.test(url)) {
             element.type = "module";
         }
 

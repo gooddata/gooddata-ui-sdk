@@ -208,6 +208,36 @@ export interface IOrganizationConversationDetail extends IOrganizationConversati
         id: string;
         name?: string;
     };
+
+    /**
+     * Every agent asked in the conversation, in the order they were first asked. A name is undefined when it is
+     * not known.
+     */
+    agents: Array<{
+        id: string;
+        name?: string;
+    }>;
+
+    /**
+     * Dashboard or document open when the conversation started; undefined when it started elsewhere. The title
+     * is the one the object had then, and undefined when it is not known.
+     */
+    startedOn?: {
+        type: "dashboard" | "document";
+        id: string;
+        title?: string;
+    };
+
+    /**
+     * Time the conversation started, as an ISO 8601 date-time.
+     */
+    startedAt: string;
+
+    /**
+     * Feedback the user gave on the conversation's answers: mixed when some answers got positive and some
+     * negative feedback, undefined when no answer got any.
+     */
+    feedback?: "positive" | "negative" | "mixed";
 }
 
 /**
@@ -319,6 +349,24 @@ export interface IOrganizationConversationsService {
      * @returns promise of the items
      */
     getItems(id: string, options?: { signal?: AbortSignal }): Promise<IChatConversationItem[]>;
+
+    /**
+     * Adds a tag to a conversation of any user in the organization. Tags are seen only by organization admins.
+     *
+     * @param id - conversation ID
+     * @param tag - tag to add; the backend drops leading and trailing spaces
+     * @returns promise of the conversation's tags after the change
+     */
+    addTag(id: string, tag: string): Promise<string[]>;
+
+    /**
+     * Removes a tag from a conversation of any user in the organization.
+     *
+     * @param id - conversation ID
+     * @param tag - tag to remove
+     * @returns promise resolved once the tag is removed
+     */
+    removeTag(id: string, tag: string): Promise<void>;
 }
 
 /**

@@ -119,5 +119,5 @@ function getPermission(permissions: Array<TigerPermissionType>) {
 }
 
 function hasPermission(permissions: Array<TigerPermissionType>, need: TigerPermissionType) {
-    return permissions.indexOf(need) >= 0;
+    return permissions.includes(need);
 }

@@ -1,6 +1,7 @@
-// (C) 2021-2025 GoodData Corporation
-import * as path from "path";
-import { fileURLToPath } from "url";
+// (C) 2021-2026 GoodData Corporation
+
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { type TargetAppLanguage } from "./_base/types.js";
 

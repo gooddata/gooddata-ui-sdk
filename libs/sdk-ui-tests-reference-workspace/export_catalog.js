@@ -5,7 +5,7 @@
 Export identifiers of metadata objects to file current_reference_workspace_objects.ts
  */
 
-import { execSync } from "child_process";
+import { execSync } from "node:child_process";
 
 import { TIGER_FIXTURE_CATALOG } from "./constant.js";
 

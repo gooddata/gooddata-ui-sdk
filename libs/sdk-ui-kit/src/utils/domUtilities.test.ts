@@ -8,6 +8,7 @@ import {
     drawnElementRegion,
     elementRegion,
     getFocusableElements,
+    getInitialFocusElement,
     isElementTextInput,
     region,
     removeFromDom,
@@ -261,6 +262,14 @@ describe("getFocusableElements", () => {
         return getFocusableElements(host).focusableElements.map((element) => element.id);
     }
 
+    it("includes a disabled button that stays focusable", () => {
+        expect(
+            focusableIds(
+                '<button id="disabled" aria-disabled="true"></button><button id="enabled"></button>',
+            ),
+        ).toEqual(["disabled", "enabled"]);
+    });
+
     it("includes an editing host without tabindex although it reports a negative tabIndex", () => {
         const host = document.createElement("div");
         host.setAttribute("contenteditable", "true");
@@ -421,5 +430,34 @@ describe("drawnElementRegion", () => {
         drawnElementRegion(element);
 
         expect(element.getBoundingClientRect).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("getInitialFocusElement", () => {
+    const mounted: HTMLElement[] = [];
+
+    afterEach(() => {
+        mounted.splice(0).forEach((host) => host.remove());
+    });
+
+    function initialFocusId(html: string): string | undefined {
+        const host = document.createElement("div");
+        host.innerHTML = html;
+        document.body.appendChild(host);
+        mounted.push(host);
+
+        return getInitialFocusElement(host)?.id;
+    }
+
+    it("skips a disabled button", () => {
+        expect(
+            initialFocusId(
+                '<button id="disabled" aria-disabled="true"></button><button id="enabled"></button>',
+            ),
+        ).toBe("enabled");
+    });
+
+    it("finds nothing when every focusable element is disabled", () => {
+        expect(initialFocusId('<button id="disabled" aria-disabled="true"></button>')).toBeUndefined();
     });
 });

@@ -35,33 +35,44 @@ const tags = Object.fromEntries(maqlTokenTypes.map((type) => [type, Tag.define()
 export const maqlLanguage = StreamLanguage.define<Record<string, never>>({
     name: LANGUAGE,
     token(stream): MaqlTokenType | null {
+        // CodeMirror's stream.match() consumes the matched input, so RegExp#test() cannot replace it.
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^\{fact\/[^}]*\}/i)) {
             return "fact";
         }
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^\{metric\/[^}]*\}/i)) {
             return "metric";
         }
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^\{dataset\/[^}]*\}/i)) {
             return "dataset";
         }
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^\{(?:attribute|computed_attribute)\/[^}]*\}/i)) {
             return "attribute";
         }
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^\{label\/[^}]*\}/i)) {
             return "label";
         }
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^\{[^}]*\}/)) {
             return "variable";
         }
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^\w+/)) {
             return "keyword";
         }
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^"(?:[^"\\]|\\.)*"/)) {
             return "string";
         }
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^#[^\n]*/)) {
             return "comment";
         }
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
         if (stream.match(/^[()]/)) {
             return "bracket";
         }

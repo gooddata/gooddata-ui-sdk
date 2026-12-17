@@ -1,9 +1,9 @@
 // (C) 2019-2026 GoodData Corporation
 
-import * as fs from "fs";
-import type { ClientRequest, IncomingMessage, ServerResponse } from "http";
-import * as path from "path";
-import * as zlib from "zlib";
+import * as fs from "node:fs";
+import type { ClientRequest, IncomingMessage, ServerResponse } from "node:http";
+import * as path from "node:path";
+import * as zlib from "node:zlib";
 
 import react from "@vitejs/plugin-react";
 import { type ProxyOptions, type ServerOptions, defineConfig, loadEnv } from "vite";

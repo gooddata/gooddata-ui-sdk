@@ -393,10 +393,10 @@ describe("chartOptionsBuilder", () => {
                 'should validate with "dataTooLarge: %s" when category number is %s than default limit',
                 (_result: string, _operator: string, categoriesNum: number, expected: IValidationResult) => {
                     const data = {
-                        series: Array(1),
-                        categories: Array(categoriesNum).fill({
+                        series: new Array(1),
+                        categories: new Array(categoriesNum).fill({
                             name: "Month",
-                            categories: Array(31),
+                            categories: new Array(31),
                         }),
                     };
 

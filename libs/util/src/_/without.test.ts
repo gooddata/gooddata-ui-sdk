@@ -95,7 +95,7 @@ describe("without", () => {
             expect(_without(getArguments(1, 2, 2, 3) as unknown as number[], 2)).toEqual([1, 3]);
             expect(_without(new Uint8Array([1, 2, 3]), 2)).toEqual([1, 3]);
             expect(_without({ length: 2, 0: "a", 1: "b" }, "a")).toEqual(["b"]);
-            expect(_without(Object("abc") as unknown as string[], "a")).toEqual(["b", "c"]);
+            expect(_without(new Object("abc") as unknown as string[], "a")).toEqual(["b", "c"]);
             expect(_without({ length: 0 } as unknown as number[], 1)).toEqual([]);
             expect(_without({ length: -1, 0: "x" } as unknown as string[])).toEqual([]);
             expect(_without({ length: "2", 0: "a" } as unknown as string[], "a")).toEqual([]);

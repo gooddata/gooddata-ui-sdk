@@ -67,8 +67,6 @@ export {
     AiAssistantChatEventName,
     type KnownAiAssistantChatEventName,
     type IAiAssistantChatEvent,
-    type IAiAssistantPublisherDocumentDefinition,
-    isAiAssistantPublisherDocumentDefinition,
     type IAiAssistantDefinitionReceivedPayload,
     type IAiAssistantDefinitionReceivedChatEvent,
     isAiAssistantDefinitionReceivedChatEvent,

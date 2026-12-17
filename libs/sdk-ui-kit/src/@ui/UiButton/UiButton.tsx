@@ -24,6 +24,7 @@ import {
     type VariantTooltip,
 } from "../@types/variant.js";
 import { bem } from "../@utils/bem.js";
+import { useDisabledButton } from "../@utils/useDisabledButton.js";
 import { UiIcon } from "../UiIcon/UiIcon.js";
 
 /**
@@ -125,6 +126,12 @@ export const UiButton = forwardRef<HTMLButtonElement, IUiButtonProps>(
         const hasIconAfter = !!iconAfter;
 
         const testId = dataTestId || getGeneratedTestId(label, accessibilityConfig?.ariaLabel ?? "");
+        const isUnavailable = isDisabled === true || isPending === true;
+        const disabledButtonProps = useDisabledButton({
+            isDisabled: isUnavailable,
+            onClick,
+            onKeyDown,
+        });
 
         return (
             <button
@@ -139,13 +146,11 @@ export const UiButton = forwardRef<HTMLButtonElement, IUiButtonProps>(
                     hasIconBefore,
                     hasIconAfter,
                     isSelected: isSelected ?? false,
+                    isDisabled: isDisabled === true && isPending !== true,
                 })}
-                disabled={isPending ? false : isDisabled}
-                aria-disabled={isPending || undefined}
                 tabIndex={tabIndex}
-                autoFocus={autoFocus}
-                onClick={isPending ? (e) => e.preventDefault() : onClick}
-                onKeyDown={onKeyDown}
+                autoFocus={autoFocus && !isUnavailable}
+                {...disabledButtonProps}
                 data-id={dataId}
                 data-testid={testId}
                 {...accessibilityConfigToAttributes(accessibilityConfig)}

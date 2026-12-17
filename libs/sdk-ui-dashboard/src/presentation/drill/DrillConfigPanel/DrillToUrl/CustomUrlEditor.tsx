@@ -99,6 +99,7 @@ const createUrlLanguage = (rules: IFormattingRule[]) => {
         name: "customUrl",
         token: (stream: StringStream) => {
             for (const rule of rules) {
+                // oxlint-disable-next-line unicorn/prefer-regexp-test -- CodeMirror stream.match consumes input
                 if (stream.match(rule.regex)) {
                     return rule.token;
                 }

@@ -69,7 +69,7 @@ function convertMeasureDefinition(definition: IMeasureDefinitionType): MeasureDe
     } else if (isArithmeticMeasureDefinition(definition)) {
         return convertArithmeticMeasureDefinition(definition);
     } else {
-        throw Error("The measure definition is not supported: " + JSON.stringify(definition));
+        throw new Error("The measure definition is not supported: " + JSON.stringify(definition));
     }
 }
 

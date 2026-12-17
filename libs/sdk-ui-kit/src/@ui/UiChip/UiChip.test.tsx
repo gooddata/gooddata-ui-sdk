@@ -1,7 +1,10 @@
 // (C) 2026 GoodData Corporation
 
 import { render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+
+import { describeDisabledButtonContract } from "../../../test/disabledButtonContract.test.utils.js";
 
 import { UiChip } from "./UiChip.js";
 
@@ -82,4 +85,44 @@ describe("UiChip", () => {
         expect(screen.getByRole("button").style.width).toBe("150px");
         measure.mockRestore();
     });
+});
+
+describe("UiChip when locked", () => {
+    const renderInParent = (chip: { isDisabled?: boolean } = {}) => {
+        const onClick = vi.fn();
+        const onParentClick = vi.fn();
+        render(
+            <div onClick={onParentClick}>
+                <UiChip label="Table A" isLocked onClick={onClick} {...chip} />
+            </div>,
+        );
+        return { onClick, onParentClick, trigger: screen.getByRole("button", { name: "Table A" }) };
+    };
+
+    it("keeps a click on a locked, disabled chip from its handler and its ancestors", async () => {
+        const { onClick, onParentClick, trigger } = renderInParent({ isDisabled: true });
+
+        await userEvent.click(trigger);
+
+        expect(onClick).not.toHaveBeenCalled();
+        expect(onParentClick).not.toHaveBeenCalled();
+    });
+
+    it("marks a locked chip disabled, ignores its click and lets the click reach ancestors", async () => {
+        const { onClick, onParentClick, trigger } = renderInParent();
+
+        await userEvent.click(trigger);
+
+        expect(trigger).toHaveAttribute("aria-disabled", "true");
+        expect(onClick).not.toHaveBeenCalled();
+        expect(onParentClick).toHaveBeenCalledTimes(1);
+    });
+});
+
+describeDisabledButtonContract("UiChip", {
+    enabledAriaDisabled: "always",
+    disabledClassName: "gd-ui-kit-chip__trigger--isDisabled",
+    renderButton: ({ isDisabled, onClick }) => (
+        <UiChip label="Region" isDisabled={isDisabled} onClick={onClick} />
+    ),
 });

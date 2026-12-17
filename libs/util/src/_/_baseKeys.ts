@@ -44,7 +44,7 @@ import { _isPrototype } from "./_isPrototype.js";
  * @internal
  */
 export function _baseKeys(object: unknown): string[] {
-    const keys = Object.keys(Object(object) as object);
+    const keys = Object.keys(new Object(object));
 
     return _isPrototype(object) ? keys.filter((key) => key !== "constructor") : keys;
 }

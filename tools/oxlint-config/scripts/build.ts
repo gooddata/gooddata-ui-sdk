@@ -2,7 +2,7 @@
 
 // Build OxLint JSON configs
 
-import { writeFileSync } from "fs";
+import { writeFileSync } from "node:fs";
 
 import { type Rules } from "@gooddata/lint-config";
 

@@ -162,7 +162,7 @@ export function AttributeFilterConfiguration({
             return false;
         }
 
-        return parents.filter((parent) => parent.isSelected).length > 0;
+        return parents.some((parent) => parent.isSelected);
     }, [parents, supportsSingleSelectDependentFilters]);
 
     /** Preserves selection type across a temporary switch to single mode (single mode forces "list"). */

@@ -29,6 +29,7 @@ import {
 } from "../@types/variant.js";
 import { bem } from "../@utils/bem.js";
 import { getButtonIconSize } from "../@utils/size.js";
+import { useDisabledButton } from "../@utils/useDisabledButton.js";
 import { UiIcon } from "../UiIcon/UiIcon.js";
 
 /**
@@ -97,13 +98,19 @@ export const UiIconButtonRenderer = forwardRef<HTMLButtonElement, UiIconButtonRe
             onKeyDown,
             ariaAttributes,
             accessibilityConfig,
-            tabIndex,
+            tabIndex = 0,
             id,
         },
         ref,
     ) => {
         const iconSize = getButtonIconSize(size);
         const testId = dataTestId || `${simplifyText(label ?? "")}`;
+        const disabledButtonProps = useDisabledButton({
+            isDisabled: isDisabled === true,
+            isEnabledExplicitly: isDisabled === false,
+            onClick,
+            onKeyDown,
+        });
         return (
             <button
                 ref={ref}
@@ -113,14 +120,12 @@ export const UiIconButtonRenderer = forwardRef<HTMLButtonElement, UiIconButtonRe
                     variant,
                     active: isActive ?? false,
                     destructive: (variant === "tertiary" || variant === "bare") && (isDesctructive ?? false),
+                    isDisabled: isDisabled === true,
                 })}
                 id={id}
-                disabled={isDisabled}
-                onClick={onClick}
-                onKeyDown={onKeyDown}
+                {...disabledButtonProps}
                 data-id={dataId}
                 data-testid={testId}
-                aria-disabled={isDisabled}
                 aria-label={label}
                 tabIndex={tabIndex}
                 {...accessibilityConfigToAttributes(accessibilityConfig)}

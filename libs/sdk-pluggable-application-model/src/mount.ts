@@ -5,7 +5,6 @@ import {
     type IDashboard,
     type IGenAIUserContext,
     type IInsight,
-    type IPublisherDocumentDefinitionV1,
     type IPublisherDocumentDefinitionV2,
 } from "@gooddata/sdk-model";
 
@@ -525,81 +524,9 @@ export interface IAiAssistantChatEvent {
 }
 
 /**
- * A document version the host assistant drafted, carried by a {@link (AiAssistantChatEventName:variable).DEFINITION_RECEIVED}
- * event whose `definitionType` is `"publisherDocument"`.
- *
- * @remarks
- * The assistant writes these fields and the editor applies the version from them, so both type them
- * from here.
- *
- * @alpha
- */
-export interface IAiAssistantPublisherDocumentDefinition {
-    /**
-     * The whole document version.
-     */
-    readonly publisherDocument: IPublisherDocumentDefinitionV1;
-
-    /**
-     * Name of the document version in the conversation, the one its save is recorded under.
-     */
-    readonly documentRef?: string;
-
-    /**
-     * Name of the document version this one reworks.
-     */
-    readonly refines?: string;
-
-    /**
-     * Whether the version was written from the document open in the editor.
-     */
-    readonly reworksOpenDocument?: boolean;
-
-    /**
-     * Identifier of the saved document this version edits.
-     */
-    readonly baseDocumentId?: string;
-}
-
-/**
- * Type guard for the fields of {@link IAiAssistantPublisherDocumentDefinition}.
- *
- * @remarks
- * The document itself stays `unknown`: whoever applies it validates it.
- *
- * @alpha
- */
-export function isAiAssistantPublisherDocumentDefinition(obj: unknown): obj is Omit<
-    IAiAssistantPublisherDocumentDefinition,
-    "publisherDocument"
-> & {
-    readonly publisherDocument: unknown;
-} {
-    if (typeof obj !== "object" || obj === null) {
-        return false;
-    }
-    const { publisherDocument, documentRef, refines, reworksOpenDocument, baseDocumentId } = obj as {
-        [key in keyof IAiAssistantPublisherDocumentDefinition]?: unknown;
-    };
-    return (
-        typeof publisherDocument === "object" &&
-        publisherDocument !== null &&
-        !Array.isArray(publisherDocument) &&
-        (documentRef === undefined || typeof documentRef === "string") &&
-        (refines === undefined || typeof refines === "string") &&
-        (reworksOpenDocument === undefined || typeof reworksOpenDocument === "boolean") &&
-        (baseDocumentId === undefined || typeof baseDocumentId === "string")
-    );
-}
-
-/**
  * A document version of Publisher content v2 the host assistant drafted, carried by a
  * {@link (AiAssistantChatEventName:variable).DEFINITION_RECEIVED} event whose `definitionType` is
  * `"publisherDocumentV2"`.
- *
- * @remarks
- * The document is in `publisherDocumentV2`, not `publisherDocument`, so one event can type both
- * versions' fields.
  *
  * @alpha
  */
@@ -695,20 +622,14 @@ function isSavedInsightMapping(entry: unknown): boolean {
  *
  * @remarks
  * `definitionType` says which of the optional members carries the draft: `dashboard` (with its
- * `insights`) for `"dashboard"`, the {@link IAiAssistantPublisherDocumentDefinition} fields for
- * `"publisherDocument"`, the {@link IAiAssistantPublisherDocumentDefinitionV2} fields for
+ * `insights`) for `"dashboard"`, the {@link IAiAssistantPublisherDocumentDefinitionV2} fields for
  * `"publisherDocumentV2"`. A `"visualization"` or `"alert"` draft is carried in the chat's own
  * members beyond this type.
  *
  * @alpha
  */
 export type IAiAssistantDefinitionReceivedPayload = {
-    readonly definitionType:
-        | "dashboard"
-        | "visualization"
-        | "publisherDocument"
-        | "publisherDocumentV2"
-        | "alert";
+    readonly definitionType: "dashboard" | "visualization" | "publisherDocumentV2" | "alert";
     /**
      * Identifier of the item that holds the draft: the streamed interaction id for a live response,
      * or the stored conversation item id for a history replay.
@@ -741,8 +662,7 @@ export type IAiAssistantDefinitionReceivedPayload = {
      * An empty array means there are none.
      */
     readonly insights?: IInsight[];
-} & Partial<IAiAssistantPublisherDocumentDefinition> &
-    Partial<Pick<IAiAssistantPublisherDocumentDefinitionV2, "publisherDocumentV2">>;
+} & Partial<IAiAssistantPublisherDocumentDefinitionV2>;
 
 /**
  * Chat event carrying an object the assistant drafted.
@@ -774,7 +694,6 @@ export function isAiAssistantDefinitionReceivedChatEvent(
     return (
         (definitionType === "dashboard" ||
             definitionType === "visualization" ||
-            definitionType === "publisherDocument" ||
             definitionType === "publisherDocumentV2" ||
             definitionType === "alert") &&
         typeof itemId === "string" &&
@@ -860,11 +779,6 @@ export interface IAiAssistantPublisherDocumentSavedAppEvent extends IAiAssistant
          */
         readonly savedDocumentId: string;
         /**
-         * Publisher content version of the saved draft, which decides where the conversation records the
-         * save. Omitted by applications that predate it.
-         */
-        readonly format?: "aac-v1" | "aac-v2";
-        /**
          * Draft insights the save created, so the conversation does not offer them as new again.
          */
         readonly savedInsights?: ReadonlyArray<{
@@ -885,13 +799,12 @@ export function isAiAssistantPublisherDocumentSavedAppEvent(
     if (event.name !== AiAssistantAppEventName.PUBLISHER_DOCUMENT_SAVED) {
         return false;
     }
-    const { conversationId, itemId, documentRef, savedDocumentId, format, savedInsights } = event.payload;
+    const { conversationId, itemId, documentRef, savedDocumentId, savedInsights } = event.payload;
     return (
         typeof conversationId === "string" &&
         typeof itemId === "string" &&
         (documentRef === undefined || typeof documentRef === "string") &&
         typeof savedDocumentId === "string" &&
-        (format === undefined || format === "aac-v1" || format === "aac-v2") &&
         (savedInsights === undefined ||
             (Array.isArray(savedInsights) && savedInsights.every(isSavedInsightMapping)))
     );

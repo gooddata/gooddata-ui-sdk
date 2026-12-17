@@ -118,7 +118,7 @@ export class PluggableRepeater extends AbstractPluggableVisualization {
 
         newReferencePoint = configRepeaterBuckets(newReferencePoint);
         newReferencePoint = setRepeaterUiConfig(newReferencePoint, this.intl);
-        return Promise.resolve(sanitizeFilters(newReferencePoint, referencePointCloned));
+        return sanitizeFilters(newReferencePoint, referencePointCloned);
     };
 
     public getExecution(

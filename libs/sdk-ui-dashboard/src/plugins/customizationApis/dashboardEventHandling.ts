@@ -149,7 +149,7 @@ export class DefaultDashboardEventHandling implements IDashboardEventHandling {
     };
 
     public addCustomEventHandler = (handler: DashboardEventHandler): IDashboardEventHandling => {
-        if (this.handlers.findIndex(sameHandlerPredicateFactory(handler)) > -1) {
+        if (this.handlers.some(sameHandlerPredicateFactory(handler))) {
             console.warn(`Attempting double-registration of the same handler ${handler}. Ignoring.`);
 
             return this;
@@ -215,7 +215,7 @@ export class DefaultDashboardEventHandling implements IDashboardEventHandling {
     };
 
     public subscribeToStateChanges = (callback: DashboardStateChangeCallback): IDashboardEventHandling => {
-        if (this.stateChangesChain.findIndex((fn) => fn === callback) > -1) {
+        if (this.stateChangesChain.includes(callback)) {
             console.warn(
                 `Attempting double-subscription of the same state change callback ${callback}. Ignoring.`,
             );

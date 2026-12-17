@@ -1,7 +1,7 @@
 // (C) 2007-2026 GoodData Corporation
 
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 
 import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
 import { idRef } from "@gooddata/sdk-model";
@@ -76,9 +76,10 @@ export class DashboardRecording implements IRecording {
 
         const ref = idRef(this.dashboardId);
 
-        const [dashboardWithReferences] = await Promise.all([
-            backend.workspace(workspace).dashboards().getDashboardWithReferences(ref),
-        ]);
+        const dashboardWithReferences = await backend
+            .workspace(workspace)
+            .dashboards()
+            .getDashboardWithReferences(ref);
 
         if (!fs.existsSync(this.directory)) {
             fs.mkdirSync(this.directory, { recursive: true });

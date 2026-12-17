@@ -9,8 +9,8 @@
 // Local dev:  `vite build --watch` and `vite preview` (see the `dev` script). Day-to-day development
 //             is faster in the sibling harness/, which imports the module source directly.
 //
-import { readFileSync } from "fs";
-import { join, resolve } from "path";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 import { federation } from "@module-federation/vite";
 import react from "@vitejs/plugin-react";

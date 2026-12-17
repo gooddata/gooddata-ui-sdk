@@ -44,7 +44,7 @@
  */
 export function _getRawTag(value: unknown): string {
     const target = value as { [Symbol.toStringTag]?: unknown };
-    const isOwn = Object.hasOwn(Object(value) as object, Symbol.toStringTag);
+    const isOwn = Object.hasOwn(new Object(value), Symbol.toStringTag);
     const tag = target[Symbol.toStringTag];
 
     let unmasked = false;

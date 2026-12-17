@@ -6,16 +6,12 @@ import cx from "classnames";
 import { useIntl } from "react-intl";
 import { useSelector } from "react-redux";
 
+import { type IChatConversationPublisherDocumentContentV2 } from "@gooddata/sdk-backend-spi";
 import { useWorkspaceStrict } from "@gooddata/sdk-ui";
 import { UiButton, UiIcon, UiTooltip } from "@gooddata/sdk-ui-kit";
 
 import type { IChatConversationLocalItem } from "../../../model.js";
-import {
-    PUBLISHER_DOCUMENT_FORMAT,
-    type PublisherDocumentPart,
-    publisherDocumentPartFormat,
-    summarizePublisherDocument,
-} from "../../../publisherDocumentPart.js";
+import { summarizePublisherDocument } from "../../../publisherDocumentPart.js";
 import {
     isPreviewSelector,
     openPublisherDocumentV2IdSelector,
@@ -31,7 +27,7 @@ import { useConfig } from "../../ConfigContext.js";
 
 export type ConversationPublisherDocumentContentProps = {
     message: IChatConversationLocalItem;
-    part: PublisherDocumentPart;
+    part: IChatConversationPublisherDocumentContentV2;
     className?: string;
 };
 
@@ -53,21 +49,13 @@ export function ConversationPublisherDocumentContent({
         return null;
     }
 
-    // gen-ai answers a draft that no longer resolves with an empty report part, whatever its version.
+    // gen-ai answers a draft that no longer resolves with an empty document part.
     const weekStart = settings.weekStart === "Monday" ? "Monday" : "Sunday";
     const summary = summarizePublisherDocument(part, weekStart);
     if (!summary) {
         return (
             <div className="gd-gen-ai-chat__conversation__item__content--error">
                 {intl.formatMessage({ id: "gd.gen-ai.publisherDocument.unavailable" })}
-            </div>
-        );
-    }
-    const format = publisherDocumentPartFormat(part);
-    if (format !== PUBLISHER_DOCUMENT_FORMAT) {
-        return (
-            <div className="gd-gen-ai-chat__conversation__item__content--error">
-                {intl.formatMessage({ id: "gd.gen-ai.publisherDocument.previousVersion" })}
             </div>
         );
     }
@@ -87,7 +75,6 @@ export function ConversationPublisherDocumentContent({
                   baseDocumentId,
                   conversationId,
                   itemId: message.id,
-                  format,
               })
             : undefined;
     // The card only opens the version: a change to the document in the editor is applied there by the editor.

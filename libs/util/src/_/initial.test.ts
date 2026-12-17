@@ -79,7 +79,7 @@ describe("initial", () => {
             expect(_initial("" as unknown as string[])).toEqual([]);
             expect(_initial("héllo" as unknown as string[])).toEqual(["h", "é", "l", "l"]);
             expect(_initial("ab😀" as unknown as string[])).toEqual(["a", "b", "\ud83d"]);
-            expect(_initial(Object("abc") as unknown as string[])).toEqual(["a", "b"]);
+            expect(_initial(new Object("abc") as unknown as string[])).toEqual(["a", "b"]);
         });
 
         it("accepts array-like objects, typed arrays and arguments objects, returning a plain array", () => {
@@ -116,7 +116,7 @@ describe("initial", () => {
             expect(_initial(new Map([[1, 2]]) as unknown as number[])).toEqual([]);
             expect(_initial(5 as unknown as number[])).toEqual([]);
             expect(_initial(true as unknown as number[])).toEqual([]);
-            expect(_initial(Object(3) as unknown as number[])).toEqual([]);
+            expect(_initial(new Object(3) as unknown as number[])).toEqual([]);
             expect(_initial(new Date(0) as unknown as number[])).toEqual([]);
             expect(_initial((() => 1) as unknown as number[])).toEqual([]);
         });

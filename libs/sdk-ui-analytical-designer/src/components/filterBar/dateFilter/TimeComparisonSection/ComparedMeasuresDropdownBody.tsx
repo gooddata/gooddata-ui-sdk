@@ -39,7 +39,7 @@ export const ComparedMeasuresDropdownBody = memo(function ComparedMeasuresDropdo
     }, [onClose]);
 
     const isMeasureSelected = useCallback(
-        (measure: IComparedMeasure) => selectedMeasures.indexOf(measure.localIdentifier) > -1,
+        (measure: IComparedMeasure) => selectedMeasures.includes(measure.localIdentifier),
         [selectedMeasures],
     );
 

@@ -1,5 +1,6 @@
-// (C) 2024-2025 GoodData Corporation
-import fs from "fs";
+// (C) 2024-2026 GoodData Corporation
+
+import fs from "node:fs";
 
 import { sync } from "glob";
 

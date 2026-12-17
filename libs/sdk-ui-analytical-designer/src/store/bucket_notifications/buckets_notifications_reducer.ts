@@ -64,6 +64,7 @@ export const bucketNotificationsLeafReducer = (
     action: BucketNotificationsAction,
 ): IBucketNotificationsState => {
     for (const event of BUCKETS_OPERATION_NOTIFICATION_WRITERS) {
+        // oxlint-disable-next-line unicorn/prefer-regexp-test -- RTK action matcher, not String#match
         if (event.match(action as never)) {
             // `match` is the runtime proof; TS cannot carry a type predicate through a loop over a
             // union of creators. Every event has a LITERAL type string, so the domain action and

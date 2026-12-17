@@ -78,7 +78,7 @@ describe("stickyRowHandler", () => {
         );
 
         methodNames.forEach((propName) => {
-            const shouldHaveBeenCalled = exceptMethodNames.indexOf(propName) >= 0;
+            const shouldHaveBeenCalled = exceptMethodNames.includes(propName);
             const hasBeenCalled = obj[propName].mock.calls.length > 0;
 
             expect({ method: propName, hasBeenCalled }).toEqual({

@@ -3,7 +3,9 @@
 import { createRef } from "react";
 
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+
+import { describeDisabledButtonContract } from "../../../test/disabledButtonContract.test.utils.js";
 
 import { UiControlButton } from "./UiControlButton.js";
 
@@ -93,11 +95,28 @@ describe("UiControlButton", () => {
         expect(onClick).not.toHaveBeenCalled();
     });
 
-    it("stops Enter/Space propagation so wrappers do not toggle a second time", () => {
+    it("lets a click while disabled reach a document listener, such as an open overlay's outside click", () => {
+        const onClick = vi.fn();
+        const onDocumentClick = vi.fn();
+        document.addEventListener("click", onDocumentClick);
+        onTestFinished(() => document.removeEventListener("click", onDocumentClick));
+        render(<UiControlButton title="T" disabled onClick={onClick} />);
+
+        const isNotCancelled = fireEvent.click(screen.getByRole("button"));
+
+        expect(isNotCancelled).toBe(true);
+        expect(onDocumentClick).toHaveBeenCalledTimes(1);
+        expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ["enabled", false],
+        ["disabled", true],
+    ])("stops Enter/Space propagation so wrappers do not toggle a second time while %s", (_, disabled) => {
         const wrapperKeyDown = vi.fn();
         render(
             <div onKeyDown={wrapperKeyDown}>
-                <UiControlButton title="T" onClick={vi.fn()} />
+                <UiControlButton title="T" disabled={disabled} onClick={vi.fn()} />
             </div>,
         );
         const button = screen.getByRole("button");
@@ -254,4 +273,14 @@ describe("UiControlButton", () => {
         rerender(<UiControlButton title="T" subtitle="= 25" hideChevron />);
         expect(button.className).toMatch(/gd-ui-kit-control-button--hideChevron/);
     });
+});
+
+describeDisabledButtonContract("UiControlButton", {
+    enabledAriaDisabled: "follows-prop",
+    disabledClassName: "gd-ui-kit-control-button--disabled",
+    renderButton: ({ isDisabled, onClick }) => (
+        <UiControlButton title="Region" disabled={isDisabled} onClick={onClick} />
+    ),
+    canSubmit: false,
+    propagatesDisabledClick: true,
 });

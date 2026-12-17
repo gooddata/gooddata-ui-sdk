@@ -106,7 +106,7 @@ describe("escapeRegExp", () => {
             expect(_escapeRegExp([".", "*"] as unknown as string)).toBe("\\.,\\*");
             expect(_escapeRegExp([null, undefined] as unknown as string)).toBe("null,undefined");
             expect(_escapeRegExp({ toString: () => ".*" } as unknown as string)).toBe("\\.\\*");
-            expect(_escapeRegExp(Object("(x)") as unknown as string)).toBe("\\(x\\)");
+            expect(_escapeRegExp(new Object("(x)") as unknown as string)).toBe("\\(x\\)");
             expect(_escapeRegExp(Symbol(".") as unknown as string)).toBe("Symbol\\(\\.\\)");
             expect(_escapeRegExp(/a.b/g as unknown as string)).toBe("/a\\.b/g");
             expect(_escapeRegExp({} as unknown as string)).toBe("\\[object Object\\]");

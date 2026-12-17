@@ -1,9 +1,11 @@
 // (C) 2026 GoodData Corporation
 
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { describeDisabledButtonContract } from "../../../test/disabledButtonContract.test.utils.js";
 import { render } from "../../../test/render.js";
+import { UiToolbar } from "../UiToolbar/UiToolbar.js";
 import { UiToolbarColorSwatch } from "../UiToolbarColorSwatch/UiToolbarColorSwatch.js";
 
 import { UiToolbarIconButton } from "./UiToolbarIconButton.js";
@@ -61,4 +63,35 @@ describe("UiToolbarIconButton", () => {
         expect(await screen.findByText(expected)).toBeInTheDocument();
         expect(button).toHaveAccessibleName("Add");
     });
+
+    it("shows its tooltip on keyboard focus and on hover while disabled", async () => {
+        const { user } = render(
+            <>
+                <input aria-label="Before" />
+                <UiToolbarIconButton icon="plus" label="Add" tooltip="Nothing to add yet" isDisabled />
+            </>,
+        );
+
+        await user.click(screen.getByRole("textbox"));
+        await user.tab();
+        expect(await screen.findByText("Nothing to add yet")).toBeInTheDocument();
+
+        await user.keyboard("{Escape}");
+        await waitFor(() => expect(screen.queryByText("Nothing to add yet")).toBeNull());
+
+        await user.click(screen.getByRole("textbox"));
+        await user.hover(screen.getByRole("button", { name: "Add" }));
+        expect(await screen.findByText("Nothing to add yet")).toBeInTheDocument();
+    });
+});
+
+describeDisabledButtonContract("UiToolbarIconButton in a toolbar", {
+    enabledAriaDisabled: "never",
+    renderButton: ({ isDisabled, onClick }) => (
+        <UiToolbar accessibilityConfig={{ ariaLabel: "Formatting" }}>
+            <UiToolbarIconButton icon="trash" label="Delete" isDisabled={isDisabled} onClick={onClick} />
+        </UiToolbar>
+    ),
+    hasOwnTooltip: true,
+    canSubmit: false,
 });

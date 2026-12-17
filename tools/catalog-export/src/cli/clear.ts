@@ -1,5 +1,6 @@
-// (C) 2007-2020 GoodData Corporation
-import * as readline from "readline";
+// (C) 2007-2026 GoodData Corporation
+
+import * as readline from "node:readline";
 
 export function clearTerminal(clr: boolean = true): void {
     if (clr) {

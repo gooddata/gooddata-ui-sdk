@@ -14,7 +14,6 @@ import { DashboardSelectorEvaluator } from '@gooddata/sdk-ui-dashboard';
 import { EnhancedStore } from '@reduxjs/toolkit';
 import { GenAIChatEffort } from '@gooddata/sdk-model';
 import { GenAIObjectType } from '@gooddata/sdk-model';
-import { GenAIPublisherDocumentFormat } from '@gooddata/sdk-backend-spi';
 import { GoodDataSdkError } from '@gooddata/sdk-ui';
 import { IAiAssistantDefinitionReceivedPayload } from '@gooddata/sdk-pluggable-application-model';
 import { IAlertProposal } from '@gooddata/sdk-backend-spi';
@@ -1256,7 +1255,6 @@ conversationId: string;
 itemId: string;
 documentRef?: string;
 savedDocumentId: string;
-format?: GenAIPublisherDocumentFormat;
 savedInsights?: ReadonlyArray<{
 originalInsightId: string;
 savedInsightId: string;

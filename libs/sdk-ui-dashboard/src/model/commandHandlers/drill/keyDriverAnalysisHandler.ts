@@ -186,7 +186,7 @@ function mergeFilters(
     attributeFilters: DashboardAttributeFilterItem[],
 ): DashboardAttributeFilterItem[] {
     const unusedFilters = intersectionFilters.filter((filter) => {
-        return !attributeFilters.find((f) =>
+        return !attributeFilters.some((f) =>
             areObjRefsEqual(dashboardAttributeFilterItemDisplayForm(f), filter.attributeFilter.displayForm),
         );
     });

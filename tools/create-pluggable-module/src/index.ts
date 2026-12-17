@@ -3,8 +3,8 @@
 
 // oxlint-disable no-barrel-files/no-barrel-files -- this file IS the package's curated public surface
 
-import { realpathSync } from "fs";
-import { fileURLToPath } from "url";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 import { runProfile, runProfileWithAnswers } from "./engine/runProfile.js";
 import { clientProfile } from "./profiles/client.js";

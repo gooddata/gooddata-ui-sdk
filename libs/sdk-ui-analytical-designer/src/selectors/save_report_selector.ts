@@ -380,8 +380,7 @@ export const isUsedOutsideSourceDashboard = createSelector(
     getInsightUsageInDocumentsSelector,
     getSourceDashboardId,
     (usages, documents, sourceDashboardId) => {
-        const isUsedOnOtherDashboard =
-            usages.allDashboards.filter((usage) => usage.id != sourceDashboardId).length > 0;
+        const isUsedOnOtherDashboard = usages.allDashboards.some((usage) => usage.id != sourceDashboardId);
         return isUsedOnOtherDashboard || documents.allDocumentsCount > 0;
     },
 );

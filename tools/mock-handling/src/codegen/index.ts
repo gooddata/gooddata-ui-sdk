@@ -1,7 +1,7 @@
 // (C) 2007-2026 GoodData Corporation
 
-import { writeFileSync } from "fs";
-import { join } from "path";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { _groupBy } from "@gooddata/util";
 

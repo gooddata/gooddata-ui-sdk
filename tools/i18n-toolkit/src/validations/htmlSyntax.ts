@@ -1,4 +1,4 @@
-// (C) 2021-2025 GoodData Corporation
+// (C) 2021-2026 GoodData Corporation
 
 import { HtmlValidate } from "html-validate";
 
@@ -31,7 +31,7 @@ export async function getHtmlSyntaxCheck(
         Object.entries(content).forEach(([key, item]) => {
             const value = typeof item === "object" ? item.text : item;
 
-            if (!value.match(htmlRegex)) {
+            if (!htmlRegex.test(value)) {
                 return;
             }
 

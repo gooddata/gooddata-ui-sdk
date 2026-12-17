@@ -8,6 +8,7 @@ import { type IAccessibilityConfigBase } from "../../typings/accessibility.js";
 import { accessibilityConfigToAttributes } from "../../typings/utilities.js";
 import { type IconType } from "../@types/icon.js";
 import { bem } from "../@utils/bem.js";
+import { useDisabledButton } from "../@utils/useDisabledButton.js";
 import { UiIcon } from "../UiIcon/UiIcon.js";
 
 /**
@@ -124,7 +125,7 @@ export const UiPaginationButton = forwardRef<HTMLButtonElement, IUiPaginationBut
             onKeyDown,
             dataId,
             dataTestId,
-            tabIndex,
+            tabIndex = 0,
             id,
             accessibilityConfig,
         },
@@ -132,18 +133,21 @@ export const UiPaginationButton = forwardRef<HTMLButtonElement, IUiPaginationBut
     ) => {
         const icon = ICON_MAP[direction];
         const testId = dataTestId ?? `pagination-button-${simplifyText(label)}`;
+        const disabledButtonProps = useDisabledButton({
+            isDisabled: isDisabled === true,
+            isEnabledExplicitly: isDisabled === false,
+            onClick,
+            onKeyDown,
+        });
 
         return (
             <button
                 ref={ref}
-                className={b({ size, isActive: isActive ?? false })}
+                className={b({ size, isActive: isActive ?? false, isDisabled: isDisabled === true })}
                 id={id}
-                disabled={isDisabled}
-                onClick={onClick}
-                onKeyDown={onKeyDown}
+                {...disabledButtonProps}
                 data-id={dataId}
                 data-testid={testId}
-                aria-disabled={isDisabled}
                 aria-label={label}
                 tabIndex={tabIndex}
                 type="button"

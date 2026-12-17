@@ -1,6 +1,6 @@
 // (C) 2021-2026 GoodData Corporation
 
-import * as process from "process";
+import * as process from "node:process";
 
 import { type Connection, ProposedFeatures, createConnection } from "vscode-languageserver/node.js";
 

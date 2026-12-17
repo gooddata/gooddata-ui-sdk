@@ -258,15 +258,15 @@ describe("clone", () => {
         });
 
         it("clones boxed primitives, except a boxed bigint which lodash cannot clone", () => {
-            expect(_clone(Object(1))).toEqual(Object(1));
-            expect(_clone(Object("ab"))).toEqual(Object("ab"));
-            expect(_clone(Object(false))).toEqual(Object(false));
-            expect(_clone(Object(10n))).toEqual({});
-            expect(_clone(Object(1))).not.toBe(Object(1));
+            expect(_clone(new Object(1))).toEqual(new Object(1));
+            expect(_clone(new Object("ab"))).toEqual(new Object("ab"));
+            expect(_clone(new Object(false))).toEqual(new Object(false));
+            expect(_clone(new Object(10n))).toEqual({});
+            expect(_clone(new Object(1))).not.toBe(new Object(1));
 
             const symbol = Symbol("s");
 
-            expect(_clone(Object(symbol)).valueOf()).toBe(symbol);
+            expect(_clone(new Object(symbol)).valueOf()).toBe(symbol);
         });
 
         it("creates typed array and data views on the same buffer, but copies array buffers", () => {

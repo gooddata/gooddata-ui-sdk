@@ -1,7 +1,7 @@
 // (C) 2026 GoodData Corporation
 
 // boxed primitives are used on purpose: lodash treats them as equal to their primitive counterparts
-/* oxlint-disable sonarjs/no-primitive-wrappers */
+/* oxlint-disable sonarjs/no-primitive-wrappers, unicorn/new-for-builtins */
 
 import { describe, expect, it } from "vitest";
 
@@ -66,8 +66,8 @@ describe("isEqual", () => {
             ["boxed string and primitive", new String("a"), "a", true],
             ["two boxed booleans", new Boolean(true), new Boolean(true), true],
             ["boxed boolean and primitive", new Boolean(true), true, true],
-            ["two boxed symbols", Object(sym), Object(sym), true],
-            ["boxed symbol and primitive", Object(sym), sym, true],
+            ["two boxed symbols", new Object(sym), new Object(sym), true],
+            ["boxed symbol and primitive", new Object(sym), sym, true],
         ]);
     });
 

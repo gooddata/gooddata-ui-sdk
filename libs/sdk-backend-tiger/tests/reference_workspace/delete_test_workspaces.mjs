@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // (C) 2022-2026 GoodData Corporation
 
-import fs from "fs";
+import fs from "node:fs";
 
 import dotenv from "dotenv";
 
@@ -31,7 +31,7 @@ async function main() {
         const envFileContent = fs.readFileSync(envFilePath, "utf-8");
         const newEnvFileContent = envFileContent
             .split("\n")
-            .filter((line) => line.indexOf(WORKSPACE_ID) === -1)
+            .filter((line) => !line.includes(WORKSPACE_ID))
             .join("\n");
 
         log(`Removing WORKSPACE_ID ${WORKSPACE_ID} from the .env file`);

@@ -1,4 +1,4 @@
-// (C) 2021-2025 GoodData Corporation
+// (C) 2021-2026 GoodData Corporation
 
 import { invariant } from "ts-invariant";
 
@@ -9,7 +9,7 @@ type AutofocusData = {
 };
 
 export function runAutofocus(element: HTMLElement | null, autofocus: boolean): () => void {
-    const data: AutofocusData = { frame: null, element, start: new Date().getTime() };
+    const data: AutofocusData = { frame: null, element, start: Date.now() };
 
     if (autofocus) {
         startAutofocus(data);
@@ -52,7 +52,7 @@ function cancelAutofocus(data: AutofocusData) {
 }
 
 function reportWarning(data: AutofocusData) {
-    const current = new Date().getTime();
+    const current = Date.now();
     const long = current - data.start > 10000;
 
     if (long) {

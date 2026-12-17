@@ -295,7 +295,7 @@ const setWidgetDateDatasetAutoSelect: UiReducer<PayloadAction<boolean>> = (state
 };
 
 const requestInsightListUpdate: UiReducer = (state) => {
-    state.insightListLastUpdateRequested = +new Date();
+    state.insightListLastUpdateRequested = Date.now();
 };
 
 const setWidgetLoadingAdditionalDataStarted: UiReducer<PayloadAction<ObjRef>> = (state, action) => {

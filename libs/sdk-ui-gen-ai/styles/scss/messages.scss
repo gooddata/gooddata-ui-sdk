@@ -400,37 +400,28 @@ $dataset_color: #952f8e;
             & > .gd-ui-kit-tooltip__anchor {
                 flex: 0 0 auto;
                 min-width: 0;
-                margin-top: 1em;
 
-                & ~ .gd-ui-kit-tooltip__anchor,
-                & ~ .gd-ui-kit-button {
-                    margin-top: 1em;
+                // Each anchor is followed by the tooltip's screen-reader span, so it is never :last-child.
+                &:last-of-type {
+                    flex-shrink: 1;
                 }
 
                 .gd-ui-kit-button {
-                    margin-top: 0;
+                    max-width: 100%;
                 }
             }
-
-            & > .gd-ui-kit-button ~ .gd-ui-kit-tooltip__anchor {
-                margin-top: 1em;
-            }
         }
 
+        // The anchor inherits a larger font than the button, so the spacing sits on the button,
+        // where em matches a bare button.
         & > .gd-ui-kit-tooltip__anchor {
-            margin-top: 2em;
-
-            & ~ .gd-ui-kit-tooltip__anchor,
-            & ~ .gd-ui-kit-button {
+            & ~ .gd-ui-kit-button,
+            & ~ .gd-ui-kit-tooltip__anchor .gd-ui-kit-button {
                 margin-top: 1em;
-            }
-
-            .gd-ui-kit-button {
-                margin-top: 0;
             }
         }
 
-        & > .gd-ui-kit-button ~ .gd-ui-kit-tooltip__anchor {
+        & > .gd-ui-kit-button ~ .gd-ui-kit-tooltip__anchor .gd-ui-kit-button {
             margin-top: 1em;
         }
     }

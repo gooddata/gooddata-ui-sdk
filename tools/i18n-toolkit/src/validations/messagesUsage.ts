@@ -1,6 +1,6 @@
 // (C) 2021-2026 GoodData Corporation
 
-import * as path from "path";
+import * as path from "node:path";
 
 import { extract } from "@formatjs/cli-lib";
 import fastGlob from "fast-glob";
@@ -62,7 +62,7 @@ async function extractMessages(cwd: string, source: string, debug = false): Prom
     try {
         const files = sync(path.join(cwd, source), { dot: true });
         //NOTE: Filter out .d.ts files, because formatjs con not load it or ignore it
-        const filtered = files.filter((file) => !file.match(/\.d\.ts$/));
+        const filtered = files.filter((file) => !/\.d\.ts$/.test(file));
         const results = await extract(filtered, {
             extractSourceLocation: true,
         });

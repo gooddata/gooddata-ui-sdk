@@ -1,9 +1,9 @@
 // (C) 2021-2026 GoodData Corporation
 
 // oxlint-disable eslint-js/no-console
-import fs from "fs";
-import * as path from "path";
-import * as process from "process";
+import fs from "node:fs";
+import * as path from "node:path";
+import * as process from "node:process";
 
 import fse from "fs-extra";
 

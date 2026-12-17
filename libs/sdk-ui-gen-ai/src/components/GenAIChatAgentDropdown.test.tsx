@@ -148,7 +148,7 @@ describe("GenAIChatAgentDropdown selection", () => {
         (props) => {
             const { onSelectAgent } = renderDropdown(props);
 
-            expect(screen.getByTestId("agent_dropdown_button")).toBeDisabled();
+            expect(screen.getByTestId("agent_dropdown_button")).toHaveAttribute("aria-disabled", "true");
             expect(onSelectAgent).toHaveBeenCalledExactlyOnceWith("support");
         },
     );
