@@ -493,8 +493,9 @@ export function FilterGroup<P>(props: IFilterGroupProps<P>) {
         { title, state: subtitle },
     );
     const renderBody = useCallback(
-        ({ isMobile, closeDropdown }: IDropdownBodyRenderProps) => (
+        ({ isMobile, closeDropdown, ariaAttributes }: IDropdownBodyRenderProps) => (
             <div
+                id={ariaAttributes.id}
                 role="dialog"
                 aria-label={groupAriaLabel}
                 onKeyDownCapture={handleKeyDownCapture}

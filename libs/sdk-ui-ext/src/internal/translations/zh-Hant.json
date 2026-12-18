@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "關閉",
     "automations.attachments.group.dashboard": "儀表板",
     "automations.attachments.group.widgets": "小部件",
+    "automations.attachments.group.untitledTab": "無標題標籤頁",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# 種格式} other {# 種格式}}：{formats}",
     "automations.attachments.loading": "正在載入附件……",
     "automations.attachments.restrictedWidget": "您沒有存取權",

@@ -28,17 +28,24 @@ function wrapper({ children }: { children: ReactNode }) {
     );
 }
 
-function buildParams(options: { displayName?: string; sortDirection?: "asc" | "desc" | null } = {}) {
-    const { displayName = "Sum", sortDirection = null } = options;
+function buildParams(
+    options: {
+        displayName?: string;
+        sortDirection?: "asc" | "desc" | null;
+        sortIndex?: number | null;
+        columnState?: Array<{ colId: string; sort: "asc" | "desc"; sortIndex: number }>;
+    } = {},
+) {
+    const { displayName = "Sum", sortDirection = null, sortIndex = null, columnState = [] } = options;
 
     return {
         column: {
             getColDef: () => ({ sortable: true }),
             getSort: () => sortDirection ?? undefined,
-            getSortIndex: () => null,
+            getSortIndex: () => sortIndex,
         },
         api: {
-            getColumnState: () => [],
+            getColumnState: () => columnState,
         },
         displayName,
         setSort: vi.fn(),
@@ -118,5 +125,42 @@ describe("useHeaderMenuSorting", () => {
         rerender({ override: undefined });
 
         expect(result.current.headerCellAriaLabel).toBe("");
+    });
+
+    it("does not put the column's current sort state into the sort item labels", () => {
+        const { result } = renderHook(
+            () => useHeaderMenuSorting(buildParams({ displayName: "Year", sortDirection: "asc" })),
+            { wrapper },
+        );
+
+        expect(result.current.sortingItems.map((item) => item.ariaLabel)).toEqual([
+            "Year, Sort ascending",
+            "Year, Sort descending",
+        ]);
+        expect(result.current.headerCellAriaLabel).toContain("sorted ascending");
+    });
+
+    it("keeps the multi-sort rank on the header label only", () => {
+        const { result } = renderHook(
+            () =>
+                useHeaderMenuSorting(
+                    buildParams({
+                        displayName: "Year",
+                        sortDirection: "asc",
+                        sortIndex: 1,
+                        columnState: [
+                            { colId: "a", sort: "desc", sortIndex: 0 },
+                            { colId: "b", sort: "asc", sortIndex: 1 },
+                        ],
+                    }),
+                ),
+            { wrapper },
+        );
+
+        expect(result.current.sortingItems.map((item) => item.ariaLabel)).toEqual([
+            "Year, Sort ascending",
+            "Year, Sort descending",
+        ]);
+        expect(result.current.headerCellAriaLabel).toBe("Year, sorted ascending, priority 2");
     });
 });

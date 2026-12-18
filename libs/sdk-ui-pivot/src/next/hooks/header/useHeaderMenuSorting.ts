@@ -84,16 +84,12 @@ export function useHeaderMenuSorting(
     const columnName = displayNameOverride ?? (isRegularHeader ? params.displayName : "");
 
     // Build ARIA label for sorting menu items
-    // Format: "[Column Name], sort [ascending/descending], [sorted ascending/descending, rank N]"
+    // Format: "[Column Name], [sort action]"
     const buildSortAriaLabel = (direction: SortDirection): string => {
         const sortAction =
             direction === "asc"
                 ? intl.formatMessage(messages["sortAscending"])
                 : intl.formatMessage(messages["sortDescending"]);
-
-        if (sortDirection) {
-            return `${columnName}, ${sortAction}, ${buildSortedWithRankLabel(intl, sortDirection, sanitizedSortIndex)}`;
-        }
 
         return `${columnName}, ${sortAction}`;
     };

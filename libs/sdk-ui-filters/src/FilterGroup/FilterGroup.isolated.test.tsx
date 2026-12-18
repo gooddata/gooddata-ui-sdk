@@ -381,6 +381,46 @@ describe("FilterGroup", () => {
         expect(items).toHaveLength(filters.length);
     });
 
+    it("should give the dialog the id that the button references with aria-controls", async () => {
+        const filters = [
+            { id: "region", title: "Region" },
+            { id: "product", title: "Product" },
+        ];
+
+        render(
+            <IntlWrapper locale="en-US">
+                <FilterGroup<{ id: string; title: string }>
+                    title="Filter group"
+                    filters={filters}
+                    getFilterIdentifier={(filter) => filter.id}
+                    isFilterActive={() => false}
+                    renderFilter={(filter, AttributeFilterComponent) => {
+                        if (!AttributeFilterComponent) {
+                            throw new Error("AttributeFilterComponent is required.");
+                        }
+
+                        return (
+                            <AttributeFilterComponent
+                                {...({ title: filter.title } as IAttributeFilterProps)}
+                            />
+                        );
+                    }}
+                />
+            </IntlWrapper>,
+        );
+
+        const button = screen.getByRole("button", { name: /filter group/i });
+        expect(button).not.toHaveAttribute("aria-controls");
+
+        fireEvent.click(button);
+
+        const dialog = await screen.findByRole("dialog", { name: "Filter group: Filter group" });
+        const controls = button.getAttribute("aria-controls");
+
+        expect(controls).toMatch(/^dropdown-/);
+        expect(document.getElementById(controls!)).toBe(dialog);
+    });
+
     it("should expose the aria description of a filter as the description of its item", async () => {
         const filters = [
             { id: "region", title: "Region" },

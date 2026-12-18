@@ -162,7 +162,6 @@
     "gd.gen-ai.publisherDocument.page-count": "{count, plural, one {# page} other {# pages}}",
     "gd.gen-ai.publisherDocument.previewOnly": "Documents can't be opened from the agent preview. Save the agent and open them from the AI Assistant.",
     "gd.gen-ai.publisherDocument.unavailable": "The document is unavailable.",
-    "gd.gen-ai.publisherDocument.previousVersion": "This document was made in the previous version of Reports and can't be opened here.",
     "gd.gen-ai.alert-proposal.summary.trigger": "Trigger",
     "gd.gen-ai.alert-proposal.summary.trigger.mode": "Mode",
     "gd.gen-ai.alert-proposal.summary.trigger.interval": "Interval",

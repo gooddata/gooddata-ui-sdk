@@ -353,6 +353,9 @@ export const messages = defineMessages({
     automationIconTooltipTraceId: {
         id: "automations.icon.tooltip.traceId",
     },
+    automationIconTooltipCopyTraceId: {
+        id: "automations.icon.tooltip.copyTraceId",
+    },
     automationIconTooltipStartsOn: {
         id: "automations.icon.tooltip.startsOn",
     },

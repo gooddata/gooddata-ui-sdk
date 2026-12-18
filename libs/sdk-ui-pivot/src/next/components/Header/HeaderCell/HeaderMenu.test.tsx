@@ -88,12 +88,12 @@ describe("HeaderMenu focus", () => {
         await waitFor(() => expect(menu).toHaveFocus());
         expect(menu).toHaveAttribute(
             "aria-activedescendant",
-            screen.getByRole("menuitem", { name: "Ascending" }).id,
+            screen.getByRole("menuitemradio", { name: "Ascending" }).id,
         );
         fireEvent.keyDown(document.activeElement!, { key: "ArrowDown", code: "ArrowDown" });
         expect(menu).toHaveAttribute(
             "aria-activedescendant",
-            screen.getByRole("menuitem", { name: "Descending" }).id,
+            screen.getByRole("menuitemradio", { name: "Descending" }).id,
         );
         fireEvent.keyDown(document.activeElement!, { key: "Escape", code: "Escape" });
         await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
@@ -110,7 +110,9 @@ describe("HeaderMenu selection accessibility", () => {
         expect(screen.getByRole("menuitemcheckbox", { name: "Headers", checked: false })).toBeInTheDocument();
         expect(cells.querySelector(".gd-icon-checkmark")).toHaveAttribute("aria-hidden", "true");
         expect(
-            screen.getByRole("menuitem", { name: "Descending" }).querySelector(".gd-icon-checkmark"),
+            screen
+                .getByRole("menuitemradio", { name: "Descending", checked: true })
+                .querySelector(".gd-icon-checkmark"),
         ).toHaveAttribute("aria-hidden", "true");
     });
 
@@ -136,5 +138,26 @@ describe("HeaderMenu selection accessibility", () => {
             await screen.findByRole("menuitemcheckbox", { name: "Cells", checked: false }),
         ).toBeInTheDocument();
         expect(screen.getByRole("menuitemcheckbox", { name: "Headers", checked: false })).toBeInTheDocument();
+    });
+
+    it("exposes sort items as radio menu items with a checked state", async () => {
+        render(<TestHeaderMenu withWrapping />);
+        fireEvent.click(screen.getByRole("button", { name: "Open header menu" }));
+
+        expect(
+            await screen.findByRole("menuitemradio", { name: "Descending", checked: true }),
+        ).toBeInTheDocument();
+        expect(screen.getByRole("menuitemradio", { name: "Ascending", checked: false })).toBeInTheDocument();
+        expect(screen.getByRole("menuitemcheckbox", { name: "Cells", checked: true })).toBeInTheDocument();
+    });
+
+    it("exposes both sort items as unchecked radios when the column is not sorted", async () => {
+        render(<TestHeaderMenu />);
+        fireEvent.click(screen.getByRole("button", { name: "Open header menu" }));
+
+        expect(
+            await screen.findByRole("menuitemradio", { name: "Ascending", checked: false }),
+        ).toBeInTheDocument();
+        expect(screen.getByRole("menuitemradio", { name: "Descending", checked: false })).toBeInTheDocument();
     });
 });

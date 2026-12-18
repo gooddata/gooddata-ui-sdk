@@ -63,6 +63,7 @@ export function AutomationIcon({ type, automation, state, timezone }: IAutomatio
                         content: formatCellValue(traceId),
                         icon: "copy",
                         onIconClick: onCopyTraceId,
+                        iconLabel: intl.formatMessage(messages.automationIconTooltipCopyTraceId),
                     },
                 ]}
             >

@@ -127,8 +127,9 @@ export function AttachmentsSelect<T extends WidgetAttachmentType | DashboardAtta
                         }
                     />
                 )}
-                renderBody={({ closeDropdown }) => (
+                renderBody={({ closeDropdown, ariaAttributes }) => (
                     <div
+                        id={ariaAttributes.id}
                         className="gd-attachment-settings-dropdown"
                         role="dialog"
                         aria-labelledby={AUTOMATION_ATTACHMENTS_DIALOG_TITLE_ID}

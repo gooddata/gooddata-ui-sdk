@@ -716,7 +716,7 @@
     "dataSampler.dropdown.body.content.message.dismiss": "Ignora",
     "chartSort.sortConfigButton.label": "ordine",
     "chartSort.sortConfigButton.value.disabled": "nd",
-    "chartSort.sortConfigButton.value.mixed": "Mis",
+    "chartSort.sortConfigButton.value.mixed": "Misto",
     "embedInsightDialog.code.copied.success": "Il codice è stato copiato negli appunti.",
     "embedInsightDialog.embed.button.label": "Incorpora",
     "embedInsightDialog.embed.menu.title": "Incorporare la visualizzazione",

@@ -83,9 +83,9 @@ describe("custom tooltip of a Highcharts chart", () => {
         const point = chart.series[0].points[1];
         point.graphic = chart.renderer.rect(0, 0, 10, 10).attr({ tabindex: -1 }).add();
 
-        point.graphic.element.focus();
+        point.graphic!.element.focus();
 
-        const descriptionId = point.graphic.element.getAttribute("aria-describedby");
+        const descriptionId = point.graphic!.element.getAttribute("aria-describedby");
         expect(descriptionId && document.getElementById(descriptionId)?.textContent).toBe("Tier: Gold.");
     });
 
@@ -101,7 +101,7 @@ describe("custom tooltip of a Highcharts chart", () => {
         onTestFinished(() => tooltipContainer.remove());
         Object.assign(chart.tooltip, { isHidden: false, container: tooltipContainer });
 
-        point.graphic.element.dispatchEvent(
+        point.graphic!.element.dispatchEvent(
             new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }),
         );
 
@@ -133,5 +133,97 @@ describe("custom tooltip of a Highcharts chart", () => {
         tapToDrill();
         vi.runAllTimers();
         expect(onDrill).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("focus border of a Highcharts chart after a redraw", () => {
+    // the keyboard navigation of the Highcharts accessibility module has no public typings
+    function moveKeyboardFocus(chart: Highcharts.Chart, direction: number) {
+        (
+            chart as Highcharts.Chart & { accessibility: { keyboardNavigation: { move(d: number): void } } }
+        ).accessibility.keyboardNavigation.move(direction);
+    }
+
+    function createFocusedPointChart() {
+        const chart = createCustomTooltipChart();
+        const point = chart.series[0].points[1];
+        // happy-dom does not lay out the chart, so the point does not get its element drawn
+        point.graphic = chart.renderer.rect(0, 0, 10, 10).attr({ tabindex: -1 }).add();
+        // happy-dom has no layout, so Highcharts cannot measure the element it draws the border around
+        const getBBox = vi
+            .spyOn(Highcharts.SVGElement.prototype, "getBBox")
+            .mockReturnValue({ x: 0, y: 0, width: 10, height: 10 } as never);
+        onTestFinished(() => getBBox.mockRestore());
+        point.highlight();
+        return { chart, point };
+    }
+
+    function focusOutsideButton() {
+        const button = document.createElement("button");
+        document.body.appendChild(button);
+        onTestFinished(() => button.remove());
+        button.focus();
+        return button;
+    }
+
+    function resize(chart: Highcharts.Chart) {
+        // a resize of the container ends with this event, see setSize of Highcharts.
+        // happy-dom has no layout, so a real setSize cannot redraw the chart.
+        Highcharts.fireEvent(chart, "endResize");
+    }
+
+    it("does not bring the focus border back on resize after focus left the chart with Shift+Tab", () => {
+        const { chart } = createFocusedPointChart();
+        // what Shift+Tab does in the keyboard navigation of Highcharts: the border goes, focusElement stays
+        moveKeyboardFocus(chart, -1);
+        const button = focusOutsideButton();
+        expect(chart.container.querySelector(".highcharts-focus-border")).toBeNull();
+
+        resize(chart);
+
+        expect(document.activeElement).toBe(button);
+        expect(chart.container.querySelector(".highcharts-focus-border")).toBeNull();
+    });
+
+    it("keeps the focus border on resize while the point has focus", () => {
+        const { chart, point } = createFocusedPointChart();
+        expect(document.activeElement).toBe(point.graphic!.element);
+
+        resize(chart);
+
+        expect(document.activeElement).toBe(point.graphic!.element);
+        expect(chart.container.querySelectorAll(".highcharts-focus-border")).toHaveLength(1);
+    });
+
+    it("draws the focus border again when focus returns to the chart and it resizes", () => {
+        const { chart, point } = createFocusedPointChart();
+        moveKeyboardFocus(chart, -1);
+        focusOutsideButton();
+        point.highlight();
+
+        resize(chart);
+
+        expect(document.activeElement).toBe(point.graphic!.element);
+        expect(chart.container.querySelectorAll(".highcharts-focus-border")).toHaveLength(1);
+    });
+
+    it("keeps the focus border on resize while the point has focus inside a shadow root", () => {
+        const chart = createCustomTooltipChart();
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        onTestFinished(() => host.remove());
+        host.attachShadow({ mode: "open" }).appendChild(chart.container.parentElement!);
+        const point = chart.series[0].points[1];
+        point.graphic = chart.renderer.rect(0, 0, 10, 10).attr({ tabindex: -1 }).add();
+        const getBBox = vi
+            .spyOn(Highcharts.SVGElement.prototype, "getBBox")
+            .mockReturnValue({ x: 0, y: 0, width: 10, height: 10 } as never);
+        onTestFinished(() => getBBox.mockRestore());
+        point.highlight();
+        expect(host.shadowRoot!.activeElement).toBe(point.graphic!.element);
+
+        resize(chart);
+
+        expect(chart.container.querySelectorAll(".highcharts-focus-border")).toHaveLength(1);
     });
 });

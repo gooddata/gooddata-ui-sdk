@@ -525,3 +525,20 @@ describe("ConditionalFormattingDialog — Use default rule (semantic fallback)",
         );
     });
 });
+
+describe("ConditionalFormattingDialog — format popup", () => {
+    it("gives the format popup the id that the Format button references with aria-controls", async () => {
+        const user = setupUser();
+        renderDialog();
+        const button = document.querySelector<HTMLElement>(".gd-cf-condition__edit")!;
+        expect(button).not.toHaveAttribute("aria-controls");
+
+        await user.click(button);
+
+        const controls = button.getAttribute("aria-controls");
+        expect(controls).toMatch(/^dropdown-/);
+        const popup = document.getElementById(controls!);
+        expect(popup).toHaveClass("gd-cf-format");
+        expect(popup).toContainElement(screen.getByText("Text"));
+    });
+});

@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Закрити",
     "automations.attachments.group.dashboard": "Дашборд",
     "automations.attachments.group.widgets": "Віджети",
+    "automations.attachments.group.untitledTab": "Вкладка без назви",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# формат} few {# формати} many {# форматів} other {# формату}}: {formats}",
     "automations.attachments.loading": "Завантаження вкладень…",
     "automations.attachments.restrictedWidget": "У вас немає доступу",

@@ -2,8 +2,9 @@
 
 import { type ReactNode } from "react";
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { type IAutomationMetadataObject } from "@gooddata/sdk-model";
 import { ToastsCenterContextProvider } from "@gooddata/sdk-ui-kit";
@@ -73,5 +74,49 @@ describe("AutomationIcon tooltip trigger", () => {
         fireEvent.focus(screen.getByRole("button", { name: "Show details" }));
 
         expect((await screen.findAllByText("Weekly export")).length).toBeGreaterThan(0);
+    });
+});
+
+describe("AutomationIcon trace ID copy button", () => {
+    const announcingWrapper = ({ children }: { children?: ReactNode }) => (
+        <InternalIntlWrapper>
+            <ToastsCenterContextProvider>{children}</ToastsCenterContextProvider>
+        </InternalIntlWrapper>
+    );
+    const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+
+    afterEach(() => {
+        cleanup();
+        if (originalClipboard) {
+            Object.defineProperty(navigator, "clipboard", originalClipboard);
+        } else {
+            Reflect.deleteProperty(navigator, "clipboard");
+        }
+    });
+
+    const openTooltip = async () => {
+        render(<AutomationIcon type="FAILED" automation={automation} />, { wrapper: announcingWrapper });
+        await act(async () => {
+            screen.getByRole("button", { name: "Show failure details" }).focus();
+        });
+        fireEvent.focus(screen.getByRole("button", { name: "Show failure details" }));
+        await screen.findAllByText("Boom");
+    };
+
+    it("gives the copy trace ID button an accessible name", async () => {
+        await openTooltip();
+
+        expect(await screen.findByRole("button", { name: "Copy trace ID" })).toBeInTheDocument();
+    });
+
+    it("announces the copy in a status region", async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+        await openTooltip();
+
+        await userEvent.click(await screen.findByRole("button", { name: "Copy trace ID" }));
+
+        expect(writeText).toHaveBeenCalledWith("trace-1");
+        expect(await screen.findByRole("status")).toHaveTextContent(/Trace ID copied to clipboard/);
     });
 });

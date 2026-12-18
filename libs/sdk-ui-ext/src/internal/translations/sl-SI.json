@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Zapri",
     "automations.attachments.group.dashboard": "Nadzorna plošča",
     "automations.attachments.group.widgets": "Gradniki",
+    "automations.attachments.group.untitledTab": "Neimenovana kartica",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# format} two {# formata} few {# formati} other {# formatov}}: {formats}",
     "automations.attachments.loading": "Nalaganje prilog…",
     "automations.attachments.restrictedWidget": "Nimate dostopa",

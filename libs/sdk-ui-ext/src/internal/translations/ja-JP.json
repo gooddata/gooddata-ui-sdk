@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "閉じる",
     "automations.attachments.group.dashboard": "ダッシュボード",
     "automations.attachments.group.widgets": "ウィジェット",
+    "automations.attachments.group.untitledTab": "無題タブ",
     "automations.attachments.formats.ariaLabel": "{count, plural, other {# 形式}}: {formats}",
     "automations.attachments.loading": "添付ファイルを読み込んでいます…",
     "automations.attachments.restrictedWidget": "アクセス権がありません",

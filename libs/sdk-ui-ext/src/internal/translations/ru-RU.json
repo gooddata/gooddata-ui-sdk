@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Закрыть",
     "automations.attachments.group.dashboard": "Панель мониторинга",
     "automations.attachments.group.widgets": "Виджеты",
+    "automations.attachments.group.untitledTab": "Безымянная вкладка",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# формат} few {# формата} many {# форматов} other {# формата}}: {formats}",
     "automations.attachments.loading": "Загрузка вложений…",
     "automations.attachments.restrictedWidget": "У вас нет доступа",
