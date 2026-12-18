@@ -162,7 +162,6 @@
     "gd.gen-ai.publisherDocument.page-count": "{count, plural, one {# página} other {# páginas}}",
     "gd.gen-ai.publisherDocument.previewOnly": "Los documentos no se pueden abrir desde la vista previa del agente. Guarde el agente y ábralos desde AI Assistant.",
     "gd.gen-ai.publisherDocument.unavailable": "El documento no está disponible.",
-    "gd.gen-ai.publisherDocument.previousVersion": "Este documento se ha creado en la versión anterior de Reports y no se puede abrir aquí.",
     "gd.gen-ai.alert-proposal.summary.trigger": "Disparador",
     "gd.gen-ai.alert-proposal.summary.trigger.mode": "Modo",
     "gd.gen-ai.alert-proposal.summary.trigger.interval": "Intervalo",

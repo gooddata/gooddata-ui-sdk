@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "ปิด",
     "automations.attachments.group.dashboard": "แดชบอร์ด",
     "automations.attachments.group.widgets": "วิดเจ็ต",
+    "automations.attachments.group.untitledTab": "แท็บไม่มีชื่อ",
     "automations.attachments.formats.ariaLabel": "{count, plural, other {# รูปแบบ}}: {formats}",
     "automations.attachments.loading": "กำลังโหลดไฟล์แนบ…",
     "automations.attachments.restrictedWidget": "คุณไม่มีสิทธิ์เข้าถึง",

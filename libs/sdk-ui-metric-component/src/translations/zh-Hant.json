@@ -43,7 +43,7 @@
     "metricComponent.editMetric.saveAsNew": "另存為新的",
     "loading": "載入中…",
     "metricComponent.editMetric.protectedMetric": "您無法編輯或刪除此視覺化效果，因為它是在父工作區中建立的。若要編輯或刪除視覺化，請從父工作區執行此操作。",
-    "metricComponent.editMetric.hover.more": "更多的",
+    "metricComponent.editMetric.hover.more": "更多",
     "metricComponent.editMetric.hover.less": "較少的",
     "metricComponent.editMetric.hover.definition": "{title} 的定義",
     "metricComponent.editMetric.suggestion.documentation": "文件",

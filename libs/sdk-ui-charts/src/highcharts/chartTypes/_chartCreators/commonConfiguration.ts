@@ -43,6 +43,28 @@ export const MAX_POINT_WIDTH = 100;
 export const HOVER_BRIGHTNESS = 0.1;
 export const MINIMUM_HC_SAFE_BRIGHTNESS = Number.MIN_VALUE;
 
+// Highcharts redraws the border of the last focused element on every endResize, also after focus left the chart.
+function drawFocusBorderOnlyWhenFocused(chart: any): void {
+    if (
+        typeof chart.renderFocusBorder !== "function" ||
+        Object.prototype.hasOwnProperty.call(chart, "renderFocusBorder")
+    ) {
+        return;
+    }
+    const renderFocusBorder = chart.renderFocusBorder;
+    chart.renderFocusBorder = function (this: any) {
+        // inside a shadow root, document.activeElement is the shadow host, so read focus from the root node
+        const root = this.renderTo?.getRootNode?.();
+        const activeElement =
+            root && "activeElement" in root ? root.activeElement : this.renderTo?.ownerDocument.activeElement;
+        if (activeElement && this.renderTo?.contains(activeElement)) {
+            renderFocusBorder.call(this);
+        } else {
+            this.focusElement?.removeFocusBorder?.();
+        }
+    };
+}
+
 function handleTooltipOffScreen(renderTo: HTMLDOMElement) {
     // allow tooltip over the container wrapper
     Highcharts.css(renderTo, { overflow: "visible" });
@@ -591,6 +613,7 @@ function getThemedConfiguration(
                 afterGetContainer(this: any) {
                     handleTooltipOffScreen(this.renderTo);
                     setupCustomTooltipAccessibility(this, config, chartOptions?.customTooltipRuntime, intl);
+                    drawFocusBorderOnlyWhenFocused(this);
                     // Stack on top of any existing render handlers (addEvent does not replace).
                     (Highcharts as any).addEvent(this, "render", () => {
                         processStackLabelAccessibility(this, chartOptions, config, intl);

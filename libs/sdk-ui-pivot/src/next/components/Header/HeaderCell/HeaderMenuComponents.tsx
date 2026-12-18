@@ -257,6 +257,7 @@ function buildUiSortingMenuItems(
                 id: `sort-${sortItem.id}`,
                 stringTitle: sortItem.title,
                 isSelected: sortItem.isActive,
+                selectionRole: "radio",
                 data: sortItem,
                 iconRight: sortItem.isActive ? <i className="gd-icon-checkmark" aria-hidden="true" /> : null,
                 ariaAttributes: sortItem.ariaLabel ? { "aria-label": sortItem.ariaLabel } : undefined,

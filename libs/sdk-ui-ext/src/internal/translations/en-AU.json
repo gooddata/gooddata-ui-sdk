@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Close",
     "automations.attachments.group.dashboard": "Dashboard",
     "automations.attachments.group.widgets": "Widgets",
+    "automations.attachments.group.untitledTab": "Untitled tab",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# format} other {# formats}}: {formats}",
     "automations.attachments.loading": "Loading attachments…",
     "automations.attachments.restrictedWidget": "You don't have access",

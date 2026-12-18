@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Zamknij",
     "automations.attachments.group.dashboard": "Pulpit nawigacyjny",
     "automations.attachments.group.widgets": "Widżety",
+    "automations.attachments.group.untitledTab": "Karta bez tytułu",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# format} few {# formaty} many {# formatów} other {# formatu}}: {formats}",
     "automations.attachments.loading": "Ładowanie załączników…",
     "automations.attachments.restrictedWidget": "Nie masz dostępu",

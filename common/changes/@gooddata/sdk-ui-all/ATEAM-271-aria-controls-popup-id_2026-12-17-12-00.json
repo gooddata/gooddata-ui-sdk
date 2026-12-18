@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-filters, sdk-ui-dashboard, sdk-ui-ext: The filter group, scheduled export attachments and conditional formatting popups now have the id that their button's aria-controls references.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

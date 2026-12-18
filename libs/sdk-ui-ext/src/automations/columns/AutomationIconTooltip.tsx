@@ -31,6 +31,7 @@ function AutomationIconTooltipCore({
                                 <div className={e("icon-button")}>
                                     <UiIconButton
                                         icon={section.icon}
+                                        label={section.iconLabel}
                                         size="xxsmall"
                                         variant="tertiary"
                                         onClick={section.onIconClick}

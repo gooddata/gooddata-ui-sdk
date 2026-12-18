@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Cerrar",
     "automations.attachments.group.dashboard": "Panel",
     "automations.attachments.group.widgets": "Elementos",
+    "automations.attachments.group.untitledTab": "Ficha Sin título",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# formato} other {# formatos}}: {formats}",
     "automations.attachments.loading": "Cargando archivos adjuntos…",
     "automations.attachments.restrictedWidget": "No tiene acceso",

@@ -410,8 +410,8 @@ function FormatEditor({ format, onChange }: IFormatEditorProps) {
                     onClick={toggleDropdown}
                 />
             )}
-            renderBody={() => (
-                <div className="gd-cf-format">
+            renderBody={({ ariaAttributes }) => (
+                <div id={ariaAttributes.id} className="gd-cf-format">
                     <span className="gd-cf-format__label">
                         {intl.formatMessage(conditionalFormattingMessages.dialogTextColor)}
                     </span>

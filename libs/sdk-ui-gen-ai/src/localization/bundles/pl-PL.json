@@ -162,7 +162,6 @@
     "gd.gen-ai.publisherDocument.page-count": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}",
     "gd.gen-ai.publisherDocument.previewOnly": "Dokumentów nie można otwierać w podglądzie agenta. Zapisz agenta i otwórz je w Asystencie AI.",
     "gd.gen-ai.publisherDocument.unavailable": "Dokument jest niedostępny.",
-    "gd.gen-ai.publisherDocument.previousVersion": "Ten dokument został utworzony w poprzedniej wersji Reports i nie można go tutaj otworzyć.",
     "gd.gen-ai.alert-proposal.summary.trigger": "Wyzwalacz",
     "gd.gen-ai.alert-proposal.summary.trigger.mode": "Tryb",
     "gd.gen-ai.alert-proposal.summary.trigger.interval": "Interwał",

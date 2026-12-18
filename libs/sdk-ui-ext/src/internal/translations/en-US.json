@@ -2143,6 +2143,10 @@
         "text": "Trace ID",
         "crowdinContext": "Trace ID label for automation icon tooltip"
     },
+    "automations.icon.tooltip.copyTraceId": {
+        "text": "Copy trace ID",
+        "crowdinContext": "Accessible name of the icon button that copies the trace ID of a failed automation run to the clipboard."
+    },
     "automations.icon.tooltip.startsOn": {
         "text": "Starts on",
         "crowdinContext": "Label for automation icon tooltip section: Starts on"

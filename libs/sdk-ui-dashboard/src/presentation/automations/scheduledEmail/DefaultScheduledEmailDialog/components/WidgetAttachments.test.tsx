@@ -295,4 +295,17 @@ describe("WidgetAttachments", () => {
             "CSV_RAW",
         ]);
     });
+
+    it("gives the attachments dialog the id that the Add attachments button references with aria-controls", async () => {
+        renderComponent();
+        const button = screen.getByTestId("add_attachments");
+        expect(button).not.toHaveAttribute("aria-controls");
+
+        openAddAttachments();
+
+        const dialog = await screen.findByRole("dialog", { name: "Add attachments" });
+        const controls = button.getAttribute("aria-controls");
+        expect(controls).toMatch(/^dropdown-/);
+        expect(document.getElementById(controls!)).toBe(dialog);
+    });
 });

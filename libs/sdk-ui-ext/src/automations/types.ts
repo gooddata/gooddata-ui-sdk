@@ -392,12 +392,13 @@ export interface IUseAutomationsSmallLayoutProps {
     automationsLength?: number;
 }
 
-export interface ITooltipSection {
+export type ITooltipSection = {
     header: string;
     content?: ReactNode;
-    icon?: IconType;
-    onIconClick?: () => void;
-}
+} & (
+    | { icon?: undefined; onIconClick?: undefined; iconLabel?: undefined }
+    | { icon: IconType; onIconClick: () => void; iconLabel: string }
+);
 
 export interface IAutomationIconTooltipProps {
     header: string;

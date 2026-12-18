@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Sluiten",
     "automations.attachments.group.dashboard": "Dashboard",
     "automations.attachments.group.widgets": "Elementen",
+    "automations.attachments.group.untitledTab": "Tab zonder titel",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# bestandsindeling} other {# bestandsindelingen}}: {formats}",
     "automations.attachments.loading": "Bijlagen laden…",
     "automations.attachments.restrictedWidget": "U hebt geen toegang",

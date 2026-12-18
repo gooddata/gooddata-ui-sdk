@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Đóng",
     "automations.attachments.group.dashboard": "Bảng điều khiển",
     "automations.attachments.group.widgets": "Tiện ích",
+    "automations.attachments.group.untitledTab": "Tab không có tiêu đề",
     "automations.attachments.formats.ariaLabel": "{count, plural, other {# định dạng}}: {formats}",
     "automations.attachments.loading": "Đang tải tệp đính kèm…",
     "automations.attachments.restrictedWidget": "Bạn không có quyền truy cập",

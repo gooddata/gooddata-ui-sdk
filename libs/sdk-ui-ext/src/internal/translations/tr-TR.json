@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Kapat",
     "automations.attachments.group.dashboard": "Gösterge Tablosu",
     "automations.attachments.group.widgets": "Öğeler",
+    "automations.attachments.group.untitledTab": "Başlıksız sekme",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# biçim} other {# biçim}}: {formats}",
     "automations.attachments.loading": "Ekler yükleniyor…",
     "automations.attachments.restrictedWidget": "Erişiminiz yok",

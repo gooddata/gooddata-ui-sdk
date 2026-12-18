@@ -41,7 +41,7 @@
     "analyticsCatalog.visualizationType.sankey.tooltip": "생키 차트",
     "analyticsCatalog.visualizationType.pushpin.tooltip": "푸시핀",
     "analyticsCatalog.visualizationType.repeater.tooltip": "리피터",
-    "analyticsCatalog.filter.title": "필터(들)",
+    "analyticsCatalog.filter.title": "필터",
     "analyticsCatalog.filter.refresh": "새로 고침",
     "analyticsCatalog.filter.createdBy.title": "작성자",
     "analyticsCatalog.filter.createdBy.noOptions": "사용 가능한 작성자가 없습니다",

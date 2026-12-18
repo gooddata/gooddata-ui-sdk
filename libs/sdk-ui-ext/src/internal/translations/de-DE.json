@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Schließen",
     "automations.attachments.group.dashboard": "Dashboard",
     "automations.attachments.group.widgets": "Widgets",
+    "automations.attachments.group.untitledTab": "Registerkarte „Unbenannt“",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# Format} other {# Formate}}: {formats}",
     "automations.attachments.loading": "Anhänge werden geladen…",
     "automations.attachments.restrictedWidget": "Sie haben keinen Zugriff",

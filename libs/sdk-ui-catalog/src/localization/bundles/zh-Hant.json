@@ -20,7 +20,7 @@
     "analyticsCatalog.objectType.parameter.name": "參數",
     "analyticsCatalog.objectType.document.name": "文件",
     "analyticsCatalog.objectType.computedAttribute.name": "計算屬性",
-    "analyticsCatalog.visualizationType.table.tooltip": "桌子",
+    "analyticsCatalog.visualizationType.table.tooltip": "表格",
     "analyticsCatalog.visualizationType.area.tooltip": "區域圖表",
     "analyticsCatalog.visualizationType.treemap.tooltip": "矩形樹狀圖",
     "analyticsCatalog.visualizationType.scatter.tooltip": "散點圖",

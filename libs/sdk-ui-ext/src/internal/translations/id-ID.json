@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Tutup",
     "automations.attachments.group.dashboard": "Dasbor",
     "automations.attachments.group.widgets": "Widget",
+    "automations.attachments.group.untitledTab": "Tab tanpa judul",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# format} other {# format}}: {formats}",
     "automations.attachments.loading": "Memuat lampiran…",
     "automations.attachments.restrictedWidget": "Anda tidak memiliki akses",

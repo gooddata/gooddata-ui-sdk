@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "关闭",
     "automations.attachments.group.dashboard": "仪表板",
     "automations.attachments.group.widgets": "组件",
+    "automations.attachments.group.untitledTab": "无标题标签页",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# 种格式} other {# 种格式}}：{formats}",
     "automations.attachments.loading": "正在加载附件……",
     "automations.attachments.restrictedWidget": "您无权访问",

@@ -162,7 +162,6 @@
     "gd.gen-ai.publisherDocument.page-count": "{count, plural, one {# sivu} other {# sivua}}",
     "gd.gen-ai.publisherDocument.previewOnly": "Asiakirjoja ei voi avata agentin esikatselusta. Tallenna agentti ja avaa asiakirjat AI Assistantissa.",
     "gd.gen-ai.publisherDocument.unavailable": "Asiakirja ei ole saatavilla.",
-    "gd.gen-ai.publisherDocument.previousVersion": "Tämä asiakirja luotiin Reportsin edellisessä versiossa, eikä sitä voi avata tässä.",
     "gd.gen-ai.alert-proposal.summary.trigger": "Laukaisin",
     "gd.gen-ai.alert-proposal.summary.trigger.mode": "Tila",
     "gd.gen-ai.alert-proposal.summary.trigger.interval": "Aikaväli",

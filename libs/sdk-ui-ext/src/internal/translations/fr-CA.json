@@ -496,6 +496,7 @@
     "automations.attachments.popover.close": "Fermer",
     "automations.attachments.group.dashboard": "Tableau de bord",
     "automations.attachments.group.widgets": "Éléments",
+    "automations.attachments.group.untitledTab": "Onglet sans titre",
     "automations.attachments.formats.ariaLabel": "{count, plural, one {# format} other {# formats}} : {formats}",
     "automations.attachments.loading": "Chargement des pièces jointes…",
     "automations.attachments.restrictedWidget": "Vous n’avez pas accès",
