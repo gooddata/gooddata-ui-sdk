@@ -5,7 +5,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import { UiFloatingPanel } from "../UiFloatingPanel/UiFloatingPanel.js";
 
 import { e } from "./comboboxBem.js";
-import { useComboboxState } from "./UiComboboxContext.js";
+import { isListboxShown, useComboboxState } from "./UiComboboxContext.js";
 
 /** @internal */
 export interface IUiComboboxPopupProps {
@@ -22,31 +22,29 @@ export interface IUiComboboxPopupProps {
      * async source such as `UiAutocomplete` keeps it true while open, so its popup stays to show its
      * loading, error and no-match rows.
      */
-    emptyMessage?: ReactNode;
+    emptyMessage?: string;
 }
 
 /** @internal */
 export function UiComboboxPopup({ children, style, emptyMessage }: IUiComboboxPopupProps) {
-    const { isOpen, setIsOpen, anchorRef, shouldRenderPopup, availableOptions } = useComboboxState();
-    const showEmptyMessage = emptyMessage != null && availableOptions.length === 0;
-    // The live region is in the page before the message comes, so that a screen reader announces it.
-    const announcement =
-        emptyMessage == null ? null : (
-            <span className="sr-only" aria-live="polite">
-                {isOpen && showEmptyMessage ? emptyMessage : null}
-            </span>
-        );
-
-    if (!shouldRenderPopup && !showEmptyMessage) {
-        return announcement;
-    }
+    const state = useComboboxState();
+    const { isOpen, setIsOpen, anchorRef, listboxId, availableOptions } = state;
+    const listboxShown = isListboxShown(state);
+    const showEmptyMessage = isOpen && emptyMessage != null && availableOptions.length === 0;
 
     return (
         <>
-            {announcement}
+            {/* Keep the live region mounted before the message arrives. */}
+            {emptyMessage == null ? null : (
+                <span className="sr-only" aria-live="polite">
+                    {showEmptyMessage ? emptyMessage : null}
+                </span>
+            )}
+            {/* Keep aria-controls valid without mounting the options while the list is hidden. */}
+            {listboxShown ? null : <ul id={listboxId} role="listbox" hidden />}
             <UiFloatingPanel
                 anchor={anchorRef}
-                isOpen={isOpen}
+                isOpen={listboxShown || showEmptyMessage}
                 onClose={() => setIsOpen(false)}
                 placement="bottom-start"
                 width="same-as-anchor"
@@ -58,8 +56,12 @@ export function UiComboboxPopup({ children, style, emptyMessage }: IUiComboboxPo
                 {/* Prevent input blur on listbox option mousedown so the click
                 lands while the popup is still open. */}
                 <div onMouseDown={(event) => event.preventDefault()}>
-                    {shouldRenderPopup ? children : null}
-                    {showEmptyMessage ? <div className={e("empty-message")}>{emptyMessage}</div> : null}
+                    {listboxShown ? children : null}
+                    {showEmptyMessage ? (
+                        <div className={e("empty-message")} aria-hidden="true">
+                            {emptyMessage}
+                        </div>
+                    ) : null}
                 </div>
             </UiFloatingPanel>
         </>

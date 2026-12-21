@@ -531,6 +531,18 @@
         "text": "no value",
         "crowdinContext": "Screen reader description of a chart data point that has no value (empty/null)."
     },
+    "visualization.aria.sankey.link": {
+        "text": "{source} → {target}, {metric}: {value}.",
+        "crowdinContext": "Screen reader description of a link (flow) in a Sankey or dependency wheel chart. {source} and {target} are the names of the nodes it connects, {metric} is the measure name and {value} is the already formatted value."
+    },
+    "visualization.aria.sankey.incoming": {
+        "text": "incoming {metric}: {value}",
+        "crowdinContext": "Part of the screen reader description of a node in a Sankey or dependency wheel chart: the total flowing into the node. {metric} is the measure name and {value} is the already formatted total."
+    },
+    "visualization.aria.sankey.outgoing": {
+        "text": "outgoing {metric}: {value}",
+        "crowdinContext": "Part of the screen reader description of a node in a Sankey or dependency wheel chart: the total flowing out of the node. {metric} is the measure name and {value} is the already formatted total."
+    },
     "visualization.ErrorMessageGeneric": {
         "text": "Sorry, we can't display this visualization",
         "crowdinContext": "Generic error message shown when a visualization cannot be displayed due to an unspecified technical issue."
@@ -706,11 +718,11 @@
         "crowdinContext": "Button text for upgrading to a higher tier or paid version of the product from a free or lower tier."
     },
     "gs.header.countdown.numberOfDaysLeft": {
-        "text": "{number} days left",
+        "text": "{number, plural, one {# day left} other {# days left}}",
         "crowdinContext": "Text showing the number of days remaining in a trial or subscription period. The {number} placeholder will be replaced with the actual count of days."
     },
     "gs.header.countdown.numberOfMonthsLeft": {
-        "text": "{number} months left",
+        "text": "{number, plural, one {# month left} other {# months left}}",
         "crowdinContext": "Countdown message showing the number of months remaining in a trial or subscription period. The {number} placeholder will be replaced with the actual count of months."
     },
     "gs.header.countdown.oneMonthLeft": {
@@ -1593,14 +1605,6 @@
         "text": "Time format: HH:MM:SS, max. value 23:59:59",
         "crowdinContext": "Short label under the period range picker's Days tab, below the date format label, when the start and end of the range also take a time with seconds. Keep 'HH:MM:SS' and '23:59:59' as they are."
     },
-    "filters.date.accessibility.label.from": {
-        "text": "Select date from",
-        "crowdinContext": "Accessibility label for the 'from' date input field in date range selectors. Used by screen readers to identify the start date selection."
-    },
-    "filters.date.accessibility.label.to": {
-        "text": "Select date to",
-        "crowdinContext": "Accessibility label for the 'to' date input field in date range selectors. Used by screen readers to identify the end date selection."
-    },
     "filters.date.accessibility.calendar.from": {
         "text": "Choose start date",
         "crowdinContext": "Accessibility label of the calendar icon button next to the start date input in the static period date range picker, and of the calendar popup it opens. Used by screen readers."
@@ -1620,14 +1624,6 @@
     "filters.date.accessibility.calendar.nextMonth": {
         "text": "Next month",
         "crowdinContext": "Accessibility label of the button that shows the next month in the calendar of the static period date range picker. Used by screen readers."
-    },
-    "filters.time.accessibility.label.from": {
-        "text": "Select time from",
-        "crowdinContext": "Accessibility label for the 'from' time input field in time range selectors. Used by screen readers to identify the start time selection."
-    },
-    "filters.time.accessibility.label.to": {
-        "text": "Select time to",
-        "crowdinContext": "Accessibility label for the 'to' time input field in time range selectors. Used by screen readers to identify the end time selection."
     },
     "filters.relative.placeholder": {
         "text": "Type or select",
@@ -2472,6 +2468,30 @@
     "mvf.dimensionality.section.fromVisualization": {
         "text": "From Visualization",
         "crowdinContext": "Section header label for attributes that are currently used in the visualization buckets."
+    },
+    "catalogItemPicker.search.attributes": {
+        "text": "Search attributes",
+        "crowdinContext": "Accessible name of the search field in the catalog item picker when attributes are listed. Screen readers announce it; the field searches attribute names."
+    },
+    "catalogItemPicker.search.dates": {
+        "text": "Search dates",
+        "crowdinContext": "Accessible name of the search field in the catalog item picker when dates are listed. Screen readers announce it; the field searches date dataset names."
+    },
+    "catalogItemPicker.search.metrics": {
+        "text": "Search metrics",
+        "crowdinContext": "Accessible name of the search field in the catalog item picker when metrics are listed. Screen readers announce it; the field searches metric names."
+    },
+    "catalogItemPicker.list.attributes": {
+        "text": "Attributes",
+        "crowdinContext": "Accessible name of the list of attributes in the catalog item picker. Screen readers announce it."
+    },
+    "catalogItemPicker.list.dates": {
+        "text": "Dates",
+        "crowdinContext": "Accessible name of the list of dates in the catalog item picker. Screen readers announce it."
+    },
+    "catalogItemPicker.list.metrics": {
+        "text": "Metrics",
+        "crowdinContext": "Accessible name of the list of metrics in the catalog item picker. Screen readers announce it."
     },
     "mvf.attributePicker.title": {
         "text": "Select attributes or dates",
@@ -5028,6 +5048,10 @@
     "table.header.ariaLabel": {
         "text": "Header",
         "crowdinContext": "ARIA label for the table header row, used by screen readers to identify the header section of the table"
+    },
+    "table.row.openHint": {
+        "text": "Press Enter to open details",
+        "crowdinContext": "Screen reader description of a table row that opens its detail; read after the row name"
     },
     "table.header.checkbox.ariaLabel": {
         "text": "Select action",

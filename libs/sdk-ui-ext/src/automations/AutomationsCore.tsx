@@ -51,6 +51,7 @@ export function AutomationsCore(props: IAutomationsCoreProps) {
     return (
         <div ref={containerRef}>
             <UiAsyncTable<IAutomationMetadataObject>
+                isFilteredOrSearched={isFiltersOrSearchActive}
                 items={automations}
                 totalItemsCount={totalItemsCount}
                 isLoading={isLoading}

@@ -3,7 +3,6 @@
 import { type MouseEvent, type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import cx from "classnames";
-import { differenceInCalendarDays, differenceInMonths, format } from "date-fns";
 import { FormattedMessage, defineMessage, defineMessages, useIntl } from "react-intl";
 import { v4 as uuid } from "uuid";
 
@@ -26,6 +25,7 @@ import { HeaderMenu } from "./HeaderMenu.js";
 import { HeaderSearchButton } from "./HeaderSearchButton.js";
 import { HeaderSearchProvider } from "./headerSearchContext.js";
 import { HeaderUpsellButton } from "./HeaderUpsellButton.js";
+import { getTrialCountdown } from "./trialCountdown.js";
 import { type IAppHeaderProps, type IAppHeaderState, type IHeaderMenuItem } from "./typings.js";
 
 function getOuterWidth(element: HTMLDivElement) {
@@ -330,36 +330,30 @@ export function AppHeader({
     };
 
     const renderTrialCountdown = (expiredDate: string) => {
-        // expiredDate is the last day that user can use the service
-        const trialDaysLeft = differenceInCalendarDays(new Date(expiredDate), new Date()) + 1;
-        if (trialDaysLeft === 1) {
-            return <FormattedMessage id="gs.header.countdown.lastDay" />;
+        const countdown = getTrialCountdown(expiredDate, new Date());
+        switch (countdown?.unit) {
+            case "lastDay":
+                return <FormattedMessage id="gs.header.countdown.lastDay" />;
+            case "days":
+                return (
+                    <FormattedMessage
+                        id="gs.header.countdown.numberOfDaysLeft"
+                        values={{ number: countdown.count }}
+                    />
+                );
+            case "months":
+                if (countdown.count === 1) {
+                    return <FormattedMessage id="gs.header.countdown.oneMonthLeft" />;
+                }
+                return (
+                    <FormattedMessage
+                        id="gs.header.countdown.numberOfMonthsLeft"
+                        values={{ number: countdown.count }}
+                    />
+                );
+            default:
+                return "";
         }
-        if (trialDaysLeft === 30) {
-            return <FormattedMessage id="gs.header.countdown.oneMonthLeft" />;
-        }
-        if (trialDaysLeft > 1 && trialDaysLeft < 30) {
-            return (
-                <FormattedMessage
-                    id="gs.header.countdown.numberOfDaysLeft"
-                    values={{ number: trialDaysLeft }}
-                />
-            );
-        }
-        if (trialDaysLeft > 30 && trialDaysLeft <= 91) {
-            const currentDateWithoutTime = format(new Date(), "yyyy-MM-dd");
-            const trialMonthsLeft = differenceInMonths(
-                new Date(expiredDate),
-                new Date(currentDateWithoutTime),
-            );
-            return (
-                <FormattedMessage
-                    id="gs.header.countdown.numberOfMonthsLeft"
-                    values={{ number: trialMonthsLeft + 1 }}
-                />
-            );
-        }
-        return "";
     };
 
     const renderLogo = (logoLinkClassName: string) => {

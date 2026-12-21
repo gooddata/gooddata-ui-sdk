@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "Cảnh báo thất bại",
     "automations.icon.tooltip.status": "Trạng thái",
     "automations.icon.tooltip.traceId": "ID theo dõi",
+    "automations.icon.tooltip.copyTraceId": "Sao chép ID theo dõi",
     "automations.icon.tooltip.startsOn": "Bắt đầu vào",
     "automations.icon.tooltip.repeats": "Lặp lại",
     "automations.icon.tooltip.trigger.failed": "Hiển thị chi tiết lỗi",

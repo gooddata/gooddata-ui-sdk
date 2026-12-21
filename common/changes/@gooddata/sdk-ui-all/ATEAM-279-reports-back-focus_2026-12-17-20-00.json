@@ -1,0 +1,1 @@
+{"changes": [{"packageName": "@gooddata/sdk-ui-all", "comment": "sdk-ui-kit: UiAsyncTable can return keyboard focus to the row of a given item with the focusItemId property.", "type": "none"}], "packageName": "@gooddata/sdk-ui-all"}

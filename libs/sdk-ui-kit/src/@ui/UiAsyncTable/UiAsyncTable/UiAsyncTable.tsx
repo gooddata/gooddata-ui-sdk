@@ -7,8 +7,10 @@ import { IntlContext } from "react-intl";
 import { type ObjRef } from "@gooddata/sdk-model";
 import { IntlWrapper } from "@gooddata/sdk-ui";
 
+import { UiSearchResultsAnnouncement } from "../../UiSearchResultsAnnouncement/UiSearchResultsAnnouncement.js";
 import { b } from "../asyncTableBem.js";
 import { type IUiAsyncTableProps } from "../types.js";
+import { useAsyncTableSearch } from "../useAsyncTableSearch.js";
 
 import { CHECKBOX_COLUMN_WIDTH, ROW_HEIGHT_LARGE, ROW_HEIGHT_NORMAL, SCROLLBAR_WIDTH } from "./constants.js";
 import { UiAsyncTableBody } from "./UiAsyncTableBody.js";
@@ -54,10 +56,21 @@ function AsyncTableCore<T extends { id: string } | { ref: ObjRef }>(props: IUiAs
         accessibilityConfig,
         allowSearch,
         hideHeader,
+        isFilteredOrSearched,
     } = props;
+    const { searchValue, setSearchValue } = useAsyncTableSearch(onSearch);
 
     return (
         <div className={b()} style={{ width }}>
+            {onSearch !== undefined || isFilteredOrSearched !== undefined ? (
+                <UiSearchResultsAnnouncement
+                    totalResults={
+                        !isLoading && (searchValue || isFilteredOrSearched)
+                            ? (totalItemsCount ?? items.length)
+                            : undefined
+                    }
+                />
+            ) : null}
             <UiAsyncTableToolbar<T>
                 allowSearch={allowSearch}
                 filters={filters}
@@ -74,12 +87,15 @@ function AsyncTableCore<T extends { id: string } | { ref: ObjRef }>(props: IUiAs
                 searchPlaceholder={searchPlaceholder}
                 renderToolbarCustomElement={renderToolbarCustomElement}
                 accessibilityConfig={accessibilityConfig}
+                searchValue={searchValue}
+                setSearchValue={setSearchValue}
             />
 
             <UiAsyncTableBody
                 tableId={tableId}
                 hasDefaultRows={!props.renderItem}
                 gridAriaLabel={accessibilityConfig?.gridAriaLabel}
+                hasRowOpenHint={!accessibilityConfig?.hideRowOpenHint}
                 totalItemsCount={totalItemsCount}
                 header={hideHeader ? null : renderHeader()}
                 isHeaderNavigable={
@@ -91,6 +107,7 @@ function AsyncTableCore<T extends { id: string } | { ref: ObjRef }>(props: IUiAs
                 skeletonItemsCount={skeletonItemsCount}
                 hasNextPage={hasNextPage}
                 isLoading={isLoading}
+                focusItemId={props.focusItemId}
                 onItemClick={props.onItemClick ? handleItemClick : undefined}
                 loadNextPage={loadNextPage}
                 columns={columns}

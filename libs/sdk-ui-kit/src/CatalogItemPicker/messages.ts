@@ -7,8 +7,19 @@ export const sharedMessages = defineMessages({
     backAriaLabel: { id: "gs.list.back" },
     closeAriaLabel: { id: "cancel" },
     searchPlaceholder: { id: "gs.list.search.placeholder" },
-    searchAriaLabel: { id: "gs.list.acessibility.search.label" },
     ungroupedTitle: { id: "catalog.group_title.ungrouped" },
+});
+
+export const searchMessages = defineMessages({
+    attribute: { id: "catalogItemPicker.search.attributes" },
+    date: { id: "catalogItemPicker.search.dates" },
+    metric: { id: "catalogItemPicker.search.metrics" },
+});
+
+export const listMessages = defineMessages({
+    attribute: { id: "catalogItemPicker.list.attributes" },
+    date: { id: "catalogItemPicker.list.dates" },
+    metric: { id: "catalogItemPicker.list.metrics" },
 });
 
 export const addFilterMessages = defineMessages({

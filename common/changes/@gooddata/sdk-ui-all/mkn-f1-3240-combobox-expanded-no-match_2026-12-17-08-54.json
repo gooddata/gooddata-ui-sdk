@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-kit: A combobox keeps a valid aria-controls reference when collapsed and reports aria-expanded true only while its list is visible. A combobox exposes only one copy of its no-match message to screen readers. The selected AWS region code describes the field without adding a second label.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

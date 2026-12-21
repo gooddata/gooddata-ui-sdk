@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "Uyarı başarısız oldu",
     "automations.icon.tooltip.status": "Durum",
     "automations.icon.tooltip.traceId": "İzleme Kimliği",
+    "automations.icon.tooltip.copyTraceId": "İzleme kimliğini kopyala",
     "automations.icon.tooltip.startsOn": "Başlangıç tarihi",
     "automations.icon.tooltip.repeats": "Tekrarlar",
     "automations.icon.tooltip.trigger.failed": "Hata ayrıntılarını göster",

@@ -8,7 +8,10 @@ import {
     type ReactNode,
     type Ref,
     useId,
+    useRef,
 } from "react";
+
+import { useMergeRefs } from "@floating-ui/react";
 
 import { type IAccessibilityConfigBase } from "../../typings/accessibility.js";
 import { accessibilityConfigToAttributes } from "../../typings/utilities.js";
@@ -164,6 +167,8 @@ export function UiTextInput({
     const generatedId = useId();
     const id = idProp ?? generatedId;
     const secondaryTextId = useId();
+    const localInputRef = useRef<HTMLInputElement>(null);
+    const mergedInputRef = useMergeRefs([inputRef, localInputRef]);
     const errorId = `${id}-error`;
     const isError = isErrorProp || !!errorMessage;
     const { ariaLabel, ariaDescribedBy, ...restA11y } = accessibilityConfig ?? {};
@@ -192,7 +197,7 @@ export function UiTextInput({
                     </span>
                 ) : null}
                 <input
-                    ref={inputRef}
+                    ref={mergedInputRef}
                     id={id}
                     name={name}
                     type={type}
@@ -217,18 +222,20 @@ export function UiTextInput({
                     aria-describedby={describedBy || undefined}
                 />
                 {secondaryText ? (
-                    // A label of the input that fills the rest of the field, so that a click on the text or after
-                    // it focuses and clicks the input. Its text describes the input and stays out of the name.
-                    <label
-                        htmlFor={id}
+                    <span
                         className={e("secondary-text")}
-                        // Keeps the focus in the input, so that a blur does not close a list first.
+                        aria-hidden
+                        // Keep focus in the input so blur does not close the list before the click.
                         onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => {
+                            if (!disabled) {
+                                localInputRef.current?.focus();
+                                localInputRef.current?.click();
+                            }
+                        }}
                     >
-                        <span id={secondaryTextId} aria-hidden>
-                            {secondaryText}
-                        </span>
-                    </label>
+                        <span id={secondaryTextId}>{secondaryText}</span>
+                    </span>
                 ) : null}
                 {onIconAfter ? (
                     <span className={e("icon-after")}>

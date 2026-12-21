@@ -3,7 +3,9 @@
 import { type ComponentProps } from "react";
 
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import { ConfirmDialog } from "@gooddata/sdk-ui-kit";
 
 import { render } from "../../../test/render.js";
 
@@ -27,5 +29,26 @@ describe("TimezoneOption", () => {
         );
 
         expect(screen.getByRole("button", { name: "Dashboard time zone Prague" })).toBeVisible();
+    });
+
+    it("should not submit the surrounding dialog when Enter is pressed in the time zone search", async () => {
+        const onSubmit = vi.fn();
+        const { user } = render(
+            <ConfirmDialog
+                onSubmit={onSubmit}
+                onCancel={vi.fn()}
+                headline="Settings"
+                submitButtonText="Apply"
+                cancelButtonText="Cancel"
+            >
+                <TimezoneOption {...requiredProps} timezoneConfig={{ timezoneId: "Europe/Prague" }} />
+            </ConfirmDialog>,
+        );
+
+        await user.click(await screen.findByRole("button", { name: /Label/ }));
+        await user.type(await screen.findByRole("textbox"), "Tokyo");
+        await user.keyboard("{Enter}");
+
+        expect(onSubmit).not.toHaveBeenCalled();
     });
 });

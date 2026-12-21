@@ -1,5 +1,7 @@
 // (C) 2020-2026 GoodData Corporation
 
+import { type IntlShape } from "react-intl";
+
 import { type IColorPalette } from "@gooddata/sdk-model";
 import { type ChartType, type IColorAssignment } from "@gooddata/sdk-ui";
 import { type IChartFillConfig, type IResolvedReferenceValues } from "@gooddata/sdk-ui-vis-commons";
@@ -173,7 +175,7 @@ export type ITooltipFactory = (
     percentageValue?: number,
 ) => string | null;
 
-export type IPointDescriptionFn = (point: UnsafeInternals) => string;
+export type IPointDescriptionFn = (point: UnsafeInternals, intl?: IntlShape) => string;
 
 export interface IChartOptions {
     type?: ChartType;

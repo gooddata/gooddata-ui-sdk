@@ -95,6 +95,9 @@ export function AddDataSourceSelect({
     );
 
     const filterOption = (option: any) => {
+        if (isSelectErrorOption(option.data)) {
+            return true;
+        }
         const dataSource = option.value;
         return !usedDataSources.some((usedDataSource) => {
             return usedDataSource.id === dataSource.id;

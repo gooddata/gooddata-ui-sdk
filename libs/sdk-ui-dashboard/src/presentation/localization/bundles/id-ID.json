@@ -923,6 +923,7 @@
     "granularity.hour": "jam",
     "granularity.minute": "menit",
     "widget.options.menu.export": "Ekspor",
+    "insightMenu.options": "Opsi",
     "insightMenu.restrictedWidget.options": "Opsi visualisasi terbatas",
     "menu.close": "Tutup menu",
     "controlButtons.asTable": "Tampilkan sebagai tabel",

@@ -38,7 +38,6 @@ export interface IDateRange {
 }
 
 export interface IInputAccessibilityConfig {
-    ariaLabel?: AriaAttributes["aria-label"];
     inputHintId?: string;
     calendarButtonAriaLabel?: AriaAttributes["aria-label"];
 }

@@ -1,0 +1,1 @@
+{"changes": [{"packageName": "@gooddata/sdk-ui-all", "comment": "sdk-ui-kit: Pressing Enter in the time zone search field no longer closes the surrounding dialog.", "type": "none"}], "packageName": "@gooddata/sdk-ui-all"}

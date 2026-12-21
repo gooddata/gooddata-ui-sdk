@@ -19,7 +19,12 @@ const createErrorOption = (intl: IntlShape): ISelectErrorOption[] => {
 };
 
 export const loadUserGroupOptionsPromise =
-    (backend: IAnalyticalBackend, organizationId: string, intl: IntlShape) =>
+    (
+        backend: IAnalyticalBackend,
+        organizationId: string,
+        intl: IntlShape,
+        isUsedUserGroup: (userGroupId: string) => boolean = () => false,
+    ) =>
     async (
         search: string,
         _options: unknown,
@@ -32,16 +37,28 @@ export const loadUserGroupOptionsPromise =
         };
     }> => {
         try {
-            const result = await backend
-                .organization(organizationId)
-                .users()
-                .getUserGroupsQuery()
-                .withFilter({ name: search })
-                .withPage(page)
-                .query();
+            const query = (pageIndex: number) =>
+                backend
+                    .organization(organizationId)
+                    .users()
+                    .getUserGroupsQuery()
+                    .withFilter({ name: search })
+                    .withPage(pageIndex)
+                    .query();
+
+            let currentPage = page;
+            let result = await query(currentPage);
+            const items = [...result.items];
+            let hasMore = result.offset + result.items.length < result.totalCount;
+            while (hasMore && result.items.length > 0 && items.every((item) => isUsedUserGroup(item.id))) {
+                currentPage += 1;
+                result = await query(currentPage);
+                items.push(...result.items);
+                hasMore = result.offset + result.items.length < result.totalCount;
+            }
 
             return {
-                options: result.items.map((item) => {
+                options: items.map((item) => {
                     const userGroup: IGrantedUserGroup = {
                         id: item.id,
                         title: extractUserGroupName(item) ?? "",
@@ -51,9 +68,9 @@ export const loadUserGroupOptionsPromise =
                         value: userGroup,
                     };
                 }),
-                hasMore: result.offset + result.items.length < result.totalCount,
+                hasMore,
                 additional: {
-                    page: page + 1,
+                    page: currentPage + 1,
                 },
             };
         } catch {

@@ -26,6 +26,11 @@ export interface IUiAsyncTableAccessibilityConfig<T> {
     checkboxAllAriaLabel?: string;
     searchAriaLabel?: string;
     gridAriaLabel?: string;
+    /**
+     * Set when a row click does not open a detail (for example it only selects the row),
+     * so rows are not described as "Press Enter to open details".
+     */
+    hideRowOpenHint?: boolean;
 }
 
 /**
@@ -85,6 +90,11 @@ export interface IUiAsyncTableProps<T extends { id: string } | { ref: ObjRef }> 
     allowSearch?: boolean;
     searchPlaceholder?: string;
     onSearch?: (search: string) => void;
+    /**
+     * Whether a search or filter that the table does not own limits the rows, for example a search field in the page header.
+     * When set, the table keeps a polite status region mounted and announces the result count or "No results match." after the rows change.
+     */
+    isFilteredOrSearched?: boolean;
 
     //toolbar custom element
     renderToolbarCustomElement?: () => ReactNode;
@@ -107,6 +117,12 @@ export interface IUiAsyncTableProps<T extends { id: string } | { ref: ObjRef }> 
 
     //accessibility
     accessibilityConfig?: IUiAsyncTableAccessibilityConfig<T>;
+    /**
+     * Id of an item (as its `id`, or its `ref` as a string) whose row becomes active when the grid takes focus,
+     * e.g. the item a user returns to. The grid takes focus once per value, after the items load, and only
+     * when focus is on no other control. When no item has the id, the grid takes focus with its default row.
+     */
+    focusItemId?: string;
 }
 
 /**
@@ -316,6 +332,8 @@ export interface IUiAsyncTableToolbarProps<T extends { id: string } | { ref: Obj
     variant?: UiAsyncTableVariant;
     isMobileView?: boolean;
     width?: number;
+    searchValue: string;
+    setSearchValue: (value: string) => void;
     searchPlaceholder?: string;
     onSearch?: (search: string) => void;
     renderToolbarCustomElement?: () => ReactNode;
@@ -333,6 +351,8 @@ export type UiAsyncTableDropdownItemProps = {
     isSelected?: boolean;
     isMultiSelect?: boolean;
     isUnderlined?: boolean;
+    /** `none` when the list renders the option role around the item. Defaults to `menuitem`. */
+    role?: "menuitem" | "none";
     accessibilityConfig?: IAccessibilityConfigBase;
 };
 
@@ -355,6 +375,7 @@ export interface IUiAsyncTableBodyProps<T extends { id: string } | { ref: ObjRef
     skeletonItemsCount: number;
     hasNextPage?: boolean;
     isLoading?: boolean;
+    focusItemId?: string;
     onItemClick?: (item: T) => void;
     loadNextPage?: () => void;
     columns: Array<IUiAsyncTableColumn<T>>;

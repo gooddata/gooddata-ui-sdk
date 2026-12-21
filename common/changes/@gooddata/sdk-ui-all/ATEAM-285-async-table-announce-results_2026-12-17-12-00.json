@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-kit: UiAsyncTable can announce the number of matching rows, or that no rows match, to screen readers when a search or filter is active, for tables that set the new isFilteredOrSearched prop or onSearch.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

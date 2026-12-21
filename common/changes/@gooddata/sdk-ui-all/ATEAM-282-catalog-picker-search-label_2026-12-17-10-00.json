@@ -1,0 +1,1 @@
+{"changes": [{"packageName": "@gooddata/sdk-ui-all", "comment": "sdk-ui-kit: The catalog item picker names its search field and list after the selected type, for example \"Search attributes\" and \"Search dates\", for screen readers.", "type": "none"}], "packageName": "@gooddata/sdk-ui-all"}

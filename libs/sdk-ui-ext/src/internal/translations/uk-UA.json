@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "Помилка оповіщення",
     "automations.icon.tooltip.status": "Статус",
     "automations.icon.tooltip.traceId": "Ідентифікатор трасування",
+    "automations.icon.tooltip.copyTraceId": "Копіювати ідентифікатор трасування",
     "automations.icon.tooltip.startsOn": "Починається",
     "automations.icon.tooltip.repeats": "Повторюється",
     "automations.icon.tooltip.trigger.failed": "Показати відомості про помилку",

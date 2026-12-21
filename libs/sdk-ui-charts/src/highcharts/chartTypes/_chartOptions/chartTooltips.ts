@@ -1,6 +1,7 @@
 // (C) 2007-2026 GoodData Corporation
 
 import cx from "classnames";
+import { type IntlShape } from "react-intl";
 
 import { ClientFormatterFacade } from "@gooddata/number-formatter";
 import { type IMeasureDescriptor, type ISeparators } from "@gooddata/sdk-model";
@@ -21,6 +22,7 @@ import {
     customEscape,
     decodeHtmlEntities,
     isCssMultiLineTruncationSupported,
+    isDependencyWheel,
     isOneOfTypes,
     isTreemap,
     unwrap,
@@ -625,6 +627,58 @@ export function generateTooltipSankeyChartFn(
         }
 
         return renderTooltipHTML(textData, maxTooltipContentWidth);
+    };
+}
+
+/**
+ * Screen reader descriptions for Sankey and dependency wheel: a link is "Source → Target, Metric: value.",
+ * a node is "Name, incoming Metric: total, outgoing Metric: total.". Dependency wheel nodes always list both totals.
+ */
+export function generateDescriptionSankeyFn(
+    measure: IMeasureDescriptor,
+    config: IChartConfig = {},
+): IPointDescriptionFn {
+    const format = unwrap(measure).format;
+    const metric = decodeHtmlEntities(measure.measureHeaderItem.name);
+    const fmt = (value: number | undefined): string =>
+        decodeHtmlEntities(
+            formatValueForTooltip(value ?? 0, format, config.separators) ?? String(value ?? 0),
+        );
+    const sum = (links: { weight?: number }[] | undefined): number =>
+        (links ?? []).reduce((total, link) => total + (link.weight ?? 0), 0);
+    return (point: UnsafeInternals, intl?: IntlShape): string => {
+        if (!point.isNode) {
+            const source = decodeHtmlEntities(point.fromNode?.name ?? point.from ?? "");
+            const target = decodeHtmlEntities(point.toNode?.name ?? point.to ?? "");
+            const value = fmt(point.weight);
+            return intl
+                ? intl.formatMessage(
+                      { id: "visualization.aria.sankey.link" },
+                      { source, target, metric, value },
+                  )
+                : `${source} → ${target}, ${metric}: ${value}.`;
+        }
+
+        const wheel = isDependencyWheel(config.type);
+        const parts: string[] = [];
+        if (wheel || point.linksTo?.length > 0) {
+            const value = fmt(sum(point.linksTo));
+            parts.push(
+                intl
+                    ? intl.formatMessage({ id: "visualization.aria.sankey.incoming" }, { metric, value })
+                    : `incoming ${metric}: ${value}`,
+            );
+        }
+        if (wheel || point.linksFrom?.length > 0) {
+            const value = fmt(sum(point.linksFrom));
+            parts.push(
+                intl
+                    ? intl.formatMessage({ id: "visualization.aria.sankey.outgoing" }, { metric, value })
+                    : `outgoing ${metric}: ${value}`,
+            );
+        }
+        const name = decodeHtmlEntities(point.name ?? point.id ?? "");
+        return parts.length ? `${name}, ${parts.join(", ")}.` : `${name}.`;
     };
 }
 

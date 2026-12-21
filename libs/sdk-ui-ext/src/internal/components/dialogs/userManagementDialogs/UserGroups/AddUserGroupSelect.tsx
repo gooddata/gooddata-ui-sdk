@@ -1,6 +1,6 @@
 // (C) 2023-2026 GoodData Corporation
 
-import { type KeyboardEventHandler, useCallback, useMemo } from "react";
+import { type KeyboardEventHandler, useCallback, useMemo, useRef } from "react";
 
 import { useIntl } from "react-intl";
 import { type GroupBase, type OnChangeValue } from "react-select";
@@ -61,11 +61,6 @@ export function AddUserGroupSelect({
 
     const noOptionsMessage = useMemo(() => () => intl.formatMessage(messages.searchUserGroupNoMatch), [intl]);
 
-    const loadOptions = useMemo(
-        () => loadUserGroupOptionsPromise(backend, organizationId, intl),
-        [backend, organizationId, intl],
-    );
-
     const onKeyDownCallback: KeyboardEventHandler<HTMLInputElement> = useCallback((e) => {
         const target = e.target as HTMLInputElement;
         // react-select has default behavior on space and tab key  - open menu / select first option etc.
@@ -87,7 +82,21 @@ export function AddUserGroupSelect({
         [addedUserGroups, grantedUserGroups],
     );
 
+    const usedUserGroupsRef = useRef(usedUserGroups);
+    usedUserGroupsRef.current = usedUserGroups;
+
+    const loadOptions = useMemo(
+        () =>
+            loadUserGroupOptionsPromise(backend, organizationId, intl, (userGroupId) =>
+                usedUserGroupsRef.current.some((usedGroup) => usedGroup.id === userGroupId),
+            ),
+        [backend, organizationId, intl],
+    );
+
     const filterOption = (option: any) => {
+        if (isSelectErrorOption(option.data)) {
+            return true;
+        }
         const userGroup = option.value;
         return !usedUserGroups.some((usedGroup) => {
             return usedGroup.id === userGroup.id;

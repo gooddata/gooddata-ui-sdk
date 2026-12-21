@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "Opozorilo ni uspelo",
     "automations.icon.tooltip.status": "Stanje",
     "automations.icon.tooltip.traceId": "ID sledi",
+    "automations.icon.tooltip.copyTraceId": "Kopiraj ID sledenja",
     "automations.icon.tooltip.startsOn": "Začne se",
     "automations.icon.tooltip.repeats": "Ponavlja",
     "automations.icon.tooltip.trigger.failed": "Pokaži podrobnosti o napaki",

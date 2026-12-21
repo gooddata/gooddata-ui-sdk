@@ -4,6 +4,7 @@ import { type ReactElement } from "react";
 
 import {
     type GroupHeadingProps,
+    type GroupProps,
     type InputProps,
     type MenuListProps,
     type NoticeProps,
@@ -12,7 +13,6 @@ import {
 } from "react-select";
 
 import { LoadingMask } from "../../../LoadingMask/LoadingMask.js";
-import { Typography } from "../../../Typography/Typography.js";
 
 import {
     type ISelectErrorOption,
@@ -46,9 +46,7 @@ export function NoOptionsMessageRenderer(props: NoticeProps): ReactElement {
 export function MenuListRendered(props: MenuListProps<ISelectOption, false>): ReactElement {
     return (
         <ReactSelectComponents.MenuList {...props}>
-            <div className="s-gd-share-dialog-menu" aria-label="Share dialog menu list">
-                {props.children}
-            </div>
+            <div className="s-gd-share-dialog-menu">{props.children}</div>
         </ReactSelectComponents.MenuList>
     );
 }
@@ -117,11 +115,24 @@ export function OptionRenderer({
     );
 }
 
-export function GroupHeadingRenderer(props: GroupHeadingProps): ReactElement {
-    const { label } = props.data;
+export function GroupRenderer(props: GroupProps<ISelectOption, false>): ReactElement {
     return (
-        <div className={"gd-share-dialog-select-group-heading"}>
-            <Typography tagName="h3">{label}</Typography>
+        <ReactSelectComponents.Group
+            {...props}
+            innerProps={
+                { ...props.innerProps, role: "group", "aria-labelledby": props.headingProps.id } as any
+            }
+        />
+    );
+}
+
+export function GroupHeadingRenderer(props: GroupHeadingProps): ReactElement {
+    const { id, data } = props;
+    return (
+        <div className={"gd-share-dialog-select-group-heading"} id={id}>
+            <h3 role="presentation" className="gd-typography gd-typography--h3">
+                {data.label}
+            </h3>
         </div>
     );
 }

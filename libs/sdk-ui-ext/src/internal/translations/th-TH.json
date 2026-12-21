@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "การแจ้งเตือนล้มเหลว",
     "automations.icon.tooltip.status": "สถานะ",
     "automations.icon.tooltip.traceId": "Trace ID",
+    "automations.icon.tooltip.copyTraceId": "คัดลอกรหัสการติดตาม",
     "automations.icon.tooltip.startsOn": "เริ่มต้นเมื่อ",
     "automations.icon.tooltip.repeats": "ทำซ้ำ",
     "automations.icon.tooltip.trigger.failed": "แสดงรายละเอียดความล้มเหลว",

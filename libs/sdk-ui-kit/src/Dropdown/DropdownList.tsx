@@ -108,6 +108,15 @@ export interface IDropdownListProps<T> {
     searchPlaceholder?: string;
     searchString?: string;
     searchLabel?: string;
+    /**
+     * When false, the search field stays a plain text field and the listbox keeps its own keyboard
+     * navigation and its place in the Tab order. Defaults to true.
+     */
+    isSearchCombobox?: boolean;
+    /**
+     * Marks the listbox as `aria-multiselectable`.
+     */
+    isMultiSelectable?: boolean;
     onSearch?: (searchString: string) => void;
 
     showTabs?: boolean;
@@ -282,6 +291,8 @@ export function DropdownList<T>({
     disableAutofocus,
     searchString,
     searchLabel,
+    isSearchCombobox = true,
+    isMultiSelectable,
     searchPlaceholder,
     searchFieldSize,
     onSearch,
@@ -350,7 +361,7 @@ export function DropdownList<T>({
         !accessibilityConfig?.role ||
         accessibilityConfig.role === "listbox" ||
         accessibilityConfig.role === "list";
-    const isCombobox = !!showSearch && hasOptionIds;
+    const isCombobox = !!showSearch && hasOptionIds && isSearchCombobox;
     const isListShown = !isLoading && itemsCount > 0;
     const listboxId = useIdPrefixed("dropdown-listbox");
     const noDataId = useIdPrefixed("dropdown-no-data");
@@ -618,6 +629,10 @@ export function DropdownList<T>({
                                               id: isCombobox ? listboxId : undefined,
                                               "aria-label": accessibilityConfig?.ariaLabel,
                                               "aria-labelledby": accessibilityConfig?.ariaLabelledBy,
+                                              "aria-multiselectable":
+                                                  accessibilityConfig?.role === "listbox" && isMultiSelectable
+                                                      ? true
+                                                      : undefined,
                                           }
                                         : // the wrapper owns another role (e.g. menu): keep the list layers presentational
                                           { role: "presentation" }

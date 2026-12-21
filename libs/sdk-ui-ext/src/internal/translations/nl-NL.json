@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "Waarschuwing mislukt",
     "automations.icon.tooltip.status": "Status",
     "automations.icon.tooltip.traceId": "Traceer-ID",
+    "automations.icon.tooltip.copyTraceId": "Trace-ID kopiëren",
     "automations.icon.tooltip.startsOn": "Begint op",
     "automations.icon.tooltip.repeats": "Herhaalt",
     "automations.icon.tooltip.trigger.failed": "Foutdetails weergeven",

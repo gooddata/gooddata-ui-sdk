@@ -19,5 +19,6 @@ export const messages: Record<string, MessageDescriptor> = defineMessages({
     filterTooLarge: { id: "table.filter.error.tooLarge" },
     headerAriaLabel: { id: "table.header.ariaLabel" },
     checkboxHeaderAriaLabel: { id: "table.header.checkbox.ariaLabel" },
+    rowOpenHint: { id: "table.row.openHint" },
     menuHeaderAriaLabel: { id: "table.header.menu.ariaLabel" },
 });

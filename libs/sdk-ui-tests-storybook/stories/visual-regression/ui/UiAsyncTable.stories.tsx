@@ -73,7 +73,13 @@ const mockFilterOptions = {
     ] as IUiAsyncTableFilterOption[],
 };
 
-function UiAsyncTableExample(_props: { showCode?: boolean }) {
+const statusFilterOptions: IUiAsyncTableFilterOption[] = [
+    { value: "success", label: "Success" },
+    { value: "failed", label: "Failed" },
+    { value: "never-run", label: "Never run" },
+];
+
+function UiAsyncTableExample({ isMultiSelect }: { showCode?: boolean; isMultiSelect?: boolean }) {
     const items = useMemo(() => generateMockScheduleItems(), []);
 
     const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
@@ -81,6 +87,7 @@ function UiAsyncTableExample(_props: { showCode?: boolean }) {
     const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
     const [search, setSearch] = useState("");
     const [workspaceFilter, setWorkspaceFilter] = useState("all");
+    const [statusFilter, setStatusFilter] = useState<IUiAsyncTableFilterOption[]>(statusFilterOptions);
 
     const filteredAndSortedItems = useMemo(() => {
         const filtered = items.filter((item) => {
@@ -190,6 +197,17 @@ function UiAsyncTableExample(_props: { showCode?: boolean }) {
     // Filter definitions
     const filters = useMemo(
         () => [
+            ...(isMultiSelect
+                ? [
+                      {
+                          label: "Status",
+                          options: statusFilterOptions,
+                          selected: statusFilter,
+                          isMultiSelect: true,
+                          onItemsSelect: setStatusFilter,
+                      } as IUiAsyncTableFilter,
+                  ]
+                : []),
             {
                 label: "Workspace",
                 options: mockFilterOptions.workspace,
@@ -197,7 +215,7 @@ function UiAsyncTableExample(_props: { showCode?: boolean }) {
                 onItemsSelect: (options: IUiAsyncTableFilterOption[]) => setWorkspaceFilter(options[0].value),
             } as IUiAsyncTableFilter,
         ],
-        [workspaceFilter],
+        [workspaceFilter, statusFilter, isMultiSelect],
     );
 
     // Bulk actions
@@ -276,6 +294,13 @@ export function Default() {
 Default.parameters = {
     kind: "default",
     screenshot: screenshotViewport,
+} satisfies IStoryParameters;
+
+export function MultiSelectFilter() {
+    return <UiAsyncTableExample isMultiSelect />;
+}
+MultiSelectFilter.parameters = {
+    kind: "multi-select filter",
 } satisfies IStoryParameters;
 
 export const Themed = () => wrapWithTheme(<UiAsyncTableExample />);

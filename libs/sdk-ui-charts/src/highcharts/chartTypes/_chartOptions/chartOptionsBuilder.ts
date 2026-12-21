@@ -89,6 +89,7 @@ import {
 import {
     buildTooltipFactory,
     generateDescriptionHeatmapFn,
+    generateDescriptionSankeyFn,
     generateDescriptionScatterPlotFn,
     generateDescriptionTreemapFn,
     generateDescriptionXYFn,
@@ -793,6 +794,7 @@ export function getChartOptions(
                     measureGroup.items[0],
                     config,
                 ),
+                pointDescription: generateDescriptionSankeyFn(measureGroup.items[0], config),
             },
             colorPalette,
             colorAssignments,

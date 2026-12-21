@@ -7,7 +7,6 @@ import { useIntl } from "react-intl";
 import {
     DashboardDateFilterConfigModeValues,
     type DashboardDateFilterOfAnyType,
-    type DateFilterGranularity,
     type ICatalogDateDataset,
     type ObjRef,
     areObjRefsEqual,
@@ -195,14 +194,6 @@ export function DefaultDashboardDateFilter(props: IDefaultDashboardDateFilterPro
         intl,
     );
 
-    const hoursMinutesGranularities: DateFilterGranularity[] = ["GDC.time.minute", "GDC.time.hour"];
-    const hasHoursMinutesGranularities = hoursMinutesGranularities.every((granularity) =>
-        config.availableGranularities.includes(granularity),
-    );
-
-    const isTimeForAbsoluteRangeEnabled =
-        !!capabilities.supportsTimeGranularities && hasHoursMinutesGranularities;
-
     // Second-level relative granularities ship in the default config but are surfaced only when the
     // enableSecondGranularities feature flag is on AND the backend supports time granularities; otherwise
     // strip them from the tabs the relative form shows.
@@ -219,14 +210,23 @@ export function DefaultDashboardDateFilter(props: IDefaultDashboardDateFilterPro
     );
 
     // Seconds precision in the absolute date filter time field is offered only when the backend supports time
-    // granularities, the enableSecondGranularities feature flag is on, and the relevant date dimension exposes
-    // the GDC.time.second attribute. This is a stricter, dimension-aware gate than the relative form's seconds
-    // tab (which follows availableGranularities); the absolute time field must not appear for a dimension that
-    // has no second attribute.
+    // granularities, the enableSecondGranularities feature flag is on, the config keeps the second (a dashboard
+    // may hide it), and the relevant date dimension exposes the GDC.time.second attribute. This is a stricter,
+    // dimension-aware gate than the relative form's seconds tab (which follows availableGranularities); the
+    // absolute time field must not appear for a dimension that has no second attribute.
     const isSecondsForAbsoluteRangeEnabled =
-        isTimeForAbsoluteRangeEnabled &&
+        !!capabilities.supportsTimeGranularities &&
         !!settings.enableSecondGranularities &&
+        config.availableGranularities.includes("GDC.time.second") &&
         relevantDateDimensionHasSeconds(allDateDatasets, dataSet);
+
+    // The backend filters a time with minutes by the minute and a time with seconds by the second, never by the
+    // hour, so the absolute range has time fields only with the minute or with the seconds above, as in
+    // Analytical Designer. Whole days need neither.
+    const isTimeForAbsoluteRangeEnabled =
+        (!!capabilities.supportsTimeGranularities &&
+            config.availableGranularities.includes("GDC.time.minute")) ||
+        isSecondsForAbsoluteRangeEnabled;
 
     const isConfigurationEnabled =
         isInEditMode &&

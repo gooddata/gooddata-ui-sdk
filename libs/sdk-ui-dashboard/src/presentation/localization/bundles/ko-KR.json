@@ -923,6 +923,7 @@
     "granularity.hour": "시간",
     "granularity.minute": "분",
     "widget.options.menu.export": "내보내기",
+    "insightMenu.options": "옵션",
     "insightMenu.restrictedWidget.options": "제한된 시각화 옵션",
     "menu.close": "메뉴 닫기",
     "controlButtons.asTable": "표로 표시",

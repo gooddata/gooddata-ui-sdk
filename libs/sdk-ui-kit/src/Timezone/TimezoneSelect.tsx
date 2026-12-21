@@ -333,7 +333,14 @@ export function TimezoneSelect({
                     aria-label={intl.formatMessage({ id: "timezoneSelect.dialog.accessibility.label" })}
                 >
                     {header}
-                    <div className="gd-timezone-select__search s-timezone-select-search">
+                    <div
+                        className="gd-timezone-select__search s-timezone-select-search"
+                        onKeyDown={(event) => {
+                            if (event.key === "Enter") {
+                                event.stopPropagation();
+                            }
+                        }}
+                    >
                         <Input
                             value={searchString}
                             onChange={(newValue) => setSearchString(newValue.toString())}

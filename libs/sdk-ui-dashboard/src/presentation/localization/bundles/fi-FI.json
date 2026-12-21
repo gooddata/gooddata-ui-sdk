@@ -923,6 +923,7 @@
     "granularity.hour": "tunti",
     "granularity.minute": "minuutti",
     "widget.options.menu.export": "Vie",
+    "insightMenu.options": "Vaihtoehdot",
     "insightMenu.restrictedWidget.options": "Rajoitetun visualisoinnin asetukset",
     "menu.close": "Sulje valikko",
     "controlButtons.asTable": "Näytä taulukkona",

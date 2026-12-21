@@ -923,6 +923,7 @@
     "granularity.hour": "hour(小时)",
     "granularity.minute": "minute(分钟)",
     "widget.options.menu.export": "导出",
+    "insightMenu.options": "选项",
     "insightMenu.restrictedWidget.options": "受限的可视化选项",
     "menu.close": "关闭菜单",
     "controlButtons.asTable": "以表格形式显示",

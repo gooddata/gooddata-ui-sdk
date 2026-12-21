@@ -205,6 +205,41 @@ describe("DropdownList", () => {
         expect(screen.getByRole("listbox").querySelector(FOCUSED_ROW)).toHaveTextContent("B");
     });
 
+    it("keeps the listbox in the Tab order when the search is not a combobox", () => {
+        renderList({
+            accessibilityConfig: { role: "listbox", ariaLabel: "Fruits" },
+            getItemKey: (item) => item,
+            showSearch: true,
+            searchLabel: "Search",
+            isSearchCombobox: false,
+        });
+
+        expect(screen.queryByRole("combobox")).toBeNull();
+        expect(screen.getByRole("textbox", { name: "Search" })).toBeInTheDocument();
+        const listbox = screen.getByRole("listbox", { name: "Fruits" });
+        expect(listbox).toHaveAttribute("tabindex", "0");
+        const options = screen.getAllByRole("option");
+        expect(listbox).toHaveAttribute("aria-activedescendant", options[0].id);
+        fireEvent.keyDown(listbox, arrowDown);
+        expect(listbox).toHaveAttribute("aria-activedescendant", options[1].id);
+    });
+
+    it("marks a multiselectable listbox", () => {
+        const { unmount } = renderList({
+            accessibilityConfig: { role: "listbox", ariaLabel: "Fruits" },
+            getItemKey: (item) => item,
+            isMultiSelectable: true,
+        });
+        expect(screen.getByRole("listbox")).toHaveAttribute("aria-multiselectable", "true");
+        unmount();
+
+        renderList({
+            accessibilityConfig: { role: "listbox", ariaLabel: "Fruits" },
+            getItemKey: (item) => item,
+        });
+        expect(screen.getByRole("listbox")).not.toHaveAttribute("aria-multiselectable");
+    });
+
     it("makes the hovered menu item active", () => {
         const onKeyDownSelect = vi.fn();
         renderList({ accessibilityConfig: { role: "menu" }, onKeyDownSelect, renderItem: renderMenuItem });

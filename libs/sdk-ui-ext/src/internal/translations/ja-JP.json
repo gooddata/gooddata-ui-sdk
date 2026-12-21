@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "アラート失敗",
     "automations.icon.tooltip.status": "ステータス",
     "automations.icon.tooltip.traceId": "トレースID",
+    "automations.icon.tooltip.copyTraceId": "トレース ID をコピー",
     "automations.icon.tooltip.startsOn": "開始日：",
     "automations.icon.tooltip.repeats": "反復",
     "automations.icon.tooltip.trigger.failed": "失敗の詳細を表示",

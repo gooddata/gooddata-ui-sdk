@@ -2576,8 +2576,10 @@ export interface IDropdownListProps<T> {
     isLoading?: boolean;
     // (undocumented)
     isMobile?: boolean;
+    isMultiSelectable?: boolean;
     // (undocumented)
     isNextPageLoading?: boolean;
+    isSearchCombobox?: boolean;
     // (undocumented)
     itemHeight?: number;
     // (undocumented)
@@ -6198,6 +6200,7 @@ export interface IUiAsyncTableAccessibilityConfig<T> {
     getCheckboxItemAriaLabel?: (item: T) => string;
     // (undocumented)
     gridAriaLabel?: string;
+    hideRowOpenHint?: boolean;
     // (undocumented)
     searchAriaLabel?: string;
 }
@@ -6332,11 +6335,13 @@ export interface IUiAsyncTableProps<T extends {
     columns: Array<IUiAsyncTableColumn<T>>;
     // (undocumented)
     filters?: Array<IUiAsyncTableFilter>;
+    focusItemId?: string;
     getItemTooltip?: (item: T) => string | undefined;
     // (undocumented)
     hasNextPage?: boolean;
     // (undocumented)
     hideHeader?: boolean;
+    isFilteredOrSearched?: boolean;
     // (undocumented)
     isFiltersTooLarge?: boolean;
     isItemClickable?: (item: T) => boolean;
@@ -6841,7 +6846,7 @@ export interface IUiComboboxParams {
 export interface IUiComboboxPopupProps {
     // (undocumented)
     children?: ReactNode;
-    emptyMessage?: ReactNode;
+    emptyMessage?: string;
     // (undocumented)
     style?: CSSProperties;
 }
@@ -10441,7 +10446,7 @@ export function UiComboboxListItemSecondaryText(props: UiComboboxListItemSeconda
 export type UiComboboxListItemSecondaryTextProps = HTMLAttributes<HTMLSpanElement>;
 
 // @internal (undocumented)
-export function UiComboboxPopup(input: IUiComboboxPopupProps): JSX.Element | null;
+export function UiComboboxPopup(input: IUiComboboxPopupProps): JSX.Element;
 
 // @internal
 export function UiConfigEditor(input: IUiConfigEditorProps): JSX.Element;

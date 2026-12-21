@@ -5,6 +5,8 @@ import { IntlProvider } from "react-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+    type DateFilterGranularity,
+    type ICatalogDateDataset,
     type IDashboardDateFilter,
     type IDateRangeParameterMetadataObject,
     idRef,
@@ -42,6 +44,11 @@ const dateRangeParameters = vi.hoisted((): { current: IDateRangeParameterMetadat
     current: [],
 }));
 const applyAllAtOnce = vi.hoisted(() => ({ current: false }));
+const timeSetup = vi.hoisted(() => ({
+    supportsTimeGranularities: false,
+    enableSecondGranularities: false,
+    dateDatasets: [] as unknown[],
+}));
 
 vi.mock("@gooddata/sdk-ui-filters", async (importOriginal) => {
     const original = await importOriginal<typeof import("@gooddata/sdk-ui-filters")>();
@@ -64,14 +71,20 @@ vi.mock("../../dragAndDrop/useCurrentDateFilterConfig.js", () => ({
 
 function selectorValues(): Map<unknown, unknown> {
     return new Map<unknown, unknown>([
-        [selectSettings, { enableAbsoluteDateFilterGranularity: true }],
-        [selectBackendCapabilities, {}],
+        [
+            selectSettings,
+            {
+                enableAbsoluteDateFilterGranularity: true,
+                enableSecondGranularities: timeSetup.enableSecondGranularities,
+            },
+        ],
+        [selectBackendCapabilities, { supportsTimeGranularities: timeSetup.supportsTimeGranularities }],
         [selectLocale, "en-US"],
         [selectIsInEditMode, false],
         [selectWeekStart, "Sunday"],
         [selectIsApplyFiltersAllAtOnceEnabledAndSet, applyAllAtOnce.current],
         [selectActiveCalendars, undefined],
-        [selectCatalogDateDatasets, []],
+        [selectCatalogDateDatasets, timeSetup.dateDatasets],
         [selectCatalogDateRangeParameters, dateRangeParameters.current],
     ]);
 }
@@ -134,6 +147,99 @@ describe("DefaultDashboardDateFilter", () => {
         capturedDateFilterProps.current = undefined;
         dateRangeParameters.current = [];
         applyAllAtOnce.current = false;
+        timeSetup.supportsTimeGranularities = false;
+        timeSetup.enableSecondGranularities = false;
+        timeSetup.dateDatasets = [];
+    });
+
+    describe("time fields of the absolute range", () => {
+        function renderWithTimeGranularities(
+            granularities: DateFilterGranularity[],
+            {
+                supportsTimeGranularities = true,
+                enableSecondGranularities = true,
+                hiddenGranularities = [] as DateFilterGranularity[],
+            } = {},
+        ) {
+            timeSetup.supportsTimeGranularities = supportsTimeGranularities;
+            timeSetup.enableSecondGranularities = enableSecondGranularities;
+            timeSetup.dateDatasets = [
+                {
+                    dataSet: { ref: idRef("date") },
+                    dateAttributes: granularities.map((granularity) => ({ granularity })),
+                } as unknown as ICatalogDateDataset,
+            ];
+            // the dimension keeps the granularities a dashboard hides; only the config drops them
+            const shownGranularities = granularities.filter(
+                (granularity) => !hiddenGranularities.includes(granularity),
+            );
+            renderDateFilter({
+                onFilterChanged: vi.fn(),
+                config: { ...config, availableGranularities: ["GDC.time.date", ...shownGranularities] },
+            });
+            return {
+                time: capturedDateFilterProps.current?.isTimeForAbsoluteRangeEnabled,
+                seconds: capturedDateFilterProps.current?.isSecondsForAbsoluteRangeEnabled,
+            };
+        }
+
+        it.each<[string, DateFilterGranularity[], { time: boolean; seconds: boolean }]>([
+            ["only the hour", ["GDC.time.hour"], { time: false, seconds: false }],
+            ["only the minute", ["GDC.time.minute"], { time: true, seconds: false }],
+            ["the hour and the minute", ["GDC.time.hour", "GDC.time.minute"], { time: true, seconds: false }],
+            ["only the second", ["GDC.time.second"], { time: true, seconds: true }],
+            ["the hour and the second", ["GDC.time.hour", "GDC.time.second"], { time: true, seconds: true }],
+            ["no time granularity", [], { time: false, seconds: false }],
+        ])(
+            "follows the date dimension with %s, as Analytical Designer does",
+            (_, granularities, expected) => {
+                expect(renderWithTimeGranularities(granularities)).toEqual(expected);
+            },
+        );
+
+        it.each<[string, DateFilterGranularity[], { time: boolean; seconds: boolean }]>([
+            ["only the second", ["GDC.time.second"], { time: false, seconds: false }],
+            [
+                "the hour and the second",
+                ["GDC.time.hour", "GDC.time.second"],
+                { time: false, seconds: false },
+            ],
+            [
+                "the minute and the second",
+                ["GDC.time.minute", "GDC.time.second"],
+                { time: true, seconds: false },
+            ],
+        ])("ignores the second with %s while second granularities are off", (_, granularities, expected) => {
+            expect(renderWithTimeGranularities(granularities, { enableSecondGranularities: false })).toEqual(
+                expected,
+            );
+        });
+
+        it.each<[string, DateFilterGranularity[], { time: boolean; seconds: boolean }]>([
+            [
+                "the minute and the second",
+                ["GDC.time.minute", "GDC.time.second"],
+                { time: false, seconds: false },
+            ],
+            ["the second", ["GDC.time.second"], { time: true, seconds: false }],
+        ])(
+            "follows the dashboard that hides %s of the date dimension",
+            (_, hiddenGranularities, expected) => {
+                expect(
+                    renderWithTimeGranularities(["GDC.time.hour", "GDC.time.minute", "GDC.time.second"], {
+                        hiddenGranularities,
+                    }),
+                ).toEqual(expected);
+            },
+        );
+
+        it("has no time fields when the backend does not support time granularities", () => {
+            expect(
+                renderWithTimeGranularities(["GDC.time.hour", "GDC.time.minute"], {
+                    supportsTimeGranularities: false,
+                }),
+            ).toEqual({ time: false, seconds: false });
+        });
     });
 
     it("notifies when the dropdown closes so a newly added filter is not reopened", () => {

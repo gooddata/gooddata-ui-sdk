@@ -923,6 +923,7 @@
     "granularity.hour": "час",
     "granularity.minute": "минута",
     "widget.options.menu.export": "Экспортировать",
+    "insightMenu.options": "Параметры",
     "insightMenu.restrictedWidget.options": "Параметры визуализации с ограниченным доступом",
     "menu.close": "Закрыть меню",
     "controlButtons.asTable": "Показать в виде таблицы",

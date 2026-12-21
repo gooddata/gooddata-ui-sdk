@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "Alert unsuccessful",
     "automations.icon.tooltip.status": "Status",
     "automations.icon.tooltip.traceId": "Trace ID",
+    "automations.icon.tooltip.copyTraceId": "Copy trace ID",
     "automations.icon.tooltip.startsOn": "Starts on",
     "automations.icon.tooltip.repeats": "Repeats",
     "automations.icon.tooltip.trigger.failed": "Show failure details",

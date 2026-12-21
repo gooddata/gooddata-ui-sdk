@@ -10,6 +10,7 @@ import {
     FALLBACK_LEGEND_COLOR,
     SEGMENTED_COLOR_SCALE_MAX_COLOR,
     SEGMENTED_COLOR_SCALE_MIN_COLOR,
+    blendOverBasemap,
     convertToColorCategories,
     isAttributeOnlyAreaData,
 } from "./legendUtils.js";
@@ -27,6 +28,10 @@ export interface IComputeAreaLegendParams {
     availableLegends: IAvailableLegends;
     numericSymbols?: string[];
     colorScaleBaseColor?: string;
+    /**
+     * Area fill opacity of the layer; legend colors are blended at it so they match the map.
+     */
+    fillOpacity?: number;
 }
 
 /**
@@ -54,6 +59,7 @@ export function computeAreaLegend(params: IComputeAreaLegendParams): ILegendSect
         availableLegends,
         numericSymbols,
         colorScaleBaseColor,
+        fillOpacity = 0.7,
     } = params;
 
     const groups: ILegendGroup[] = [];
@@ -65,7 +71,10 @@ export function computeAreaLegend(params: IComputeAreaLegendParams): ILegendSect
         groups.push({
             kind: "color",
             title: geoData.segment?.name ?? "Color",
-            items: colorCategories,
+            items: colorCategories.map((item) => ({
+                ...item,
+                color: blendOverBasemap(item.color, fillOpacity),
+            })),
         });
     }
 
@@ -91,8 +100,12 @@ export function computeAreaLegend(params: IComputeAreaLegendParams): ILegendSect
                 items: [
                     {
                         ...colorScale,
-                        minColor: hasCategoryLegend ? SEGMENTED_COLOR_SCALE_MIN_COLOR : colorScale.minColor,
-                        maxColor: hasCategoryLegend ? SEGMENTED_COLOR_SCALE_MAX_COLOR : colorScale.maxColor,
+                        minColor: hasCategoryLegend
+                            ? SEGMENTED_COLOR_SCALE_MIN_COLOR
+                            : blendOverBasemap(colorScale.minColor, fillOpacity),
+                        maxColor: hasCategoryLegend
+                            ? SEGMENTED_COLOR_SCALE_MAX_COLOR
+                            : blendOverBasemap(colorScale.maxColor, fillOpacity),
                     },
                 ],
             });
@@ -111,7 +124,9 @@ export function computeAreaLegend(params: IComputeAreaLegendParams): ILegendSect
                 {
                     type: "colorCategory",
                     label: attributeName,
-                    color: colorScaleBaseColor ?? FALLBACK_LEGEND_COLOR,
+                    color: colorScaleBaseColor
+                        ? blendOverBasemap(colorScaleBaseColor, fillOpacity)
+                        : FALLBACK_LEGEND_COLOR,
                     uri: `${ATTRIBUTE_ONLY_URI_PREFIX}:${layerId}`,
                     isVisible: true,
                 },

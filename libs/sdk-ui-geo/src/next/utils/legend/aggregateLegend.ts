@@ -164,6 +164,7 @@ export function aggregateLegend(
                       availableLegends: legend.available,
                       numericSymbols: options?.numericSymbols,
                       colorScaleBaseColor,
+                      fillOpacity: options?.chartConfig?.areas?.fillOpacity,
                   });
 
         // Only include sections with legend data

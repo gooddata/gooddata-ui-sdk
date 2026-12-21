@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { act, createEvent, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, createEvent, fireEvent, isInaccessible, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -891,7 +891,7 @@ describe("UiCombobox", () => {
             expect(screen.queryByText("No region matches", emptyMessageRow)).not.toBeInTheDocument();
         });
 
-        it("announces the empty message to a screen reader while the popup is open", () => {
+        it("exposes only the live announcement of the empty message to a screen reader", () => {
             const { container } = render(
                 <RegionCombobox options={regionOptions} emptyMessage="No region matches" />,
             );
@@ -901,11 +901,28 @@ describe("UiCombobox", () => {
 
             fireEvent.change(input, { target: { value: "mars" } });
 
-            expect(announcement).toHaveTextContent("No region matches");
+            const messages = screen.getAllByText("No region matches");
+            expect(messages.filter((message) => !isInaccessible(message))).toEqual([announcement]);
 
             fireEvent.keyDown(input, { code: "Escape" });
 
             expect(announcement).toBeEmptyDOMElement();
+        });
+
+        it("tabs past the text message to the next field", async () => {
+            const user = userEvent.setup();
+            render(
+                <>
+                    <RegionCombobox options={regionOptions} emptyMessage="No region matches" />
+                    <button type="button">Next</button>
+                </>,
+            );
+
+            await user.type(screen.getByRole("combobox"), "mars");
+            await user.tab();
+
+            expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
+            expect(screen.queryByText("No region matches")).not.toBeInTheDocument();
         });
 
         it("hides the popup when no option matches and there is no empty message", () => {
@@ -918,37 +935,43 @@ describe("UiCombobox", () => {
     });
 
     describe("listbox reference", () => {
-        it("names no listbox while the popup is closed", () => {
+        function expectHiddenListbox(input: HTMLElement) {
+            const listbox = screen.getByRole("listbox", { hidden: true });
+            expect(listbox).not.toBeVisible();
+            expect(listbox.id).toBeTruthy();
+            expect(input).toHaveAttribute("aria-controls", listbox.id);
+            expect(input).not.toHaveAttribute("aria-activedescendant");
+        }
+
+        it("keeps the same listbox id when the popup opens and closes", () => {
             render(<TestCombobox options={options} />);
             const input = screen.getByRole("combobox");
-
-            expect(input).not.toHaveAttribute("aria-controls");
+            expectHiddenListbox(input);
+            const id = input.getAttribute("aria-controls");
 
             fireEvent.keyDown(input, { code: "ArrowDown" });
+
+            const listbox = screen.getByRole("listbox", { hidden: true });
+            expect(listbox).toBeVisible();
+            expect(listbox.id).toBe(id);
+            expect(input).toHaveAttribute("aria-controls", listbox.id);
+
             fireEvent.keyDown(input, { code: "Escape" });
 
-            expect(input).not.toHaveAttribute("aria-controls");
+            expectHiddenListbox(input);
+            expect(input.getAttribute("aria-controls")).toBe(id);
         });
 
-        it("names the shown listbox while the popup is open", () => {
-            render(<TestCombobox options={options} />);
-            const input = screen.getByRole("combobox");
-
-            fireEvent.keyDown(input, { code: "ArrowDown" });
-
-            expect(input).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
-        });
-
-        it("names no listbox when no option matches and there is no empty message", () => {
+        it("keeps a hidden listbox when no option matches and there is no empty message", () => {
             render(<RegionCombobox options={regionOptions} />);
             const input = screen.getByRole("combobox");
 
             fireEvent.change(input, { target: { value: "mars" } });
 
-            expect(input).not.toHaveAttribute("aria-controls");
+            expectHiddenListbox(input);
         });
 
-        it("shows only the empty message, with no listbox to name, when no option matches", () => {
+        it("keeps the listbox hidden while the empty message shows", () => {
             render(<RegionCombobox options={regionOptions} emptyMessage="No region matches" />);
             const input = screen.getByRole("combobox");
 
@@ -957,8 +980,61 @@ describe("UiCombobox", () => {
             expect(
                 screen.getByText("No region matches", { selector: ".gd-ui-kit-combobox__empty-message" }),
             ).toBeVisible();
-            expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-            expect(input).not.toHaveAttribute("aria-controls");
+            expectHiddenListbox(input);
+        });
+    });
+
+    describe("expanded state", () => {
+        it("reports the combobox as collapsed while closed and expanded while its options show", () => {
+            render(<TestCombobox options={options} />);
+            const input = screen.getByRole("combobox");
+
+            expect(input).toHaveAttribute("aria-expanded", "false");
+
+            fireEvent.keyDown(input, { code: "ArrowDown" });
+
+            expect(input).toHaveAttribute("aria-expanded", "true");
+            expect(screen.getAllByRole("option")).toHaveLength(3);
+
+            fireEvent.keyDown(input, { code: "Escape" });
+
+            expect(input).toHaveAttribute("aria-expanded", "false");
+        });
+
+        it("reports the combobox as collapsed while only the empty message shows", () => {
+            render(<RegionCombobox options={regionOptions} emptyMessage="No region matches" />);
+            const input = screen.getByRole("combobox");
+
+            fireEvent.change(input, { target: { value: "mars" } });
+
+            expect(
+                screen.getByText("No region matches", { selector: ".gd-ui-kit-combobox__empty-message" }),
+            ).toBeVisible();
+            expect(input).toHaveAttribute("aria-expanded", "false");
+        });
+
+        it("reports the combobox as collapsed when no option matches and there is no empty message", () => {
+            render(<RegionCombobox options={regionOptions} />);
+            const input = screen.getByRole("combobox");
+
+            fireEvent.change(input, { target: { value: "mars" } });
+
+            expect(input).toHaveAttribute("aria-expanded", "false");
+        });
+
+        it("reports the combobox as expanded again, naming its listbox, once the typed text matches", () => {
+            render(<RegionCombobox options={regionOptions} emptyMessage="No region matches" />);
+            const input = screen.getByRole("combobox");
+            fireEvent.change(input, { target: { value: "mars" } });
+
+            fireEvent.change(input, { target: { value: "frank" } });
+
+            expect(input).toHaveAttribute("aria-expanded", "true");
+            const listbox = screen.getByRole("listbox");
+            expect(input).toHaveAttribute("aria-controls", listbox.id);
+            expect(
+                within(listbox).getByRole("option", { name: optionName("Europe (Frankfurt), eu-central-1") }),
+            ).toBeVisible();
         });
     });
 

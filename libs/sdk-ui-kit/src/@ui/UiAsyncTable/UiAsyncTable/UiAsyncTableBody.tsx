@@ -6,6 +6,7 @@ import {
     type MouseEvent,
     type ReactNode,
     type Ref,
+    type RefObject,
     useCallback,
     useEffect,
     useMemo,
@@ -13,12 +14,15 @@ import {
     useState,
 } from "react";
 
+import { useIntl } from "react-intl";
+
 import { type ObjRef } from "@gooddata/sdk-model";
 
 import { isEnterKey } from "../../../utils/events.js";
 import { makeGridKeyboardNavigation } from "../../@utils/keyboardNavigation.js";
 import { UiPagedVirtualList } from "../../UiPagedVirtualList/UiPagedVirtualList.js";
 import { e } from "../asyncTableBem.js";
+import { messages } from "../locales.js";
 import { type IUiAsyncTableBodyProps } from "../types.js";
 
 import {
@@ -32,7 +36,9 @@ import {
     getCellId,
     getItemKey,
     getRowId,
+    getRowOpenHintId,
     getSoleCellControl,
+    hasCellControl,
     isFromCellControl,
     isInteractionModeCell,
 } from "./utils.js";
@@ -46,6 +52,7 @@ export function UiAsyncTableBody<T extends { id: string } | { ref: ObjRef }>({
     skeletonItemsCount,
     hasNextPage,
     isLoading,
+    focusItemId,
     onItemClick,
     loadNextPage,
     columns,
@@ -58,13 +65,16 @@ export function UiAsyncTableBody<T extends { id: string } | { ref: ObjRef }>({
     header,
     isHeaderNavigable,
     gridAriaLabel,
+    hasRowOpenHint,
     totalItemsCount,
 }: IUiAsyncTableBodyProps<T> & {
     header: ReactNode;
     isHeaderNavigable: boolean;
     gridAriaLabel?: string;
+    hasRowOpenHint?: boolean;
     totalItemsCount?: number;
 }) {
+    const intl = useIntl();
     const SkeletonItem = useSkeletonItem(columns, bulkActions, isLargeRow ?? false);
 
     const gridRef = useRef<HTMLDivElement>(null);
@@ -146,6 +156,7 @@ export function UiAsyncTableBody<T extends { id: string } | { ref: ObjRef }>({
             grid.focus({ preventScroll: true });
         }
     }, [needsGridFocus]);
+    useFocusItemOnLoad(gridRef, items, isLoading, focusItemId, focusRow);
     const isCellActive =
         focusedRowIndex !== undefined && focusedRowIndex >= 0 && focusedColumnIndex !== undefined;
 
@@ -230,9 +241,18 @@ export function UiAsyncTableBody<T extends { id: string } | { ref: ObjRef }>({
                     return true;
                 }
             }
+            if (e.key === "Enter" && onItemClick && !focusedItemRef.current && !hasCellControl(cell)) {
+                const item = focusedRowIndex === undefined ? undefined : items[focusedRowIndex];
+                if (item) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onItemClick(item);
+                    return true;
+                }
+            }
             return false;
         },
-        [getActiveCell, focusedItemRef],
+        [getActiveCell, focusedItemRef, onItemClick, items, focusedRowIndex],
     );
     const focusedItem = focusedRowIndex === undefined ? undefined : items[focusedRowIndex];
     const focusedHeaderColumn = focusedRowIndex === -1 ? (focusedColumnIndex ?? 0) : undefined;
@@ -382,55 +402,64 @@ export function UiAsyncTableBody<T extends { id: string } | { ref: ObjRef }>({
                 }}
             >
                 <AsyncTableInteractionProvider value={interaction}>
-                    <div
-                        className={e("grid")}
-                        role="grid"
-                        ref={gridRef}
-                        aria-label={gridAriaLabel}
-                        aria-rowcount={
-                            totalItemsCount === undefined ? undefined : totalItemsCount + (hasHeader ? 1 : 0)
-                        }
-                        aria-colcount={columns.length + (bulkActions ? 1 : 0)}
-                        tabIndex={items.length || isHeaderNavigable ? 0 : -1}
-                        aria-activedescendant={activeDescendantId}
-                        onKeyDown={handleKeyDownWithTooltip}
-                        onFocus={handleGridFocus}
-                        onBlur={handleGridBlur}
-                        onClick={handleGridClick}
-                    >
-                        {header}
-                        <UiPagedVirtualList
-                            maxHeight={maxHeight}
-                            itemHeight={itemHeight}
-                            itemsGap={0}
-                            itemPadding={0}
-                            items={items}
-                            skeletonItemsCount={skeletonItemsCount}
-                            hasNextPage={hasNextPage}
-                            isLoading={isLoading}
-                            onKeyDownSelect={onItemClick}
-                            loadNextPage={loadNextPage}
-                            SkeletonItem={SkeletonItem}
-                            scrollbarHoverEffect
-                            scrollToIndex={listScrollToIndex}
-                            shouldLoadNextPage={shouldLoadNextPage}
-                            tabIndex={-1}
-                            focusedItem={focusedItem}
-                            representAs="grid"
+                    <>
+                        <div
+                            className={e("grid")}
+                            role="grid"
+                            ref={gridRef}
+                            aria-label={gridAriaLabel}
+                            aria-rowcount={
+                                totalItemsCount === undefined
+                                    ? undefined
+                                    : totalItemsCount + (hasHeader ? 1 : 0)
+                            }
+                            aria-colcount={columns.length + (bulkActions ? 1 : 0)}
+                            tabIndex={items.length || isHeaderNavigable ? 0 : -1}
+                            aria-activedescendant={activeDescendantId}
+                            onKeyDown={handleKeyDownWithTooltip}
+                            onFocus={handleGridFocus}
+                            onBlur={handleGridBlur}
+                            onClick={handleGridClick}
                         >
-                            {(item: T, focusedIndex?: number) => {
-                                const itemIndex = focusedIndex ?? 0;
-                                return renderItem(
-                                    item,
-                                    itemIndex,
-                                    focusedItemRef as Ref<HTMLElement>,
-                                    itemIndex === focusedRowIndex,
-                                    focusedColumnIndex,
-                                    itemIndex === focusedRowIndex && isTooltipOpen,
-                                );
-                            }}
-                        </UiPagedVirtualList>
-                    </div>
+                            {header}
+                            <UiPagedVirtualList
+                                maxHeight={maxHeight}
+                                itemHeight={itemHeight}
+                                itemsGap={0}
+                                itemPadding={0}
+                                items={items}
+                                skeletonItemsCount={skeletonItemsCount}
+                                hasNextPage={hasNextPage}
+                                isLoading={isLoading}
+                                onKeyDownSelect={onItemClick}
+                                loadNextPage={loadNextPage}
+                                SkeletonItem={SkeletonItem}
+                                scrollbarHoverEffect
+                                scrollToIndex={listScrollToIndex}
+                                shouldLoadNextPage={shouldLoadNextPage}
+                                tabIndex={-1}
+                                focusedItem={focusedItem}
+                                representAs="grid"
+                            >
+                                {(item: T, focusedIndex?: number) => {
+                                    const itemIndex = focusedIndex ?? 0;
+                                    return renderItem(
+                                        item,
+                                        itemIndex,
+                                        focusedItemRef as Ref<HTMLElement>,
+                                        itemIndex === focusedRowIndex,
+                                        focusedColumnIndex,
+                                        itemIndex === focusedRowIndex && isTooltipOpen,
+                                    );
+                                }}
+                            </UiPagedVirtualList>
+                        </div>
+                        {onItemClick && hasRowOpenHint ? (
+                            <span id={getRowOpenHintId(tableId)} hidden>
+                                {intl.formatMessage(messages["rowOpenHint"])}
+                            </span>
+                        ) : null}
+                    </>
                 </AsyncTableInteractionProvider>
             </AsyncTableHeaderNavigationProvider>
         </AsyncTableGridRefProvider>
@@ -583,3 +612,33 @@ const useAsyncTableBodyKeyboardNavigation = (
         listScrollToIndex,
     };
 };
+
+function useFocusItemOnLoad<T extends { id: string } | { ref: ObjRef }>(
+    gridRef: RefObject<HTMLDivElement | null>,
+    items: T[],
+    isLoading: boolean | undefined,
+    focusItemId: string | undefined,
+    focusRow: (rowIndex: number) => void,
+) {
+    const handledIdRef = useRef<string | undefined>(undefined);
+    useEffect(() => {
+        if (focusItemId === undefined || focusItemId === handledIdRef.current || isLoading) {
+            return;
+        }
+        const grid = gridRef.current;
+        if (!grid) {
+            return;
+        }
+        handledIdRef.current = focusItemId;
+        const focused = document.activeElement;
+        if (focused && focused !== document.body && !grid.contains(focused)) {
+            return;
+        }
+        // Focus the grid first: its focus handler picks row 0 from the last render, so the requested row must be set after it.
+        grid.focus({ preventScroll: true });
+        const index = items.findIndex((item) => getItemKey(item) === focusItemId);
+        if (index >= 0) {
+            focusRow(index);
+        }
+    }, [gridRef, items, isLoading, focusItemId, focusRow]);
+}

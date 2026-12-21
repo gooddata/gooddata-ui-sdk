@@ -923,6 +923,7 @@
     "granularity.hour": "ชั่วโมง",
     "granularity.minute": "นาที",
     "widget.options.menu.export": "ส่งออก",
+    "insightMenu.options": "ตัวเลือก",
     "insightMenu.restrictedWidget.options": "ตัวเลือกการแสดงภาพข้อมูลที่ถูกจำกัด",
     "menu.close": "ปิดเมนู",
     "controlButtons.asTable": "แสดงเป็นตาราง",
