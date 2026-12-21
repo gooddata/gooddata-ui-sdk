@@ -1,6 +1,6 @@
 // (C) 2019-2026 GoodData Corporation
 
-import { endOfDay, format, startOfDay, subMonths } from "date-fns";
+import { format, startOfDay, subMonths } from "date-fns";
 import { max, min } from "lodash-es";
 
 import {
@@ -16,6 +16,7 @@ import {
 } from "@gooddata/sdk-model";
 import { _groupBy } from "@gooddata/util";
 
+import { platformDateFnsFormat } from "../constants/Platform.js";
 import {
     type AbsoluteDateFilterOption,
     type DateFilterRelativeOptionGroup,
@@ -27,9 +28,6 @@ import {
 } from "../interfaces/index.js";
 
 import { removeEmptyKeysFromDateFilterOptions } from "./OptionUtils.js";
-
-// date-fns tokens of the platform date-time format (Platform.ts holds the moment spelling).
-const PLATFORM_DATE_FORMAT = "yyyy-MM-dd HH:mm";
 
 /**
  * Converts a workspace date filter config — as stored on the backend — into the date filter options
@@ -108,8 +106,8 @@ function convertAbsoluteForm(
     return (
         filter && {
             ...filter,
-            from: format(startOfDay(subMonths(now, 1)), PLATFORM_DATE_FORMAT),
-            to: format(endOfDay(now), PLATFORM_DATE_FORMAT),
+            from: format(startOfDay(subMonths(now, 1)), platformDateFnsFormat),
+            to: format(startOfDay(now), platformDateFnsFormat),
             type: "absoluteForm",
         }
     );

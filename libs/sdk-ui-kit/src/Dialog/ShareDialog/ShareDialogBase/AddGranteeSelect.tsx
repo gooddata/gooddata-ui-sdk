@@ -4,7 +4,7 @@ import { type KeyboardEventHandler, useCallback, useEffect, useMemo, useRef, use
 
 import debounce from "debounce-promise";
 import { useIntl } from "react-intl";
-import { type OnChangeValue, type SelectInstance } from "react-select";
+import { type AriaOnFocus, type OnChangeValue, type SelectInstance } from "react-select";
 import AsyncSelect from "react-select/async";
 
 import { type IAnalyticalBackend } from "@gooddata/sdk-backend-spi";
@@ -14,6 +14,7 @@ import { useBackendStrict, useWorkspaceStrict } from "@gooddata/sdk-ui";
 import {
     EmptyRenderer,
     GroupHeadingRenderer,
+    GroupRenderer,
     InputRendered,
     LoadingMessageRenderer,
     MenuListRendered,
@@ -22,7 +23,12 @@ import {
 } from "./AsyncSelectComponents.js";
 import { loadGranteeOptionsPromise } from "./backend/loadGranteeOptionsPromise.js";
 import { useShareDialogInteraction } from "./ComponentInteractionContext.js";
-import { type IAddGranteeSelectProps, type ISelectOption, isGranteeItem } from "./types.js";
+import {
+    type IAddGranteeSelectProps,
+    type IGroupedOption,
+    type ISelectOption,
+    isGranteeItem,
+} from "./types.js";
 import { ADD_GRANTEE_SELECT_ID } from "./utils.js";
 
 const SEARCH_INTERVAL = 400;
@@ -118,6 +124,28 @@ export function AddGranteeSelect({
         }
     }, []);
 
+    // On Apple devices react-select drops aria-activedescendant and announces focus through its own live
+    // region, so VoiceOver never reaches the role="group" sections. Name the section there instead.
+    const ariaLiveMessages = useMemo(
+        () => ({
+            onFocus: ((props) => {
+                if (props.context !== "menu" || !props.isAppleDevice) {
+                    return "";
+                }
+                const groups = (selectRef.current?.props.options ?? []) as IGroupedOption[];
+                const group = groups.find((g) => g.options?.includes(props.focused as ISelectOption));
+                if (!group) {
+                    return `${props.label}, ${props.options.indexOf(props.focused) + 1} of ${props.options.length}.`;
+                }
+                // props.options holds only the focusable options, so grantees hidden by filterOption are not counted
+                const visible = group.options.filter((o) => props.options.includes(o));
+                const position = visible.indexOf(props.focused as ISelectOption) + 1;
+                return `${group.label}, ${props.label}, ${position} of ${visible.length}.`;
+            }) as AriaOnFocus<ISelectOption>,
+        }),
+        [],
+    );
+
     const filterOption = (option: any) => {
         const grantee = option.value;
 
@@ -137,12 +165,14 @@ export function AddGranteeSelect({
                 ref={selectRef}
                 defaultMenuIsOpen
                 classNamePrefix="gd-share-dialog"
+                ariaLiveMessages={ariaLiveMessages}
                 components={{
                     DropdownIndicator: EmptyRenderer as any,
                     IndicatorSeparator: EmptyRenderer as any,
                     Input: InputRendered as any,
                     Option: OptionRenderer as any,
                     GroupHeading: GroupHeadingRenderer as any,
+                    Group: GroupRenderer as any,
                     LoadingMessage: LoadingMessageRenderer as any,
                     LoadingIndicator: EmptyRenderer as any,
                     MenuList: MenuListRendered as any,
@@ -151,6 +181,9 @@ export function AddGranteeSelect({
                 loadOptions={loadOptions as any}
                 defaultOptions
                 placeholder={intl.formatMessage({
+                    id: "shareDialog.share.grantee.add.search.placeholder",
+                })}
+                aria-label={intl.formatMessage({
                     id: "shareDialog.share.grantee.add.search.placeholder",
                 })}
                 onKeyDown={onKeyDownCallback}

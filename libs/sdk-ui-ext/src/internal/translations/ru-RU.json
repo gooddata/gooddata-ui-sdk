@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "Оповещение не удалось",
     "automations.icon.tooltip.status": "Статус",
     "automations.icon.tooltip.traceId": "Идентификатор трассировки",
+    "automations.icon.tooltip.copyTraceId": "Копировать идентификатор трассировки",
     "automations.icon.tooltip.startsOn": "Начинается с",
     "automations.icon.tooltip.repeats": "Повторы",
     "automations.icon.tooltip.trigger.failed": "Показать сведения об ошибке",

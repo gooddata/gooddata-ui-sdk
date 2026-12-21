@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-charts: Screen readers now announce Sankey and dependency wheel links with their source, target, metric and value, and nodes can be reached with the arrow keys and are announced with their incoming and outgoing totals.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

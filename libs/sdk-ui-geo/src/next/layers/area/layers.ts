@@ -14,12 +14,14 @@ import { EMPTY_SEGMENT_VALUE } from "../pushpin/constants.js";
 
 import { DEFAULT_AREA_LAYER_NAME, DEFAULT_AREA_OUTLINE_LAYER_NAME } from "./constants.js";
 
-const SELECTION_OPACITY_EXPRESSION: ExpressionSpecification = [
-    "case",
-    ["boolean", ["get", SELECTED_FEATURE_PROPERTY], false],
-    1,
-    CROSS_FILTER_UNSELECTED_OPACITY,
-];
+function createSelectionOpacityExpression(fillOpacity: number): ExpressionSpecification {
+    return [
+        "case",
+        ["boolean", ["get", SELECTED_FEATURE_PROPERTY], false],
+        fillOpacity,
+        fillOpacity * CROSS_FILTER_UNSELECTED_OPACITY,
+    ];
+}
 
 /**
  * Creates a filter expression for geographic areas based on selected segment items.
@@ -84,7 +86,9 @@ export function createAreaFillLayer(
         paint: {
             // Use data-driven styling from flattened feature properties
             "fill-color": ["coalesce", ["get", "color_fill"], "#20B2E2"],
-            "fill-opacity": selectedPoints?.length ? SELECTION_OPACITY_EXPRESSION : fillOpacity,
+            "fill-opacity": selectedPoints?.length
+                ? createSelectionOpacityExpression(fillOpacity)
+                : fillOpacity,
         },
     };
 
@@ -123,7 +127,7 @@ export function createAreaOutlineLayer(
         paint: {
             "line-color": borderColor,
             "line-width": borderWidth,
-            ...(selectedPoints?.length ? { "line-opacity": SELECTION_OPACITY_EXPRESSION } : {}),
+            ...(selectedPoints?.length ? { "line-opacity": createSelectionOpacityExpression(1) } : {}),
         },
     };
 

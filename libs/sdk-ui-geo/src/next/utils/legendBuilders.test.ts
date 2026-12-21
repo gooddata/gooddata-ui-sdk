@@ -332,7 +332,7 @@ describe("legend builders precedence", () => {
                     {
                         type: "colorCategory",
                         label: "Area",
-                        color: "#14b2e2",
+                        color: "rgb(84,196,231)",
                         uri: "__attribute_only__:area",
                         isVisible: true,
                     },

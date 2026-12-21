@@ -83,6 +83,9 @@ export function AddUserSelect({ addedUsers, grantedUsers, onSelect }: IAddUserSe
     );
 
     const filterOption = (option: any) => {
+        if (isSelectErrorOption(option.data)) {
+            return true;
+        }
         const user = option.value;
         return !usedUsers.some((usedUser) => {
             return usedUser.id === user.id;

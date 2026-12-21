@@ -923,6 +923,7 @@
     "granularity.hour": "ura",
     "granularity.minute": "minuta",
     "widget.options.menu.export": "Izvozi",
+    "insightMenu.options": "Možnosti",
     "insightMenu.restrictedWidget.options": "Možnosti omejene vizualizacije",
     "menu.close": "Zapri meni",
     "controlButtons.asTable": "Pokaži kot tabela",

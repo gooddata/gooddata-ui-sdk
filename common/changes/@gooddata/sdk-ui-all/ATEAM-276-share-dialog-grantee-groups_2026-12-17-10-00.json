@@ -1,0 +1,1 @@
+{"changes": [{"packageName": "@gooddata/sdk-ui-all", "comment": "sdk-ui-kit: Screen readers now announce the Groups and Users sections of the Share dialog grantee list as named groups.", "type": "none"}], "packageName": "@gooddata/sdk-ui-all"}

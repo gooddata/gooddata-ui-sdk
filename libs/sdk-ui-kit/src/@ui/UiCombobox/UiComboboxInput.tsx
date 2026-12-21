@@ -20,7 +20,7 @@ import { UiTextInput } from "../UiTextInput/UiTextInput.js";
 import { UiTooltip } from "../UiTooltip/UiTooltip.js";
 
 import { e } from "./comboboxBem.js";
-import { useComboboxState } from "./UiComboboxContext.js";
+import { isListboxShown, useComboboxState } from "./UiComboboxContext.js";
 
 /** @internal */
 export interface IUiComboboxInputProps {
@@ -113,6 +113,7 @@ export const UiComboboxInput = forwardRef<HTMLInputElement, IUiComboboxInputProp
             dataTestId,
         } = props;
 
+        const state = useComboboxState();
         const {
             inputValue,
             onInputChange,
@@ -124,9 +125,9 @@ export const UiComboboxInput = forwardRef<HTMLInputElement, IUiComboboxInputProp
             activeOption,
             selectedOption,
             clear,
-            shouldRenderPopup,
             listboxId,
-        } = useComboboxState();
+        } = state;
+        const listboxShown = isListboxShown(state);
 
         const shownOption =
             showSelectedOption && selectedOption?.label === inputValue ? selectedOption : undefined;
@@ -230,11 +231,10 @@ export const UiComboboxInput = forwardRef<HTMLInputElement, IUiComboboxInputProp
                     ...accessibilityConfig,
                     role: "combobox",
                     ariaAutocomplete: "list",
-                    ariaExpanded: isOpen,
-                    ariaActiveDescendant: activeOption?.id,
+                    ariaExpanded: listboxShown,
+                    ariaActiveDescendant: listboxShown ? activeOption?.id : undefined,
                     ariaHaspopup: "listbox",
-                    // `UiComboboxPopup` renders the listbox only while open and `shouldRenderPopup`.
-                    ariaControls: isOpen && shouldRenderPopup ? listboxId : undefined,
+                    ariaControls: listboxId,
                 }}
             />
         );

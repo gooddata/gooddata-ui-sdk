@@ -38,8 +38,6 @@ export const EndDateInputField = forwardRef<HTMLInputElement, IDateRangeInputFie
     ) => {
         const accessibilityConfig = useMemo<IDateTimePickerAccessibilityConfig>(
             () => ({
-                dateAriaLabel: intl.formatMessage({ id: "filters.date.accessibility.label.to" }),
-                timeAriaLabel: intl.formatMessage({ id: "filters.time.accessibility.label.to" }),
                 calendarButtonAriaLabel: intl.formatMessage({ id: "filters.date.accessibility.calendar.to" }),
                 dateInputHintId: DATE_INPUT_HINT_ID,
                 timeInputHintId: TIME_INPUT_HINT_ID,

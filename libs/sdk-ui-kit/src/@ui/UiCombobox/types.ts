@@ -138,9 +138,7 @@ export interface IUiComboboxState {
 
     creatable: boolean;
     /**
-     * Stable id of the `<ul role="listbox">`. The listbox sets it as its `id`; the input names it in
-     * `aria-controls` only while the open popup shows the listbox, so that it never names an
-     * element missing from the page.
+     * Stable id referenced by the input's `aria-controls` whether the listbox is visible or hidden.
      */
     listboxId: string;
 }

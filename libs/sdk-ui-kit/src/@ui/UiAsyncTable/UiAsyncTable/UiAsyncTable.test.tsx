@@ -5,12 +5,12 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { IntlProvider } from "react-intl";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_LANGUAGE, DEFAULT_MESSAGES } from "@gooddata/sdk-ui";
 
 import { UiPopover } from "../../UiPopover/UiPopover.js";
-import { type IUiAsyncTableColumn } from "../types.js";
+import { type IUiAsyncTableColumn, type IUiAsyncTableProps } from "../types.js";
 
 import { useUiAsyncTableCellControlTabIndex } from "./asyncTableGridContext.js";
 import { UiAsyncTable } from "./UiAsyncTable.js";
@@ -2147,5 +2147,337 @@ describe("UiAsyncTable dual-mode cell navigation", () => {
         act(() => control.blur());
 
         expect(control).toHaveAttribute("tabindex", "-1");
+    });
+});
+
+describe("UiAsyncTable focusItemId", () => {
+    const a: IItem = { id: "a", title: "First" };
+    const b: IItem = { id: "b", title: "Second" };
+    const c: IItem = { id: "c", title: "Third" };
+    const elsewhere = document.createElement("button");
+    elsewhere.textContent = "Elsewhere";
+
+    afterEach(() => {
+        elsewhere.remove();
+    });
+
+    const table = (props: { items?: IItem[]; isLoading?: boolean; focusItemId?: string }) => (
+        <UiAsyncTable
+            items={props.items ?? [a, b, c]}
+            totalItemsCount={3}
+            columns={columns}
+            isLoading={props.isLoading}
+            focusItemId={props.focusItemId}
+        />
+    );
+
+    it("focuses the grid on the row of the item", async () => {
+        renderWithIntl(table({ focusItemId: "b" }));
+
+        await vi.waitFor(() => {
+            expect(getRowsContainer()).toHaveFocus();
+            expect(getRowsContainer()).toHaveAttribute("aria-activedescendant", getRow("Second").id);
+        });
+    });
+
+    it("waits for the items to load", async () => {
+        const { rerender } = renderWithIntl(table({ items: [], isLoading: true, focusItemId: "b" }));
+        expect(document.activeElement).not.toBe(screen.queryByRole("grid"));
+
+        rerender(
+            <IntlProvider locale={DEFAULT_LANGUAGE} messages={DEFAULT_MESSAGES[DEFAULT_LANGUAGE]}>
+                {table({ focusItemId: "b" })}
+            </IntlProvider>,
+        );
+
+        await vi.waitFor(() => {
+            expect(getRowsContainer()).toHaveFocus();
+            expect(getRowsContainer()).toHaveAttribute(
+                "aria-activedescendant",
+                expect.stringMatching(/-row-b$/),
+            );
+        });
+    });
+
+    it("focuses the grid when no item has the id", async () => {
+        renderWithIntl(table({ focusItemId: "gone" }));
+
+        await vi.waitFor(() => expect(getRowsContainer()).toHaveFocus());
+        const active = getRowsContainer().getAttribute("aria-activedescendant");
+        expect([null, getRow("First").id]).toContain(active);
+    });
+
+    it("does not take focus from another control", async () => {
+        document.body.appendChild(elsewhere);
+        elsewhere.focus();
+
+        renderWithIntl(table({ focusItemId: "b" }));
+
+        await vi.waitFor(() => expect(getRow("Second")).toBeInTheDocument());
+        expect(elsewhere).toHaveFocus();
+    });
+
+    it("moves focus once per value", async () => {
+        const { rerender } = renderWithIntl(table({ focusItemId: "b" }));
+        await vi.waitFor(() => expect(getRowsContainer()).toHaveFocus());
+
+        document.body.appendChild(elsewhere);
+        elsewhere.focus();
+        rerender(
+            <IntlProvider locale={DEFAULT_LANGUAGE} messages={DEFAULT_MESSAGES[DEFAULT_LANGUAGE]}>
+                {table({ items: [{ ...a }, { ...b }, { ...c }], focusItemId: "b" })}
+            </IntlProvider>,
+        );
+
+        await vi.waitFor(() => expect(getRow("Second")).toBeInTheDocument());
+        expect(elsewhere).toHaveFocus();
+    });
+});
+
+describe("UiAsyncTable filters", () => {
+    it("exposes a multi-select filter as a named multiselectable listbox", async () => {
+        const a = { value: "a", label: "A" };
+        const b = { value: "b", label: "B" };
+        renderWithIntl(
+            <UiAsyncTable
+                items={[open]}
+                totalItemsCount={1}
+                columns={columns}
+                filters={[
+                    {
+                        label: "Status",
+                        options: [a, b],
+                        selected: [a],
+                        isMultiSelect: true,
+                        onItemsSelect: vi.fn(),
+                    },
+                ]}
+            />,
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: /Status/ }));
+
+        expect(await screen.findByRole("listbox", { name: "Status" })).toHaveAttribute(
+            "aria-multiselectable",
+            "true",
+        );
+    });
+});
+
+describe("UiAsyncTable result announcement", () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    const table = (props: Partial<IUiAsyncTableProps<IItem>> = {}) => (
+        <UiAsyncTable<IItem>
+            items={[open, locked]}
+            totalItemsCount={2}
+            columns={columns}
+            isLoading={false}
+            {...props}
+        />
+    );
+    const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+    it("keeps an empty status region mounted before a search or filter is active", () => {
+        renderWithIntl(table({ isFilteredOrSearched: false }));
+        const region = screen.getByRole("status");
+        expect(region.getAttribute("aria-live")).toBe("polite");
+        expect(region.textContent).toBe("");
+    });
+
+    it("announces that no rows match when a search or filter outside the table is active", async () => {
+        const { rerender } = renderWithIntl(table({ isFilteredOrSearched: false }));
+        const region = screen.getByRole("status");
+        rerender(
+            <IntlProvider locale={DEFAULT_LANGUAGE} messages={DEFAULT_MESSAGES[DEFAULT_LANGUAGE]}>
+                {table({ isFilteredOrSearched: true, items: [], totalItemsCount: 0 })}
+            </IntlProvider>,
+        );
+        await advance(1000);
+        expect(region.textContent).toBe("No results match.");
+        expect(screen.getAllByRole("status")).toHaveLength(1);
+    });
+
+    it("announces the number of rows that match", async () => {
+        const items = Array.from({ length: 5 }, (_, i) => ({ id: `i${i}`, title: `T${i}` }));
+        renderWithIntl(table({ isFilteredOrSearched: true, items, totalItemsCount: 5 }));
+        await advance(1000);
+        expect(screen.getByRole("status").textContent).toBe("5 results");
+    });
+
+    it("announces nothing while the table loads", async () => {
+        renderWithIntl(table({ isFilteredOrSearched: true, items: [], totalItemsCount: 0, isLoading: true }));
+        await advance(1000);
+        expect(screen.getByRole("status").textContent).toBe("");
+    });
+
+    it("does not add a status region to a table without search or filter state", () => {
+        renderWithIntl(table());
+        expect(screen.queryByRole("status")).toBeNull();
+    });
+
+    it("announces the table's own search", async () => {
+        renderWithIntl(table({ onSearch: vi.fn(), allowSearch: true, items: [], totalItemsCount: 0 }));
+        fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzzz" } });
+        await advance(1300);
+        expect(screen.getByRole("status").textContent).toBe("No results match.");
+    });
+});
+
+describe("UiAsyncTable row open hint and Enter on a cell", () => {
+    const pressKey = (key: string) => fireEvent.keyDown(getRowsContainer(), { key, code: key });
+    const focusFirstRow = () => {
+        act(() => getRowsContainer().focus());
+    };
+
+    it("describes an openable row with the hint and leaves other rows without description", () => {
+        renderTable(vi.fn());
+
+        expect(getRow("Open")).toHaveAccessibleDescription("Press Enter to open details");
+        expect(getRow("Locked")).not.toHaveAccessibleDescription();
+    });
+
+    it("gives no hint when the table has no onItemClick", () => {
+        renderWithIntl(<UiAsyncTable items={[open, locked]} totalItemsCount={2} columns={columns} />);
+
+        expect(getRow("Open")).not.toHaveAccessibleDescription();
+        expect(getRow("Locked")).not.toHaveAccessibleDescription();
+        expect(document.querySelector("[id$='-row-open-hint']")).toBeNull();
+    });
+
+    it("gives no hint when the table turns it off with hideRowOpenHint", () => {
+        renderWithIntl(
+            <UiAsyncTable
+                items={[open]}
+                totalItemsCount={1}
+                columns={columns}
+                onItemClick={vi.fn()}
+                accessibilityConfig={{ hideRowOpenHint: true }}
+            />,
+        );
+
+        expect(getRow("Open")).not.toHaveAccessibleDescription();
+        expect(document.querySelector("[id$='-row-open-hint']")).toBeNull();
+    });
+
+    it("opens the row on Enter when the focus is on its Name cell", () => {
+        const onItemClick = vi.fn<(item: IItem) => void>();
+        renderTable(onItemClick, [open, locked]);
+
+        focusFirstRow();
+        pressKey("ArrowRight");
+        const activeId = getRowsContainer().getAttribute("aria-activedescendant");
+        expect(document.getElementById(activeId!)).toHaveAttribute("role", "gridcell");
+
+        pressKey("Enter");
+
+        expect(onItemClick).toHaveBeenCalledWith(open);
+        expect(getRowsContainer().getAttribute("aria-activedescendant")).toBe(activeId);
+    });
+
+    it("does not open the row on Enter on a cell with a disabled control", () => {
+        const onItemClick = vi.fn<(item: IItem) => void>();
+        renderWithIntl(
+            <UiAsyncTable
+                items={[open]}
+                totalItemsCount={1}
+                columns={[{ key: "title", renderButton: () => <button disabled>Cell action</button> }]}
+                onItemClick={onItemClick}
+            />,
+        );
+
+        focusFirstRow();
+        pressKey("ArrowRight");
+        pressKey("Enter");
+
+        expect(onItemClick).not.toHaveBeenCalled();
+    });
+
+    it("keeps the active cell on Enter when the table has no onItemClick", () => {
+        renderWithIntl(<UiAsyncTable items={[open, locked]} totalItemsCount={2} columns={columns} />);
+
+        focusFirstRow();
+        pressKey("ArrowRight");
+        const activeId = getRowsContainer().getAttribute("aria-activedescendant");
+        pressKey("Enter");
+
+        expect(getRowsContainer()).toHaveAttribute("aria-activedescendant", activeId!);
+    });
+
+    it("keeps the row tooltip in the description next to the hint", () => {
+        renderWithIntl(
+            <UiAsyncTable
+                items={[open, locked]}
+                totalItemsCount={2}
+                columns={columns}
+                onItemClick={vi.fn()}
+                isItemClickable={isItemClickable}
+                getItemTooltip={(item) => (item.id === open.id ? "Tooltip text" : undefined)}
+            />,
+        );
+        focusFirstRow();
+
+        const ids = getRow("Open").getAttribute("aria-describedby")!.split(" ");
+        expect(ids).toHaveLength(2);
+        expect(ids.map((id) => document.getElementById(id)?.textContent)).toContain(
+            "Press Enter to open details",
+        );
+        expect(getRow("Open")).toHaveAccessibleDescription(/Press Enter to open details/);
+    });
+
+    it("does not open a row that is not openable on Enter on its Name cell", () => {
+        const onItemClick = vi.fn<(item: IItem) => void>();
+        renderTable(onItemClick, [open, locked]);
+
+        focusFirstRow();
+        pressKey("ArrowDown"); // Locked row
+        pressKey("ArrowRight");
+        const activeId = getRowsContainer().getAttribute("aria-activedescendant");
+        expect(document.getElementById(activeId!)).toHaveAttribute("role", "gridcell");
+        pressKey("Enter");
+
+        expect(onItemClick).not.toHaveBeenCalled();
+        expect(getRowsContainer().getAttribute("aria-activedescendant")).toBe(activeId);
+    });
+
+    it("does not open the row on Enter on the bulk checkbox cell", () => {
+        const onItemClick = vi.fn<(item: IItem) => void>();
+        renderWithIntl(
+            <UiAsyncTable
+                items={[open, locked]}
+                totalItemsCount={2}
+                columns={columns}
+                onItemClick={onItemClick}
+                isItemClickable={isItemClickable}
+                bulkActions={[{ label: "Delete", onClick: vi.fn() }]}
+                selectedItemIds={[]}
+                setSelectedItemIds={vi.fn()}
+            />,
+        );
+
+        focusFirstRow();
+        pressKey("ArrowRight");
+        const activeId = getRowsContainer().getAttribute("aria-activedescendant");
+        expect(activeId).toMatch(/-cell-open-0$/);
+        expect(document.getElementById(activeId!)?.querySelector("input[type='checkbox']")).not.toBeNull();
+        pressKey("Enter");
+
+        expect(onItemClick).not.toHaveBeenCalled();
+    });
+
+    it("does not open the row on Space on its Name cell", () => {
+        const onItemClick = vi.fn<(item: IItem) => void>();
+        renderTable(onItemClick, [open, locked]);
+
+        focusFirstRow();
+        pressKey("ArrowRight");
+        fireEvent.keyDown(getRowsContainer(), { key: " ", code: "Space" });
+
+        expect(onItemClick).not.toHaveBeenCalled();
     });
 });

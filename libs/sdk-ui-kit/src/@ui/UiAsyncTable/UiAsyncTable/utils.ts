@@ -49,6 +49,10 @@ export const getRowId = (tableId: string, itemId: string) => {
     return `${ASYNC_TABLE_ID_PREFIX}${tableId}-row-${itemId}`;
 };
 
+export const getRowOpenHintId = (tableId: string) => {
+    return `${tableId}-row-open-hint`;
+};
+
 export const getCellId = (tableId: string, itemId: string, columnIndex: number) => {
     return `${ASYNC_TABLE_ID_PREFIX}${tableId}-cell-${itemId}-${columnIndex}`;
 };
@@ -103,6 +107,8 @@ export const getCellControls = (cell: HTMLElement): HTMLElement[] =>
             !control.closest("[hidden], [aria-hidden='true'], [inert]") &&
             isRendered(control),
     );
+
+export const hasCellControl = (cell: HTMLElement): boolean => !!cell.querySelector(CELL_CONTROLS_SELECTOR);
 
 export const isFromCellControl = (cell: HTMLElement, target: HTMLElement): boolean => {
     const control = target.closest(CELL_CONTROLS_SELECTOR);

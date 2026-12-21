@@ -444,4 +444,29 @@ describe("DateRangePicker", () => {
             });
         });
     });
+
+    describe("static period field labels (label in name)", () => {
+        const fields = ["Start date", "Start time", "End date", "End time"];
+
+        it.each([false, true])("should name each field by its visible label (isMobile=%s)", (isMobile) => {
+            renderComponent({ isTimeEnabled: true, isMobile });
+            for (const text of fields) {
+                const label = screen.getByText(text, { selector: "label" }) as HTMLLabelElement;
+                const input = label.control as HTMLElement | null;
+                // the visible label is natively associated with its input
+                expect(input, `label "${text}" has no associated control`).not.toBeNull();
+                // no custom aria-label overrides the visible label
+                expect(input).not.toHaveAttribute("aria-label");
+                // the accessible name is the visible label
+                expect(screen.getByLabelText(text)).toBe(input);
+                expect(input).not.toHaveAttribute("aria-labelledby");
+            }
+        });
+
+        it("should keep the names of the calendar buttons", () => {
+            renderComponent({ isTimeEnabled: true });
+            expect(screen.getByRole("button", { name: "Choose start date" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Choose end date" })).toBeInTheDocument();
+        });
+    });
 });

@@ -90,7 +90,7 @@ describe("UiAsyncTableFilter", () => {
         const dialog = await screen.findByRole("dialog");
         expect(
             within(dialog)
-                .getAllByRole("menuitem")
+                .getAllByRole("option")
                 .map((item) => item.textContent),
         ).toEqual(["Sales", "Marketing"]);
     });
@@ -101,9 +101,9 @@ describe("UiAsyncTableFilter", () => {
         fireEvent.click(screen.getByRole("button", { name: "Workspace: All" }));
 
         const dialog = await screen.findByRole("dialog");
-        const items = within(dialog).getAllByRole("menuitem");
+        const items = within(dialog).getAllByRole("option");
         expect(items.map((item) => item.textContent)).toEqual(["All", "Sales", "Marketing"]);
-        expect(items[0]).toHaveClass("gd-ui-kit-async-table__dropdown-item--selected");
+        expect(items[0].querySelector(".gd-ui-kit-async-table__dropdown-item--selected")).not.toBeNull();
         expect(dialog.querySelectorAll(".gd-content-divider")).toHaveLength(1);
     });
 
@@ -124,7 +124,7 @@ describe("UiAsyncTableFilter", () => {
         const dialog = await screen.findByRole("dialog");
         expect(
             within(dialog)
-                .getAllByRole("menuitem")
+                .getAllByRole("option")
                 .map((item) => item.textContent),
         ).toEqual(["All"]);
 
@@ -138,7 +138,7 @@ describe("UiAsyncTableFilter", () => {
 
         fireEvent.click(screen.getByRole("button", { name: "Workspace: Sales" }));
 
-        const list = within(await screen.findByRole("dialog")).getByRole("list");
+        const list = within(await screen.findByRole("dialog")).getByRole("listbox", { name: "Workspace" });
         fireEvent.keyDown(list, { code: "ArrowDown", key: "ArrowDown" });
         fireEvent.keyDown(list, { code: "Enter", key: "Enter" });
 
@@ -161,5 +161,103 @@ describe("UiAsyncTableFilter", () => {
         expect(button).toHaveAttribute("aria-describedby", "workspace-hint");
         expect(button).toHaveAttribute("aria-expanded", "false");
         expect(button).toHaveAttribute("aria-haspopup", "dialog");
+    });
+
+    describe("accessibility semantics of the dropdown", () => {
+        async function openMulti() {
+            const { onItemsSelect } = renderFilter({ isMultiSelect: true, selected: [SALES] });
+            fireEvent.click(screen.getByRole("button", { name: /Workspace/ }));
+            const dialog = await screen.findByRole("dialog");
+            return { dialog, onItemsSelect };
+        }
+
+        it("exposes a named multiselectable listbox of options with their selected state", async () => {
+            const { dialog } = await openMulti();
+
+            const listbox = within(dialog).getByRole("listbox", { name: "Workspace" });
+            expect(listbox).toHaveAttribute("aria-multiselectable", "true");
+            const options = within(listbox).getAllByRole("option");
+            expect(options.map((o) => [o.textContent, o.getAttribute("aria-selected")])).toEqual([
+                ["All(2)", "false"],
+                ["Sales", "true"],
+                ["Marketing", "false"],
+            ]);
+        });
+
+        it("uses no menu, grid or list item roles in the dropdown", async () => {
+            const { dialog } = await openMulti();
+
+            for (const role of ["menuitem", "row", "rowgroup", "listitem"]) {
+                expect(within(dialog).queryAllByRole(role), role).toEqual([]);
+            }
+        });
+
+        it("hides the decorative checkbox from assistive technology", async () => {
+            const { dialog } = await openMulti();
+
+            expect(within(dialog).queryAllByRole("checkbox")).toEqual([]);
+        });
+
+        it("renders no input inside the options", async () => {
+            const { dialog } = await openMulti();
+
+            expect(within(dialog).getByRole("listbox").querySelectorAll("input")).toHaveLength(0);
+        });
+
+        it("announces the focused option and its new state while toggling with the keyboard", async () => {
+            const { dialog, onItemsSelect } = await openMulti();
+
+            const listbox = within(dialog).getByRole("listbox", { name: "Workspace" });
+            const all = within(listbox).getByRole("option", { name: /^All/ });
+            expect(listbox).toHaveAttribute("aria-activedescendant", all.id);
+            fireEvent.keyDown(listbox, { code: "ArrowDown", key: "ArrowDown" });
+            fireEvent.keyDown(listbox, { code: "ArrowDown", key: "ArrowDown" });
+            const marketing = within(listbox).getByRole("option", { name: "Marketing" });
+            expect(marketing.id).not.toBe("");
+            expect(listbox).toHaveAttribute("aria-activedescendant", marketing.id);
+
+            fireEvent.keyDown(listbox, { code: "Space", key: " " });
+            expect(within(listbox).getByRole("option", { name: "Marketing" })).toHaveAttribute(
+                "aria-selected",
+                "true",
+            );
+            expect(onItemsSelect).not.toHaveBeenCalled();
+
+            fireEvent.keyDown(listbox, { code: "Enter", key: "Enter" });
+            expect(onItemsSelect).toHaveBeenCalledWith([SALES, MARKETING]);
+        });
+
+        it("keeps the list in the Tab order and the search field a plain text field", async () => {
+            const { dialog } = await openMulti();
+
+            expect(within(dialog).getByRole("listbox", { name: "Workspace" })).toHaveAttribute(
+                "tabindex",
+                "0",
+            );
+            expect(within(dialog).queryByRole("combobox")).toBeNull();
+            expect(within(dialog).getByRole("textbox")).toHaveAttribute("aria-label", "Search...");
+        });
+
+        it("exposes a single-select dropdown as a listbox of options", async () => {
+            renderFilter();
+            fireEvent.click(screen.getByRole("button", { name: "Workspace: Sales" }));
+            const dialog = await screen.findByRole("dialog");
+
+            const listbox = within(dialog).getByRole("listbox", { name: "Workspace" });
+            expect(listbox).not.toHaveAttribute("aria-multiselectable", "true");
+            expect(
+                within(listbox)
+                    .getAllByRole("option")
+                    .map((o) => o.getAttribute("aria-selected")),
+            ).toEqual(["true", "false"]);
+        });
+
+        it("gives the search field an accessible name", async () => {
+            const { dialog } = await openMulti();
+
+            // the placeholder alone is no name: the field needs an explicit label
+            const search = within(dialog).getByRole("textbox");
+            expect(search.getAttribute("aria-label") ?? "").not.toBe("");
+        });
     });
 });

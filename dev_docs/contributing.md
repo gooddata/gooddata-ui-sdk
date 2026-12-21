@@ -246,6 +246,8 @@ The first (optional) line contains a JIRA ID reference in the format `JIRA: PROJ
 
 The second line specifies the potential risk introduced by the commit in the format `risk: [nonprod|low|high]`, e.g., `risk: low`.
 
+Put every trailer (`JIRA:`, `risk:`, `Co-Authored-By:`) in this one last paragraph. In gdc-ui, the root `common/git-hooks/commit-msg` hook checks the `risk:` trailer and reads only the last paragraph.
+
 #### Breaking changes
 
 When you are introducing a breaking change, you should suffix the type or scope with `!` and preferably include `BREAKING CHANGE: <description>` in the commit body.
@@ -310,14 +312,20 @@ If your PR does not meet any of the aforementioned criteria, it can be merged by
 
 ### How do I describe my changes for the CHANGELOG?
 
-Run `rush change` and follow the instructions. Run this after any significant block of work (one or more commits) that you want to mention in the changelog. Think of this as a condensed commit message. You should probably run this after you have your PR ready for review and you have squashed your commits. Run the `rush change` and amend your final commit with the results. This will create files in `common/changes`. Commit these files, they will be used during release to generate CHANGELOG automatically.
+The `sdk/` folder is mirrored to the public [gooddata-ui-sdk](https://github.com/gooddata/gooddata-ui-sdk) repository, and the changelog is public. A change file describes only what changes for an SDK consumer.
 
-As for how to write the changes, please refer to the [Rush recommendations](https://rushjs.io/pages/best_practices/change_logs/).
-Moreover, if your changes are only in one package, please prefix the message with the name of the package like:
+- If SDK consumers see the change, such as a new option or a bug fix, add a change file that describes that impact.
+- If the change has no impact on SDK consumers, even when it touches `sdk/` (for example CI, infrastructure, tests or an internal refactor), add no change file. Add the `skip changelog` label to the PR instead.
 
-> sdk-ui-pivot: Add automatic column resizing
+The `Pull request ~ status check ~ changelog` check fails when the PR impacts a package with the `sdk-changelog` tag in `rush.json` and adds no change file. A package counts as impacted when it or one of its dependencies changed. The `skip changelog` label skips this check.
 
-There will probably be a check step in the future that will make sure you ran the `rush change` command.
+To create the change file, run `rush change` and answer the questions. Select the `none` bump type: CI rejects every other type, because the SDK packages share one version. Or run it without prompts:
+
+```bash
+rush change --bulk --bump-type none --message "<package>: <change for an SDK consumer>"
+```
+
+The command writes a JSON file to `common/changes/@gooddata/sdk-ui-all/`. Commit that file. When the change is in one package, start the message with the package name, for example `sdk-ui-pivot: Add automatic column resizing`. For the wording, see the [Rush recommendations](https://rushjs.io/pages/best_practices/change_logs/).
 
 ### How do I publish new version of packages?
 

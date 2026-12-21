@@ -923,6 +923,7 @@
     "granularity.hour": "時",
     "granularity.minute": "分",
     "widget.options.menu.export": "エクスポート",
+    "insightMenu.options": "オプション",
     "insightMenu.restrictedWidget.options": "制限されたビジュアライゼーションのオプション",
     "menu.close": "メニューを閉じる",
     "controlButtons.asTable": "表として表示",

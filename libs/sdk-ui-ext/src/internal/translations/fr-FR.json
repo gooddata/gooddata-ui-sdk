@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "Échec de l’alerte",
     "automations.icon.tooltip.status": "État",
     "automations.icon.tooltip.traceId": "ID de trace",
+    "automations.icon.tooltip.copyTraceId": "Copier l’ID de trace",
     "automations.icon.tooltip.startsOn": "Commence le",
     "automations.icon.tooltip.repeats": "Répétitions",
     "automations.icon.tooltip.trigger.failed": "Afficher les détails de l’échec",

@@ -198,6 +198,7 @@ describe("UiAwsRegionCombobox", () => {
         expect(onChange.mock.calls).toEqual([["frankfurt"], ["eu-central"], ["eu-central-1"]]);
         expect(getInput()).toHaveValue("Europe (Frankfurt)");
         expect(getInput()).toHaveAttribute("readonly");
+        expect(document.querySelectorAll('label[for="region"]')).toHaveLength(1);
         expect(getInput()).toHaveAccessibleDescription("eu-central-1 Check the region.");
     });
 

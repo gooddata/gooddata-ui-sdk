@@ -128,8 +128,15 @@ export function UiAsyncTableFilter(props: IUiAsyncTableFilterProps) {
                                         isSelected={isItemSelected(item)}
                                         isMultiSelect={isMultiSelect}
                                         isUnderlined={isAllOption(item)}
+                                        role="none"
                                     />
                                 )}
+                                accessibilityConfig={{ role: "listbox", ariaLabel: label }}
+                                getItemKey={(item) => String(item.value)}
+                                getIsItemSelected={(item) => !!isItemSelected(item)}
+                                isSearchCombobox={false}
+                                isMultiSelectable={isMultiSelect}
+                                searchLabel={intl.formatMessage(messages["filterSearchPlaceholder"])}
                                 showSearch
                                 searchPlaceholder={intl.formatMessage(messages["filterSearchPlaceholder"])}
                                 searchString={searchValue}

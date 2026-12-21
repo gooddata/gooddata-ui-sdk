@@ -8,6 +8,7 @@ import cx from "classnames";
 import { ConditionalScopedThemeProvider } from "@gooddata/sdk-ui-theme-provider";
 
 import { bem } from "../@utils/bem.js";
+import { getClosestPortalRoot } from "../@utils/portalRoot.js";
 import { useCloseOnEscape } from "../hooks/useCloseOnEscape.js";
 import { useCloseOnMouseDrag } from "../hooks/useCloseOnMouseDrag.js";
 import {
@@ -135,19 +136,19 @@ export function UiFloatingElement({
         return {};
     }, [width, resolvedAnchor]);
 
-    const setFloatingWithAnchorRegistry = useRegisterFloatingAnchor(
-        refs.setFloating,
-        resolvedAnchor instanceof Element ? resolvedAnchor : null,
-    );
+    const anchorElement = resolvedAnchor instanceof Element ? resolvedAnchor : null;
+    const setFloatingWithAnchorRegistry = useRegisterFloatingAnchor(refs.setFloating, anchorElement);
 
-    if (!isOpen) {
+    // FloatingPortal chooses its container on mount. Wait for the anchor ref so we can honor its portal root.
+    if (!isOpen || (anchor !== null && !resolvedAnchor)) {
         return null;
     }
 
+    const portalRoot = anchorElement ? getClosestPortalRoot(anchorElement) : undefined;
     return (
         // Its focus guards need a FloatingFocusManager, which this portal never has. Left on, it takes every
         // control inside out of the tab order once focus leaves, so a nested dropdown can't refocus its trigger.
-        <FloatingPortal preserveTabOrder={false}>
+        <FloatingPortal root={portalRoot} preserveTabOrder={false}>
             <ConditionalScopedThemeProvider>
                 <div
                     ref={setFloatingWithAnchorRegistry}

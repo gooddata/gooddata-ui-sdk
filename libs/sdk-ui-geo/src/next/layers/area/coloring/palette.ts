@@ -35,6 +35,8 @@ function mapPushpinColorsToAreas(pushpinColors: IPushpinColor[]): IAreaAreaColor
  * Retrieves fill colors for geographic areas from the color strategy.
  * If segments exist, uses segment-based coloring. Otherwise, uses color measure values for gradients.
  *
+ * Colors are solid: the area layer applies `areas.fillOpacity` once.
+ *
  * @param colorData - Array of color measure values
  * @param segmentUris - Array of segment element URIs
  * @param colorStrategy - Color strategy to use
@@ -53,15 +55,15 @@ export function getAreaAreaColors(
 
     if (segmentUris.length > 0) {
         // Segment-based coloring should provide a stable color per category.
-        const pushpinColors = getPushpinColors([], segmentUris, colorStrategy);
+        const pushpinColors = getPushpinColors([], segmentUris, colorStrategy, 1);
         return mapPushpinColorsToAreas(pushpinColors);
     }
 
     if (colorData.length > 0) {
-        const pushpinColors = getPushpinColors(colorData, [], colorStrategy);
+        const pushpinColors = getPushpinColors(colorData, [], colorStrategy, 1);
         return mapPushpinColorsToAreas(pushpinColors);
     }
 
-    const pushpinColors = getPushpinColors([], [], colorStrategy);
+    const pushpinColors = getPushpinColors([], [], colorStrategy, 1);
     return mapPushpinColorsToAreas(pushpinColors);
 }

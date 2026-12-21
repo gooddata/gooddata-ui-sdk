@@ -29,7 +29,12 @@ const messages = {
     "mvf.attributePicker.filter.attributes": "Attributes",
     "mvf.attributePicker.filter.dates": "Dates",
     "gs.list.search.placeholder": "Search",
-    "gs.list.acessibility.search.label": "Search",
+    "catalogItemPicker.search.attributes": "Search attributes",
+    "catalogItemPicker.search.dates": "Search dates",
+    "catalogItemPicker.search.metrics": "Search metrics",
+    "catalogItemPicker.list.attributes": "Listed attributes",
+    "catalogItemPicker.list.dates": "Listed dates",
+    "catalogItemPicker.list.metrics": "Listed metrics",
     "gs.list.back": "Back",
     cancel: "Cancel",
     "catalog.group_title.ungrouped": "Ungrouped",
@@ -130,6 +135,43 @@ describe("CatalogItemPicker", () => {
 
         expect(screen.getByTestId("s-catalog-item-picker-tab-0")).toBeInTheDocument();
         expect(screen.getByTestId("s-catalog-item-picker-tab-1")).toBeInTheDocument();
+    });
+
+    describe.each(["addFilter", "mvf"] as const)("accessible names (%s variant)", (variant) => {
+        it("names the search field and the listbox after the selected type", () => {
+            renderWithIntl(
+                <CatalogItemPicker
+                    itemTypes={["attribute", "date"]}
+                    selectionMode="single"
+                    attributeItems={createAttributeItemsWithDate()}
+                    onClose={vi.fn()}
+                    variant={variant}
+                />,
+            );
+
+            expect(screen.getByRole("textbox", { name: "Search attributes" })).toBeInTheDocument();
+            expect(screen.getByRole("listbox", { name: "Listed attributes" })).toBeInTheDocument();
+
+            fireEvent.click(screen.getByTestId("s-catalog-item-picker-tab-1"));
+
+            expect(screen.getByRole("textbox", { name: "Search dates" })).toBeInTheDocument();
+            expect(screen.getByRole("listbox", { name: "Listed dates" })).toBeInTheDocument();
+        });
+    });
+
+    it("names the search field and the listbox for metrics", () => {
+        renderWithIntl(
+            <CatalogItemPicker
+                itemTypes={["metric"]}
+                selectionMode="single"
+                metricItems={createMetricItems()}
+                onClose={vi.fn()}
+                variant="addFilter"
+            />,
+        );
+
+        expect(screen.getByRole("textbox", { name: "Search metrics" })).toBeInTheDocument();
+        expect(screen.getByRole("listbox", { name: "Listed metrics" })).toBeInTheDocument();
     });
 
     it("renders item details without toggling the selection", () => {

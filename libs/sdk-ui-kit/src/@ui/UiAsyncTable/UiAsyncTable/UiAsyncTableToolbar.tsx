@@ -7,12 +7,10 @@ import { useIntl } from "react-intl";
 import { type ObjRef } from "@gooddata/sdk-model";
 
 import { Input } from "../../../Form/Input.js";
-import { UiSearchResultsAnnouncement } from "../../UiSearchResultsAnnouncement/UiSearchResultsAnnouncement.js";
 import { UiTooltip } from "../../UiTooltip/UiTooltip.js";
 import { e } from "../asyncTableBem.js";
 import { messages } from "../locales.js";
 import { type IUiAsyncTableToolbarProps } from "../types.js";
-import { useAsyncTableSearch } from "../useAsyncTableSearch.js";
 
 import { ASYNC_TABLE_FILTER_LABEL_ID, ASYNC_TABLE_SELECTED_COUNT_ID } from "./constants.js";
 import { UiAsyncTableBulkActions } from "./UiAsyncTableBulkActions.js";
@@ -56,9 +54,10 @@ const useAsyncTableToolbar = <T extends { id: string } | { ref: ObjRef }>({
     allowSearch,
     renderToolbarCustomElement,
     accessibilityConfig,
+    searchValue,
+    setSearchValue,
 }: IUiAsyncTableToolbarProps<T>) => {
     const intl = useIntl();
-    const { searchValue, setSearchValue } = useAsyncTableSearch(onSearch);
 
     const handleCheckboxChange = useCallback(() => {
         setSelectedItemIds(selectedItemIds?.length === 0 ? items.map((item) => getItemKey(item)) : []);
@@ -162,9 +161,6 @@ const useAsyncTableToolbar = <T extends { id: string } | { ref: ObjRef }>({
             <div className={e("toolbar-search-section")}>
                 {onSearch ? (
                     <>
-                        <UiSearchResultsAnnouncement
-                            totalResults={searchValue ? totalItemsCount : undefined}
-                        />
                         <div className={e("toolbar-search")}>
                             <Input
                                 isSearch
@@ -192,7 +188,6 @@ const useAsyncTableToolbar = <T extends { id: string } | { ref: ObjRef }>({
         searchValue,
         setSearchValue,
         accessibilityConfig?.searchAriaLabel,
-        totalItemsCount,
     ]);
 
     const hasContent = useMemo(() => {

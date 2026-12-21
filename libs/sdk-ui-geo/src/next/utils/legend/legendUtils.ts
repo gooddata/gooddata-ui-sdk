@@ -1,5 +1,7 @@
 // (C) 2025-2026 GoodData Corporation
 
+import { getRgbFromWebColor, getRgbStringFromRGB } from "@gooddata/sdk-ui-vis-commons";
+
 import type { IGeoLegendItem } from "../../types/common/legends.js";
 import type { IAreaGeoData } from "../../types/geoData/area.js";
 import type { IPushpinGeoData } from "../../types/geoData/pushpin.js";
@@ -11,6 +13,30 @@ import type { ILegendColorCategoryItem } from "../../types/legend/model.js";
  * @internal
  */
 export const FALLBACK_LEGEND_COLOR = "#ccc";
+
+/**
+ * Land color of the default basemap. The area legend blends its colors at the fill opacity over it
+ * so that they match the colors the map draws.
+ *
+ * @internal
+ */
+export const DEFAULT_BASEMAP_LAND_COLOR = "rgb(233,237,241)";
+
+/**
+ * Blends a color at the given opacity over the default basemap land color.
+ * Returns the color unchanged when it cannot be parsed (for example a CSS variable).
+ *
+ * @internal
+ */
+export function blendOverBasemap(color: string, opacity: number): string {
+    const c = getRgbFromWebColor(color);
+    const land = getRgbFromWebColor(DEFAULT_BASEMAP_LAND_COLOR);
+    if (!c || !land) {
+        return color;
+    }
+    const mix = (a: number, b: number) => Math.round(opacity * a + (1 - opacity) * b);
+    return getRgbStringFromRGB({ r: mix(c.r, land.r), g: mix(c.g, land.g), b: mix(c.b, land.b) });
+}
 
 /**
  * URI prefix for synthetic legend items representing attribute-only layers.

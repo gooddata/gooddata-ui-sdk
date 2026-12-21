@@ -9,8 +9,6 @@ import { TimeInput } from "./TimeInput.js";
 import { type IDateTimePickerErrors, type IInputErrorMessageTexts, type ITime } from "./types.js";
 
 export interface IDateTimePickerAccessibilityConfig {
-    dateAriaLabel?: AriaAttributes["aria-label"];
-    timeAriaLabel?: AriaAttributes["aria-label"];
     dateInputHintId?: string;
     timeInputHintId?: string;
     calendarButtonAriaLabel?: AriaAttributes["aria-label"];
@@ -68,23 +66,20 @@ export const DateTimePicker = forwardRef<HTMLInputElement, IDateTimePickerProps>
         }: IDateTimePickerProps,
         ref,
     ) => {
-        const { dateAriaLabel, timeAriaLabel, dateInputHintId, timeInputHintId, calendarButtonAriaLabel } =
-            accessibilityConfig;
+        const { dateInputHintId, timeInputHintId, calendarButtonAriaLabel } = accessibilityConfig;
 
         const dateInputAccessibilityConfig = useMemo(
             () => ({
-                ariaLabel: dateAriaLabel,
                 inputHintId: dateInputHintId,
                 calendarButtonAriaLabel,
             }),
-            [dateAriaLabel, dateInputHintId, calendarButtonAriaLabel],
+            [dateInputHintId, calendarButtonAriaLabel],
         );
         const timeInputAccessibilityConfig = useMemo(
             () => ({
-                ariaLabel: timeAriaLabel,
                 inputHintId: timeInputHintId,
             }),
-            [timeAriaLabel, timeInputHintId],
+            [timeInputHintId],
         );
         const timeInputErrorText = errors?.isTimeOrderError
             ? inputErrorMessageTexts.timeInput.startTimeAfterEndTime

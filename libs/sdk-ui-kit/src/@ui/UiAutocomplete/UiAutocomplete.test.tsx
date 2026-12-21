@@ -165,6 +165,27 @@ describe("UiAutocomplete", () => {
         await waitFor(() => expect(screen.getByText("No matching options.")).toBeInTheDocument());
     });
 
+    it("reports the combobox as expanded, naming its listbox, while it loads and when nothing matches", async () => {
+        renderWithIntl(
+            <UiAutocomplete
+                loadOptions={() => Promise.resolve({ sections: [] })}
+                onSelect={() => {}}
+                debounceMs={0}
+            />,
+        );
+        const input = screen.getByRole("combobox");
+        expect(input).toHaveAttribute("aria-expanded", "false");
+
+        fireEvent.click(input);
+
+        expect(screen.getByText("Loading…")).toBeInTheDocument();
+        expect(input).toHaveAttribute("aria-expanded", "true");
+        expect(input).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
+        await waitFor(() => expect(screen.getByText("No matching options.")).toBeInTheDocument());
+        expect(input).toHaveAttribute("aria-expanded", "true");
+        expect(input).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
+    });
+
     it("opt-in pagination: renders a Load more row and appends results when activated", async () => {
         const PAGE_0: IUiAutocompleteSection<ISampleOption>[] = [
             { id: "users", label: "Users", options: [{ id: "u1", label: "User 1" }] },

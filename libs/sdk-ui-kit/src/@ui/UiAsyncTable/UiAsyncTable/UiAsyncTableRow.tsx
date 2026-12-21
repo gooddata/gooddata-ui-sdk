@@ -29,6 +29,7 @@ import {
     getItemKey,
     getRowId,
     getRowLabelId,
+    getRowOpenHintId,
     isFromCellControl,
 } from "./utils.js";
 import { WithConditionalAnchor } from "./WithConditionalAnchor.js";
@@ -112,7 +113,14 @@ export function UiAsyncTableRow<T extends { id: string } | { ref: ObjRef }>({
             data-item-id={itemId}
             aria-rowindex={itemIndex + 1}
             aria-labelledby={rowLabelId}
-            aria-describedby={tooltip ? tooltipId : undefined}
+            aria-describedby={
+                [
+                    tooltip ? tooltipId : undefined,
+                    onClick && !accessibilityConfig?.hideRowOpenHint ? getRowOpenHintId(tableId) : undefined,
+                ]
+                    .filter(Boolean)
+                    .join(" ") || undefined
+            }
         >
             {hasCheckbox ? (
                 <UiAsyncTableCheckbox

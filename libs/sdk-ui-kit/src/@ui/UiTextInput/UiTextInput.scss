@@ -168,9 +168,8 @@
         }
     }
 
-    // The input is as wide as its value, so that the secondary text follows the value and the rest of the
-    // field is the secondary text's label. Without field-sizing, the input fills the field and the text
-    // sits at its end.
+    // The secondary text follows the value and fills the rest of the field.
+    // Without field-sizing, the input fills the field and the text sits at its end.
     @supports (field-sizing: content) {
         &__input--fit-value {
             field-sizing: content;

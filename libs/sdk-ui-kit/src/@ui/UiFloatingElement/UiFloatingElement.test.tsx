@@ -6,6 +6,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { render } from "../../../test/render.js";
+import { portalRootAttributes } from "../@utils/portalRoot.js";
 import { UiToolbar } from "../UiToolbar/UiToolbar.js";
 import { UiToolbarButton } from "../UiToolbarButton/UiToolbarButton.js";
 
@@ -31,6 +32,18 @@ function Page({ isOpen, children = <button type="button">Inside</button> }: IPag
 }
 
 describe("UiFloatingElement", () => {
+    it("keeps an initially open panel in the closest portal root of its anchor", () => {
+        render(
+            <div {...portalRootAttributes}>
+                <div role="dialog" aria-modal="true" {...portalRootAttributes}>
+                    <Page isOpen />
+                </div>
+            </div>,
+        );
+
+        expect(screen.getByRole("dialog")).toContainElement(screen.getByRole("button", { name: "Inside" }));
+    });
+
     it("keeps its controls in the tab order after the focus leaves it", async () => {
         const { user } = render(<Page isOpen />);
         const inside = screen.getByRole("button", { name: "Inside" });

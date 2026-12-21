@@ -25,6 +25,7 @@ export interface ICatalogItemPickerLabels {
     closeAriaLabel: string;
     searchPlaceholder: string;
     searchAriaLabel: string;
+    listAriaLabel: string;
     ungroupedTitle: string;
 }
 

@@ -923,6 +923,7 @@
     "granularity.hour": "saat",
     "granularity.minute": "dakika",
     "widget.options.menu.export": "Dışa aktar",
+    "insightMenu.options": "Seçenekler",
     "insightMenu.restrictedWidget.options": "Kısıtlanmış görselleştirme seçenekleri",
     "menu.close": "Menüyü kapat",
     "controlButtons.asTable": "Tablo olarak göster",

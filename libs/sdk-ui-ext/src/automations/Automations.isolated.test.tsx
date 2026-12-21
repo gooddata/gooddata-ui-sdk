@@ -200,3 +200,25 @@ describe("Automations by destination", () => {
         expect(editAutomation).toHaveBeenCalledTimes(1);
     });
 });
+
+describe("Automations status message", () => {
+    it("announces to a screen reader that no schedule matches the preselected filter", async () => {
+        listed.automations = [];
+        const { loadSettings } = await renderList({
+            preselectedFilters: { dashboard: [{ value: "dashboard-1", label: "Sales" }] },
+        });
+        loadSettings({});
+        await screen.findByText("No match found");
+
+        // the announcer waits 1 s after the last change before it speaks
+        await waitFor(
+            () =>
+                expect(screen.queryAllByRole("status").map((region) => region.textContent)).toContain(
+                    "No results match.",
+                ),
+            {
+                timeout: 3000,
+            },
+        );
+    });
+});

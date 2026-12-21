@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "Hälytys epäonnistui",
     "automations.icon.tooltip.status": "Tila",
     "automations.icon.tooltip.traceId": "Jäljitystunnus",
+    "automations.icon.tooltip.copyTraceId": "Kopioi jäljitys-ID",
     "automations.icon.tooltip.startsOn": "Alkaa",
     "automations.icon.tooltip.repeats": "Toistuu",
     "automations.icon.tooltip.trigger.failed": "Näytä virheen tiedot",

@@ -85,6 +85,9 @@ export function AddSingleWorkspaceSelect({
     }, [addedWorkspace, grantedWorkspaces]);
 
     const filterOption = (option: any) => {
+        if (isSelectErrorOption(option.data)) {
+            return true;
+        }
         const workspace = option.value;
         return !usedWorkspace.some((usedWorkspace) => {
             return usedWorkspace.id === workspace.id;

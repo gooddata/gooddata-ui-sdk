@@ -69,6 +69,9 @@ async function renderStore(mode: StoreMode, policy?: LinkPolicy, parentPolicy?: 
     };
     const { rerender } = render(view(policy));
 
+    await act(async () => {
+        await providedStore;
+    });
     await screen.findByTestId("metric");
 
     return {

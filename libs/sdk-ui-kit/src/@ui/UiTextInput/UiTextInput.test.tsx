@@ -128,8 +128,26 @@ describe("UiTextInput", () => {
 
         fireEvent.click(screen.getByText("eu-central-1"));
 
-        // A browser also focuses the input; happy-dom only passes the click on.
+        expect(screen.getByTestId("input")).toHaveFocus();
         expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    it("ignores clicks on the secondary text when disabled", () => {
+        const onClick = vi.fn();
+        render(
+            <UiTextInput
+                value="Europe (Frankfurt)"
+                onChange={() => {}}
+                secondaryText="eu-central-1"
+                onClick={onClick}
+                disabled
+            />,
+        );
+
+        fireEvent.click(screen.getByText("eu-central-1"));
+
+        expect(screen.getByRole("textbox")).not.toHaveFocus();
+        expect(onClick).not.toHaveBeenCalled();
     });
 
     it("keeps the same input when the secondary text goes", () => {

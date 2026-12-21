@@ -39,8 +39,6 @@ export const StartDateInputField = forwardRef<HTMLInputElement, IDateRangeInputF
     ) => {
         const accessibilityConfig = useMemo<IDateTimePickerAccessibilityConfig>(
             () => ({
-                dateAriaLabel: intl.formatMessage({ id: "filters.date.accessibility.label.from" }),
-                timeAriaLabel: intl.formatMessage({ id: "filters.time.accessibility.label.from" }),
                 calendarButtonAriaLabel: intl.formatMessage({
                     id: "filters.date.accessibility.calendar.from",
                 }),

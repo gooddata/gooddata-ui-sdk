@@ -148,16 +148,20 @@ type ColorPaletteMapping = { [itemName: string]: string[] };
  * Creates a mapping of segment element URIs to color palettes
  *
  * @param colorStrategy - Color strategy from visualization
+ * @param opacity - Alpha of the generated colors (defaults to the pushpin opacity)
  * @returns Map of segment element URIs to color palettes
  *
  * @internal
  */
-export function getColorPaletteMapping(colorStrategy: IColorStrategy): ColorPaletteMapping {
+export function getColorPaletteMapping(
+    colorStrategy: IColorStrategy,
+    opacity: number = DEFAULT_PUSHPIN_COLOR_OPACITY,
+): ColorPaletteMapping {
     const colorAssignment = colorStrategy.getColorAssignment();
 
     return colorAssignment.reduce((result: ColorPaletteMapping, item, index): ColorPaletteMapping => {
         const color = colorStrategy.getColorByIndex(index);
-        const colorPalette = getColorPalette(color, DEFAULT_PUSHPIN_COLOR_OPACITY);
+        const colorPalette = getColorPalette(color, opacity);
 
         // Color based on Location
         if (isAttributeDescriptor(item.headerItem)) {
@@ -190,6 +194,7 @@ export function getColorPaletteMapping(colorStrategy: IColorStrategy): ColorPale
  * @param colorValues - Array of color measure values (can be null)
  * @param segmentValues - Array of segment element URIs
  * @param colorStrategy - Color strategy for palette generation
+ * @param opacity - Alpha of the generated colors (defaults to the pushpin opacity)
  * @returns Array of pushpin color configurations
  *
  * @internal
@@ -198,9 +203,10 @@ export function getPushpinColors(
     colorValues: ReadonlyArray<number | null>,
     segmentValues: string[] = [],
     colorStrategy: IColorStrategy,
+    opacity: number = DEFAULT_PUSHPIN_COLOR_OPACITY,
 ): IPushpinColor[] {
     const defaultColorValue = colorStrategy.getColorByIndex(0);
-    const defaultColor = rgbToRgba(defaultColorValue, DEFAULT_PUSHPIN_COLOR_OPACITY);
+    const defaultColor = rgbToRgba(defaultColorValue, opacity);
 
     // No color or segment data - use default
     if (colorValues.length === 0 && segmentValues.length === 0) {
@@ -213,10 +219,9 @@ export function getPushpinColors(
     }
 
     const segmentNames: string[] = [...segmentValues];
-    const colorPaletteMapping: ColorPaletteMapping = getColorPaletteMapping(colorStrategy);
+    const colorPaletteMapping: ColorPaletteMapping = getColorPaletteMapping(colorStrategy, opacity);
     const fallbackPalette =
-        colorPaletteMapping[DEFAULT_SEGMENT_ITEM] ??
-        getColorPalette(defaultColorValue, DEFAULT_PUSHPIN_COLOR_OPACITY);
+        colorPaletteMapping[DEFAULT_SEGMENT_ITEM] ?? getColorPalette(defaultColorValue, opacity);
 
     // Only segment data, no color measure
     if (colorValues.length === 0) {

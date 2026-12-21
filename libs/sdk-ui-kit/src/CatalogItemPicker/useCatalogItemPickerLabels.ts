@@ -4,7 +4,7 @@ import { useMemo } from "react";
 
 import { useIntl } from "react-intl";
 
-import { addFilterMessages, mvfMessages, sharedMessages } from "./messages.js";
+import { addFilterMessages, listMessages, mvfMessages, searchMessages, sharedMessages } from "./messages.js";
 import { type CatalogItemPickerType } from "./types.js";
 import { type ICatalogItemPickerLabels } from "./useCatalogItemPickerListboxItems.js";
 
@@ -30,13 +30,16 @@ export function useCatalogItemPickerLabels({
             backAriaLabel: intl.formatMessage(sharedMessages.backAriaLabel),
             closeAriaLabel: intl.formatMessage(sharedMessages.closeAriaLabel),
             searchPlaceholder: intl.formatMessage(sharedMessages.searchPlaceholder),
-            searchAriaLabel: intl.formatMessage(sharedMessages.searchAriaLabel),
             ungroupedTitle: intl.formatMessage(sharedMessages.ungroupedTitle),
         }),
         [intl],
     );
 
     return useMemo<ICatalogItemPickerLabels>(() => {
+        const typeLabels = {
+            searchAriaLabel: intl.formatMessage(searchMessages[effectiveType]),
+            listAriaLabel: intl.formatMessage(listMessages[effectiveType]),
+        };
         if (variant === "addFilter") {
             const titleMessage =
                 effectiveType === "metric"
@@ -50,6 +53,7 @@ export function useCatalogItemPickerLabels({
                     : addFilterMessages.addTooltipAttribute;
             return {
                 ...sharedLabels,
+                ...typeLabels,
                 title: intl.formatMessage(titleMessage),
                 emptyNoResults: intl.formatMessage(addFilterMessages.emptyNoResults),
                 emptyNoItems: intl.formatMessage(addFilterMessages.emptyNoItems),
@@ -66,6 +70,7 @@ export function useCatalogItemPickerLabels({
 
         return {
             ...sharedLabels,
+            ...typeLabels,
             title: intl.formatMessage(mvfMessages.title),
             emptyNoResults: intl.formatMessage(mvfMessages.emptyNoResults),
             emptyNoItems: intl.formatMessage(mvfMessages.emptyNoItems),

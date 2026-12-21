@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { ReferenceRecordings } from "@gooddata/reference-workspace";
 import { type ScenarioRecording } from "@gooddata/sdk-backend-mockingbird";
+import { createIntlMock } from "@gooddata/sdk-ui";
 
 import { type IChartConfig } from "../../../interfaces/chartConfig.js";
 import { recordedDataFacade } from "../../../testUtils/recordings.fixture.js";
@@ -13,6 +14,7 @@ import { getMVS } from "../_util/chartOptions.test.helpers.js";
 
 import {
     generateDescriptionHeatmapFn,
+    generateDescriptionSankeyFn,
     generateDescriptionScatterPlotFn,
     generateDescriptionTreemapFn,
     generateDescriptionXYFn,
@@ -295,6 +297,70 @@ describe("chartTooltips", () => {
             );
 
             expect(description).toBe("City: Boston, Win Rate: 42.");
+        });
+    });
+
+    describe("generateDescriptionSankeyFn", () => {
+        const intl = createIntlMock();
+        const measure = {
+            measureHeaderItem: { name: "Sales &amp; Co", localIdentifier: "m", format: "#,##0.00" },
+        } as any;
+        const node = (overrides: object) => ({
+            isNode: true,
+            name: "X",
+            linksFrom: [],
+            linksTo: [],
+            ...overrides,
+        });
+
+        it("describes a link by source, target, metric and formatted value", () => {
+            const describePoint = generateDescriptionSankeyFn(measure);
+            expect(
+                describePoint(
+                    {
+                        isNode: false,
+                        weight: 1234.5,
+                        fromNode: { name: "A &amp; B" },
+                        toNode: { name: "(empty value)" },
+                    },
+                    intl,
+                ),
+            ).toBe("A & B → (empty value), Sales & Co: 1,234.50.");
+        });
+
+        it("falls back to English when no intl is given", () => {
+            const describePoint = generateDescriptionSankeyFn(measure);
+            expect(
+                describePoint({ isNode: false, weight: 1, fromNode: { name: "A" }, toNode: { name: "B" } }),
+            ).toBe("A → B, Sales & Co: 1.00.");
+        });
+
+        it("gives a source node only its outgoing total", () => {
+            const describePoint = generateDescriptionSankeyFn(measure);
+            expect(describePoint(node({ linksFrom: [{ weight: 1 }, { weight: 2 }] }), intl)).toBe(
+                "X, outgoing Sales & Co: 3.00.",
+            );
+        });
+
+        it("gives a target node only its incoming total", () => {
+            const describePoint = generateDescriptionSankeyFn(measure);
+            expect(describePoint(node({ linksTo: [{ weight: 4 }] }), intl)).toBe(
+                "X, incoming Sales & Co: 4.00.",
+            );
+        });
+
+        it("gives a middle node incoming first, then outgoing", () => {
+            const describePoint = generateDescriptionSankeyFn(measure);
+            expect(describePoint(node({ linksTo: [{ weight: 4 }], linksFrom: [{ weight: 3 }] }), intl)).toBe(
+                "X, incoming Sales & Co: 4.00, outgoing Sales & Co: 3.00.",
+            );
+        });
+
+        it("always gives both totals for a dependency wheel node", () => {
+            const describePoint = generateDescriptionSankeyFn(measure, { type: "dependencywheel" });
+            expect(describePoint(node({ linksFrom: [{ weight: 3 }] }), intl)).toBe(
+                "X, incoming Sales & Co: 0.00, outgoing Sales & Co: 3.00.",
+            );
         });
     });
 });

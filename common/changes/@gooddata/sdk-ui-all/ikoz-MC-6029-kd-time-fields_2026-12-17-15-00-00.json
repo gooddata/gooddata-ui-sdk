@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: The static period of a dashboard date filter shows time fields when its available granularities include the minute, or when seconds are offered, instead of only when they include both the hour and the minute. The hour alone gives no time fields, as the backend filters a time by the minute or the second. Seconds are offered with second granularities enabled and a date dimension that has them, unless the dashboard hides the second.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

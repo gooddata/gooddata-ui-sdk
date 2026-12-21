@@ -240,7 +240,7 @@ export const DateInput = forwardRef<HTMLInputElement, IDateInputProps>(
             onCalendarOpen,
         });
 
-        const inputLabelId = useId();
+        const inputId = useId();
         const inputRef = useRef<HTMLInputElement | null>(null);
         const combinedInputRef = useCombineRefs<HTMLInputElement | null>(inputRef, ref);
 
@@ -249,8 +249,7 @@ export const DateInput = forwardRef<HTMLInputElement, IDateInputProps>(
         const inputErrorId = invalidDatapoint?.id ?? "";
 
         const ariaProps: InputHTMLAttributes<HTMLInputElement> = {
-            "aria-label": accessibilityConfig.ariaLabel,
-            "aria-labelledby": inputLabelId,
+            id: inputId,
             "aria-describedby": isValid ? accessibilityConfig.inputHintId : inputErrorId,
             ...(isValid ? {} : { "aria-invalid": true }),
         };
@@ -325,7 +324,7 @@ export const DateInput = forwardRef<HTMLInputElement, IDateInputProps>(
                         "gd-date-range-column--with-time": isTimeEnabled,
                     })}
                 >
-                    <label id={inputLabelId}>{inputLabel}</label>
+                    <label htmlFor={inputId}>{inputLabel}</label>
                     {isMobile ? MobileInput : DesktopInput}
                     <InputErrorMessage descriptionId={inputErrorId} errorText={invalidDatapoint?.message} />
                 </div>

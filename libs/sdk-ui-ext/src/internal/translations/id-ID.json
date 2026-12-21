@@ -535,6 +535,7 @@
     "automations.icon.tooltip.header.alert": "Peringatan gagal",
     "automations.icon.tooltip.status": "Status",
     "automations.icon.tooltip.traceId": "ID Pelacakan",
+    "automations.icon.tooltip.copyTraceId": "Salin ID pelacakan",
     "automations.icon.tooltip.startsOn": "Mulai pada",
     "automations.icon.tooltip.repeats": "Berulang",
     "automations.icon.tooltip.trigger.failed": "Tampilkan detail kegagalan",

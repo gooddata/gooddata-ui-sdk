@@ -923,6 +923,7 @@
     "granularity.hour": "giờ",
     "granularity.minute": "phút",
     "widget.options.menu.export": "Xuất",
+    "insightMenu.options": "Tùy chọn",
     "insightMenu.restrictedWidget.options": "Tùy chọn trực quan hóa bị hạn chế",
     "menu.close": "Đóng menu",
     "controlButtons.asTable": "Hiển thị dưới dạng bảng",

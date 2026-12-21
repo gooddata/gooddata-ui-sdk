@@ -295,6 +295,7 @@ export const useAutomationsState = ({
             state.search ||
             dashboardFilterQuery?.value ||
             recipientsFilterQuery?.value ||
+            externalRecipientsFilterQuery?.value ||
             createdByFilterQuery?.value ||
             workspacesFilterQuery?.value ||
             statusFilterQuery?.value
@@ -303,6 +304,7 @@ export const useAutomationsState = ({
         state.search,
         dashboardFilterQuery,
         recipientsFilterQuery,
+        externalRecipientsFilterQuery,
         createdByFilterQuery,
         workspacesFilterQuery,
         statusFilterQuery,

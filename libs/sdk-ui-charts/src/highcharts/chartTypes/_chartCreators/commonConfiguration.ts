@@ -28,6 +28,7 @@ import { setupCustomTooltipAccessibility } from "./customTooltip/accessibility.j
 import { shouldShowTooltipBeforeDrill } from "./customTooltip/touchDrill.js";
 import { processDrillablePointAccessibility } from "./drillablePointAccessibility.js";
 import { chartClick } from "./drilldownEventing.js";
+import { processSankeyAccessibility } from "./sankeyAccessibility.js";
 import { setupDrilldown } from "./setupDrilldownToParentAttribute.js";
 import { styleVariables } from "./styles/variables.js";
 
@@ -489,7 +490,7 @@ function getThemedConfiguration(
             point: {
                 descriptionFormatter: (point: Point): string => {
                     if (chartOptions?.actions?.pointDescription) {
-                        return chartOptions.actions.pointDescription(point as UnsafeInternals);
+                        return chartOptions.actions.pointDescription(point as UnsafeInternals, intl);
                     }
 
                     const anyPoint = point as UnsafeInternals;
@@ -618,6 +619,7 @@ function getThemedConfiguration(
                     (Highcharts as any).addEvent(this, "render", () => {
                         processStackLabelAccessibility(this, chartOptions, config, intl);
                         processDrillablePointAccessibility(this);
+                        processSankeyAccessibility(this, chartOptions, intl);
                     });
                 },
             },

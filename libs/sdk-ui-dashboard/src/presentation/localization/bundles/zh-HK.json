@@ -923,6 +923,7 @@
     "granularity.hour": "小時",
     "granularity.minute": "分鐘",
     "widget.options.menu.export": "匯出",
+    "insightMenu.options": "選項",
     "insightMenu.restrictedWidget.options": "受限制的可視化選項",
     "menu.close": "關閉餐牌",
     "controlButtons.asTable": "顯示為表",

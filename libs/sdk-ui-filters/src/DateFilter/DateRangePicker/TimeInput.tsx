@@ -54,7 +54,7 @@ export function TimeInput({
     const timeFormat = withSeconds ? TIME_FORMAT_WITH_SECONDS : TIME_FORMAT;
     const toTime = (text: string) => asTime(moment(text, timeFormat), withSeconds);
 
-    const inputLabelId = useId();
+    const inputId = useId();
     const inputErrorId = useId();
 
     const hasError = errorText !== undefined;
@@ -70,7 +70,7 @@ export function TimeInput({
 
     return (
         <div className="gd-date-range-column gd-date-range-column--with-time">
-            <label id={inputLabelId}>{inputLabel}</label>
+            <label htmlFor={inputId}>{inputLabel}</label>
             <span
                 className={cx(
                     "gd-date-range-picker-input",
@@ -86,8 +86,7 @@ export function TimeInput({
                 <input
                     {...timeFieldProps}
                     className="input-text"
-                    aria-label={accessibilityConfig.ariaLabel}
-                    aria-labelledby={inputLabelId}
+                    id={inputId}
                     aria-describedby={errorText ? inputErrorId : accessibilityConfig.inputHintId}
                     {...(errorText ? { "aria-invalid": true } : {})}
                 />
